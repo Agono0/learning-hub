@@ -14,7 +14,7 @@ type Ctx = { params: Promise<{ id: string }> }
 const postSchema = z.object({ captureIds: z.array(z.number().int().positive()).min(1).max(500) })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

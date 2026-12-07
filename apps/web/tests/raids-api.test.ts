@@ -67,6 +67,29 @@ describe('POST /api/raids', () => {
   })
 })
 
+describe('GET /api/raids/:id says whether the caller is in the party', () => {
+  const youJoined = async (id: string) =>
+    ((await (await read.GET(new Request('http://x/api/raids/x'), ctx(id))).json()) as {
+      youJoined: boolean
+    }).youJoined
+
+  it('is false for a caller who never joined, even when other people have', async () => {
+    const id = await openRaid()
+    const { joinPartyRaid, getDb } = await import('@learning-hub/db')
+    joinPartyRaid(id, { id: 'someone-else', alias: 'S' }, getDb())
+    expect(await youJoined(id)).toBe(false)
+  })
+
+  it('is true once the caller joined and false again after they leave', async () => {
+    const id = await openRaid()
+    expect((await joinRoute.POST(post(`/api/raids/${id}/join`), ctx(id))).status).toBe(200)
+    expect(await youJoined(id)).toBe(true)
+    const leave = await import('../src/server/handlers/raids/[id]/leave/route')
+    expect((await leave.POST(post(`/api/raids/${id}/leave`), ctx(id))).status).toBe(200)
+    expect(await youJoined(id)).toBe(false)
+  })
+})
+
 describe('POST /api/raids/:id/join', () => {
   it('joins the caller, not the id in the body', async () => {
     const id = await openRaid()

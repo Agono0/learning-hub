@@ -65,7 +65,7 @@ describe('every insert path names the owner when a verified actor is given', () 
       modules: [],
       projects: [],
     } as unknown as Parameters<typeof importCurriculum>[0]
-    importCurriculum(spec, undefined, 'acct-importer')
+    importCurriculum({ workspaceId: null }, spec, undefined, 'acct-importer')
     const row = db.$client
       .prepare("SELECT id, owner_actor_id AS o FROM courses WHERE slug = 'owner-import'")
       .get() as {
@@ -73,18 +73,18 @@ describe('every insert path names the owner when a verified actor is given', () 
       o: string | null
     }
     expect(row.o).toBe('acct-importer')
-    importCurriculum(spec, undefined, 'acct-someone-else')
+    importCurriculum({ workspaceId: null }, spec, undefined, 'acct-someone-else')
     expect(ownerOf(row.id)).toBe('acct-importer')
   })
 
   it('copyCourse (lifecycle.ts) writes the copier, and ignores the free-text `by` label', () => {
     const source = makeCourse('acct-source-owner', 'copy-source')
-    const res = copyCourse(source, { by: 'self', actorId: 'acct-copier' })
+    const res = copyCourse({ workspaceId: null }, source, { by: 'self', actorId: 'acct-copier' })
     expect(res.ok).toBe(true)
     const id = (res as { courseId?: number; id?: number }).courseId ?? (res as { id?: number }).id!
     expect(ownerOf(id)).toBe('acct-copier')
     const source2 = makeCourse('acct-source-owner', 'copy-source-two')
-    const labelOnly = copyCourse(source2, { by: 'acct-forged' })
+    const labelOnly = copyCourse({ workspaceId: null }, source2, { by: 'acct-forged' })
     const id2 =
       (labelOnly as { courseId?: number; id?: number }).courseId ??
       (labelOnly as { id?: number }).id!

@@ -25,7 +25,7 @@ import {
   sessionTimeoutNote,
 } from '@learning-hub/core/workspace/session-timeout'
 import { Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import './workspace-admin-lane-catalogs'
 
@@ -70,7 +70,6 @@ export function PolicyPanel({ workspaceId, t }: PanelProps) {
         await load()
       } catch (error) {
         setFailed(true)
-        if (error instanceof HubApiError && error.message) setNotice(error.message)
       }
     },
     [load, t, workspaceId],

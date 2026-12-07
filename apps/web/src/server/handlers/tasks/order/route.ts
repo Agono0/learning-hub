@@ -25,7 +25,7 @@ const bodySchema = z.union([
 
 /** POST /api/tasks/order — dense renumber or single move. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     if ('ids' in body) {

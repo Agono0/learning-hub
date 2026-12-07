@@ -14,7 +14,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.rules' })
   const stop = new URL(req.url).searchParams.get('stopOnFirstMatch') === '1'
   const rules = captureRulesRepo.listRules()
   const rows = listQuickCaptures(RULES_PREVIEW_CAPTURES, true)

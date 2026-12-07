@@ -2,6 +2,9 @@
   "generated": "scripts/ux-shots.mjs",
   "commit": "d92652ccd7d3dff379ec44debed5e310a043a98b",
   "shots": 1222,
+  "notes": [
+    "A state that says \"harness capture, not a route shot\" is a frame of the page component mounted from apps/web/render-preview against stubbed reads, not a photograph of the served route; the route shot for that row is still outstanding."
+  ],
   "routes": [
     {
       "route": "/",
@@ -363,7 +366,7 @@
       "themes": ["dark", "light"],
       "verdict": "rendered",
       "states": [
-        "Rendered offline from the loaded harness entry apps/web/render-preview/courses-loaded-entry.tsx at this page blob; 360/1280 dark+light, all four frames inspected. Data is a fixture (two invented courses and an uninstalled starter library) shaped by CatalogCourse and the page own StarterStatusResponse: it proves the loaded layout, not what the API returns. Emoji glyph slots show tofu in this render box (no emoji font), a harness limit, not a page defect. Backend not exercised."
+        "Harness capture, not a route shot: rendered offline, mounted inside the real AppShell (sidebar and header at 1280, phone header and tab bar at 360), from the loaded harness entry apps/web/render-preview/courses-loaded-entry.tsx at this page blob; 360/1280 dark+light, all four frames inspected. Data is a fixture (two invented courses and an uninstalled starter library) shaped by CatalogCourse and the page own StarterStatusResponse: it proves the loaded layout, not what the API returns. Emoji glyph slots show tofu in this render box (no emoji font), a harness limit, not a page defect. Backend not exercised."
       ]
     },
     {
@@ -448,7 +451,7 @@
       "themes": ["dark", "light"],
       "verdict": "rendered",
       "states": [
-        "Rendered offline from apps/web/render-preview/courses-course-seeded-entry.tsx, a load at ?id=<seeded> because the route reads its id from the query and otherwise shows No course selected; 360/1280 dark+light, all four frames inspected. The CourseOverview is a fixture (one course, two modules, five lessons); the side panels answer stubbed reads, so the mind-map area is blank and the graph and glossary panels read empty. Backend not exercised."
+        "Harness capture, not a route shot: rendered offline, mounted inside the real AppShell, from apps/web/render-preview/courses-course-seeded-entry.tsx, a load at ?id=<seeded> because the route reads its id from the query and otherwise shows No course selected; 360/1280 dark+light, all four frames inspected. The CourseOverview is a fixture (one course, two modules, five lessons); the side panels answer stubbed reads, so the mind-map area is blank and the graph and glossary panels read empty; the teaching-systems panel reads `/api/courses/teaching`, which this entry answers, after it painted \"Could not load the teaching system\" from the catch-all. Backend not exercised."
       ]
     },
     {
@@ -501,12 +504,12 @@
     {
       "route": "courses/lesson",
       "name": "courses-lesson",
-      "sha": "a4fcd575b3dc9ea89701d4aa20775f95bc8da84e",
+      "sha": "91c73818bb553356eefd19f3ef6b2f9f4b681d76",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "captured",
       "states": [
-        "Rendered offline from apps/web/render-preview/lesson-seeded-entry.tsx, a load at ?id=9003 (the seeded middle lesson); 360/1280 dark+light, all four frames inspected. The payload is what seed-harness-data.ts writes from getLessonView; apps/web/render-preview/lesson-seeded.json was regenerated because the committed copy predated courseProgress and threw on first render. Discussion read stubbed, so no questions are listed. Backend not exercised, and the progress counters come from the seed."
+        "Harness capture, not a route shot: rendered offline, mounted inside the real AppShell (sidebar and header at 1280, phone header and tab bar at 360), from apps/web/render-preview/lesson-seeded-entry.tsx at ?id=9003 (the seeded middle lesson), 360/1280 dark+light, all four frames inspected. Row sha corrected from a4fcd575 to this page blob; the row had described an older version of app/courses/lesson/page.tsx. The entry was also stale on this tree: its stub answered /api/curriculum/lessons/<id>, but curriculumApi.lesson reads /api/n/<id> since the key-route move, so the page mounted with nothing to read and shot blank until the stub answered both paths. The frames show the lesson header (course, module, Lesson 3 of 5, 0 of 5 lessons done), In a nutshell, the Reflect textarea, Mark lesson complete, Previous/Next and the discussion panel in its empty state. Payload is what seed-harness-data.ts writes from getLessonView; the discussion read is stubbed, so no questions are listed. Backend not exercised, and the progress counters come from the seed. The route shot is outstanding: the workflow that would take it is disabled."
       ]
     },
     {
@@ -562,7 +565,7 @@
       "themes": ["dark", "light"],
       "verdict": "rendered",
       "states": [
-        "Rendered offline from apps/web/render-preview/curriculum-loaded-entry.tsx at this page blob; 360/1280 dark+light, four frames, all four inspected (360 light and 1280 light read in full, the two dark frames checked for the same layout and contrast). The page was re-rendered after main moved the weakness radar into app/curriculum/weakness-radar-panel.tsx, which fixes the defect this row originally recorded: the radar row fixed w-40 + w-24 + w-10 = 312px of non-shrinkable content inside a 328px column (track min-content 346px, 18px over, document scrolling 2px sideways at 360). The panel is a grid now, with minmax(0,1fr) on the name and minmax(2rem,min(6rem,24%)) on the bar, and this render measures scrollWidth - clientWidth = 0 at both 360 and 1280, so the fix holds. The radar summary is a catalog message rendered through renderMessage, so it reads \"Weakest skill: Interleaving (34% known). Practice it before new material.\" Data is a fixture shaped by the interfaces at the top of the page plus WeaknessRadar; one track with one course, four skills, a 12-day exam plan, two reading sources, and the AI transport read answered unconfigured so the page shows its manual builder. Backend not exercised."
+        "Harness capture, not a route shot: rendered offline, mounted inside the real AppShell (sidebar and header at 1280, phone header and tab bar at 360), from apps/web/render-preview/curriculum-loaded-entry.tsx at this page blob; 360/1280 dark+light, four frames, all four inspected (360 light and 1280 light read in full, the two dark frames checked for the same layout and contrast). The page was re-rendered after main moved the weakness radar into app/curriculum/weakness-radar-panel.tsx, which fixes the defect this row originally recorded: the radar row fixed w-40 + w-24 + w-10 = 312px of non-shrinkable content inside a 328px column (track min-content 346px, 18px over, document scrolling 2px sideways at 360). The panel is a grid now, with minmax(0,1fr) on the name and minmax(2rem,min(6rem,24%)) on the bar, and this render measures scrollWidth - clientWidth = 0 at both 360 and 1280, so the fix holds. The radar summary is a catalog message rendered through renderMessage, so it reads \"Weakest skill: Interleaving (34% known). Practice it before new material.\" Data is a fixture shaped by the interfaces at the top of the page plus WeaknessRadar; one track with one course, four skills, a 12-day exam plan, two reading sources, and the AI transport read answered unconfigured so the page shows its manual builder. Backend not exercised."
       ]
     },
     {

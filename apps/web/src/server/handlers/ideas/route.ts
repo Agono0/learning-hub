@@ -48,7 +48,7 @@ const createIdeaSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listIdeasQuerySchema)
   const stage = (q.stage ?? null) as IdeaStage | null
   const limit = q.limit ?? 200
@@ -66,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createIdeaSchema)
   const idea = createIdea({
     title: body.title,

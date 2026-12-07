@@ -24,7 +24,7 @@ const patchSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const state = getInstallCheckState(id)
   if (!state) return Response.json({ error: 'Install not found' }, { status: 404 })
@@ -32,7 +32,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   if (!getInstallCheckState(id))

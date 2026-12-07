@@ -3,14 +3,13 @@ import worker from '../src/index'
 import {
   CRASH_LIMITS,
   handleCrashTelemetry,
-  makeIssueBody,
-  makeIssueTitle,
   readBodyCapped,
-  redactUrlCredentials,
   resetRateLimits,
   sanitizeCrashReport,
   crashReportSchema,
 } from '../src/telemetry'
+// The URL-credential scanner lives in core now; the proxy only calls it.
+import { redactUrlCredentials } from '@learning-hub/core/logging/scrub'
 import { parseJoinParticipant, parseStatsSync } from '../src/validation'
 
 const report = (over: Record<string, unknown> = {}) =>
@@ -44,27 +43,6 @@ describe('telemetry hardening', () => {
     expect(s.errorName).toContain('[REDACTED_GH_TOKEN]')
     expect(s.appVersion).toContain('[REDACTED]')
     expect(s.deviceAbi).toContain('[REDACTED]')
-  })
-
-  it('neutralizes mentions, backticks, HTML and fence breakouts in issue text', () => {
-    const r = report({
-      errorName: 'x`@octocat',
-      errorMessage: '</code>@team #123 ``` ![i](http://x)',
-      stack: 'a\n```\n@victim please\n```',
-      component: '`c`',
-      breadcrumbs: ['hey @everyone #5', { category: '`c`', message: '@all' }],
-    })
-    const title = makeIssueTitle(r.errorName, r.errorMessage)
-    const body = makeIssueBody(r, 'f'.repeat(64))
-    // Mentions inside a code fence do not notify; check everything outside the fence.
-    const outside = body.replace(/```[\s\S]*?```/, '')
-    expect(title).not.toMatch(/@[a-z]/)
-    expect(title).not.toContain('`')
-    expect(outside).not.toMatch(/@[a-z]/)
-    expect(outside).not.toMatch(/#\d/)
-    expect(body).not.toContain('</code>')
-    // The only fences are the template's own two.
-    expect(body.match(/```/g)?.length).toBe(2)
   })
 
   it('rejects oversized fields and too many breadcrumbs', () => {
@@ -132,7 +110,7 @@ describe('telemetry hardening', () => {
   it('returns 413 for an oversized body (declared and undeclared) without creating issues', async () => {
     const f = vi.fn()
     vi.stubGlobal('fetch', f)
-    const env = { GITHUB_ISSUE_TOKEN: 't' }
+    const env = {}
     const big = JSON.stringify({
       errorName: 'E',
       appVersion: '1',
@@ -150,7 +128,7 @@ describe('telemetry hardening', () => {
     vi.unstubAllGlobals()
   })
 
-  it('does not echo GitHub error text to the caller', async () => {
+  it('does not echo the collector error text to the caller', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('SECRET-INTERNAL-DETAIL', { status: 500 })),
@@ -160,8 +138,9 @@ describe('telemetry hardening', () => {
         'http://w.local/x',
         JSON.stringify({ errorName: 'E', appVersion: '1', platform: 'web' }),
       ),
-      { GITHUB_ISSUE_TOKEN: 't' },
+      { GLITCHTIP_DSN: 'https://public@glitch.example.com/7' },
     )
+    expect(res.status).toBe(502)
     expect(await res.text()).not.toContain('SECRET-INTERNAL-DETAIL')
     vi.unstubAllGlobals()
   })

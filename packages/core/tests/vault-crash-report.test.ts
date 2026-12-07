@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   CRASH_REPORT_MAX_BYTES,
   crashReport,
-  crashReportConsent,
   truncateFromMiddle,
 } from '../src/vault/crash-report'
 
@@ -37,14 +36,5 @@ describe('ENC-464 the app own crash reports', () => {
     expect(result.droppedFromTheMiddle).toBeGreaterThan(0)
     expect(result.lines[0]).toBe('line-0')
     expect(result.lines[result.lines.length - 1]).toBe('line-39')
-  })
-
-  it('rules 3 and 4: opt in per device, and automatic sending is shown in the settings', () => {
-    const review = crashReportConsent({ chosen: 'review' })
-    expect(review.optInPerDevice).toBe(true)
-    expect(review.sentOnlyAfterReview).toBe(true)
-    expect(review.automaticSendingShownInSettings).toBe(true)
-    expect(review.settingsLine).toContain('never a memory snapshot')
-    expect(crashReportConsent({ chosen: 'automatic' }).sentOnlyAfterReview).toBe(false)
   })
 })

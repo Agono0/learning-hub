@@ -1,10 +1,14 @@
-// Run: tsx --test scripts/check-touch-targets.test.mjs (the rules it imports are TypeScript)
+// Run: node --test scripts/check-touch-targets.test.mjs (node strips the types in the rules it imports)
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { scan, slack } from './check-touch-targets.mjs'
+
+const GATE = join(dirname(fileURLToPath(import.meta.url)), 'check-touch-targets.mjs')
 
 test('a file below its baseline is slack and a file at it is not', () => {
   assert.deepEqual(slack({ 'a.tsx': 2, 'b.tsx': 1 }, { 'a.tsx': 2, 'b.tsx': 3 }), [
@@ -30,5 +34,43 @@ test('scan finds the small control and leaves the 44px one alone', () => {
   assert.deepEqual(
     Object.keys(found).map((path) => path.split('/').pop()),
     ['small.tsx'],
+  )
+})
+
+test('the gate runs under plain node, not only under tsx (#5185)', () => {
+  // The rules module imports a TypeScript file by path. A directory import with no extension made
+  // the process die before it read a single component, so the gate reported nothing, its suite died
+  // the same way, and the `node scripts/check-touch-targets.mjs --update` it tells people to run
+  // was the one command that could not run. A verdict line is the proof it reached the tree.
+  const run = spawnSync(process.execPath, [GATE], { encoding: 'utf8' })
+  const out = run.stdout + run.stderr
+  assert.doesNotMatch(out, /ERR_MODULE_NOT_FOUND/, out)
+  assert.match(out, /touch targets/)
+})
+
+test('IconButton is credited for its own coarse sizing only when the call site leaves it alone', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-iconbutton-'))
+  // Padding only: the primitive's own [@media(pointer:coarse)]:h-11 w-11 is what makes this 44px,
+  // so a finding here would put a permanent baseline row on a control that is already compliant.
+  writeFileSync(
+    join(dir, 'bare.tsx'),
+    'export const A = () => <IconButton label="x" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A size prop: the primitive emits no coarse classes for lg, so the call site has to prove itself.
+  writeFileSync(
+    join(dir, 'lg.tsx'),
+    'export const B = () => <IconButton label="x" size="lg" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A box pinned at the call site: the primitive's coarse classes cannot be credited either.
+  writeFileSync(
+    join(dir, 'pinned.tsx'),
+    'export const C = () => <IconButton label="x" className="h-6 w-6">x</IconButton>\n',
+  )
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found)
+      .map((path) => path.split('/').pop())
+      .sort(),
+    ['lg.tsx', 'pinned.tsx'],
   )
 })

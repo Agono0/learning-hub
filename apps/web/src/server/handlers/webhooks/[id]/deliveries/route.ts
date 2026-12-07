@@ -11,7 +11,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const { id } = await ctx.params
   const { workspaceId, limit } = readQuery(req, querySchema)
   requireEndpointWorkspace(principal, workspaceId)

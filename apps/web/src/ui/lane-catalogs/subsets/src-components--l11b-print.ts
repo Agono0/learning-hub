@@ -17,6 +17,7 @@ registerLaneCatalogs({
     "l11b.print.layout.pairs": "Front and back side by side",
     "l11b.print.longcard": "{count, plural, one {one card is longer than a sheet and prints on a sheet of its own} other {# cards are longer than a sheet and print on sheets of their own}}",
     "l11b.print.menu": "Print cards",
+    "l11b.print.refused": "This deck came from a channel that does not allow export, so it cannot be printed as a sheet to pass on. Your own cards print freely.",
     "l11b.print.sheet": "{pages, plural, one {# sheet} other {# sheets}} · {paper}",
   },
 })

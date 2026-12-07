@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { copyText, readCapabilities, shareOrCopy, type ClipboardDeps } from '../src/lib/clipboard'
+import {
+  copyText,
+  readCapabilities,
+  shareOrCopy,
+  writeClipboardText,
+  type ClipboardDeps,
+} from '../src/lib/clipboard'
 
 const full = { asyncClipboard: true, richClipboard: true, webShare: true }
 
@@ -96,5 +102,66 @@ describe('web clipboard (PLAT-087)', () => {
       deps({ capabilities: { asyncClipboard: false, richClipboard: false, webShare: false } }),
     )
     expect(nowhere).toBe('unavailable')
+  })
+})
+
+describe('writeClipboardText: says whether the copy landed', () => {
+  it('resolves true only after the async write settled', async () => {
+    const written: string[] = []
+    const ok = await writeClipboardText('abc', {
+      navigator: {
+        clipboard: {
+          writeText: async (text) => {
+            await Promise.resolve()
+            written.push(text)
+          },
+        },
+      },
+      legacyCopy: () => {
+        throw new Error('legacy copy must not run when the write worked')
+      },
+    })
+    expect(ok).toBe(true)
+    expect(written).toEqual(['abc'])
+  })
+
+  it('does not throw where navigator.clipboard is undefined (plain-http origin)', async () => {
+    expect(await writeClipboardText('abc', { navigator: {}, legacyCopy: () => false })).toBe(false)
+  })
+
+  it('falls back to the selection copy when the API is absent and reports its result', async () => {
+    expect(await writeClipboardText('abc', { navigator: {}, legacyCopy: () => true })).toBe(true)
+  })
+
+  it('reports false when the write is denied and the fallback fails too', async () => {
+    const denied = {
+      clipboard: {
+        writeText: async () => {
+          throw new DOMException('denied', 'NotAllowedError')
+        },
+      },
+    }
+    expect(await writeClipboardText('abc', { navigator: denied, legacyCopy: () => false })).toBe(
+      false,
+    )
+  })
+
+  it('uses the fallback after a denied write, and a throwing fallback is still just false', async () => {
+    const denied = {
+      clipboard: {
+        writeText: async () => {
+          throw new Error('denied')
+        },
+      },
+    }
+    expect(await writeClipboardText('abc', { navigator: denied, legacyCopy: () => true })).toBe(true)
+    expect(
+      await writeClipboardText('abc', {
+        navigator: denied,
+        legacyCopy: () => {
+          throw new Error('boom')
+        },
+      }),
+    ).toBe(false)
   })
 })

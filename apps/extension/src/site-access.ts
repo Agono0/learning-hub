@@ -22,7 +22,7 @@ import { removeAll, removeOne, siteRows } from '@learning-hub/core/capture/acces
 import { siteListEntry } from '@learning-hub/core/capture/access/private-context'
 import type { SiteAccess } from '@learning-hub/core/capture/extension-settings'
 
-export const ACCESS_KEYS = [
+const ACCESS_KEYS = [
   'siteGrants',
   'accessDenials',
   'clipCounts',
@@ -65,7 +65,7 @@ const numberRecord = (v: unknown): Record<string, number> => {
 }
 
 /** Storage can be stale or hand edited, so nothing is trusted without checking its shape. */
-export function parseAccessState(raw: Record<string, unknown>): AccessState {
+function parseAccessState(raw: Record<string, unknown>): AccessState {
   const grants: SiteGrant[] = []
   if (Array.isArray(raw.siteGrants)) {
     for (const g of raw.siteGrants) {

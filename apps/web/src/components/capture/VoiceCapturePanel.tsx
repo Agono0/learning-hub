@@ -291,7 +291,7 @@ export function VoiceCapturePanel() {
             role="dialog"
             aria-label={t('capture.consent.title')}
             data-testid="microphone-consent"
-            className="space-y-2 rounded-[16px] border border-white/10 p-3"
+            className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3"
           >
             <p className="text-sm font-medium">{t('capture.consent.title')}</p>
             <p className="text-sm text-tertiary">{t(mic.line ?? 'capture.consent.microphone')}</p>
@@ -316,7 +316,7 @@ export function VoiceCapturePanel() {
         {clock.atLimit && <Callout tone="warning">{k('atLimit')}</Callout>}
 
         {audioUrl !== null && note !== null && (
-          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
             <audio
               ref={audio}
               src={audioUrl}
@@ -391,7 +391,7 @@ export function VoiceCapturePanel() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('transcriptionTitle')}</p>
           <p className="text-xs text-tertiary">
             {plan.offersTranscription
@@ -400,7 +400,7 @@ export function VoiceCapturePanel() {
                 ? k('runsDevice')
                 : k('goesCloud', { provider: plan.providerName ?? k('theProvider') })}
           </p>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={cloudEnabled}

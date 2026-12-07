@@ -12,6 +12,10 @@ registerLaneCatalogs({
   "l11b-card-reports": {
     "l11b.report.cancel": "Cancel",
     "l11b.report.failed": "We could not send the report. Try again.",
+    "l11b.report.kind.other": "Something else",
+    "l11b.report.kind.typo": "Typo",
+    "l11b.report.kind.unclear": "Unclear",
+    "l11b.report.kind.wrongAnswer": "Wrong answer",
     "l11b.report.notMonitored": "This publisher has said they do not read reports, so nothing here is likely to be seen.",
     "l11b.report.note.optional": "Add a line if it helps (optional)",
     "l11b.report.note.other": "One line about what is wrong",

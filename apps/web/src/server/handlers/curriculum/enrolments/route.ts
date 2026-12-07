@@ -47,7 +47,7 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
-  const LEARNER = (await courseActor(req)).actorId
+  const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   const now = Date.now()
@@ -64,7 +64,7 @@ export const GET = withRoute(async (req: Request) => {
   // Who the course has, for course staff only: a learner reads their own view below and never the
   // list of everybody else. The role is derived from the verified principal, never from the request.
   if (url.searchParams.get('roster') === '1') {
-    const actor = await courseActor(req)
+    const actor = await courseActor(req, 'content.read')
     if (actor.role !== 'publisher') {
       throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
     }
@@ -72,13 +72,13 @@ export const GET = withRoute(async (req: Request) => {
   }
   const view = courseEnrolmentView(id, LEARNER, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+  return Response.json({ ok: true, view })
 })
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, bodySchema)
-  const LEARNER = (await courseActor(req)).actorId
+  const LEARNER = (await courseActor(req, 'content.read')).actorId
   const now = Date.now()
   const fail = (code: string) =>
     Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })

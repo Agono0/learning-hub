@@ -47,6 +47,7 @@ import {
   warningDismissals,
 } from '../schema'
 import { LOCAL_WORKSPACE_ID, resolveWorkspaceEntitlements } from './plans-usage'
+import { withTransaction } from '../transaction'
 
 /** Insert a limit version row plus its audit row, atomically (LIM-001). */
 export function recordLimitVersion(
@@ -73,7 +74,7 @@ export function recordLimitVersion(
     def.unit,
   )
   const db = opts.db ?? getDb()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(limitVersions)
       .values({
         limitKey: input.limitKey,
@@ -98,7 +99,7 @@ export function recordLimitVersion(
         createdAt: new Date().toISOString(),
       })
       .run()
-  })
+  }, db)
 }
 
 /** Read a limit's version history, oldest first, sentinel-parsed. */
@@ -165,7 +166,7 @@ export function evaluateWarningsForMeter(
   const db = opts.db ?? getDb()
   const workspaceId = input.workspaceId ?? LOCAL_WORKSPACE_ID
   const now = input.now ?? new Date().toISOString()
-  const entitlements = resolveWorkspaceEntitlements(workspaceId, { db })
+  const entitlements = resolveWorkspaceEntitlements(now, { db, workspaceId })
   const limitValue = entitlements.set.limits[input.limitKey]
   // The resolved set carries Infinity for unlimited, which the reading models as a
   // null limit (rule 3: an unlimited limit never warns). An unknown key warns about
@@ -195,7 +196,7 @@ export function evaluateWarningsForMeter(
     resetThresholds({ reading, periodId: input.cycle, fired }).map((row) => row.threshold),
   )
   const resetShares = fired.map((row) => row.threshold).filter((share) => !kept.has(share))
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     if (warning && reading.limit !== null) {
       tx.insert(limitWarnings)
         .values({
@@ -222,7 +223,7 @@ export function evaluateWarningsForMeter(
         )
         .run()
     }
-  })
+  }, db)
   return { fire: warning, resetShares }
 }
 

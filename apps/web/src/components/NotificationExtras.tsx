@@ -11,13 +11,26 @@
  *   user's own zone, held items only, 30 days.
  */
 
-import { NOTIFICATION_CHANNEL_IDS, type NotificationChannelId, type NotificationLogEntry, type NotificationPrefs } from '@learning-hub/core/notification-center'
-import { CHANNEL_POLICY, SUPPRESSION_RETENTION_DAYS, buildSuppressionFeed } from '@learning-hub/core/notification-center/gate'
-import { NOTIFICATION_CHANNELS } from '@learning-hub/core'
+import {
+  NOTIFICATION_CHANNEL_IDS,
+  type NotificationChannelId,
+  type NotificationLogEntry,
+  type NotificationPrefs,
+} from '@learning-hub/core/notification-center'
+import {
+  SUPPRESSION_RETENTION_DAYS,
+  buildSuppressionFeed,
+} from '@learning-hub/core/notification-center/gate'
 import { Button } from '@/ui'
+import {
+  channelDescription,
+  channelMaxFrequency,
+  channelOffConsequence,
+  channelTitle,
+} from '@/components/notification-channel-copy'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 type Hours = { start: string; end: string }
 
@@ -37,23 +50,22 @@ export function ChannelDetails({
       </h3>
       <ul className="space-y-3">
         {NOTIFICATION_CHANNEL_IDS.map((id) => {
-          const pol = CHANNEL_POLICY[id]
           const hours = prefs.channelHours?.[id] ?? null
           return (
             <li key={id} className="space-y-1 rounded-[16px] border border-line p-3">
-              <p className="text-sm font-medium">{NOTIFICATION_CHANNELS[id].title}</p>
-              <p className="text-sm text-secondary">{t(pol.descriptionKey)}</p>
+              <p className="text-sm font-medium">{channelTitle(t, id)}</p>
+              <p className="text-sm text-secondary">{channelDescription(t, id)}</p>
               <p className="text-xs text-tertiary">
-                {t('notifications.extras.channels.frequency')}: {t(pol.maxFrequencyKey)}
+                {t('notifications.extras.channels.frequency')}: {channelMaxFrequency(t, id)}
               </p>
               <p className="text-xs text-tertiary">
-                {t('notifications.extras.channels.ifOff')}: {t(pol.offConsequenceKey)}
+                {t('notifications.extras.channels.ifOff')}: {channelOffConsequence(t, id)}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
-                <span id={`nc-hours-${id}`}>{t('notifications.extras.channels.hours')}</span>
+                <span>{t('notifications.extras.channels.hours')}</span>
                 <input
                   type="time"
-                  aria-labelledby={`nc-hours-${id}`}
+                  aria-label={t('notif.quiet.from')}
                   className="input min-h-11"
                   value={hours?.start ?? ''}
                   onChange={(e) =>
@@ -63,7 +75,7 @@ export function ChannelDetails({
                 <span>{t('notifications.extras.channels.hoursTo')}</span>
                 <input
                   type="time"
-                  aria-label={t('notifications.extras.channels.hoursTo')}
+                  aria-label={t('notif.quiet.until')}
                   className="input min-h-11"
                   value={hours?.end ?? ''}
                   onChange={(e) =>

@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/core/workspaces/identity'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -37,6 +38,8 @@ export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
+  // Renaming the workspace changes its identity: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(workspaceId)
   const body = await readJson(req, bodySchema)
   const at = new Date().toISOString()
   const current = workspaceForAdmin(workspaceId)

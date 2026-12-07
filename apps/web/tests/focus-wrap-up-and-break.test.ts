@@ -20,8 +20,14 @@ const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 vi.mock('@/lib/use-app-translator', async () => {
   const en = await import('@learning-hub/core/i18n/catalogs/en')
+  const { formatMessage, hasMessageBlock } = await import('@learning-hub/core/i18n/plural')
+  // A plural template goes through the real renderer: a plain `{name}` fill leaves the block on the
+  // screen as its own source, so an assertion about a sentence that carries a count could never
+  // pass, and would never fail for the reason it claims either.
   const fill = (template: string, vars?: Record<string, unknown>) =>
-    template.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''))
+    hasMessageBlock(template)
+      ? formatMessage(template, (vars ?? {}) as Record<string, string | number>, 'en')
+      : template.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''))
   return {
     useAppTranslator: () => ({
       t: (key: string, vars?: Record<string, unknown>) =>

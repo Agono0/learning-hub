@@ -19,14 +19,6 @@ export function storePairKey(ref: string, key: string): void {
   store.store(ref, key)
 }
 
-export function forgetPairKey(ref: string): void {
-  store.forget(ref)
-}
-
-export function hasPairKey(ref: string): boolean {
-  return store.has(ref)
-}
-
 /** Test seam: empties the process store between cases. */
 export function clearPairKeys(): void {
   store.clear()

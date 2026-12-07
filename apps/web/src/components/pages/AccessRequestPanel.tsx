@@ -41,6 +41,23 @@ const LEVEL_WORD: Record<AccessRequestRow['level'], string> = {
 }
 
 /**
+ * The refusal the server named, drawn with the numbers it sent beside the key. Returns null when
+ * there is nothing safe to draw, so the caller keeps its plain line: a sentence with a placeholder
+ * and no value behind it would print `{max}` at the reader.
+ */
+function refusalText(error: unknown, translate: Translate): string | null {
+  const detail = (error as { detail?: { messageId?: unknown; params?: unknown } } | null)?.detail
+  const key = detail && typeof detail.messageId === 'string' ? detail.messageId : null
+  if (!key) return null
+  const params =
+    detail?.params && typeof detail.params === 'object'
+      ? (detail.params as Record<string, string | number>)
+      : undefined
+  const text = translate(key, params)
+  return text === key || /\{[a-zA-Z][a-zA-Z0-9]*\}/.test(text) ? null : text
+}
+
+/**
  * The approver list (spec 04 PGS-323): who is waiting, what they asked for and why, with approve
  * at a chosen level or deny. The first decision closes the request, so a decided row stops showing
  * buttons instead of offering a second answer.
@@ -191,8 +208,8 @@ export function AccessRequestPanel({
       )
       setRequests(body.requests)
       setError(null)
-    } catch {
-      setError(translate('access.panel.failed'))
+    } catch (err) {
+      setError(refusalText(err, translate) ?? translate('access.panel.failed'))
     } finally {
       setLoading(false)
     }
@@ -214,8 +231,8 @@ export function AccessRequestPanel({
           { approve, level },
         )
         await load()
-      } catch {
-        setError(translate('access.panel.action-failed'))
+      } catch (err) {
+        setError(refusalText(err, translate) ?? translate('access.panel.action-failed'))
       } finally {
         setBusyId(null)
       }

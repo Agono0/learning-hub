@@ -145,7 +145,7 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options?: { quiet?: boolean }): Promise<boolean> => {
     if (!workspaceId) return
     try {
       const body = await apiGet<{ rows: SynthesisRow[]; total: number }>(
@@ -154,8 +154,10 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
       setRows(body.rows)
       setTotal(body.total)
       setError(null)
+      return true
     } catch {
-      setError(translate('synthesis.failed'))
+      if (!options?.quiet) setError(translate('synthesis.failed'))
+      return false
     }
   }, [workspaceId, translate])
 
@@ -172,8 +174,9 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
         'POST',
         body,
       )
-      setDone(message)
-      await load()
+      setDone(
+        (await load({ quiet: true })) ? message : `${message} ${translate('common.refresh-failed')}`,
+      )
     } catch {
       setError(translate('synthesis.failed-write'))
     }

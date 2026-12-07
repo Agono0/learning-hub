@@ -36,9 +36,9 @@
     "api/s/[publicId]/sitemap.xml",
     "api/share/[token]",
     "api/share/plan/view",
+    "api/v1/telemetry/crash",
     "api/verify/certificate",
-    "api/verify/exam-certificate",
-    "capture/share-target"
+    "api/verify/exam-certificate"
   ],
   "undeclared": [
     "api/academic-calendars",

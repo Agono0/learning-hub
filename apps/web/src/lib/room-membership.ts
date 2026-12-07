@@ -30,7 +30,13 @@ export function readRoomMembership(): RoomMembershipRecord {
 }
 
 export function writeRoomMembership(next: RoomMembershipRecord): void {
-  window.localStorage.setItem(ROOM_MEMBERSHIP_KEY, JSON.stringify(next))
+  // A refused write leaves the membership unrecorded on this device; the seat itself is held by
+  // the room, so a throw here would only break the heartbeat that calls it.
+  try {
+    window.localStorage.setItem(ROOM_MEMBERSHIP_KEY, JSON.stringify(next))
+  } catch {
+    // Recorded nowhere: the next heartbeat writes again.
+  }
 }
 
 /** The live membership, re-read on a storage change in another tab and on the heartbeat. */

@@ -8,6 +8,7 @@
  * plan-quality rationales. Those come from `packages/core` as written.
  */
 export const en: Record<string, string> = {
+  'fbStudio.methods.installed': 'Installed study methods',
   // Feedback Studio
   'fbStudio.tabs.label': 'Feedback studio sections',
   'fbStudio.tabs.practice': 'Practice',

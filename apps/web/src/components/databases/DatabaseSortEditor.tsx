@@ -104,7 +104,7 @@ export function DatabaseSortEditor({
           </button>
         </div>
       ))}
-      <label className="flex flex-wrap items-center gap-2 text-sm">
+      <label className="flex flex-wrap items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           className="min-h-11"

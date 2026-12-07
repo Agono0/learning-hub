@@ -11,6 +11,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "s4-s50": {
     "physiology.circadian.barLabel": "{hour}:00, {alertness}% alertness, {zone}",
+    "physiology.priming.empty": "No priming session recorded yet. A session is written when the pacer reaches the end of the time you chose.",
+    "physiology.priming.failed": "The priming history could not be loaded.",
+    "physiology.priming.loading": "Loading priming history…",
+    "physiology.priming.row": "{minutes, number} min · {cycles, number} cycles",
+    "physiology.priming.summary": "Sessions: {sessions, number} · Minutes paced: {minutes, number}",
+    "physiology.priming.title": "Priming sessions",
     "s4.failure.retry": "Try again",
   },
 })

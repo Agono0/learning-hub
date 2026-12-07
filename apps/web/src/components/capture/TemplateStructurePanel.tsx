@@ -91,7 +91,7 @@ export function TemplateStructurePanel() {
   return (
     <Panel title={k('title')} actions={<Wrench className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('schema')}</p>
           <TextArea
             label={k('body')}
@@ -149,7 +149,7 @@ export function TemplateStructurePanel() {
           )}
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('dynamic')}</p>
           <ul className="space-y-1 text-sm">
             {blocks.map((block, index) => {
@@ -184,7 +184,7 @@ export function TemplateStructurePanel() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={explicitLive}
@@ -217,7 +217,7 @@ export function TemplateStructurePanel() {
           </p>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('defaults')}</p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField

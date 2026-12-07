@@ -37,16 +37,29 @@ const overview = {
 
 let courseOverview: unknown = overview
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/learning', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/learning')>()
   return { ...actual, getCourseOverview: () => courseOverview }
+})
+
+// The route spends the plan from the unit the learner was placed at; nothing here is placed.
+vi.mock('@learning-hub/db/repos/placement', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/placement')>()
+  return { ...actual, latestPlacement: () => null }
 })
 
 vi.mock('@/lib/auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/auth')>()
   return {
     ...actual,
-    requirePrincipal: () => ({ kind: 'session', userId: 1, workspaceId: null, role: 'member' }),
+    requirePrincipal: () => ({
+      kind: 'session',
+      userId: 1,
+      actorId: 'actor-1',
+      workspaceId: null,
+      role: 'member',
+      isOwner: true,
+    }),
   }
 })
 

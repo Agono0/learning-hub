@@ -32,7 +32,7 @@ function validTimeZone(tz: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const tz = new URL(req.url).searchParams.get('tz') ?? 'UTC'
   if (!validTimeZone(tz)) {
     throw new ApiError(400, `invalid timezone "${tz}"; pass an IANA name such as Africa/Cairo`)

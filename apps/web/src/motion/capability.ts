@@ -36,6 +36,27 @@ export interface MotionCapability {
   cores?: number
 }
 
+/**
+ * The attribute the pre-paint script writes once it has run (`MOTION_INIT_SCRIPT`, inlined into
+ * `app/layout.tsx` beside the theme script). Its only job is to say that a synchronous capability
+ * read is available before the first paint, which is what lets a surface start hidden instead of
+ * hiding after it has already been painted.
+ */
+export const MOTION_READY_ATTRIBUTE = 'data-motion-ready'
+
+/**
+ * Mark the document as ready for a synchronous capability read. The inline script in `layout.tsx`
+ * does the same thing in one line before the first paint; this function is the same step for a
+ * caller that mounts the app itself (the browser render harness).
+ */
+export function markMotionReady(): void {
+  if (typeof document === 'undefined') return
+  document.documentElement.setAttribute(MOTION_READY_ATTRIBUTE, '')
+}
+
+/** The pre-paint script, inlined by `app/layout.tsx` ahead of the first paint. */
+export const MOTION_INIT_SCRIPT = `(function(){try{document.documentElement.setAttribute('${MOTION_READY_ATTRIBUTE}','')}catch(e){}})();`
+
 /** What the server and the first client frame see: nothing moves until we know better. */
 export const SERVER_CAPABILITY: MotionCapability = {
   tier: 'off',
@@ -125,11 +146,31 @@ export function useStillness(): boolean {
 }
 
 /**
- * The live capability of this device, starting conservative and upgrading after hydration.
+ * The capability to start from, before any effect has run.
+ *
+ * The server has no window, so it answers {@link SERVER_CAPABILITY} and the HTML it sends never
+ * hides anything: a page with no JS shows its content. On the client the pre-paint script has
+ * already marked the document, so the FIRST render - during hydration, or the first render of a
+ * surface after a client navigation - can read the real capability and a surface can hide itself
+ * in the same layout pass that commits it, before the browser paints it.
+ *
+ * Reading it here does not change what renders: `MotionSurface` writes no style during render
+ * (`initial={false}`), so the hydration output is identical either way and there is no mismatch.
+ * What changes is only whether the layout effect that hides the surface runs before the first paint
+ * or one paint late - the difference between an entrance and a flash of the finished page.
+ */
+export function initialMotionCapability(): MotionCapability {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return SERVER_CAPABILITY
+  if (!document.documentElement.hasAttribute(MOTION_READY_ATTRIBUTE)) return SERVER_CAPABILITY
+  return readMotionCapability()
+}
+
+/**
+ * The live capability of this device, starting from {@link initialMotionCapability}.
  * Re-reads when the OS motion preference, the pointer type or the viewport class changes.
  */
 export function useMotionCapability(): MotionCapability {
-  const [capability, setCapability] = useState<MotionCapability>(SERVER_CAPABILITY)
+  const [capability, setCapability] = useState<MotionCapability>(initialMotionCapability)
 
   useEffect(() => {
     const read = () => setCapability(readMotionCapability())

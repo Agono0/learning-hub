@@ -49,6 +49,9 @@ export const ar: Record<string, string> = {
   's61.coherence.complete.body':
     'حافظت على المنظّم {min} دقيقة على {rate} نفس في الدقيقة. مفيش حاجة هنا قاست قلبك؛ الخانات تحت بتعدّ دورات المنظّم والوقت اللي اشتغل فيه والنقرات اللي سجلتها.',
   's61.coherence.complete.review': 'ابدأ المراجعة',
+  's61.coherence.record.saving': 'بنسجّل الجلسة…',
+  's61.coherence.record.saved': 'اتسجلت في سجل التحضير.',
+  's61.coherence.record.failed': 'الجلسة دي مش اتسجلت.',
 
   's61.coherence.progress': 'تقدم الجلسة',
   's61.coherence.remaining': 'فاضل {m}:{s}',

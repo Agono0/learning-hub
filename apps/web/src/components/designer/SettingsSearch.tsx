@@ -158,4 +158,3 @@ export function SettingsSearch({
 }
 
 /** Rule 6: the field is highlighted for two seconds after the jump, still under reduced motion. */
-export const JUMP_HIGHLIGHT_MS = 2000

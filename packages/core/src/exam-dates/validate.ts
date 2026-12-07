@@ -23,6 +23,10 @@ function violation(
 
 const isBlank = (s: string | null | undefined): boolean => (s ?? '').trim() === ''
 
+/** The weight bounds the refusal names; the check below applies these same numbers. */
+const WEIGHT_MIN = 0
+const WEIGHT_MAX = 100
+
 /** Every problem with an exam date draft, or an empty list. */
 export function validateExamDate(draft: ExamDateDraft): ExamDateViolation[] {
   const out: ExamDateViolation[] = []
@@ -35,10 +39,10 @@ export function validateExamDate(draft: ExamDateDraft): ExamDateViolation[] {
   if (
     typeof draft.weight !== 'number' ||
     !Number.isFinite(draft.weight) ||
-    draft.weight < 0 ||
-    draft.weight > 100
+    draft.weight < WEIGHT_MIN ||
+    draft.weight > WEIGHT_MAX
   )
-    out.push(violation('weight', 'weight_invalid'))
+    out.push(violation('weight', 'weight_invalid', { min: WEIGHT_MIN, max: WEIGHT_MAX }))
   return out
 }
 

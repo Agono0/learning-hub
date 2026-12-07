@@ -14,7 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Callout, Panel, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15b-admin-console'
 
 interface AppliedMigration {
   id: number
@@ -100,7 +100,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
                     {migration.id} {migration.name}
                   </span>
                   <span className="text-tertiary" dir="ltr">
-                    {migration.appliedAt.slice(0, 10)}
+                    {typeof migration.appliedAt === 'string' ? migration.appliedAt.slice(0, 10) : ''}
                   </span>
                 </li>
               ))}

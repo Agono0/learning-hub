@@ -27,5 +27,11 @@ registerLaneCatalogs({
     "agenda.skip.done": "Hidden for today.",
     "agenda.skip.error": "Could not change this row. Try again.",
     "agenda.skip.undo": "Undo",
+    "agenda.verb.exam": "Prepare",
+    "agenda.verb.focus": "Start focus",
+    "agenda.verb.journal": "Reflect",
+    "agenda.verb.lesson": "Continue",
+    "agenda.verb.quest": "Work on quest",
+    "agenda.verb.review": "Review",
   },
 })

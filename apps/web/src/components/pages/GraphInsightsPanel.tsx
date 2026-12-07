@@ -56,6 +56,12 @@ const t0: Translate = (key, params) => {
  * Graph insight cards (spec 05 KNW-208, KNW-209) with the export actions (KNW-210). Cards come
  * from the graph route; the panel only decides which ones show, after quiet mode and dismissals,
  * and offers one action and one dismiss per card as the core says. Never a modal.
+ *
+ * Each action goes to the surface that already owns the thing the card is about, rather than to a
+ * second copy of it here: a report opens in the graph metrics panel (`onAction`), a pair opens in the
+ * common context panel (`onAction`), and "Repair links" is a link to the link index in developer
+ * settings, which is where the repair buttons are. The action used to be a button with no handler,
+ * so every card offered a click that did nothing.
  */
 export function GraphInsightsPanelView({
   cards,
@@ -64,6 +70,8 @@ export function GraphInsightsPanelView({
   onDismiss,
   onToggleQuiet,
   onExport,
+  onAction,
+  repairHref = '/settings/developer',
   t = t0,
 }: {
   cards: readonly InsightCard[]
@@ -72,6 +80,10 @@ export function GraphInsightsPanelView({
   onDismiss?: (card: InsightCard) => void
   onToggleQuiet?: () => void
   onExport?: (format: 'csv' | 'markdown') => void
+  /** Opens the report or the pair the card names, on the panel that already renders it. */
+  onAction?: (card: InsightCard) => void
+  /** Where "Repair links" goes: the link index section of developer settings. */
+  repairHref?: string
   t?: Translate
 }) {
   const small = pageCount < MIN_PAGES_FOR_CARDS
@@ -139,12 +151,24 @@ export function GraphInsightsPanelView({
                   {t(card.numberKey, { ...card.params, number: card.number })}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
-                  >
-                    {t(actions.action)}
-                  </button>
+                  {card.actionKey === 'insight.action.open-repair' ? (
+                    // Repairing links is the link index, which lives in developer settings: a plain
+                    // link, because that is another page and not a panel on this one.
+                    <a
+                      href={repairHref}
+                      className="inline-flex min-h-9 items-center rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
+                    >
+                      {t(actions.action)}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onAction?.(card)}
+                      className="min-h-9 rounded-lg border border-neutral-200/80 px-2 text-xs text-neutral-700 dark:border-neutral-700/70 dark:text-neutral-200"
+                    >
+                      {t(actions.action)}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onDismiss?.(card)}
@@ -172,9 +196,12 @@ const STORAGE_KEY = 'lh.graph.insights'
 /** The panel as the app mounts it: cards from the route, dismissals kept on this device. */
 export function GraphInsightsPanel({
   workspaceId = '',
+  onAction,
   t,
 }: {
   workspaceId?: string
+  /** Opens the report or the pair the card names, on the panel that already renders it. */
+  onAction?: (card: InsightCard) => void
   t?: Translate
 }) {
   const translate = t ?? t0
@@ -265,6 +292,7 @@ export function GraphInsightsPanel({
         onDismiss={dismiss}
         onToggleQuiet={() => save({ ...state, quietMode: !state.quietMode })}
         onExport={exportGraph}
+        onAction={onAction}
         t={translate}
       />
     </>

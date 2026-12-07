@@ -185,10 +185,3 @@ export function runRetentionPass(
 }
 
 /** The trash was emptied: audio in it stops counting toward the total. */
-export function markTrashEmptied(): boolean {
-  const ledger = read()
-  return write({
-    ...ledger,
-    entries: ledger.entries.filter((entry) => !entry.inTrash),
-  })
-}

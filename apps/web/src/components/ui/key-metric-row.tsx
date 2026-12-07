@@ -18,8 +18,12 @@ import { cn } from './lib'
 export interface KeyMetric {
   /** Small tertiary label (rendered as the `dt`). */
   label: string
-  /** The value itself — preformatted by the caller (units, decimals, dashes). */
-  value: string
+  /**
+   * The value itself — preformatted by the caller (units, decimals, dashes). A `ReactNode` rather
+   * than a string because a value that mixes a number with a unit has to be isolated LTR (`<bdi
+   * dir="ltr">`) on an RTL page, or bidi puts the unit before the number.
+   */
+  value: React.ReactNode
   /** Optional one-line explanation shown under the value. */
   hint?: string
 }

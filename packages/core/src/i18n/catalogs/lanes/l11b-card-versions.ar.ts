@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'l11b.versions.pageHistory': 'سجل الصفحة',
   'l11b.versions.toggle': 'السجل',
   'l11b.versions.cap': 'يُحفظ آخر {cap} إصدارًا. الأقدم يسقط.',
   'l11b.versions.none': 'لا إصدارات سابقة بعد. لم تُحرَّر هذه البطاقة.',

@@ -281,7 +281,7 @@ export function CalendarFeedPanel({ locale }: { locale?: string }): React.ReactE
           </legend>
           <div className="flex flex-wrap gap-3">
             {FEED_SCOPES.map((scope) => (
-              <label key={scope} className="flex items-center gap-2 text-sm text-secondary">
+              <label key={scope} className="flex items-center gap-2 text-sm text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   className="h-4 w-4"

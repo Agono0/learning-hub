@@ -13,7 +13,7 @@ import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-decide-')), 'db.sqlite')
 
 const VIEWER = 'actor-decide-viewer'
-const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) })
+const ctx = <P extends Record<string, string>>(params: P) => ({ params: Promise.resolve(params) })
 
 let workspaces: typeof import('@/server/handlers/workspaces/route')
 let pages: typeof import('@/server/handlers/pages/route')

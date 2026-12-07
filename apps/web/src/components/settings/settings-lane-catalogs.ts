@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_a7_history_settings } from '@learning-hub/core/i18n/catalogs/lanes/a7-history-settings'
 import { en as en_l11b_calendar_feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 import { en as en_l12_asset_credits } from '@learning-hub/core/i18n/catalogs/lanes/l12-asset-credits'
@@ -41,6 +42,7 @@ registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   'l5-owner-auth': en_l5_owner_auth,
   'l7-forms-export': en_l7_forms_export,
+  'm1-state-messages': en_m1_state_messages,
   's39-settings-states': en_s39_settings_states,
   's6a-settings': en_s6a_settings,
   'sync-queue': en_sync_queue,

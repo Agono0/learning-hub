@@ -11,7 +11,10 @@
  */
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { ReadingTextSample } from './ReadingTextSample'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -52,7 +55,7 @@ export function ReadingTypographyPanel() {
   const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-xl border border-border bg-panel p-3">
+    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3">
       <button
         type="button"
         aria-expanded={open}
@@ -68,10 +71,9 @@ export function ReadingTypographyPanel() {
           {ROWS.map((id) => (
             <EnumRow key={id} id={id} />
           ))}
-          {/* The sample is set in the reading text class, so the panel previews the change it makes. */}
-          <p className="lh-reading-text rounded-lg border border-line p-3 text-sm">
-            {t('settings.appearance.preview')}
-          </p>
+          {/* The same sample the settings page shows: one reading-text path, set in the class the
+              book uses, so this panel cannot preview something the page does not draw. */}
+          <ReadingTextSample className="rounded-lg border border-line p-3 text-sm" />
         </div>
       ) : null}
     </div>

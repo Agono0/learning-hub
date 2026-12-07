@@ -11,8 +11,14 @@ import { describe, expect, it } from 'vitest'
 import { SHELL_FREE_ROUTES, isShellFreeRoute, routePath } from '../src/print-route'
 
 describe('the routes that draw without the app shell', () => {
-  it('names the print route and nothing else', () => {
-    expect(SHELL_FREE_ROUTES).toEqual(['/print'])
+  it('names the document routes and nothing else', () => {
+    expect(SHELL_FREE_ROUTES).toEqual(['/print', '/courses/course/syllabus'])
+  })
+
+  it('matches the printable syllabus with the course and language it was asked for', () => {
+    expect(isShellFreeRoute('/courses/course/syllabus')).toBe(true)
+    expect(isShellFreeRoute('/courses/course/syllabus?id=7&lang=ar')).toBe(true)
+    expect(isShellFreeRoute('/courses/course/syllabus/')).toBe(true)
   })
 
   it('matches the print route with the sheet it was asked for', () => {
@@ -37,6 +43,8 @@ describe('the routes that draw without the app shell', () => {
       '/decks',
       '/printouts',
       '/pages/print',
+      '/courses/course',
+      '/courses/certificate',
       '/settings',
       '/p/page-1',
       '/inbox',

@@ -13,7 +13,7 @@
 import type { PrincipalState } from '@learning-hub/core/workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5e-principals'
 
 /** One tone per state, from the theme's own semantic tokens. */
 const TONE: Record<PrincipalState, string> = {

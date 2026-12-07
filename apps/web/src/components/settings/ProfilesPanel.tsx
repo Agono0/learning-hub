@@ -19,6 +19,7 @@ import { Button } from '@/ui'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export const PROFILES_STORAGE_KEY = 'lh-settings-profiles'
 
@@ -123,7 +124,12 @@ export function ProfilesPanel() {
   }
 
   return (
-    <section aria-labelledby="profiles-title" className="panel space-y-3" data-settings-profiles>
+    <GlassPanel
+      as="section"
+      aria-labelledby="profiles-title" data-settings-profiles
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <h2 id="profiles-title" className="text-base font-semibold">
         {t('s6a.profiles.title')}
       </h2>
@@ -183,6 +189,6 @@ export function ProfilesPanel() {
       <p role="alert" data-profiles-error className="text-sm text-danger-text">
         {error}
       </p>
-    </section>
+    </GlassPanel>
   )
 }
