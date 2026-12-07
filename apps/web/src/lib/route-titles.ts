@@ -31,6 +31,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/automations': 'shell.nav.automations',
   '/backup': 'shell.nav.backup',
   '/blueprints': 'route.title.blueprints',
+  '/pages': 'pagesWs.index.title',
   '/pages/designer': 'route.title.pages.designer',
   '/billing': 'route.title.billing',
   '/boards': 'shell.nav.boards',
