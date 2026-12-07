@@ -60,7 +60,6 @@ describe('GET /api/reading?fields=lean (#2378)', () => {
     const leanText = await (await route.GET(get('?limit=100&fields=lean'))).text()
     const fullBytes = Buffer.byteLength(fullText)
     const leanBytes = Buffer.byteLength(leanText)
-    // eslint-disable-next-line no-console
     console.log(
       `payload for ${DOCS} documents: full ${fullBytes} bytes, lean ${leanBytes} bytes (${(fullBytes / leanBytes).toFixed(0)}x smaller)`,
     )

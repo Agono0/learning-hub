@@ -77,7 +77,7 @@ export const ar: Record<string, string> = {
   'capture.mail.copied': 'نُسخ',
   'capture.mail.maskedHint': 'يُعرض جزء من العنوان فقط. النسخ يأخذ العنوان كاملًا.',
   'capture.mail.aliases': 'العناوين البديلة',
-  'capture.mail.aliasLimit': 'يمكنك أن تملك {max} عناوين بديلة. أوقف واحدًا لتضيف غيره.',
+  'capture.mail.aliasLimit': 'يمكنك أن تملك {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوانًا} other {# عنوان}}. أوقف واحدًا لتضيف غيره.',
   'capture.mail.aliasLabel': 'اسم هذا العنوان',
   'capture.mail.addAlias': 'أضف عنوانًا بديلًا',
   'capture.mail.aliasDestination': 'يُحفظ في',

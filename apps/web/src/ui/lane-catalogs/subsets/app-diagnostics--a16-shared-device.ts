@@ -22,5 +22,9 @@ registerLaneCatalogs({
     "outbound.rules": "Rules",
     "outbound.unavailable": "Not read: the outbound policy could not be loaded.",
     "outbound.urls": "URLs, classified",
+    "outbound.verdict.loopback": "loopback address",
+    "outbound.verdict.private": "private network",
+    "outbound.verdict.reserved": "reserved",
+    "outbound.verdict.unspecified": "unspecified address",
   },
 })

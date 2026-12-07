@@ -4,6 +4,7 @@
  * (spec 15.14).
  */
 import { describe, expect, it } from 'vitest'
+import { TRASH_RETENTION_DAYS } from '../src/history-rules/trash'
 import { mayModerate } from '../src/online/moderation'
 import {
   ALLOWLIST_ONLY_CAPABILITIES,
@@ -56,6 +57,7 @@ import {
   validateSlug,
   weekStartForLocale,
   workspaceCreatedResponse,
+  workspaceSettingDef,
   type InviteForAccept,
   type MemberRow,
   type WorkspaceEmptiness,
@@ -200,8 +202,12 @@ describe('capabilities (ADX-002)', () => {
     // Every capability a role can hold is on the screen; an allowlist-only one is not, because a
     // checkbox that cannot be saved would be a lie (rule 11), and an unlabelled one is not, because
     // the screen asks an admin to subtract powers by name (#2736).
+    // `'label' in c` is the narrowing the union needs: the catalog is `as const`, so a member
+    // declared without a label does not have the property at all, and reading it off the union is
+    // TS2339. The presence of the label is the rule (see `CapabilityDef.label`), so the filter says
+    // it in the same words the catalog does.
     expect(listed.sort()).toEqual(
-      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id) && c.label)
+      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id) && 'label' in c && c.label)
         .map((c) => c.id)
         .sort(),
     )
@@ -650,7 +656,7 @@ describe('workspace settings (ADX-005)', () => {
   it('flags a retention shortening for confirmation, never a lengthening (rule 5)', () => {
     expect(
       decideSettingWrite({
-        key: 'retentionTrashDays',
+        key: 'auditRetentionDays',
         value: 30,
         currentValue: 90,
         planId: 'free',
@@ -658,12 +664,27 @@ describe('workspace settings (ADX-005)', () => {
     ).toMatchObject({ allowed: true, needsConfirmation: true })
     expect(
       decideSettingWrite({
-        key: 'retentionTrashDays',
-        value: 90,
-        currentValue: 30,
+        key: 'auditRetentionDays',
+        value: 200,
+        currentValue: 90,
         planId: 'free',
       }),
     ).toMatchObject({ allowed: true, needsConfirmation: false })
+  })
+
+  it('refuses a period the deletion policy fixes, and names the policy (#3811)', () => {
+    const decision = decideSettingWrite({
+      key: 'retentionTrashDays',
+      value: 90,
+      currentValue: 30,
+      planId: 'free',
+    })
+    expect(decision.allowed).toBe(false)
+    expect(decision.reason).toMatch(/fixed at 30 days/)
+    // The number a workspace reads is the one the purge and the restore window use, so the registry
+    // cannot drift from the constant that does the work.
+    expect(workspaceSettingDef('retentionTrashDays')?.default).toBe(TRASH_RETENTION_DAYS)
+    expect(workspaceSettingDef('retentionTrashDays')?.fixedByPolicy).toBe(true)
   })
 
   it('lets a member’s own choice win over the workspace default (rule 3)', () => {

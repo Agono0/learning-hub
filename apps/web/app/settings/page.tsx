@@ -1367,7 +1367,7 @@ export default function SettingsPage() {
                     },
                     {
                       id: 'curriculum_nudge',
-                      label: t('settings.reminders.kind.curriculum_nudge'),
+                      label: t('settings.reminders.kind.curriculum_nudge', { days: 2 }),
                     },
                   ].map((kind) => (
                     <Toggle

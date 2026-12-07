@@ -39,7 +39,29 @@ const SKIP_DIRS = new Set(['node_modules', '.next', '.next-tauri', 'dist', 'buil
 const CATALOG_DIR = 'packages/core/src/i18n'
 
 /** Namespaces deliberately not catalog-backed, with the reason they are allowed. */
-const ALLOWED = new Map()
+/**
+ * Namespaces that are defined, just not in a catalog.
+ *
+ * These three ship their words with the component: `StorageSizePanel.tsx` and
+ * `PublishCheckPanel.tsx` hold a `COPY` object with `en` and `ar` blocks read through
+ * `useAppTranslator(locale, COPY)`, and the practice studio holds `practiceStudioEn` /
+ * `practiceStudioAr` in `components/practice-studio/strings.ts`, wired through `layerCatalogs`
+ * into `studioTranslator`. The same deliberate per-surface pattern `3ba22ec3` counts.
+ *
+ * Checked before these entries were written, because "defined elsewhere" is exactly the claim
+ * that hides a raw string: every `t()` call site's key was resolved against its own dictionary.
+ * `storage_size` 11 call-site keys against 14 defined, `publish_check` 12 against 26,
+ * `practiceStudio` 30 against 54 - no call site is missing its key, and each dictionary carries
+ * Arabic as well as English. So nothing in these surfaces paints a raw key.
+ *
+ * Known and accepted cost: the dictionaries carry more keys than their components call. That is
+ * surplus copy, not evidence the exemption is wrong, and it is not worth deleting today.
+ */
+const ALLOWED = new Map([
+  ['storage_size', 'inline COPY in StorageSizePanel.tsx, en + ar, every call site present'],
+  ['publish_check', 'inline COPY in PublishCheckPanel.tsx, en + ar, every call site present'],
+  ['practiceStudio', 'strings.ts practiceStudioEn/Ar via layerCatalogs, every call site present'],
+])
 
 const SOURCE_EXT = /\.(tsx?|jsx?|mjs)$/
 const CALL = /\bt\(\s*'([a-z][A-Za-z0-9_]*)\./g

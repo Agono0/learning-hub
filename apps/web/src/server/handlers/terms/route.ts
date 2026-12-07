@@ -265,7 +265,8 @@ export const POST = withRoute(async (req: Request) => {
     case 'card': {
       // TXM-005. `termToCard` refuses a term with no definition, because a card that teaches
       // nothing is worse than no card; the refused ids come back so the reader is told which.
-      const deck = findOrCreateDeck(GLOSSARY_DECK, { emoji: GLOSSARY_DECK_EMOJI })
+      // Terms are workspace-scoped, so the deck a term becomes a card in belongs to that workspace.
+      const deck = findOrCreateDeck({ workspaceId }, GLOSSARY_DECK, { emoji: GLOSSARY_DECK_EMOJI })
       const items: { termId: string; front: string; back: string }[] = []
       const refused: string[] = []
       for (const id of input.ids) {

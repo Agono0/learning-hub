@@ -946,6 +946,7 @@ export function convertSq3rToCards(
             name: deckName,
             description: `SQ3R active-reading questions from "${source.title}"`,
             emoji: '📖',
+            workspaceId: opts.workspaceId,
           })
           .returning()
           .all()
@@ -970,6 +971,7 @@ export function convertSq3rToCards(
           },
           tags: ['sq3r'],
           source: `sq3r:${source.id}`,
+          workspaceId: opts.workspaceId,
           due: now,
           createdAt: now,
         })

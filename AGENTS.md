@@ -115,13 +115,19 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub â€” only clean up the local clone, leaving
     `main` as the sole persistent local branch.
-
 20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
     null or empty, the empty value matches every row and the check clears work it never looked at.
     Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
     --since=<verdict time> -- <paths>` with the paths taken from a JSON field that is null on many
     commits matches every commit, so "a commit touched this file after the verdict" was true for
     nearly every issue the check was run on, and the count it produced was worthless.
+
+21. **A folded close lands once, not twice.** Re-applying a close onto a
+    `main` that has since gained the same change produces a duplicate rather
+    than a conflict, and a duplicate of a returning block is silent: the first
+    return wins and the second never runs, so it compiles and passes every
+    gate while its contents are dead. Check that there is exactly one of the
+    thing, not that your change is present.
 
 ### Rule enforcement table
 
@@ -147,6 +153,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
+| 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
 
 ## 4. Workflow
 

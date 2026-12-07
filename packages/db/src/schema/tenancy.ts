@@ -19,23 +19,35 @@ export type TenancyDecision =
   | { readonly owns: 'global'; readonly reason: string }
 
 /**
- * The content family. Every table here is the learner's own material, so every row belongs to the
- * workspace that owns it; none of them is reference data shared across workspaces.
+ * The content family. Most of these tables hold the learner's own material, so their rows belong to
+ * the workspace that owns them. Three do not: an image, a saved query and a deck preset are things
+ * the install offers rather than things a workspace owns, and each says why below. Their tables carry
+ * the nullable `workspace_id` column because the family was given one column at a time, but no writer
+ * fills it, and the check fails if one ever starts to.
  */
 export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
   notes: { owns: 'workspace' },
   note_links: { owns: 'workspace' },
   note_bullets: { owns: 'workspace' },
   decks: { owns: 'workspace' },
-  saved_selections: { owns: 'workspace' },
+  saved_selections: {
+    owns: 'global',
+    reason: 'A saved query is a filter over the install, not a row of content; it names nothing a workspace owns.',
+  },
   deck_settings_undos: { owns: 'workspace' },
-  deck_presets: { owns: 'workspace' },
+  deck_presets: {
+    owns: 'global',
+    reason: 'A preset is a set of deck options offered to every workspace; it owns no cards and no deck.',
+  },
   card_content_versions: { owns: 'workspace' },
   cards: { owns: 'workspace' },
   card_replace_undos: { owns: 'workspace' },
   revlog: { owns: 'workspace' },
   revlog_undos: { owns: 'workspace' },
-  images: { owns: 'workspace' },
+  images: {
+    owns: 'global',
+    reason: 'The image registry stores bytes referenced by cards in any workspace; the card carries the ownership, not the file.',
+  },
 }
 
 /**

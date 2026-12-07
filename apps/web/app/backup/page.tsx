@@ -635,6 +635,9 @@ export default function BackupPage() {
         }
       />
 
+      {/* #2383: the vault is not in this file and the page never said so. */}
+      <p className="text-sm text-tertiary">{t('s4.el.backup.vault.note')}</p>
+
       {/* Free Serverless Cloud Sync */}
       <div className="panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

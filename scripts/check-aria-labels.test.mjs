@@ -8,7 +8,7 @@
  * labels in this repository as defects.
  */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -266,6 +266,15 @@ test('a path in the exclusion list drops its names, and the drop is printed', ()
     const scripts = join(dir, 'scripts')
     mkdirSync(scripts, { recursive: true })
     writeFileSync(join(scripts, 'check-aria-labels.mjs'), readFileSync(SCRIPT, 'utf8'))
+    // The gate imports from scripts/lib, so the fixture root has to carry that directory too.
+    // Copying only the script made this case assert against a module-resolution trace instead of
+    // the exclusion it is named for, from #5702 until now (#5213).
+    const fixtureLib = join(scripts, 'lib')
+    mkdirSync(fixtureLib, { recursive: true })
+    for (const name of readdirSync(join(here, 'lib'))) {
+      if (name.endsWith('.mjs'))
+        writeFileSync(join(fixtureLib, name), readFileSync(join(here, 'lib', name)))
+    }
     const fixtureDir = join(dir, 'apps/web/src/components/accessibility')
     mkdirSync(fixtureDir, { recursive: true })
     writeFileSync(

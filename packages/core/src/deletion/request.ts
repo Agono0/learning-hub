@@ -88,7 +88,13 @@ export function openRequest(input: {
 
   const plan = deletionPlan(input.counts, input.registry)
   const scoped = input.scope === 'account' ? plan : narrowToScope(plan, input.scope)
-  if (scoped.deletes.length === 0 || scoped.deletes.every((line) => line.count === 0)) {
+  // The refusal is for "nothing here is this account's", which is what `scope-not-deletable` was
+  // written for: a request against content that belongs to someone else. It is not for "the rows are
+  // anonymised or retained rather than deleted". An account whose only content is a page that would
+  // be anonymised still has an account to delete, and refusing it told the person their own account
+  // was not theirs (#3811).
+  const holds = [...scoped.deletes, ...scoped.anonymises, ...scoped.keeps]
+  if (!holds.some((line) => line.count > 0)) {
     return { ok: false, reason: 'scope-not-deletable' }
   }
 

@@ -31,19 +31,32 @@
  *
  *   node scripts/check-baseline-quantity.mjs           # report and exit 1 on a finding
  *   node scripts/check-baseline-quantity.mjs --list    # every entry, for a reader
- *   node scripts/check-baseline-quantity.mjs --write   # confirm count and measured date against the tree
+ *   node scripts/check-baseline-quantity.mjs --write   # take the count from each baseline file
+ *   node scripts/check-baseline-quantity.mjs --restamp=scripts/x-baseline.json
+ *                                                      # I ran this entry's command today
  *
- * `--write` is the mechanical refresh: it takes the count from each baseline file and stamps the
- * date it confirmed it against the tree, so no human edits a number. It refuses to run when a
- * baseline file has no entry, an entry's `measuredBy` is missing, or an entry has no `command` -
- * refreshing a number nobody can re-measure would record a measurement that cannot be repeated -
- * and it prints every entry it changed so the diff is reviewable.
+ * `--write` takes the count from each baseline file, so no human edits a number, and it moves that
+ * entry's date only when the count actually changed - a number that changed was measured by
+ * definition. It refuses to run when a baseline file has no entry, an entry's `measuredBy` is
+ * missing, or an entry has no `command`: refreshing a number nobody can re-measure would record a
+ * measurement that cannot be repeated. It prints every entry it changed, so the diff is reviewable.
+ *
+ * `--restamp` is the only way a date moves while the number stays the same, and it says so out
+ * loud: a person ran that entry's recorded command today and the number came back identical.
+ * Reading a file is not running its command, so `--write` must never advance a date by itself. It
+ * used to advance every entry whose date was not today, which is the quiet restamping the date and
+ * the command exist to prevent: the age column then says a number was measured today when nothing
+ * measured it.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// `LH_BASELINE_ROOT` lets the test run this script against a fixture tree, so the write path - the
+// one that records numbers - has cases of its own instead of being exercised only on the real tree.
+const root = process.env.LH_BASELINE_ROOT
+  ? resolve(process.env.LH_BASELINE_ROOT)
+  : dirname(dirname(fileURLToPath(import.meta.url)))
 const REGISTRY = join(root, 'scripts/baseline-quantities.json')
 /** Metadata keys that are not units. Anything else in a map-shaped baseline counts as one unit. */
 const META = new Set([
@@ -167,7 +180,20 @@ for (const [file, entry] of Object.entries(registry)) {
     findings.push(`${file}: registry says ${entry.count} ${entry.unit}, the file holds ${actual}`)
 }
 
-if (process.argv.includes('--write')) {
+/** Entries a person says they re-measured today, named by `--restamp=<baseline file>`. */
+const restamp = process.argv
+  .filter((a) => a.startsWith('--restamp='))
+  .flatMap((a) => a.slice('--restamp='.length).split(','))
+  .map((f) => f.trim())
+  .filter(Boolean)
+
+if (process.argv.includes('--write') || restamp.length) {
+  for (const file of restamp) {
+    if (!(file in registry)) {
+      console.log(`${file}: --restamp names no entry in scripts/baseline-quantities.json`)
+      process.exit(1)
+    }
+  }
   // Refuse before touching anything: an unregistered file or an unmeasured entry is a structural gap
   // that a refresh would hide, not fix.
   const structural = findings.filter(
@@ -206,11 +232,16 @@ if (process.argv.includes('--write')) {
       )
       continue
     }
-    if (actual !== entry.count || entry.measured !== today) {
+    if (actual !== entry.count) {
       changed.push(
         `${file}: ${entry.count} -> ${actual} ${entry.unit}, measured ${entry.measured ?? 'none'} -> ${today}`,
       )
       entry.count = actual
+      entry.measured = today
+    } else if (restamp.includes(file)) {
+      changed.push(
+        `${file}: count unchanged at ${actual} ${entry.unit}, measured ${entry.measured ?? 'none'} -> ${today}`,
+      )
       entry.measured = today
     }
   }
@@ -223,7 +254,9 @@ if (process.argv.includes('--write')) {
     process.exit(1)
   }
   if (!changed.length) {
-    console.log('baseline quantities: every entry already matches the tree')
+    console.log(
+      'baseline quantities: every count already matches the tree, and no date was touched - a date moves only when its number changed or --restamp names it',
+    )
     process.exit(0)
   }
   writeFileSync(REGISTRY, `${JSON.stringify(doc, null, 2)}\n`)

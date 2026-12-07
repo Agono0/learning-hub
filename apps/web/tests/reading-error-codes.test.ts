@@ -6,12 +6,26 @@ import {
   READING_ERROR_DEFAULT_KEY,
   READING_ERROR_KNOWN_CODES,
   readingCodeKey,
+  readingErrorMessage,
   readingErrorText,
   readReadingFailure,
 } from '../src/components/reading/reading-errors'
+import { HubApiError } from '../src/lib/transport'
 
 /** The Arabic translator the panels use, reduced to the catalog lookup. */
 const tAr = (key: string) => ar[key] ?? key
+
+/** The same lookup with the numbers filled in, the way the panels' translator does it. */
+const tArFilled = (key: string, params?: Record<string, string | number>) => {
+  const text = ar[key] ?? key
+  if (!params) return text
+  return Object.entries(params).reduce(
+    (acc, [name, value]) => acc.split(`{${name}}`).join(String(value)),
+    text,
+  )
+}
+
+const FILE_TOO_LARGE = 's5.reading-callers.error.code.file_too_large'
 
 describe('reading error codes', () => {
   it('keeps the client and the handlers on the same code list, each with both sentences', () => {
@@ -63,5 +77,52 @@ describe('reading error codes', () => {
     expect(coded).toEqual({ status: 404, code: 'not_a_book', message: 'not a book' })
     const bare = await readReadingFailure(new Response('boom', { status: 500 }))
     expect(bare).toEqual({ status: 500, code: undefined, message: null })
+  })
+
+  it('fills the number a coded failure names', () => {
+    const text = readingErrorText(tArFilled, {
+      status: 413,
+      code: 'file_too_large',
+      params: { mb: 50 },
+    })
+    expect(text).toBe(ar[FILE_TOO_LARGE].replace('{mb}', '50'))
+    expect(text).not.toContain('{mb}')
+  })
+
+  it('reads the number off a caught error the same way it reads it off a response', () => {
+    const error = new HubApiError(
+      413,
+      'file exceeds the 50MB upload limit',
+      { params: { mb: 50 } },
+      'file_too_large',
+    )
+    expect(readingErrorMessage(error, tArFilled, READING_ERROR_DEFAULT_KEY)).toBe(
+      ar[FILE_TOO_LARGE].replace('{mb}', '50'),
+    )
+  })
+
+  it('falls back rather than print a placeholder with no value behind it', () => {
+    const text = readingErrorText(tArFilled, {
+      status: 413,
+      code: 'file_too_large',
+      message: 'English',
+    })
+    expect(text).toBe('English')
+    expect(text).not.toContain('{mb}')
+  })
+
+  it('reads the params off the response envelope', async () => {
+    const failure = await readReadingFailure(
+      Response.json(
+        {
+          error: 'file exceeds the 50MB upload limit',
+          detail: { params: { mb: 50 } },
+          code: 'file_too_large',
+        },
+        { status: 413 },
+      ),
+    )
+    expect(failure.params).toEqual({ mb: 50 })
+    expect(readingErrorText(tArFilled, failure)).toBe(ar[FILE_TOO_LARGE].replace('{mb}', '50'))
   })
 })

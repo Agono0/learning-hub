@@ -114,8 +114,8 @@ describe('the history on the vault screen', () => {
   it('explains a pin the pin limit refused, at the list it refused', async () => {
     seedBrowser(await seedVault())
     await openTheNote()
-    // Ten of the kept revisions are pinned, so the only revisions still offered a pin are the one
-    // revision left unpinned and the version in force (which is not a revision and refuses).
+    // Ten of the kept revisions are pinned, so the only control left is the one revision still
+    // unpinned. The version in force is not a revision and is offered no control at all.
     const pins = await screen.findAllByTestId('vault-history-pin')
     expect(screen.queryByText(/You can pin up to/)).toBeNull()
     // The list is newest first, so the last control is the oldest revision.

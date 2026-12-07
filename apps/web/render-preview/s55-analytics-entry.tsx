@@ -201,7 +201,6 @@ void (async () => {
   // The whole English catalog, registered the way `src/server/register-catalogs.ts` does it: the
   // browser only fills lanes in after mount, so a shot taken at once would photograph key names.
   registerWholeEnglish(englishCatalog)
-  {
   createRoot(document.getElementById('root') as HTMLElement).render(
     <QueryClientProvider client={client}>
       <main className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
@@ -209,5 +208,4 @@ void (async () => {
       </main>
     </QueryClientProvider>,
   )
-  }
 })()

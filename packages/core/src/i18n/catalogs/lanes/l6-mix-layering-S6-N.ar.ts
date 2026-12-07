@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
   'l6.mix.replaced': 'تم استبدال «{name}».',
   'l6.mix.refused.emptyName': 'اكتب اسمًا للمزيج أولًا.',
   'l6.mix.refused.noChannels': 'أضف صوتًا واحدًا على الأقل قبل حفظ المزيج.',
-  'l6.mix.refused.atCap': 'يمكنك الاحتفاظ بـ {max} مزيجات. احذف واحدًا لتحفظ آخر.',
+  'l6.mix.refused.atCap': 'يمكنك الاحتفاظ بـ {max, plural, zero {صفر مزيج} one {مزيج واحد} two {مزيجين} few {# مزيجات} many {# مزيجًا} other {# مزيج}}. احذف واحدًا لتحفظ آخر.',
   'l6.mix.apply': 'تطبيق',
   'l6.mix.applyLabel': 'تطبيق المزيج {name}',
   'l6.mix.applied': 'تم تطبيق «{name}». بقي مستوى الصوت كما كان.',

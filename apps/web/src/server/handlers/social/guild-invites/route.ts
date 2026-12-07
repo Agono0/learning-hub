@@ -140,5 +140,7 @@ export const POST = withRoute(async (req: Request) => {
 
   const res = leaveGuildChecked(body.alias, body.successor)
   if (!res.ok) return Response.json({ ok: false, error: res.error }, { status: 409 })
-  return Response.json({ ok: true })
+  // PLN-233 rule 3: the share stays live and the leaver is told, with the share id the withdraw
+  // endpoint takes. The sentence the leaving screen shows is copy and is not written here.
+  return Response.json({ ok: true, liveGroupShares: res.liveGroupShares })
 })

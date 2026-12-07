@@ -15,7 +15,7 @@ import { getMasterGain, getSharedAudioContext } from './audio-graph'
  * assumed allowed, with no message (AMB-4501 rule 5). A native shell can
  * register a provider that does know.
  */
-let deviceSoundProvider: () => DeviceSound = () => ({ silent: null, headphones: false })
+const deviceSoundProvider: () => DeviceSound = () => ({ silent: null, headphones: false })
 
 export function readDeviceSound(): DeviceSound {
   return deviceSoundProvider()

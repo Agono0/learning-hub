@@ -13,6 +13,7 @@ registerLaneCatalogs({
     "l11c.link.address": "Address",
     "l11c.link.confirm": "This opens an external page. Allow it once on this device?",
     "l11c.link.mismatch": "The text names a different site than this address. Check the address before you open it.",
+    "l11c.link.refused.invalid": "The address is not a readable web address.",
     "l11c.link.text": "Link text",
   },
 })

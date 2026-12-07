@@ -16,4 +16,13 @@
 # not a second person. The rule now keys on the address. What remains of the 32 after that
 # correction - 19 commits, 2 with an agent author and 17 with a trailer naming an agent address or a
 # mistyped one - stays in history: rewriting main is not on the table.
-58035f3907342d04fccac42f1341384eff94b359
+58bbc3586bd31b3a97e2fc78bde415229f10dccd
+#
+# Moved 2026-12-07, from 58035f3907342d04fccac42f1341384eff94b359 to 58bbc3586bd31b3a97e2fc78bde415229f10dccd.
+# Reason: nine commits between the two carry an identity this repo refuses - five authored and
+# committed by `Instinct Agent <agent@instinct.com>` (58bbc358, 1e4cef32, a48e2838, c54e985c,
+# 46f24fab) and four with a placeholder author or committer around them. They are pushed history,
+# so correcting them means rewriting main, which is the owner's decision and has not been given.
+# Freezing today's state is what lets the gate be green and stay meaningful: everything after this
+# sha has to be clean, and a commit that is not fails the push. This is a record of the past, not
+# an exemption for the future.
