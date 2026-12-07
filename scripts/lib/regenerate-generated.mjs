@@ -202,10 +202,17 @@ export function regenerateGeneratedFiles({
             .slice(0, 8)
             .map((l) => l.slice(0, 80))
         : []
-      detail.push({ file, added: Number(added) || 0, removed: Number(removed) || 0, rows })
-      log(
-        `regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${rows.length ? ` [${rows.join(' | ')}]` : ''}`,
-      )
+      // A surface manifest is a lane list, so the record says which lanes moved rather than how many
+      // lines did. A silent regeneration would hide whose surface change caused the drift, which is
+      // the one property the refusal had that is worth keeping.
+      const lanes = file.endsWith('-lanes.ts')
+        ? laneDelta(safeShow(file, tree), safeShow(file, nextTree))
+        : null
+      detail.push({ file, added: Number(added) || 0, removed: Number(removed) || 0, rows, lanes })
+      const moved = lanes
+        ? `; ${lanes.from} to ${lanes.to} lanes${lanes.added.length ? `, added ${lanes.added.join(', ')}` : ''}${lanes.removed.length ? `, removed ${lanes.removed.join(', ')}` : ''}`
+        : ''
+      log(`regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${moved}${rows.length ? ` [${rows.join(' | ')}]` : ''}`)
     }
     return { tree: nextTree, regenerated: detail }
   } finally {
@@ -216,6 +223,28 @@ export function regenerateGeneratedFiles({
     }
   }
 }
+
+/** The lane ids a surface manifest names, in order, so a regeneration can say which ones moved. */
+function laneIds(body) {
+  const out = []
+  for (const line of body.split('\n')) {
+    const m = line.match(/^\s*'([^']+)',?\s*$/)
+    if (m) out.push(m[1])
+  }
+  return out
+}
+
+function laneDelta(before, after) {
+  const a = laneIds(before)
+  const b = laneIds(after)
+  return {
+    from: a.length,
+    to: b.length,
+    added: b.filter((x) => !a.includes(x)),
+    removed: a.filter((x) => !b.includes(x)),
+  }
+}
+
 
 /** Lines the branch added, per file, so the guard can ask whether a lost line was the branch's own. */
 function branchAddedLines({ repo, mainSha, headSha }) {
