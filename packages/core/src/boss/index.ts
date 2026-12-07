@@ -4,8 +4,6 @@
  * Derives combat progress, hits, criticals, and damage directly from review log events.
  * Connects spaced repetition performance to epic boss battles without extra grind.
  */
-import { z } from 'zod'
-
 export interface BossProfile {
   key: string
   name: string
@@ -117,13 +115,107 @@ export function calculateCombatTurn(
   }
 }
 
-export const bossBattleStateSchema = z.object({
-  id: z.number().optional(),
-  bossKey: z.string(),
-  currentHp: z.number(),
-  maxHp: z.number(),
-  playerHp: z.number(),
-  status: z.enum(['active', 'victory', 'defeat']),
-})
+export type BossBattleStatus = 'active' | 'victory' | 'defeat'
 
-export type BossBattleState = z.infer<typeof bossBattleStateSchema>
+const BOSS_BATTLE_STATUSES: readonly BossBattleStatus[] = ['active', 'victory', 'defeat']
+
+export interface BossBattleState {
+  id?: number
+  bossKey: string
+  currentHp: number
+  maxHp: number
+  playerHp: number
+  status: BossBattleStatus
+}
+
+/** One validation problem: the field, and what is wrong with it. */
+interface BossIssue {
+  path: (string | number)[]
+  message: string
+}
+
+/**
+ * Validate one battle state. Every hit point is a finite number and may be negative - the schema
+ * never bounded them, and a state captured mid-turn can sit below zero before the engine ends it.
+ * `id` is the only optional field, and an absent one is left out of the parsed object rather than
+ * carried as `undefined`.
+ */
+export function validateBossBattleState(
+  raw: unknown,
+): { data: BossBattleState } | { issues: BossIssue[] } {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { issues: [{ path: [], message: 'Expected an object' }] }
+  }
+  const record = raw as Record<string, unknown>
+  const issues: BossIssue[] = []
+
+  let id: number | undefined
+  if (record.id !== undefined) {
+    if (typeof record.id !== 'number' || !Number.isFinite(record.id)) {
+      issues.push({ path: ['id'], message: 'Expected a finite number' })
+    } else {
+      id = record.id
+    }
+  }
+
+  if (typeof record.bossKey !== 'string') {
+    issues.push({ path: ['bossKey'], message: 'Expected a string' })
+  }
+
+  const numbers: Record<string, number> = {}
+  for (const field of ['currentHp', 'maxHp', 'playerHp'] as const) {
+    const value = record[field]
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push({ path: [field], message: 'Expected a finite number' })
+    } else {
+      numbers[field] = value
+    }
+  }
+
+  if (
+    typeof record.status !== 'string' ||
+    !BOSS_BATTLE_STATUSES.includes(record.status as BossBattleStatus)
+  ) {
+    issues.push({
+      path: ['status'],
+      message: `Expected one of ${BOSS_BATTLE_STATUSES.join(' | ')}`,
+    })
+  }
+
+  if (issues.length > 0) return { issues }
+
+  const data: BossBattleState = {
+    bossKey: record.bossKey as string,
+    currentHp: numbers.currentHp,
+    maxHp: numbers.maxHp,
+    playerHp: numbers.playerHp,
+    status: record.status as BossBattleStatus,
+  }
+  if (id !== undefined) data.id = id
+  return { data }
+}
+
+/**
+ * The shape the callers use: `safeParse` reports, `parse` throws. Unknown keys are dropped, as the
+ * object schema dropped them.
+ */
+export const bossBattleStateSchema = {
+  safeParse(
+    raw: unknown,
+  ):
+    | { success: true; data: BossBattleState }
+    | { success: false; error: { issues: readonly BossIssue[] } } {
+    const parsed = validateBossBattleState(raw)
+    if ('issues' in parsed) return { success: false, error: { issues: parsed.issues } }
+    return { success: true, data: parsed.data }
+  },
+  parse(raw: unknown): BossBattleState {
+    const parsed = validateBossBattleState(raw)
+    if ('issues' in parsed) {
+      const first = parsed.issues[0]
+      const where = first.path.length > 0 ? first.path.join('.') : '(root)'
+      throw new Error(`Invalid boss battle state at ${where}: ${first.message}`)
+    }
+    return parsed.data
+  },
+}
