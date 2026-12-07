@@ -22,7 +22,6 @@ import {
   BREATH_SECONDS,
   FRICTION_PROMPT,
   phoneProtocolChecklist,
-  finishTimeVisibility,
   tickGate,
   createFrictionGate,
   type FrictionGate,
@@ -51,7 +50,7 @@ import {
 import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
-import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
+import { Button, IconButton, PageHeader, SelectField, useToast } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { EmptyState, Skeleton } from '@/ui'
@@ -92,7 +91,6 @@ import {
 } from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
 import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
-import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
 import { SiteBlockList } from '@/components/focus/SiteBlockList'
@@ -400,13 +398,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     if (name) setTask(name.slice(0, 200))
   }, [])
   const [protocol, setProtocol] = useState<Record<string, boolean>>({})
-  // Hydration-safe: the finish line depends on the wall clock, which can never
-  // match the prerendered HTML — compute it after mount (null until then).
-  const [finishLine, setFinishLine] = useState<string | null>(null)
-  useEffect(() => {
-    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
-  }, [draftMinutes])
-
   // ── Max Focus state ──
   const [maxMinutes, setMaxMinutes] = useState(45)
   const [maxTask, setMaxTask] = useState('')
@@ -889,6 +880,18 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
+  // A block that is waiting to start owns the length: the card starts the same session the block
+  // would, so it does not offer a second answer beside it (`FocusBlockCard.blockMinutes`).
+  const waitingBlockMinutes = plan.current
+    ? Math.max(
+        1,
+        Math.round(
+          (new Date(plan.current.endsAt).getTime() - new Date(plan.current.startsAt).getTime()) /
+            60_000,
+        ),
+      )
+    : null
+
   return (
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
@@ -927,13 +930,14 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           leaves the page and there is no second card to hand over to. */}
       {activeTab === 'standard' && (
         <FocusBlockCard
-          minutes={minutes}
+          minutes={waitingBlockMinutes ?? minutes}
           onMinutes={setMinutes}
+          blockMinutes={waitingBlockMinutes}
           task={task}
           onTask={setTask}
           onStart={() =>
             startSession.mutate({
-              plannedMinutes: minutes,
+              plannedMinutes: waitingBlockMinutes ?? minutes,
               task: task.trim() || undefined,
               protocol: protocolTicks(),
             })
@@ -964,7 +968,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   t={tShared}
                   locale={locale ?? 'en'}
                   numerals={numeralsPref}
-                  planChanged={planChanged}
+                  planChanged={planChanged && session !== null}
                   onStart={(view) => {
                     const start = startFromBlock(view)
                     setMinutes(start.plannedMinutes)
@@ -984,6 +988,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 />
               </>
             )}
+
+      {planNote !== null && (
+        <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+          {planNote}
+        </p>
+      )}
 
       {/* The immersive scene plays here during a block and can be turned off (AMB-046). */}
       <ImmersiveFocusScene running={session !== null} />
@@ -1117,6 +1127,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 onLeaveRoom={() => writeRoom(leaveRoom())}
               />
 
+<<<<<<< HEAD
               {!running && lifecyclePhase === 'draft' && (
                 // On a phone the summary's Start is the one control that starts a session, and the
                 // task it starts on is the field in this panel: at phone width the panel comes first
@@ -1185,6 +1196,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 </MotionSurface>
               )}
 
+=======
+>>>>>>> c17855e76 (feat(focus): one start, one length, one sentence per thing)
               {quick.active && (
                 <FocusTrap
                   active
