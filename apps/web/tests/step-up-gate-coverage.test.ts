@@ -19,7 +19,7 @@
  * Nothing here runs a route or a gate. The check is over source text: a handler that names the
  * action and calls a gate.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -59,24 +59,24 @@ function sources(dir: string, root: string): Source[] {
 const SOURCES: Source[] = ROOTS.flatMap((root) => sources(root, join(here, '..')))
 
 /**
- * Where a gate has to be declared to count: this repo's own source, not a dependency.
+ * Where a gate has to be declared to count: the two modules that own gates, and not a dependency.
+ *
+ * `packages/core/src/auth` holds the rules and the decisions (`stepUpDecision` is at `step-up.ts:105`);
+ * `apps/web/src/server/handlers` is the layer that asks for them, and is where the deleted
+ * `step-up-gate.ts` lived, so this pair would have caught #7022 on the commit that removed it.
+ *
+ * Deliberately not the whole source tree: that is 8,490 files against these 1,165, and the property
+ * being held is "the gate this list names still exists", not "index every symbol in the repo". A gate
+ * declared somewhere else adds its directory here in the same commit that adds the name, which is the
+ * commit that would otherwise be free to forget.
  *
  * `sources` skips test files and non-TS files, which is what this wants - a gate named in a test is
  * the thing being checked, not a definition of it.
  */
 const REPO = join(here, '..', '..', '..')
-
-/** Every workspace's source directory, so a gate declared in an app counts the same as in a package. */
-function sourceDirs(parent: string): string[] {
-  return readdirSync(parent, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(parent, entry.name, 'src')))
-    .map((entry) => join(parent, entry.name, 'src'))
-}
-
 const DECLARATION_ROOTS = [
-  join(here, '..', 'src'),
-  ...sourceDirs(join(REPO, 'packages')),
-  ...sourceDirs(join(REPO, 'apps')),
+  join(REPO, 'packages', 'core', 'src', 'auth'),
+  join(REPO, 'apps', 'web', 'src', 'server', 'handlers'),
 ]
 const DECLARATION_SOURCES: Source[] = DECLARATION_ROOTS.flatMap((root) => sources(root, REPO))
 
