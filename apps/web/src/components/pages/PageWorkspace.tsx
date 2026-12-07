@@ -2,6 +2,7 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
+import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
 import { PageTree } from './PageTree'
 import { PageTreeBulkBar } from './PageTreeBulkBar'
 import { useTreeSelection } from './useTreeSelection'
@@ -42,7 +43,7 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
-import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { GraphMetricsPanel, type GraphReportKind } from './GraphMetricsPanel'
 import { PathFinderPanel } from './PathFinderPanel'
 import { CommonContextPanel } from './CommonContextPanel'
 import { SynthesisPanel } from './SynthesisPanel'
@@ -201,6 +202,14 @@ function selectionInBody(
   return { start: at, end: at + text.length }
 }
 
+/** The report each insight card was computed from, as the metrics panel names it. */
+const INSIGHT_REPORT: Record<string, GraphReportKind> = {
+  'graph/bridges': 'bridges',
+  'graph/orphans': 'orphans',
+  'graph/pairs': 'pairs',
+  'graph/broken-links': 'broken-links',
+}
+
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
   const confirmRef = useRef(ask)
@@ -213,6 +222,25 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  // The graph insight cards' actions open the panels that already own those surfaces: a report in the
+  // metrics panel, a pair in the common context panel. Neither is rebuilt here.
+  const [insightReport, setInsightReport] = useState<{ kind: GraphReportKind; at: number } | null>(
+    null,
+  )
+  const [insightPair, setInsightPair] = useState<{ from: string; to: string; at: number } | null>(
+    null,
+  )
+  const openInsightAction = (card: InsightCard) => {
+    if (card.type === 'pair-to-connect') {
+      const other = typeof card.params.other === 'string' ? card.params.other : ''
+      if (card.pageId && other !== '') {
+        setInsightPair({ from: card.pageId, to: other, at: Date.now() })
+      }
+      return
+    }
+    const kind = INSIGHT_REPORT[card.reportRoute]
+    if (kind) setInsightReport({ kind, at: Date.now() })
+  }
   const [coverDraft, setCoverDraft] = useState<string | null>(null)
   const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -1646,11 +1674,13 @@ export function PageWorkspace() {
                   />
                   <GraphInsightsPanel
                     workspaceId={workspaceId}
+                    onAction={openInsightAction}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
                     onOpenPage={(id) => void openPage(id)}
+                    requestedReport={insightReport}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PathFinderPanel
@@ -1661,6 +1691,7 @@ export function PageWorkspace() {
                   <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
+                    pair={insightPair}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <SynthesisPanel
