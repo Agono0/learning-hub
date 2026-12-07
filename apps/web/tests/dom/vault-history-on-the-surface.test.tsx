@@ -62,7 +62,7 @@ async function seedVault(): Promise<MemStorage> {
   let id: string | undefined
   for (let i = 0; i <= PINNED_VERSIONS_LIMIT + 1; i += 1) {
     wall += 60_000
-    const saved = await ctl.save({ id, title: 'A note', body: `body ${i}` })
+    const saved = await ctl.save({ id, title: 'weekly groceries', body: `body ${i}` })
     expect(saved.ok).toBe(true)
     if (saved.ok) id = saved.item.id
   }
