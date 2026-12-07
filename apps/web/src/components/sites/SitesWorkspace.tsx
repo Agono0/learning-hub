@@ -77,6 +77,26 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   } | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
+  /**
+   * The action whose request is in flight. A second tap while one is running sends a second
+   * request, and on this page that is not cosmetic: a second rotate replaces the public id the
+   * first one had just made valid. Every async control is disabled until the request settles
+   * (#6027).
+   */
+  const [pending, setPending] = useState<string | null>(null)
+  const busy = pending !== null
+  const run = useCallback(
+    async (id: string, action: () => Promise<unknown>) => {
+      if (pending !== null) return
+      setPending(id)
+      try {
+        await action()
+      } finally {
+        setPending(null)
+      }
+    },
+    [pending],
+  )
   const [editorsText, setEditorsText] = useState('')
 
   const load = useCallback(() => {
@@ -208,15 +228,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <div className="flex flex-wrap gap-2">
               {open.publicId === null ? (
                 <Button
+                  disabled={busy}
                   onClick={() => {
                     setWaiting(null)
-                    sitesApi.publish(open.id).then(
-                      (r) => refresh(r.site),
-                      (err: unknown) => {
-                        const pages = waitingPages(err)
-                        if (pages) setWaiting(pages)
-                        else setError(true)
-                      },
+                    void run('publish', () =>
+                      sitesApi.publish(open.id).then(
+                        (r) => refresh(r.site),
+                        (err: unknown) => {
+                          const pages = waitingPages(err)
+                          if (pages) setWaiting(pages)
+                          else setError(true)
+                        },
+                      ),
                     )
                   }}
                 >
@@ -233,7 +256,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         title: t('l7.sites.rotate'),
                         description: t('l7.sites.rotate.warn'),
                         label: t('l7.sites.rotate'),
-                        run: () => void sitesApi.rotate(open.id).then((r) => refresh(r.site)),
+                        run: () => void run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
                       })
                     }
                   >
@@ -245,7 +268,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         title: t('l7.sites.unpublish'),
                         description: t('l7.sites.unpublish.confirm'),
                         label: t('l7.sites.unpublish'),
-                        run: () => void sitesApi.unpublish(open.id).then(refresh),
+                        run: () => void run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
                       })
                     }
                   >
@@ -298,10 +321,13 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 <p>{t('l7.sites.mode.switch.warn')}</p>
                 <div className="mt-2 flex gap-2">
                   <Button
+                    disabled={busy}
                     onClick={() =>
-                      sitesApi
-                        .update(open.id, { mode: 'view', confirmSwitchToView: true })
-                        .then(refresh, () => setError(true))
+                      void run('mode', () =>
+                        sitesApi
+                          .update(open.id, { mode: 'view', confirmSwitchToView: true })
+                          .then(refresh, () => setError(true)),
+                      )
                     }
                   >
                     {t('l7.sites.mode.switch.confirm')}
@@ -325,15 +351,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 {t('l7.sites.editors.current')}: {open.editors.join(', ') || '—'}
               </p>
               <Button
+                disabled={busy}
                 onClick={() =>
-                  sitesApi
-                    .update(open.id, {
-                      editors: editorsText
-                        .split(',')
-                        .map((id) => id.trim())
-                        .filter((id) => id.length > 0),
-                    })
-                    .then(refresh, () => setError(true))
+                  void run('editors', () =>
+                    sitesApi
+                      .update(open.id, {
+                        editors: editorsText
+                          .split(',')
+                          .map((id) => id.trim())
+                          .filter((id) => id.length > 0),
+                      })
+                      .then(refresh, () => setError(true)),
+                  )
                 }
               >
                 {t('l7.sites.editors.save')}
@@ -379,7 +408,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               : undefined
                         }
                         checked={row.included}
-                        disabled={isRoot || row.coveredByAncestor}
+                        disabled={busy || isRoot || row.coveredByAncestor}
                         onChange={(next) =>
                           sitesApi
                             .setPages(
@@ -392,13 +421,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       {row.included && !isRoot && !row.coveredByAncestor && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .setPages(
-                                open.id,
-                                ticksWith(open, row.pageId, true, !row.includeChildren),
-                              )
-                              .then(refresh, () => setError(true))
+                            void run('subpages', () =>
+                              sitesApi
+                                .setPages(
+                                  open.id,
+                                  ticksWith(open, row.pageId, true, !row.includeChildren),
+                                )
+                                .then(refresh, () => setError(true)),
+                            )
                           }
                         >
                           {t(
@@ -411,11 +443,14 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       {row.included && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .verify(open.id, row.pageId)
-                              .then(() => sitesApi.detail(open.id).then(refresh))
-                              .catch(() => setError(true))
+                            void run('verify', () =>
+                              sitesApi
+                                .verify(open.id, row.pageId)
+                                .then(() => sitesApi.detail(open.id).then(refresh))
+                                .catch(() => setError(true)),
+                            )
                           }
                         >
                           {t('l7.sites.verify')}
@@ -454,10 +489,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   description: t('l7.sites.delete.body'),
                   label: t('l7.common.delete'),
                   run: () =>
-                    void sitesApi.remove(open.id).then(() => {
-                      setOpen(null)
-                      load()
-                    }),
+                    void run('delete', () =>
+                      sitesApi.remove(open.id).then(() => {
+                        setOpen(null)
+                        load()
+                      }),
+                    ),
                 })
               }
             >
