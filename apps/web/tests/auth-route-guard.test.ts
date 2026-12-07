@@ -110,6 +110,19 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
     file: 'server/handlers/exam-profiles/_shared.ts',
     seam: /function examRequest(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
   },
+  // nearby/access.ts: requireOwnerPrincipal forwards the route's capability to requirePrincipal,
+  // which that file imports as requireSessionPrincipal. Every nearby route is guarded by it, and
+  // the map did not know the name, so ten guarded routes read as unguarded for a day.
+  requireOwnerPrincipal: {
+    file: 'server/handlers/nearby/access.ts',
+    seam: /function requireOwnerPrincipal[\s\S]*?requireSessionPrincipal\(/,
+  },
+  // vault/history/_shared.ts: requireVaultHistoryScope resolves the principal and then the seat it
+  // answers for. Same omission as the nearby one, found by the derived check below.
+  requireVaultHistoryScope: {
+    file: 'server/handlers/vault/history/_shared.ts',
+    seam: /function requireVaultHistoryScope[\s\S]*?requirePrincipal\(/,
+  },
 }
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -197,12 +210,9 @@ function methodsOf(file: string, seen = new Set<string>()): Record<string, boole
   return out
 }
 
-const publicHandlers = new Map(
-  Object.entries(PUBLIC_ROUTES).map(([route, why]) => [
-    `${route.replace(/^api\//, '')}/route.ts`,
-    why,
-  ]),
-)
+const FILES = walk(ROOT)
+  .map((p) => relative(ROOT, p).split('\\').join('/'))
+  .sort()
 
 /**
  * A declared public route is not always a handler: `capture/share-target` is a standalone app route
@@ -220,23 +230,112 @@ const isStandaloneRoute = (file: string) => {
   }
 }
 
-const FILES = walk(ROOT)
-  .map((p) => relative(ROOT, p).split('\\').join('/'))
-  .sort()
+/**
+ * The handler a public declaration names, resolved rather than string-mangled.
+ *
+ * A declaration names the URL, and a URL carries segments the handler tree does not:
+ * `api/v1/telemetry/crash` is `src/server/handlers/telemetry/crash/route.ts`. The old mapping only
+ * dropped the leading `api/`, so every versioned declaration kept its `v1/` segment, matched no
+ * handler, and its route was then enumerated as unguarded - a PUBLIC_BY_DESIGN route reported as a
+ * hole. A suffix match is accepted only when exactly one handler ends with the declared path, so an
+ * invented or ambiguous declaration still fails instead of quietly attaching to a neighbour.
+ */
+function resolvePublic(route: string): { file: string; how: 'handler' | 'app' } | undefined {
+  const direct = `${route.replace(/^api\//, '')}/route.ts`
+  if (FILES.includes(direct)) return { file: direct, how: 'handler' }
+  const suffix = FILES.filter((f) => direct.endsWith(`/${f}`))
+  if (suffix.length === 1) return { file: suffix[0]!, how: 'handler' }
+  if (isStandaloneRoute(direct)) return { file: direct, how: 'app' }
+  return undefined
+}
+
+const declaredPublic = Object.entries(PUBLIC_ROUTES).map(([route, why]) => ({
+  route,
+  why,
+  resolved: resolvePublic(route),
+}))
+const publicHandlers = new Map(
+  declaredPublic.flatMap((d) => (d.resolved ? [[d.resolved.file, d.why] as const] : [])),
+)
+const unresolvedPublic = declaredPublic.filter((d) => !d.resolved).map((d) => d.route)
+
+/** Every name a file imports `requirePrincipal` under, so an alias is followed, not missed. */
+function principalAliases(source: string): string[] {
+  const names = ['requirePrincipal']
+  for (const m of code(source).matchAll(/import\s*\{([^}]*)\}\s*from\s*'@\/lib\/auth'/g)) {
+    for (const part of m[1]!.split(',')) {
+      const [orig, alias] = part.trim().split(/\s+as\s+/)
+      if (orig?.trim() === 'requirePrincipal' && alias) names.push(alias.trim())
+    }
+  }
+  return names
+}
+
+/**
+ * Exported helpers outside a route module whose own body reaches the identity seam. A route module
+ * is covered by the walk; a shared helper is the thing the hand-written map kept missing.
+ */
+function helpersReachingTheSeam(): string[] {
+  const found: string[] = []
+  // Only a helper a route actually calls is a guard the map has to know. A helper nothing calls is
+  // not a hole; listing it would grow the map with names that guard nothing.
+  const routeSources = walk(ROOT).map((p) => readFileSync(p, 'utf8'))
+  const walkServer = (dir: string) => {
+    for (const n of readdirSync(dir)) {
+      const p = join(dir, n)
+      if (statSync(p).isDirectory()) {
+        walkServer(p)
+        continue
+      }
+      if (!n.endsWith('.ts') || n === 'route.ts') continue
+      const source = readFileSync(p, 'utf8')
+      const aliases = principalAliases(source)
+      for (const c of chunks(source)) {
+        if (!c.name) continue
+        if (!/^export\s+(?:async\s+)?(?:function|const)\s/.test(c.text)) continue
+        if (callsGuard(c.text, aliases)) found.push(c.name)
+      }
+    }
+  }
+  walkServer(SRC)
+  const called = (name: string) => routeSources.some((src) => new RegExp(`\\b${name}\\(`).test(src))
+  return found.filter(called).sort()
+}
 
 describe('route guard enumeration, whole tree', () => {
   it('walks every handler, not a list of families', () => {
     expect(FILES.length).toBeGreaterThan(600)
   })
 
-  it('every declared public route exists and says why', () => {
+  it('every declared public route resolves to a handler or an app route, and says why', () => {
+    expect(
+      unresolvedPublic,
+      'declared public, but the declaration resolves to no handler and no app route - a route the enumerator cannot see',
+    ).toEqual([])
     for (const [f, why] of publicHandlers) {
-      expect(
-        FILES.includes(f) || isStandaloneRoute(f),
-        `${f} is declared public but is neither a handler nor an app route`,
-      ).toBe(true)
       expect(why.length, `${f} needs a reason`).toBeGreaterThan(40)
     }
+  })
+
+  it('a versioned public route resolves to the handler the tree holds', () => {
+    // api/v1/telemetry/crash is src/server/handlers/telemetry/crash/route.ts. While the mapping kept
+    // the v1 segment, this declaration was invisible to the enumerator and its route was reported as
+    // having methods with no guard, which was the opposite of the truth.
+    expect(resolvePublic('api/v1/telemetry/crash')).toEqual({
+      file: 'telemetry/crash/route.ts',
+      how: 'handler',
+    })
+  })
+
+  it('a guard helper the map does not list is a finding, not a silent hole', () => {
+    // The map was hand-written, so a helper nobody listed made every route it guards read as
+    // unguarded - and the enumerator cannot tell that apart from a real hole. The list is now
+    // checked against what the tree actually has: every exported helper outside a route module that
+    // reaches the identity seam has to be named here, with its seam.
+    const unlisted = helpersReachingTheSeam().filter((name) => !(name in GUARD_CALLS))
+    expect(unlisted, 'a helper that resolves the principal must be named in GUARD_CALLS').toEqual(
+      [],
+    )
   })
 
   it('every guard helper still reaches the identity seam', () => {
