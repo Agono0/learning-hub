@@ -21,6 +21,10 @@
  *    test and export toggle must leave the schedule as it was).
  * 5. With fuzz on, an interval is rounded to whole days before the floor check,
  *    so the result is always a whole number of days. Rule 4 covers the off case.
+ * 6. A non-finite interval is not an interval: the scheduler cannot place a card
+ *    NaN days out, so it goes to the 3-day floor rather than being passed on.
+ *    This holds with fuzz off too, because rule 4 preserves a schedule and a
+ *    NaN is not one.
  */
 
 export const FUZZ_MIN_INTERVAL_DAYS = 3
@@ -64,7 +68,9 @@ export function fuzzInterval(
   reviewCount: number,
   enabled = true,
 ): FuzzedInterval {
-  if (!enabled || !Number.isFinite(intervalDays)) return { intervalDays, shiftDays: 0 }
+  if (!Number.isFinite(intervalDays))
+    return { intervalDays: FUZZ_MIN_INTERVAL_DAYS, shiftDays: 0 }
+  if (!enabled) return { intervalDays, shiftDays: 0 }
   const base = Math.round(intervalDays)
   if (base < FUZZ_MIN_INTERVAL_DAYS) return { intervalDays: base, shiftDays: 0 }
   const window = fuzzWindowDays(base)
