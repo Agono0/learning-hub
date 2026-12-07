@@ -38,6 +38,7 @@ vi.mock('@/lib/audio-graph', () => {
   return { getSharedAudioContext: () => Promise.resolve(ctx) }
 })
 
+import { en as s61 } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
 import { BreathingCoherenceStudio } from '../../src/components/BreathingCoherenceStudio'
 
 const pending = new Map<number, FrameRequestCallback>()
@@ -91,7 +92,7 @@ describe('BreathingCoherenceStudio completion handler', () => {
       <BreathingCoherenceStudio targetDurationSeconds={10} onSessionComplete={onSessionComplete} />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+    fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
     // Ten seconds of pacer at a ten-second cycle: one completed cycle, no taps.
     now += 10_050
     runFrames(1)
@@ -123,7 +124,7 @@ describe('BreathingCoherenceStudio completion handler', () => {
       <BreathingCoherenceStudio targetDurationSeconds={10} onSessionComplete={onSessionComplete} />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+    fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
     runFrames(3)
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
     // A reset stops the loop, so no frame is armed to complete anything later.
@@ -139,8 +140,8 @@ describe('BreathingCoherenceStudio completion handler', () => {
       <BreathingCoherenceStudio targetDurationSeconds={10} onSessionComplete={onSessionComplete} />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
-    const tap = screen.getByRole('button', { name: 'Tap pulse' })
+    fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
+    const tap = screen.getByRole('button', { name: s61['s61.coherence.tap'] })
     fireEvent.click(tap)
     now += 1_000
     fireEvent.click(tap)
@@ -152,13 +153,13 @@ describe('BreathingCoherenceStudio completion handler', () => {
 
   it('says the session was saved only when the host reports that it was', () => {
     const { rerender } = render(<BreathingCoherenceStudio targetDurationSeconds={10} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+    fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
     now += 10_050
     runFrames(1)
-    expect(screen.queryByText('Saved to your priming history.')).toBeNull()
+    expect(screen.queryByText(s61['s61.coherence.record.saved'])).toBeNull()
 
     rerender(<BreathingCoherenceStudio targetDurationSeconds={10} recordState="saved" />)
-    expect(screen.getByText('Saved to your priming history.')).toBeTruthy()
+    expect(screen.getByText(s61['s61.coherence.record.saved'])).toBeTruthy()
   })
 
   it('renders the cycle count in the reader’s numerals, not always Latin', () => {
@@ -168,11 +169,11 @@ describe('BreathingCoherenceStudio completion handler', () => {
     window.localStorage.setItem('language.numerals', JSON.stringify('arab'))
     try {
       render(<BreathingCoherenceStudio targetDurationSeconds={10} />)
-      fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+      fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
       now += 10_050
       runFrames(1)
 
-      const label = screen.getByText('Breath cycles')
+      const label = screen.getByText(s61['s61.coherence.stat.cycles'])
       const cell = label.closest('div')?.querySelector('p')
       expect(cell?.textContent).toContain('١')
     } finally {
@@ -182,7 +183,7 @@ describe('BreathingCoherenceStudio completion handler', () => {
 
   it('says a session could not be saved rather than staying silent about it', () => {
     render(<BreathingCoherenceStudio targetDurationSeconds={10} recordState="failed" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+    fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
     now += 10_050
     runFrames(1)
     expect(screen.getByRole('alert').textContent).toContain('could not be saved')
