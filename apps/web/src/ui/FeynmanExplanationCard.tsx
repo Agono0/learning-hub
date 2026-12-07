@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { type FeynmanDiagnosticReport, type SocraticProbe } from '@learning-hub/core/feynman'
+import type { FeynmanDiagnosticReport, SocraticProbe } from '@learning-hub/core/feynman'
 import {
   AlertTriangle,
   ArrowRight,
