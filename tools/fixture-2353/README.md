@@ -1,6 +1,6 @@
 # Fixture: the reading cluster at its PRE-#2353 shape
 
-`old-shape.db` is a real SQLite database produced by this tree's own `initDb` at
+`tests/fixtures/2353/old-shape.sql` is a dump of a real SQLite database produced by this tree's own `initDb` at
 
     Agono0/learning-hub  main @ 925a9e955879fc9e283aaba103c3bc0e43ac7974
 
@@ -8,15 +8,23 @@
 
 It captures the shape **before** `workspace_id` is added to `sources` and its dependents. That is the point of committing it now: once migration 714 lands, a database in this shape cannot be produced again, because `schema.ts` will declare the column and every fresh database will have it.
 
-- `sha256  7cf52cccabaf27c0cc152dce8f897c2fd08a93093491718df60d80e180d5c21a`
-- `bytes   7303168`
-- `pragma integrity_check` → `ok`; 1783 pages; 722 tables; 424 migrations applied, highest 713.
+The dump is what is committed: **347,516 bytes**. Materialising it gives a 7,303,168-byte database whose
+sha256 is `3fc9724c4c4cd34c8b298b854115fe85776730ff7802a256cac710a8a2967ecb` - not the sha256 of the
+database the dump was taken from (`7cf52cccabaf27c0cc152dce8f897c2fd08a93093491718df60d80e180d5c21a`),
+because a replayed database need not lay its pages out the same way. The shape is what matters, and the
+shape is identical: see "What the dump reproduces" below.
 
-The root `.gitignore` ignores `*.db` (line 8), so a plain `git add tests/fixtures/2353`
-silently omits this database and the branch looks fine while carrying nothing. The
-`tests/fixtures/2353/.gitignore` in this branch negates it with `!old-shape.db`; check with
-`git check-ignore -v tests/fixtures/2353/old-shape.db`, which should report the negation and
-not the root rule.
+- `pragma integrity_check` → `ok` on the materialised file; 722 tables; 424 migrations applied, highest 713.
+
+The database is **not** committed. The root `.gitignore` ignores `*.db` (line 8) and
+`tests/fixtures/2353/.gitignore` keeps that rule local and says why: the file is 7.3 MB of pages for a
+shape a 347 KB dump carries. `tests/fixtures/2353/old-shape.sql` is the fixture; materialise it with
+
+```sh
+tools/fixture-2353/materialise-fixture.sh
+```
+
+which runs `sqlite3 tests/fixtures/2353/old-shape.db < tests/fixtures/2353/old-shape.sql`.
 
 ## Reproducing it (only possible at the head above)
 
@@ -62,9 +70,26 @@ Arabic is carried with combining marks (`أَثَرُ التَّكرارِ ال�
 - Everything else in the schema is empty. The fixture is for the #2353 backfill, not a general seed.
 - No `workspace_id` column exists anywhere in it (verified: `pragma table_info(sources)` has no such column).
 
-## Size, and why it is not a few hundred KB
+## What the dump reproduces
 
-The file is 7,303,168 bytes and an **empty** database at the same head is also 7,303,168 bytes: the schema is 722 tables plus their indexes, and the fixture's rows fit inside pages that already exist. Trimming to a few hundred KB would mean shipping a partial schema, which defeats the purpose. If 7 MB is too heavy for the repo, commit `build-fixture.mts` and this README alone and keep the binary out; the recipe regenerates it at this head, but not after the migration.
+Replaying `old-shape.sql` into an empty file gives the same shape, checked on the two things a backfill
+test depends on:
+
+- `sqlite_master` is identical: 1,763 rows, same `type`, `name`, `tbl_name` and `sql`, in the same order.
+- Every table's row count matches: 721 tables, 586 rows in the source database and 586 in the materialised
+  one, no table differing. `pragma integrity_check` is `ok`.
+
+Use the `sqlite3` CLI, not Python's `sqlite3.iterdump()`. iterdump emits the FTS virtual tables and their
+shadow tables both as CREATEs, and the replay fails with `table 'fts_canvases_config' already exists`.
+The CLI's `.dump` handles the shadow tables correctly, which is why `materialise-fixture.sh` shells out to
+it.
+
+## Why a dump rather than the database
+
+The database is 7,303,168 bytes and an **empty** database at the same head is also 7,303,168 bytes: the
+schema is 722 tables plus their indexes, and the fixture's rows fit inside pages that already exist. The
+dump says the same thing in 347,516 bytes of reviewable SQL, and it is the shape, not the page layout,
+that the migration test reads.
 
 ## Suggested commit message
 
@@ -81,7 +106,9 @@ Arabic text carrying combining marks, a deleted source whose trash row
 outlives it, and an FTS row count that would go stale if the table were
 rebuilt instead of altered.
 
-sha256 7cf52cccabaf27c0cc152dce8f897c2fd08a93093491718df60d80e180d5c21a
-7303168 bytes; integrity_check ok; 424 migrations applied, highest 713.
-Rebuild: npx tsx tools/fixture-2353/build-fixture.mts <out.db>
+Committed as old-shape.sql (347516 bytes); materialise with
+tools/fixture-2353/materialise-fixture.sh. Replaying it reproduces the same
+sqlite_master (1763 rows) and the same row counts (721 tables, 586 rows).
+Integrity check ok; 424 migrations applied, highest 713.
+Rebuild at the source head: npx tsx tools/fixture-2353/build-fixture.mts <out.db>
 ```
