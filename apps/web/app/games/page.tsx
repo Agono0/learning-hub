@@ -974,8 +974,7 @@ function DuelsArenaSection() {
           <div>
             <h2 className="text-base font-semibold">1v1 Rapid-Recall Arena</h2>
             <p className="text-xs text-faint">
-              A 5-round practice duel against a bot. A correct answer earns 130 points; speed does not
-              change the score.
+              {t('duels.practice.intro', { rounds: 5, points: 130 })}
             </p>
             <p className="text-xs text-faint">{t('duels.local.only')}</p>
           </div>
@@ -1054,8 +1053,8 @@ function DuelsArenaSection() {
               Recent duels could not be loaded.
             </Callout>
           ) : recentDuels.length === 0 ? (
-            <EmptyState title="No recorded duels">
-              Practice duels against the bot are not recorded, so they never appear here.
+            <EmptyState title={t('duels.history.emptyTitle')}>
+              {t('duels.history.emptyBody')}
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">

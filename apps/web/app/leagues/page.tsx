@@ -22,7 +22,9 @@ import {
 } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import './leagues-lane-catalogs'
 import { parseWholeCount, performAction, pointsAwarded } from '@/lib/league-actions'
 import { RemoteLeaguesPanel } from '@/components/RemoteLeaguesPanel'
 
@@ -212,6 +214,7 @@ const TIER_TONE: Record<string, 'neutral' | 'accent' | 'success' | 'warning' | '
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function LeaguesPage() {
+  const { t } = useAppTranslator()
   const [tab, setTab] = useState('overview')
   const [leagues, setLeagues] = useState<LeagueRow[]>([])
   const [selected, setSelected] = useState<string | null>(null)
@@ -286,7 +289,7 @@ export default function LeaguesPage() {
     }
     setNotice(okMessage)
     if (result.refreshFailed) {
-      setError('Saved. The lists could not be refreshed, reload to see the change.')
+      setError(t('leagues.refresh.failed'))
     }
     return true
   }
@@ -728,6 +731,7 @@ function StandingsTab({
   onSelect: (slug: string) => void
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [handle, setHandle] = useState('')
   const [pointsError, setPointsError] = useState<string | null>(null)
   const [reviews, setReviews] = useState('')
@@ -840,11 +844,11 @@ function StandingsTab({
                   const reviewCount = parseWholeCount(reviews)
                   const focusCount = parseWholeCount(focusMinutes)
                   if (!reviewCount.ok || !focusCount.ok) {
-                    setPointsError('Enter whole numbers, 0 or more.')
+                    setPointsError(t('leagues.points.wholeNumbers'))
                     return
                   }
                   if (reviewCount.value === null && focusCount.value === null) {
-                    setPointsError('Enter reviews done or focus minutes.')
+                    setPointsError(t('leagues.points.amountMissing'))
                     return
                   }
                   setPointsError(null)
@@ -852,7 +856,7 @@ function StandingsTab({
                   const notCredited = (response: unknown) =>
                     pointsAwarded(response)
                       ? null
-                      : `No points were added: ${who} is not in this league, or the amount was 0.`
+                      : t('leagues.points.notCredited', { handle: who })
                   // The route reads one amount per request, so two amounts are two requests, and the
                   // fields clear only after both landed.
                   const sends: Record<string, unknown>[] = []
