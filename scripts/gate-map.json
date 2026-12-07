@@ -41,6 +41,7 @@
         "check:assets",
         "check:backfill-verification",
         "check:barrel-imports",
+        "check:baseline-quantity",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -240,6 +241,7 @@
         "check:assets",
         "check:backfill-verification",
         "check:barrel-imports",
+        "check:baseline-quantity",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -445,6 +447,13 @@
       "sha256": "8c0824088510f5cf1185a4d62bf591214ec7e0f4a3e50c956e965e77c81ca5e6",
       "directScriptReferences": [
         "check:barrel-imports"
+      ]
+    },
+    {
+      "path": "scripts/check-baseline-quantity.mjs",
+      "sha256": "6556b0d492e05ce808ac9d3fec40df83265add01b5af1a8960cecd854871aeb4",
+      "directScriptReferences": [
+        "check:baseline-quantity"
       ]
     },
     {
@@ -771,7 +780,7 @@
     },
     {
       "path": "scripts/check-stray-python.mjs",
-      "sha256": "e412055c47ac384beb3cb4db95421de712c6d1b6b00313653d328dc6bfe10693",
+      "sha256": "ab24f10189d0bb2a5f89cef7d978483f0e37db2b99514b73785660d259bb57d9",
       "directScriptReferences": [
         "check:stray-python"
       ]
@@ -999,6 +1008,18 @@
     {
       "name": "check:barrel-imports",
       "command": "node scripts/check-barrel-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:baseline-quantity",
+      "command": "node scripts/check-baseline-quantity.mjs",
       "groups": [
         "members"
       ],
@@ -1916,7 +1937,7 @@
       "name": "check:tooling:sharded",
       "command": "node scripts/check-tooling-shards.mjs",
       "groups": [],
-      "exclusionReason": null,
+      "exclusionReason": "the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it",
       "workflowReferences": []
     },
     {
