@@ -67,6 +67,39 @@ function assertTagName(raw: string): void {
 }
 
 /**
+ * Narrow an untrusted patch to {@link UpdateTagInput}. The types above say the shape; this is the
+ * runtime half, for a patch that arrived from outside them (a request body, a stored payload).
+ * Unknown keys are dropped, and a field of the wrong type or length throws a RangeError naming the
+ * bound, which is the same failure the input schema this replaced used to raise.
+ */
+export function narrowUpdateTagInput(patch: unknown): UpdateTagInput {
+  if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) {
+    throw new RangeError('A tag patch must be an object.')
+  }
+  const raw = patch as Record<string, unknown>
+  const narrowed: UpdateTagInput = {}
+  if (raw.name !== undefined) {
+    if (typeof raw.name !== 'string') {
+      throw new RangeError('A tag name must be a string.')
+    }
+    assertTagName(raw.name)
+    narrowed.name = raw.name
+  }
+  if (raw.color !== undefined) {
+    if (raw.color !== null && typeof raw.color !== 'string') {
+      throw new RangeError('A tag colour key must be a string or null.')
+    }
+    if (typeof raw.color === 'string' && raw.color.length > 40) {
+      throw new RangeError(
+        `A tag colour key must be at most 40 characters, got ${raw.color.length}.`,
+      )
+    }
+    narrowed.color = raw.color
+  }
+  return narrowed
+}
+
+/**
  * Create a tag from validated input (name normalized). Pure; `id: 0`
  * (repo assigns the row id).
  */
