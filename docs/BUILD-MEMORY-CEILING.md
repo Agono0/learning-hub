@@ -92,11 +92,11 @@ reading.
 
 **Does not run here:**
 
-| what | outcome | cause |
-| --- | --- | --- |
-| `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB | server memory, measured above |
-| `scripts/typecheck-web.sh` | exit 137 at ~1.70 GB | program closure, measured above |
-| `npm ci` | killed at ~1.75 GB, about 60 s in | the install itself does not fit (below) |
+| what                                   | outcome                           | cause                                   |
+| -------------------------------------- | --------------------------------- | --------------------------------------- |
+| `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB              | server memory, measured above           |
+| `scripts/typecheck-web.sh`             | exit 137 at ~1.70 GB              | program closure, measured above         |
+| `npm ci`                               | killed at ~1.75 GB, about 60 s in | the install itself does not fit (below) |
 
 ### The install, and the SIGBUS that comes from getting it wrong
 
@@ -114,8 +114,7 @@ or as "Failed to resolve entry for package tailwind-merge", depending on which p
 reaches first.
 
 So a SIGBUS from a test runner here is a statement about the tree, not about the box and not about
-the suite. `bun install` repaired this one and the DOM file that had been failing then passed 10 of
-10. Check the install before writing the failure down, and name the package that failed rather than
+the suite. `bun install` repaired this one and the DOM file that had been failing then passed 10 of 10. Check the install before writing the failure down, and name the package that failed rather than
 calling the suite red.
 
 A worktree can share an install instead of repeating it: `cp -al <source>/node_modules
@@ -123,6 +122,40 @@ A worktree can share an install instead of repeating it: `cp -al <source>/node_m
 `node_modules` are relative (`core -> ../../packages/core`) a copy resolves inside the worktree. A
 plain symlink does not: it sends every `@learning-hub/*` import back to the source checkout, and
 every esbuild-based gate then measures the wrong sources.
+
+### The three-step install, and the tree that runs and lies
+
+The recipe that turns a bare box into one whose gates run, in about ten seconds:
+
+```sh
+command -v bun >/dev/null || curl -fsSL https://bun.sh/install | bash   # lands in ~/.bun/bin/bun
+rm -rf node_modules apps/*/node_modules packages/*/node_modules
+bun install --frozen-lockfile --ignore-scripts
+bun pm trust --all
+```
+
+The last step is not redundant with `--ignore-scripts`. That flag also skips the postinstalls of the
+packages named in this repo's `trustedDependencies` - `onnxruntime-node` and `protobufjs` today - and
+`bun pm trust --all` runs exactly those and nothing else (2 scripts, about 5 s here). Without it both
+are installed but unbuilt. It also records what it trusted in the `trustedDependencies` array in
+`package.json`, so the step leaves a one-hunk diff in the tree - keep it out of an unrelated commit
+and let a lane that owns the dependency list decide whether it belongs in the repo.
+
+One correction, because this is the kind of causal chain that gets repeated once it is written down:
+`better-sqlite3` needs none of that. Version 13.2.0 has no `install` or `postinstall` script and ships
+`prebuilds/linux-x64.node`, and `require('better-sqlite3')` plus `select 1` on a tree that was just
+installed with `--ignore-scripts` returns a row. So a 500 whose text mentions migrations is an
+application or registry problem, not an install one; do not send a lane to `bun pm trust` for it.
+
+Two more failures that are the truncated-install signature rather than a test or lint result:
+
+- a test runner reporting `Bus error` (exit 135) before it collects a single test;
+- eslint refusing to start because `node_modules/esutils/lib/utils.js` is missing.
+
+The mirror image is an **unfarmed worktree**. A suite there reported 6 of 15 failing, and the same
+suite on the same tree reported 15 of 15 once `node_modules` was hardlink-farmed in with `cp -al`.
+So there are two broken trees and they fail differently: one cannot run at all, the other runs and
+lies about the code. Before believing a red result you did not expect, check which one you are in.
 
 ## Running a server across shell calls
 

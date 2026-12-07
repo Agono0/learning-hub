@@ -274,6 +274,14 @@ generated from it. Guide: [docs/adding-a-language.md](docs/adding-a-language.md)
 | Android                     | `npm run android:dev` / `npm run android:build`                                                       |
 | Scaffold a feature          | `npm run new:feature -- <name>`                                                                       |
 
+**On a small box the install is the first failure.** `npm install` / `npm ci` is killed at ~1.75 GB
+on a 2 GB container and leaves a tree that dies as a test-runner `Bus error` or a missing module, not
+as a real failure. Use bun: `rm -rf node_modules apps/*/node_modules packages/*/node_modules`, then
+`bun install --frozen-lockfile --ignore-scripts`, then `bun pm trust --all` (that last one runs the
+two `trustedDependencies` postinstalls the flag skipped). The opposite trap is an unfarmed worktree,
+which runs fine and reports failures the real tree does not have; hardlink-farm `node_modules` into
+it with `cp -al`. Both, with the measurements: [docs/BUILD-MEMORY-CEILING.md](docs/BUILD-MEMORY-CEILING.md).
+
 Before you say "done": typecheck, lint (0 errors), format:check, and the tests
 for what you changed — and for UI, re-read it against phone width. **Never build
 locally** (rule 17). While CI is paused the local gate is the gate, so a test you
