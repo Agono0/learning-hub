@@ -94,22 +94,29 @@ and runs in about a second.
 | --- | --- | --- |
 | `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB | server memory, measured above |
 | `scripts/typecheck-web.sh` | exit 137 at ~1.70 GB | program closure, measured above |
-| `vitest run` with `apps/web` as the root | exit 135, SIGBUS, in under a second | not the box, not Node, not the file: see below |
+| `vitest run` with `apps/web` as the root | exit 135, SIGBUS, in under a second | an interrupted install: `npm ci` cannot finish here (see below) |
 
-**The vitest SIGBUS is about the `apps/web` root, not about this box.** Measured 2026-12-07: on the
-same 1993 MB box, `packages/core` runs `vitest list` and a real test file without incident, and a
-two-line test with no imports placed in `apps/web/tests` exits 135 under every invocation tried -
-the repo's own `node scripts/check-test-collection.mjs --config vitest.dom.config.ts` from
-`apps/web` (which reports "no report written by this run"), a plain `vitest list` under
-`apps/web/vitest.config.ts`, and a throwaway config with no aliases, no setup files and no projects.
-It is not the Node version (22.23.5 and 24.23.0 both), not the pool (`threads` and `forks`), not the
-DOM environment (`.ts` and `.test.tsx` both), not one file, and not a stale `.next` (moved aside,
-same crash). `/dev/shm` has 997 MB free, and the same `node_modules` serves `packages/core` without
-incident, so it is neither a shared-memory nor a resolution limit.
+**The vitest SIGBUS is a truncated dependency, and the truncation is this box's install ceiling.**
+Measured 2026-12-07: `npm ci --ignore-scripts` is killed by the kernel at anon-rss ~1.75 GB after
+about 60 s - three attempts, offline and online alike - so a clean `node_modules` cannot be produced
+here, and a tree left behind by an interrupted install is what a lane on this box gets. A truncated
+native module then faults at mmap, which is the SIGBUS vitest reports before it collects anything:
+`node_modules/lightningcss-linux-x64-gnu/lightningcss.linux-x64-gnu.node` was 336,766 bytes while its
+own ELF program headers describe segments out to 10,029,936 bytes, and `ws` was missing
+`wrapper.mjs`. Repairing those two by hand from the registry tarballs made vitest start, transform
+for 4 s and then fail on the next incomplete package (`tailwind-merge` had no resolvable entry),
+which is how broad the damage is.
 
-What makes the `apps/web` root special is not known yet. Until it is, the honest statement is
-narrow: a vitest suite rooted at `apps/web` is `did-not-fit` here, and a vitest suite rooted at a
-package is not.
+So it is not the `apps/web` root, not Node 22 against 24, not the pool, not the DOM environment, and
+not one file - each was ruled out by a run. On a box where the install completed, `vitest run` with
+`apps/web` as the root is ordinary: another lane on this fleet reports 3 files, 23 tests, 5.5 s,
+exit 0.
+
+Consequence: install where the install fits and bring `node_modules` in - a `cp -al` hardlink farm
+keeps the relative `@learning-hub/*` links inside the checkout, a plain symlink sends them back to
+the source checkout and every esbuild gate then measures the wrong sources. A lane that cannot do
+that has a tree whose vitest will not start, and should name the package that failed rather than
+calling the suite red.
 
 Consequence for a lane: a vitest-based suite on a box this size is `did-not-fit` - not a failure of
 the branch and never a pass. Where the test is plain TypeScript, run it through `node --test` or
