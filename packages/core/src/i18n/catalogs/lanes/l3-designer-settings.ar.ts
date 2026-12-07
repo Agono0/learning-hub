@@ -2056,6 +2056,18 @@ export const ar: Record<string, string> = {
   'boards.caption.noDue': 'بيعرض المهام المفتوحة اللي من غير ميعاد.',
   'boards.caption.custom': 'بيعرض المهام اللي بتوافق العمود ده.',
   'boards.custom.empty': 'مفيش عروض مخصصة لسه',
+  'boards.column.overdue': 'فات ميعادها',
+  'boards.column.dueSoon': 'ميعادها قريب',
+  'boards.column.someday': 'يوم من الأيام',
+  'boards.custom.builderAria': 'ابنِ عرض مخصص للوحة',
+  'boards.custom.builderTitle': 'ابنِ عرض مخصص',
+  'boards.custom.builderHint':
+    'دوس على الشرائح تضيفها كأعمدة (بالترتيب) — سحب مهمة على عمود بيطبّق قاعدته.',
+  'boards.custom.columns': 'الأعمدة: {columns}',
+  'boards.custom.undo': 'تراجع عن الأخير',
+  'boards.custom.emptyBody':
+    'ابنِ واحد تحت: اختار شرائح القواعد كأعمدة، سمّيه، واحفظه. السحب بيطبّق الشرائح.',
+  'boards.move.failed': 'النقل ما ثبتش — جرّب تاني.',
   'boards.preset.low': 'أولوية منخفضة',
   'boards.column.none': 'قائمة الانتظار',
   'boards.column.low': 'منخفضة',
