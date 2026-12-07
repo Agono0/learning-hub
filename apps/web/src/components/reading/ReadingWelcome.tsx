@@ -79,6 +79,9 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const [state, setState] = useState<FirstReadState | null>(null)
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
   const [error, setError] = useState<OpenError | null>(null)
+  // A sample that could not be kept says so beside the button that tried, and offers the same
+  // press again; the open section's alert is about a file or a link, not about this.
+  const [keepFailed, setKeepFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
   const [link, setLink] = useState('')
@@ -139,7 +142,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('save')
+      // The request did not go through; that is not the same as a file of the wrong type.
+      setError('request')
     } finally {
       setBusy(false)
     }
@@ -155,7 +159,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('save')
+      setError('request')
     } finally {
       setBusy(false)
     }
@@ -163,6 +167,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const keepSample = async () => {
     setError(null)
+    setKeepFailed(false)
     setBusy(true)
     try {
       await apiSend('/api/reading/ingest', 'POST', {
@@ -173,7 +178,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('save')
+      setKeepFailed(true)
     } finally {
       setBusy(false)
     }
@@ -257,6 +262,19 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             {t('wlc.hint.reset')}
           </button>
         </div>
+        {keepFailed ? (
+          <div role="alert" data-testid="welcome-keep-failed" className="mt-2 flex flex-wrap items-center gap-2">
+            <p className="text-sm text-danger-text">{t('wlc.sample.keepFailed')}</p>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg px-3 text-sm font-medium underline"
+              disabled={busy}
+              onClick={() => void keepSample()}
+            >
+              {t('wlc.sample.keepRetry')}
+            </button>
+          </div>
+        ) : null}
         {added ? (
           <p role="status" className="mt-2 text-sm">
             {t('wlc.added')}{' '}
@@ -352,7 +370,11 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             </div>
           ) : null}
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-danger-text">
+            <p
+              role="alert"
+              data-testid={error === 'request' ? 'welcome-request-failed' : undefined}
+              className="mt-2 text-sm text-danger-text"
+            >
               {t(errorKey(error))}
             </p>
           ) : null}

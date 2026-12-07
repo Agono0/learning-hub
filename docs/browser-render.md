@@ -100,3 +100,38 @@ stylesheet is not loaded, so panels run edge to edge and controls overlap. Read 
 direction, not the geometry. And assert a known string from the catalog before trusting a frame
 labelled Arabic: a harness entry that never loads the catalog chunk flips `dir` to `rtl` while every
 string falls back to English, which looks like a translation bug and is an entry bug.
+
+## The browser binary
+
+Playwright's own Chromium is **not** installed on these boxes, so a fresh worktree fails every shoot with
+`Executable doesn't exist at .../chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell`.
+Two routes work, and both are in use:
+
+- `npx playwright install chromium-headless-shell` (about 2 MB of download; installs into
+  `~/.cache/ms-playwright` and the harness then finds it on its own), or
+- point the harness at the system browser: `BROWSER_RENDER_CHROME=/usr/bin/google-chrome node scripts/browser-render.mjs <spec>`.
+
+Do not read the launch error as a broken spec: it is a missing binary.
+
+## Shoot with the app's stylesheet, or the frame proves nothing about layout
+
+A spec with no `css` entry renders unstyled DOM: every Tailwind class and token in the component does
+nothing, so rows collapse into one inline run, text slides under buttons, and a correct row looks
+broken. That mistake cost a round on #3811: the row was fine, the frames were naked.
+
+Build the stylesheet once per worktree, then name it in the spec:
+
+```sh
+node apps/web/render-preview/build-css.mjs      # writes apps/web/render-preview/panel.css (git-ignored)
+```
+
+```js
+export default {
+  entry: 'apps/web/tests/browser/entries/page-trash-restore.tsx',
+  css: ['apps/web/render-preview/panel.css'],
+  // ...
+}
+```
+
+Then a frame shows what a person sees. Without it, say in the PR body that the frame proves content,
+direction and text runs only, not layout.

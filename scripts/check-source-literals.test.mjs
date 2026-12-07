@@ -811,3 +811,31 @@ test('an optional-chained call is a call, not a line of prose', () => {
   // The control: a line that is one quoted sentence is still read.
   assert.equal(literalsOnLine("  'Nothing was saved. Try again.'", {}).length, 1)
 })
+
+// The fourth shape, and the one that blocked #5257: a ternary arm on its own line inside a JSX prop.
+// The `?` of the arm is an operator, not the punctuation of a sentence, so the arm line must be read
+// as the value it holds. `isHardcodedCopy('optimal_flow')` is false on its own; it only became copy
+// when the operator was glued to it.
+test('a ternary arm on its own line is a value, not a sentence', () => {
+  const src = [
+    'export function Meter({ stats }: Props) {',
+    '  return (',
+    '    <CognitiveLoadMeter',
+    '      zone={',
+    '        stats.accuracy >= 80',
+    "          ? 'optimal_flow'",
+    '          : stats.accuracy <= 55',
+    "            ? 'overload'",
+    "            : 'underload'",
+    '      }',
+    '    />',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text), [])
+  // The control: an arm that carries a sentence is still a finding, read as the sentence itself.
+  assert.deepEqual(literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text), [
+    'Nothing was saved. Try again.',
+  ])
+  assert.deepEqual(literalsOnLine("  : 'optimal_flow'", {}), [])
+})

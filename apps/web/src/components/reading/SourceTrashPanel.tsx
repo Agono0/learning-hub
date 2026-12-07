@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 
@@ -55,11 +55,13 @@ export function SourceTrashPanel({
       setNote(t('l6.sourceTrash.restored', { title: row.title }))
       onRestored?.()
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
+      // The route names the refusal; this screen chooses the sentence. Matching the route's English
+      // instead would mean a reworded sentence silently changes what the person reads.
+      const code = error instanceof HubApiError ? error.code : undefined
       setNote(
-        /duplicate/.test(message)
+        code === 'duplicate'
           ? t('l6.sourceTrash.restoreDuplicate')
-          : /closed|expired/.test(message)
+          : code === 'restore_window_closed' || code === 'expired'
             ? t('l6.sourceTrash.restoreExpired')
             : t('l6.sourceTrash.restoreFail'),
       )
