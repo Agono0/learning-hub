@@ -215,7 +215,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
             </div>
           </>
         ) : current.isError ? (
-          <p className="text-xs text-danger-text dark:text-danger-text">
+          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
             {t('s54.flowstate.failed')}
           </p>
         ) : null}
