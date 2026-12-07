@@ -322,3 +322,69 @@ test('--migrate-keys exits 0 when every entry maps to a catalog key', () => {
   assert.equal(code, 0)
   assert.match(out, /migrated 1 entries to catalog keys/)
 })
+
+// A piece of a rendering, and a regex over one, are copy literals too (#3941).
+test('a fragment of a rendering is found, and one that is mostly argument is not', async () => {
+  const { fragmentHit, MIN_FIXED } = await import('./lib/copy-templates.mjs')
+  const idx = buildRenderedIndex([
+    { pair: 'cat.ts:overdue', value: 'Overdue by {days} days. Pay now to keep the course.' },
+  ])
+  assert.equal(fragmentHit(idx, 'Overdue by 3 days').pair, 'cat.ts:overdue')
+  // The argument is more than 40% of the literal: a sentence the test invented around one value.
+  assert.equal(fragmentHit(idx, '3 days'), undefined)
+  // Under MIN_FIXED fixed characters, the same floor a whole rendering has to clear.
+  const thin = buildRenderedIndex([{ pair: 'cat.ts:thin', value: '{n} items' }])
+  assert.equal(fragmentHit(thin, '3 items'), undefined)
+  assert.ok(MIN_FIXED >= 12)
+})
+
+test('a regex literal over catalog copy is read as a fragment', async () => {
+  const { fragmentHit, regexText } = await import('./lib/copy-templates.mjs')
+  const idx = buildRenderedIndex([
+    { pair: 'cat.ts:overdue', value: 'Overdue by {days} days. Pay now to keep the course.' },
+  ])
+  const text = regexText('^Overdue by \\d+ days\\.$')
+  assert.equal(fragmentHit(idx, text).pair, 'cat.ts:overdue')
+  assert.ok(!text.includes('^') && !text.includes('$'))
+})
+
+test('literalsIn returns a regex literal next to the string literals', () => {
+  const found = literalsIn('expect(screen.getByText(/Overdue by \\d+ days/)).toBeTruthy()\n')
+  const regex = found.find((f) => f.regex)
+  assert.ok(regex)
+  assert.equal(regex.raw, '/Overdue by \\d+ days/')
+})
+
+test('newFindings reports a fragment assertion, keyed on the catalog pair', () => {
+  const rendered = tpl('Overdue by {days} days. Pay now to keep the course.')
+  const src = "expect(row).toContain('Overdue by 3 days')\n"
+  const found = newFindings('tests/x.test.ts', src, new Map(), {}, undefined, rendered)
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'some.key')
+  assert.equal(
+    newFindings(
+      'tests/x.test.ts',
+      src,
+      new Map(),
+      { 'cat.ts:some.key|tests/x.test.ts': 'some.key' },
+      undefined,
+      rendered,
+    ).length,
+    0,
+  )
+})
+
+test('a surface string module is indexed beside the shared catalogs', async () => {
+  const { englishTemplates } = await import('./check-copy-literals.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'cl-surface-'))
+  mkdirSync(join(root, 'packages/core/src/i18n/catalogs'), { recursive: true })
+  mkdirSync(join(root, 'apps/web/src/components/pages'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/components/pages/aliases-strings.ts'),
+    "export const ALIAS_STRINGS = {\n  en: {\n    title: 'Other names for this page',\n    limit: 'Up to {n} other names for one page.',\n  },\n  ar: {\n    title: 'أسماء أخرى لهذه الصفحة',\n  },\n}\n",
+  )
+  const values = englishTemplates(root).map((e) => e.value)
+  assert.ok(values.includes('Up to {n} other names for one page.'))
+  assert.ok(values.includes('Other names for this page'))
+  assert.ok(!values.some((v) => /[\u0600-\u06FF]/.test(v)))
+})
