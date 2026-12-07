@@ -88,6 +88,6 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.dryRun) return Response.json(common)
-  const report = importCurriculum(course, undefined, principal.actorId)
+  const report = importCurriculum({ workspaceId: null }, course, undefined, principal.actorId)
   return Response.json({ ...common, report, dependencies })
 })

@@ -10,6 +10,14 @@
  *   setAISettingsStore(createDbAISettingsStore())
  *
  * Node only. Imported from Node entries and server code, never from a client component.
+ *
+ * The two imports below name subpaths, not the package root, and that is a memory decision measured
+ * in this repo. `@learning-hub/db` resolves to `src/index.ts`, whose type graph is the whole
+ * 970-file package plus drizzle-orm and back into core, so a typecheck of this one 46-line file
+ * peaked at 1697 MB and was killed on the 1993 MiB box - and every partition that carried the file
+ * died with it. `db/client` and `db/schema` are the two modules this reader uses: the same program
+ * is 579 MB, 1733 files, and completes. The runtime module graph is identical, because the
+ * package's own `exports` map serves both specifiers from `src/`.
  */
 import type { AISettings } from '../types'
 

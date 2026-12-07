@@ -16,6 +16,7 @@ export function LocalizedLoadFailure({
   what,
   onRetry,
   remedy,
+  retryLabel,
 }: {
   error: unknown
   /** The thing that did not load, already translated ("your goals"). */
@@ -23,6 +24,11 @@ export function LocalizedLoadFailure({
   onRetry?: () => void
   /** What happens next, in this page's own words. Omit it and the classified line is used instead. */
   remedy?: string
+  /**
+   * The retry's own name, when a page shows two failures at once: two buttons both called
+   * "Try again" retry different requests, and nothing in the label says which.
+   */
+  retryLabel?: string
 }) {
   const { t } = useAppTranslator()
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
@@ -33,7 +39,7 @@ export function LocalizedLoadFailure({
         <span>{localizedFailureText('load', error, what, t, remedy)}</span>
         {canRetry && onRetry ? (
           <Button type="button" variant="secondary" onClick={onRetry}>
-            {t('s4.failure.retry')}
+            {retryLabel ?? t('s4.failure.retry')}
           </Button>
         ) : null}
       </div>

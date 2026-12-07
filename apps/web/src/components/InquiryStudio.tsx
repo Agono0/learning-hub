@@ -78,9 +78,13 @@ export function InquiryStudio() {
   const [reactionExplanation, setReactionExplanation] = useState<string>(t('s4m.inquiry.33'))
 
   // Handle Lab Switch
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleSelectLab = (labId: string) => {
+    const nextLab = labs.find((l) => l.id === labId)
+    if (!nextLab) return
     setSelectedLabId(labId)
-    const nextLab = labs.find((l) => l.id === labId) ?? labs[0]!
     const initial: Record<string, number> = {}
     for (const v of nextLab.independentVariables) {
       initial[v.id] = v.defaultValue

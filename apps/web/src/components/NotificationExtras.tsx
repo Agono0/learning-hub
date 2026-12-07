@@ -18,12 +18,16 @@ import {
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
 import {
-  CHANNEL_POLICY,
   SUPPRESSION_RETENTION_DAYS,
   buildSuppressionFeed,
 } from '@learning-hub/core/notification-center/gate'
 import { Button } from '@/ui'
-import { channelTitle } from '@/lib/notification-channel-copy'
+import {
+  channelDescription,
+  channelMaxFrequency,
+  channelOffConsequence,
+  channelTitle,
+} from '@/components/notification-channel-copy'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
@@ -46,17 +50,16 @@ export function ChannelDetails({
       </h3>
       <ul className="space-y-3">
         {NOTIFICATION_CHANNEL_IDS.map((id) => {
-          const pol = CHANNEL_POLICY[id]
           const hours = prefs.channelHours?.[id] ?? null
           return (
             <li key={id} className="space-y-1 rounded-[16px] border border-line p-3">
               <p className="text-sm font-medium">{channelTitle(t, id)}</p>
-              <p className="text-sm text-secondary">{t(pol.descriptionKey)}</p>
+              <p className="text-sm text-secondary">{channelDescription(t, id)}</p>
               <p className="text-xs text-tertiary">
-                {t('notifications.extras.channels.frequency')}: {t(pol.maxFrequencyKey)}
+                {t('notifications.extras.channels.frequency')}: {channelMaxFrequency(t, id)}
               </p>
               <p className="text-xs text-tertiary">
-                {t('notifications.extras.channels.ifOff')}: {t(pol.offConsequenceKey)}
+                {t('notifications.extras.channels.ifOff')}: {channelOffConsequence(t, id)}
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
                 <span>{t('notifications.extras.channels.hours')}</span>

@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "m1-state-messages": {
+    "common.copy.failed": "Could not copy. Select the text and copy it by hand.",
     "m1.links.pageNotCreated": "That page could not be created. A page with that title may already exist.",
   },
 })

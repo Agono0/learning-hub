@@ -13,6 +13,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { StatementList } from '@/components/TutorStatementsNote'
 import { TutorNotesPanel } from '@/components/TutorNotesPanel'
 import { RatingSummary, type RatingAggregateView } from '@/components/TutorRatingSummary'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
@@ -186,6 +187,25 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
     tutor: RatingAggregateView | null
     learner: RatingAggregateView | null
   } | null>(null)
+  const [ratingsError, setRatingsError] = useState<unknown>(null)
+
+  // The ratings are their own read, so the retry can repeat exactly that read instead of the
+  // sessions beside it.
+  const loadRatings = useCallback(async () => {
+    try {
+      const agg = await apiGet<{
+        tutor: RatingAggregateView | null
+        learner: RatingAggregateView | null
+      }>(`/api/social/tutor-sessions?ratings=1`)
+      setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
+      setRatingsError(null)
+    } catch (e) {
+      // The aggregates stay best effort, but "no ratings" is not what a failed read found: the
+      // sessions are still shown, and the line says which read did not come back.
+      setRatings(null)
+      setRatingsError(e)
+    }
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -193,19 +213,11 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
       setRows(res.sessions)
       setState('ok')
       // The aggregates are best effort: a failed read leaves them out, never the sessions.
-      try {
-        const agg = await apiGet<{
-          tutor: RatingAggregateView | null
-          learner: RatingAggregateView | null
-        }>(`/api/social/tutor-sessions?ratings=1`)
-        setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
-      } catch {
-        setRatings(null)
-      }
+      await loadRatings()
     } catch {
       setState('error')
     }
-  }, [])
+  }, [loadRatings])
 
   useEffect(() => {
     setState('loading')
@@ -234,6 +246,9 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
       <div className="space-y-1">
         <StatementList locale={locale} />
       </div>
+      {!ratings && ratingsError ? (
+        <LocalizedLoadFailure error={ratingsError} what="the ratings" onRetry={() => void loadRatings()} />
+      ) : null}
       {ratings?.tutor || ratings?.learner ? (
         <div className="space-y-1" data-testid="session-ratings">
           {ratings.tutor ? (

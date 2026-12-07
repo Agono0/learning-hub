@@ -73,6 +73,8 @@ export type ReadingFailure = {
   status?: number
   code?: unknown
   message?: string | null
+  /** The numbers the sentence names, when the server sent them (#3946). */
+  params?: Readonly<Record<string, string | number>>
 }
 
 /**
@@ -126,12 +128,36 @@ export function readingErrorKey(input: unknown): string | null {
 }
 
 /**
+ * The values a sentence names, read off whichever layer carried them: the error detail on a caught
+ * `HubApiError`, or the params on a failure already read off a response.
+ */
+function failureParams(input: unknown): Readonly<Record<string, string | number>> | undefined {
+  const raw =
+    input instanceof HubApiError
+      ? (input.detail as { params?: unknown } | undefined)?.params
+      : (input as { params?: unknown } | null)?.params
+  if (!raw || typeof raw !== 'object') return undefined
+  return raw as Readonly<Record<string, string | number>>
+}
+
+/**
+ * A sentence with a placeholder and no value behind it would print `{mb}` at the reader, so a
+ * translation that still holds one is treated as no sentence at all and the next fallback answers.
+ */
+function filled(text: string): boolean {
+  return !/\{[a-zA-Z][a-zA-Z0-9]*\}/.test(text)
+}
+
+/**
  * The sentence to show: the code's or status's key, else the server's text, else the caller's own
  * fallback key (the specific "could not finish" sentence), so the box is never empty.
  */
 export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: string): string {
   const key = readingErrorKey(error)
-  if (key !== null) return t(key)
+  if (key !== null) {
+    const text = t(key, failureParams(error))
+    if (filled(text)) return text
+  }
   const raw = error instanceof Error ? error.message.trim() : ''
   return raw !== '' ? raw : t(fallbackKey)
 }
@@ -139,7 +165,10 @@ export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: s
 /** The same sentence for a failure read off a response, with a generic line as the last resort. */
 export function readingErrorText(t: Translate, failure: ReadingFailure): string {
   const key = readingErrorKey(failure)
-  if (key !== null) return t(key)
+  if (key !== null) {
+    const text = t(key, failureParams(failure))
+    if (filled(text)) return text
+  }
   const message = failure.message?.trim()
   return message ? message : t(READING_ERROR_DEFAULT_KEY)
 }
@@ -153,10 +182,19 @@ export async function readReadingFailure(response: Response): Promise<ReadingFai
     body = null
   }
   const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+  const detail =
+    record.detail && typeof record.detail === 'object'
+      ? (record.detail as Record<string, unknown>)
+      : null
+  const params =
+    detail?.params && typeof detail.params === 'object'
+      ? (detail.params as Record<string, string | number>)
+      : undefined
   return {
     status: response.status,
     code: record.code,
     message: typeof record.error === 'string' ? record.error : null,
+    ...(params ? { params } : {}),
   }
 }
 

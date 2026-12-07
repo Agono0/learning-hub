@@ -416,11 +416,24 @@ export function undoCardReview(
       .where(eq(cards.id, payload.cardId))
       .run()
 
+    const undoneCard = tx
+      .select({ deckId: cards.deckId })
+      .from(cards)
+      .where(eq(cards.id, payload.cardId))
+      .get()
+    const undoneDeck = undoneCard
+      ? tx
+          .select({ workspaceId: decks.workspaceId })
+          .from(decks)
+          .where(eq(decks.id, undoneCard.deckId))
+          .get()
+      : undefined
     const res = tx
       .insert(revlogUndos)
       .values({
         revlogId: targetRevlogId,
         cardId: payload.cardId,
+        workspaceId: undoneDeck?.workspaceId ?? null,
         undoneAt: new Date().toISOString(),
       })
       .onConflictDoNothing()

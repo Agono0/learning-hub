@@ -1,5 +1,5 @@
 /**
- * The catalog keys apps/web/src/components/study-session paints, and nothing else.
+ * The catalog keys apps/web/src/components/dashboard paints, and nothing else.
  *
  * Lanes this surface declares: m1-state-messages.
  * A lane it renders whole stays on the whole-lane module; the lanes here are subsets.
@@ -10,6 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "m1-state-messages": {
-    "m1.study.listNotChecked": "Could not check the list. Preview again and try once more.",
+    "common.copy.failed": "Could not copy. Select the text and copy it by hand.",
   },
 })

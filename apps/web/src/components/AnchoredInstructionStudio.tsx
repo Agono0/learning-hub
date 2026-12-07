@@ -113,10 +113,13 @@ export function AnchoredInstructionStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   // Reset handler when switching cases
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleCaseSelect = (caseId: string) => {
+    const newCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId)
+    if (!newCase) return
     setSelectedCaseId(caseId)
-    const newCase =
-      CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId) ?? CANONICAL_MACROCONTEXT_CASES[0]!
 
     // Populate initial extracted values from first few data points
     const initExtracted: Record<string, number> = {}

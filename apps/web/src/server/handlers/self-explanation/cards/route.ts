@@ -20,7 +20,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 // The deck row stores this id, never a display name: the list draws it through the catalog
-// (`systemDeckNameKey`), so an Arabic reader sees an Arabic name and the row is not language.
+// so an Arabic reader sees an Arabic name and the row is not language.
 const DECK_ID = 'self-explanation'
 const SOURCE = 'self-explanation'
 const KEY_PREFIX = 'selfexplanation:'

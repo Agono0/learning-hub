@@ -74,9 +74,9 @@ describe('what writes a log row', () => {
       projects: [],
       certificate: { minLessonCompletion: 1, requireFinalExam: true, requireProjects: true },
     }
-    const first = cur.importCurriculum(doc as never, undefined, 'kim')
+    const first = cur.importCurriculum({ workspaceId: null }, doc as never, undefined, 'kim')
     expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created'])
-    cur.importCurriculum(doc as never, undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc as never, undefined, 'kim')
     expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created', 'updated'])
   })
 
@@ -96,11 +96,11 @@ describe('what writes a log row', () => {
         projects: [],
         certificate: { minLessonCompletion: 1, requireFinalExam: true, requireProjects: true },
       })
-    const first = cur.importCurriculum(doc('One'), undefined, 'kim')
+    const first = cur.importCurriculum({ workspaceId: null }, doc('One'), undefined, 'kim')
     // A brand-new course states its whole content: one row for the course, none per item.
     expect(L.listAuthoringLog(first.courseId).map((r) => r.action)).toEqual(['created'])
 
-    cur.importCurriculum(doc('One, revised'), undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc('One, revised'), undefined, 'kim')
     const rows = L.listAuthoringLog(first.courseId)
     expect(rows.map((r) => r.action)).toEqual(['created', 'updated', 'updated'])
     const item = rows.find((r) => r.targetKind === 'lesson')
@@ -126,13 +126,13 @@ describe('what writes a log row', () => {
       })
     const one = { slug: 'l1', title: 'One', objective: 'Explain one' }
     const two = { slug: 'l2', title: 'Two', objective: 'Explain two' }
-    const first = cur.importCurriculum(doc([one, two]), undefined, 'kim')
-    cur.importCurriculum(doc([one]), undefined, 'kim')
+    const first = cur.importCurriculum({ workspaceId: null }, doc([one, two]), undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc([one]), undefined, 'kim')
     const removed = L.listAuthoringLog(first.courseId).filter((r) => r.targetKind === 'lesson')
     expect(removed).toHaveLength(1)
     expect(removed[0]).toMatchObject({ action: 'deleted', targetId: 'm1/l2' })
 
-    cur.importCurriculum(doc([one]), undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc([one]), undefined, 'kim')
     const last = L.listAuthoringLog(first.courseId)
     expect(last.filter((r) => r.targetKind !== 'course')).toHaveLength(1)
   })
@@ -146,9 +146,9 @@ describe('what writes a log row', () => {
         language: 'en',
         modules: [{ slug: 'm1', title: 'One', lessons: [{ slug: 'l1', title, objective: 'E' }] }],
       })
-    const first = cur.importCurriculum(doc('One'), undefined, 'kim')
-    cur.importCurriculum(doc('One'), undefined, 'kim')
-    cur.importCurriculum(doc('One, revised'), undefined, 'kim')
+    const first = cur.importCurriculum({ workspaceId: null }, doc('One'), undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc('One'), undefined, 'kim')
+    cur.importCurriculum({ workspaceId: null }, doc('One, revised'), undefined, 'kim')
     const day = Date.parse('2027-01-01T00:00:00.000Z')
     expect(R.publishCourse(first.courseId, day, undefined, 'ann').ok).toBe(true)
 

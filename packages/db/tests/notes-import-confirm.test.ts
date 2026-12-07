@@ -54,7 +54,7 @@ const noteRows = () => db.select().from(notes).all()
 describe('a confirm that is refused', () => {
   it('refuses a job that does not exist and writes nothing', () => {
     expect(() =>
-      confirmImportJob(999_999, { fingerprint: 'x', notes: [] }, { db, nowIso: T0 }),
+      confirmImportJob({ workspaceId: null }, 999_999, { fingerprint: 'x', notes: [] }, { db, nowIso: T0 }),
     ).toThrow()
     expect(noteRows()).toEqual([])
   })
@@ -62,7 +62,7 @@ describe('a confirm that is refused', () => {
   it('refuses a fingerprint that is not the one the dry run stored, and leaves the job a dry run', () => {
     const made = job('fp-typed')
     expect(() =>
-      confirmImportJob(
+      confirmImportJob({ workspaceId: null }, 
         made.id,
         { fingerprint: 'fp-different', notes: [note({ sourceKey: 'a' })] },
         { db, nowIso: T0 },
@@ -74,13 +74,13 @@ describe('a confirm that is refused', () => {
 
   it('refuses to confirm the same job twice', () => {
     const made = job('fp-twice')
-    confirmImportJob(
+    confirmImportJob({ workspaceId: null }, 
       made.id,
       { fingerprint: 'fp-twice', notes: [note({ sourceKey: 'once' })] },
       { db, nowIso: T0 },
     )
     expect(() =>
-      confirmImportJob(
+      confirmImportJob({ workspaceId: null }, 
         made.id,
         { fingerprint: 'fp-twice', notes: [note({ sourceKey: 'again' })] },
         { db, nowIso: T0 },
@@ -93,7 +93,7 @@ describe('a confirm that is refused', () => {
 describe('a confirm that writes', () => {
   it('creates each page with its provenance and marks the job completed', () => {
     const made = job('fp-writes')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-writes',
@@ -129,7 +129,7 @@ describe('a confirm that writes', () => {
 
   it('records provenance per page under the lower-cased source key', () => {
     const made = job('fp-prov')
-    confirmImportJob(
+    confirmImportJob({ workspaceId: null }, 
       made.id,
       { fingerprint: 'fp-prov', notes: [note({ sourceKey: 'Folder/Mixed Case.md' })] },
       { db, nowIso: T0 },
@@ -147,7 +147,7 @@ describe('a confirm that writes', () => {
 
   it('writes the bullets the body carries and counts them', () => {
     const made = job('fp-bullets')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-bullets',
@@ -164,7 +164,7 @@ describe('a confirm that writes', () => {
 
   it('resolves a link between two pages created in the same import, in either order', () => {
     const made = job('fp-links')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-links',
@@ -185,7 +185,7 @@ describe('a confirm that writes', () => {
 
   it('does not link to a page that is not there', () => {
     const made = job('fp-dangling')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-dangling',
@@ -202,7 +202,7 @@ describe('a confirm that writes', () => {
 describe('a repeat import', () => {
   const importOnce = (sourceKey: string, title: string, content: string, fingerprint: string) => {
     const made = job(fingerprint)
-    confirmImportJob(
+    confirmImportJob({ workspaceId: null }, 
       made.id,
       { fingerprint, notes: [note({ sourceKey, title, content })] },
       { db, nowIso: T0 },
@@ -213,7 +213,7 @@ describe('a repeat import', () => {
   it('skips a page it has already imported, by default, and creates nothing', () => {
     importOnce('skip/one.md', 'Skipped page', 'First body', 'fp-skip-1')
     const second = job('fp-skip-2')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       second.id,
       {
         fingerprint: 'fp-skip-2',
@@ -230,7 +230,7 @@ describe('a repeat import', () => {
   it('copies a page under a numbered title when the user asks for a copy', () => {
     importOnce('copy/one.md', 'Copied page', 'Original', 'fp-copy-1')
     const second = job('fp-copy-2')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       second.id,
       {
         fingerprint: 'fp-copy-2',
@@ -254,7 +254,7 @@ describe('a repeat import', () => {
       .where(eq(notes.id, before.id))
       .run()
     const second = job('fp-upd-2')
-    const result = confirmImportJob(
+    const result = confirmImportJob({ workspaceId: null }, 
       second.id,
       {
         fingerprint: 'fp-upd-2',
@@ -275,7 +275,7 @@ describe('a repeat import', () => {
 describe('rolling a job back', () => {
   it('removes what the job created, with its bullets and links, and marks the job rolled back', () => {
     const made = job('fp-roll')
-    confirmImportJob(
+    confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-roll',
@@ -307,7 +307,7 @@ describe('rolling a job back', () => {
 
   it('keeps a page the user edited after the import, and says why', () => {
     const made = job('fp-roll-edit')
-    confirmImportJob(
+    confirmImportJob({ workspaceId: null }, 
       made.id,
       {
         fingerprint: 'fp-roll-edit',

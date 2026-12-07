@@ -60,7 +60,10 @@ export function ledgerReasonKey(reason: string): string | null {
  * this build does not know. Literal calls because the subset generator cannot see a key that arrives
  * through a lookup, and these keys were dropped from the surface it built.
  */
-export function ledgerReasonText(reason: string, t: (key: string) => string): string {
+export function ledgerReasonText(
+  reason: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
   switch (reason) {
     case 'verified_review':
       return t('s4.el.worldCoins.reason.verifiedReview')

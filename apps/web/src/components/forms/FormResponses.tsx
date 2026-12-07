@@ -14,7 +14,7 @@
 import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import {
   displayValue,
   linkedResponseId,
@@ -115,8 +115,12 @@ export function FormResponses({
     try {
       const row = await apiGet<Row>(`/api/forms/${formId}/responses/${encodeURIComponent(id)}`)
       setLinked(row)
-    } catch {
-      setLinkedMissing(true)
+    } catch (e) {
+      // A read that failed is not a response that is gone. Only the route's own 404 says the row
+      // no longer exists (FRS-001 rule 9 answers 404 for a deleted row); anything else is a load
+      // that did not happen, and this panel already has a line for that.
+      if (e instanceof HubApiError && e.status === 404) setLinkedMissing(true)
+      else setError(loadFailureText(e, 'failure.what.this'))
     }
   }, [formId])
 

@@ -50,7 +50,7 @@ export function WorldModal({
 
             <button
               onClick={() => setViewMode(viewMode === 'diorama' ? 'third_person' : 'diorama')}
-              className="btn-ghost border border-neutral-700 text-xs px-2.5 py-1.5 flex items-center gap-1 rounded-lg"
+              className="btn-ghost border border-neutral-700 text-xs px-2.5 py-1.5 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
             >
               <Maximize2 className="w-3.5 h-3.5 me-1" />
               {viewMode === 'diorama' ? 'Walk (WASD)' : 'Diorama'}

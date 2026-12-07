@@ -509,7 +509,10 @@ export const en: Record<string, string> = {
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
   's4.el.failure.recovery.server':
     'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
-  's4.el.failure.recovery.not_found': 'Try again in a moment.',
+  // A 404 is not a slow server: the item is gone, so retrying the same write cannot help.
+  // The words follow the classification in packages/core/src/errors ("Go back and try again...").
+  's4.el.failure.recovery.not_found':
+    'Go back and refresh the list. If it keeps happening, the item may have been removed.',
   's4.failure.remedy.motivation':
     'Nothing on this page was changed, and nothing you typed was sent.',
   's4.failure.remedy.projects':

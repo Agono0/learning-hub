@@ -3,10 +3,10 @@
  *
  * Public by design: the token in the address is the whole credential, and a signed-out reader sees
  * the same payload a signed-in one does for a link share. Signing in only matters for an invite
- * share, where the owner's own handle decides: this install has one handle, so a member session or
- * a key is not the owner and reads as a signed-out viewer (#3478). Every refusal is the same 404,
- * so a dead token, a withdrawn share and a stranger on an invite share cannot be told apart
- * (PLN-234 rule 2).
+ * share, where the reader's own handle decides: the owner answers with the install's handle, and a
+ * member answers with the handle of their seat in the workspace that owns the share, which is the
+ * seat acceptance created (#2832). Every refusal is the same 404, so a dead token, a withdrawn share
+ * and a stranger on an invite share cannot be told apart (PLN-234 rule 2).
  *
  * The response carries the payload the core built by naming each field that may go out, and says
  * `readOnly` in as many words, because a viewer editing is a read-only state and not an error
@@ -15,9 +15,9 @@
  */
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
-import { ownerHandleIfOwner, resolvePrincipal } from '@/lib/auth'
 import { readSharedPlan } from '@learning-hub/db/repos/plan-shares'
 import { SHARE_HEADERS, shareNotFound } from '@/server/share-headers'
+import { viewerHandle } from '@/server/share-viewer-handle'
 
 const querySchema = z.object({
   token: z.string().min(1).max(200),
@@ -30,8 +30,7 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const { token, today } = readQuery(req, querySchema)
-  const resolved = resolvePrincipal(req)
-  const signedInHandle = resolved.ok ? ownerHandleIfOwner(resolved.principal) : null
+  const signedInHandle = viewerHandle(req, token)
   const day = today ?? new Date().toISOString().slice(0, 10)
   const result = readSharedPlan({ token, signedInHandle, today: day })
   // The refusal carries the same headers as the answer: a 404 a cache may keep is a share the owner

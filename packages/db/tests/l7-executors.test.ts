@@ -274,7 +274,7 @@ describe('create_row and update_row', () => {
 describe('add_card', () => {
   it('adds a card to a deck and refuses a missing deck', async () => {
     const db = await setup()
-    const deck = findOrCreateDeck('Rules deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Rules deck', { db })
     const res = addCardToDeck(deck.id, 'Front', 'Back', db)
     expect(res.ok).toBe(true)
     expect(res.output?.cardId).toBeGreaterThan(0)

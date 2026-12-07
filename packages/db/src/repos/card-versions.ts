@@ -11,7 +11,7 @@ import type { CardFormat } from '@learning-hub/core/types'
 import { VERSION_CAP, trimVersions, type VersionSource } from '@learning-hub/core/cards/versions'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
-import { cardContentVersions, cards } from '../schema'
+import { cardContentVersions, cards, decks } from '../schema'
 
 export interface RecordVersionInput {
   cardId: number
@@ -26,10 +26,20 @@ export interface RecordVersionInput {
 export function recordCardVersion(input: RecordVersionInput): number {
   const db = input.database ?? getDb()
   const createdAt = input.createdAt ?? new Date().toISOString()
+  // A version belongs to a card, and a card's workspace is its deck's.
+  const card = db.select({ deckId: cards.deckId }).from(cards).where(eq(cards.id, input.cardId)).get()
+  const workspaceId = card
+    ? (db
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, card.deckId))
+        .get()?.workspaceId ?? null)
+    : null
   const [row] = db
     .insert(cardContentVersions)
     .values({
       cardId: input.cardId,
+      workspaceId,
       author: input.author ?? null,
       content: input.content as never,
       format: input.format,
@@ -82,9 +92,15 @@ export function restoreCardVersion(
     if (!version || version.cardId !== cardId) return { ok: false }
     const [card] = tx.select().from(cards).where(eq(cards.id, cardId)).all()
     if (!card) return { ok: false }
+    const restoredDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, card.deckId))
+      .get()
     tx.insert(cardContentVersions)
       .values({
         cardId,
+        workspaceId: restoredDeck?.workspaceId ?? null,
         author: options.author ?? null,
         content: card.content as never,
         format: card.type,

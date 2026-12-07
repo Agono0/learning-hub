@@ -62,7 +62,7 @@ describe('writers', () => {
   })
 
   it('writes one line for a find-and-replace run, not one per card', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Replace Deck').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Replace Deck').id
     dbpkg.createBasicCards(deckId, 'Q: one\nA: uno\nQ: one more\nA: dos')
 
     const res = await replaceRoute.POST(

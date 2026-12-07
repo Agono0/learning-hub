@@ -452,7 +452,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 <button
                   type="button"
                   onClick={onAddSource}
-                  className="flex h-11 items-center gap-1 rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border)"
+                  className="flex h-11 items-center gap-1 rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 >
                   <Plus className="h-4 w-4" aria-hidden /> {c('b.add')}
                 </button>
