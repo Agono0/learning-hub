@@ -106,7 +106,6 @@ must exist.
 
 | Check               | Command                 | What it fails on                                                   |
 | ------------------- | ----------------------- | ------------------------------------------------------------------ |
-| Spec honesty        | `npm run check:spec`    | an id defined twice, a folder README whose counts are wrong        |
 | Test hygiene        | `npm run check:tests`   | a quarantine with no owner/deadline, a fixture with a real address |
 | Performance budgets | `npm run check:perf`    | a route over its JS budget in the production build                 |
 | Tooling unit tests  | `npm run check:tooling` | a broken check script                                              |
