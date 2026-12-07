@@ -32,6 +32,29 @@
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
  *
+ * ## A base that is stale
+ *
+ * A squash cut from an older base carries the branch's copy of every file it touched, so anything
+ * another lane landed on those files after the branch was cut is silently gone. That happened seven
+ * times on 2026-12-07: a squash landed ten seconds after another pull request and deleted the 16
+ * option keys that pull request had just restored, and every check the lander runs was happy -
+ * main had not moved backwards, the tip was fine, and the tree merged cleanly. What was stale was
+ * the branch's content, not the target.
+ *
+ * So before anything is pushed, every file in the branch's diff is asked what main did to it since
+ * the merge base. Two deliberate choices in that guard:
+ *
+ * - It refuses; it does not auto-merge. An automatic merge would resolve most of these and would
+ *   produce a result nobody read, and the whole failure is content changing without a decision.
+ *   A lane merges main into its branch and resolves by hand, or it re-cuts.
+ * - It prints the file's line count at the merge base, at the branch tip and on main. Those three
+ *   numbers are what told the truth on 2026-12-07 (355 at the landing, 355 at the parent, 350 on
+ *   main); a bare file list is arguable, three counts are not.
+ *
+ * `--reconciled "<what you did>"` is the override for a branch that has genuinely been reconciled
+ * by hand. It prints what it overrides, the same three counts, and the lane's own words, so the
+ * trace is in the output rather than in nobody's memory.
+ *
  * ## The only diff that counts
  *
  * Do not decide a landing from `git diff origin/main...<head>`. Three dots is the branch's own
@@ -226,6 +249,75 @@ export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
   }
 }
 
+/**
+ * The files a branch touches, and what main did to them since the branch was cut.
+ *
+ * One row per file that main moved after the merge base, with the commits that moved it and the
+ * file's line count at the merge base, at the branch tip and on main. `null` is a file that does
+ * not exist at that revision, which is what an added file looks like at the base.
+ */
+export function staleBaseCollisions({ repo, mainSha, headSha }) {
+  const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
+  const files = git(['diff', '--name-only', mergeBase, headSha], { cwd: repo })
+    .split('\n')
+    .filter(Boolean)
+  const lineCount = (rev, file) => {
+    const shown = git(['show', `${rev}:${file}`], { cwd: repo, allowFail: true })
+    if (shown && shown.failed) return null
+    if (shown === '') return 0
+    const rows = shown.split('\n')
+    if (rows[rows.length - 1] === '') rows.pop()
+    return rows.length
+  }
+  const collisions = []
+  for (const file of files) {
+    const moved = git(['log', '--format=%h %s', `${mergeBase}..${mainSha}`, '--', file], {
+      cwd: repo,
+      allowFail: true,
+    })
+    const commits = (moved && moved.failed ? '' : moved).split('\n').filter(Boolean)
+    if (commits.length === 0) continue
+    collisions.push({
+      file,
+      commits,
+      lines: {
+        base: lineCount(mergeBase, file),
+        head: lineCount(headSha, file),
+        main: lineCount(mainSha, file),
+      },
+    })
+  }
+  return { mergeBase, files, collisions }
+}
+
+/**
+ * Refuse a branch whose base is stale, and name every file that collided.
+ *
+ * See the header: refuse rather than auto-merge, and print the three line counts. A refusal that
+ * names the collision lets the lane fix it in one pass instead of guessing at a merge conflict.
+ */
+export function assertBaseIsCurrent({ repo, mainSha, headSha, reconciled = '', log = () => {} }) {
+  const { mergeBase, files, collisions } = staleBaseCollisions({ repo, mainSha, headSha })
+  if (collisions.length === 0) return { mergeBase, files: files.length, collisions }
+  const at = (count) => (count === null ? 'absent' : String(count))
+  const detail = collisions
+    .map(
+      (collision) =>
+        `  ${collision.file}  base ${at(collision.lines.base)}  branch ${at(collision.lines.head)}  main ${at(collision.lines.main)}\n    moved on main by: ${collision.commits.join('; ')}`,
+    )
+    .join('\n')
+  if (!reconciled) {
+    throw new Error(
+      `${collisions.length} of ${files.length} file(s) in this branch moved on main since it was cut at ${mergeBase.slice(0, 10)}:\n${detail}\nLanding would push the branch's older copy of each file over main's newer one, which is how content has disappeared from main before. Merge main into the branch and resolve those files by hand, or re-cut the branch, then land. If that reconciliation is done and you mean to land anyway, pass --reconciled "<what you did>".`,
+    )
+  }
+  log(
+    `OVERRIDING the stale-base guard: ${collisions.length} of ${files.length} file(s) moved on main since this branch was cut at ${mergeBase.slice(0, 10)}. The lane says: ${reconciled}`,
+  )
+  log(detail)
+  return { mergeBase, files: files.length, collisions }
+}
+
 function git(args, { cwd, env, allowFail = false } = {}) {
   try {
     return execFileSync('git', args, {
@@ -311,6 +403,7 @@ export async function land({
   repo,
   dryRun = false,
   allowDraft = false,
+  reconciled = '',
   remote = 'origin',
   log = console.log,
 }) {
@@ -339,6 +432,11 @@ export async function land({
     const now = await call(token, `/repos/${REPO}/pulls/${number}`)
     assertHeadIsFetched(headSha, now.head?.sha)
   }
+  // Before any tree is built and before anything is pushed: what did main do to the files this
+  // branch touches, since the branch was cut? A refusal here costs a lane one merge; a landing
+  // over it costs whatever the other lane landed.
+  assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
+
   let tree
   try {
     tree = buildMergeTree({ repo, mainSha, headSha, log })
@@ -423,8 +521,12 @@ if (isMain) {
   const tokenFile = tokenIndex >= 0 ? argv[tokenIndex + 1] : null
   const repoIndex = argv.indexOf('--repo-dir')
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
+  const reconciledIndex = argv.indexOf('--reconciled')
+  const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
   if (!number) {
-    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH]')
+    console.error(
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"]',
+    )
     process.exit(2)
   }
   try {
@@ -435,6 +537,7 @@ if (isMain) {
       repo,
       dryRun: argv.includes('--dry-run'),
       allowDraft: argv.includes('--allow-draft'),
+      reconciled,
     })
   } catch (err) {
     console.error(String(err.message || err))
