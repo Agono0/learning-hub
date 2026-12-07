@@ -485,6 +485,101 @@ export function regeneratedNote(lines) {
   ]
 }
 
+/**
+ * A `land-ready` verdict is a statement about one tree: the merge of this branch onto one base. When
+ * main moves under a landing, the next attempt builds a different tree, so the verdict only carries
+ * over if nothing main gained could change what the check would say about this branch.
+ *
+ * The list of things that can is the whole safety argument, and it is read out of the repository
+ * rather than written here: a hand-written list goes stale the moment someone adds a generator. The
+ * four prefixes the first version of this used were wrong in both directions - they named
+ * `apps/web/` as an input, because the surface subset is generated from the templates written into
+ * `t()` calls in product source, and they did not name `scripts/`, so a gate script moving on main
+ * left a stale verdict reusable. Both sets are derived below:
+ *
+ *   generated artefacts and the generators that write them   `scripts/generated-paths.json`
+ *   ratchet baselines and the check that measures each       `scripts/baseline-quantities.json`
+ *   gate sources                                             `scripts/gate-map.json` `gateSources`
+ *   manifests and build inputs                               `VERDICT_INPUTS`
+ *
+ * and, on top of those, every path this pull request itself touches: a moved file the branch also
+ * edits is a conflict or a new diff, either way not the tree the verdict measured.
+ */
+export const VERDICT_INPUTS = {
+  manifests: ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'],
+  buildInputs: [/^tsconfig[^/]*\.json$/, /^next\.config\.[a-z]+$/, /^\.github\/workflows\//],
+}
+
+/** A listed generated path is a directory (trailing `/`), a glob (`*`), or one file. */
+export function generatedPathMatches(path, pattern) {
+  if (pattern.endsWith('/')) return path.startsWith(pattern)
+  if (pattern.includes('*')) {
+    const re = new RegExp(
+      `^${pattern
+        .split('*')
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('.*')}$`,
+    )
+    return re.test(path)
+  }
+  return path === pattern
+}
+
+/**
+ * Which of the files main gained since the verdict was taken can change that verdict. An empty
+ * answer is the licence to push the tree that was already certified instead of rebuilding and
+ * re-gating; anything else forces the full rebuild, which is the safe default and the #6600 lesson.
+ */
+export function verdictReuseBlockers({
+  moved = [],
+  prFiles = [],
+  generatedPaths = [],
+  baselines = [],
+  gateSources = [],
+  generatorScripts = [],
+  manifests = VERDICT_INPUTS.manifests,
+  buildInputs = VERDICT_INPUTS.buildInputs,
+}) {
+  const pr = new Set(prFiles)
+  const base = new Set(baselines)
+  const gates = new Set(gateSources)
+  const generators = new Set(generatorScripts)
+  const blockers = []
+  for (const path of moved) {
+    let reason = ''
+    if (pr.has(path)) reason = 'this pull request touches it too'
+    else if (generatedPaths.some((pattern) => generatedPathMatches(path, pattern)))
+      reason = 'generated artefact'
+    else if (base.has(path)) reason = 'ratchet baseline'
+    else if (gates.has(path)) reason = 'gate source'
+    else if (generators.has(path)) reason = 'generator script'
+    else if (manifests.includes(path)) reason = 'manifest'
+    else if (buildInputs.some((re) => re.test(path))) reason = 'build input'
+    if (reason) blockers.push({ path, reason })
+  }
+  return blockers
+}
+
+/** The verdict inputs as the tree that is about to be pushed states them, not as this copy of the
+ * script remembers them. A file that cannot be read there is a full rebuild, not an empty set. */
+export function readVerdictInputs(repo, sha) {
+  const read = (path) => JSON.parse(git(['show', `${sha}:${path}`], { cwd: repo }))
+  const generated = read('scripts/generated-paths.json')
+  const quantities = read('scripts/baseline-quantities.json')
+  const gateMap = read('scripts/gate-map.json')
+  const measuredBy = Object.values(quantities.baselines || {})
+    .map((entry) => entry && entry.measuredBy)
+    .filter(Boolean)
+  return {
+    generatedPaths: (generated.files || []).map((entry) => entry.path),
+    generatorScripts: [...new Set((generated.files || []).map((entry) => entry.generator))],
+    baselines: Object.keys(quantities.baselines || {}),
+    gateSources: [
+      ...new Set([...(gateMap.gateSources || []).map((entry) => entry.path), ...measuredBy]),
+    ],
+  }
+}
+
 export async function land({
   number,
   token,
@@ -542,6 +637,7 @@ export async function land({
   const attemptLog = []
   let landedOnAttempt = 0
   let cheapNext = false
+  let reusedVerdict = null
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) {
       fetchRefs()
@@ -656,15 +752,25 @@ export async function land({
         const moved = git(['diff', '--name-only', mainSha, tip], { cwd: repo })
           .split('\n')
           .filter(Boolean)
-        const inputs = moved.filter((f) =>
-          /^(apps\/web\/|packages\/core\/src\/i18n\/|packages\/db\/|docs\/motion\/)/.test(f),
-        )
-        cheapNext = inputs.length === 0
-        log(
-          cheapNext
-            ? `traffic:rebase-only - ${moved.length} file(s) moved on main, none a generator input`
-            : `traffic:rebuild-needed - ${inputs.length} of ${moved.length} file(s) moved on main are generator inputs (${inputs.slice(0, 3).join(', ')})`,
-        )
+        const cut = git(['merge-base', mainSha, headSha], { cwd: repo })
+        const prFiles = git(['diff', '--name-only', cut, headSha], { cwd: repo })
+          .split('\n')
+          .filter(Boolean)
+        const blockers = verdictReuseBlockers({ moved, prFiles, ...readVerdictInputs(repo, tip) })
+        cheapNext = blockers.length === 0
+        if (cheapNext) {
+          reusedVerdict = { from: mainSha, attempt, moved: moved.length }
+          log(
+            `traffic:verdict-reused - the ${moved.length} file(s) main gained since the verdict at ${mainSha.slice(0, 10)} touch nothing the check reads, no generated artefact, no baseline, no gate script and nothing this branch edits`,
+          )
+        } else {
+          log(
+            `traffic:verdict-stale - ${blockers.length} of ${moved.length} file(s) main gained can change the verdict: ${blockers
+              .slice(0, 3)
+              .map((b) => `${b.path} (${b.reason})`)
+              .join(', ')}`,
+          )
+        }
       } catch (classifyErr) {
         log(`could not classify the traffic refusal (${classifyErr.message.slice(0, 80)}); rebuilding to be safe`)
       }
@@ -686,6 +792,11 @@ export async function land({
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
     '',
     landerLine,
+    ...(reusedVerdict
+      ? [
+          `The \`land-ready\` verdict was taken on base \`${reusedVerdict.from.slice(0, 10)}\` and reused for this base: the ${reusedVerdict.moved} file(s) main gained since then touch nothing the check reads - no generated artefact, no ratchet baseline, no gate source, no manifest, and nothing this pull request edits. That is the licence for reusing it rather than re-gating; anything else would have forced a rebuild.`,
+        ]
+      : []),
     '',
     ...regeneratedNote(regenerated),
     message.stripped
