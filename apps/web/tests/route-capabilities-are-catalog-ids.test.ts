@@ -18,7 +18,7 @@ import { CAPABILITIES, isCapabilityId } from '@learning-hub/core/workspace/capab
 import policy from '@/lib/key-route-policy.json'
 
 const table = policy as unknown as {
-  routes: Record<string, Record<string, string>>
+  routes: Record<string, Record<string, { key: string; session: string }>>
   bounds: Record<string, { need: string | null; write: boolean; keyNeeds: string[] | null }>
 }
 
@@ -26,8 +26,10 @@ const table = policy as unknown as {
 function namedCapabilities(): Set<string> {
   const named = new Set<string>()
   for (const methods of Object.values(table.routes)) {
-    for (const verdict of Object.values(methods)) {
-      if (verdict.startsWith('capability:')) named.add(verdict.slice('capability:'.length))
+    for (const entry of Object.values(methods)) {
+      for (const verdict of [entry.key, entry.session]) {
+        if (verdict.startsWith('capability:')) named.add(verdict.slice('capability:'.length))
+      }
     }
   }
   for (const bound of Object.values(table.bounds)) {

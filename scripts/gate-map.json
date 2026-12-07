@@ -101,8 +101,8 @@
         "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
-        "check:key-routes",
-        "check:key-routes:test",
+        "check:key-seats",
+        "check:key-seats:test",
         "check:land-ready:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
@@ -361,8 +361,8 @@
         "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
-        "check:key-routes",
-        "check:key-routes:test",
+        "check:key-seats",
+        "check:key-seats:test",
         "check:land-ready:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
@@ -783,10 +783,10 @@
       ]
     },
     {
-      "path": "scripts/check-key-route-ratchet.mjs",
-      "sha256": "f2c52393676c9240fddc818fedc1e244904cff4e6d06be27d4347c8dd5f4c291",
+      "path": "scripts/check-key-seat-ratchet.mjs",
+      "sha256": "ae844d6cc9e4cb3447d83d5ee50fe194603998c8f3fd692cf651a3ca7c5bb32e",
       "directScriptReferences": [
-        "check:key-routes"
+        "check:key-seats"
       ]
     },
     {
@@ -1836,8 +1836,8 @@
       ]
     },
     {
-      "name": "check:key-routes",
-      "command": "node scripts/check-key-route-ratchet.mjs",
+      "name": "check:key-seats",
+      "command": "node scripts/check-key-seat-ratchet.mjs",
       "groups": [
         "members"
       ],
@@ -1848,8 +1848,8 @@
       ]
     },
     {
-      "name": "check:key-routes:test",
-      "command": "node --test scripts/check-key-route-ratchet.test.mjs",
+      "name": "check:key-seats:test",
+      "command": "node --test scripts/check-key-seat-ratchet.test.mjs",
       "groups": [
         "members"
       ],

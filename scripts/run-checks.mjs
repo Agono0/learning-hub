@@ -322,8 +322,8 @@ export const MEMBERS = [
   // when the number in that bucket grew, because a description is not a bound. This step counts the
   // mutating methods in the bucket and fails when the count rises above the baseline; its own test
   // plants an identity-only POST and proves the gate names it rather than passing.
-  'check:key-routes',
-  'check:key-routes:test',
+  'check:key-seats',
+  'check:key-seats:test',
   // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
   // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
   // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`

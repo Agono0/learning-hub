@@ -83,13 +83,13 @@
       "measured": "2026-12-07",
       "compared": "per-entry"
     },
-    "scripts/key-route-ratchet-baseline.json": {
-      "quantity": "mutating route-methods whose generated policy is 'refuse'",
+    "scripts/key-seat-ratchet-baseline.json": {
+      "quantity": "mutating route-methods whose generated KEY verdict is 'seat' - an API key admitted with no capability named",
       "unit": "mutating",
       "shape": "mutating",
       "count": 0,
-      "measuredBy": "scripts/check-key-route-ratchet.mjs",
-      "command": "node scripts/check-key-route-ratchet.mjs",
+      "measuredBy": "scripts/check-key-seat-ratchet.mjs",
+      "command": "node scripts/check-key-seat-ratchet.mjs",
       "measured": "2026-12-07",
       "compared": "per-entry"
     },

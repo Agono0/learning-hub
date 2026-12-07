@@ -57,19 +57,27 @@ describe('the settings routes name a capability at the identity call', () => {
   })
 
   it('the generated table says so, per method', () => {
-    const routes = (policy as unknown as { routes: Record<string, Record<string, string>> }).routes
+    const routes = (
+      policy as unknown as {
+        routes: Record<string, Record<string, { key: string; session: string }>>
+      }
+    ).routes
     expect(routes['/api/settings/at-rest']).toEqual({
-      GET: 'capability:settings.read',
-      POST: 'capability:settings.write',
+      GET: { key: 'capability:settings.read', session: 'capability:settings.read' },
+      // The write refuses a key outright rather than asking it for a capability: the handler gates
+      // with `requireSessionPrincipal`, and the table records what the code does.
+      POST: { key: 'scopes:requireSessionPrincipal', session: 'scopes:requireSessionPrincipal' },
     })
     expect(routes['/api/settings/capacity']).toEqual({
-      GET: 'capability:settings.read',
-      PUT: 'capability:settings.write',
+      GET: { key: 'capability:settings.read', session: 'capability:settings.read' },
+      PUT: { key: 'capability:settings.write', session: 'capability:settings.write' },
     })
-    expect(routes['/api/settings/storage-size']).toEqual({ GET: 'capability:settings.read' })
+    expect(routes['/api/settings/storage-size']).toEqual({
+      GET: { key: 'capability:settings.read', session: 'capability:settings.read' },
+    })
     expect(routes['/api/settings/sync']).toEqual({
-      GET: 'capability:settings.read',
-      POST: 'capability:settings.write',
+      GET: { key: 'capability:settings.read', session: 'capability:settings.read' },
+      POST: { key: 'capability:settings.write', session: 'capability:settings.write' },
     })
   })
 })
