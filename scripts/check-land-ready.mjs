@@ -108,6 +108,82 @@ const RECENT_WINDOW_HOURS = 12
  */
 const RECENT_MIN_LINES = 20
 
+/**
+ * The artifacts a generator writes, from `scripts/generated-paths.json`.
+ *
+ * A generated file is not a deletion and not a rewrite: its line counts are an artifact of what the
+ * generator emitted this time. Two of tonight's findings meet here. A regeneration that removes 200
+ * lines and adds 190 is not a loss, and a regeneration that adds more than it removes can still drop
+ * a line somebody added on main - so counting either way tells the wrong story, and the file is
+ * reported instead of counted.
+ */
+function generatedEntries() {
+  const manifest = join(root, 'scripts/generated-paths.json')
+  if (!existsSync(manifest)) return []
+  let parsed
+  try {
+    parsed = JSON.parse(readFileSync(manifest, 'utf8'))
+  } catch {
+    return []
+  }
+  if (!Array.isArray(parsed?.files)) return []
+  return parsed.files.filter((row) => row && typeof row.path === 'string' && typeof row.generator === 'string')
+}
+
+/** One repo-relative path against one entry: exact, a directory prefix, or a `*`/`**` pattern. */
+function generatedMatch(file, entryPath) {
+  if (entryPath.endsWith('/')) return file.startsWith(entryPath)
+  if (!entryPath.includes('*')) return file === entryPath
+  const pattern = entryPath
+    .split('**')
+    .map((part) =>
+      part
+        .split('*')
+        .map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^/]*'),
+    )
+    .join('.*')
+  return new RegExp(`^${pattern}$`).test(file)
+}
+
+function generatedEntryFor(file, entries) {
+  return entries.find((entry) => generatedMatch(file, entry.path)) ?? null
+}
+
+/**
+ * Generated files this branch carries that the base also regenerated since the merge base.
+ *
+ * Both copies are current for their own tree, so both look mergeable and neither the generators'
+ * own `--check` nor a line count can see the collision. A note, not a refusal: the branch's copy can
+ * be the right one, and the sentence names the commit it would undo.
+ */
+function generatedCollisions(mergeBase) {
+  const entries = generatedEntries()
+  if (entries.length === 0) return []
+  const diff = run('git', ['diff', '--name-only', mergeBase])
+  if (diff.status !== 0) return []
+  const touched = diff.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((file) => generatedEntryFor(file, entries))
+  const now = Date.now()
+  const notes = []
+  for (const file of touched) {
+    const entry = generatedEntryFor(file, entries)
+    const log = run('git', ['log', '-1', '--format=%h%x09%ct%x09%s', `${mergeBase}..${base}`, '--', file])
+    if (log.status !== 0) continue
+    const row = log.stdout.trim()
+    if (!row) continue
+    const [sha, seconds, subject = ''] = row.split('\t')
+    const age = ageWords(now - Number(seconds) * 1000)
+    notes.push(
+      `generated: ${file} is written by ${entry.generator}, and this branch carries its own copy of it while ${sha} (${subject}) regenerated it on ${base} ${age}. Regenerate it before landing - writing this branch's copy would undo ${sha}. Line counts cannot judge a regenerated file, so this is a note and not a refusal`,
+    )
+  }
+  return notes
+}
+
 /** `sha -> {time, subject}`, filled once per run. */
 const commitMeta = new Map()
 
@@ -202,8 +278,10 @@ function recentDeletions({ prBody = '' } = {}) {
   const mb = mergeBase.stdout.trim()
   if (!mb) return { lines: [], failures: [], overridden: [] }
 
+  const generated = generatedCollisions(mb)
+  const entries = generatedEntries()
   const byFile = removedRanges(mb)
-  if (byFile.size === 0) return { lines: [], failures: [], overridden: [] }
+  if (byFile.size === 0) return { lines: generated, failures: [], overridden: [] }
   const counts = lineCounts(mb)
 
   const now = Date.now()
@@ -213,6 +291,8 @@ function recentDeletions({ prBody = '' } = {}) {
 
   for (const [file, ranges] of byFile) {
     if (ranges.length === 0) continue
+    // A generated file is reported by generatedCollisions and counted nowhere.
+    if (generatedEntryFor(file, entries)) continue
     const blamed = blameAt(mb, file)
     if (!blamed) continue
     for (const [from, to] of ranges) {
@@ -271,7 +351,7 @@ function recentDeletions({ prBody = '' } = {}) {
       )
     }
   }
-  return { lines: notes, failures, overridden: notes }
+  return { lines: [...notes, ...generated], failures, overridden: [...notes, ...generated] }
 }
 
 /**
