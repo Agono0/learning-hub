@@ -42,11 +42,14 @@ export const ar: Record<string, string> = {
     'أي شخص يملك هذا الرابط يستطيع فتح الصفحة، ويمكن تمرير الرابط لغيره.',
   'share.link.state-unavailable': 'حالة الرابط هذه غير متاحة لهذه الصفحة.',
   'share.link.role-not-allowed': 'الرابط يمنح العرض أو التعليق، ولا يمنح التحرير أبدا.',
-  'access.request.note-too-long': 'اجعل الملاحظة في حدود 300 حرف.',
+  'access.request.note-too-long':
+    'اجعل الملاحظة في حدود {max, plural, zero {لا أحرف} one {حرف واحد} two {حرفين} few {# أحرفٍ} many {# حرفٍ} other {# حرف}}.',
   'access.request.already-open': 'لديك طلب قيد الانتظار على هذه الصفحة.',
-  'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
+  'access.request.cooldown':
+    'يمكنك الطلب مرة أخرى بعد {hours, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعاتٍ} many {# ساعةٍ} other {# ساعة}} من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
-  'access.request.expired': 'انتهت صلاحية هذا الطلب بعد 14 يوما.',
+  'access.request.expired':
+    'انتهت صلاحية هذا الطلب بعد {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيامٍ} many {# يومٍ} other {# يوم}}.',
   'guest.badge':
     '{count, plural, zero {ضيف، لا صفحات} one {ضيف، صفحة واحدة} two {ضيف، صفحتان} few {ضيف، # صفحات} many {ضيف، # صفحة} other {ضيف، # صفحة}}',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',

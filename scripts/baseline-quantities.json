@@ -6,10 +6,10 @@
       "quantity": "catalog keys whose Arabic string breaks a quality rule",
       "unit": "keys",
       "shape": "map",
-      "count": 31,
+      "count": 28,
       "measuredBy": "scripts/check-arabic-quality.mjs",
       "command": "node scripts/check-arabic-quality.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/aria-label-baseline.json": {
       "quantity": "elements with no accessible name",

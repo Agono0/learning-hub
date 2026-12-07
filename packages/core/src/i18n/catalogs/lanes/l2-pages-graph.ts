@@ -47,11 +47,11 @@ export const en: Record<string, string> = {
     'Anyone with this link can open the page. The link can be forwarded.',
   'share.link.state-unavailable': 'That link state is not available for this page.',
   'share.link.role-not-allowed': 'A link can grant view or comment, never edit.',
-  'access.request.note-too-long': 'Keep the note to 300 characters.',
+  'access.request.note-too-long': 'Keep the note to {max} characters.',
   'access.request.already-open': 'You already have a request waiting on this page.',
-  'access.request.cooldown': 'You can ask again 24 hours after a refusal.',
+  'access.request.cooldown': 'You can ask again {hours} hours after a refusal.',
   'access.request.closed': 'Someone already decided this request.',
-  'access.request.expired': 'This request expired after 14 days.',
+  'access.request.expired': 'This request expired after {days} days.',
   'guest.badge':
     'Guest, {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}',
   'guest.level-not-allowed':
