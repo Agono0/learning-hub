@@ -122,6 +122,7 @@
     "check:mounts": "tsx scripts/check-mount-count.mjs --strict",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
+    "check:land-ready": "node scripts/check-land-ready.mjs",
     "check:upsert-scope": "node scripts/check-upsert-scope.mjs",
     "check:upsert-scope:test": "node --test scripts/check-upsert-scope.test.mjs",
     "check:route-handlers": "tsx --tsconfig apps/web/tsconfig.json scripts/check-route-handlers.ts",
