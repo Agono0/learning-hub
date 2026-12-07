@@ -133,6 +133,29 @@ function commonProbe() {
  * first `.panel` box, both read through a canvas in the browser that took the shot, which keeps the
  * runner free of an image-decoding dependency. A frame with no panel prints no panel value.
  */
+/**
+ * Put a full-page capture in the state a person reaches by scrolling.
+ *
+ * `MotionSurface when="view"` starts at opacity 0 and only runs its entrance once it is 10% inside
+ * the viewport (`useInView`, `once`). A full-page screenshot never scrolls: Playwright captures the
+ * whole document in one pass from the top, so every deferred block below the fold is photographed
+ * before it ever entered view and lands in the picture as an empty gap. The 390px /access shots lost
+ * two panes exactly that way and read as a responsive defect. Scrolling the document through the
+ * viewport first runs those entrances; the wait afterwards is the entrance duration plus its
+ * stagger, so the last block is at rest when the shutter opens.
+ */
+async function revealDeferredSurfaces(page, settleMs) {
+  const viewport = page.viewportSize()?.height ?? 800
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  const step = Math.max(200, Math.round(viewport * 0.8))
+  for (let top = 0; top < height; top += step) {
+    await page.evaluate((y) => window.scrollTo(0, y), top)
+    await page.waitForTimeout(60)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(settleMs ?? 700)
+}
+
 async function sampleFrame(page, png, panelBox, fullPage) {
   return page.evaluate(
     async ({ dataUrl, box, whole }) => {
@@ -361,6 +384,9 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
   // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
   const fullPage = state.fullPage ?? job.fullPage
+  // A whole-page shot has to scroll once first, or every `when="view"` surface below the fold is
+  // photographed before it entered the viewport and comes out blank.
+  if (fullPage) await revealDeferredSurfaces(page, job.settle)
   const png = await page.screenshot({ path: file, fullPage })
   // The frame's own colours, read back from the picture the shot just produced.
   const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
