@@ -25,8 +25,9 @@
  * `session_required`: what this route answers is this device's own wrap keyed by `deviceId`, and a
  * key has no device.
  *
- * Who may write: any member of the workspace may record a wrap for their own member row and their own
- * device. The custodian id is the caller's member row id, never the auth actor id, and it is never
+ * Who may write: any member session of the workspace may record a wrap for their own member row and
+ * their own device; an API key is refused `session_required` for the same reason as the read, since
+ * the device is the caller here and a key has none. The custodian id is the caller's member row id, never the auth actor id, and it is never
  * taken from the request body: a wrap the caller could attribute to someone else would let them put a
  * person's access on a device that person never used.
  */
@@ -44,7 +45,6 @@ import {
   type EpochDeviceView,
 } from '@learning-hub/core/private-vault/vault-epoch'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
@@ -152,8 +152,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
-  requireKeyHolds(principal, 'vault.write')
+  // The write half of the same rule: the wrap is this device's, keyed by `deviceId`, and a key has
+  // no device. It used to ask a key for `vault.write`, which no scope can grant, so every key was
+  // refused and the branch was dead - and the day a scope named `vault.write` the check would come
+  // alive and refuse the session that should have been admitted.
+  const principal = requireSessionOnly(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, body.workspaceId ?? null)
   const { epoch, created } = workspaceVaultRepo.recordUnlockWrap({

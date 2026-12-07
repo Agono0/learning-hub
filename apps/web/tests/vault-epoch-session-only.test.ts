@@ -1,5 +1,6 @@
 /**
- * The vault epoch is a session's read, and a key is told so in the code it can act on.
+ * The vault epoch is a session's route in both directions, and a key is told so in the code it can
+ * act on.
  *
  * The route asks for `members.remove`, which is the right seat: it is the removal screen. Before
  * this test it also asked a key for `vault.read` through `requireKeyHolds`, and no scope in
@@ -39,10 +40,25 @@ beforeAll(async () => {
 /** The key's own workspace, which is also the one the owner's session reads below. */
 const path = () => `/api/vault/epoch?workspaceId=${key.workspaceId}`
 
+/** Opaque bytes: the route stores the string and never parses it. */
+const wrap = { deviceId: 'device-test', wrapped: 'd3JhcHBlZC1rZXktYnl0ZXM=' }
+
 describe('a key', () => {
   it('is refused with session_required, not a capability it could have held', async () => {
     const res = await route.GET(
       new Request(new URL(path(), ORIGIN), { headers: key.headers }),
+    )
+    expect(res.status).toBe(403)
+    expect(await res.json()).toMatchObject({ code: 'session_required' })
+  })
+
+  it('cannot record a wrap either', async () => {
+    const res = await route.POST(
+      new Request(new URL('/api/vault/epoch', ORIGIN), {
+        method: 'POST',
+        headers: { ...key.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ ...wrap, workspaceId: key.workspaceId }),
+      }),
     )
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'session_required' })
@@ -57,5 +73,18 @@ describe("the owner's session", () => {
     expect(typeof body.currentEpoch).toBe('number')
     // No deviceId in the query, so there is no device view to answer.
     expect(body.thisDevice).toBeNull()
+  })
+
+  it("records this device's wrap", async () => {
+    const res = await route.POST(
+      owner.request('/api/vault/epoch', {
+        method: 'POST',
+        json: { ...wrap, workspaceId: key.workspaceId },
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { epoch: number; created: boolean }
+    expect(body.created).toBe(true)
+    expect(typeof body.epoch).toBe('number')
   })
 })
