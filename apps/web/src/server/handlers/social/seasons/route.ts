@@ -3,16 +3,16 @@
  */
 import { z } from 'zod'
 import { calculateSeasonProgress, generateSeasonTiers } from '@learning-hub/core/guilds'
-import { addSeasonXp, claimSeasonReward, getSeasonalProgress } from '@learning-hub/db/repos/guilds'
+import { claimSeasonReward, getSeasonalProgress } from '@learning-hub/db/repos/guilds'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+// No `add_xp` action. Season XP is a server-side quantity: it is earned by recorded study, and the
+// writer that credits it from a recorded session is the coin-mint path, which derives the amount from
+// the server's own record. An action that took `xp` from the body let any `content.edit` caller set its
+// own tier and claim the rewards attached to it. Until that writer lands, nothing writes XP from a
+// request; the pass shows what the server already recorded.
 const seasonActionSchema = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('add_xp'),
-    xp: z.number().int().positive(),
-    seasonId: z.string().optional(),
-  }),
   z.object({
     action: z.literal('claim_reward'),
     tier: z.number().int().min(1).max(30),
@@ -43,18 +43,6 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, seasonActionSchema)
-
-  if (body.action === 'add_xp') {
-    const updated = addSeasonXp(body.xp, body.seasonId)
-    const calculation = calculateSeasonProgress(updated.seasonXp, 30)
-    return Response.json({
-      ok: true,
-      progress: {
-        ...updated,
-        ...calculation,
-      },
-    })
-  }
 
   if (body.action === 'claim_reward') {
     const success = claimSeasonReward(body.tier, body.seasonId)

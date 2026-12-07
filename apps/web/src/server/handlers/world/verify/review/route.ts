@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const verifyReviewSchema = z.object({
   cardId: z.number().int().positive(),
@@ -21,21 +22,22 @@ const verifyReviewSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const userId = worldUserId(principal)
   const body = await readJson(req, verifyReviewSchema)
 
-  const review = resolvePayableReview(body.revlogId, body.cardId, 'default')
+  const review = resolvePayableReview(body.revlogId, body.cardId, userId)
   if (!review.ok) {
     return Response.json({
       ok: true,
       valid: false,
       coinsAwarded: 0,
-      balance: getCoinBalance('default'),
+      balance: getCoinBalance(userId),
       reason: review.reason,
     })
   }
 
-  const recent5m = getRecentCoinEarnings5m('default')
+  const recent5m = getRecentCoinEarnings5m(userId)
   // Rating and time come from the stored review row, not from the caller.
   const check = verifyReviewForCoins({
     cardId: body.cardId,
@@ -44,11 +46,11 @@ export const POST = withRoute(async (req: Request) => {
     recentReviewCoins5m: recent5m,
   })
 
-  let newBalance = getCoinBalance('default')
+  let newBalance = getCoinBalance(userId)
 
   if (check.valid && check.coinsAwarded > 0) {
     const tx = recordCoinTransaction({
-      userId: 'default',
+      userId,
       amount: check.coinsAwarded,
       reason: 'verified_review',
       referenceId: review.referenceId,
