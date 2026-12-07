@@ -28,7 +28,8 @@ import {
   type ResurfaceNotesState,
 } from '@learning-hub/core/study-sync/resurface-notes-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requireLearner } from '@/server/study-state'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageScope } from '../../pages/route'
 
 const SURFACE = 'resurface-notes'
@@ -59,7 +60,8 @@ function excludedNotes(state: ResurfaceNotesState, now: number): string[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requireLearner(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const day = resurfaceDayKey(now)
@@ -100,7 +102,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const principal = requireLearner(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   pageScope(req, 'content.edit')
   const input = await readJson(req, putBody)
   const now = Date.now()

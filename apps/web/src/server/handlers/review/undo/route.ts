@@ -42,8 +42,9 @@ export const POST = withRoute(async (req: Request) => {
   // An undo moves the schedule back, so it is a grade write in reverse and asks for the same
   // capability `POST /api/review` asks for. `SCOPE_CAPABILITIES` maps no scope to `study.state`,
   // so no key can hold it: grading and un-grading are a person's actions, not a standing
-  // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal`, not
-  // `requireLearner` - so nothing that could not undo before can undo now.
+  // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal` with no
+  // `allowMember`, not the learner gate the study routes use - so nothing that could not undo
+  // before can undo now.
   requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {

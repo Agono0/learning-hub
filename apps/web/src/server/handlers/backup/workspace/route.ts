@@ -20,7 +20,9 @@ import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
-import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
+import { requirePrincipal } from '@/lib/auth'
+import { readablePageIds } from '@learning-hub/db/repos/page-access'
+import { requireWorkspaceOwner } from '../../pages/route'
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
@@ -44,11 +46,11 @@ export const GET = withRoute(async (req: Request) => {
   requireWorkspaceOwner(req, workspaceId)
   // Only the pages this caller may open go in the archive (the page resolver's answer).
   const all = listStoredPages(workspaceId)
-  const readable = readableForCaller(
-    req,
+  const readable = readablePageIds({
     workspaceId,
-    all.map((p) => p.id),
-  )
+    pageIds: all.map((p) => p.id),
+    principalId: requirePrincipal(req, { allowMember: true }).actorId,
+  })
   const pages = all.filter((p) => readable.has(p.id))
   const taken = new Set<string>()
   const documents = pages.map((page) => {

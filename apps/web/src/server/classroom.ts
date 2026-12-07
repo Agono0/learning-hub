@@ -19,7 +19,11 @@ import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { requireKeyHolds } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
-import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
+import {
+  COURSE_STAFF_CAPABILITY,
+  courseActor,
+  type CourseActor,
+} from '@/server/curriculum-identity'
 
 const ROLE_OF_ROSTER = {
   owner: 'owner',
@@ -30,11 +34,10 @@ const ROLE_OF_ROSTER = {
 /**
  * Settle who is asking before any request parameter is read. A route that parses first answers an
  * anonymous caller with a 400 about a parameter it has no business learning the shape of; the
- * refusal has to be an authorization decision, not a validation one.
+ * refusal has to be an authorization decision, not a validation one. The classroom routes say so
+ * with `courseActor(req, 'content.read')` at the top of the handler (#2848: one gate, not an alias
+ * per route family).
  */
-export async function classroomCaller(req: Request): Promise<CourseActor> {
-  return courseActor(req, 'content.read')
-}
 
 export function readCourseId(req: Request): number {
   const raw = new URL(req.url).searchParams.get('courseId')

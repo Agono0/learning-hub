@@ -91,12 +91,10 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
     file: 'server/handlers/api-keys/_session.ts',
     seam: /function requireSessionPrincipal(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
   },
-  // study-state.ts: requireLearner calls requirePrincipal with allowMember, then checks a key's
-  // study.state capability. chunks and resurface call it.
-  requireLearner: {
-    file: 'server/study-state.ts',
-    seam: /function requireLearner(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
-  },
+  // study-state.ts used to hold `requireLearner`; since #2848 the study routes call
+  // `requirePrincipal` themselves, so there is no helper body here to check. The routes are still
+  // covered: `route-principal-posture` credits their import, and `caller-doors` runs the same two
+  // steps the route writes out.
   // classroom.ts: classroomStaff calls courseActor (a 401 with no principal), then refuses anyone who
   // is not staff on the course (403 not_staff) or whose role lacks the power (403 role_power). The
   // curriculum/classroom routes call it.

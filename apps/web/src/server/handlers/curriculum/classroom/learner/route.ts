@@ -11,10 +11,11 @@
 import { VISIBILITY_LINE, forTeacher, mayReadLearner } from '@learning-hub/core/teaching/access'
 import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
 import { ApiError, withRoute } from '@/lib/api'
-import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   const { actor } = await classroomStaff(req, courseId, 'draft-grade')
   const learnerId = new URL(req.url).searchParams.get('learnerId')?.trim()

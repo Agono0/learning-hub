@@ -14,9 +14,7 @@ import {
   putStudyState,
   type StudySurface,
 } from '@learning-hub/db/repos/learner-study-state'
-import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 /** Largest stored record. A plan is text; a megabyte is far past any real one. */
 export const STUDY_STATE_MAX_BYTES = 1_000_000
@@ -36,18 +34,17 @@ export interface StudyStateBody<T> {
 }
 
 /**
- * The caller, for a route whose record is the caller's own. Any signed-in learner (owner or member)
- * may read and write the record keyed by their own `actorId`; an anonymous caller is refused 401.
- * A member holds no capabilities, so none is asked of a session. A key holds only the capabilities
- * its scopes translate to, so a key reaches a plan only when a scope translates to `study.state`;
- * a session is not touched. Widening `SCOPE_CAPABILITIES` is a product decision, not a cleanup: a
- * scope widens every key minted with it.
+ * The caller of a route whose record is the caller's own (#2848).
+ *
+ * Any signed-in learner (owner or member) may read and write the record keyed by their own
+ * `actorId`; an anonymous caller is refused 401. So a route calls
+ * `requirePrincipal(req, { allowMember: true })` and then `requireKeyHolds(principal,
+ * ROUTE_CAPABILITIES.studyState)`: a member holds no capabilities, so none is asked of a session,
+ * and a key reaches a plan only when one of its scopes translates to `study.state`. The two calls
+ * are written at the route rather than hidden behind a helper, so the refusal a key can get is
+ * visible where the route decides. Widening `SCOPE_CAPABILITIES` is a product decision, not a
+ * cleanup: a scope widens every key minted with it.
  */
-export function requireLearner(req: Request) {
-  const principal = requirePrincipal(req, { allowMember: true })
-  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
-  return principal
-}
 
 export function readStudyState<T>(
   actorId: string,

@@ -424,7 +424,7 @@ export const POST = withRoute(async (req: Request) => {
   // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
   // deliberate answer rather than un-gating this route.
   //
-  // Not `requireLearner`: that helper admits member sessions (`allowMember: true`), and this route
+  // Not the learner gate: that admits member sessions (`allowMember: true`), and this route
   // is owner-only today, like its own GET above. Widening who may grade is a different change with
   // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
   // exactly as it is and only narrows what a key can reach.
