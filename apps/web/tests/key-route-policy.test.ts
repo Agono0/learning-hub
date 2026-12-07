@@ -27,7 +27,8 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
 const committed = policy as unknown as {
   counts: Record<string, number>
-  routes: Record<string, Record<string, string>>
+  sessionCounts: Record<string, number>
+  routes: Record<string, Record<string, { key: string; session: string }>>
   bounds: Record<string, { need: string | null; write: boolean; keyNeeds: string[] | null }>
 }
 
@@ -35,6 +36,7 @@ describe('the generated key-route policy is current', () => {
   it('matches what the handlers say today', () => {
     const fresh = buildKeyRoutePolicy(root)
     expect(fresh.counts).toEqual(committed.counts)
+    expect(fresh.sessionCounts).toEqual(committed.sessionCounts)
     expect(fresh.bounds).toEqual(committed.bounds)
     expect(Object.keys(fresh.routes).sort()).toEqual(Object.keys(committed.routes).sort())
     for (const [path, methods] of Object.entries(fresh.routes)) {
@@ -56,10 +58,12 @@ describe('the generated key-route policy is current', () => {
     for (const [path, methods] of Object.entries(fresh.routes)) {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
-      for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(
-          verdict.split(':')[0],
-        )
+      for (const entry of Object.values(methods)) {
+        for (const verdict of [entry.key, entry.session]) {
+          expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(
+            verdict.split(':')[0],
+          )
+        }
       }
     }
   })
@@ -71,27 +75,33 @@ describe('the generated key-route policy is current', () => {
 })
 
 describe('the classification matches what the handlers do', () => {
-  const verdict = (path: string, method: string) => committed.routes[path]?.[method]
+  // Most assertions below are about the older question - what judges a SESSION on that method -
+  // because that is what the table said before it split its subject. The key column has its own
+  // block after this one, since the two differ on exactly the routes that forced the split.
+  const session = (path: string, method: string) => committed.routes[path]?.[method]?.session
+  const key = (path: string, method: string) => committed.routes[path]?.[method]?.key
 
   it('a route that names a capability is `capability`, and names which', () => {
-    expect(verdict('/api/decks', 'GET')).toBe('capability:content.read')
-    expect(verdict('/api/decks', 'POST')).toBe('capability:content.create')
+    expect(session('/api/decks', 'GET')).toBe('capability:content.read')
+    expect(session('/api/decks', 'POST')).toBe('capability:content.create')
   })
 
-  it('a route that names its capability through `sourceFor` is `capability`, and names which', () => {
+  it('a route that names its capability through `sourceFor` names it, and the key column agrees', () => {
     // The reading family's per-row door (`server/handlers/reading/guard.ts`) takes the capability as
     // its last argument: it 404s a key pinned to another workspace, then asks `mayDo` ->
-    // `hasCapability` for the name. The route requires that capability, so the table names it; it
-    // must not read as `refuse`, which is the table's word for a key admitted on identity alone.
-    expect(verdict('/api/reading/[id]', 'GET')).toBe('capability:content.read')
-    expect(verdict('/api/reading/[id]', 'PATCH')).toBe('capability:content.edit')
-    expect(verdict('/api/reading/[id]', 'DELETE')).toBe('capability:content.delete')
-    expect(verdict('/api/reading', 'DELETE')).toBe('capability:content.delete')
+    // `hasCapability` for the name. These routes also name the capability at the identity call, so
+    // both columns agree. The guard alone does not settle the key column: it reads the capability and
+    // never marks the key, so a route that calls only the guard is `capability` for a session and
+    // `refuse` for a key (`/api/reading/[id]/literature-note`, asserted in the key block below).
+    expect(session('/api/reading/[id]', 'GET')).toBe('capability:content.read')
+    expect(session('/api/reading/[id]', 'PATCH')).toBe('capability:content.edit')
+    expect(session('/api/reading/[id]', 'DELETE')).toBe('capability:content.delete')
+    expect(session('/api/reading', 'DELETE')).toBe('capability:content.delete')
     // The family's own reads and writes name their capability at the identity call now, so they are
     // `capability` for the same reason: the key's own capabilities are read, not only its identity.
-    expect(verdict('/api/reading', 'GET')).toBe('capability:content.read')
-    expect(verdict('/api/reading', 'POST')).toBe('capability:content.create')
-    expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
+    expect(session('/api/reading', 'GET')).toBe('capability:content.read')
+    expect(session('/api/reading', 'POST')).toBe('capability:content.create')
+    expect(session('/api/reading/[id]', 'PUT')).toBeUndefined()
     // The control: a route that names no capability and calls no capability-taking helper still
     // reads `refuse`, so recognising these calls does not turn a route into a capability check it
     // never made. `/api/achievements` and `curriculum/discussion/moderate` were these two controls
@@ -102,7 +112,7 @@ describe('the classification matches what the handlers do', () => {
     // that route's credential, so it was never the finding this control stands for.
     // The reader's page-order route named nothing until it was given a capability (#5718): it read
     // `refuse` here while a page:read key could reorder a reader's pages on identity alone.
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
+    expect(session('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
     )
   })
@@ -114,7 +124,11 @@ describe('the classification matches what the handlers do', () => {
     // same payload (#3478). `public` says that instead, and the seed it comes from is checked
     // against `PUBLIC_ROUTES` in `packages/core/src/permissions/guard.ts`, so the table cannot call a
     // route public that core does not.
-    expect(verdict('/api/share/plan/view', 'GET')).toBe('public')
+    expect(session('/api/share/plan/view', 'GET')).toBe('public')
+    // The key column is the other half of the same fact, and it is not `public`: a request that
+    // carries a key is refused at the end of the request like any other key nothing marked, while
+    // the same request with no credential is served (#6772).
+    expect(key('/api/share/plan/view', 'GET')).toBe('refuse')
   })
 
   it('a route that names its capability through a helper is `capability`, and names which', () => {
@@ -122,48 +136,78 @@ describe('the classification matches what the handlers do', () => {
     // `hasCapability(principal, capability)` for a key (`apps/web/src/lib/auth.ts:175`), so a route
     // that gates through it names a capability. It read `scopes:requireKeyHolds` while the generator
     // classified a helper by its name instead of by the check inside it.
-    expect(verdict('/api/access/links', 'POST')).toBe('capability:content.edit')
-    expect(verdict('/api/access/links', 'GET')).toBe('capability:content.read')
+    expect(session('/api/access/links', 'POST')).toBe('capability:content.edit')
+    expect(session('/api/access/links', 'GET')).toBe('capability:content.read')
     // The capability the call site hands the helper, not one baked into it: billing resolves the
     // workspace and asks for `billing.manage` on the routes that move money.
-    expect(verdict('/api/billing/settlements', 'POST')).toBe('capability:billing.manage')
-    expect(verdict('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
+    expect(session('/api/billing/settlements', 'POST')).toBe('capability:billing.manage')
+    expect(session('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
     // A wrapper that reaches `requireKeyHolds` one level down is the same check.
-    expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
+    expect(session('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
     // A capability passed as a constant is followed to its name: `classroomStaff` asks for
     // `COURSE_STAFF_CAPABILITY`, which is `ROUTE_CAPABILITIES.coursesStaff`, which is `courses.staff`.
-    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability:courses.staff')
-    expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
+    expect(session('/api/curriculum/classroom/overview', 'GET')).toBe('capability:courses.staff')
+    expect(session('/api/chunks', 'PUT')).toBe('capability:study.state')
   })
 
   it('a route whose bound is a page need plus an operation floor, or a refusal, is `scopes`', () => {
     // `pageScope` does read the key's capabilities, but the bound is the page need the call site
     // names and a `content.edit` floor the method decides, and one `capability:<name>` cannot say
     // both. The pair is in `bounds` (last block), so the policy string stays one word per method.
-    expect(verdict('/api/pages', 'GET')).toBe('scopes:pageScope')
+    expect(session('/api/pages', 'GET')).toBe('scopes:pageScope')
     // A key is refused outright here rather than asked for a capability it could hold.
-    expect(verdict('/api/admin/audit/retention', 'GET')).toBe('scopes:requireSessionOnly')
+    expect(session('/api/admin/audit/retention', 'GET')).toBe('scopes:requireSessionOnly')
   })
 
   it('a route that only checks a seat or a pin is `seat`, never `scopes`', () => {
-    expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
+    expect(session('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('leaves no `refuse`, and the last control was public by design all along', () => {
+  it('leaves no session `refuse`, and the public form submit is public by design', () => {
     // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
     // page-order route were this control until their handlers named a capability at the identity
     // call. The last one, the public form submit, was never a hole: it refuses an API key outright
     // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core already lists the
-    // route, so the table calls it `public` and the seed carries the reason. Nothing is left: no
-    // route-method in this tree answers a key on identity alone.
-    expect(committed.counts.refuse).toBe(0)
-    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('public')
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
+    // route, so the session column calls it `public` and the seed carries the reason. Nothing is
+    // left: no route-method in this tree judges a session on identity alone.
+    expect(committed.sessionCounts.refuse).toBe(0)
+    expect(session('/api/f/[publicId]/submit', 'POST')).toBe('public')
+    // The key column is not the session column: this route refuses every key, so the answer a key
+    // gets is still `refuse`, which says no key reaches the method rather than how it is judged.
+    expect(key('/api/f/[publicId]/submit', 'POST')).toBe('refuse')
+    expect(session('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
     )
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe(
+    expect(session('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe(
       'capability:content.edit',
     )
+  })
+
+  it('the key column says what a key gets, which is not what judges a session', () => {
+    // A key is refused at the end of the request unless something marked it (`withRoute`,
+    // `apps/web/src/lib/api.ts:419`). `sourceFor` reads the capability and never marks, so the
+    // literature-note route is the whole case in one line: a session is judged by `content.read`,
+    // and no key reaches the method at all.
+    expect(session('/api/reading/[id]/literature-note', 'GET')).toBe('capability:content.read')
+    expect(key('/api/reading/[id]/literature-note', 'GET')).toBe('refuse')
+    // Where something does mark, the key is held to the capability it names: `requireKeyHolds` marks,
+    // and so does `requirePrincipal` naming one.
+    expect(key('/api/access/links', 'GET')).toBe('capability:content.read')
+    expect(key('/api/pages', 'GET')).toBe('scopes:pageScope')
+    // A capability named inside a helper, which the table cannot read at the call site, is
+    // `capability` with no name rather than `seat`: `databaseScope` hands `row.read`/`row.write` to
+    // `requirePrincipal` (`server/handlers/databases/route.ts:99`), which bounds the key and marks
+    // it. `seat` in the key column is reserved for a key admitted with nothing named at all, and
+    // nothing is in that bucket today - which is the number the successor ratchet measures from
+    // zero, so the first mutating route to land there is a finding rather than a raised baseline.
+    expect(key('/api/databases', 'GET')).toBe('capability')
+    expect(committed.counts.seat).toBe(0)
+    // 118 rather than the 116 this branch was cut at: main taught the table to read
+    // `requireVaultHistoryScope` (`vault/history/_shared.ts:128`), and the six vault history methods
+    // it judges moved from `none` to `capability:vault.read`/`capability:vault.write` in the session
+    // column and to `refuse` here, because the helper hands the capability to `requirePrincipal` and
+    // never to a key.
+    expect(committed.counts.refuse).toBe(118)
   })
 })
 
@@ -213,7 +257,7 @@ describe('a page bound says what a key must hold, not only that something reads 
   it('carries a bound for every method the table calls `scopes:pageScope`', () => {
     const gated = Object.entries(committed.routes).flatMap(([path, methods]) =>
       Object.entries(methods)
-        .filter(([, verdict]) => verdict === 'scopes:pageScope')
+        .filter(([, entry]) => entry.key === 'scopes:pageScope')
         .map(([method]) => `${method} ${path}`),
     )
     expect(gated.length).toBeGreaterThan(0)

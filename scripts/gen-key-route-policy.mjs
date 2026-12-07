@@ -1,33 +1,46 @@
 #!/usr/bin/env node
 /**
- * Which routes an API key may reach at all, and what bounds it there.
+ * Which routes an API key may reach at all, and what bounds it there - and, separately, what judges
+ * a session on the same method.
  *
- * A key is admitted by `requirePrincipal` on identity alone: the call reads the caller and, when no
- * capability is named, asks nothing about the key's scopes. Routes that name a capability, or that
- * call a helper which reads the key's capabilities or scopes or refuses it (`pageScope`,
- * `requireKeyHolds`, `requireSessionPrincipal`, `requireWorkspaceMember`, `requireLearner`, ...),
- * bound the key themselves. Every other route answers a key on identity alone, and the key's owner's
- * seat decides the rest.
+ * The table has two columns because it documents two callers. One word per method could only ever
+ * describe one of them, and it described neither: it named the bound a session is judged by
+ * (`seat:requireWorkspaceMember`, the capability a per-row guard reads) and read as if a key reached
+ * the route under that bound.
  *
- * This file derives that split from the code rather than from a list someone keeps by hand: for
+ * A key is admitted at identity and refused at the END of the request unless something marked it:
+ * `withRoute` answers 403 `key_route_ungated` when a key comes back from a handler that marked
+ * nothing (`apps/web/src/lib/api.ts:419`), and the mark is `markCapabilityChecked`
+ * (`apps/web/src/lib/key-scope-mark.ts`). Exactly three calls mark - `requirePrincipal` naming a
+ * capability (`lib/auth.ts:172`), `requireKeyHolds` (`lib/auth.ts:198`), and `requirePageAccess`,
+ * which `pageScope` reaches (`server/handlers/pages/route.ts:189`) - plus any helper that reaches one
+ * of them. So the `key` column says `capability:<name>`, a page bound, or `refuse`, and `refuse`
+ * here means "no key reaches this method", not "the key was treated as its owner".
+ *
+ * The `session` column is the older question, unchanged: what judges a session on that method. A
+ * seat check, a workspace pin and a per-row guard all answer for a session, and they belong in this
+ * column only.
+ *
+ * This file derives both columns from the code rather than from a list someone keeps by hand: for
  * every app route it reads the handler the route re-exports, and classifies each method by what the
  * handler's own body does - including one level of local helper, because `requireLearner` and
  * `requireSessionOnly` are where two routes really do their bounding. `apps/web/src/lib/
  * key-route-policy.json` is the generated result and `apps/web/tests/key-route-policy.test.ts`
  * regenerates it and compares, so a route added without a policy fails the gate instead of shipping.
  *
- * Policies, per route and method:
+ * Policies, per route, method and column:
  *   'capability:<name>' - the method, or a helper it calls, asks for the capability `<name>`: the
  *                         key's own capabilities are read, so a key that lacks it is refused
  *   'capability'        - it asks for a capability whose name is a constant or a variable, so the
  *                         generator can say a capability is read but not which one
- *   'scopes:<helper>'   - a helper bounds the key without naming one capability: a page need plus an
- *                         operation floor, or a refusal of every key
+ *   'scopes:<helper>'   - a helper bounds the caller without naming one capability: a page need plus
+ *                         an operation floor, or a refusal of every key
  *   'seat:<helper>'     - a helper checks a seat or the workspace pin, and never the key's scopes
- *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
+ *   'refuse'            - in the key column, no key reaches the method (the end-of-request refusal);
+ *                         in the session column, the method resolves an identity and nothing reads
+ *                         the key's scopes
  *   'public'            - the method resolves an identity it does not need, because the credential
- *                         is in the request itself: a share link's token, not who is calling. No key
- *                         is admitted by asking, so the answer says that instead of `refuse`
+ *                         is in the request itself: a share link's token, not who is calling
  *   'none'              - the method resolves no identity at all (its own credential, or no reader)
  *
  * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
@@ -639,6 +652,112 @@ function sameFileBounds(handlerFile, body, root) {
   return best
 }
 
+/**
+ * Whether this body marks the key, so that a key which passes is bounded by its own scopes.
+ *
+ * A key is admitted at identity and refused at the END of the request unless something marked it
+ * (`apps/web/src/lib/api.ts:419`, `key_route_ungated`). The mark is `markCapabilityChecked`, and a
+ * capability handed to `requirePrincipal` marks too (`apps/web/src/lib/auth.ts:172`). Two calls are
+ * named here because their bodies are not read at the call site: `requireKeyHolds` marks
+ * (`auth.ts:198`), and `requirePageAccess` marks (`apps/web/src/server/handlers/pages/route.ts:189`),
+ * which `pageScope` reaches.
+ */
+function marksTheKey(body) {
+  if (body.includes('markCapabilityChecked(')) return true
+  if (['requireKeyHolds', 'pageScope', 'requirePageAccess'].some((name) => callsHelper(body, name)))
+    return true
+  const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  return calls.some((call) => call.includes('capability:'))
+}
+
+/**
+ * Whether a body hands a capability to `requirePrincipal`, which is what marks a key there.
+ */
+function namesACapability(body) {
+  const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  return calls.some((call) => call.includes('capability:'))
+}
+
+/**
+ * What a helper this method calls does for the KEY, when its own body marks. `null` when no helper
+ * the method calls marks, which is the case that leaves a key unbounded.
+ */
+function markingHelperVerdict(root, handlerFile, body, sessionVerdict) {
+  const source = readFileSync(handlerFile, 'utf8')
+  const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
+    .flatMap((m) =>
+      m[1].split(',').map((n) =>
+        n
+          .trim()
+          .split(/\s+as\s+/)
+          .pop(),
+      ),
+    )
+    .filter(Boolean)
+  const candidates = []
+  for (const name of imported) {
+    if (IDENTITY_NAMES.has(name) || !callsHelper(body, name)) continue
+    const module = definingModule(root, handlerFile, name)
+    if (!module) continue
+    const helperBody = exportedBodies(readFileSync(module, 'utf8')).get(name)
+    if (helperBody) candidates.push({ name, helperBody, defineIn: module })
+  }
+  for (const [name, helperBody] of exportedBodies(source)) {
+    if (METHODS.includes(name) || IDENTITY_NAMES.has(name) || !callsHelper(body, name)) continue
+    candidates.push({ name, helperBody, defineIn: handlerFile })
+  }
+  for (const candidate of candidates) {
+    if (!marksTheKey(candidate.helperBody)) continue
+    const bound = boundOf(body, candidate.name, candidate.helperBody, {
+      root,
+      callFrom: handlerFile,
+      defineIn: candidate.defineIn,
+    })
+    if (bound) {
+      // A seat-kind bound from a helper that hands a capability to `requirePrincipal` is a capability
+      // the table cannot name at this call site (`databaseScope` builds it from the method), not a
+      // key admitted with nothing named. `seat` in the key column is reserved for the second case.
+      if (bound.kind === 'seat' && namesACapability(candidate.helperBody)) return 'capability'
+      return verdictOf(bound)
+    }
+    // The helper hands the capability to `requirePrincipal` itself, so the session verdict already
+    // names the bound and the key is held to the same one.
+    if (sessionVerdict?.startsWith('capability')) return sessionVerdict
+  }
+  return null
+}
+
+/**
+ * What a KEY gets on one method, which is not what judges a session.
+ *
+ * A key reaches a method only where something marked it: `requirePrincipal` naming a capability,
+ * `requireKeyHolds`, a page bound, or a helper that does one of those. Everywhere else `withRoute`
+ * refuses it at the end of the request, whatever its scopes - so the answer is `refuse`, which here
+ * means "no key reaches this method", not "the key was treated as its owner". `sourceFor` reads a
+ * capability but never marks, and a seat check reads the workspace pin and never the scopes; both
+ * leave the key unbounded, which is why the seat and the guard belong in the session column only.
+ */
+export function keyVerdictOfBody(body, root = defaultRoot, handlerFile = null, sessionVerdict = null) {
+  if (body === undefined) return 'none'
+  const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  const named = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
+  if (named) return `capability:${named}`
+  if (calls.some((call) => call.includes('capability:'))) return 'capability'
+  const direct = keyBoundReason(body, { root, from: handlerFile })
+  if (direct && marksTheKey(body)) return verdictOf(direct)
+  if (handlerFile) {
+    const helper = markingHelperVerdict(root, handlerFile, body, sessionVerdict)
+    if (helper) return helper
+  }
+  // A helper that refuses every key outright is the bound, and it says so rather than `refuse`.
+  if (direct && direct.kind === 'scopes') return verdictOf(direct)
+  // A method that resolves no identity at all cannot refuse a key either: there is nothing to
+  // refuse, and `none` is the table's word for it. Everything else is refused at the end of the
+  // request, including the methods whose identity is resolved inside a helper.
+  if (sessionVerdict === 'none') return 'none'
+  return 'refuse'
+}
+
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   if (body === undefined) return 'none'
@@ -723,6 +842,8 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
   const pageFloor = pageBoundFloor(root)
   const routes = {}
   const bounds = {}
+  // `counts` is the KEY verdict, the question the table exists to answer; `sessionCounts` is what
+  // judges a session on the same method, where the two differ.
   const counts = {
     routes: 0,
     methods: 0,
@@ -733,6 +854,7 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     capability: 0,
     none: 0,
   }
+  const sessionCounts = { refuse: 0, public: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
   const unresolved = []
   const unreadable = []
   for (const appRoute of appRoutes) {
@@ -769,9 +891,11 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
         unreadable.push(`${path} ${method}`)
         continue
       }
-      const verdict = publicByDesign(method, path, policyOfBody(body, root, handler))
-      policy[method] = verdict
-      counts[verdict.split(':')[0]] += 1
+      const sessionVerdict = publicByDesign(method, path, policyOfBody(body, root, handler))
+      const keyVerdict = keyVerdictOfBody(body, root, handler, sessionVerdict)
+      policy[method] = { key: keyVerdict, session: sessionVerdict }
+      counts[keyVerdict.split(':')[0]] += 1
+      sessionCounts[sessionVerdict.split(':')[0]] += 1
       counts.methods += 1
       const bound = handler ? pageBoundOf(blocks.get(method), method, pageFloor) : null
       if (bound) bounds[`${method} ${path}`] = bound
@@ -787,7 +911,7 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     const space = key.indexOf(' ')
     const method = key.slice(0, space)
     const path = key.slice(space + 1)
-    const read = routes[path]?.[method]
+    const read = routes[path]?.[method]?.session
     if (read !== 'public') {
       staleSeeds.push(
         `${key} is seeded public (${why}), but the table reads ${read ?? 'no such route'}`,
@@ -802,9 +926,18 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
   // The gap the seed leaves on purpose, printed rather than fixed: a route core already calls public
   // whose method still reads `refuse` is the next one to seed, and the number says how many there are.
   const unseededPublic = [...(declaredPublic ?? [])].filter((path) =>
-    Object.values(routes[`/${path}`] ?? {}).includes('refuse'),
+    Object.values(routes[`/${path}`] ?? {}).some((entry) => entry?.session === 'refuse'),
   )
-  return { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic }
+  return {
+    routes,
+    counts,
+    sessionCounts,
+    bounds,
+    unresolved,
+    unreadable,
+    staleSeeds,
+    unseededPublic,
+  }
 }
 
 /** Order-insensitive stringify, so a comparison is about the content and not about key order. */
@@ -835,8 +968,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
     process.exit(2)
   }
-  const { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic } =
-    buildKeyRoutePolicy()
+  const {
+    routes,
+    counts,
+    sessionCounts,
+    bounds,
+    unresolved,
+    unreadable,
+    staleSeeds,
+    unseededPublic,
+  } = buildKeyRoutePolicy()
   if (staleSeeds.length > 0) {
     console.error(
       `gen-key-route-policy: ${staleSeeds.length} by-design claim(s) no longer match the code, so the table will not say \`public\` on their word:\n  ${staleSeeds.join('\n  ')}`,
@@ -853,6 +994,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     $comment:
       'Generated by scripts/gen-key-route-policy.mjs. Do not edit by hand: run the script with --write.',
     counts,
+    sessionCounts,
     bounds,
     routes,
   }
@@ -871,6 +1013,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     const same =
       stable(current.counts) === stable(counts) &&
+      stable(current.sessionCounts) === stable(sessionCounts) &&
       stable(current.bounds ?? {}) === stable(bounds) &&
       stable(current.routes) === stable(routes)
     if (!same) {
@@ -882,6 +1025,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('gen-key-route-policy: the table matches the handlers')
   }
   console.log(JSON.stringify(counts))
+  console.log(`session ${JSON.stringify(sessionCounts)}`)
   console.log(
     `public by design in core but still reading refuse here: ${unseededPublic.length} ${unseededPublic.join(' ')}`,
   )

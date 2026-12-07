@@ -11,11 +11,13 @@
  *
  * Three things are asserted here, each on the real sources:
  *
- *   the four vault history writes  a named capability (`vault.write`), both on main and with the
- *                                  pre-#6654 identity-first ordering put back, so the answer does
- *                                  not depend on that reorder staying in place
- *   the published form submit      `public`, with the reason in the seed data rather than in a
- *                                  comment, because a comment cannot be compared with anything
+ *   the four vault history writes  a named capability (`vault.write`) in the session column and
+ *                                  `refuse` in the key column, both on main and with the pre-#6654
+ *                                  identity-first ordering put back, so the answer does not depend
+ *                                  on that reorder staying in place
+ *   the published form submit      `public` in the session column, with the reason in the seed data
+ *                                  rather than in a comment, because a comment cannot be compared
+ *                                  with anything
  *   the shape guard                no exported handler helper takes its capability from its caller
  *                                  without a `KEY_CHECKS` entry saying which argument carries the name
  */
@@ -72,9 +74,14 @@ describe('the vault history writes are a named capability, not an identity-only 
   })
 
   it('says so in the generated table for every one of the four', () => {
+    // The session column carries the capability the helper was handed; the key column says `refuse`,
+    // because `requireVaultHistoryScope` hands that capability to `requirePrincipal` and never to a
+    // key, so no key reaches these methods at all.
     const fresh = buildKeyRoutePolicy(root)
     for (const name of VAULT_WRITES) {
-      expect(fresh.routes[`/api/vault/history/${name}`]?.POST).toBe('capability:vault.write')
+      const entry = fresh.routes[`/api/vault/history/${name}`]?.POST
+      expect(entry?.session).toBe('capability:vault.write')
+      expect(entry?.key).toBe('refuse')
     }
   })
 })
@@ -83,7 +90,11 @@ describe('a route whose credential is the public id is public by design, in the 
   const key = 'POST /api/f/[publicId]/submit'
 
   it('is classified public rather than refuse', () => {
-    expect(buildKeyRoutePolicy(root).routes['/api/f/[publicId]/submit']?.POST).toBe('public')
+    const entry = buildKeyRoutePolicy(root).routes['/api/f/[publicId]/submit']?.POST
+    expect(entry?.session).toBe('public')
+    // The seed answers for the session, which this route does not bound. The key column is a
+    // separate question and it still refuses every key - which is the seed's own reason.
+    expect(entry?.key).toBe('refuse')
   })
 
   it('carries its reason in the seed, and the reason says what refuses a key', () => {
@@ -166,16 +177,21 @@ describe('a helper that takes its capability from its caller is in KEY_CHECKS', 
 })
 
 describe('the ratchet is empty on this tree', () => {
-  it('classifies no mutating route as identity-only', () => {
-    expect(buildKeyRoutePolicy(root).counts.refuse).toBe(0)
+  it('admits no mutating route on a seat with no capability named', () => {
+    // The successor quantity: `refuse` in the key column means "no key reaches this method", which
+    // is safety rather than a finding, so the ratchet counts the bucket that is still a hole - a key
+    // let through because something checked the seat and named nothing.
+    expect(buildKeyRoutePolicy(root).counts.seat).toBe(0)
   })
 
   it('and the baseline has nothing left to carry', () => {
-    const baseline = JSON.parse(source('scripts/key-route-ratchet-baseline.json')) as {
+    const baseline = JSON.parse(source('scripts/key-seat-ratchet-baseline.json')) as {
       count: number
+      mutating: string[]
       reasons: Record<string, string>
     }
-    expect(baseline.count).toBe(0)
+    expect(baseline.count).toBe(baseline.mutating.length)
+    expect(baseline.mutating).toEqual([])
     expect(Object.keys(baseline.reasons)).toEqual([])
   })
 })

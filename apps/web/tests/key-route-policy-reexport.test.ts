@@ -24,13 +24,14 @@ import { buildKeyRoutePolicy } from '../../../scripts/gen-key-route-policy.mjs'
 describe('the generated policy', () => {
   it('follows a re-export chain to the module that names the capability', () => {
     const { routes } = buildKeyRoutePolicy()
-    expect(routes['/api/courses/[id]']?.DELETE).toBe('capability:courses.staff')
+    expect(routes['/api/courses/[id]']?.DELETE?.session).toBe('capability:courses.staff')
+    expect(routes['/api/courses/[id]']?.DELETE?.key).toBe('capability:courses.staff')
   })
 
   it('reads a route that is its own handler instead of calling it a refusal', () => {
     const { routes } = buildKeyRoutePolicy()
-    expect(routes['/offline']?.GET).toBe('none')
-    expect(routes['/capture/share-target']?.POST).toBe('none')
+    expect(routes['/offline']?.GET).toEqual({ key: 'none', session: 'none' })
+    expect(routes['/capture/share-target']?.POST).toEqual({ key: 'none', session: 'none' })
   })
 
   it('reports a route whose method it cannot read instead of writing a policy for it', () => {
