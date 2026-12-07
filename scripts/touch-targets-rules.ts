@@ -10,7 +10,7 @@
  * they are rules this app's own controls have to meet; the parsing that applies them is a lint rule
  * and lives here, beside its only caller.
  */
-import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index'
+import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index.ts'
 
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
@@ -309,7 +309,9 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     let w = fine.w
     if (!h || !w) {
       const pad = classPadding(classes)
-      const child = /\/\s*>$/.test(tag) ? null : singleChildSize(innerOf(source, end + 1, m[1]), consts)
+      const child = /\/\s*>$/.test(tag)
+        ? null
+        : singleChildSize(innerOf(source, end + 1, m[1]), consts)
       if (child && (pad.x || pad.y)) {
         if (!h && child.h && pad.y)
           h = { px: child.h.px + pad.y.px, token: `${pad.y.token}+${child.h.token}` }
