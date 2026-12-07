@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-search-export": {
+    "collab.search.export.format.html": "HTML",
+    "collab.search.export.format.json": "JSON",
+    "collab.search.export.format.markdown": "Markdown",
+    "collab.search.export.format.pdf": "PDF",
     "collab.search.export.left-out": "{count} more rows are not in this file because you cannot open them.",
   },
 })
