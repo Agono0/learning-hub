@@ -2,17 +2,16 @@
 
 /**
  * Task-view customizer (S3-44) — the per-view show/hide/sort/group panel.
- * Controlled by the parent (which owns the settings + persistence via
- * `@/lib/task-view-settings`); "Save as view" hands the CURRENT settings
- * plus the parent's filter to {@link TaskViewCustomizerProps.onSaveView}
- * (the default wiring POSTs /api/tasks-views — S3-17's persisted rows).
- *
- * One primary action per state: the save flow opens on demand and is the
- * only prominent control; the toggles are quiet settings.
+ * Controlled by the parent, which owns the settings and persists them through
+ * `@/lib/task-view-settings`. Saving a NAMED view is not this panel's job: it
+ * used to collect a name, call `onSaveView`, and print "Saved" while the only
+ * caller closed the sheet without storing anything (S3-17). The persisted
+ * views now live in {@link SavedViewsList}, which lists, applies and deletes
+ * the rows `POST /api/tasks-views` writes.
  */
-import React, { useState } from 'react'
+import React from 'react'
 import { SlidersHorizontal } from 'lucide-react'
-import { Button, SelectField, TextField, Toggle } from '@/ui'
+import { SelectField, Toggle } from '@/ui'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
 import { useTasksText } from './use-tasks-text'
 
@@ -30,27 +29,17 @@ export interface TaskViewCustomizerProps {
   viewName: string
   settings: TaskViewSettings
   onSettingsChange: (next: TaskViewSettings) => void
-  /** Persist a named view; receives the filter the parent captured. */
-  onSaveView: (name: string, settings: TaskViewSettings, filter: Record<string, unknown>) => void
-  /** The current list filter (rule chips) captured into the saved view. */
-  filter: Record<string, unknown>
 }
 
 export function TaskViewCustomizer({
   viewName,
   settings,
   onSettingsChange,
-  onSaveView,
-  filter,
 }: TaskViewCustomizerProps) {
   const { t } = useTasksText()
-  const [saveOpen, setSaveOpen] = useState(false)
-  const [saveName, setSaveName] = useState('')
-  const [saved, setSaved] = useState(false)
 
   const patch = (partial: Partial<TaskViewSettings>) => {
     onSettingsChange({ ...settings, ...partial })
-    setSaved(false)
   }
 
   return (
@@ -97,57 +86,6 @@ export function TaskViewCustomizer({
           <option value="priority">{t('taskspanels.group-priority')}</option>
           <option value="due">{t('taskspanels.group-due')}</option>
         </SelectField>
-      </div>
-
-      {/* Save as view (S3-44/S3-85) — opens on demand, confirms in place. */}
-      <div className="space-y-2">
-        {saveOpen ? (
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-[200px] flex-1">
-              <TextField
-                label={t('taskspanels.view-name')}
-                value={saveName}
-                onChange={(e) => setSaveName(e.target.value)}
-                placeholder={t('taskspanels.view-copy', { name: viewName })}
-                aria-label={t('taskspanels.view-name-aria')}
-              />
-            </div>
-            <Button
-              variant="primary"
-              className="text-xs"
-              disabled={saveName.trim().length === 0}
-              onClick={() => {
-                onSaveView(saveName.trim(), settings, filter)
-                setSaved(true)
-                setSaveOpen(false)
-                setSaveName('')
-              }}
-            >
-              {t('taskspanels.view-save')}
-            </Button>
-            <Button
-              variant="ghost"
-              className="text-xs"
-              onClick={() => {
-                setSaveOpen(false)
-                setSaveName('')
-              }}
-            >
-              {t('taskspanels.view-cancel')}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <Button variant="secondary" className="text-xs" onClick={() => setSaveOpen(true)}>
-              {t('taskspanels.view-save-as')}
-            </Button>
-            {saved && (
-              <span className="text-xs text-status-success-text" role="status">
-                {t('taskspanels.view-saved')}
-              </span>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )

@@ -316,9 +316,14 @@ export function InformationGapStudio() {
     ]
   }, [mystery, metrics.memoryFacilitationMultiplier])
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied FSRS Epistemic Curiosity cards to clipboard!')
   }
 
@@ -354,7 +359,7 @@ export function InformationGapStudio() {
               setSelectedMysteryId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             {mysteries.map((m) => (
               <option key={m.id} value={m.id}>
@@ -609,7 +614,7 @@ export function InformationGapStudio() {
                         ? opt.isAccurateResolution
                           ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
                           : 'border-rose-500/50 bg-rose-500/10 shadow-sm'
-                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
+                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                     }`}
                   >
                     <div className="flex items-center justify-between pb-1.5">

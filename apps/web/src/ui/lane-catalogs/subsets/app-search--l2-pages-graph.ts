@@ -41,6 +41,7 @@ registerLaneCatalogs({
     "search.results.load-more": "Load more in {scope}",
     "search.results.see-all": "See all {count} in {scope}",
     "search.scope.label": "Search in",
+    "search.scope.ungrouped": "Other",
     "tags.chip.dead": "The tag \"{tag}\" no longer exists. The rest of the search still ran.",
   },
 })

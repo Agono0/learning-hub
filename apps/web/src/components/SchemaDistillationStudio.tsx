@@ -265,7 +265,13 @@ export function SchemaDistillationStudio({
   }, [builderPhrase])
 
   return (
-    <div className={`flex flex-col gap-6 ${className || ''}`}>
+    // Intentional dark surface (ux-audit D1), the same call the scaffolding, socratic,
+    // adaptive-exam and memory-palace studios make: the surface is designed dark in both
+    // themes, so `dark` scopes the dark token ramp to this subtree and an opaque backdrop
+    // gives the translucent panels the ground they assume. Without it, light mode resolves
+    // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
+    // --hub-bg on --hub-bg, so the dark render is identical.
+    <div className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}>
       <MotionSurface id="studio.schema-distillation" className="flex flex-col gap-6">
         {/* Top Header Controls: Schema Selector */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">

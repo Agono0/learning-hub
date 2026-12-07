@@ -17,6 +17,16 @@ export const ar: Record<string, string> = {
   'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
   'counter.skippedMany':
     'تم تخطي {count, plural, zero {لا إدخالات} one {إدخال واحد} two {إدخالين} few {# إدخالات} many {# إدخالًا} other {# إدخال}} في المجاميع لأن البيانات بدت خاطئة.',
+  'counter.stats.title': 'سلاسل العدّ، آخر أسبوعين',
+  'counter.stats.streak':
+    '{days, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
+  'counter.stats.best':
+    '{best, plural, zero {الأفضل: صفر أيام} one {الأفضل: يوم واحد} two {الأفضل: يومان} few {الأفضل: # أيام} many {الأفضل: # يومًا} other {الأفضل: # يوم}} · المجموع {total, plural, zero {صفر أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'counter.stats.tap': 'سجّل نقرة على {label}',
+  'counter.stats.logged': 'تم التسجيل.',
+  'counter.stats.empty.title': 'لا توجد عدّادات بعد',
+  'counter.stats.empty.body':
+    'العدّادات البسيطة — الماء والصفحات وتمارين الضغط — تتبّع النقرات اليومية مع السلاسل. أضف عدّادًا من صفّ العدّادات.',
   'exam.profiles.title': 'أوراق الامتحان',
   'exam.profiles.subtitle': 'صِف الورقة الحقيقية مرة واحدة، ثم تدرّب عليها كما تشاء.',
   'exam.profiles.empty.title': 'لا توجد ورقة امتحان بعد',

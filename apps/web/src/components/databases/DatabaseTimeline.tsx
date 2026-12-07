@@ -154,13 +154,13 @@ export function DatabaseTimeline({
       <bdi>{event.row.title || t('database.timeline.untitled')}</bdi>
     </a>
   )
-  const groups = result?.groups.length
+  const groups = result?.groups?.length
     ? result.groups
     : [
         {
           key: 'all',
           label: t('database.timeline.all'),
-          rowIds: result?.events.map((e) => e.row.id) ?? [],
+          rowIds: result?.events?.map((e) => e.row.id) ?? [],
         },
       ]
   let today: string | null = null

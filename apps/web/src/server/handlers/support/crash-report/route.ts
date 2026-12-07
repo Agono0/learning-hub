@@ -5,12 +5,14 @@
  * the crash-text rules, and `truncateFromMiddle` caps the report and drops from the middle so the
  * last events survive. Nothing is stored and nothing is forwarded: this build has no crash endpoint,
  * so the answer is a preview a person reads before deciding (rules 3 and 4).
+ *
+ * The route makes no permission statement. It cannot see the device's setting, and a value the
+ * caller sends is not one: it echoes the mode it was handed and says where the decision lives.
  */
 import { z } from 'zod'
 import {
   CRASH_REPORT_MAX_BYTES,
   crashReport,
-  crashReportConsent,
   truncateFromMiddle,
 } from '@learning-hub/core/vault/crash-report'
 import { readJson, withRoute } from '@/lib/api'
@@ -57,6 +59,9 @@ export const POST = withRoute(async (req: Request) => {
     capBytes: CRASH_REPORT_MAX_BYTES,
     truncated,
     text: truncated.lines.join('\n'),
-    consent: crashReportConsent({ chosen: body.consent }),
+    // Echoed, not judged: this is the mode the caller said it was in. Whether a report is sent at
+    // all is the device's own setting, and this response neither reads it nor speaks for it.
+    mode: body.consent,
+    decidedBy: 'the device setting on this device; this response does not grant or withhold it',
   })
 })

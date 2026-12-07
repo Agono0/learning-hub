@@ -25,6 +25,14 @@ export const en: Record<string, string> = {
   'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
   'counter.skippedMany':
     '{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.',
+  'counter.stats.title': 'Counter streaks, last two weeks',
+  'counter.stats.streak': '{days}d streak',
+  'counter.stats.best': 'best {best}d · {total} days',
+  'counter.stats.tap': 'Log one {label}',
+  'counter.stats.logged': 'Logged.',
+  'counter.stats.empty.title': 'No counters yet',
+  'counter.stats.empty.body':
+    'Simple counters — water, pages, push-ups — track daily taps with streaks. Add one from the counters row.',
   'exam.profiles.title': 'Exam papers',
   'exam.profiles.subtitle': 'Describe the real paper once, then practise it as often as you like.',
   'exam.profiles.empty.title': 'No exam paper yet',

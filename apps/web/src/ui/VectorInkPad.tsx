@@ -14,6 +14,8 @@
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { usePageTheme } from '@/lib/use-page-theme'
+import { inkColours, inkCounterpart } from './ink-palette'
 import {
   ChevronLeft,
   ChevronRight,
@@ -145,15 +147,6 @@ function cleanShapeFor(points: readonly InkPoint[], shape: SnapShape): InkPoint[
   return agrees ? clean.points : null
 }
 
-const COLORS = [
-  { label: 'Indigo', value: '#6366f1' },
-  { label: 'Sky', value: '#0ea5e9' },
-  { label: 'Emerald', value: '#10b981' },
-  { label: 'Amber', value: '#f59e0b' },
-  { label: 'Rose', value: '#f43f5e' },
-  { label: 'Slate', value: '#64748b' },
-]
-
 const TOOLS: { tool: InkTool; label: string; key: string; Icon: typeof PenLine }[] = [
   { tool: 'pen', label: 'l6.ink.pen', key: 'p', Icon: PenLine },
   { tool: 'highlighter', label: 'l6.ink.highlighter', key: 'h', Icon: Highlighter },
@@ -240,6 +233,19 @@ export function VectorInkPad({
 
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
+  /** This surface follows the page (`bg-white/70 dark:bg-neutral-950/50`), so the pens do too. */
+  const theme = usePageTheme()
+  const colours = inkColours(theme)
+
+  /**
+   * The reducer opens on core's `#6366f1`, a light-surface indigo. When the page flips, the pen
+   * follows it to the same colour's other half instead of drawing dark ink on a dark panel; a
+   * document preset or an imported stroke is left exactly as it is.
+   */
+  useEffect(() => {
+    const next = inkCounterpart(state.color, theme)
+    if (next !== state.color) dispatch({ type: 'color', color: next })
+  }, [theme, state.color])
   const svgRef = useRef<SVGSVGElement | null>(null)
   /** Points of the stroke being drawn. Held in a ref plus a state copy so the live path re-renders. */
   const [live, setLive] = useState<InkPoint[] | null>(null)
@@ -695,7 +701,7 @@ export function VectorInkPad({
                   label: t('l6.ink.colourN', { n: i + 1, hex: value }),
                   n: i + 1,
                 }))
-              : COLORS.map((c, i) => ({ ...c, n: i + 1 }))
+              : colours.map((c, i) => ({ ...c, n: i + 1 }))
             ).map((c) => (
               <button
                 key={c.value}

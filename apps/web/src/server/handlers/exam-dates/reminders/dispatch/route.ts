@@ -24,21 +24,23 @@ import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
 import { reminderNotice } from '@learning-hub/core/exam-dates'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { examDatesWorkspace } from '../../_workspace'
 
 /** The due rows with their exam titles, for the preview and the delivery loop. */
-function dueRows(nowMs: number) {
-  return examRemindersRepo.listDueExamReminders(nowMs).map((row) => ({
+function dueRows(nowMs: number, workspaceId: string) {
+  return examRemindersRepo.listDueExamReminders(nowMs, { workspaceId }).map((row) => ({
     row,
-    date: examDatesRepo.getExamDate(row.examDateId),
+    date: examDatesRepo.getExamDate(row.examDateId, { workspaceId }),
   }))
 }
 
 /** GET /api/exam-dates/reminders/dispatch - what would fire now, without firing it. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = examDatesWorkspace(principal)
   const nowMs = Date.now()
   return Response.json({
-    due: dueRows(nowMs)
+    due: dueRows(nowMs, workspaceId)
       .filter(({ date }) => date !== null && date.archivedAt === null)
       .map(({ row, date }) => ({
         id: row.id,
@@ -54,7 +56,8 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-dates/reminders/dispatch - deliver everything due now. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = examDatesWorkspace(principal)
   const now = new Date()
   const nowMs = now.getTime()
   const prefs = getNotificationPrefs()
@@ -63,10 +66,10 @@ export const POST = withRoute(async (req: Request) => {
   const dayEnd = `${now.toISOString().slice(0, 10)}T23:59:59.999Z`
   let deliveredToday = countNotificationsOnDay(dayStart, dayEnd, 'deliver')
   const fired: { id: number; examDateId: number; decision: string }[] = []
-  for (const { row, date } of dueRows(nowMs)) {
+  for (const { row, date } of dueRows(nowMs, workspaceId)) {
     // A deleted or archived exam's reminder is removed, never fired.
     if (!date || date.archivedAt !== null) {
-      examRemindersRepo.cancelExamRemindersFor(row.examDateId)
+      examRemindersRepo.cancelExamRemindersForWorkspace(row.examDateId, { workspaceId })
       continue
     }
     const decision = evaluateDelivery('exam_countdown', prefs, { now, deliveredToday })
@@ -86,6 +89,7 @@ export const POST = withRoute(async (req: Request) => {
       row.id,
       decision,
       decision === 'deliver' ? 'delivered' : 'suppressed',
+      { workspaceId },
     )
     if (decision === 'deliver') deliveredToday += 1
     fired.push({ id: row.id, examDateId: row.examDateId, decision })

@@ -80,7 +80,7 @@ export function ReportQueueView({
               <li
                 key={entry.itemId}
                 data-testid="queue-row"
-                className="rounded-2xl border border-border p-3 text-sm"
+                className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{entry.itemId}</span>

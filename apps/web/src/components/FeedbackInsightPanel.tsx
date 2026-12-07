@@ -87,7 +87,7 @@ export function FeedbackInsightPanel({
             ) : (
               <ul className="space-y-2">
                 {insight.units.map((u) => (
-                  <li key={u.unitId} className="rounded-xl border border-border p-3 text-sm">
+                  <li key={u.unitId} className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium" dir="auto">
                         {t('lmsfb.insight.unit', { unit: u.unitId })}

@@ -200,8 +200,10 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
   // The read's own guard. `/api/exam-prep` answers `{ plan, title }`, and the body reaches the
   // schedule renderer directly. A 200 carrying `{}` (a proxy, a partial deploy) would otherwise
   // throw on `plan.summary`, so a payload without a plan is treated as the same failure as a
-  // rejected request and says so with the page's own words.
-  if (!plan || !plan.summary || !Array.isArray(plan.days)) {
+  // rejected request and says so with the page's own words. `exam` is checked too: a body that
+  // carries the summary and the days but not the exam date is still not a plan, and `plan.exam`
+  // is sliced below, so a guard that stops at the other two fields lets the throw through.
+  if (!plan || !plan.summary || !Array.isArray(plan.days) || typeof plan.exam !== 'string') {
     return (
       <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
     )

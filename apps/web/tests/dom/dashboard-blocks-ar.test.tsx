@@ -142,3 +142,52 @@ describe("a crashed widget is named in the reader's language", () => {
     expect(plain(document.body.textContent ?? '')).toContain(CATALOGS.en['dash.widget.stats'])
   })
 })
+
+/**
+ * The continue card's second line: "how far in" comes from the lesson's own progress row
+ * (`lesson_progress.time_spent_sec`), which the dashboard selects and `OpenLoop` carries (#3912).
+ * Nothing here invents a number: a lesson with no recorded time keeps the older line, and the
+ * minutes are written by the translator, in the reader's digits.
+ */
+describe('the continue card says how far in the lesson is', () => {
+  const loopWith = (timeSpentSec: number): DashboardData => ({
+    ...data,
+    openLoops: [
+      {
+        kind: 'lesson',
+        href: '/courses/lesson?id=7',
+        title: 'Eigenvalues',
+        context: 'Linear algebra',
+        at: '2026-12-01T00:00:00.000Z',
+        timeSpentSec,
+      },
+    ],
+  })
+
+  it('writes the recorded minutes in English', () => {
+    const cp = makeDashCopy('en', 'latn')
+    const facts = actionFacts('action-continue', loopWith(725), cp)
+    expect(facts?.meta).toBe(cp.t('dash.action.continue.metaMinutes', { count: 12 }))
+    expect(facts?.meta).toContain('12')
+    expect(facts?.meta).not.toBe(CATALOGS.en['dash.action.continue.meta'])
+  })
+
+  it('writes them in the Arabic sentence and digits on an Arabic screen', () => {
+    const cp = makeDashCopy('ar', 'arab')
+    const facts = actionFacts('action-continue', loopWith(725), cp)
+    expect(facts?.meta).toBe(cp.t('dash.action.continue.metaMinutes', { count: 12 }))
+    expect(facts?.meta).toMatch(/١٢|12/)
+    expect(facts?.meta).not.toBe(CATALOGS.ar['dash.action.continue.meta'])
+  })
+
+  it('keeps the older line when the progress row has no recorded time', () => {
+    const cp = makeDashCopy('en', 'latn')
+    expect(actionFacts('action-continue', loopWith(0), cp)?.meta).toBe(
+      CATALOGS.en['dash.action.continue.meta'],
+    )
+    // Under half a minute there is no honest number of minutes to print.
+    expect(actionFacts('action-continue', loopWith(20), cp)?.meta).toBe(
+      CATALOGS.en['dash.action.continue.meta'],
+    )
+  })
+})

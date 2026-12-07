@@ -140,7 +140,7 @@ function Studio() {
       return <InteractiveMindmapStudio onSaveMindmap={noop} onExportCards={noop} />
     case 'breathing':
       return (
-        <BreathingCoherenceStudio onCompleteSession={noop} onNavigateToReview={noop} />
+        <BreathingCoherenceStudio onNavigateToReview={noop} />
       )
     default:
       return <ClassesFixture />

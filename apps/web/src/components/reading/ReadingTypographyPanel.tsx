@@ -53,7 +53,7 @@ export function ReadingTypographyPanel() {
   const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-xl border border-border bg-panel p-3">
+    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3">
       <button
         type="button"
         aria-expanded={open}

@@ -419,7 +419,9 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </Button>
                 )
               })}
-              {(tagsQ.data?.tags.length ?? 0) === 0 && (
+              {/* The line says there are no tags, so it may only show when the read answered
+                  with an empty list. `data?.tags.length` threw on a 200 carrying `{}`. */}
+              {Array.isArray(tagsQ.data?.tags) && tagsQ.data.tags.length === 0 && (
                 <span className="text-sm text-tertiary">{t('taskspanels.detail-no-tags')}</span>
               )}
             </div>
@@ -447,7 +449,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </span>
                 </li>
               ))}
-              {(subtasksQ.data?.tasks.length ?? 0) === 0 && (
+              {Array.isArray(subtasksQ.data?.tasks) && subtasksQ.data.tasks.length === 0 && (
                 <li className="text-sm text-tertiary">{t('taskspanels.detail-no-subtasks')}</li>
               )}
             </ul>

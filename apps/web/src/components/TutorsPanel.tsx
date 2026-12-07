@@ -144,7 +144,7 @@ export function TutorWindowRow({
 }) {
   return (
     <li
-      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
       data-testid="tutor-window"
     >
       <p className="text-sm">
@@ -169,7 +169,7 @@ export function TutorCandidateRow({
 }) {
   return (
     <li
-      className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="tutor-candidate"
     >
       <p className="truncate text-sm font-medium">{candidate.tutorId}</p>
@@ -382,7 +382,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
               <input
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 dir="ltr"
                 autoComplete="off"
               />
@@ -394,7 +394,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                 value={courses}
                 onChange={(e) => setCourses(e.target.value)}
                 placeholder={t.t('l9.tutor.coursesHint')}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -405,7 +405,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                   {courseList.map((c) => (
                     <label
                       key={c}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1 text-xs backdrop-blur"
+                      className="flex items-center gap-2 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-1 text-xs backdrop-blur"
                     >
                       <input
                         type="checkbox"
@@ -462,7 +462,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                 <select
                   value={day}
                   onChange={(e) => setDay(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 >
                   {[0, 1, 2, 3, 4, 5, 6].map((d) => (
                     <option key={d} value={d}>
@@ -477,7 +477,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                   type="time"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 />
               </label>
               <label className="space-y-1 text-xs text-faint">
@@ -486,7 +486,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                   type="time"
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 />
               </label>
               <Button type="submit" variant="secondary" disabled={busy}>
@@ -504,7 +504,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                   value={findCourse}
                   onChange={(e) => setFindCourse(e.target.value)}
                   placeholder={t.t('l9.tutor.find.coursePlaceholder')}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -513,7 +513,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
                 <input
                   value={findTopic}
                   onChange={(e) => setFindTopic(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
