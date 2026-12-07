@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a3-pages-workspace": {
+    "a3.pages.printNothing": "No page is selected, so there is nothing to print.",
     "pagesWs.apply.applied": "Template applied.",
     "pagesWs.apply.failed": "The template could not be applied. The page is unchanged.",
     "pagesWs.apply.replace": "Replace page with this template",
