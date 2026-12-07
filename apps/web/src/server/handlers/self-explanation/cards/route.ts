@@ -9,7 +9,7 @@
  * hand them to the review engine, and a learner who exports from either should end up with cards
  * that come due rather than a JSON blob on the clipboard.
  */
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
@@ -18,6 +18,7 @@ import { eventBus } from '@learning-hub/core/events'
 import { validateCardContent } from '@learning-hub/core/cards'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
 // The deck row stores this id, never a display name: the list draws it through the catalog
 // so an Arabic reader sees an Arabic name and the row is not language.
@@ -40,7 +41,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const keys = body.cards.map((c) => `${KEY_PREFIX}${c.id}`)
   const existing = new Set(
@@ -57,10 +58,18 @@ export const POST = withRoute(async (req: Request) => {
   let created = 0
 
   withTransaction((tx) => {
-    const found = tx.select().from(decks).where(eq(decks.name, DECK_ID)).get()
+    const found = tx
+      .select()
+      .from(decks)
+      .where(and(eq(decks.name, DECK_ID), sameDeckWorkspace(principal.workspaceId)))
+      .get()
     deckId = found
       ? found.id
-      : tx.insert(decks).values({ name: DECK_ID, emoji: '🧠' }).returning().get().id
+      : tx
+          .insert(decks)
+          .values({ workspaceId: principal.workspaceId, name: DECK_ID, emoji: '🧠' })
+          .returning()
+          .get().id
     for (const c of fresh) {
       const validated = validateCardContent('basic', { basic: { front: c.front, back: c.back } })
       if (!validated.ok) throw new ApiError(400, `invalid card ${c.id}`)

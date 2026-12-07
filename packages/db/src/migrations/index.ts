@@ -471,6 +471,7 @@ import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
+import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1139,6 +1140,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // 756: 727 collided with main's xp-dedupe and 755 with its priming-sessions while this was open, so
   // it takes the ledger's next free number. Writes nothing; a failure names the rows to revoke and re-issue.
   captureAddressFormatMigration,
+  // A deck name is unique inside a workspace, not across the install, so two workspaces can each
+  // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
+  // old index was stricter than the new one.
+  deckNamePerWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
