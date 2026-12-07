@@ -44,6 +44,7 @@ and كويس/جيد, and كويس is the target.
 | grade   | قيّم    |
 | correct | صحّح    |
 | focus   | ركّز    |
+| undo | تراجع | «تراجع عن التقييم», «تراجع عن المسح» - the verb takes its object. |
 
 Short imperatives: راجع, قيّم, صحّح. Not قم بـ..., which reads formal even when every noun around it
 is dialect.
@@ -57,6 +58,21 @@ is dialect.
 4. Everything is translated except proper names of research and file formats: Rawson و Dunlosky
    (2011), FSRS, CSV. Those stay Latin. There is no other loanword policy - the voice does not leave
    English words in a sentence.
+
+## Numbers
+
+A number is written the way the reader's system writes numbers, whether it arrived as a `#` inside a
+plural case or as a plain `{n}` argument beside one. Both go through the app's number formatter, so
+on `ar` they are Arabic-Indic and grouped, and a sentence that mixes them is a bug rather than a
+style.
+
+Two exceptions, both about the caller, not the catalog: a value passed as a string is never touched,
+so a name that happens to hold a digit stays as written; and an explicit `latn` preference keeps
+Latin digits, with grouping.
+
+A value that is legitimately Latin today is one a call site passes preformatted -
+`cards.browser.preview.coverage`'s `7`, `l6.rcopy.hlSkippedCap`'s `2`, the percent strings. Those
+are fixed at the call site, not by rewriting the sentence.
 
 ## Carve-outs
 
