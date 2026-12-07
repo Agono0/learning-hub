@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'chunks.fold.overlap': '{a} و{b} يغطيان الصفحات نفسها. اختصر أحدهما.',
-  'chunks.fold.outOfRange': '{name} خارج هذا المستند، الذي فيه {pages} صفحة.',
+  'chunks.fold.outOfRange': '{name} خارج هذا المستند، الذي فيه {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'chunks.fold.badRange': '{name} لا ينتهي بعد بدايته.',
   'chunks.fold.duplicateId': '{name} يشارك جزءًا آخر في معرّفه.',
   'chunks.fold.gap': 'الصفحات من {from} إلى {to} ليست في أي جزء.',

@@ -133,3 +133,23 @@ dialect pass rewrites them, the blocks go with them.
 export and, below it, an `ar` export, unlike every other lane's `<lane>.ar.ts`. Editing by key
 alone hits the English string first, because the same key appears twice in the file. Search for the
 key after the `export const ar` marker.
+
+## 9. Case of the dual, and a count the caller concatenates
+
+Reading the render is what catches the dual, and the case depends on the slot, not the noun:
+
+- **Nominative** where the phrase stands alone or is the subject: a bare stat label, a list of
+  tallies ("صفحتان، ورابطان ميتان"), the subject of a passive verb ("أضيفت خطوتان"), the predicate
+  after فيه ("الذي فيه صفحتان").
+- **Genitive** after a preposition or as the object of a verb: "مستخدم في صفحتين", "استيراد
+  صفحتين", "يعيق صفحتين", "أكثر من صفحتين".
+- A dual subject takes a dual verb ("ملفان يطابقان البيان"), while three and up take the feminine
+  singular for a non-human plural ("3 ملفات تطابق البيان"), so the verb form belongs inside the
+  block branches.
+
+`s4.el.backup.dialog.plain.post` is a hole this sweep cannot close from the catalog side. The row
+count is concatenated by the caller (`apps/web/app/backup/page.tsx`, the `plain.mid` / count /
+`plain.post` sequence) and never passed as an argument, so Arabic can only carry the fixed form
+"صفًّا" and the number the reader sees is inflected by nobody. Passing `rows` as an argument in both
+locales would close it; that is a source change, not a translation, so the key keeps its `{tables}`
+block and a fixed "صفًّا", and this note records why.

@@ -286,5 +286,14 @@
   "c6.server.duplicates": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
   "c6.digest.retryDue": "a bare tally after a label (\"أجهزة الإشعارات: {count}\"); no noun agrees with the number",
   "c6.digest.retry": "a retry interval in milliseconds ({schedule}/{maxMs}); the millisecond value does not agree with a number, and the attempts half of the sentence carries its own block",
-  "s4.el.platformServer.delivery.policy.value": "a retry interval in milliseconds ({schedule}/{maxMs}); the millisecond value does not agree with a number, and the attempts half of the sentence carries its own block"
+  "s4.el.platformServer.delivery.policy.value": "a retry interval in milliseconds ({schedule}/{maxMs}); the millisecond value does not agree with a number, and the attempts half of the sentence carries its own block",
+  "backup.plan.keep-range": "a range (\"احفظ بين {min} و{max} نسخة\"); no single noun agrees with one number",
+  "tutorChat.ladder.hint": "a ladder step number before a label (\"{n} · تلميح\"); an index, not a count",
+  "tutorChat.ladder.nudge": "a ladder step number before a label (\"{n} · تلميح\"); an index, not a count",
+  "tutorChat.ladder.solution": "a ladder step number before a label (\"{n} · تلميح\"); an index, not a count",
+  "tutorChat.ladder.workedExample": "a ladder step number before a label (\"{n} · تلميح\"); an index, not a count",
+  "chunks.highlights.belongs": "a page number label (\"الصفحة {page}\"), not a count",
+  "chunks.highlights.group": "a tally in parentheses after a name (\"{name} ({count})\")",
+  "path.bottleneck-cycles": "a tally after a colon (\"داخل حلقة متطلبات: {count}\")",
+  "path.bottleneck-row": "the English shape reads \"{title} blocks {blocked} pages\" and \"blocks\" looks like a plural noun; {title} is a page title, and {blocked} selects on its own"
 }
