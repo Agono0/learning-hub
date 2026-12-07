@@ -28,6 +28,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceMember(principal, workspaceId)
+  // The registry and the workspace's current values are a settings read, so it asks the PRINCIPAL for
+  // `settings.workspace` (#4881). Membership alone was the only check here, and a key minted by the
+  // owner is a member.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
   return Response.json({ registry: WORKSPACE_SETTINGS, values: getWorkspaceSettings(workspaceId) })
 })
 
@@ -37,5 +41,9 @@ export const PATCH = withRoute(async (req: Request) => {
   // A body that names an actor must name the caller; one that does not gets the caller's own id,
   // so a screen never has to guess who it is.
   if (body.actorId) assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // `setWorkspaceSetting` asks the member row for `settings.workspace`, and a key minted by the owner
+  // carries the owner's role whatever scopes it was issued with, so that check always passes for a
+  // key (#4881). The principal is what the key was actually issued for.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
   return Response.json(setWorkspaceSetting({ ...body, actorId: body.actorId ?? principal.actorId }))
 })

@@ -382,6 +382,13 @@ for (const file of catalogsFiles) {
   if (!surface) continue
   const text = readFileSync(file, 'utf8')
   const registered = registrations.get(surface) ?? []
+  // A catalogs file may import a generated subset instead of the whole lane; the lanes that subset
+  // declares are registered by that import, and only by it.
+  for (const imp of text.matchAll(/^import '@\/ui\/lane-catalogs\/subsets\/([^']+)'/gm)) {
+    const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
+    if (!existsSync(subset)) continue
+    for (const m of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) registered.push(m[1])
+  }
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
   }

@@ -523,7 +523,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
               : matchCounter(matches, at)}
             <button
               type="button"
-              className="rounded border px-1"
+              className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
               onClick={() => {
                 const next = nextMatch(matches, at, -1)
                 setAt(next)
@@ -536,7 +536,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             </button>
             <button
               type="button"
-              className="rounded border px-1"
+              className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
               onClick={() => {
                 const next = nextMatch(matches, at, 1)
                 setAt(next)

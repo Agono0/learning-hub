@@ -13,8 +13,16 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Callout, PageHeader, Panel } from '@/ui'
 import { JoinFlow } from '@/components/share/JoinFlow'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_share_recipient_pages } from '@learning-hub/core/i18n/catalogs/lanes/share-recipient-pages-S52'
+
+// This page's own words, in its module graph: the route is a query-parameter page with no
+// surface manifest of its own, so without this the join copy would render as keys.
+registerLaneCatalogs({ 'share-recipient-pages-S52': en_share_recipient_pages })
 
 function JoinPageInner() {
+  const { t } = useAppTranslator()
   const params = useSearchParams()
   const [token, setToken] = useState<string | null>(null)
 
@@ -30,17 +38,17 @@ function JoinPageInner() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Join a shared channel"
-        subtitle="Preview what you would get, then join. Nothing is copied until you press Join."
+        title={t('share.join.title')}
+        subtitle={t('share.join.subtitle')}
       />
       {channelId === '' ? (
-        <Panel title="This link is incomplete">
+        <Panel title={t('share.join.incomplete.title')}>
           <Callout tone="warning">
-            The link is missing its channel id. Ask the person who shared it for a fresh link.
+            {t('share.join.incomplete.body')}
           </Callout>
           <p className="text-sm">
             <Link className="underline" href="/shared">
-              Back to Shared Materials
+              {t('share.join.back')}
             </Link>
           </p>
         </Panel>

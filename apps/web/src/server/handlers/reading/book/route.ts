@@ -68,7 +68,7 @@ export interface ReaderBookResponse {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
@@ -128,7 +128,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const { direction } = await readJson(req, patchSchema)

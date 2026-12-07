@@ -45,12 +45,12 @@ const REFUSAL_STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ installs: listTemplateInstalls() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const install = body.install as InstalledTemplate
   const existing = listTemplateInstalls()
@@ -103,7 +103,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = readQuery(req, deleteSchema)
   if (!removeTemplateInstall(id)) throw new ApiError(404, 'installed copy not found')
   return Response.json({ ok: true })

@@ -68,7 +68,7 @@ function examOf(courseId: number) {
 export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -95,7 +95,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')

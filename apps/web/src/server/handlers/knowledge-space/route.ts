@@ -72,7 +72,7 @@ const KstActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const spaces = getCanonicalKnowledgeSpaces()
 
   return Response.json({
@@ -91,7 +91,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, KstActionSchema)
   const canonicalSpaces = getCanonicalKnowledgeSpaces()
   const structure = canonicalSpaces.find((s) => s.domainId === body.domainId) || canonicalSpaces[0]!

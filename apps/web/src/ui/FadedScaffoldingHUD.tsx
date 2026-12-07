@@ -5,11 +5,11 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
 import {
-  strategyChangesFading,
   type CognitiveLoadBreakdown,
   type ScaffoldingStage,
   type FadingStrategy,
 } from '@learning-hub/core/scaffolding'
+import { strategyChangesFading } from '@learning-hub/core/scaffolding/fading'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 

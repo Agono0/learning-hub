@@ -46,7 +46,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export function SpatialCognitionStudio() {
   const [activeTab, setActiveTab] = useState<

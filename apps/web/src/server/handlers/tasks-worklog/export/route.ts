@@ -23,7 +23,7 @@ function csvField(value: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const logs = listTimeLogs({ from: q.from, to: q.to })
 

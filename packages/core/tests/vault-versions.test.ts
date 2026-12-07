@@ -148,11 +148,28 @@ describe('ENC-381 and ENC-1079 how many versions are kept', () => {
       limit: MIN_VERSIONS_PER_ITEM,
       defaulted: false,
       clamped: true,
+      refusal: 'out-of-range',
       key: 'vaultitems.history.limitRange',
       params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     })
     expect(normalizeVersionLimit(900).limit).toBe(MAX_VERSIONS_PER_ITEM)
     expect(normalizeVersionLimit(40).limit).toBe(40)
+  })
+
+  it('names the refusal a surface can switch on, and only when there was one', () => {
+    // A count inside the range was taken as it came, so there is nothing to explain.
+    expect(normalizeVersionLimit(40).refusal).toBeNull()
+    expect(normalizeVersionLimit(40).key).toBe('vaultitems.history.limit')
+    // A number that is not a count is defaulted, not refused: no number was rejected.
+    expect(normalizeVersionLimit('many').refusal).toBeNull()
+    expect(normalizeVersionLimit('many').defaulted).toBe(true)
+    // Both edges are refusals, and each carries the range its sentence names.
+    for (const asked of [MIN_VERSIONS_PER_ITEM - 1, MAX_VERSIONS_PER_ITEM + 1]) {
+      const decision = normalizeVersionLimit(asked)
+      expect(decision.refusal).toBe('out-of-range')
+      expect(decision.key).toBe('vaultitems.history.limitRange')
+      expect(decision.params).toEqual({ min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM })
+    }
   })
 
   it('stores identical content once and writes no version', () => {
@@ -210,6 +227,28 @@ describe('ENC-381 and ENC-1079 how many versions are kept', () => {
     expect(pinVersion({ versions, version: 1 }).key).toBe('vaultitems.history.pinLimit')
     expect(pinVersion({ versions, version: 1 }).params).toEqual({ max: PINNED_VERSIONS_LIMIT })
     expect(pinVersion({ versions: [record()], version: 1 }).pinned).toBe(true)
+  })
+
+  it('tells a surface which refusal it hit, and does not call a missing version a limit', () => {
+    const full = Array.from({ length: PINNED_VERSIONS_LIMIT }, (_, i) =>
+      record({ version: i + 1, pinned: true }),
+    )
+    const refused = pinVersion({ versions: full, version: 1 })
+    expect(refused.refusal).toBe('pin-limit')
+    expect(refused.pinned).toBe(false)
+    // The sentence a surface shows for a refused pin names the number the refusal used.
+    expect(refused.key).toBe('vaultitems.history.pinLimit')
+    expect(refused.params.max).toBe(PINNED_VERSIONS_LIMIT)
+
+    // A version that is not in the list is not the pin limit, and must not borrow its sentence.
+    const missing = pinVersion({ versions: full, version: 99 })
+    expect(missing.refusal).toBe('missing')
+    expect(missing.key).not.toBe('vaultitems.history.pinLimit')
+
+    // A pin that happened has no refusal to explain.
+    const allowed = pinVersion({ versions: [record({ version: 1 })], version: 1 })
+    expect(allowed.refusal).toBeNull()
+    expect(allowed.pinned).toBe(true)
   })
 
   it('applies a lowered limit only to new versions', () => {

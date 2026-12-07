@@ -18,7 +18,7 @@ import { requirePrincipal } from '../access'
 const bodySchema = z.object({ action: z.enum(['prune', 'clear']) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const storage = syncRetentionRepo.syncStorageReport()
   return Response.json({
     ok: true,
@@ -41,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const result =
     body.action === 'clear'

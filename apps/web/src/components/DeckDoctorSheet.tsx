@@ -327,7 +327,7 @@ export function DeckDoctorSheet({
                               cardId: suggestion.cardId,
                             })
                           }
-                          className="px-2.5 py-1 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1 transition shadow-2xs"
+                          className="px-2.5 py-1 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1 transition shadow-2xs h-6 [@media(pointer:coarse)]:min-h-11"
                         >
                           <Zap className="h-3 w-3" /> Practice Generation Ladder
                         </button>

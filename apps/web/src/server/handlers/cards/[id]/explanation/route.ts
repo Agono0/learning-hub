@@ -10,7 +10,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const cardId = Number(id)
   if (!Number.isInteger(cardId) || cardId <= 0) throw new ApiError(400, 'invalid id')

@@ -382,7 +382,7 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'sharing.publish' })
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'create':

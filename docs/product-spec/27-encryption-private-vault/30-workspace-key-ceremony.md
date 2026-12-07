@@ -6,6 +6,44 @@
 
 A workspace vault key is shared by several people who do not fully trust each other's devices. These entries cover how the key is established, how custody changes, and what the service is allowed to know about it.
 
+## What the code does today (verified 2026-12-06, main 3ceaafb)
+
+The entries below are the target. This section is the as-built state, so no reader takes a target
+for a description of the product.
+
+- **Revocation is authorization.** Removing a member revokes their sessions and deletes their page
+  grants inside the removal transaction (`packages/db/src/repos/workspace-admin.ts`), and every
+  route enforces a capability check after that. That is what stops a removed person reading.
+- **The epoch is a record.** `workspace_vault_epochs` says which epoch is in force, what moved it
+  and when. `workspace_key_wraps` says which member and device has reported a wrap, and at which
+  epoch. Content rows carry the epoch they were written under, stamped by the triggers migration
+  622 installs. The removal screen reads those rows and counts.
+- **There is no workspace key.** `packages/core/src/private-vault/workspace-key.ts` holds the
+  ceremony's state machine: it does no cryptography and nothing in the app calls it. No workspace
+  key is created, wrapped, rotated, or used to encrypt anything.
+- **A wrap from an older epoch does not open workspace content, and cannot**, because no key opens
+  workspace content. The bytes a device writes into `workspace_key_wraps` are its private vault's
+  wrapped key (`apps/web/src/lib/vault-epoch-reporter.ts`), which opens that device's own sealed
+  items and nothing in the workspace tables. `rewrapOthersToEpoch` relabels an epoch and never
+  re-wraps.
+- **The private-vault reveal gate cannot fire either.** `readableAtEpoch` refuses an item whose
+  epoch is newer than the device's wrap, but `save` stamps an item from that same device's own
+  reported epoch (`apps/web/src/lib/private-vault-controller.ts`) and items exist only on the device
+  that wrote them, so a wrap is never older than the item it is asked to open.
+  `vaultepoch.reveal.behind` is dead copy, not a fallback: no item can reach it.
+- **Workspace content is plaintext at rest.** A page body is a JSON column
+  (`workspace_page_bodies.blocks`), blocks are text columns (`workspace_blocks.props`, `.text`), a
+  canvas is a JSON column (`workspace_canvases.doc`), and an attachment is base64 in
+  `workspace_file_blobs.data_base64`. The database is a plain SQLite file with no cipher, and the
+  client seals nothing before it posts. The only encrypted content in the product is the private
+  vault's AES-GCM blobs in the browser's own storage.
+
+What would have to be true for the entries below to hold is a workspace key that content is sealed
+under on the client, a wrap per member and device, and a server that stores ciphertext and can no
+longer read or index it. That is a product decision before it is a code change, because twenty-one
+code files read workspace content server-side today (search index, link index and graph, exports,
+share links, duplicates, home feed, import and transfer, orphan blobs, page history).
+
 ### ENC-290 Why a workspace key is not a personal key
 
 - **Parent / sub-features:** children ENC-291 (establishing), ENC-293 (custody), ENC-299 (limits)
@@ -122,6 +160,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
 
 - **Parent / sub-features:** parent ENC-293; children ENC-295 (unavailable)
 - **What it does:** Removing a custodian starts a new key epoch, because the removed person still knows the old key.
+- **As built (2026-12-06):** a removal starts an epoch and deletes that person's wraps; it does not rotate a key, because no workspace key is ever created (see "What the code does today" at the top of this file). Rotation stays a separate, unbuilt decision.
 - **Rules and edge cases:**
   - 1. Removal marks the old epoch `retired` and starts a new key that is wrapped for the remaining custodians only.
   - 2. Content written under the retired epoch stays readable by custodians who can derive it, and new content goes under the new epoch.

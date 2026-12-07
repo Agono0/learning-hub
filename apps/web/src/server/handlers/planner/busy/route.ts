@@ -24,7 +24,7 @@ const rangeSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { from, to } = readQuery(req, rangeSchema)
   if (to < from) throw new ApiError(400, 'to must not be before from')
 

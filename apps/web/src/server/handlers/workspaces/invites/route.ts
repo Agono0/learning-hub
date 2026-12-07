@@ -14,7 +14,7 @@
 import { z } from 'zod'
 import { createInvite, listWorkspaceInvites } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 import { seatLimit } from '@/server/admin-console'
 
@@ -32,6 +32,7 @@ export const POST = withRoute(async (req: Request) => {
   // main's claim check first: the caller must be the member they say they are in
   // that workspace, which is what makes the actorId in the body trustworthy.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  requireKeyHolds(principal, 'members.invite')
   // A suspended workspace accepts no new hosted work (SUS-001 rule 2); the invite is new work.
   assertHostedWorkAllowed(body.workspaceId)
   // The cap is the workspace's plan, read here: a seat limit in the request body was a number the
@@ -53,5 +54,6 @@ export const GET = withRoute(async (req: Request) => {
   const q = readQuery(req, listSchema)
   // viewerId is a claim, not an identity: the caller must be that member (same check as POST).
   assertMemberClaim(principal, q.workspaceId, q.viewerId)
+  requireKeyHolds(principal, 'members.read')
   return Response.json(listWorkspaceInvites(q))
 })

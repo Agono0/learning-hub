@@ -367,9 +367,7 @@ export function getStepFadingStatus(params: {
  * everything, each decided by the stage alone. A control that offers a choice no stage consults is
  * worse than no control, so the HUD asks this instead of testing the stage itself.
  */
-export function strategyChangesFading(stage: ScaffoldingStage): boolean {
-  return stage === 2
-}
+export { strategyChangesFading } from './fading'
 
 // ---------------------------------------------------------------------------
 // 4. Self-Explanation Prompt Evaluator

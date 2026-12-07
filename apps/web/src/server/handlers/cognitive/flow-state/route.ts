@@ -15,7 +15,7 @@ const flowQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { elapsedMinutes, accuracy } = readQuery(req, flowQuerySchema)
   const evaluation = evaluateFlowState({
     accuracy,
@@ -29,7 +29,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, sessionTelemetrySchema)
   const evaluation = evaluateFlowState(body)
 

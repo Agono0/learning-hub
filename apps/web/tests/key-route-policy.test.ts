@@ -70,18 +70,45 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/reading/[id]', 'PATCH')).toBe('capability:content.edit')
     expect(verdict('/api/reading/[id]', 'DELETE')).toBe('capability:content.delete')
     expect(verdict('/api/reading', 'DELETE')).toBe('capability:content.delete')
-    // The control: the sibling methods of the same routes name no capability and stay `refuse`,
-    // so recognising `sourceFor` does not turn a route into a capability check it never made.
-    expect(verdict('/api/reading', 'GET')).toBe('refuse')
-    expect(verdict('/api/reading', 'POST')).toBe('refuse')
+    // The family's own reads and writes name their capability at the identity call now, so they are
+    // `capability` for the same reason: the key's own capabilities are read, not only its identity.
+    expect(verdict('/api/reading', 'GET')).toBe('capability:content.read')
+    expect(verdict('/api/reading', 'POST')).toBe('capability:content.create')
     expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
+    // The control: a route that names no capability and calls no capability-taking helper still
+    // reads `refuse`, so recognising these calls does not turn a route into a capability check it
+    // never made. `discussion/moderate` is refused by a role comparison, which the generator does
+    // not read as a capability, and it stays `refuse` until it names one.
+    expect(verdict('/api/achievements', 'GET')).toBe('refuse')
+    expect(verdict('/api/curriculum/discussion/moderate', 'POST')).toBe('refuse')
   })
 
-  it('a route bounded by a helper that reads the key scopes is `scopes`', () => {
+  it('a route that names its capability through a helper is `capability`, and names which', () => {
+    // `requireKeyHolds(principal, capability)` returns for a session and calls
+    // `hasCapability(principal, capability)` for a key (`apps/web/src/lib/auth.ts:175`), so a route
+    // that gates through it names a capability. It read `scopes:requireKeyHolds` while the generator
+    // classified a helper by its name instead of by the check inside it.
+    expect(verdict('/api/access/links', 'POST')).toBe('capability:content.edit')
+    expect(verdict('/api/access/links', 'GET')).toBe('capability:content.read')
+    // The capability the call site hands the helper, not one baked into it: billing resolves the
+    // workspace and asks for `billing.manage` on the routes that move money.
+    expect(verdict('/api/billing/settlements', 'POST')).toBe('capability:billing.manage')
+    expect(verdict('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
+    // A wrapper that reaches `requireKeyHolds` one level down is the same check.
+    expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
+    // A capability passed as a constant is followed to its name: `classroomStaff` asks for
+    // `COURSE_STAFF_CAPABILITY`, which is `ROUTE_CAPABILITIES.coursesStaff`, which is `courses.staff`.
+    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability:courses.staff')
+    expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
+  })
+
+  it('a route whose bound is a page need plus an operation floor, or a refusal, is `scopes`', () => {
+    // `pageScope` does read the key's capabilities, but the bound is the page need the call site
+    // names and a `content.edit` floor the method decides, and one `capability:<name>` cannot say
+    // both.
     expect(verdict('/api/pages', 'GET')).toBe('scopes:pageScope')
-    expect(verdict('/api/access/links', 'POST')).toBe('scopes:requireKeyHolds')
+    // A key is refused outright here rather than asked for a capability it could hold.
     expect(verdict('/api/admin/audit/retention', 'GET')).toBe('scopes:requireSessionOnly')
-    expect(verdict('/api/chunks', 'PUT')).toBe('scopes:requireLearner')
   })
 
   it('a route that only checks a seat or a pin is `seat`, never `scopes`', () => {
@@ -89,7 +116,10 @@ describe('the classification matches what the handlers do', () => {
   })
 
   it('a bare requirePrincipal is `refuse`: the key is admitted on identity alone', () => {
-    expect(verdict('/api/focus', 'GET')).toBe('refuse')
-    expect(verdict('/api/focus', 'POST')).toBe('refuse')
+    // `/api/focus` was this control until its handler named `content.read` and `study.state` at the
+    // identity call. The committed table already said so while these two assertions still expected
+    // `refuse`, which made this file red on main; they point at routes that still name nothing.
+    expect(verdict('/api/ambient/presets', 'GET')).toBe('refuse')
+    expect(verdict('/api/ambient/presets', 'POST')).toBe('refuse')
   })
 })

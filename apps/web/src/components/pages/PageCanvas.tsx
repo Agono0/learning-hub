@@ -635,7 +635,7 @@ export function PageCanvas() {
                     <option value="rtl">{t('pageCanvas.direction.rtl')}</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={singleKey}

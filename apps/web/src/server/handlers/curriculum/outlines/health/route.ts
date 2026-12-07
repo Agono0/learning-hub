@@ -15,7 +15,7 @@ import { requirePrincipal } from '@/lib/auth'
 const MAX_COURSES = 100
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const courses = listCourses(principal.actorId).slice(0, MAX_COURSES)
   const inputs = []
   for (const course of courses) {

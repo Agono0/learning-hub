@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const token = newFeedToken()
   const feed = rotateFeedToken(id, token)

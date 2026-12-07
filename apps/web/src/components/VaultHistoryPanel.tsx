@@ -10,14 +10,20 @@
  *    ENC-1079 rule 7), so history is known before the panel is opened.
  * 2. A row shows the version number, the author, the save time and a size band. It never shows a
  *    value, a preview or an exact length (ENC-384 rule 1).
- * 3. Restore asks first and shows the difference count; a read-only person sees the action
- *    disabled with the sentence that names the missing permission (ENC-383 rules 1 to 5).
+ * 3. Restore asks first and shows the difference count; a read-only person is told why restore is
+ *    not theirs to do, in the sentence that names the missing permission (ENC-383 rules 1 to 5).
  * 4. The limits of keeping history sit at the foot of the list, one sentence each (ENC-389).
  * 5. A comparison over a megabyte asks before drawing; a side that will not open shows as
  *    unavailable and nothing is compared (ENC-385 rules 4 and 6).
  * 6. A changed secret field shows that it changed; its values appear only after a tap and hide
  *    again on their own (ENC-1077 rules 1 to 4).
  * 7. Copying a comparison needs a confirm that names the fields holding secrets (ENC-1082).
+ * 8. A refusal says which limit refused it and what the limit is. Pinning past the pin limit
+ *    (ENC-381 rule 5) shows `vaultitems.history.pinLimit` with the number the refusal used, and a
+ *    count that had to be clamped to the range shows `vaultitems.history.limitRange` with the two
+ *    edges. Both sentences already live in the catalog; the panel's job is to stop dropping them.
+ *    Neither control is disabled without a reason: a person who cannot pin is told, at the control
+ *    they pressed, why and what the number is.
  */
 import React, { useEffect, useState } from 'react'
 import {
@@ -29,6 +35,8 @@ import {
   diffAvailability,
   diffGuard,
   historyLimits,
+  normalizeVersionLimit,
+  pinVersion,
   restoreVersion,
   revealWindow,
   versionCountHeader,
@@ -39,13 +47,17 @@ import {
 } from '@learning-hub/core/private-vault/versions'
 import { Badge, Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 export interface VaultHistoryPanelProps {
   itemId: string
   versions: readonly VersionRecord[]
-  /** The count in force for this workspace (ENC-1079 rule 7). */
-  limit: number
+  /**
+   * The count this workspace asks an item to keep (ENC-1079 rule 7). It is the number as it was
+   * asked for, not the number in force: the panel applies it, and when the number is outside the
+   * range the rules allow it shows the count in force and the sentence that says why.
+   */
+  limit: number | string | null
   canWrite: boolean
   locale?: string
   page?: number
@@ -101,6 +113,14 @@ export function VaultHistoryPanel({
   const [revealed, setRevealed] = useState<{ field: string; at: number } | null>(null)
   const [copyConfirmed, setCopyConfirmed] = useState(false)
   const [now, setNow] = useState(() => Date.now())
+  /**
+   * The last pin the rules refused, and the sentence that explains it. A refused pin used to go
+   * nowhere: the control looked like it worked and the version never became pinned.
+   */
+  const [pinRefusal, setPinRefusal] = useState<{
+    refusal: 'pin-limit' | 'missing'
+    max: number
+  } | null>(null)
 
   useEffect(() => {
     if (!revealed) return
@@ -110,6 +130,7 @@ export function VaultHistoryPanel({
 
   const header = versionCountHeader(versions)
   const list = versionListPage({ versions, page })
+  const limitState = normalizeVersionLimit(limit)
   const restoreTarget =
     confirmRestore === null ? null : versions.find((v) => v.version === confirmRestore)
   const restorePlan = restoreTarget
@@ -125,6 +146,17 @@ export function VaultHistoryPanel({
   const copyDecision = comparisonCopyConfirm({ secretFields, confirmed: copyConfirmed })
   const revealState = revealed ? revealWindow({ revealedAt: revealed.at, now }) : null
 
+  /** Ask the rules before the caller is told: a refused pin never reaches the store. */
+  const pin = (version: number) => {
+    const decision = pinVersion({ versions, version })
+    if (!decision.pinned && decision.refusal) {
+      setPinRefusal({ refusal: decision.refusal, max: decision.params.max })
+      return
+    }
+    setPinRefusal(null)
+    onPin?.(version)
+  }
+
   return (
     <section dir={dir} className="flex flex-col gap-3" aria-labelledby={`vault-history-${itemId}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -133,9 +165,25 @@ export function VaultHistoryPanel({
         </h2>
         <div className="flex items-center gap-2">
           <Badge>{t(header.key, { n: header.count })}</Badge>
-          <Badge>{t('vaultitems.history.limit', { n: limit })}</Badge>
+          <Badge>{t('vaultitems.history.limit', { n: limitState.limit })}</Badge>
         </div>
       </header>
+
+      {/* ENC-1079 rule 1: the count in force is the nearest edge of the range, and the person who
+          asked for a different number is told the range rather than left to notice the change. */}
+      {limitState.refusal === 'out-of-range' ? (
+        <div role="status">
+          <Callout tone="warning">
+            {t('vaultitems.history.limitRange', limitState.params)}
+          </Callout>
+        </div>
+      ) : null}
+
+      {/* ENC-383 rule 2: restore is not offered to a person who cannot write, and the reason is on
+          the screen rather than behind a control that cannot be pressed. */}
+      {!canWrite ? (
+        <Callout tone="info">{t('vaultitems.history.noWrite')}</Callout>
+      ) : null}
 
       <ol className="flex flex-col divide-y divide-border">
         {list.entries.map((entry) => {
@@ -157,7 +205,12 @@ export function VaultHistoryPanel({
               </span>
               <span className="flex items-center gap-1">
                 {onPin && record && !record.pinned ? (
-                  <Button size="sm" variant="ghost" onClick={() => onPin(entry.version)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid="vault-history-pin"
+                    onClick={() => pin(entry.version)}
+                  >
                     {t('vaultitems.history.pinned')}
                   </Button>
                 ) : null}
@@ -174,6 +227,17 @@ export function VaultHistoryPanel({
           )
         })}
       </ol>
+
+      {/* ENC-381 rule 5: the refusal names the limit and the number, at the list it refused. */}
+      {pinRefusal ? (
+        <div role="status">
+          <Callout tone="warning">
+            {pinRefusal.refusal === 'pin-limit'
+              ? t('vaultitems.history.pinLimit', { max: pinRefusal.max })
+              : t('vaultitems.history.unopenable')}
+          </Callout>
+        </div>
+      ) : null}
 
       {confirmRestore !== null && restorePlan ? (
         <Callout>

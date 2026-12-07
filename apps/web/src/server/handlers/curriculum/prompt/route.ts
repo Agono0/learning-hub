@@ -26,7 +26,7 @@ const requestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const query = Object.fromEntries(
     [...new URL(req.url).searchParams.entries()].filter(([, v]) => v.trim() !== ''),
   )
@@ -47,7 +47,7 @@ const improveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, improveSchema)
   const course = exportCurriculum(body.courseId)
   if (!course) return Response.json({ error: 'course not found' }, { status: 404 })

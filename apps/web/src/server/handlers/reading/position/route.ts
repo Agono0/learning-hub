@@ -26,7 +26,7 @@ function parseId(id: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, positionSchema)

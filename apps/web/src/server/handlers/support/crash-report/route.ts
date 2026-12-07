@@ -33,7 +33,7 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const version = APP_VERSION || 'dev'
   const platform = `${process.platform} ${process.arch}, node ${process.version}`

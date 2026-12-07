@@ -255,7 +255,7 @@ export function BillingSettlePanel({
               maxLength={500}
               onChange={(e) => setNote(e.target.value)}
             />
-            <label className="flex items-start gap-2 text-sm sm:col-span-2">
+            <label className="flex items-start gap-2 text-sm sm:col-span-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="mt-1"
@@ -320,7 +320,7 @@ export function BillingSettlePanel({
                         maxLength={500}
                         onChange={(e) => setReason(e.target.value)}
                       />
-                      <label className="flex items-start gap-2 text-sm">
+                      <label className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="checkbox"
                           className="mt-1"

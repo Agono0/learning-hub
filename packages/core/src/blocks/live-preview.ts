@@ -267,6 +267,21 @@ export function joinSegments(segments: readonly Segment[]): string {
   return segments.map((s) => s.text).join('\n')
 }
 
+/**
+ * Replace one segment's raw text inside `body` and rejoin the rest as it was. `index` is a segment
+ * index from `splitSegments(body)`; any other index returns `body` unchanged.
+ *
+ * This is the write half of drawing a block nested inside a column or a tab: those segments are cut
+ * from the parent block's dedented body, so an edit there has to go back through the body rather
+ * than through the document. A carrier line is ordinary segment text here and is never rebuilt, so
+ * a write cannot drop one and delete a block.
+ */
+export function replaceSegmentText(body: string, index: number, text: string): string {
+  const segments = splitSegments(body)
+  if (!segments.some((s) => s.index === index)) return body
+  return joinSegments(segments.map((s) => (s.index === index ? { ...s, text } : s)))
+}
+
 /** Index of the segment that holds `offset` (a caret at a boundary belongs to the earlier one). */
 export function segmentIndexAt(segments: readonly Segment[], offset: number): number {
   if (segments.length === 0) return -1

@@ -86,7 +86,7 @@ function tooManyIds(): ApiError {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
@@ -164,7 +164,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createCardSchema)
   const validated = validateCardContent(body.type, body.content)
   if (!validated.ok) {
@@ -231,7 +231,7 @@ export function deckRefusal(err: unknown): ApiError | null {
 
 /** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const url = new URL(req.url)
   if (url.searchParams.get('bulk') !== '1') {
     throw new ApiError(400, 'unsupported')
@@ -311,7 +311,7 @@ export const PUT = withRoute(async (req: Request) => {
  * `missing` say which ids went and which named nothing.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
   if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()

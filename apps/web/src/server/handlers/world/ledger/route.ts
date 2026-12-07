@@ -23,7 +23,7 @@ const ledgerQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit, offset } = readQuery(req, ledgerQuerySchema)
 
   if (limit !== undefined || offset !== undefined) {

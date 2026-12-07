@@ -22,7 +22,7 @@ export interface GlossaryEntry {
 
 /** GET — the glossary for one course, alphabetical. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const courseId = queryId(url.searchParams, 'courseId')
   if (courseId === null) {

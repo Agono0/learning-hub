@@ -2,6 +2,11 @@
  * Save-failure harness for the deck options sheet: every write answers 500, so the sheet runs its
  * real save path and its real error state. Built to photograph what a failed save says, because a
  * string test proves the words and only a shot proves the surface.
+ *
+ * This one deliberately gets no mutation proof, and it is the only entry under `render-preview/` that
+ * should be read that way (#3274): a row store here would hold nothing, because every write this
+ * fixture answers is a failure by design. Its assertion is the failure path - the notice a person
+ * reads - not a row that moved.
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'

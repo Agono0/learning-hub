@@ -59,7 +59,7 @@ const cancelSchema = z.object({
 const bodySchema = z.discriminatedUnion('action', [startSchema, confirmSchema, cancelSchema])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   pruneExpired(now)
   const [session] = [...sessions.values()]
@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   pruneExpired(now, EXPIRED_SESSION_GRACE_MS)

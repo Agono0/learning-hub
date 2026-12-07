@@ -7,13 +7,13 @@
  * with no suggestions. A valid code is not proof of identity, and the page says so. The limit on
  * checks is stated when it is hit.
  */
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import type { PublicVerifyBody } from '@learning-hub/core/courses'
-import { Button, Panel } from '@/ui'
+import { Button, Panel, TextField } from '@/ui'
 import { HubApiError, apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export function VerifyResult({
   check,
@@ -48,31 +48,55 @@ export function VerifyResult({
   )
 }
 
-export function CertificateVerify({ locale }: { locale?: string }) {
+export function CertificateVerify({
+  locale,
+  initialCode = '',
+}: {
+  locale?: string
+  initialCode?: string
+}) {
   const t = useAppTranslator(locale)
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(initialCode.slice(0, 64))
+  const requestId = useRef(0)
   const [check, setCheck] = useState<PublicVerifyBody | null>(null)
-  const [limited, setLimited] = useState<string | null>(null)
+  const [limited, setLimited] = useState(false)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const run = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const load = useCallback(async (value: string) => {
+    const id = ++requestId.current
     setBusy(true)
+    setCheck(null)
     setFailed(false)
-    setLimited(null)
+    setLimited(false)
     try {
       const res = await apiGet<{ check: PublicVerifyBody }>('/api/verify/certificate', {
-        code: code.trim(),
+        code: value.trim().slice(0, 64),
       })
+      if (id !== requestId.current) return
       setCheck(res.check)
     } catch (err) {
+      if (id !== requestId.current) return
       setCheck(null)
-      if (err instanceof HubApiError && err.status === 429) setLimited(err.message)
+      if (err instanceof HubApiError && err.status === 429) setLimited(true)
       else setFailed(true)
     } finally {
-      setBusy(false)
+      if (id === requestId.current) setBusy(false)
     }
+  }, [])
+
+  useEffect(() => {
+    const value = initialCode.trim().slice(0, 64)
+    setCode(value)
+    if (value) void load(value)
+    return () => {
+      requestId.current += 1
+    }
+  }, [initialCode, load])
+
+  const run = (e: React.FormEvent) => {
+    e.preventDefault()
+    void load(code)
   }
 
   return (
@@ -82,25 +106,22 @@ export function CertificateVerify({ locale }: { locale?: string }) {
         <p className="text-xs text-faint">{t.t('l9.verify.intro')}</p>
       </div>
       <form onSubmit={(e) => void run(e)} className="flex flex-wrap items-end gap-2">
-        <label className="space-y-1 text-sm">
-          <span className="block text-xs text-faint">{t.t('l9.verify.field')}</span>
-          <input
-            dir="ltr"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={64}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="[@media(pointer:coarse)]:min-h-11 w-56 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-sm text-current"
-          />
-        </label>
+        <TextField
+          label={t.t('l9.verify.field')}
+          dir="ltr"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={64}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+        />
         <Button type="submit" disabled={busy || code.trim() === ''}>
           {t.t('l9.verify.check')}
         </Button>
       </form>
       {limited ? (
         <p role="alert" className="text-sm" data-testid="verify-limited">
-          {limited}
+          {t.t('l9.cert.err.rate_limited')}
         </p>
       ) : null}
       {failed ? (

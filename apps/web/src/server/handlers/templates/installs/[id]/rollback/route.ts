@@ -23,7 +23,7 @@ import { requirePrincipal } from '@/lib/auth'
 const bodySchema = z.object({ now: z.number().int().positive().optional() }).strict().default({})
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, bodySchema).catch(() => ({
     now: undefined as number | undefined,

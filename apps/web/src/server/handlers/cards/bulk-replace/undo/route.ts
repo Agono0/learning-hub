@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 const undoSchema = z.object({ undoId: z.number().int().positive() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, undoSchema)
   const result = undoCardReplace(body.undoId)
   if (!result.ok) throw new ApiError(404, 'Nothing to undo', undefined, 'undo_not_found')

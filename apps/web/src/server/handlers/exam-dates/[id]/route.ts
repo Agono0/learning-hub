@@ -17,7 +17,7 @@ import { upsertExamDateSchema } from '../schema'
 
 /** GET /api/exam-dates/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const date = examDatesRepo.getExamDate(id)
@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PATCH /api/exam-dates/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, upsertExamDateSchema)
@@ -45,7 +45,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/exam-dates/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examDatesRepo.deleteExamDate(id)) {

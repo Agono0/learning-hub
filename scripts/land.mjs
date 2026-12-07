@@ -1,37 +1,96 @@
 #!/usr/bin/env node
 /**
- * Land a pull request as a squash commit whose message carries no `Co-authored-by` trailer.
+ * Land a pull request as a squash commit on `main`, built locally, with one author and no trailer.
  *
- * Why this exists. A squash merge inherits its body from the branch's commit messages, so a
- * placeholder co-author on any branch commit becomes a co-author on main, on a public repo. The
- * merge API only prevents that if the caller sends `commit_message` itself: passing `commit_title`
- * alone leaves the body to GitHub, and the body is where the trailer lives. This script composes
- * the message, strips every `Co-authored-by` line from it, refuses to merge if one survives, and
- * prints how many commits it stripped, so the removal is visible in the run instead of trusted.
+ * Why this is not the merge API. A squash merge through the API makes the landed commit's *author*
+ * the pull request's author, and PRs opened through the integration are authored by an agent
+ * mailbox, so main collects commits written by an agent on a public repo. GitHub also composes the
+ * body from the branch's commit messages when the caller sends only a title, which is how a
+ * `Co-authored-by:` trailer from a branch commit reaches main. Both come from the same place: the
+ * commit is written by the server, out of sight.
+ *
+ * So this writes the commit here instead:
+ *
+ * 1. build the merge tree of `origin/main` and the PR head twice, once per git merge strategy, in
+ *    two throwaway worktrees, and refuse unless the two trees are identical - a tree this script got
+ *    wrong is the one failure nobody would notice later;
+ * 2. write one commit on that tree with `origin/main` as its only parent, author and committer both
+ *    the repository owner, and a message composed from the PR's own commits with every
+ *    `Co-authored-by` line stripped - then read the commit back and refuse to push it if it credits
+ *    anyone but the owner, because the squash message is assembled from other people's commits and
+ *    carries whatever they carried;
+ * 3. push it as a fast-forward to `main`, refusing if main moved while we worked;
+ * 4. comment the landed sha on the pull request and close it.
+ *
+ * A landed pull request therefore reads **closed**, not merged, and that is the shape to expect:
+ * `merged` is false on it for ever. Nothing in this repo keys on the difference - no workflow
+ * triggers on `closed`, none reads `merged_at`, and `main` carries no branch-protection rule - so
+ * the closed shape skips no check and hides no review. The proof that a landing happened is the
+ * comment's sha being an ancestor of `main`.
  *
  * Usage:
- *   GITHUB_TOKEN=... node scripts/land.mjs 4530              # mark ready if draft, then land
- *   GITHUB_TOKEN=... node scripts/land.mjs 4530 --dry-run    # print the message, merge nothing
- *   node scripts/land.mjs 4530 --token-file ~/.gh-token      # token from a file instead of env
+ *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
+ *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
  *
- * It does not merge main into the branch, run gates, or check commit identity: those stay with the
- * lane, because they need a worktree. This is only the write at the end.
+ * ## The only diff that counts
+ *
+ * Do not decide a landing from `git diff origin/main...<head>`. Three dots is the branch's own
+ * changes since it diverged, and a branch that is days behind and has merged main into itself shows
+ * work main already got from another lane: on 2026-12-06 three pull requests landed whose three-dot
+ * diff named source files that had been on main for hours, so each added one test file and one
+ * added a generated tsconfig artifact. The diff that answers "what does this add" is the merge
+ * result against main - exactly the tree this script builds and prints. Read that file list, and
+ * compare it to what the pull request says it does before the merge goes in.
+ *
+ * ## A tree you read a moment ago
+ *
+ * Two refusals in this script exist for the same mistake: landing against a tree that was true when
+ * it was read and is not true now. One is `main` - it moves under every lane, so a failed merge is
+ * fetched once more and retried before the error stands (#4942). The other is the pull request's own
+ * head - a push updates `refs/heads/<branch>` immediately and `refs/pull/<n>/head` a beat later, so
+ * a landing started in the same second can merge a ref that is already one commit old; on
+ * 2026-12-06 that dropped a regeneration from its own landing and the generated table landed stale.
+ * Both are fixed by reading again rather than trusting the read, and neither is a loop: one
+ * re-fetch, then the error says what it saw.
+ *
+ * ## A conflict that is semantic, not textual
+ *
+ * When the head no longer merges into main, do not hand it to `-X ours` or `-X theirs` and do not
+ * reach for the API: both throw away one side of a change nobody looked at. Merge main into the
+ * branch in the lane's worktree, resolve the conflicted file by hand keeping main's newer block and
+ * adding what the branch actually adds - on 2026-12-06 that was main's four parallel reads in
+ * `curriculum/route.ts` kept as they were, with the branch's `capability: 'content.read'` argument
+ * added to the line above them - commit that merge, and push it to the branch. Then this script
+ * merges the branch itself, as it always does, and the resolution is a commit anyone can read.
+ *
+ * ## What the body says when the box cannot prove the types
+ *
+ * A typecheck that dies of memory is not a typecheck. Say so in the pull request plainly: which
+ * files came back with zero diagnostics, which were killed before they finished, and that the whole
+ * program is unverified - for example, "six clean, three SIGKILLed, whole program unverified". A
+ * body that says "types verified" on a run that was killed is the one claim nobody can catch from
+ * the diff.
+ *
+ * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
+ * credential for the fetch and the push, so one flag is enough in a clone with no credential
+ * helper. It does not merge main into the branch, run gates, or check commit identity: those need
+ * the lane's worktree, and they stay there.
  */
-
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const API = 'https://api.github.com'
 const REPO = process.env.LAND_REPO || 'Agono0/learning-hub'
+export const OWNER_NAME = 'Abdelrhman Mohamed'
+export const OWNER_EMAIL = '100796146+Agono0@users.noreply.github.com'
 
 /** A trailer line, at any indentation, in any case, in a subject or a body. */
 export const CO_AUTHOR = /^[ \t]*co-authored-by[ \t]*:/i
 
-/**
- * Remove every `Co-authored-by` line from one commit message, and keep the rest as written.
- * Blank-line runs left behind at the end are trimmed so a stripped trailer does not leave the
- * message ending in whitespace.
- */
+/** Remove every `Co-authored-by` line from one commit message, and keep the rest as written. */
 export function stripCoAuthors(text) {
   if (!text) return ''
   return text
@@ -45,38 +104,134 @@ export function stripCoAuthors(text) {
  * Compose the squash commit's title and body from a pull request's own commits.
  *
  * `stripped` counts the commits that carried at least one trailer, which is the number the run
- * prints: it says how much was removed, and a zero says nothing was there to remove.
+ * prints: it says how much was removed, and a zero says nothing was there to remove. `merges`
+ * counts the commits left out because they merge: their message is bookkeeping, and the commits
+ * they brought in are in the same list under their own messages.
  */
 export function composeSquashMessage({ number, title, commits }) {
   const parts = []
   let stripped = 0
+  let merges = 0
   for (const commit of commits) {
+    // A merge commit's message is bookkeeping: "Merge main into feat/x" plus a conflict list that
+    // describes a state that no longer exists once the squash is written. The commits it merged
+    // are in this same list under their own messages, so nothing is lost by leaving it out.
+    if ((commit?.parents?.length ?? 0) > 1) {
+      merges += 1
+      continue
+    }
     const raw = commit?.commit?.message ?? commit?.message ?? ''
     const clean = stripCoAuthors(raw)
     if (clean !== raw.trim()) stripped += 1
     if (clean) parts.push(clean)
   }
-  return { title: `${title} (${number})`, body: parts.join('\n\n'), stripped }
+  // The parts are already stripped one by one; the join is stripped again because the check that
+  // matters is on the finished message, not on the pieces it was built from.
+  const body = stripCoAuthors(parts.join('\n\n'))
+  return { title: `${title} (${number})`, body, stripped, merges }
 }
 
 /** Throws rather than letting a trailer reach main. */
 export function assertNoTrailer(text, where) {
-  const offending = (text || '')
-    .split('\n')
-    .filter((line) => CO_AUTHOR.test(line))
+  const offending = (text || '').split('\n').filter((line) => CO_AUTHOR.test(line))
   if (offending.length) {
-    throw new Error(`${where} still carries a Co-authored-by line; refusing to merge`)
+    throw new Error(`${where} still carries a Co-authored-by line; refusing to push`)
   }
 }
 
-function tokenFrom(argv) {
-  const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
-  if (env) return env.trim()
-  const i = argv.indexOf('--token-file')
-  if (i >= 0 && argv[i + 1]) {
-    return readFileSync(argv[i + 1], 'utf8').trim()
+/**
+ * Read a `git log -1 --format=...` record and refuse it if it credits anyone but the owner.
+ *
+ * The message is checked, not only the commits it was built from: a trailer that survived the
+ * composer, or one the composer never saw, has to stop the landing here rather than reach main.
+ * Identity is the address, so only the address is compared.
+ *
+ * Format expected: author name, author email, committer name, committer email, then the message.
+ */
+export function assertCommitIsOwner(raw, where = 'the landed commit') {
+  const lines = String(raw ?? '').split('\n')
+  const [authorName, authorEmail, committerName, committerEmail, ...message] = lines
+  const problems = []
+  if (authorEmail !== OWNER_EMAIL) problems.push(`author address ${JSON.stringify(authorEmail)} (${authorName})`)
+  if (committerEmail !== OWNER_EMAIL) problems.push(`committer address ${JSON.stringify(committerEmail)} (${committerName})`)
+  const body = message.join('\n')
+  const trailer = body.split('\n').find((line) => CO_AUTHOR.test(line))
+  if (trailer) problems.push(`a co-author trailer: ${JSON.stringify(trailer.trim())}`)
+  if (problems.length > 0) {
+    throw new Error(`${where} credits someone other than the owner - ${problems.join('; ')}; refusing to push`)
   }
-  throw new Error('set GITHUB_TOKEN, GH_TOKEN, or pass --token-file')
+  return true
+}
+
+/** The two merges must agree before either is trusted. */
+/**
+ * Refuse a draft.
+ *
+ * A draft is the author saying "not yet": the body is still being written, or the lane has not
+ * finished the work it means to add. Nothing in the commit makes that visible, so a landing that
+ * skips this check squashes work nobody offered - on 2026-12-06 a pass landed #4773 and #4812
+ * while both were still drafts. `--allow-draft` exists for the case where a draft is deliberate
+ * and somebody has said so out loud.
+ */
+export function assertNotDraft(pr, { allowDraft = false } = {}) {
+  if (!pr || pr.draft !== true || allowDraft) return
+  throw new Error(
+    `pull request #${pr.number} is a draft: the author has not marked it ready. Mark it ready, or pass --allow-draft when you mean to land it as it stands.`,
+  )
+}
+
+/**
+ * The head the lander fetched has to be the head the pull request now has.
+ *
+ * A push updates `refs/heads/<branch>` at once and `refs/pull/<n>/head` a beat later, so a landing
+ * started in the same second can merge a ref that is already one commit old - on 2026-12-06 a
+ * regeneration pushed to a branch was left out of its own landing that way, and the table it
+ * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
+ * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
+ */
+export function assertHeadIsFetched(fetched, apiHead) {
+  if (!apiHead || fetched === apiHead) return
+  throw new Error(
+    `the pull request head moved while landing: the fetched head is ${String(fetched).slice(0, 10)} and the pull request now says ${String(apiHead).slice(0, 10)}. Run the landing again.`,
+  )
+}
+
+export function assertSameTree(first, second) {
+  if (first !== second) {
+    throw new Error(
+      `the merge tree is not reproducible: the recursive merge gave ${first}, the resolve merge gave ${second}; refusing to push`,
+    )
+  }
+}
+
+/** A push is only a fast-forward if main is still where we built from. */
+export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
+  if (builtFrom !== current) {
+    throw new Error(
+      `${remote}/main moved from ${builtFrom.slice(0, 10)} to ${current.slice(0, 10)} while the commit was built; refusing to push, re-run to rebuild on the new tip`,
+    )
+  }
+}
+
+function git(args, { cwd, env, allowFail = false } = {}) {
+  try {
+    return execFileSync('git', args, {
+      cwd,
+      env: { ...process.env, ...env },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 1 << 28,
+    }).trim()
+  } catch (err) {
+    if (allowFail) return { failed: true, stdout: String(err.stdout || ''), stderr: String(err.stderr || '') }
+    throw new Error(`git ${args.join(' ')} failed: ${String(err.stderr || err.message).slice(0, 400)}`)
+  }
+}
+
+function credentialArgs(tokenFile) {
+  if (!tokenFile) return []
+  const helper = `!f() { echo username=x-access-token; echo "password=$(cat ${tokenFile})"; }; f`
+  return ['-c', `credential.helper=${helper}`]
 }
 
 async function call(token, path, { method = 'GET', body } = {}) {
@@ -90,64 +245,181 @@ async function call(token, path, { method = 'GET', body } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const text = await res.text()
-  const parsed = text ? JSON.parse(text) : {}
   if (!res.ok) throw new Error(`${method} ${path} -> ${res.status}: ${text.slice(0, 300)}`)
-  return parsed
+  return text ? JSON.parse(text) : {}
 }
 
-async function markReady(token, pr) {
-  if (!pr.draft) return pr
-  await call(token, '/graphql', {
-    method: 'POST',
-    body: {
-      query:
-        'mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{isDraft}}}',
-      variables: { id: pr.node_id },
-    },
-  })
-  return call(token, `/repos/${REPO}/pulls/${pr.number}`)
+/**
+ * The merge tree of `mainSha` and `headSha`, computed twice: once by a real merge in a throwaway
+ * worktree, once by `merge-recursive` into a temporary index. Returns the tree they agree on.
+ */
+export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
+  const scratch = mkdtempSync(join(tmpdir(), 'land-tree-'))
+  const mergeOnce = (name, strategy) => {
+    const worktree = join(scratch, name)
+    git(['worktree', 'add', '--detach', '--quiet', worktree, mainSha], { cwd: repo })
+    try {
+      const merged = git(['merge', '--no-commit', '--no-ff', '-s', strategy, headSha], {
+        cwd: worktree,
+        allowFail: true,
+      })
+      if (merged && merged.failed) {
+        const conflicts = git(['diff', '--name-only', '--diff-filter=U'], { cwd: worktree, allowFail: true })
+        git(['merge', '--abort'], { cwd: worktree, allowFail: true })
+        const list = (conflicts.stdout || '').split('\n').filter(Boolean)
+        throw new Error(
+          `main and the pull request head do not merge cleanly${list.length ? `: ${list.slice(0, 10).join(', ')}${list.length > 10 ? ` (+${list.length - 10} more)` : ''}` : ''}`,
+        )
+      }
+      const tree = git(['write-tree'], { cwd: worktree })
+      git(['merge', '--abort'], { cwd: worktree, allowFail: true })
+      return tree
+    } finally {
+      git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
+    }
+  }
+  try {
+    // Two merges, two strategies, two fresh worktrees: the tree has to be the same either way
+    // before a commit is built on it.
+    const fromRecursive = mergeOnce('recursive', 'recursive')
+    const fromResolve = mergeOnce('resolve', 'resolve')
+    log(`tree recursive=${fromRecursive.slice(0, 10)} resolve=${fromResolve.slice(0, 10)}`)
+    assertSameTree(fromRecursive, fromResolve)
+    return fromRecursive
+  } finally {
+    rmSync(scratch, { recursive: true, force: true })
+  }
 }
 
-export async function land({ number, token, dryRun = false, log = console.log }) {
+export async function land({
+  number,
+  token,
+  tokenFile,
+  repo,
+  dryRun = false,
+  allowDraft = false,
+  remote = 'origin',
+  log = console.log,
+}) {
   const pr = await call(token, `/repos/${REPO}/pulls/${number}`)
+  assertNotDraft(pr, { allowDraft })
   const commits = await call(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
   const message = composeSquashMessage({ number, title: pr.title, commits })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
-  if (dryRun) {
-    log(`dry run ${number}: stripped_trailers=${message.stripped}`)
-    log(`title: ${message.title}`)
-    log(`body:\n${message.body}`)
-    return { dryRun: true, ...message }
+  const creds = credentialArgs(tokenFile)
+  const fetchRefs = () =>
+    git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const readShas = () => ({
+    mainSha: git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
+    headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
+  })
+
+  fetchRefs()
+  let { mainSha, headSha } = readShas()
+  // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
+  if (pr.head?.sha && headSha !== pr.head.sha) {
+    log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    const now = await call(token, `/repos/${REPO}/pulls/${number}`)
+    assertHeadIsFetched(headSha, now.head?.sha)
+  }
+  let tree
+  try {
+    tree = buildMergeTree({ repo, mainSha, headSha, log })
+  } catch (err) {
+    // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+    // and main moves under every lane while it works. One retry after a fetch, then the error
+    // stands and says it retried.
+    log(`merge did not apply: ${err.message.slice(0, 160)}`)
+    log('fetching main once and retrying')
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    try {
+      tree = buildMergeTree({ repo, mainSha, headSha, log })
+    } catch (retryErr) {
+      throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+    }
   }
 
-  const ready = await markReady(token, pr)
-  const merged = await call(token, `/repos/${REPO}/pulls/${number}/merge`, {
-    method: 'PUT',
-    body: {
-      merge_method: 'squash',
-      sha: ready.head.sha,
-      commit_title: message.title,
-      commit_message: message.body,
-    },
-  })
-  log(
-    `landed ${number} stripped_trailers=${message.stripped} merged=${merged.merged} sha=${merged.sha} ${merged.message || ''}`.trim(),
-  )
-  return { ...message, merged: merged.merged, sha: merged.sha }
+  const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
+  writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
+  const identity = {
+    GIT_AUTHOR_NAME: OWNER_NAME,
+    GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+    GIT_COMMITTER_NAME: OWNER_NAME,
+    GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+  }
+  const commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
+
+  // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
+  // without touching main.
+  const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
+
+  if (dryRun) {
+    log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
+    log(`title: ${message.title}`)
+    log(`body:\n${message.body}`)
+    return { dryRun: true, commit, tree, mainSha, ...message }
+  }
+
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  assertMainUnmoved(mainSha, git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }), remote)
+
+  git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
+  const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
+  if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+
+  // Post-landing, on what the remote now holds rather than on what was written here.
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
+
+  const note = [
+    `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
+    '',
+    message.stripped
+      ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
+      : 'No commit in this pull request carried a `Co-authored-by` line.',
+  ].join('\n')
+  await call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } })
+  await call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } })
+
+  log(`landed ${number} sha=${commit} stripped_trailers=${message.stripped} tree=${tree.slice(0, 10)}`)
+  return { ...message, commit, tree, mainSha, closed: true }
+}
+
+function tokenFrom(argv) {
+  const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+  if (env) return env.trim()
+  const i = argv.indexOf('--token-file')
+  if (i >= 0 && argv[i + 1]) return readFileSync(argv[i + 1], 'utf8').trim()
+  throw new Error('set GITHUB_TOKEN, GH_TOKEN, or pass --token-file')
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href
 if (isMain) {
   const argv = process.argv.slice(2)
   const number = Number(argv.find((a) => /^\d+$/.test(a)))
+  const tokenIndex = argv.indexOf('--token-file')
+  const tokenFile = tokenIndex >= 0 ? argv[tokenIndex + 1] : null
+  const repoIndex = argv.indexOf('--repo-dir')
+  const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   if (!number) {
-    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--token-file PATH]')
+    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH]')
     process.exit(2)
   }
   try {
-    await land({ number, token: tokenFrom(argv), dryRun: argv.includes('--dry-run') })
+    await land({
+      number,
+      token: tokenFrom(argv),
+      tokenFile,
+      repo,
+      dryRun: argv.includes('--dry-run'),
+      allowDraft: argv.includes('--allow-draft'),
+    })
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)

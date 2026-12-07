@@ -75,4 +75,10 @@ export const untestedMaterialItemSchema = z.object({
 /** Full GET /api/insights/untested response, validated at the boundary before returning. */
 export const untestedMaterialResponseSchema = z.object({
   items: z.array(untestedMaterialItemSchema),
+  /**
+   * True when the notes half is not listed for this workspace. Notes carry no workspace of their
+   * own, so a workspace view is sources only, and the panel says so instead of reading as "you have
+   * no untested notes".
+   */
+  notesExcluded: z.boolean().default(false),
 })

@@ -267,7 +267,7 @@ export function RelatedPanel({
                               title={t('related.pin.remove')}
                               aria-label={t('related.pin.remove')}
                               onClick={() => void unpin(row)}
-                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60"
+                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                             >
                               <PinOff className="h-3.5 w-3.5" aria-hidden />
                             </button>
@@ -277,7 +277,7 @@ export function RelatedPanel({
                               title={t('related.hide')}
                               aria-label={t('related.hide')}
                               onClick={() => void hide(row)}
-                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60"
+                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                             >
                               <EyeOff className="h-3.5 w-3.5" aria-hidden />
                             </button>
@@ -333,7 +333,7 @@ export function RelatedPanel({
                 </option>
               ))}
             </select>
-            <label className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
+            <label className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={oneWay}
@@ -375,7 +375,7 @@ export function RelatedPanel({
                   <button
                     type="button"
                     onClick={() => void restore(row.pageId)}
-                    className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-sky-700 hover:bg-neutral-200/70 dark:text-sky-400 dark:hover:bg-neutral-700/60"
+                    className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-sky-700 hover:bg-neutral-200/70 dark:text-sky-400 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden />
                     {t('related.hidden.restore')}

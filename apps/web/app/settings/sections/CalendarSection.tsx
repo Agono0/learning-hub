@@ -169,7 +169,7 @@ export function CalendarSection() {
             {WEEKDAYS.map((d) => (
               <label
                 key={d}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="checkbox"

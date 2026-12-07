@@ -4,102 +4,115 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'shell.nav.home': 'Dashboard',
-  'shell.nav.review': 'Review',
-  'shell.nav.courses': 'Courses',
-  'shell.nav.reading': 'Reading',
-  'shell.nav.chunks': 'Chunks',
-  'shell.nav.resurface': 'Resurface',
+  'settings.appearance.numericKeypad.label': 'Number keypad',
+  'settings.appearance.numericKeypad.description':
+    'Which keyboard a number field opens. The decimal pad has a separator key for numbers with a fraction.',
+  'settings.appearance.numericKeypad.option.numeric': 'Whole numbers',
+  'settings.appearance.numericKeypad.option.decimal': 'With decimals',
+  'settings.appearance.keepScreenOn.label': 'Keep the screen on while reading',
+  'settings.appearance.keepScreenOn.description':
+    'The screen does not sleep while a text is open, so a long page does not dim mid-sentence.',
+  'settings.appearance.imageDimming.label': 'Dim images in dark mode',
+  'settings.appearance.imageDimming.description':
+    'A bright photo on a dark page is hard on the eyes. This turns the images down in dark mode only.',
+  'settings.appearance.imageDimming.option.off': 'Off',
+  'settings.appearance.imageDimming.option.soft': 'Soft',
+  'settings.appearance.imageDimming.option.strong': 'Strong',
+
+  'settings.study.readingTypography.open': 'Reading text',
+  'settings.study.readingPreview.eyebrow': 'Live preview',
+  'settings.study.readingPreview.heading': 'Reading is a rhythm',
+  'settings.study.readingPreview.body':
+    'Reading has a rhythm: line after line, without noticing the road. The pace changes with each paragraph and settles once the text finds its own measure.',
+  'settings.study.readingPreview.body2':
+    'Good spacing is never noticed; it is only felt. When a line runs too long or sits too close, the eye walks back looking for a beginning it lost, and the page turns into work.',
+  'settings.study.readingPreview.hint':
+    'These six choices set every page of reading text in the app.',
+
+  'settings.study.readingLeading.option.default': 'Default',
+  'settings.study.readingMeasure.option.full': 'Full width',
+  'settings.study.paragraphSpacing.option.default': 'Default',
+
+  'settings.study.readingLeading.label': 'Line spacing',
+  'settings.study.readingLeading.description':
+    'How far apart the lines of reading text sit. Tight fits more on one screen; loose is easier to track.',
+  'settings.study.readingLeading.option.tight': 'Tight',
+  'settings.study.readingLeading.option.normal': 'Normal',
+  'settings.study.readingLeading.option.loose': 'Loose',
+  'settings.study.readingMeasure.label': 'Line length',
+  'settings.study.readingMeasure.description':
+    'How wide the reading column gets. A narrow column keeps the eye from losing its place.',
+  'settings.study.readingMeasure.option.narrow': 'Narrow',
+  'settings.study.readingMeasure.option.normal': 'Normal',
+  'settings.study.readingMeasure.option.wide': 'Wide',
+  'settings.study.readingAlign.label': 'Text alignment',
+  'settings.study.readingAlign.description':
+    'Justified text lines up on both edges. Text aligned to the start keeps word spacing even.',
+  'settings.study.readingAlign.option.start': 'Align to start',
+  'settings.study.readingAlign.option.justify': 'Justified',
+  'settings.study.letterSpacing.label': 'Letter spacing',
+  'settings.study.letterSpacing.description':
+    'Space between letters. Wider spacing helps when letters run together.',
+  'settings.study.letterSpacing.option.normal': 'Normal',
+  'settings.study.letterSpacing.option.wide': 'Wide',
+  'settings.study.letterSpacing.option.wider': 'Widest',
+  'settings.study.paragraphSpacing.label': 'Paragraph spacing',
+  'settings.study.paragraphSpacing.description': 'Space between paragraphs in reading text.',
+  'settings.study.paragraphSpacing.option.tight': 'Tight',
+  'settings.study.paragraphSpacing.option.normal': 'Normal',
+  'settings.study.paragraphSpacing.option.loose': 'Loose',
+  'settings.study.hyphenation.label': 'Hyphenation',
+  'settings.study.hyphenation.description':
+    'Let long words break across lines at a hyphen, so the right edge stays even.',
+  'settings.study.hyphenation.option.manual': 'Off',
+  'settings.study.hyphenation.option.auto': 'On',
+  'settings.appearance.minTextFloor.label': 'Smallest text size',
+  'settings.appearance.minTextFloor.description':
+    'No text is drawn smaller than this, whatever the text size setting says. Zero means no floor.',
+
   'shell.nav.course-path': 'Course path',
   'shell.navShort.course-path': 'Path',
   'shell.nav.courses-authoring-import': 'Syllabus check',
   'shell.navShort.courses-authoring-import': 'Syllabus',
-  'shell.nav.decks': 'Decks & Cards',
   'shell.navShort.decks': 'Decks',
-  'shell.nav.planner': 'Planner',
-  'shell.nav.boards': 'Boards',
   'shell.navShort.boards': 'Boards',
-  'shell.nav.worklog': 'Worklog',
   'shell.navShort.worklog': 'Worklog',
-  'shell.nav.metrics': 'Metrics',
   'shell.navShort.metrics': 'Metrics',
-  'shell.nav.curriculum': 'Skills & exams',
   'shell.navShort.curriculum': 'Skills',
-  'shell.nav.weakness': 'Weakness Radar',
   'shell.navShort.weakness': 'Weakness',
-  'shell.nav.tutor': 'Tutor',
-  'shell.nav.voice-tutor': 'Voice Tutor',
   'shell.navShort.voice-tutor': 'Voice',
-  'shell.nav.exam-sim': 'Mock Exam',
   'shell.navShort.exam-sim': 'Exam',
   'shell.nav.exam-sim-statistics': 'Exam statistics',
   'shell.navShort.exam-sim-statistics': 'Stats',
   'shell.nav.exam-sim-board': 'Exam board',
   'shell.navShort.exam-sim-board': 'Board',
-  'shell.nav.feynman': 'Feynman',
-  'shell.nav.audio-commute': 'Commute Audio',
-  'shell.nav.audio-packs': 'Sound packs',
   'shell.navShort.audio-commute': 'Commute',
-  'shell.nav.sleep-tmr': 'Sleep TMR',
   'shell.navShort.sleep-tmr': 'Sleep',
-  'shell.nav.workload': 'Workload',
-  'shell.nav.retention-planner': 'Retention Planner',
   'shell.navShort.retention-planner': 'Retention',
-  'shell.nav.readiness': 'Exam readiness',
   'shell.navShort.readiness': 'Readiness',
-  'shell.nav.exam-prep': 'Exam prep',
   'shell.navShort.exam-prep': 'Prep',
   'shell.nav.practice-studio': 'Practice studio',
-  'shell.nav.study-session': 'Study session',
   'shell.navShort.study-session': 'Session',
-  'shell.nav.elaborative-interrogation': 'Elaborative Interrogation',
-  'shell.nav.free-recall': 'Free Recall',
-  'shell.nav.metacognition': 'Metacognition',
-  'shell.nav.generation': 'Generation',
-  'shell.nav.dual-coding': 'Dual Coding',
   'shell.navShort.dual-coding': 'Coding',
-  'shell.nav.self-explanation': 'Self-Explanation',
-  'shell.nav.interleaving': 'Interleaving',
-  'shell.nav.analogy': 'Analogical Transfer',
   'shell.navShort.analogy': 'Analogy',
-  'shell.nav.flexibility': 'Cognitive Flexibility',
   'shell.navShort.flexibility': 'Flexible',
-  'shell.nav.equilibrium': 'Reflective Equilibrium',
   'shell.navShort.equilibrium': 'Reflect',
-  'shell.nav.cognitive-load': 'Cognitive Load',
   'shell.navShort.cognitive-load': 'Load',
-  'shell.nav.interactivity': 'Element Interactivity',
   'shell.navShort.interactivity': 'Element',
-  'shell.nav.deliberate': 'Deliberate Practice',
   'shell.navShort.deliberate': 'Practice',
-  'shell.nav.skills': 'Agent Skills',
   'shell.navShort.skills': 'Agents',
-  'shell.nav.successive-relearning': 'Successive Relearning',
   'shell.navShort.successive-relearning': 'Relearn',
-  'shell.nav.apprenticeship': 'Cognitive Apprenticeship',
   'shell.navShort.apprenticeship': 'Guided',
-  'shell.nav.curiosity': 'Epistemic Curiosity',
   'shell.navShort.curiosity': 'Curio',
-  'shell.nav.srl': 'Self-Regulated Learning',
   'shell.navShort.srl': 'SRL',
-  'shell.nav.dual-process': 'Dual-Process Diagnostic',
   'shell.navShort.dual-process': 'Diagnose',
-  'shell.nav.representations': 'Multi-Representational',
-  'shell.nav.epistemic': 'Epistemic Network',
   'shell.navShort.epistemic': 'Network',
-  'shell.nav.causal': 'Causal & Counterfactual',
   'shell.navShort.causal': 'Causal',
-  'shell.nav.threshold': 'Threshold Concepts',
   'shell.navShort.threshold': 'Concept',
-  'shell.nav.conceptual-change': 'Conceptual Change',
   'shell.navShort.conceptual-change': 'Change',
-  'shell.nav.spatial': 'Spatial Cognition',
   'shell.navShort.spatial': 'Spatial',
-  'shell.nav.zpd': 'Dynamic Assessment',
   'shell.navShort.zpd': 'ZPD',
-  'shell.nav.productive-failure': 'Productive Failure',
   'shell.navShort.productive-failure': 'Failure',
-  'shell.nav.peer-instruction': 'Peer Instruction',
   'shell.navShort.peer-instruction': 'Peer',
   'shell.nav.inquiry': 'Scientific Inquiry',
   'shell.navShort.inquiry': 'Inquiry',
@@ -108,56 +121,23 @@ export const en: Record<string, string> = {
   'shell.nav.argumentation': 'Argumentation',
   'shell.nav.anchored': 'Anchored Instruction',
   'shell.navShort.anchored': 'Anchored',
-  'shell.nav.contrasting': 'Contrasting Cases',
   'shell.navShort.contrasting': 'Contrast',
-  'shell.nav.collaborative': 'Collaborative Scripts',
   'shell.navShort.collaborative': 'Collab',
-  'shell.nav.knowledge-space': 'Knowledge Space Theory',
   'shell.navShort.knowledge-space': 'KST',
-  'shell.nav.system-dynamics': 'System Dynamics',
   'shell.navShort.system-dynamics': 'Dynamics',
-  'shell.nav.model-inquiry': 'Model Inquiry',
   'shell.navShort.model-inquiry': 'Model',
-  'shell.nav.complex-problem-solving': 'Complex Problem Solving',
   'shell.navShort.complex-problem-solving': 'CPS',
-  'shell.nav.embodied-learning': 'Embodied Learning & Gesture Studio',
-  'shell.nav.retrieval-forgetting': 'Retrieval Forgetting Guard',
-  'shell.nav.interference': 'Interference & Lookalikes',
-  'shell.nav.context-variability': 'Context Variability',
-  'shell.nav.search': 'Search',
-  'shell.nav.notes': 'Notes',
-  'shell.nav.inbox': 'Inbox',
-  'shell.nav.ink': 'Ink',
-  'shell.nav.shared': 'Shared Materials',
   'shell.navShort.shared': 'Shared',
-  'shell.nav.graph': 'Graph',
-  'shell.nav.canvas': 'Canvas',
-  'shell.nav.palace': 'Palace',
-  'shell.nav.palace-3d': '3D Palace',
   'shell.navShort.palace-3d': 'Palace 3D',
-  'shell.nav.constellation': 'Constellation',
-  'shell.nav.debate': 'Debate Arena',
   'shell.navShort.debate': 'Debate',
-  'shell.nav.arena-3d': 'Review Arena',
   'shell.navShort.arena-3d': 'Arena',
-  'shell.nav.scaffolding': 'Faded Scaffolding',
   'shell.navShort.scaffolding': 'Scaffold',
-  'shell.nav.pretest': 'Pretest Lab',
   'shell.navShort.pretest': 'Pretest',
-  'shell.nav.ingest': 'Universal Ingest',
   'shell.navShort.ingest': 'Ingest',
-  'shell.nav.games': 'Games',
-  'shell.nav.online': 'Online Hub',
   'shell.navShort.online': 'Online',
-  'shell.nav.leagues': 'Leagues',
-  'shell.nav.world': '3D World',
   'shell.navShort.world': 'World 3D',
-  'shell.nav.prototype-exemplar': 'Prototype & Exemplar',
   'shell.navShort.prototype-exemplar': 'Exemplar',
-  'shell.nav.focus': 'Focus',
-  'shell.nav.tasks': 'Tasks',
   'shell.navShort.tasks': 'Tasks',
-  'shell.nav.schedule': 'Schedule',
   'shell.navShort.schedule': 'Schedule',
   'shell.nav.tasks-projects': 'Projects',
   'shell.navShort.tasks-projects': 'Projects',
@@ -165,28 +145,10 @@ export const en: Record<string, string> = {
   'shell.navShort.tasks-tags': 'Tags',
   'shell.nav.tags': 'Tag registry',
   'shell.navShort.tags': 'Registry',
-  'shell.nav.habits': 'Habits',
-  'shell.nav.motivation': 'Motivation',
-  'shell.nav.journal': 'Journal',
-  'shell.nav.weekly': 'Weekly Review',
   'shell.navShort.weekly': 'Weekly',
-  'shell.nav.physiology': 'Physiology',
-  'shell.nav.implementation-intentions': 'Implementation Intentions',
-  'shell.nav.mindmap': 'Mind Map',
   'shell.navShort.mindmap': 'MindMap',
-  'shell.nav.difficulty': 'Difficulty Audit',
   'shell.navShort.difficulty': 'Audit',
-  'shell.nav.ideas': 'Ideas',
-  'shell.nav.quotes': 'Quotes',
-  'shell.nav.analytics': 'Analytics',
-  'shell.nav.automations': 'Automations',
   'shell.navShort.automations': 'Automate',
-  'shell.nav.exports': 'Exports',
-  'shell.nav.backup': 'Backup',
-  'shell.nav.notifications': 'Notifications',
-  'shell.nav.permissions': 'Permissions',
-  'shell.nav.session-regions': 'Session regions',
-  'shell.nav.diagnostics': 'Diagnostics',
   'shell.nav.course-authoring-changelog': 'Course changelog',
   'shell.nav.course-authoring-report': 'Report a wrong answer',
   'shell.nav.share-plan': 'Share a plan',
@@ -378,7 +340,6 @@ export const en: Record<string, string> = {
     'Cards that name a note you deleted, and note bullets that name a card you deleted.',
   'diagnostics.hub.summary.links':
     '{cards, plural, zero {no card names a deleted note} one {# card names a deleted note} other {# cards name a deleted note}}, {bullets, plural, zero {no bullet names a deleted card} one {# bullet names a deleted card} other {# bullets name a deleted card}}',
-  'diagnostics.links.title': 'Note and card links',
   'diagnostics.links.subtitle':
     'Cards and note bullets that still point at a row you deleted. Clearing a link keeps the row and removes only the pointer.',
   'diagnostics.links.state.clean': 'nothing to fix',
@@ -414,7 +375,6 @@ export const en: Record<string, string> = {
   'diagnostics.hub.integrity.title': 'Data integrity',
   'diagnostics.hub.integrity.body':
     'What has gone silently wrong in your own data: bytes nothing names, references to things that are gone, and repairs that are bounded.',
-  'diagnostics.integrity.title': 'Data integrity',
   'diagnostics.integrity.subtitle':
     'Leftovers in your own data that nothing tells you about: attachment bytes nothing names, index rows for rows that are gone, and references pointing at something that is not there.',
   'diagnostics.integrity.state.clean': 'nothing found',
@@ -481,7 +441,6 @@ export const en: Record<string, string> = {
     '{count, plural, one {# row} other {# rows}} left for the next run',
   'diagnostics.integrity.outcome.refused': 'refused, the scan was truncated',
   'diagnostics.integrity.outcome.reportOnly': 'reported only, nothing is repaired',
-  'diagnostics.duplicates.title': 'Duplicate rows',
   'diagnostics.duplicates.subtitle':
     'Rows that break a uniqueness rule this app relies on: two certificates for one course, two enrolments for one learner, two leaders in one guild. It also says whether the index that should have prevented it is still there.',
   'diagnostics.duplicates.state.clean': 'nothing repeated',
@@ -524,16 +483,7 @@ export const en: Record<string, string> = {
   'diagnostics.hub.outbound.body':
     'The checks a request leaving the app passes first: refused addresses, unfollowed redirects, no fallback.',
   'shell.navShort.diagnostics': 'Diag',
-  'shell.nav.vault-health': 'Secrets health',
-  'shell.nav.vault-erasure': 'Erase vault',
   'shell.nav.billing-tax': 'Billing and tax',
-  'shell.nav.private-vault': 'Private vault',
-  'shell.nav.workspace-audit': 'Audit log',
-  'shell.nav.workspace-roles': 'Roles',
-  'shell.nav.sessions': 'Sessions',
-  'shell.nav.step-up': 'Proof of identity',
-  'shell.nav.file-quarantine': 'Held files',
-  'shell.nav.settings': 'Settings',
   'shell.nav.settings-sub-processors': 'Sub-processors',
   'shell.nav.settings-developer': 'Developer',
   'shell.nav.settings-residency': 'Data residency',
@@ -542,8 +492,6 @@ export const en: Record<string, string> = {
   'shell.nav.settings-capture': 'Capture settings',
   'shell.nav.settings-vault-erasure': 'Erase vault',
   'shell.nav.settings-telemetry': 'Telemetry',
-  'shell.nav.feedback-studio': 'Feedback Studio',
-  'shell.nav.templates': 'Template Builder',
   'shell.navShort.templates': 'Templates',
   'shell.group.learn': 'Learn',
   'shell.group.practiceStudios': 'Practice studios',
@@ -673,7 +621,7 @@ export const en: Record<string, string> = {
   'permission.center.readiness.all': 'All permissions granted',
   'permission.center.readiness.partial': '{granted} of {total} granted',
   'permission.center.readiness.pending': '{granted} of {total} granted · {pending} pending',
-    'permission.center.readiness.progress':
+  'permission.center.readiness.progress':
     '{granted} of {total, plural, zero {no permissions} one {# permission} two {# permissions} few {# permissions} many {# permissions} other {# permissions}} granted',
   'permission.center.readiness.limited': 'Currently limited: {features}.',
   'permission.center.needs': 'Needs {name}',
@@ -929,9 +877,9 @@ export const en: Record<string, string> = {
   'settings.appearance.accent.custom': 'Custom colour',
   'settings.appearance.accent.customHint': 'Six-digit hex, such as #4f46e5.',
   'settings.appearance.accent.use': 'Use this colour',
-  'settings.appearance.accent.passes': 'Readable on both themes ({ratio}:1).',
+  'settings.appearance.accent.passes': 'Readable on both themes ({ratio, number, 2}:1).',
   'settings.appearance.accent.fails':
-    'Too faint on the {surface} theme: {ratio}:1, needs {required}:1.',
+    'Too faint on the {surface} theme: {ratio, number, 2}:1, needs {required, number, 1}:1.',
   'settings.appearance.accent.surface.light': 'light',
   'settings.appearance.accent.surface.dark': 'dark',
   'settings.appearance.accent.notColour': 'That is not a colour value.',
@@ -943,7 +891,7 @@ export const en: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryAll': 'Every theme meets {level}.',
   'settings.appearance.contrastMarks.summaryShared':
     'Every theme misses {level} on the same things: {areas}. That is a palette decision, not a theme-by-theme one.',
-    'settings.appearance.contrastMarks.summaryMixed':
+  'settings.appearance.contrastMarks.summaryMixed':
     'Some themes miss {level} on {count, plural, zero {no checks} one {# check} two {# checks} few {# checks} many {# checks} other {# checks}} between them. The details are below.',
   'settings.appearance.contrastMarks.details': 'See which checks, and by how much',
   'settings.appearance.contrastMarks.heading': 'Themes at this level',
@@ -1002,11 +950,11 @@ export const en: Record<string, string> = {
   'designer.checklist.empty': 'Nothing on this list yet.',
   'designer.checklist.addItem': 'Add an item',
   'designer.checklist.itemPlaceholder': 'Item',
-    'designer.checklist.itemLabel':
+  'designer.checklist.itemLabel':
     '{n, plural, zero {no item} one {Item #} two {Items #} few {Items #} many {Items #} other {Items #}}',
-    'designer.checklist.toggleLabel':
+  'designer.checklist.toggleLabel':
     '{n, plural, zero {no item to tick} one {Tick item #} two {Tick items #} few {Tick items #} many {Tick items #} other {Tick items #}}',
-    'designer.checklist.full':
+  'designer.checklist.full':
     'A checklist holds at most {max, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}.',
   'designer.checklist.readOnly': 'This page is read only, so the boxes do not respond.',
   'designer.checklist.loadFailed': 'The list did not load.',
@@ -1196,9 +1144,9 @@ export const en: Record<string, string> = {
   'pagesWs.trash': 'Move to trash',
   'pagesWs.moveUnder': 'Move under page',
   'pagesWs.movePage': 'Move page',
-    'pagesWs.trashCount':
+  'pagesWs.trashCount':
     'Trash ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
-    'pagesWs.backlinks':
+  'pagesWs.backlinks':
     'Backlinks ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'pagesWs.snapshot': 'Read-only snapshot. Changes in Notes do not update this copy.',
   'pagesWs.bodyError': '{error}. Metadata is still available.',
@@ -1220,6 +1168,8 @@ export const en: Record<string, string> = {
   'pagesWs.saved': 'Page saved.',
   'pagesWs.savedQueued':
     'No connection. The page is kept on this device and sent when the server answers.',
+  'pagesWs.savedQueuedDropped':
+    'No connection. This page is kept on this device and sent when the server answers. {count, plural, zero {No older edits were dropped.} one {# older edit was dropped to make room and did not save: open it and save it again.} other {# older edits were dropped to make room and did not save: open them and save them again.}}',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -1235,7 +1185,7 @@ export const en: Record<string, string> = {
   'pagesWs.snapDesc': 'Originals stay in Notes.',
   'pagesWs.snapConfirm': 'Create snapshots',
   'pagesWs.wsName': 'Workspace name',
-    'pagesWs.snapCreated':
+  'pagesWs.snapCreated':
     'Created {count, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} note snapshots. Notes remains authoritative.',
   'designer.selection.lockedStayed': 'A locked block stayed.',
   'designer.code.label': 'Code',
@@ -1353,13 +1303,13 @@ export const en: Record<string, string> = {
   'rooms.field.workInterval': 'Work interval',
   'rooms.field.code': 'Room code',
   'rooms.field.codePlaceholder': 'e.g. 7K4W9M',
-    'rooms.option.minutes':
+  'rooms.option.minutes':
     '{count, plural, zero {no minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
-    'rooms.option.minutesStandard':
+  'rooms.option.minutesStandard':
     '{count, plural, zero {no minutes (standard pomodoro)} one {# minute (standard pomodoro)} two {# minutes (standard pomodoro)} few {# minutes (standard pomodoro)} many {# minutes (standard pomodoro)} other {# minutes (standard pomodoro)}}',
-    'rooms.option.minutesDeep':
+  'rooms.option.minutesDeep':
     '{count, plural, zero {no minutes (deep work)} one {# minute (deep work)} two {# minutes (deep work)} few {# minutes (deep work)} many {# minutes (deep work)} other {# minutes (deep work)}}',
-    'rooms.option.minutesIntensive':
+  'rooms.option.minutesIntensive':
     '{count, plural, zero {no minutes (intensive)} one {# minute (intensive)} two {# minutes (intensive)} few {# minutes (intensive)} many {# minutes (intensive)} other {# minutes (intensive)}}',
   'rooms.create.action': 'Create room',
   'rooms.join.title': 'Join existing room',
@@ -1368,9 +1318,9 @@ export const en: Record<string, string> = {
   'rooms.code.label': 'Room code',
   'rooms.code.copy': 'Copy room code',
   'rooms.leave': 'Leave room',
-    'rooms.participants':
+  'rooms.participants':
     'Active participants ({count, plural, zero {no one} one {# person} two {# people} few {# people} many {# people} other {# people}})',
-    'rooms.participants.cards':
+  'rooms.participants.cards':
     '{count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}',
   'rooms.chat.title': 'Room chat and motivations',
   'rooms.guild.totalXp': '{xp} Total XP',
@@ -1492,9 +1442,9 @@ export const en: Record<string, string> = {
   'settings.scheduler.reviewTarget': 'Daily review target',
   'settings.scheduler.reviewTargetHint':
     'The Today review ring fills to this many reviews. Default {target}.',
-    'settings.scheduler.format.min':
+  'settings.scheduler.format.min':
     '{count, plural, zero {0 min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
-    'settings.scheduler.format.reviews':
+  'settings.scheduler.format.reviews':
     '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}}',
   'settings.appearance.heading': 'Appearance',
   'settings.appearance.theme': 'Theme',
@@ -1534,7 +1484,7 @@ export const en: Record<string, string> = {
     ' Existing reviewed cards will be rescheduled from the revlog history.',
   'settings.fsrs.resetDialog.cancel': 'Keep my weights',
   'settings.fsrs.msg.reset': 'Reset to FSRS-6 defaults{suffix}.',
-    'settings.fsrs.msg.rescheduled':
+  'settings.fsrs.msg.rescheduled':
     ' ({count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}} rescheduled)',
   'settings.fsrs.msg.saved': 'Saved {weights} custom weights{suffix}.',
   'settings.fsrs.msg.need':
@@ -1542,7 +1492,7 @@ export const en: Record<string, string> = {
   'settings.fsrs.msg.alreadyOptimal':
     'Default FSRS-6 weights already match or beat personalized fit on your current history.',
   'settings.fsrs.msg.personalized': 'Personalized {weights} FSRS-6 weights{suffix}.',
-    'settings.fsrs.msg.personalizedRescheduled':
+  'settings.fsrs.msg.personalizedRescheduled':
     ' and rescheduled {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}',
   'settings.reminders.heading': 'Reminders & Push Notifications',
   'settings.reminders.openCenter': 'Open Notification Center for per-channel control',
@@ -1560,7 +1510,7 @@ export const en: Record<string, string> = {
   'settings.reminders.kind.streak_saver': 'Streak saver (evening warning)',
   'settings.reminders.kind.break_reminder': 'Focus break (after {minutes}m work)',
   'settings.reminders.kind.curriculum_nudge': 'Curriculum nudge (2+ days dormant)',
-    'settings.reminders.format.perDay':
+  'settings.reminders.format.perDay':
     '{count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}} / day',
   'settings.reminders.test.send': 'Send test notification',
   'settings.reminders.test.sending': 'Sending test notification…',
@@ -1668,7 +1618,7 @@ export const en: Record<string, string> = {
   'settings.anki.test.unreachable': 'Could not reach AnkiConnect on 127.0.0.1:8765.',
   'settings.anki.test.loopbackUnreachable':
     'AnkiConnect loopback unreachable. Ensure Anki is running with AnkiConnect add-on (2055492159).',
-    'settings.anki.mapped':
+  'settings.anki.mapped':
     '{count, plural, zero {none} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}} mapped cards synchronized',
   'settings.world.heading': '3D Forest of Focus & Timers',
   'settings.world.badge': 'Three.js Low-Poly',
@@ -1759,7 +1709,7 @@ export const en: Record<string, string> = {
   'settings.diagnostics.level.warn': 'Warning',
   'settings.diagnostics.level.error': 'Error',
   'settings.diagnostics.sizeBytes': '{size} bytes',
-  'settings.diagnostics.sizeKb': '{size} KB',
+  'settings.diagnostics.sizeKb': '{size, number, 1} KB',
   'settings.shortcuts.singleKey.title': 'Single key shortcuts',
   'settings.shortcuts.singleKey.hint':
     'A bare letter acts only with a selection or a list focused, never while typing.',
@@ -1828,9 +1778,9 @@ export const en: Record<string, string> = {
   'dash.loop.cardsDue': '{count, plural, one {# card due} other {# cards due}}',
   'dash.loop.allClearRing': 'All clear — no cards due right now',
   'dash.loop.reviewsToday': 'Reviews today',
-    'dash.loop.pastTarget':
+  'dash.loop.pastTarget':
     '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today, past the target of {target}',
-    'dash.loop.ofTarget':
+  'dash.loop.ofTarget':
     '{count} of {target, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today',
   'dash.focusBadge.planned': 'Focus running · {minutes} min',
   'dash.focusBadge.overrun': 'Focus running · overrun',
@@ -1871,12 +1821,12 @@ export const en: Record<string, string> = {
   'dash.timeline.empty':
     'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',
-    'dash.timeline.showAll':
+  'dash.timeline.showAll':
     'Show all {count, plural, zero {none} one {# item} two {# items} few {# items} many {# items} other {# items}}',
   'dash.time.justNow': 'just now',
-    'dash.time.minAgo':
+  'dash.time.minAgo':
     '{count, plural, zero {just now} one {#m ago} two {#m ago} few {#m ago} many {#m ago} other {#m ago}}',
-    'dash.time.hourAgo':
+  'dash.time.hourAgo':
     '{count, plural, zero {just now} one {#h ago} two {#h ago} few {#h ago} many {#h ago} other {#h ago}}',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
@@ -1896,6 +1846,7 @@ export const en: Record<string, string> = {
   'dash.untested.mine': 'Mine cards',
   'dash.untested.more':
     'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
+  'dash.untested.notesExcluded': 'Sources only: notes are not part of a workspace view yet.',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
@@ -1948,10 +1899,10 @@ export const en: Record<string, string> = {
   'dash.glimpse.overdue': 'Overdue',
   'dash.glimpse.overdueLower': 'overdue',
   'dash.glimpse.today': 'today',
-    'dash.glimpse.plus7':
+  'dash.glimpse.plus7':
     '+{days, plural, zero {no days} one {#d} two {#d} few {#d} many {#d} other {#d}}',
   'dash.quick.title': '{seconds}-second review',
-    'dash.quick.graded':
+  'dash.quick.graded':
     '{count, plural, zero {none graded} one {# graded} two {# graded} few {# graded} many {# graded} other {# graded}}',
   'dash.quick.error': 'Could not load due cards.',
   'dash.quick.allDone': 'All done for this minute. Check back after your next session.',
@@ -2111,6 +2062,8 @@ export const en: Record<string, string> = {
   'dash.action.review.detail': 'Your queue is ready. A short session keeps them fresh.',
   'dash.action.review.cta': 'Start review',
   'dash.action.continue.meta': 'Picked up where you stopped',
+  'dash.action.continue.metaMinutes':
+    '{count, plural, one {# minute in} other {# minutes in}}',
   'dash.action.continue.cta': 'Continue',
   'dash.rail.also': 'Also on today',
   'dash.mark.chosen': 'Chosen',
@@ -2149,16 +2102,10 @@ export const en: Record<string, string> = {
 
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
-  'permission.notifications.title':
-    'Notifications',
-  'permission.push.title':
-    'Web push (browser, app closed)',
-  'permission.exact_alarms.title':
-    'Exact alarms (Android)',
-  'permission.battery_optimization.title':
-    'Unrestricted battery (Android)',
-  'permission.local_network.title':
-    'Local network (Apple)',
-  'permission.nearby_devices.title':
-    'Nearby devices (Android)',
+  'permission.notifications.title': 'Notifications',
+  'permission.push.title': 'Web push (browser, app closed)',
+  'permission.exact_alarms.title': 'Exact alarms (Android)',
+  'permission.battery_optimization.title': 'Unrestricted battery (Android)',
+  'permission.local_network.title': 'Local network (Apple)',
+  'permission.nearby_devices.title': 'Nearby devices (Android)',
 }

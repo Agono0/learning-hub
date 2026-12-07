@@ -338,7 +338,10 @@ export default function AudioCommutePage() {
   // used to lose all three; the route already accepts a partial list, so an abandoned round now sends
   // only the grades no POST has carried. A grade is never sent twice: the server grades each input.
   const flushPartial = useCallback(() => {
-    if (flushingRef.current) return
+    // A whole-round POST in flight already carries these grades and `sentCountRef` only advances in
+    // its onSuccess, so a flush taken now would send the same cards a second time. The phone
+    // locking on the last card is enough to reach this (#2953, item 2).
+    if (flushingRef.current || saveSession.isPending) return
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
@@ -366,7 +369,7 @@ export default function AudioCommutePage() {
       .finally(() => {
         flushingRef.current = false
       })
-  }, [binauralMode])
+  }, [binauralMode, saveSession.isPending])
 
   useEffect(() => {
     const onHide = () => {
@@ -607,7 +610,9 @@ export default function AudioCommutePage() {
                     {phase === 'pause' ? (
                       <div>
                         <div className="font-mono text-2xl font-bold text-ac-text">
-                          {(pauseRemainingMs / 1000).toFixed(1)}s
+                          {t('s4l.audio-commute.pauseCountdown', {
+                            seconds: pauseRemainingMs / 1000,
+                          })}
                         </div>
                         <div className="text-xs uppercase tracking-wider text-tertiary">
                           {t('s4l.audio-commute.15')}

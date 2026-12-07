@@ -975,7 +975,7 @@ export default function SettingsPage() {
                       active
                         ? 'bg-white text-ac-text shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
                         : 'text-neutral-600 hover:text-neutral-900 dark:text-faint dark:hover:text-neutral-200'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     {opt.label}

@@ -51,6 +51,7 @@ import { NavHistoryBar } from './NavHistoryBar'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
+import { isMemberSession, useAccountSettings } from '@/lib/account-settings'
 import { initReminderScheduler } from '@/platform/reminders'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { IconButton } from '@/ui/IconButton'
@@ -59,7 +60,6 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
-import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -207,13 +207,10 @@ function Sidebar({
 }) {
   const t = useShellT()
   const sync = useQuickCloudSync()
-  const { data: settingsData } = useQuery<{
-    settings?: { sidebarCollapsedGroups?: string[] | null }
-  }>({
-    queryKey: queryKeys.settings,
-    queryFn: () => apiGet('/api/settings'),
-    staleTime: 30_000,
-  })
+  // A member session gets 403 `capability_missing` from /api/settings, which the shared query reads
+  // as "no account settings": the stored or default groups below stand, and no write is attempted.
+  const { data: settingsData } = useAccountSettings()
+  const member = isMemberSession(settingsData)
 
   // Hydration-safe: initialize to the server-matching constant, then load the
   // persisted groups AFTER hydration (an initializer reading localStorage here
@@ -263,9 +260,13 @@ function Sidebar({
       } catch {
         // ignore
       }
-      void apiSend('/api/settings', 'PUT', {
-        sidebarCollapsedGroups: next,
-      }).catch(() => undefined)
+      // A member has no account row to write: the choice stays on this device, where the groups
+      // are already stored.
+      if (!member) {
+        void apiSend('/api/settings', 'PUT', {
+          sidebarCollapsedGroups: next,
+        }).catch(() => undefined)
+      }
       return next
     })
   }
@@ -558,7 +559,7 @@ export function MoreSheet({
               onClose()
               openCommandPalette()
             }}
-            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Search className="h-4 w-4" />
             Search notes, cards, lessons…

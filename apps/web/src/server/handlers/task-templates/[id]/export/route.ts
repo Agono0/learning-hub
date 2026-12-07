@@ -14,7 +14,7 @@ import { templateId, templateNotFound, type TemplateIdContext } from '../../_sha
 
 /** GET /api/task-templates/[id]/export — `{ file }`, the object the import route reads back. */
 export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   const template = getTaskTemplate(id)

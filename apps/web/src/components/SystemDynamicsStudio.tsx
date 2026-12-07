@@ -238,7 +238,7 @@ export function SystemDynamicsStudio() {
       <div className="flex border-b border-neutral-200 dark:border-(--hub-border) gap-2 text-xs overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => setActiveTab('mapping')}
-          className={`pb-2.5 px-3 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
+          className={`pb-2.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
             activeTab === 'mapping'
               ? 'border-cyan-500 text-strong'
               : 'border-transparent text-secondary hover:text-strong'
@@ -250,7 +250,7 @@ export function SystemDynamicsStudio() {
 
         <button
           onClick={() => setActiveTab('loops')}
-          className={`pb-2.5 px-3 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
+          className={`pb-2.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
             activeTab === 'loops'
               ? 'border-cyan-500 text-strong'
               : 'border-transparent text-secondary hover:text-strong'
@@ -262,7 +262,7 @@ export function SystemDynamicsStudio() {
 
         <button
           onClick={() => setActiveTab('simulation')}
-          className={`pb-2.5 px-3 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
+          className={`pb-2.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
             activeTab === 'simulation'
               ? 'border-cyan-500 text-strong'
               : 'border-transparent text-secondary hover:text-strong'
@@ -274,7 +274,7 @@ export function SystemDynamicsStudio() {
 
         <button
           onClick={() => setActiveTab('consolidation')}
-          className={`pb-2.5 px-3 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
+          className={`pb-2.5 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-semibold transition-colors flex items-center gap-1.5 border-b-2 ${
             activeTab === 'consolidation'
               ? 'border-cyan-500 text-strong'
               : 'border-transparent text-secondary hover:text-strong'
@@ -415,7 +415,7 @@ export function SystemDynamicsStudio() {
                     <span className="text-xs font-bold text-strong">{loop.name}</span>
 
                     <div className="flex flex-wrap items-center gap-3 max-w-full">
-                      <label className="flex items-center gap-1.5 text-xs text-secondary cursor-pointer">
+                      <label className="flex items-center gap-1.5 py-0.5 [@media(pointer:coarse)]:min-h-11 text-xs text-secondary cursor-pointer">
                         <input
                           type="checkbox"
                           checked={identifiedDelays[loop.id] ?? false}
