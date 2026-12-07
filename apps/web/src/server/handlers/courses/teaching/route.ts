@@ -17,7 +17,6 @@ import {
   REJECTED_APPROACHES,
   TEACHING_PROFILES,
   TEACHING_SYSTEMS,
-  describeResolution,
   mergeTeachingConfig,
   resolveTeachingConfig,
   teachingProfileById,
@@ -82,7 +81,6 @@ function view(courseId: number, actorId: string) {
   return {
     course: { systemId: chosen?.systemId ?? null, patch: chosen?.patch ?? {} },
     resolved: resolution.config,
-    why: describeResolution(resolution),
     adaptation,
   }
 }
@@ -111,7 +109,16 @@ export const GET = withRoute(async (req: Request) => {
     canManage: actor.role === 'publisher',
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
-    profiles: TEACHING_PROFILES,
+    // #5808: `mechanisms` and `notYet` are long cited English prose, and no screen renders them.
+    // They stay server-side; the panel reads `label`, `blurb` and `teaching`, so those are what
+    // travel. The same goes for `why`, the resolution note: it is the server's own account of how
+    // a value was chosen, not a string any locale shows.
+    profiles: TEACHING_PROFILES.map((p) => ({
+      id: p.id,
+      label: p.label,
+      blurb: p.blurb,
+      teaching: p.teaching,
+    })),
     default: DEFAULT_TEACHING_CONFIG,
   })
 })

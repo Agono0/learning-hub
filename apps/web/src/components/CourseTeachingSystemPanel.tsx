@@ -46,7 +46,6 @@ interface TeachingView {
   ok: boolean
   course: { systemId: string | null; patch: Record<string, unknown> }
   resolved: Record<string, TeachingField>
-  why: string[]
   adaptation: {
     teaching: Record<string, unknown>
     presentation: Record<string, unknown>
@@ -58,8 +57,6 @@ interface TeachingView {
     label: string
     blurb: string
     teaching: Record<string, unknown>
-    mechanisms: string[]
-    notYet: string[]
   }[]
   rejected: { id: string; label: string; reason: string }[]
   /** The server's own staff answer for this caller: the same check its write path enforces. */
