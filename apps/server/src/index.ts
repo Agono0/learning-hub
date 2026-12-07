@@ -30,6 +30,7 @@ setPluginSourceStorage(createNodeSourceStorage())
 import { loadConfig } from './config'
 import { isLoopbackBind, readGuardConfig, withGuard } from './guard'
 import { dispatch, routes } from './routes'
+import { reportServerError } from './crash'
 import { setupWebhooks } from './webhooks'
 import { setupAutomations } from './automation-runtime'
 import { setupDeletionRuns } from './deletion-runtime'
@@ -67,6 +68,9 @@ async function main(): Promise<void> {
     withGuard((req, res) => {
       dispatch(req, res).catch((err) => {
         console.error('[server] dispatch crashed:', err)
+        // The 500 is the caller's answer; the stack is the operator's. No body, no header, no
+        // principal goes with it, and a collector that is down changes nothing here.
+        reportServerError({ error: err, route: req.url ?? '', method: req.method, component: 'dispatch' })
         if (!res.writableEnded) {
           res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' })
           res.end(JSON.stringify({ error: 'Internal error' }))

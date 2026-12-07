@@ -15,7 +15,6 @@ import {
   subscribeNav,
 } from '@/lib/nav-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
 
 /** Standalone windows (installed app, Tauri) have no browser buttons, so the shell draws them. */
 function isStandalone(): boolean {

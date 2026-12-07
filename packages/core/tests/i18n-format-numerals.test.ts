@@ -25,6 +25,19 @@ describe('numeral preference (LAN-006)', () => {
     expect(isNumeralPreference('x')).toBe(false)
   })
 
+  it('falls back to the default locale when the locale has not resolved yet (#5121)', () => {
+    // A stored setting that is still loading hands these formatters `undefined`. Interpolating it
+    // built `undefined-u-nu-latn`, which Intl rejects with a RangeError that blanks the surface.
+    expect(withNumberingSystem(undefined as unknown as string)).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('')).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('undefined')).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('   ', 'arab')).toBe('en-u-nu-arab')
+    expect(formatNumber(1234, undefined as unknown as string)).toBe('1,234')
+    expect(formatDate(d, undefined as unknown as string)).toBe('January 15, 2026')
+    // `und` would resolve the extension away, so it is not the fallback.
+    expect(new Intl.NumberFormat('und-u-nu-arab').resolvedOptions().numberingSystem).toBe('latn')
+  })
+
   it('keeps the output recorded from the previous formatters when no preference is given', () => {
     const num = { maximumFractionDigits: 1 }
     expect(formatNumber(12345.6, 'en', num)).toBe('12,345.6')

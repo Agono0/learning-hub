@@ -4,6 +4,16 @@ import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
 
 const web = path.resolve(import.meta.dirname, '..')
+
+// Tailwind's automatic content detection is rooted at the process working directory, and the explicit
+// @source list below is added on top of it. So the same commit compiled to two different stylesheets
+// depending on where the build was launched: 455,724 bytes from apps/web and 450,999 from
+// render-preview, 4,725 apart (#5236). Every harness shot links panel.css, so that difference styled
+// the same page differently for two people with no warning. The build now roots itself: the cwd is
+// set to the app before postcss runs, so both invocations see one tree. Every path below is absolute
+// already, so nothing else depends on where this was launched from.
+process.chdir(web)
+
 const from = path.join(web, 'app/globals.css')
 const source = fs.readFileSync(from, 'utf8').replace(/@import\s+['"]katex[^'"]*['"];?/g, '')
 const sources = [

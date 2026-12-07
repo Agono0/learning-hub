@@ -244,7 +244,7 @@ export function SelfExplanationStudio({
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <span className="text-xs text-tertiary font-medium">Derivation:</span>
           <select
-            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={currentProblem.id}
             onChange={(e) => handleSelectProblem(e.target.value)}
           >
@@ -276,8 +276,8 @@ export function SelfExplanationStudio({
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs'
                         : isDone
-                          ? 'border-emerald-500/40 bg-white dark:bg-(--hub-panel) text-status-success-text dark:text-status-success-text'
-                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
+                          ? 'border-emerald-500/40 bg-(--glass-bg) text-status-success-text dark:text-status-success-text'
+                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) text-tertiary bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
                     }`}
                   >
                     {isDone ? (
@@ -330,7 +330,7 @@ export function SelfExplanationStudio({
                         className={`rounded-lg border p-2.5 text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs ring-1 ring-(--ac-strong)/40'
-                            : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                            : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                         }`}
                       >
                         {rule}
@@ -348,7 +348,7 @@ export function SelfExplanationStudio({
                 </label>
                 <textarea
                   rows={4}
-                  className="w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-3 text-xs leading-relaxed text-strong placeholder:text-faint focus:border-(--ac-strong) focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
+                  className="w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) p-3 text-xs leading-relaxed text-strong placeholder:text-faint focus:border-(--ac-strong) focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
                   placeholder="Explain the causal mechanics: Because [axiom/invariant], this guarantees that [sub-goal consequence]..."
                   value={userText}
                   onChange={(e) => setUserText(e.target.value)}
@@ -540,7 +540,7 @@ export function SelfExplanationStudio({
                             ? opt.isCorrect
                               ? 'border-emerald-500 bg-emerald-500/10 shadow-xs ring-1 ring-emerald-500/40'
                               : 'border-rose-500 bg-rose-500/10 shadow-xs ring-1 ring-rose-500/40'
-                            : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                            : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
@@ -644,7 +644,7 @@ export function SelfExplanationStudio({
                     className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/5 shadow-xs ring-1 ring-(--ac-strong)/40'
-                        : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                        : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -742,7 +742,7 @@ export function SelfExplanationStudio({
                 {fsrsCards.map((card) => (
                   <div
                     key={card.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-(--glass-bg) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">

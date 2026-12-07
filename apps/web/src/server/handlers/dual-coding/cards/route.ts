@@ -32,7 +32,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const keys = body.cards.map((c) => `dualcoding:${c.id}`)
   const existing = new Set(

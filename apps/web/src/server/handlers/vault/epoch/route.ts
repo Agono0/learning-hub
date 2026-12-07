@@ -42,7 +42,7 @@ import {
   type EpochDeviceView,
 } from '@learning-hub/core/private-vault/vault-epoch'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
 const querySchema = z
@@ -104,6 +104,7 @@ function thisDeviceView(
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'vault.read')
   const query = readQuery(req, querySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, query.workspaceId ?? null)
   try {
@@ -145,6 +146,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'vault.write')
   const body = await readJson(req, bodySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, body.workspaceId ?? null)
   const { epoch, created } = workspaceVaultRepo.recordUnlockWrap({

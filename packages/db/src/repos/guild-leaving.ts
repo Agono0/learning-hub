@@ -5,7 +5,7 @@
  * what happens to members. A closed group stops messages, keeps its history readable for 30 days,
  * and its members are told once with the date.
  */
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import {
   canPost,
   checkClose,
@@ -18,7 +18,7 @@ import {
   type MemberRef,
 } from '@learning-hub/core/guilds/leaving'
 import { getDb, type LearningHubDB } from '../client'
-import { guildClosures, guildMembers, guilds } from '../schema'
+import { guildClosures, guildMembers, guilds, planShares } from '../schema'
 import { withTransaction } from '../transaction'
 
 export type LeaveFailure = LeaveError | { code: 'not_found' } | { code: 'already_closed' }
@@ -101,6 +101,14 @@ export function leaveAsLeader(
           noticeSentAt: now,
           memberCount: members.length,
         })
+        .run()
+      // PLN-233 rule 8: a closed group's plan shares go with it. The rows are not deleted, so the
+      // token hash stays and every link already handed out is dead for good; `group_deleted` is the
+      // reason the core already defines for this (ShareRevokeReason). Membership was the only thing
+      // checking those shares, and a closed group has no roster left to check.
+      tx.update(planShares)
+        .set({ revokedAt: now, revokedReason: 'group_deleted' })
+        .where(and(eq(planShares.groupId, String(input.guildId)), isNull(planShares.revokedAt)))
         .run()
       return { ok: true as const, closed: true, notice: closureNotice(guild.name, now) }
     }

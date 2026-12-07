@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/reading/bookmarks-import'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const importSchema = z.object({
   html: z.string().min(1).max(8_000_000),
@@ -24,16 +25,17 @@ const importSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, importSchema)
   const parsed = parseBookmarksHtml(body.html)
   if (parsed.entries.length === 0 && parsed.skipped === 0) {
     throw new ApiError(422, 'no bookmarks found in the file', undefined, 'no_bookmarks')
   }
-  const plan = planBookmarksImport(parsed, readingInboxRepo.readingQueueKeys(), {
+  const plan = planBookmarksImport(parsed, readingInboxRepo.readingQueueKeys({ workspaceId }), {
     defaultReason: body.defaultReason ?? null,
   })
-  const saved = readingInboxRepo.addReadingQueueItems(plan.drafts)
+  const saved = readingInboxRepo.addReadingQueueItems(plan.drafts, { workspaceId })
   return Response.json({
     ok: true,
     added: saved.added,

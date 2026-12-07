@@ -102,7 +102,7 @@ export function IdeaLinksPanel(props: {
               </span>
               <button
                 type="button"
-                className="btn-ghost ms-auto p-0.5"
+                className="btn-ghost ms-auto p-0.5 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 aria-label={tr('ideas.links.remove')}
                 onClick={() => onRemove(link.id)}
               >

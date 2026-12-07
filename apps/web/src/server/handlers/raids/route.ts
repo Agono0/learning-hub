@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { createPartyRaid } from '@learning-hub/db/repos/party-raids'
 import { raidJoinRules } from '@learning-hub/core/community'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   target: z.number().int().positive(),
@@ -20,6 +20,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
   const created = createPartyRaid({
     target: body.target,

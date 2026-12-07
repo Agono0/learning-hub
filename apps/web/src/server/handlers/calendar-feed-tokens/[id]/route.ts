@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 type Context = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const feed = revokeFeedToken(id)
   if (!feed) throw new ApiError(404, 'No such feed address', undefined, 'feed_not_found')

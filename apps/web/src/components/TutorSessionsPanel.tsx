@@ -14,7 +14,9 @@ import { StatementList } from '@/components/TutorStatementsNote'
 import { TutorNotesPanel } from '@/components/TutorNotesPanel'
 import { RatingSummary, type RatingAggregateView } from '@/components/TutorRatingSummary'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
+import '@/ui/lane-catalogs/subsets/src-components--wiring-S6-AE'
 
 export interface SessionView {
   id: string
@@ -83,7 +85,7 @@ export function SessionRow({
   const [shared, setShared] = useState(false)
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="session-row"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -152,10 +154,10 @@ export function SessionRow({
             onChange={(e) => setText(e.target.value)}
             rows={2}
             placeholder={t.t('l9.sessions.notePlaceholder')}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
           />
         </label>
-        <label className="flex items-center gap-2 text-xs text-faint">
+        <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} />
           {t.t('l9.sessions.share')}
         </label>

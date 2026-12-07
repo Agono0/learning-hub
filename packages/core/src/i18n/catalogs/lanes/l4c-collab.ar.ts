@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'collab.orphan.where': 'أين نعيدها',
   'collab.presence.title': 'الموجودون في هذه الصفحة',
   'collab.presence.stack-label':
     '{count, plural, zero {# أشخاص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه الصفحة',
@@ -43,7 +44,6 @@ export const ar: Record<string, string> = {
   'collab.search.source.library': 'مكتبتك',
   'collab.search.result-revoked': 'لم يعد لديك وصول إلى هذه الصفحة.',
   'notif.cat.collab': 'التعاون',
-  'route.title.comments': 'التعليقات',
   'comments.inbox.unread':
     '{count, plural, zero {لا شيء غير مقروء} one {عنصر واحد غير مقروء} two {عنصران غير مقروءين} few {# عناصر غير مقروءة} many {# عنصرًا غير مقروء} other {# عنصر غير مقروء}}',
   'comments.inbox.unread-one': 'غير مقروء',

@@ -13,8 +13,11 @@ import {
   type HistoryEntry,
 } from '@/lib/journal-history'
 import { JournalHistoryEntry } from './JournalHistoryEntry'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './journal-lane-catalogs'
 
 export function JournalHistoryPanel() {
+  const { t } = useAppTranslator()
   const current = localMonth(new Date())
   const [month, setMonth] = useState(current)
   const [query, setQuery] = useState('')
@@ -36,7 +39,7 @@ export function JournalHistoryPanel() {
     setQuery('')
   }
   return (
-    <section className="space-y-4" lang="en" aria-label="Journal history">
+    <section className="space-y-4" aria-label={t('worklog.history.title')}>
       <div className="panel space-y-3">
         <h2 className="font-semibold">Read-only Journal history</h2>
         <p className="text-sm text-secondary">
@@ -100,17 +103,19 @@ export function JournalHistoryPanel() {
         </div>
       ) : (
         <>
-          <p role="status">
-            {all.length} recorded {all.length === 1 ? 'entry' : 'entries'} in {month}.{' '}
-            {query ? `${matches.length} matching.` : ''}
-          </p>
+          {all.length > 0 ? (
+            <p role="status">
+              {all.length} recorded {all.length === 1 ? 'entry' : 'entries'} in {month}.{' '}
+              {query && matches.length > 0 ? `${matches.length} matching.` : ''}
+            </p>
+          ) : null}
           {all.length === 0 ? (
-            <p>No saved entries in this month.</p>
+            <p role="status">No saved entries in this month.</p>
           ) : matches.length === 0 ? (
-            <p>No matching reflections in the loaded month.</p>
+            <p role="status">No matching reflections in the loaded month.</p>
           ) : (
             <div className="grid gap-4 md:grid-cols-[230px_1fr]">
-              <div className="space-y-2" lang="en" aria-label="Recorded days">
+              <div className="space-y-2" aria-label={t('worklog.history.days')}>
                 {matches.map((entry) => (
                   <button
                     className="panel block w-full text-start text-sm"

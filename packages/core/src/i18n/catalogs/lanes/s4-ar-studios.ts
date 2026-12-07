@@ -1,5 +1,8 @@
 /** Arabic-mode leftovers: studio component strings (slice S45). */
 export const en: Record<string, string> = {
+  's4m.maxfocus.disclosures': 'Max Focus permission disclosures',
+  's4m.interleaving.targetDeck': 'Target deck for saved cards',
+  's4m.interleaving.category': 'Choose the structural category',
   's4m.reflectiveequilibrium.01': 'Epistemic Domain Suite:',
   's4m.reflectiveequilibrium.02': '1. Triad Reconciler',
   's4m.reflectiveequilibrium.03': '2. Coherence Graph',

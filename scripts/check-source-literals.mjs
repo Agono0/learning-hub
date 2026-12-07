@@ -30,7 +30,9 @@
  *   firing on those is what gets a gate muted;
  * - a developer-facing string that happens to read like copy (a log line, a test id);
  * - class-name strings, which are excluded by shape: a run of lowercase hyphenated tokens with no
- *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence;
+ *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence. A token
+ *   behind a variant prefix counts as one token, including the arbitrary variants the touch-target
+ *   work needs (`[@media(pointer:coarse)]:min-h-11`), which is what this shape used to miss;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
  * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
@@ -55,10 +57,24 @@
  *
  * Two modes, and the second one is a fallback, not a feature:
  * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
- *   read, against `--base` (default `origin/main`, or `CI_BASE`);
+ *   read, against `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an
+ *   edit that is not committed yet is part of the change someone is looking at, and a gate that
+ *   reads only commits prints zero files on a tree that has one;
  * - when git cannot answer (no such ref, a shallow clone, a tree that is not a repository), the gate
  *   says so on stdout and reads every source file instead. That is what lets the gate be exercised
  *   against a scratch tree in its own test; in a checkout with history it never runs.
+ *
+ * What a file is read as depends on its extension, and the difference is not cosmetic:
+ * - a `.tsx` file is read for JSX text, the copy attributes, and a line that is one quoted string,
+ *   which are the shapes copy takes in a component;
+ * - a `.ts` file is read for any quoted string that is copy by shape. A server handler has no JSX,
+ *   so before this rule every sentence in one was invisible: `'Please try again later'` inside a
+ *   `NextResponse.json` body is the commonest hardcoded string in this repository and it was never
+ *   scanned. Test files and `.d.ts` are out of scope in both, and so is every other extension.
+ *
+ * The run prints the base it resolved and what it examined, split by extension, on every run and
+ * not only on failure. `0 changed source file(s)` reads as coverage, and the one thing a reader
+ * has to be able to tell from that line is whether the gate looked at nothing or found nothing.
  *
  * Usage:
  *   node scripts/check-source-literals.mjs [--base origin/main] [--quiet]
@@ -79,6 +95,14 @@ export const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT)
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
 const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
 
+/**
+ * Generated trees this gate does not read. The surface subsets are one module per surface per lane,
+ * written by `scripts/gen-surface-catalogs.mjs`, and their content is catalog values: English copy in
+ * the place copy belongs. Reading them reports the catalog as hardcoded copy, which is the one thing
+ * it is not. `knip.json` ignores the same path for the same reason.
+ */
+const GENERATED_DIRS = ['apps/web/src/ui/lane-catalogs/subsets/']
+
 /** The attributes whose literal is rendered to a reader. */
 export const COPY_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'label']
 
@@ -89,6 +113,14 @@ const ATTR_LITERAL = new RegExp(
 
 /** The text between `>` and `<` on one line, which is a JSX text node when it carries no braces. */
 const TEXT_NODE = />([^<>{}]+)</g
+
+/**
+ * A quoted string on the line. This is the shape copy takes in a `.ts` file, where there is no JSX
+ * for the two rules above to read: a handler's `'Please try again later'`, an error body, a label in
+ * a config object. A backtick template is not read here, because a `{` in it makes it a template
+ * with an interpolation, and `isHardcodedCopy` refuses those.
+ */
+const STRING_LITERAL = /(['"])((?:\\.|(?!\1)[^\\\n])*)\1/g
 
 function unescape(text) {
   return text.replace(/\\(['"\\`])/g, '$1').replace(/\\n/g, '\n')
@@ -104,7 +136,8 @@ function unescape(text) {
  * - a URL, a path or an import specifier;
  * - a class list: every token lowercase, hyphenated or punctuated like a utility class, and no
  *   capital letter and no sentence punctuation anywhere, which is what separates `text-sm
- *   font-medium` from `Save your changes`;
+ *   font-medium` from `Save your changes`. See `isClassList` for the token shape, and for why a
+ *   list that sits on its own line as a quoted argument is read with its quotes off;
  * - a call or an expression that leaked through the text-node match (`t('x')`, `format(n)`).
  */
 export function isHardcodedCopy(raw) {
@@ -118,8 +151,46 @@ export function isHardcodedCopy(raw) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []
   if (words.length < 2) return false
   if (!/[A-Z]/.test(text) && !/[.,!?;:]/.test(text)) return false
-  if (/^[a-z0-9:\-.[\]/%(]+(?:\s+[a-z0-9:\-.[\]/%(]+)+$/.test(text)) return false
+  if (isClassList(text)) return false
   return true
+}
+
+/**
+ * The token shape of a Tailwind class list: an optional run of variant prefixes, then the utility.
+ *
+ * The variant prefix is the part this shape exists for. `sm:` and `dark:` are a word and a colon,
+ * but `[@media(pointer:coarse)]:min-h-11` is a bracketed arbitrary variant, and `@media(...)` is a
+ * whole at-rule: brackets, parentheses and an `@`, none of which a bare utility carries. A shape
+ * that read only lowercase hyphenated runs therefore called the correct markup prose, and the
+ * coarse-pointer floor - the class the touch-target work adds to every control - is exactly that
+ * markup. So a variant is read as a variant, and the utility behind it as a utility.
+ *
+ * The utility is a base of lowercase, digit, hyphen, dot, slash, percent and underscore characters,
+ * then any number of bracketed or parenthesised groups (`transition-[color,fill]`,
+ * `bg-(--hub-panel)`). A token that is only a group is not a utility: a line of lowercase prose
+ * with a parenthetical in it stays copy, which is the case that would otherwise become a hole.
+ */
+const CLASS_VARIANT = String.raw`(?:[a-z0-9-]+|\[[^\]\s]*\]|@[a-z0-9-]+(?:/[a-z0-9-]+)?(?:\([^()\s]*\))?)`
+const CLASS_UTILITY = String.raw`[a-z0-9\-./%_]+(?:\[[^\]\s]*\]|\([^()\s]*\))*`
+const CLASS_LIST = new RegExp(
+  `^(?:${CLASS_VARIANT}:)*${CLASS_UTILITY}(?:\\s+(?:${CLASS_VARIANT}:)*${CLASS_UTILITY})+$`,
+)
+
+/** A string literal as it sits alone on a line: `'a b c',` is the list `a b c`. */
+const QUOTED_ARGUMENT = /^(['"`])([\s\S]*)\1,?$/
+
+/**
+ * Whether a string is a class list rather than copy.
+ *
+ * A list also reaches this gate as a lone quoted argument on a line of its own -
+ * `'flex items-center px-2.5',` inside a `cx(...)` call - so the quotes and the trailing comma are
+ * taken off before the shape test. That is not a new exemption: a lowercase run with no sentence
+ * punctuation is already read as a class list without quotes, and a sentence keeps the capital
+ * letter or the full stop that still catches it with them.
+ */
+export function isClassList(text) {
+  const quoted = QUOTED_ARGUMENT.exec(text)
+  return CLASS_LIST.test(quoted ? quoted[2].trim() : text)
 }
 
 /** The words that start a JavaScript statement, which no JSX text node can start with. */
@@ -163,9 +234,25 @@ export function closesImportBlock(line) {
   return !IMPORT_MEMBER.test(text)
 }
 
+/** A type expression: what may follow a member's `:` and nothing else. */
+const TYPE_EXPR = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:<[^<>]*>)?(?:\[\])?$/
+
+/**
+ * `padding?: number` is a member of an interface, not a sentence. The `?` is what marks it, and the
+ * right-hand side is a type expression: no type has a space inside it, so a line whose right-hand
+ * side is words (`note?: Click the cross icon`) is still read as prose.
+ */
+export function isTypeMember(line) {
+  const text = line.trim()
+  if (!text.includes('?')) return false
+  const match = /^[A-Za-z_$][\w$]*\??\s*:\s*(.+?)[,;]?$/.exec(text)
+  if (!match) return false
+  return match[1].split(/\s*[|&]\s*/).every((part) => TYPE_EXPR.test(part.trim()))
+}
+
 /** The shape of a property line: `key: value`. Whether it *is* one depends on where it sits. */
 export function isPropertyShape(line) {
-  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim())
+  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim()) || isTypeMember(line)
 }
 
 /**
@@ -325,6 +412,23 @@ function isJsxTextLine(lines, index) {
 export function literalsOnLine(line, options = {}) {
   const found = []
   const code = line.replace(/\/\/.*$/, '')
+  // A `.ts` file has no JSX, so the shapes below are not shapes it can have. Reading them there
+  // turns every call with a dot in it (`requireKeyHolds(principal, 'content.read')`) into a sentence
+  // and every quoted registration key into copy - 1131 findings that are not copy, measured. Only
+  // the string rule runs for `.ts`.
+  if (options.stringsOnly) {
+    // A module specifier is not copy: `import x from 'y'` and `export { x } from 'y'` both name a
+    // module. Everything else on an `export` line is ordinary code, `export const message = '...'`
+    // included, and that is exactly the line this rule exists to read.
+    if (!/^\s*import\b/.test(code) && !/\bfrom\s+['"]/.test(code)) {
+      for (const match of code.matchAll(STRING_LITERAL)) {
+        if (code[match.index + match[0].length] === ':') continue
+        const text = unescape(match[2])
+        if (isHardcodedCopy(text) && !found.some((hit) => hit.text === text)) found.push({ text })
+      }
+    }
+    return found
+  }
   for (const match of code.matchAll(ATTR_LITERAL)) {
     const text = unescape(match[2])
     if (isHardcodedCopy(text)) found.push({ text })
@@ -333,13 +437,29 @@ export function literalsOnLine(line, options = {}) {
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && !options.inConstruct && isProseLine(line)) found.push({ text: line.trim() })
+  if (found.length === 0 && !options.inConstruct) {
+    // A line that is one quoted string, with or without a trailing comma, is read as the string it
+    // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
+    // in isHardcodedCopy from seeing it.
+    const bare = line.trim().replace(/^(['"])(.*)\1,?$/, '$2').trim()
+    if (isProseLine(bare)) found.push({ text: bare })
+  }
   return found
 }
 
-/** Whether a path is a source file this gate reads: `.tsx`, not a test. */
+/**
+ * Whether a path is a source file this gate reads: `.ts` or `.tsx`, not a test and not a `.d.ts`.
+ *
+ * `.ts` was outside this gate until it was measured: the strings that matter most are the ones a
+ * server handler answers with, and a handler has no JSX, so the gate's three `.tsx` shapes could
+ * never see them. `check:source-literals` reported `0 changed source file(s)` on a branch whose
+ * only change was a handler, which reads as coverage and was the opposite of it.
+ */
 export function isSourcePath(path) {
-  return path.endsWith('.tsx') && !TEST_FILE.test(path)
+  if (path.endsWith('.d.ts')) return false
+  if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return false
+  if (!/\.(?:ts|tsx)$/.test(path)) return false
+  return !TEST_FILE.test(path)
 }
 
 /**
@@ -350,17 +470,28 @@ export function isSourcePath(path) {
  * than "nothing changed": a gate that reads a failed diff as an empty one is a report, not a gate.
  */
 export function changedSourceLines(base, root = ROOT) {
-  let diff
-  try {
-    diff = execFileSync(
-      'git',
-      ['diff', '--unified=0', '--diff-filter=AM', `${base}...HEAD`, '--', ...SOURCE_DIRS],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    )
-  } catch {
-    return null
-  }
   const out = new Map()
+  const git = (args) => {
+    try {
+      return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    } catch {
+      return null
+    }
+  }
+  const committed = git(['diff', '--unified=0', '--diff-filter=AM', `${base}...HEAD`, '--', ...SOURCE_DIRS])
+  if (committed === null) return null
+  parseDiff(committed, out)
+  // The working tree is part of the change, and leaving it out is how a gate reports `0 changed
+  // source file(s)` on a tree that has an uncommitted edit in it. `git diff HEAD` carries staged
+  // and unstaged together. Untracked files are still not read: they have no HEAD side to diff
+  // against, and inventing line numbers for them would be worse than saying what this reads.
+  const working = git(['diff', '--unified=0', '--diff-filter=AM', 'HEAD', '--', ...SOURCE_DIRS])
+  if (working !== null) parseDiff(working, out)
+  return out
+}
+
+/** Merge one `git diff --unified=0` into `out`, keeping only the files this gate reads. */
+function parseDiff(diff, out) {
   let file = null
   for (const line of diff.split('\n')) {
     if (line.startsWith('+++ b/')) {
@@ -376,7 +507,32 @@ export function changedSourceLines(base, root = ROOT) {
     const count = hunk[2] === undefined ? 1 : Number(hunk[2])
     for (let i = 0; i < count; i += 1) out.get(file).add(start + i)
   }
-  return out
+}
+
+/**
+ * Every file the diff touches, in scope or not, or `null` when git cannot answer. This is what lets
+ * a run say `0 changed source file(s)` without implying it looked at nothing: the number beside it
+ * is how much of the diff was outside the gate's scope.
+ */
+export function changedFileCount(base, root = ROOT) {
+  try {
+    const committed = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const working = execFileSync('git', ['diff', '--name-only', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const names = new Set(
+      [...committed.split('\n'), ...working.split('\n')].map((line) => line.trim()).filter(Boolean),
+    )
+    return names.size
+  } catch {
+    return null
+  }
 }
 
 /** Every source file under the two source roots, relative to the tree. */
@@ -388,7 +544,7 @@ export function sourceFiles(root = ROOT) {
       if (name === 'node_modules' || name === '.next' || name === 'out') continue
       const path = join(dir, name)
       if (statSync(path).isDirectory()) walk(path)
-      else if (isSourcePath(path)) out.push(path.slice(root.length + 1))
+      else if (isSourcePath(path.slice(root.length + 1))) out.push(path.slice(root.length + 1))
     }
   }
   for (const dir of SOURCE_DIRS) walk(join(root, dir))
@@ -397,6 +553,9 @@ export function sourceFiles(root = ROOT) {
 
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
+  // A `.ts` file is read for its quoted strings and nothing else; `.tsx` keeps the three shapes it
+  // has always had. See literalsOnLine for why the two extensions are not read the same way.
+  const stringsOnly = !file.endsWith('.tsx')
   const found = []
   const source = src.split('\n')
   const map = constructMap(src)
@@ -414,7 +573,7 @@ export function findingsFor(file, src, lines) {
         isPropertyShape(line) &&
         !isJsxTextLine(source, index))
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line, { inConstruct })) {
+    for (const hit of literalsOnLine(line, { inConstruct, stringsOnly })) {
       found.push({ file, line: lineNumber, text: hit.text })
     }
   })
@@ -426,15 +585,28 @@ function main(argv) {
   const base = baseFlag === -1 ? process.env.CI_BASE || 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
 
-  const changed = changedSourceLines(base)
+  const all = argv.includes('--all')
+  const changed = all ? null : changedSourceLines(base)
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
+  const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
+  const tsCount = files.length - tsxCount
+  const diffFiles = wholeTree ? null : changedFileCount(base)
 
-  if (!quiet) {
+  // Printed on every run, and `--quiet` silences only the closing line: the base the gate resolved
+  // and what it read is the answer to "did this check look at anything", and a reader should not
+  // have to run it twice to find out.
+  console.log(
+    all
+      ? 'source-literals: --all, so every source file is read (no diff scope)'
+      : wholeTree
+      ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
+      : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
+          (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
+  )
+  if (!wholeTree && files.length === 0 && diffFiles) {
     console.log(
-      wholeTree
-        ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
-        : `source-literals: ${files.length} changed source file(s) against ${base}`,
+      `source-literals: nothing in scope - the diff touches ${diffFiles} file(s) and none of them is a .ts or .tsx file under ${SOURCE_DIRS.join(' or ')}`,
     )
   }
 
@@ -467,6 +639,14 @@ function main(argv) {
   if (unclosed.length > 0) {
     console.log(`\nsource-literals: ${unclosed.length} file(s) end inside an import list.`)
     return 1
+  }
+
+  if (files.length === 0) {
+    // Nothing was compared, so there is no verdict to give about the tree. On main the diff
+    // against origin/main is always empty; say so rather than let it read as a clean tree.
+    const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
+    console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
+    return 0
   }
   if (!quiet) console.log('source-literals: no new hardcoded strings')
   return 0

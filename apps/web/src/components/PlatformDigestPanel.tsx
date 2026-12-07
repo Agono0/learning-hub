@@ -15,7 +15,8 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, useToast } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -43,6 +44,25 @@ interface DigestStatusResponse {
     awaitingRetry: number
     dueRetries: number
   }
+}
+
+/**
+ * A body the server did not describe is not a digest. The panel reads `plan.plan`, `plan.window`,
+ * the subscriber list and `ledger` on every row, so a `{}` that passes `status.data` would throw
+ * mid-render; an unshaped body reads as no digest yet instead.
+ */
+function isDigestStatus(value: DigestStatusResponse | undefined): value is DigestStatusResponse {
+  return Boolean(
+    value &&
+      value.plan?.plan &&
+      value.plan.window &&
+      value.plan.summary &&
+      Array.isArray(value.plan.subscribers) &&
+      value.plan.delivery &&
+      Array.isArray(value.plan.delivery.skipped) &&
+      value.plan.retry &&
+      value.ledger,
+  )
 }
 
 interface RunResponse {
@@ -89,7 +109,7 @@ export function PlatformDigestPanel({ locale }: { locale?: string } = {}) {
     }
   }
 
-  const data = status.data
+  const data = isDigestStatus(status.data) ? status.data : undefined
   const week = data?.plan.summary.week ?? {}
   const number = (value: number | null | undefined) =>
     typeof value === 'number' ? format.number(value, { maximumFractionDigits: 2 }) : '—'

@@ -63,9 +63,9 @@ function localToday(): string {
 type BuiltinKey = 'kanban' | 'eisenhower'
 
 /** Preset rule chips for building custom views (label + the full chip). */
-const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
+const PRESET_CHIPS: Array<{ labelKey: string; chip: BoardRuleChip }> = [
   {
-    preset: 'High priority',
+    labelKey: 'boards.preset.high',
     chip: {
       id: 'preset:high',
       label: 'High',
@@ -74,7 +74,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Medium priority',
+    labelKey: 'boards.preset.medium',
     chip: {
       id: 'preset:medium',
       label: 'Medium',
@@ -83,7 +83,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Overdue',
+    labelKey: 'boards.preset.overdue',
     chip: {
       id: 'preset:overdue',
       label: 'Overdue',
@@ -92,7 +92,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Due this week',
+    labelKey: 'boards.preset.week',
     chip: {
       id: 'preset:week',
       label: 'Due soon',
@@ -101,7 +101,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Someday (no due)',
+    labelKey: 'boards.preset.someday',
     chip: {
       id: 'preset:someday',
       label: 'Someday',
@@ -110,7 +110,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Done',
+    labelKey: 'boards.preset.done',
     chip: {
       id: 'preset:done',
       label: 'Done',
@@ -581,13 +581,13 @@ export default function BoardsPage() {
             rule.
           </p>
           <div className="scroll-x flex gap-2 pb-1">
-            {PRESET_CHIPS.map(({ preset, chip }) => (
+            {PRESET_CHIPS.map(({ labelKey, chip }) => (
               <Button
                 key={chip.id}
                 variant="secondary"
                 onClick={() => setDraftChips((chips) => [...chips, chip])}
               >
-                <Plus className="h-4 w-4" aria-hidden /> {preset}
+                <Plus className="h-4 w-4" aria-hidden /> {t(labelKey)}
               </Button>
             ))}
           </div>

@@ -253,11 +253,17 @@ export function CommonContextPanel({
   workspaceId = '',
   from = '',
   to = '',
+  pair = null,
   t,
 }: {
   workspaceId?: string
   from?: string
   to?: string
+  /**
+   * A pair another panel asked for, for example a graph insight card's action: both pages are
+   * selected and the pair is read. Each request is a new object, so the same pair can be asked twice.
+   */
+  pair?: { from: string; to: string; at: number } | null
   t?: Translate
 }) {
   const translate = t ?? t0
@@ -284,7 +290,9 @@ export function CommonContextPanel({
     void load()
   }, [load])
 
-  const find = async () => {
+  const findPair = async (fromId: string, toId: string) => {
+    setStart(fromId)
+    setEnd(toId)
     setError(null)
     setAccepted(null)
     try {
@@ -292,13 +300,31 @@ export function CommonContextPanel({
         await apiGet<PairView>(
           `/api/pages/graph/common?workspaceId=${encodeURIComponent(
             workspaceId,
-          )}&from=${encodeURIComponent(start)}&to=${encodeURIComponent(end)}`,
+          )}&from=${encodeURIComponent(fromId)}&to=${encodeURIComponent(toId)}`,
         ),
       )
     } catch {
       setError(translate('graph.common.failed'))
     }
   }
+
+  const find = () => findPair(start, end)
+
+  // A pair asked for from another panel: fill both sides and read it. Without the scroll the action
+  // would look like it did nothing, because this panel sits below the one that asked.
+  useEffect(() => {
+    if (!pair || pair.from === '' || pair.to === '') return
+    void findPair(pair.from, pair.to)
+    // `findPair` is rebuilt every render and the translator comes in as an inline function, so listing
+    // it here would run this again on every render. A request is a new `pair` object, which is the
+    // only thing that should open a pair.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pair])
+
+  useEffect(() => {
+    if (!view) return
+    document.querySelector('[data-testid="common-context"]')?.scrollIntoView({ block: 'start' })
+  }, [view])
 
   const accept = async (bridge: BridgeRow) => {
     setError(null)

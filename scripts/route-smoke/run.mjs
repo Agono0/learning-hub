@@ -33,6 +33,7 @@
  *   node scripts/route-smoke/run.mjs --shard 1/8 --out /tmp/route-smoke
  */
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -87,6 +88,7 @@ function parseArgs(argv) {
     else if (a === '--only') out.only = argv[++i].split(',').map((s) => s.trim())
     else if (a === '--timeout-ms') out.timeoutMs = Number(argv[++i])
     else if (a === '--skip-build') out.skipBuild = true
+    else if (a === '--shots') out.shots = true
     else if (a === '--help' || a === '-h') {
       console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0])
       process.exit(0)
@@ -224,6 +226,19 @@ export function shardRoutes(routes, shard) {
   return routes.filter((_, i) => i % shard.total === shard.index - 1)
 }
 
+/**
+ * The file name a failed route's screenshot is written under: the path with its separators turned
+ * into dashes, so `/courses/course` is `courses-course.png` and `/` is `root.png`. Pure, so the
+ * naming can be tested without a browser.
+ */
+export function shotFileFor(routePath) {
+  const slug = routePath
+    .replace(/^\/+/, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug === '' ? 'root' : slug}.png`
+}
+
 export async function requestRoute(baseUrl, route, cookie, timeoutMs, log, captureConsole) {
   const target = baseUrl + (route.probe ?? route.path)
   const t0 = Date.now()
@@ -285,7 +300,49 @@ async function main() {
   let baseUrl = opts.baseUrl ?? `http://127.0.0.1:${opts.port}`
   let child = null
   let cookie = ''
+  let browser = null
   const startedAt = new Date().toISOString()
+
+  /**
+   * What the reader saw on a route that failed. A verdict says a page answered 200 with an error
+   * boundary in it; only the picture says which boundary and what it covered.
+   *
+   * The browser is launched once per shard, not once per route, and it carries the session cookie the
+   * sweep signed in with, so the shot is the page a signed-in person gets rather than a sign-in
+   * screen. A screenshot that fails is recorded on the verdict and never changes the verdict itself.
+   */
+  const shoot = async (route, result) => {
+    try {
+      if (!browser) {
+        // Resolved from apps/web, which depends on @playwright/test: the repo root does not, and a
+        // bare `import('playwright')` here would depend on workspace hoisting.
+        const { chromium } = createRequire(join(webDir, 'package.json'))('@playwright/test')
+        browser = await chromium.launch({ args: ['--no-proxy-server'] })
+      }
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+      if (cookie) {
+        await context.addCookies(
+          cookie.split('; ').map((pair) => {
+            const at = pair.indexOf('=')
+            return { name: pair.slice(0, at), value: pair.slice(at + 1), url: baseUrl }
+          }),
+        )
+      }
+      const page = await context.newPage()
+      try {
+        await page.goto(baseUrl + route.path, { waitUntil: 'load', timeout: 30000 })
+        await page.waitForTimeout(500)
+        mkdirSync(join(opts.out, 'shots'), { recursive: true })
+        const rel = join('shots', shotFileFor(route.path))
+        await page.screenshot({ path: join(opts.out, rel), fullPage: true })
+        result.shot = rel
+      } finally {
+        await context.close()
+      }
+    } catch (error) {
+      result.shotError = error instanceof Error ? error.message : String(error)
+    }
+  }
 
   try {
     if (opts.mode !== 'attach') {
@@ -327,6 +384,7 @@ async function main() {
           `[route-smoke] ${result.verdict.toUpperCase()} ${result.requested} — ${result.reason ?? ''}`,
         )
       }
+      if (opts.shots && result.verdict === 'fail') await shoot(route, result)
     }
 
     const counts = results.reduce((acc, r) => {
@@ -360,6 +418,7 @@ async function main() {
         `\n[route-smoke] wrote ${file}`,
     )
   } finally {
+    if (browser) await browser.close()
     if (child) child.kill('SIGTERM')
   }
 }

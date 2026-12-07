@@ -3,7 +3,6 @@
  * every message that takes a count selects on it, so Arabic gets its own grammatical form.
  */
 export const ar: Record<string, string> = {
-  'exam.statistics.title': 'إحصاءات الاختبار',
   'exam.statistics.subtitle': 'ما تقوله جلساتك عن مواضيعك الضعيفة',
   'exam.statistics.profile': 'الاختبار',
   'exam.statistics.retry': 'حاول مرة أخرى',

@@ -26,7 +26,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const parsed = deckIdSchema.safeParse(new URL(req.url).searchParams.get('deckId'))
   if (!parsed.success) throw new ApiError(400, 'deckId must be a positive integer')
   const preview = importUndoRepo.previewImportUndo(parsed.data)
@@ -35,7 +35,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   const result = importUndoRepo.undoImport(body.deckId, body.mode)
   if (result.ok) return Response.json(result)

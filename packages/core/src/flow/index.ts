@@ -17,9 +17,11 @@ export type UltradianFlowZone = z.infer<typeof ultradianFlowZoneSchema>
 
 export const sessionTelemetrySchema = z.object({
   accuracy: z.number().min(0).max(1),
-  averageLatencyMs: z.number().positive(),
+  /** Optional: a caller with no measured latency omits it rather than sending a placeholder. */
+  averageLatencyMs: z.number().positive().optional(),
   expectedLatencyMs: z.number().positive().default(3000),
-  cardsAnswered: z.number().int().nonnegative(),
+  /** Optional: nothing in the evaluation reads it, so it must not be required of a caller. */
+  cardsAnswered: z.number().int().nonnegative().optional(),
   elapsedFocusMinutes: z.number().nonnegative(),
   subjectiveStrain: z.number().min(1).max(5).optional(),
 })
@@ -30,6 +32,8 @@ export const flowStateEvaluationSchema = z.object({
   zone: ultradianFlowZoneSchema,
   flowScore: z.number().min(0).max(100),
   challengeSkillRatio: z.number().positive(),
+  /** False when no latency was given: the ratio above is then the neutral 1, not a measurement. */
+  latencyKnown: z.boolean(),
   ultradianPhase: z.enum(['peak_focus', 'sustained_effort', 'restorative_break_due']),
   remainingFocusMinutes: z.number().nonnegative(),
   recommendation: z.string(),
@@ -58,7 +62,10 @@ export function evaluateFlowState(telemetry: SessionTelemetry): FlowStateEvaluat
   // Challenge vs Skill Ratio
   // Accuracy < 0.70 indicates challenge > skill.
   // Accuracy > 0.92 indicates skill > challenge.
-  const latencyRatio = averageLatencyMs / Math.max(500, expectedLatencyMs)
+  // Latency is optional. Without it the ratio falls to its neutral 1 rather than to a number nobody
+  // measured, and `latencyKnown` carries that to the surface, which shows the ratio only when real.
+  const latencyKnown = typeof averageLatencyMs === 'number'
+  const latencyRatio = latencyKnown ? averageLatencyMs / Math.max(500, expectedLatencyMs) : 1
   const challengeScore = (1 - accuracy) * 60 + (latencyRatio - 1) * 20 + subjectiveStrain * 4
   const skillScore = accuracy * 80 - Math.max(0, latencyRatio - 1) * 15
 
@@ -122,6 +129,7 @@ export function evaluateFlowState(telemetry: SessionTelemetry): FlowStateEvaluat
     zone,
     flowScore: Math.min(100, Math.max(0, flowScore)),
     challengeSkillRatio: Math.round(challengeSkillRatio * 100) / 100,
+    latencyKnown,
     ultradianPhase,
     remainingFocusMinutes: Math.round(remainingFocusMinutes),
     recommendation,

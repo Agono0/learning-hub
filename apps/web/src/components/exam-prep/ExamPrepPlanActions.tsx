@@ -6,6 +6,8 @@ import { apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { reviewHref, weeklyTemplateInput, type ExamPrepResponse } from './types'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-prep-lane-catalogs'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 type Deadline = { title: string; date: string; courseId?: number }
@@ -22,6 +24,7 @@ export function ExamPrepPlanActions({
   onExamSaved: (id: number) => void
   onSavingChange: (saving: boolean) => void
 }) {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [minutes, setMinutes] = useState('180')
   const [restDay, setRestDay] = useState('')
@@ -31,7 +34,7 @@ export function ExamPrepPlanActions({
   const [examSaved, setExamSaved] = useState(false)
   const [error, setError] = useState('')
   const [uncertainExam, setUncertainExam] = useState(false)
-  const firstDay = result.plan?.days.find((day) => !day.rest && day.reviews.length > 0)
+  const firstDay = result.plan?.days?.find((day) => !day.rest && day.reviews?.length > 0)
 
   async function saveDeadline() {
     if (!newExam || saving || uncertainExam) return
@@ -192,7 +195,7 @@ export function ExamPrepPlanActions({
             <div
               className="space-y-2"
               role="group"
-              lang="en" aria-label="Confirm weekly template replacement"
+              aria-label={t('exam.profiles.confirmTemplate')}
             >
               <p className="text-sm font-medium">
                 Replace the saved template with {minutes} minutes per week for all active courses?

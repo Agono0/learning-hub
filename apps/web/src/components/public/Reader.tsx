@@ -491,7 +491,7 @@ export function ReaderBlocks({
           const checked = block.props.checked === true
           return (
             <p id={block.id} key={block.id} className="my-1 flex items-start" dir="auto">
-              <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
               </label>
               <span className={checked ? 'line-through opacity-70' : undefined}>

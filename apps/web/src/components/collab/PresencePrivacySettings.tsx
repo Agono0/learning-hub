@@ -41,7 +41,7 @@ export function PresencePrivacySettings({
         return (
           <label
             key={key}
-            className="mt-2 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300"
+            className="mt-2 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 py-0.5 [@media(pointer:coarse)]:min-h-11"
           >
             <input
               type="checkbox"

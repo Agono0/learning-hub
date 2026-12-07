@@ -11,7 +11,7 @@
 import { z } from 'zod'
 import { listOperatorActions, operatorActionCounts } from '@learning-hub/db/repos/operator-actions'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireSeat } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
 // The workspace is required, not optional. It was optional while this route listed every workspace
 // at once, which meant the seat check below could only run when the caller happened to pass one - a
@@ -24,6 +24,7 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, querySchema)
   requireSeat(principal, query.workspaceId)
   const rows = listOperatorActions({ target: query.workspaceId, limit: query.limit })

@@ -23,6 +23,7 @@ import {
   changedSourceLines,
   findingsFor,
   isHardcodedCopy,
+  isSourcePath,
   literalsOnLine,
 } from './check-source-literals.mjs'
 
@@ -38,8 +39,8 @@ function scratch(files) {
   return root
 }
 
-function run(root, extraEnv = {}) {
-  const result = spawnSync(process.execPath, [SCRIPT], {
+function run(root, extraEnv = {}, args = []) {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
     env: { ...process.env, LH_GATE_ROOT: root, ...extraEnv },
     encoding: 'utf8',
     cwd: HERE,
@@ -94,10 +95,75 @@ test('a sentence is copy and a class list is not', () => {
   assert.equal(isHardcodedCopy('Save your changes before you leave.'), true)
   assert.equal(isHardcodedCopy('Card 1 of 9'), true)
   assert.equal(isHardcodedCopy('text-sm font-medium text-secondary'), false)
+  // A Tailwind variant can carry an at-rule, and the class list is still not copy (#5246).
+  assert.equal(
+    isHardcodedCopy(
+      'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11',
+    ),
+    false,
+  )
+  assert.equal(
+    isHardcodedCopy('transition-[color,background-color,outline-color,text-decoration-color]'),
+    false,
+  )
   assert.equal(isHardcodedCopy('Save'), false)
   assert.equal(isHardcodedCopy('{n} due'), false)
   assert.equal(isHardcodedCopy("t('ok.title')"), false)
   assert.equal(isHardcodedCopy('https://example.com/a b'), false)
+})
+
+test('a class list behind a Tailwind arbitrary variant is not copy', () => {
+  // The three lines that had to be hoisted into a module constant to get past this gate, verbatim
+  // from the touch-target sweep (AdaptiveExamStudio:455, ConstellationStudio:663 and :679). The
+  // coarse-pointer floor is a bracketed variant, which is the shape the class-list test missed.
+  const lines = [
+    "                  'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 h-6 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',",
+    "                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',",
+  ]
+  for (const line of lines) assert.deepEqual(literalsOnLine(line), [], line)
+  assert.equal(
+    isHardcodedCopy('sm:flex dark:bg-white [@media(pointer:coarse)]:min-h-11 @container/main:p-2'),
+    false,
+  )
+})
+
+test('the variant exemption is a shape, not a hole: prose with a parenthetical is still copy', () => {
+  // A parenthetical in a line is what a looser token shape would have swallowed, so the control is
+  // a sentence that carries one, in the same quoted-and-comma shape the class list arrives in.
+  assert.equal(isHardcodedCopy('Click (twice) to save'), true)
+  assert.equal(isHardcodedCopy('see (below) for details.'), true)
+  assert.equal(isHardcodedCopy('see (below), for details'), true)
+  // The finding carries the sentence, not the quotes and comma it arrived in: main's literalsOnLine
+  // reports the literal's text. The control is that the sentence is found at all.
+  assert.deepEqual(literalsOnLine("  'Save your changes before you leave.',").map((f) => f.text), [
+    'Save your changes before you leave.',
+  ])
+  assert.deepEqual(literalsOnLine("  'see (below), for details',").map((f) => f.text), [
+    'see (below), for details',
+  ])
+})
+
+test('a coarse-target class inside a class helper is not copy, and prose beside it is', () => {
+  const src = [
+    'export function Tabs() {',
+    '  return (',
+    '    <button',
+    '      className={cx(',
+    "        'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11 transition-[color,background-color]',",
+    '        active,',
+    '      )}',
+    '    >',
+    "      {t('tabs.twod')}",
+    '    </button>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null), [])
+  const withProse = src.replace('        active,', '        See the notes before you continue.')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', withProse, null).map((f) => f.line),
+    [6],
+  )
 })
 
 test('the five copy attributes are read and a lookalike is not', () => {
@@ -322,4 +388,125 @@ test('the copy lines the construct rule went quiet on are read', () => {
     if (!findingsFor(file, src, null).some((finding) => finding.text === text)) missing.push(`${file}: ${text}`)
   }
   assert.deepEqual(missing, [])
+})
+
+test('an optional type member is a member, not a sentence', () => {
+  const src = [
+    'export interface MagnetProps {',
+    '  children: React.ReactNode',
+    '  /** How far outside the child box the pointer still pulls, in px. */',
+    '  padding?: number',
+    '  strength?: number',
+    '  className?: string',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/components/Magnet.tsx', src, null), [])
+})
+
+test('a type member whose right-hand side is words is still copy', () => {
+  const src = ['interface Copy {', '  note?: Click the cross icon to dismiss', '}'].join('\n')
+  assert.equal(findingsFor('apps/web/src/components/Copy.tsx', src, null).length, 1)
+})
+
+test('a quoted class list is a class list, not a sentence', () => {
+  const grid =
+    "        'grid w-full grid-cols-2 items-stretch gap-1 rounded-lg border border-(--glass-border) p-1 sm:flex',"
+  assert.deepEqual(literalsOnLine(grid), [])
+  const focus =
+    "        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',"
+  assert.deepEqual(literalsOnLine(focus), [])
+})
+
+test('a quoted sentence with spaces is still copy', () => {
+  // The unwrapping must not turn "quoted" into "class list": a quoted Tailwind list is not copy, and
+  // a quoted sentence is. This one asserts the count, so it passes on both gates and proves the
+  // narrowing did not open a hole rather than describing the finding text.
+  assert.equal(literalsOnLine("        'Save your changes before you leave.',").length, 1)
+  assert.equal(literalsOnLine("  'Please confirm you want to delete this page',").length, 1)
+})
+
+test('a JSX text node is still copy after the narrowing', () => {
+  assert.deepEqual(
+    literalsOnLine('<p className="text-sm">Card 1 of 9</p>').map((f) => f.text),
+    ['Card 1 of 9'],
+  )
+})
+
+test('a .ts handler is read, because a handler has no JSX for the other shapes to see', () => {
+  const src = [
+    "import { NextResponse } from 'next/server'",
+    'export async function POST() {',
+    "  return NextResponse.json({ error: 'Please try again later' }, { status: 503 })",
+    '}',
+  ].join('\n')
+  const found = findingsFor('apps/web/src/server/handlers/x/route.ts', src, null)
+  assert.deepEqual(
+    found.map((hit) => hit.text),
+    ['Please try again later'],
+    `a handler sentence was not read: ${JSON.stringify(found)}`,
+  )
+})
+
+test('a quoted registration key in a .ts file is a name, not copy', () => {
+  const src = [
+    'registerLaneCatalogs({',
+    "  'l23-original-ideas': en_l23_original_ideas,",
+    '})',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/app/ideas/ideas-lane-catalogs.ts', src, null), [])
+})
+
+test('the generated surface subsets are out of scope, because they hold catalog values', () => {
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/src-components--x.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.ts'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.tsx'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.d.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.test.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.js'), false)
+})
+
+test('the run names the base and what it read, split by extension', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-git-'))
+  const git = (...args) =>
+    spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+  git('init', '-q')
+  writeFileSync(join(root, 'README.md'), 'x\n')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  mkdirSync(join(root, 'apps/web/src'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/thing.ts'),
+    "export const message = 'Please try again later'\n",
+  )
+  git('add', '-A')
+  git('commit', '-qm', 'a handler line')
+  const { status, out } = run(root, {}, ['--base', 'HEAD~1'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /1 changed source file\(s\) against HEAD~1 \(0 \.tsx, 1 \.ts\)/)
+  assert.notEqual(status, 0, `a .ts sentence was read and the gate exited 0:\n${out}`)
+})
+
+test('--all reads the whole tree and finds a planted sentence without any diff', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root, {}, ['--all'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /--all, so every source file is read/)
+  assert.notEqual(status, 0, out)
+  assert.match(out, /Bad\.tsx:2/)
+})
+
+test('an empty diff says nothing was compared instead of claiming a clean tree', () => {
+  const root = scratch(CLEAN)
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
+  const { status, out } = run(root, { CI_BASE: 'main' })
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+  assert.match(out, /0 files compared/)
+  assert.doesNotMatch(out, /no new hardcoded strings/)
 })

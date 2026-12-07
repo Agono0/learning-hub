@@ -500,7 +500,7 @@ export function CognitiveApprenticeshipStudio() {
                 setSelectedSuiteId(e.target.value)
                 handleReset()
               }}
-              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
               {Object.values(suites).map((s) => (
                 <option key={s.id} value={s.id}>
@@ -630,7 +630,7 @@ export function CognitiveApprenticeshipStudio() {
                       isSelected
                         ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 text-ac-text dark:text-indigo-400 ring-1 ring-indigo-500/40'
                         : isObserved
-                          ? 'border-emerald-500/30 bg-white dark:bg-(--hub-panel) text-strong hover:bg-neutral-100/40 dark:hover:bg-(--hub-panel-2)/40'
+                          ? 'border-emerald-500/30 bg-(--glass-bg) text-strong hover:bg-neutral-100/40 dark:hover:bg-(--hub-panel-2)/40'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 text-tertiary hover:bg-white dark:hover:bg-(--hub-panel)'
                     }`}
                   >
@@ -821,7 +821,7 @@ export function CognitiveApprenticeshipStudio() {
                                 ? opt.tacitAlignmentScore >= 0.8
                                   ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40 text-strong'
                                   : 'border-amber-500 bg-amber-500/10 ring-1 ring-amber-500/40 text-strong'
-                                : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:bg-neutral-100/40 dark:hover:bg-(--hub-panel-2)/40 text-strong'
+                                : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-neutral-100/40 dark:hover:bg-(--hub-panel-2)/40 text-strong'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
@@ -868,7 +868,7 @@ export function CognitiveApprenticeshipStudio() {
                           setOpenArticulationTexts((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
                         placeholder={p.openArticulationScaffold}
-                        className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 text-xs text-strong placeholder:text-tertiary/60 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                        className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs text-strong placeholder:text-tertiary/60 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                       />
                     </div>
                   </Panel>
@@ -980,7 +980,7 @@ export function CognitiveApprenticeshipStudio() {
                       key={pr.id}
                       className={`rounded-xl border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isUnlocked
-                          ? 'border-emerald-500/40 bg-white dark:bg-(--hub-panel) shadow-sm'
+                          ? 'border-emerald-500/40 bg-(--glass-bg) shadow-sm'
                           : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-50 dark:bg-(--hub-panel-2) opacity-75'
                       }`}
                     >

@@ -38,7 +38,6 @@ registerLaneCatalogs({
     "l6.studyTimer.stillOpen.row": "still open",
     "l6.studyTimer.stillOpen.title": "A session is still open",
     "l6.studyTimer.subtitle": "Work in intervals with short breaks. Break time is never counted as study time.",
-    "l6.studyTimer.title": "Study timer",
     "l6.studyTimer.todayEmpty": "No study sessions yet today.",
     "l6.studyTimer.todayTitle": "Today",
     "l6.studyTimer.total": "{n} min studied today.",

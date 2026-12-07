@@ -33,7 +33,7 @@ import { Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import { sendQueuedNote } from '@/lib/feedback-send'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 const QUEUE_KEY = 'course-feedback-queue'
@@ -174,7 +174,7 @@ export function UnitFeedbackAction({
         value={edition}
         onChange={(e) => setEdition(e.target.value)}
       />
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={shareName}

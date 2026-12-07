@@ -73,6 +73,7 @@ registerLaneCatalogs({
     "studios.clt.ratio": "Challenge/Skill Ratio:",
     "studios.clt.scaffoldDesc": "Reduces intrinsic cognitive load by staging element interactivity into 3 distinct pedagogical phases.",
     "studios.clt.scaffoldTitle": "Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum",
+    "studios.clt.scheduleProjection": "The intervals this scenario would schedule, not a grading control.",
     "studios.clt.simTitle": "Simulated FSRS Flashcard Review with Cognitive Modulation",
     "studios.clt.solutionKey": "Verified Solution Key & Automated Schema:",
     "studios.clt.stability": "Stability Multiplier (S)",

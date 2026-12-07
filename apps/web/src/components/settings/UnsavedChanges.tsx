@@ -9,6 +9,7 @@
  */
 import React, { useEffect } from 'react'
 import { applyMode, unsavedWarning, type SettingPage } from '@learning-hub/core/state/apply'
+import StatusMark from '@/components/reactbits/StatusMark/StatusMark'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -43,7 +44,14 @@ export function UnsavedChanges({
       data-unsaved-warning
       className="mt-2 flex flex-wrap items-center gap-3 text-sm"
     >
-      <span>{t(warning.key, warning.params)}</span>
+      {/* React Bits `Status Mark`: the ring is the state, the sentence is still the text. Pending
+          draws the idle ring; a page that applies immediately shows the completed mark. Under
+          reduced motion the component settles on its final frame on its own (`useReducedMotion`). */}
+      <StatusMark
+        status={pending ? 'pending' : 'done'}
+        size={16}
+        label={t(warning.key, warning.params)}
+      />
       <Button variant="ghost" onClick={onReset}>
         {t('a16.state.reset')}
       </Button>

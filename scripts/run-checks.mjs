@@ -49,6 +49,7 @@ export const MEMBERS = [
   'check:gate-map',
   'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -160,6 +161,10 @@ export const MEMBERS = [
   'check:jsx-scope',
   'check:motion-numbers',
   'check:render-manifest',
+  // A lane that vendors a component writes docs/motion/vendored/<lane>.json; this fails on the same
+  // component in two fragments, the same path in two fragments, or a row whose hash is not the file.
+  'check:vendored',
+  'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
   'check:conflict-markers',

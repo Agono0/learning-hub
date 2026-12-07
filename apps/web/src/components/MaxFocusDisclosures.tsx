@@ -24,6 +24,8 @@ import {
   accessibilityWatcherSupported,
   openAccessibilitySettings,
 } from '@/platform/accessibility-watcher'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
 export interface MaxFocusDisclosuresProps {
   /** Called after the user acknowledges the accessibility disclosure. */
@@ -88,6 +90,7 @@ export function MaxFocusDisclosures({
   onAccessibilityAcknowledged,
   onDeviceAdminAcknowledged,
 }: MaxFocusDisclosuresProps) {
+  const { t } = useAppTranslator()
   const [supported, setSupported] = useState(false)
 
   useEffect(() => {
@@ -97,7 +100,7 @@ export function MaxFocusDisclosures({
   if (!supported) return null
 
   return (
-    <div className="space-y-3" role="group" lang="en" aria-label="Max Focus permission disclosures">
+    <div className="space-y-3" role="group" aria-label={t('s4m.maxfocus.disclosures')}>
       <Callout tone="accent" title="Before you continue — accessibility permission">
         <AccessibilityDisclosureContent />
       </Callout>

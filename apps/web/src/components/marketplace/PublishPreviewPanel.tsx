@@ -107,7 +107,7 @@ export function PublishPreviewPanel({
               <td className="py-0.5 text-end tabular-nums">{formatBytes(entry.bytes)}</td>
             </tr>
           ))}
-          <tr className="border-t border-border">
+          <tr className="border-t border-neutral-200 dark:border-(--hub-border)">
             <td className="pt-1 font-medium">{t('design.preview.total')}</td>
             <td className="pt-1 text-end font-medium tabular-nums">
               {formatBytes(facts.payload.totalBytes)}
@@ -116,7 +116,7 @@ export function PublishPreviewPanel({
         </tbody>
       </table>
 
-      <dl className="mt-3 grid gap-1 border-t border-border pt-2 text-xs">
+      <dl className="mt-3 grid gap-1 border-t border-neutral-200 dark:border-(--hub-border) pt-2 text-xs">
         <Row
           label={t('design.preview.itemsLabel')}
           value={t('design.preview.itemsValue', {
@@ -175,7 +175,7 @@ export function PublishPreviewPanel({
         <p className="mt-2 text-xs text-secondary">{t('design.preview.untracked')}</p>
       )}
 
-      <label className="mt-3 flex items-center gap-2 text-xs">
+      <label className="mt-3 flex items-center gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={confirmed}
