@@ -14,6 +14,7 @@ import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
 import { LastPathTracker } from '@/components/LastPathTracker'
+import { TelemetryBeacon } from '@/components/TelemetryBeacon'
 import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
@@ -137,6 +138,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
         <LastPathTracker />
+        {/* Analytics: a pageview per pathname change and the vitals for it, both inert unless
+            the Umami env is set and privacy.analytics.mode is on. Renders nothing. */}
+        <TelemetryBeacon />
         <RouteTitle />
         {/* The floor the panes refract: a slow palette field plus a pointer pool
             (globals.css .glass-field). Replaces the static .ambient-aura wash. */}
