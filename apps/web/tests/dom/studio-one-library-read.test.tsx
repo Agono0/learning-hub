@@ -18,6 +18,7 @@ vi.mock('@/lib/transport', () => ({
 }))
 
 import { StudioSourcesProvider, useStudioSources } from '@/components/reading/studio/use-studio-sources'
+import { StudioSourcesError } from '@/components/reading/studio/ReadingStudio'
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 
 const seen: Record<string, StudioSource[]> = {}
@@ -89,6 +90,29 @@ describe('studio shelf read (#2378)', () => {
   it('still reads the library for a panel rendered without the studio', async () => {
     render(<Panel name="shelf" />)
     await waitFor(() => expect(screen.getByTestId('shelf').textContent).toBe('1:A slow essay'))
+    expect(apiGet).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a failed shelf read once for the screen, not once per panel', async () => {
+    apiGet.mockRejectedValue(new Error('down'))
+    function Screen() {
+      const { error, reload } = useStudioSources()
+      return (
+        <>
+          <StudioSourcesError error={error} reload={reload} />
+          <Panel name="shelf" />
+          <Panel name="progress" />
+        </>
+      )
+    }
+    render(
+      <StudioSourcesProvider>
+        <Screen />
+      </StudioSourcesProvider>,
+    )
+    await waitFor(() => expect(screen.getByTestId('studio-sources-error')).toBeTruthy())
+    expect(screen.getAllByTestId('studio-sources-error')).toHaveLength(1)
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
     expect(apiGet).toHaveBeenCalledTimes(1)
   })
 })
