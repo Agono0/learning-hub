@@ -12,7 +12,7 @@
  *
  * The failure is the app's one load-failure notice (`LocalizedLoadFailure`), so the sentence, the
  * classification and the retry are the same as every other surface's. `what` is already
- * translated: pass `t('some.title')`, not a raw key, or the reader gets the key.
+ * translated: pass the title already translated, not a raw key, or the reader gets the key.
  */
 import React, { type ReactNode } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
