@@ -5,11 +5,12 @@ const t = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), isTauri: false 
 vi.mock('@/lib/transport', () => t)
 vi.mock('@/platform/permissions', () => ({ requestPermission: vi.fn() }))
 
+import { en as feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 import { checkAndDispatchReminders, deliverNotification } from '@/platform/reminders'
 
 const candidate = {
   kind: 'daily_review',
-  title: 'Review reminder',
+  title: feed['l11b.feed.scope.due'],
   body: '12 cards are waiting',
   actionUrl: '/review',
 } as never
@@ -36,7 +37,7 @@ describe('deliverNotification (browser path)', () => {
     stubNotification('granted')
     expect(await deliverNotification(candidate)).toBe(true)
     expect(shown).toEqual([
-      { title: 'Review reminder', opts: { body: '12 cards are waiting', icon: '/icon-192.png' } },
+      { title: feed['l11b.feed.scope.due'], opts: { body: '12 cards are waiting', icon: '/icon-192.png' } },
     ])
   })
 
@@ -75,7 +76,7 @@ describe('checkAndDispatchReminders', () => {
   it('delivers only the first candidate per run and logs both ledgers', async () => {
     route(plan([candidate, { ...(candidate as object), title: 'second' }]), prefs())
     expect(await checkAndDispatchReminders()).toBe(1)
-    expect(shown.map((s) => s.title)).toEqual(['Review reminder'])
+    expect(shown.map((s) => s.title)).toEqual([feed['l11b.feed.scope.due']])
     expect(logCalls()).toEqual(['/api/notifications/log', '/api/reminders/log'])
     expect(t.apiSend.mock.calls[0]![2]).toMatchObject({
       channel: 'review_due',
