@@ -64,6 +64,7 @@ registerLaneCatalogs({
     "vaultitems.history.noAccess": "You cannot see this item",
     "vaultitems.history.noWrite": "You can read this item but not change it, so a version cannot be restored",
     "vaultitems.history.pinLimit": "You can pin up to {max} versions",
+    "vaultitems.history.pinAction": "Pin this version",
     "vaultitems.history.pinned": "Pinned, so the count never removes it",
     "vaultitems.history.queued": "Will download when you are back online",
     "vaultitems.history.restoreAction": "Restore this version",

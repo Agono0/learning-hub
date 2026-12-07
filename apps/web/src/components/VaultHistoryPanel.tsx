@@ -24,6 +24,11 @@
  *    edges. Both sentences already live in the catalog; the panel's job is to stop dropping them.
  *    Neither control is disabled without a reason: a person who cannot pin is told, at the control
  *    they pressed, why and what the number is.
+ * 9. The pin control says what pressing it does (`vaultitems.history.pinAction`), and the sentence
+ *    that explains a pin (`vaultitems.history.pinned`) is only ever a badge on a row that is pinned.
+ *    The control used to wear that sentence, which made an unpinned row read as a pinned one and,
+ *    once the row was too wide for the column, left the sentence on a line of its own under the
+ *    list where it looked like a summary of nothing.
  */
 import React, { useEffect, useState } from 'react'
 import {
@@ -211,7 +216,7 @@ export function VaultHistoryPanel({
                     data-testid="vault-history-pin"
                     onClick={() => pin(entry.version)}
                   >
-                    {t('vaultitems.history.pinned')}
+                    {t('vaultitems.history.pinAction')}
                   </Button>
                 ) : null}
                 {onRestore ? (
