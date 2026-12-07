@@ -1136,13 +1136,18 @@ function main(argv) {
   }
 
   if (files.length === 0) {
-    // Nothing was compared. Two cases, and they are not the same answer:
+    // Nothing was compared, and the exit depends on which kind of nothing it was. Three cases:
     //
-    // - the diff held source-shaped files under a source root and every one of them is filtered out
-    //   (a test, a generated subset, a `.d.ts`, a strings module): the gate was asked about files it
-    //   cannot read, which is COULD-NOT-RUN, not a pass (#5853).
-    // - the diff held no source at all (docs, generated output): there was genuinely nothing to
-    //   compare, and a clean exit is the honest one.
+    // 1. The range cannot be determined: no base, a broken caller, an unparseable diff. Exit 2. A
+    //    gate that does not know what to compare must not answer.
+    // 2. The range is real and empty because this gate's own rules excluded every file the diff
+    //    touched. Exit 0, and the line names each file, the rule that took it and the count per
+    //    rule: one rule taking a whole diff is the shape a bad pattern has. #5853 made this exit 2;
+    //    that protection lives in the line now, which is where it belongs.
+    // 3. A repo-wide scan that finds none of the thing that must always exist. That is not a diff
+    //    at all, and an empty result there means the tool broke or a root moved, so it stays exit 2
+    //    and the line names what it scanned. `check:asset-paths` and `check:key-route-ratchet` are
+    //    this case, and reading them as case 2 is the mistake to avoid.
     const excluded = wholeTree ? [] : filteredSourceFiles(base)
     if (excluded && excluded.length > 0) {
       // The gate read the diff and applied its own rules to every file in it, and they all said no.
