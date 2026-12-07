@@ -63,7 +63,7 @@ const field =
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
-export function CanvasWorkspace() {
+export function CanvasWorkspace({ showBack = true }: { showBack?: boolean } = {}) {
   const { ask, confirmDialog } = useConfirm()
   const { t } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState('')
@@ -263,11 +263,13 @@ export function CanvasWorkspace() {
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
       <h1 className="mb-3 text-2xl font-semibold">{t('vault.canvases.link')}</h1>
-      <p className="mb-3 text-sm">
-        <a className="underline" href="/p">
-          {t('vault.canvas.back')}
-        </a>
-      </p>
+      {showBack ? (
+        <p className="mb-3 text-sm">
+          <a className="underline" href="/p">
+            {t('vault.canvas.back')}
+          </a>
+        </p>
+      ) : null}
       {msg && (
         <p
           role={msg.error ? 'alert' : 'status'}
