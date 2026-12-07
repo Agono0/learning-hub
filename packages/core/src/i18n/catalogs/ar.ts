@@ -1101,7 +1101,7 @@ export const ar: Record<string, string> = {
   'command.notes.daily.open': 'فتح ملاحظة اليوم',
   'command.notes.graph.open': 'فتح عرض الرسم البياني',
   // كل أمر يعلنه الكتالوج له عنوان، فلا تعرض لوحة الأوامر صفًا فارغًا أو معرّفًا خامًا (#5110).
-  'command.notes.create': 'إنشاء ملاحظة',
+  'command.notes.create': 'ملاحظة جديدة',
   'command.notes.rename': 'إعادة تسمية الملاحظة',
   'command.notes.move': 'نقل الملاحظة',
   'command.notes.delete': 'حذف الملاحظة',

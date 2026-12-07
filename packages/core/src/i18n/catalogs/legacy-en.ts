@@ -1102,7 +1102,7 @@ export const LEGACY_EN: Record<string, string> = {
   'command.notes.graph.open': 'Open graph view',
   // Every command the catalog declares gets a title, so the palette never shows a blank row
   // or a raw id (#5110).
-  'command.notes.create': 'Create note',
+  'command.notes.create': 'New note',
   'command.notes.rename': 'Rename note',
   'command.notes.move': 'Move note',
   'command.notes.delete': 'Delete note',
