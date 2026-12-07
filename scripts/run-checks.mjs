@@ -79,6 +79,10 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The literal a component hands to a translate call has to exist in the catalog. This file was
+  // named like a gate and could not run as one - plain `node` refused its extensionless catalog
+  // import - so nothing in the runner ever asked the question. It runs under tsx with --strict.
+  'check:i18n-keys',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
   // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
   // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
@@ -97,6 +101,7 @@ export const MEMBERS = [
   // the file that declares it, a one-line catalog counts, an object literal outside the call does
   // not, and a key one test declares does not cover a sibling test that asks for it.
   'check:i18n-keys-used:test',
+  'check:i18n-keys:test',
   // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
   // union of literals or an array of ids the file states, with every member a key, and never through
   // a prefix.

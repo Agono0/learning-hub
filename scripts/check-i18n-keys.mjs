@@ -12,6 +12,12 @@
  * Deliberately not attempted here: catalog keys with no caller (a different, noisier question) and
  * keys built from a template literal, which are counted and reported separately as unresolved.
  *
+ * This is a runner member, `check:i18n-keys`, and the runner passes `--strict`, so the question is
+ * asked where the other gates are instead of only inside the three checks that import it. It has to
+ * run under `tsx`: the catalog it compares against is TypeScript and imports its siblings without an
+ * extension, which plain `node` refuses. It reads `LH_GATE_ROOT` like the other gates, so a test can
+ * point it at a scratch tree.
+ *
  *   npx tsx scripts/check-i18n-keys.mjs
  *   npx tsx scripts/check-i18n-keys.mjs --write-baseline
  *   npx tsx scripts/check-i18n-keys.mjs --strict
@@ -20,15 +26,25 @@ import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from '
 import { join, resolve, relative } from 'node:path'
 import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
 import { ar as wholeArabic } from '../packages/core/src/i18n/catalogs/ar.ts'
+import { gateRoot } from './lib/baseline-paths.mjs'
 
-const ROOT = resolve(import.meta.dirname, '..')
+const ROOT = gateRoot(resolve(import.meta.dirname, '..'))
 const BASELINE = join(ROOT, 'scripts/i18n-keys-missing-baseline.json')
 const strict = process.argv.includes('--strict')
 const writeBaseline = process.argv.includes('--write-baseline')
 
 const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9-]*)+$/
 const EXT = /\.(ts|tsx|js|mjs|json|css|md|png|svg|webp|woff2?)$/
-const SKIP_DIR = new Set(['node_modules', 'dist', '.next', 'coverage', '.turbo', 'out', 'build', '.git'])
+const SKIP_DIR = new Set([
+  'node_modules',
+  'dist',
+  '.next',
+  'coverage',
+  '.turbo',
+  'out',
+  'build',
+  '.git',
+])
 
 const catalog = new Set(Object.keys(wholeEnglish))
 const arCatalog = new Set(Object.keys(wholeArabic))
@@ -44,7 +60,10 @@ function walk(dir, out = []) {
   return out
 }
 
-const files = [...walk(join(ROOT, 'apps')), ...walk(join(ROOT, 'packages'))]
+const files = [
+  ...(existsSync(join(ROOT, 'apps')) ? walk(join(ROOT, 'apps')) : []),
+  ...(existsSync(join(ROOT, 'packages')) ? walk(join(ROOT, 'packages')) : []),
+]
 
 // A literal counts as an emission site when it is handed to a translate call or sits in a
 // key list. Everything else key-shaped is reported separately: it may be a spec id, a CSS
@@ -55,8 +74,8 @@ const KEYISH_NAME = /(?:^|_)(?:KEY|KEYS)$/
 const STORAGE_USE = /(?:localStorage|sessionStorage|indexedDB|document\.cookie)/
 const TEMPLATE_KEY = /`[a-z][a-z0-9]*(\.[a-z0-9-]*)*\.\$\{/
 
-const missing = []        // {file, line, key, emission:boolean}
-const dynamic = []        // {file, line, sample}
+const missing = [] // {file, line, key, emission:boolean}
+const dynamic = [] // {file, line, sample}
 let literalCount = 0
 let keyShaped = 0
 
@@ -69,14 +88,16 @@ for (const file of files) {
   let keyArray = false
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
-    const arrDecl = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\[\s*$/.exec(line)
+    const arrDecl =
+      /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\[\s*$/.exec(line)
     if (arrDecl || /^\s*(?:keys|key|labelKeys|valueKeys)\s*:\s*\[\s*$/.test(line)) keyArray = true
     if (keyArray && /^\s*\]/.test(line)) keyArray = false
     // import and export-from specifiers are module paths, never keys
     if (/^\s*(import|export)\b/.test(line) && /\bfrom\b/.test(line)) continue
     if (/^\s*\/\//.test(line)) continue
 
-    if (TEMPLATE_KEY.test(line)) dynamic.push({ file: rel, line: i + 1, sample: line.trim().slice(0, 120) })
+    if (TEMPLATE_KEY.test(line))
+      dynamic.push({ file: rel, line: i + 1, sample: line.trim().slice(0, 120) })
 
     const re = /(['"])((?:[^'"\\]|\\.)*)\1/g
     let m
@@ -92,9 +113,14 @@ for (const file of files) {
       else if (keyArray && /^\s*['"]/.test(line)) emission = 'list'
       else {
         const lm = EMIT_LIST.exec(before)
-        if (lm && KEYISH_NAME.test(lm[1] ?? '') && !/STORAGE|DEVICE|CACHE|COOKIE/.test(lm[1] ?? '')) {
+        if (
+          lm &&
+          KEYISH_NAME.test(lm[1] ?? '') &&
+          !/STORAGE|DEVICE|CACHE|COOKIE/.test(lm[1] ?? '')
+        ) {
           const name = lm[1]
-          const storageUse = new RegExp(`\\.(?:get|set|remove)Item\\(\\s*${name}\\b`).test(src) ||
+          const storageUse =
+            new RegExp(`\\.(?:get|set|remove)Item\\(\\s*${name}\\b`).test(src) ||
             /STORAGE|DEVICE|CACHE|COOKIE/.test(name)
           emission = storageUse ? false : 'list'
         }
@@ -127,7 +153,9 @@ const topFiles = [...byFile.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15)
 console.log(`catalog keys: ${catalog.size}`)
 console.log(`files scanned: ${files.length}`)
 console.log(`string literals: ${literalCount}   key-shaped: ${keyShaped}`)
-console.log(`ratcheted (literal passed to a translate call): ${emitted.length} occurrences, ${byKey.size} distinct keys`)
+console.log(
+  `ratcheted (literal passed to a translate call): ${emitted.length} occurrences, ${byKey.size} distinct keys`,
+)
 console.log(`reported, not ratcheted (literal in a *_KEY list): ${listSourced.length}`)
 console.log(`excluded: defined in a local map in the same file, renders today: ${localOnly.length}`)
 console.log(`reported but not counted (not at an emission site): ${other.length}`)
@@ -146,13 +174,24 @@ const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8'
 if (writeBaseline) {
   writeFileSync(
     BASELINE,
-    JSON.stringify({ generatedAt: new Date().toISOString().slice(0, 10), occurrences: emitted.length, distinct: byKey.size, keys: [...byKey.keys()].sort() }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString().slice(0, 10),
+        occurrences: emitted.length,
+        distinct: byKey.size,
+        keys: [...byKey.keys()].sort(),
+      },
+      null,
+      2,
+    ) + '\n',
   )
   console.log(`\nbaseline written: ${emitted.length} occurrences, ${byKey.size} distinct`)
 } else if (baseline) {
   console.log(`\nbaseline: ${baseline.occurrences} occurrences, ${baseline.distinct} distinct`)
   if (emitted.length > baseline.occurrences) {
-    console.log(`ratchet: ${emitted.length - baseline.occurrences} new occurrence(s) above the baseline`)
+    console.log(
+      `ratchet: ${emitted.length - baseline.occurrences} new occurrence(s) above the baseline`,
+    )
     if (strict) process.exit(1)
   }
 } else if (strict) {
