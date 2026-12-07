@@ -25,7 +25,8 @@ import {
 } from '@learning-hub/core/focus/long/extension'
 import { crossedMidnight, splitAcrossDays } from '@learning-hub/core/focus/long/day-boundary'
 import { contrastRatio, focusScene } from '@learning-hub/core/focus/scene'
-import { formatAppNumber } from '@/lib/format'
+import { currentNumerals, formatAppNumber } from '@/lib/format'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -453,7 +454,9 @@ export function FocusDayTotals({
         <ul className="space-y-1 text-xs text-secondary">
           {totals.map(([day, minutes]) => (
             <li key={day} className="flex items-center justify-between gap-3">
-              <span>{day}</span>
+              {/* The stored key is a calendar day, not a date to print: read as `2026-12-07` it
+                  disagrees with every other date on the page, which says "December 7, 2026". */}
+              <span>{formatCalendarDay(day, locale ?? currentAppLocale(), currentNumerals())}</span>
               <span className="tabular-nums">
                 {t('c4.scene.dayTotals.row', { minutes: minutes })}
               </span>
