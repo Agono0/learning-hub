@@ -4,61 +4,92 @@
  * How a right-to-left locale is handled (spec 25, T4).
  *
  * The questions are "which digits will this show", "what mirrors", and "what does changing the
- * language cost". The panel puts the case in front of `directionFacts` and shows the answer with
- * the rule behind it. Nothing is stored and nothing is sent.
+ * language cost". The panel puts the case in front of `directionFactParts` and shows the answer
+ * with the rule behind it. Every sentence comes from the `l8d-platform` lane in the reader's
+ * language; this file composes no English of its own. Nothing is stored and nothing is sent.
  */
 import { useCallback, useMemo, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
+  contextKey,
   defaultDirectionCase,
-  directionFacts,
-  directionSummary,
+  directionFactParts,
   type DirectionCase,
+  type DirectionFactPart,
 } from '@/lib/platform-direction-facts'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 import type { DigitContext } from '@learning-hub/core/platform-rtl'
 
-const CONTEXTS: Array<{ id: DigitContext; label: string }> = [
-  { id: 'user-content', label: 'Text the person typed' },
-  { id: 'ui-counter', label: 'An interface counter' },
-  { id: 'code-or-id', label: 'A code, an ID or a pairing string' },
-]
+const CONTEXTS: DigitContext[] = ['user-content', 'ui-counter', 'code-or-id']
+
+/**
+ * A parameter that names another catalog key is translated here; one that is a value the rule
+ * returned (a locale, a format, a number) is passed through untouched.
+ */
+function localize(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  params: DirectionFactPart['params'],
+): Record<string, string | number> {
+  const out: Record<string, string | number> = {}
+  for (const [name, value] of Object.entries(params)) {
+    out[name] =
+      typeof value === 'string' && /^(word|fact|context)\./.test(value)
+        ? t(`platform.direction.${value}`)
+        : value
+  }
+  return out
+}
 
 export function PlatformDirectionPanel() {
+  const { t, dir } = useAppTranslator()
   const [input, setInput] = useState<DirectionCase>(() => defaultDirectionCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => directionFacts(input), [input])
+  const parts = useMemo(() => directionFactParts(input), [input])
+
+  const label = useCallback(
+    (part: DirectionFactPart) =>
+      t(`platform.direction.${part.labelKey}`, localize(t, part.params)),
+    [t],
+  )
+  const value = useCallback(
+    (part: DirectionFactPart) =>
+      t(`platform.direction.${part.valueKey}`, localize(t, part.params)),
+    [t],
+  )
 
   const copy = useCallback(async () => {
+    const text = [
+      t('platform.direction.summaryTitle'),
+      ...parts.map((part) => `${label(part)}: ${value(part)} (${part.rule})`),
+    ].join('\n')
     try {
-      await navigator.clipboard.writeText(directionSummary(input))
+      await navigator.clipboard.writeText(text)
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [parts, label, value, t])
 
   return (
     <Panel
-      title="A right-to-left interface"
+      title={t('platform.direction.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.direction.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does with direction, digits and a language change, and the rule
-        behind each answer. Nothing here is stored, sent, or changed.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.direction.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Digits for</span>
+          <span className="text-tertiary">{t('platform.direction.digitsFor')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.context}
@@ -70,14 +101,14 @@ export function PlatformDirectionPanel() {
             }
           >
             {CONTEXTS.map((context) => (
-              <option key={context.id} value={context.id}>
-                {context.label}
+              <option key={context} value={context}>
+                {t(`platform.direction.context.${contextKey(context)}`)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Interface numerals</span>
+          <span className="text-tertiary">{t('platform.direction.numerals')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.localeNumerals}
@@ -87,7 +118,7 @@ export function PlatformDirectionPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">A number, as typed</span>
+          <span className="text-tertiary">{t('platform.direction.numberInput')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.numberInput}
@@ -98,21 +129,23 @@ export function PlatformDirectionPanel() {
         </label>
       </div>
 
-      <dl className="grid gap-2 text-sm sm:grid-cols-2">
-        {facts.map((fact) => (
-          <div key={fact.key} className="flex flex-col gap-0.5">
-            <dt className="text-tertiary">{fact.label}</dt>
-            <dd>{fact.value}</dd>
-            <dd className="text-xs text-tertiary">{fact.rule}</dd>
+      <dl className="grid gap-2 text-sm sm:grid-cols-2" dir={dir}>
+        {parts.map((part) => (
+          <div key={part.key} className="flex flex-col gap-0.5">
+            <dt className="text-tertiary">{label(part)}</dt>
+            <dd>{value(part)}</dd>
+            <dd className="text-xs text-tertiary" dir="ltr">
+              {part.rule}
+            </dd>
           </div>
         ))}
       </dl>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('platform.direction.copied')}</Callout>
+      ) : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.direction.clipboard')}</Callout>
       ) : null}
     </Panel>
   )

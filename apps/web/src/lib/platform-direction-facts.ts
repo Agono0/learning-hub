@@ -25,11 +25,17 @@ import {
   type DigitContext,
 } from '@learning-hub/core/platform-rtl'
 
-/** One line of the answer: what was decided, and which rule decided it. */
-export interface DirectionFact {
+/** One line of the answer, as catalog keys and parameters: no English is composed here. */
+export interface DirectionFactPart {
+  /** Stable id for the row, and the suffix of its label and value keys. */
   key: string
-  label: string
-  value: string
+  /** Catalog key suffix under `platform.direction.` for the label. */
+  labelKey: string
+  /** Catalog key suffix under `platform.direction.` for the value. */
+  valueKey: string
+  /** Values the value sentence interpolates. */
+  params: Record<string, string | number>
+  /** The rule that decided the answer: an id, not copy, so it is never translated. */
   rule: string
 }
 
@@ -52,69 +58,86 @@ export function defaultDirectionCase(): DirectionCase {
   }
 }
 
-const DIGIT_TEXT: Record<DigitContext, string> = {
-  'user-content': 'As entered: the digits the person typed are the digits stored.',
-  'ui-counter': 'The interface language\u2019s own numerals.',
-  'code-or-id': 'Latin digits, always: a code, an ID or a pairing string never changes shape.',
-}
-
-/** The decisions that depend on the case in front of us. */
-export function directionFacts(input: DirectionCase): DirectionFact[] {
+/**
+ * The same decisions as the panel shows, as keys the catalog owns.
+ *
+ * `directionFacts` used to compose these sentences in English and the panel painted them, which is
+ * why the page that explains a right-to-left interface was the one page guaranteed to stay
+ * left-to-right and English. The sentences now live in the `l8d-platform` lane in both languages
+ * and this file only decides which key and which values answer the case in front of it.
+ */
+export function directionFactParts(input: DirectionCase): DirectionFactPart[] {
   const parsed = parseLocaleNumber(input.numberInput)
+  const digits = digitsFor(input.context, input.localeNumerals)
 
   return [
     {
       key: 'digits',
-      label: `Digits for ${input.context.replace(/-/g, ' ')}`,
-      value: `${DIGIT_TEXT[input.context]} (${digitsFor(input.context, input.localeNumerals)})`,
+      labelKey: 'fact.digits.label',
+      valueKey: `fact.digits.value.${contextKey(input.context)}`,
+      params: { context: `platform.direction.context.${contextKey(input.context)}`, digits },
       rule: 'platform-rtl: digitsFor, PLAT-523',
     },
     {
       key: 'mirroring',
-      label: 'What mirrors',
-      value: `Chrome ${chromeMirrorsInRtl() ? 'mirrors' : 'stays put'}; media content ${mediaContentMirrors() ? 'mirrors too' : 'keeps its own direction'}. The audit runs per release with ${RTL_AUDIT_REFERENCE_LOCALE} as the reference locale.`,
+      labelKey: 'fact.mirroring.label',
+      valueKey: 'fact.mirroring.value',
+      params: {
+        chrome: chromeMirrorsInRtl() ? 'word.mirrors' : 'word.staysPut',
+        media: mediaContentMirrors() ? 'word.mirrorsToo' : 'word.keepsOwn',
+        locale: RTL_AUDIT_REFERENCE_LOCALE,
+      },
       rule: 'platform-rtl: chromeMirrorsInRtl, PLAT-522',
     },
     {
       key: 'missing-string',
-      label: 'A string that is missing',
-      value: `It falls back to ${missingStringFallback()}; a raw key ${rawKeysShip() ? 'can ship' : 'never ships'}, and a partial translation ${partialTranslationReleaseBlocker() ? 'blocks the release' : 'does not block it'}.`,
+      labelKey: 'fact.missing.label',
+      valueKey: 'fact.missing.value',
+      params: {
+        fallback: missingStringFallback(),
+        rawKey: rawKeysShip() ? 'word.canShip' : 'word.neverShips',
+        partial: partialTranslationReleaseBlocker() ? 'word.blocks' : 'word.doesNotBlock',
+      },
       rule: 'platform-rtl: missingStringFallback, PLAT-524',
     },
     {
       key: 'locale-change',
-      label: 'Changing the language',
-      value: `Applies live: a restart is ${localeChangeRequiresRestart() ? 'required' : 'not required'}, and navigation state is ${localeChangeLosesNavigationState() ? 'lost' : 'kept'}.`,
+      labelKey: 'fact.localeChange.label',
+      valueKey: 'fact.localeChange.value',
+      params: {
+        restart: localeChangeRequiresRestart() ? 'word.required' : 'word.notRequired',
+        navState: localeChangeLosesNavigationState() ? 'word.lost' : 'word.kept',
+      },
       rule: 'platform-rtl: localeChangeRequiresRestart, PLAT-525',
     },
     {
       key: 'dates',
-      label: 'Dates and the week',
-      value: `Dates are stored as ${storedDateFormat()}, and the calendar system is display only; the week starts by ${weekStartSource()}, including in pickers.`,
+      labelKey: 'fact.dates.label',
+      valueKey: 'fact.dates.value',
+      params: { format: storedDateFormat(), weekStart: weekStartSource() },
       rule: 'platform-rtl: storedDateFormat, PLAT-527',
     },
     {
       key: 'normalization',
-      label: 'Arabic search normalization',
-      value: `Covers ${ARABIC_NORMALIZATION.join(' and ')}, at index and query time only; it ${normalizationAltersStoredContent() ? 'alters stored content' : 'never alters stored content'}.`,
+      labelKey: 'fact.normalization.label',
+      valueKey: 'fact.normalization.value',
+      params: {
+        list: ARABIC_NORMALIZATION.join(', '),
+        alters: normalizationAltersStoredContent() ? 'word.alters' : 'word.neverAlters',
+      },
       rule: 'platform-rtl: ARABIC_NORMALIZATION, PLAT-528',
     },
     {
       key: 'number-parse',
-      label: `Parsing "${input.numberInput}"`,
-      value:
-        parsed === null
-          ? 'Not a number: it parses to nothing rather than to a guess.'
-          : `Parses to ${parsed}, and is stored canonically rather than in the format it was typed.`,
+      labelKey: 'fact.numberParse.label',
+      valueKey: parsed === null ? 'fact.numberParse.value.nan' : 'fact.numberParse.value.parsed',
+      params: { value: input.numberInput, parsed: parsed ?? 0 },
       rule: 'platform-rtl: parseLocaleNumber, PLAT-529 rule 4',
     },
   ]
 }
 
-/** Every line, in one text block, for a support report the person copies themselves. */
-export function directionSummary(input: DirectionCase): string {
-  return [
-    'How a right-to-left locale is handled',
-    ...directionFacts(input).map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
-  ].join('\n')
+/** The select's option id, as the catalog key suffix that names it. */
+export function contextKey(context: DigitContext): string {
+  return context === 'user-content' ? 'userContent' : context === 'ui-counter' ? 'uiCounter' : 'codeOrId'
 }

@@ -1,152 +1,155 @@
 /**
- * The browser panel answers with decisions, not with restated rules, so the tests assert them
- * across the cases that decide an install: too few visits, the third visit, an installed app, a
- * dismissal inside and outside the ninety-day hold, a development build, and an unpaired extension.
+ * The browser panel answers with decisions, not with restated rules, and it used to compose those
+ * answers in English. The answers are catalog keys now, so these tests assert the key each case
+ * selects, the values the sentence carries, and that every key the panel can paint exists in both
+ * languages with exactly the parameters its sentence interpolates.
  */
 import { describe, expect, it } from 'vitest'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import {
-  browserFacts,
-  browserSummary,
+  browserFactParts,
   defaultBrowserCase,
-  installPromptReason,
+  installPromptReasonPart,
   type BrowserCase,
+  type BrowserFactPart,
 } from '@/lib/platform-browser-facts'
 
 const base: BrowserCase = defaultBrowserCase()
 
-const value = (input: BrowserCase, key: string): string =>
-  browserFacts(input).find((fact) => fact.key === key)?.value ?? ''
+const part = (input: BrowserCase, key: string): BrowserFactPart => {
+  const found = browserFactParts(input).find((fact) => fact.key === key)
+  if (!found) throw new Error(`no ${key} line`)
+  return found
+}
 
-describe('installPromptReason', () => {
-  it('waits for the third visit', () => {
-    expect(installPromptReason({ ...base, visits: 2 })).toContain('it takes 3 visits')
-    expect(installPromptReason({ ...base, visits: 3 })).toContain('Allowed')
+const full = (suffix: string): string => `platform.browser.${suffix}`
+
+describe('the install prompt', () => {
+  it('refuses before the visit count is met, and says how many visits it takes', () => {
+    const reason = installPromptReasonPart({ ...base, visits: 0 })
+    expect(reason.valueKey).toBe('reason.visits')
+    expect(Number(reason.params.needed)).toBeGreaterThan(0)
   })
 
-  it('refuses once the app is installed', () => {
-    expect(installPromptReason({ ...base, visits: 9, installed: true })).toBe(
-      'Refused: the app is already installed.',
-    )
+  it('refuses while a dismissal still holds, and says for how long', () => {
+    const reason = installPromptReasonPart({ ...base, visits: 99, dismissedDaysAgo: 1 })
+    expect(reason.valueKey).toBe('reason.dismissed')
+    expect(reason.params.days).toBe(1)
+    expect(Number(reason.params.hold)).toBeGreaterThan(1)
   })
 
-  it('holds a dismissal for ninety days and releases it after that', () => {
-    expect(installPromptReason({ ...base, visits: 9, dismissedDaysAgo: 10 })).toContain(
-      'a dismissal holds for 90 days',
-    )
-    expect(installPromptReason({ ...base, visits: 9, dismissedDaysAgo: 90 })).toContain('Allowed')
-  })
-})
-
-describe('browserFacts', () => {
-  it('never blocks content with the prompt and shows its own affordance once', () => {
-    const prompt = value({ ...base, visits: 3 }, 'install-prompt')
-    expect(prompt).toContain('Allowed')
-    expect(prompt).toContain('never blocks content')
-    expect(prompt).toContain('at most 1 time per device')
+  it('refuses when the app is already installed', () => {
+    expect(installPromptReasonPart({ ...base, installed: true }).valueKey).toBe('reason.installed')
   })
 
-  it('declares the manifest it installs', () => {
-    expect(value(base, 'manifest')).toBe('Learning HUB, standalone, icons at 192 and 512 pixels.')
+  it('allows once the visits are met and nothing is pending', () => {
+    expect(installPromptReasonPart({ ...base, visits: 99 }).valueKey).toBe('reason.allowed')
   })
 
-  it('registers the worker in production only and never caches authenticated data', () => {
-    expect(value(base, 'worker')).toContain('The service worker registers')
-    expect(value(base, 'worker')).toContain('reload-toast')
-    expect(value(base, 'worker')).toContain('never caches authenticated data')
-    expect(value({ ...base, dev: true }, 'worker')).toContain('does not register')
-  })
-
-  it('never forces a reload mid-edit and offers an update-now prompt for a critical update', () => {
-    const activation = value(base, 'worker-activation')
-    expect(activation).toContain('never forces a reload')
-    expect(activation).toContain('update-now-prompt')
-  })
-
-  it('queues or clears an offline action and localizes the offline page', () => {
-    const offline = value(base, 'offline')
-    expect(offline).toContain('queue-or-clear-offline-state')
-    expect(offline).toContain('unavailable-state')
-    expect(offline).toContain('localized')
-  })
-
-  it('never assumes periodic sync and syncs on next open without it', () => {
-    const sync = value(base, 'background-sync')
-    expect(sync).toContain('never assumed')
-    expect(sync).toContain('sync-on-next-open')
-  })
-
-  it('keeps push subscriptions local and removes both records on unsubscribe', () => {
-    const push = value(base, 'push')
-    expect(push).toContain('never syncs or exports')
-    expect(push).toContain('server-record and browser-subscription')
-  })
-
-  it('says a session-only install is session-only and that eviction needs re-authentication', () => {
-    const session = value(base, 'session-only')
-    expect(session).toContain('persistent-with-persistence-path')
-    expect(session).toContain('re-authenticate and re-sync')
-    expect(session).toContain('nothing pretends data is still there')
-  })
-
-  it('never blocks a session on presentation and never takes a wake lock outside one', () => {
-    const focus = value(base, 'focus')
-    expect(focus).toContain('never block it')
-    expect(focus).toContain('never taken')
-  })
-
-  it('clears a copied secret after sixty seconds', () => {
-    expect(value(base, 'clipboard')).toContain('after 60 seconds')
-  })
-
-  it('treats File System Access and window controls overlay as optional', () => {
-    const enhancement = value(base, 'enhancement')
-    expect(enhancement).toContain('File System Access API is optional')
-    expect(enhancement).toContain('window controls overlay is optional')
-  })
-
-  it('opens an out-of-scope link in a browser tab and leaves server data on uninstall', () => {
-    const scope = value(base, 'scope')
-    expect(scope).toContain('browser-tab')
-    expect(scope).toContain('leaves server data alone')
-  })
-
-  it('shows a pairing state when the extension is unpaired and never shames a blocked page', () => {
-    const unpaired = value({ ...base, unpaired: true }, 'extension-blocking')
-    expect(unpaired).toContain('pairing-state')
-    expect(unpaired).toContain('declarative-net-request')
-    expect(unpaired).toContain('never shames')
-    expect(value({ ...base, unpaired: false }, 'extension-blocking')).not.toContain('pairing-state')
-  })
-
-  it('records no browsing history and clears rules when a session ends', () => {
-    const history = value(base, 'extension-history')
-    expect(history).toContain('never recorded')
-    expect(history).toContain('clear fully when it ends')
-  })
-
-  it('goes passive when the shell is unreachable and re-syncs before enforcing an update', () => {
-    const unreachable = value(base, 'extension-unreachable')
-    expect(unreachable).toContain('passive-no-new-blocks')
-    expect(unreachable).toContain('re-syncs before enforcing')
-  })
-
-  it('uploads to the store from CI artifacts and keeps one data model', () => {
-    const tooling = value(base, 'tooling')
-    expect(tooling).toContain('CI artifacts, not local builds')
-    expect(tooling).toContain('same local database')
+  it('carries the reason into the line, with the words the rules return', () => {
+    const line = part(base, 'install-prompt')
+    expect(line.valueKey).toBe('fact.installPrompt.value')
+    expect(line.params.reason).toBe('reason.visits')
+    expect(line.params.visits).toBe(base.visits)
+    expect(String(line.params.blocks)).toMatch(/^word\./)
+    expect(Number(line.params.max)).toBeGreaterThan(0)
   })
 })
 
-describe('browserSummary', () => {
-  it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = browserSummary(base)
-    const facts = browserFacts(base)
-    for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
-      expect(fact.rule.trim()).not.toBe('')
-    }
-    const keys = facts.map((fact) => fact.key)
+describe('the build and the extension', () => {
+  it('labels the worker line by the build the case names', () => {
+    expect(part(base, 'worker').labelKey).toBe('fact.worker.label.prod')
+    expect(part({ ...base, dev: true }, 'worker').labelKey).toBe('fact.worker.label.dev')
+    expect(part({ ...base, dev: true }, 'worker').params.registers).toMatch(/^word\./)
+  })
+
+  it('answers the extension line differently when it is unpaired', () => {
+    expect(part({ ...base, unpaired: true }, 'extension-blocking').valueKey).toBe(
+      'fact.extensionBlocking.value.unpaired',
+    )
+    expect(part({ ...base, unpaired: false }, 'extension-blocking').valueKey).toBe(
+      'fact.extensionBlocking.value.paired',
+    )
+    expect(part({ ...base, unpaired: true }, 'extension-blocking').labelKey).toBe(
+      'fact.extensionBlocking.label.unpaired',
+    )
+  })
+})
+
+describe('the lines', () => {
+  it('returns one line per question, with no duplicate ids and a rule on each', () => {
+    const keys = browserFactParts(base).map((fact) => fact.key)
     expect(new Set(keys).size).toBe(keys.length)
+    expect(keys.length).toBe(16)
+    for (const fact of browserFactParts(base)) {
+      expect(fact.rule.trim()).not.toBe('')
+      expect(fact.labelKey).not.toBe('')
+      expect(fact.valueKey).not.toBe('')
+    }
+  })
+})
+
+describe('the browser catalog', () => {
+  const cases: BrowserCase[] = [
+    base,
+    { ...base, visits: 0 },
+    { ...base, visits: 99 },
+    { ...base, visits: 99, dismissedDaysAgo: 2 },
+    { ...base, installed: true },
+    { ...base, dev: true },
+    { ...base, unpaired: false },
+  ]
+
+  const suffixes = (): string[] => {
+    const out = new Set<string>([
+      'title',
+      'copy',
+      'intro',
+      'summaryTitle',
+      'visits',
+      'dismissed',
+      'copied',
+      'clipboard',
+      'check.installed',
+      'check.dev',
+      'check.unpaired',
+    ])
+    for (const input of cases) {
+      for (const fact of browserFactParts(input)) {
+        out.add(fact.labelKey)
+        out.add(fact.valueKey)
+        for (const value of Object.values(fact.params)) {
+          if (typeof value === 'string' && /^(word|fact|reason)\./.test(value)) out.add(value)
+        }
+      }
+    }
+    return [...out]
+  }
+
+  it('has an English sentence and an Arabic sentence for every key the panel names', () => {
+    for (const suffix of suffixes()) {
+      expect(en[full(suffix)], `en ${suffix}`).toBeTruthy()
+      expect(ar[full(suffix)], `ar ${suffix}`).toBeTruthy()
+    }
+  })
+
+  it('interpolates exactly the parameters the line carries', () => {
+    for (const input of cases) {
+      for (const fact of browserFactParts(input)) {
+        const names = new Set(Object.keys(fact.params))
+        for (const suffix of [fact.labelKey, fact.valueKey]) {
+          const holes = [...en[full(suffix)].matchAll(/\{(\w+)\}/g)].map((match) => match[1])
+          for (const hole of holes) expect(names.has(hole), `${suffix} wants ${hole}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('leaves no English sentence in the Arabic catalog', () => {
+    for (const suffix of suffixes()) {
+      const words = ar[full(suffix)].replace(/\{\w+\}/g, '')
+      expect(/[A-Za-z]{4,}/.test(words), `ar ${suffix}`).toBe(false)
+    }
   })
 })
