@@ -1534,9 +1534,11 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       })
       setPeers(res.peers)
     } catch {
-      setFailed(true)
+      // A refused rename is not a list that failed to load: the list is on screen and current, so
+      // the refusal is reported where the action was taken and the row stays put.
+      setSessionNotice({ tone: 'danger', text: t('nearby.rename.error') })
     }
-  }, [])
+  }, [t])
 
   const revoke = useCallback(async () => {
     if (!revoking) return
@@ -1549,11 +1551,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setPeers(res.peers)
       setRevoking(null)
     } catch {
-      setFailed(true)
+      // Same for a refused revoke: the pairing is still live, and saying the list did not load
+      // would send the person to reload a list that is fine. The dialog stays open for a retry.
+      setSessionNotice({ tone: 'danger', text: t('nearby.revoke.error') })
     } finally {
       setBusy(false)
     }
-  }, [revoking])
+  }, [revoking, t])
 
   const secondsLeft = session ? formatCountdown(session.expiresAt - now) : 0
   const expired = session !== null && secondsLeft === 0

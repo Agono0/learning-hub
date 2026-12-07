@@ -83,6 +83,8 @@ export const ar: Record<string, string> = {
   'nearby.pair.enter.action': 'اقترن',
   'nearby.pair.cancel': 'إلغاء',
   'nearby.pair.error': 'لم يتم الاقتران. حاول مرة أخرى.',
+  'nearby.rename.error': 'لم يتم تغيير الاسم. حاول مرة أخرى.',
+  'nearby.revoke.error': 'لم يُلغَ الاقتران، وما زال قائمًا.',
   'nearby.pair.confirmed': 'تم الاقتران مع {name}.',
   'pairing.failed.expired': 'انتهى الرمز قبل إدخاله.',
   'pairing.failed.locked': 'محاولات خاطئة أكثر من اللازم.',
