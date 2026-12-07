@@ -243,13 +243,20 @@ export function cancelExamRemindersForWorkspace(
 /** Every pending row due at `nowMs`, across all exam dates, soonest first. */
 export function listDueExamReminders(
   nowMs: number,
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): StoredExamReminder[] {
   const db = opts.db ?? getDb()
+  const workspaceDateIds = db
+    .select({ id: examDates.id })
+    .from(examDates)
+    .where(examWorkspacePredicate(opts.workspaceId))
   return db
     .select()
     .from(examDateReminders)
-    .where(eq(examDateReminders.state, 'pending'))
+    .where(and(
+      eq(examDateReminders.state, 'pending'),
+      inArray(examDateReminders.examDateId, workspaceDateIds),
+    ))
     .orderBy(asc(examDateReminders.dueAt), asc(examDateReminders.id))
     .all()
     .filter((row) => Date.parse(row.dueAt) <= nowMs)
@@ -266,14 +273,21 @@ export function settleExamReminder(
   id: number,
   decision: string,
   state: SettleState,
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): boolean {
   const db = opts.db ?? getDb()
   return (
     db
       .update(examDateReminders)
       .set({ state, decision, updatedAt: nowIso(opts) })
-      .where(and(eq(examDateReminders.id, id), eq(examDateReminders.state, 'pending')))
+      .where(and(
+        eq(examDateReminders.id, id),
+        eq(examDateReminders.state, 'pending'),
+        inArray(
+          examDateReminders.examDateId,
+          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+        ),
+      ))
       .returning({ id: examDateReminders.id })
       .all().length > 0
   )

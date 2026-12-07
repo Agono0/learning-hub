@@ -110,13 +110,6 @@ export function getExamDate(
   return row ? toExamDate(row) : null
 }
 
-/** Unscoped lookup reserved for the internal reminder dispatcher. */
-export function getExamDateForReminderDispatch(id: number, opts: ExamDateOptions = {}): ExamDate | null {
-  const db = opts.db ?? getDb()
-  const row = db.select().from(examDates).where(eq(examDates.id, id)).get()
-  return row ? toExamDate(row) : null
-}
-
 export function createExamDate(
   draft: ExamDateDraft,
   opts: ExamDateWorkspaceOptions,
