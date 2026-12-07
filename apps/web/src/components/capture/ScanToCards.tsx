@@ -179,7 +179,13 @@ export function ScanToCards() {
         </div>
         {visible.length === 0 ? (
           <p className="text-sm text-tertiary">
-            {text.trim() === '' ? t('capture.scan.cards.empty') : t('capture.scan.cards.emptyAll')}
+            {text.trim() === ''
+              ? t('capture.scan.cards.empty')
+              : all.length === 0
+                ? // Nothing was extracted, so nothing was rejected or accepted. Saying the person
+                  // turned every candidate down describes a decision they never made (#5757).
+                  t('capture.scan.cards.noneFound')
+                : t('capture.scan.cards.emptyAll')}
           </p>
         ) : (
           <ul className="space-y-2">
