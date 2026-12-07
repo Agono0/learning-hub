@@ -14,7 +14,7 @@ import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireCardInCallerWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
 const CARD_FORMATS = [
   'basic',
@@ -46,7 +46,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const [card] = await db
     .select()
@@ -54,6 +54,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
     .where(eq(cards.id, Number(id)))
     .limit(1)
   if (!card) return Response.json({ error: 'not found' }, { status: 404 })
+  // The id in the path names the card, not a workspace: a key's pin has nothing to compare here.
+  requireCardInCallerWorkspace(principal, card.deckId)
   return Response.json({ card })
 })
 
@@ -65,6 +67,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
+  requireCardInCallerWorkspace(principal, existing.deckId)
 
   const nextType = body.type ?? existing.type
   let nextContent = existing.content
@@ -128,10 +131,11 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const cardId = parseId(id)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
+  if (existing) requireCardInCallerWorkspace(principal, existing.deckId)
   // A note bullet prints the card it became; the card is going, so the bullet stops naming it in
   // the same transaction. The column is not a foreign key, so nothing else would clear it.
   withTransaction((tx) => {

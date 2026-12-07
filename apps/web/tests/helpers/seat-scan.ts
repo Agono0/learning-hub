@@ -20,6 +20,10 @@
  */
 export const SEAT_CHECKS = [
   'requireSeat(',
+  // The card family: a card addressed by its own id has no workspace in the request, so the seat is
+  // read from its deck (`server/deck-scope.ts`). Proved by tests/cards-by-id-workspace-scope.test.ts,
+  // which drives GET and PATCH with a key pinned to another workspace and reads the refusal.
+  'requireCardInCallerWorkspace(',
   'requireWorkspaceMember(',
   'requireWorkspaceOwner(',
   'requireWorkspaceWriteSeat(',

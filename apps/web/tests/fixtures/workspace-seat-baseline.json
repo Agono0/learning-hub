@@ -37,11 +37,6 @@
       "removedBy": "#6659"
     },
     {
-      "file": "cards/[id]/route.ts",
-      "method": "PATCH",
-      "removedBy": "#6656"
-    },
-    {
       "file": "cards/bulk/route.ts",
       "method": "POST",
       "removedBy": "no PR yet - carried from the previous baseline, read and classify"
