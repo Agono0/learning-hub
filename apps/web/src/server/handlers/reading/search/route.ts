@@ -14,6 +14,7 @@ import {
 import { getBook, listBookPages } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
@@ -26,6 +27,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  sourceFor(requirePrincipal(req), sourceId, 'content.read')
   const stored = getBook(sourceId)
   if (!stored) throw new ApiError(404, 'not a book', undefined, 'not_a_book')
 
