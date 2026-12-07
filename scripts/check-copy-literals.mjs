@@ -354,6 +354,25 @@ export function diffRange(base, root = REPO) {
 }
 
 /**
+ * The sentence to refuse with when the run has nothing to compare, or null when it does.
+ *
+ * `--base HEAD` is the working-tree case diffRange names: changedTestLines diffs HEAD itself, so a
+ * dirty tree is compared and this returns null. Only a clean tree leaves that comparison empty, and
+ * an empty pass is the thing this guard exists to stop. An unresolvable base never reaches this:
+ * diffRange throws GateError with the fetch advice, which is the louder report.
+ */
+export function uncomparableRange(resolved, root = REPO) {
+  if (!resolved.worktree) return null
+  const status = execFileSync('git', ['status', '--porcelain'], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  if (status.trim() !== '') return null
+  return `copy-literals: cannot verify against ${resolved.base}: it resolves to HEAD and the working tree is clean, so the comparison range is empty`
+}
+
+/**
  * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
  * A modified line counts as added, which is what a changed assertion is.
  *
@@ -552,10 +571,19 @@ async function main(argv) {
   const entries = catalogEntries()
   const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
   const rendered = buildRenderedIndex(englishTemplates())
+  // --seed-rendered and --migrate-keys rewrite the baseline and judge their own result; neither
+  // reads the comparison, so an empty one is not their problem and refusing here would stop them.
+  const maintenance = argv.includes('--seed-rendered') || argv.includes('--migrate-keys')
   let range
   let changed
   try {
     range = diffRange(base)
+    // A range that resolves to HEAD on a clean tree is empty: the gate would scan nothing and pass.
+    const uncomparable = maintenance ? null : uncomparableRange(range)
+    if (uncomparable) {
+      console.error(uncomparable)
+      return 2
+    }
     changed = changedTestLines(base, REPO, range)
   } catch (error) {
     if (!(error instanceof GateError)) throw error
