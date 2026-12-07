@@ -40,10 +40,10 @@ describe('/api/focus/allowlists', () => {
   })
 
   it('GET needs content.read and lists presets', async () => {
-    repo.listFocusAllowlists.mockReturnValue([{ id: 1, name: 'Exam sprint' }])
+    repo.listFocusAllowlists.mockReturnValue([{ id: 1, name: 'preset-zq1' }])
     const res = await GET(get('/api/focus/allowlists'), {})
     expect(requirePrincipal.mock.calls[0]![1]).toEqual({ capability: 'content.read' })
-    expect(await res.json()).toEqual({ ok: true, allowlists: [{ id: 1, name: 'Exam sprint' }] })
+    expect(await res.json()).toEqual({ ok: true, allowlists: [{ id: 1, name: 'preset-zq1' }] })
   })
 
   it('POST needs study.state, applies schema defaults and answers 201', async () => {
