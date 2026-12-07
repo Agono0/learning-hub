@@ -526,87 +526,126 @@ export async function land({
   // Before any tree is built and before anything is pushed: what did main do to the files this
   // branch touches, since the branch was cut? A refusal here costs a lane one merge; a landing
   // over it costs whatever the other lane landed.
-  assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
+  // A landing is 85-110 seconds of work - merge tree, regeneration, the gate, the build - and main
+  // moves every 30-60 seconds, so the fast-forward check at the end loses a race it cannot win by
+  // being careful. On 2026-12-07 #6597 lost it four times in a row with `land-ready: ok` printed
+  // every time: a green tree refused for traffic. So rebuild onto the tip and try again, inside one
+  // invocation, because a bash call caps at 120 seconds and cannot retry around this.
+  //
+  // The regeneration runs inside the retry, not before it: each attempt rebuilds the tree from the
+  // branch onto the tip it is about to push onto, so the artefacts are current for that base.
+  let tree = ''
+  let commit = ''
+  let pushed = ''
+  let regenerated = []
+  const attempts = []
+  let landedOnAttempt = 0
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    if (attempt > 1) {
+      fetchRefs()
+      ;({ mainSha, headSha } = readShas())
+      log(`attempt ${attempt} of 3: rebuilding onto main ${mainSha.slice(0, 10)}`)
+    }
+    try {
+    assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
 
-  let tree
-  try {
-    tree = buildMergeTree({ repo, mainSha, headSha, log })
-  } catch (err) {
-    // A stale view of main is indistinguishable from a real conflict until it is fetched again,
-    // and main moves under every lane while it works. One retry after a fetch, then the error
-    // stands and says it retried.
-    log(`merge did not apply: ${err.message.slice(0, 160)}`)
-    log('fetching main once and retrying')
-    fetchRefs()
-    ;({ mainSha, headSha } = readShas())
     try {
       tree = buildMergeTree({ repo, mainSha, headSha, log })
-    } catch (retryErr) {
-      throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+    } catch (err) {
+      // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+      // and main moves under every lane while it works. One retry after a fetch, then the error
+      // stands and says it retried.
+      log(`merge did not apply: ${err.message.slice(0, 160)}`)
+      log('fetching main once and retrying')
+      fetchRefs()
+      ;({ mainSha, headSha } = readShas())
+      try {
+        tree = buildMergeTree({ repo, mainSha, headSha, log })
+      } catch (retryErr) {
+        throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+      }
+    }
+
+    // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
+    // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
+    // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
+    // would delete a line the branch itself added, in which case the landing stops rather than commit
+    // the generator's answer over a person's work.
+    //
+    // The order is the fix: regenerate, then check, then land. `assertLandReady` below runs the gate in
+    // a worktree of the commit this function is about to push, so the verdict is taken on the merged
+    // tree including this regeneration. Take the verdict before this line and it measures a tree that
+    // is not the one that lands - which is what happened on #6552, whose landing comment says the gates
+    // ran at `b807ef37` (the branch head) while `417192b93` is what landed; that landing left
+    // `gen-surface-catalogs --check` failing on a subset nothing regenerated, and every landing after
+    // it refused on that inconsistency instead of on its own diff. Do not move this call below the
+    // commit or below `assertLandReady` because it looks tidier there.
+      regenerated = []
+    ;({ tree } = regenerateGeneratedFiles({
+      repo,
+      tree,
+      mainSha,
+      headSha,
+      log: (line) => {
+        log(line)
+        regenerated.push(line)
+      },
+    }))
+
+    // Before the commit is written: a squash of a branch whose content is already on main has no diff.
+    assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
+
+    const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
+    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
+    const identity = {
+      GIT_AUTHOR_NAME: OWNER_NAME,
+      GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+      GIT_COMMITTER_NAME: OWNER_NAME,
+      GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+    }
+      commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
+
+    // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
+    // without touching main.
+    const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
+    assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
+
+    // And the last content gate before main moves: the tree that is about to be pushed, checked out
+    // and checked, so a red stops the landing rather than reporting on one that already happened.
+    assertLandReady(commit, mainSha, log, repo)
+
+    if (dryRun) {
+      log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
+      log(`title: ${message.title}`)
+      log(`body:\n${message.body}`)
+      return { dryRun: true, commit, tree, mainSha, ...message }
+    }
+
+    git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+    assertMainUnmoved(mainSha, git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }), remote)
+
+    git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
+      pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
+    if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+    } catch (err) {
+      // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
+      // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
+      const raced = /main moved|main is at .*expected|expected .*main is at/i.test(err.message)
+      attempts.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
+      if (!raced || attempt === 3) {
+        if (attempts.length > 1) {
+          log(`landing stopped after ${attempts.length} attempt(s):`)
+          for (const a of attempts) log(`  attempt ${a.attempt} on main ${a.main}: ${a.refused}`)
+        }
+        throw err
+      }
+      log(`attempt ${attempt} of 3 refused for traffic: ${err.message.slice(0, 160)}`)
     }
   }
-
-  // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
-  // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
-  // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
-  // would delete a line the branch itself added, in which case the landing stops rather than commit
-  // the generator's answer over a person's work.
-  //
-  // The order is the fix: regenerate, then check, then land. `assertLandReady` below runs the gate in
-  // a worktree of the commit this function is about to push, so the verdict is taken on the merged
-  // tree including this regeneration. Take the verdict before this line and it measures a tree that
-  // is not the one that lands - which is what happened on #6552, whose landing comment says the gates
-  // ran at `b807ef37` (the branch head) while `417192b93` is what landed; that landing left
-  // `gen-surface-catalogs --check` failing on a subset nothing regenerated, and every landing after
-  // it refused on that inconsistency instead of on its own diff. Do not move this call below the
-  // commit or below `assertLandReady` because it looks tidier there.
-  const regenerated = []
-  ;({ tree } = regenerateGeneratedFiles({
-    repo,
-    tree,
-    mainSha,
-    headSha,
-    log: (line) => {
-      log(line)
-      regenerated.push(line)
-    },
-  }))
-
-  // Before the commit is written: a squash of a branch whose content is already on main has no diff.
-  assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
-
-  const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
-  writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
-  const identity = {
-    GIT_AUTHOR_NAME: OWNER_NAME,
-    GIT_AUTHOR_EMAIL: OWNER_EMAIL,
-    GIT_COMMITTER_NAME: OWNER_NAME,
-    GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+  if (!landedOnAttempt) throw new Error('landing did not complete an attempt')
+  if (landedOnAttempt > 1) {
+    log(`landed on attempt ${landedOnAttempt} of 3; main moved between attempts: ${attempts.map((a) => a.main).join(' -> ')}`)
   }
-  const commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
-
-  // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
-  // without touching main.
-  const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
-  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
-
-  // And the last content gate before main moves: the tree that is about to be pushed, checked out
-  // and checked, so a red stops the landing rather than reporting on one that already happened.
-  assertLandReady(commit, mainSha, log, repo)
-
-  if (dryRun) {
-    log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
-    log(`title: ${message.title}`)
-    log(`body:\n${message.body}`)
-    return { dryRun: true, commit, tree, mainSha, ...message }
-  }
-
-  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  assertMainUnmoved(mainSha, git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }), remote)
-
-  git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
-  const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
-  if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
 
   // Post-landing, on what the remote now holds rather than on what was written here. Everything
   // from the push down is bookkeeping: the commit is on main whether or not any of it succeeds, and
