@@ -254,9 +254,10 @@ test('an entry whose file is gone is a finding', () => {
   assert.match(stdout, /registered but not in the tree/)
 })
 
-test('an aggregate that no longer equals the rows it adds up to is a finding', () => {
-  // The failure #5213 opens with: 294 rows each under their own budget, and a total that describes
-  // a tree that is not this one.
+test('an aggregate that records a total of its own is a finding, because the rows derive it', () => {
+  // The failure #5213 kept finding was the copy, not the tree: 294 rows under their own budgets, and
+  // a recorded total 4,781,598 B over what those rows add up to. The total is derived from the rows
+  // now, so an entry that still records one is told to delete the field rather than to restamp it.
   const stale = fixture(
     {
       'scripts/a-baseline.json': entry(2, '2026-01-01', {
@@ -269,14 +270,16 @@ test('an aggregate that no longer equals the rows it adds up to is a finding', (
   )
   const { code, stdout } = run(stale)
   assert.equal(code, 1)
-  assert.match(stdout, /aggregate records 608055597 bytes, the rows add up to 30/)
+  assert.match(stdout, /aggregate records a total of its own \(608055597\); the rows derive 30/)
 
   const honest = fixture(
     {
       'scripts/a-baseline.json': entry(2, '2026-01-01', {
         shape: 'map',
         path: 'routes',
-        aggregate: { path: 'routes', unit: 'bytes', recorded: 30 },
+        // No `recorded`: the total is the sum of these rows, which is the only number that can be
+        // true of them. Recording it beside them is the shape that goes stale.
+        aggregate: { path: 'routes', unit: 'bytes' },
       }),
     },
     { 'scripts/a-baseline.json': { routes: { '/a': 10, '/b': 20 } } },

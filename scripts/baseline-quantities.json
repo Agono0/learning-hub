@@ -106,7 +106,7 @@
       "aggregate": {
         "path": "ceiling",
         "unit": "findings",
-        "recorded": 2082
+        "note": "The total is derived from these rows by check-baseline-quantity.mjs; it recorded 2082 here until the copy was retired (#5213)."
       },
       "note": "Seven ceilings, one per knip category, adding up to 2,082 accepted findings. The count is the categories the file records, not the one map they sit in: a category that leaves the file is the change a reader has to see."
     },
@@ -223,8 +223,7 @@
       "aggregate": {
         "path": "routes",
         "unit": "bytes",
-        "recorded": 262120039,
-        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes."
+        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes. The total is derived from these rows by check-baseline-quantity.mjs; it recorded 262120039 here until the copy was retired (#5213)."
       }
     },
     "scripts/settings-device-key-baseline.json": {
@@ -279,8 +278,7 @@
       "aggregate": {
         "path": "",
         "unit": "controls",
-        "recorded": 0,
-        "note": "An empty map is a recorded zero here, and the gate prints the same number it measures on every run. It is the shape #5213 named: \"0 legacy small controls in 0 files\" is a measurement only because the gate ran, and a file that holds nothing cannot say so by itself."
+        "note": "An empty map is a recorded zero here, and the gate prints the same number it measures on every run. It is the shape #5213 named: \"0 legacy small controls in 0 files\" is a measurement only because the gate ran, and a file that holds nothing cannot say so by itself. The total is derived from these rows by check-baseline-quantity.mjs; it recorded 0 here until the copy was retired (#5213)."
       }
     },
     "scripts/ui-hardcoded-strings.baseline.json": {
