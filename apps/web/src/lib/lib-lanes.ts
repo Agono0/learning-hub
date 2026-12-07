@@ -36,5 +36,6 @@ export const LIB_HELPER_LANES = [
   's4-english-leftovers',
   'transport-panel',
   'u1-duration-units',
+  'vault-items',
   'vlt-epoch',
 ] as const
