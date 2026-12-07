@@ -13,9 +13,9 @@
  * nothing was checked" - rather than 1, which reads as a finding.
  */
 export async function loadTypeScript() {
+  let loaded
   try {
-    const loaded = await import('typescript')
-    return loaded.default ?? loaded
+    loaded = await import('typescript')
   } catch (error) {
     if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
     console.error(
@@ -23,4 +23,16 @@ export async function loadTypeScript() {
     )
     process.exit(2)
   }
+  const ts = loaded?.default ?? loaded
+  // A module can resolve and still not be the compiler: a stub, a broken install, or a package
+  // that moved its entry point. Without this the first gate to read `ts.ScriptTarget` throws, and
+  // run-checks reads that stack trace as a finding about the branch instead of "nothing was
+  // checked" (#5820). The check is the smallest thing every compiler API has and a stub does not.
+  if (typeof ts?.ScriptTarget !== 'object' && typeof ts?.ScriptTarget !== 'number') {
+    console.error(
+      'typescript resolved but does not expose the compiler API, so this check cannot run. Run `bun install` and try again.',
+    )
+    process.exit(2)
+  }
+  return ts
 }
