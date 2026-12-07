@@ -86,8 +86,12 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
    */
   const recommendation = flow
     ? (() => {
-        const key = `s54.flowstate.recommend.${flow.recommendationCode.replace(/_/g, '-')}`
-        return has(key) ? t(key) : flow.recommendation
+        const code = flow.recommendationCode.replace(/_/g, '-')
+        const key = `s54.flowstate.recommend.${code}`
+        // The family is written out inside the call as well as into `key`: the surface's subset is
+        // generated from the templates written straight into `t()`, so a key built into a variable
+        // first drops the whole family and every recommendation falls back to core's English.
+        return has(key) ? t(`s54.flowstate.recommend.${code}`) : flow.recommendation
       })()
     : ''
 
@@ -122,7 +126,6 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              lang="en"
               aria-label={t('s54.flowstate.minutes.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
@@ -141,7 +144,6 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
               value={lastAccuracy ?? 0}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              lang="en"
               aria-label={t('s54.flowstate.accuracy.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">

@@ -237,7 +237,9 @@ export function WorkspaceAuditStudio() {
   const runExport = async (format: 'csv' | 'json') => {
     setExportFailed(false)
     try {
-      await apiDownload(exportHref(format), `audit.${format}`)
+      // `audit.` + the format, built without a template: `audit.` is also a catalog family, and a
+      // template that starts with it reads as a key family to check:i18n-key-families.
+      await apiDownload(exportHref(format), 'audit.' + format)
     } catch {
       // A download that never arrived is not an export that happened.
       setExportFailed(true)

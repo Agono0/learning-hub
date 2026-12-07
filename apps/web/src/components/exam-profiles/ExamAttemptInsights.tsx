@@ -308,8 +308,10 @@ export function TrendPanel({
         <>
           <p className="text-sm" data-testid="exam-trend-overall">
             {t('exam.insights.trendDelta', {
-              value:
-                trend.overallDelta === null ? '-' : isolateNumber(signedPoints(trend.overallDelta)),
+              // The plural block needs the number itself: it picks the Arabic category and formats
+              // the digits, which a pre-formatted string cannot do. The sign `signedPoints` adds is
+              // the section rows' form, and a positive change reads the same without it here.
+              value: Math.round(trend.overallDelta * 100),
               sittings: trend.points.length ?? 0,
             })}
           </p>

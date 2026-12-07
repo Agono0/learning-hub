@@ -188,7 +188,6 @@ export function MaxFocusAllowlistEditor() {
           placeholder="New preset name…"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          lang="en"
           aria-label={t('focus.allowlist.nameLabel')}
         />
         <Button
@@ -219,7 +218,6 @@ export function MaxFocusAllowlistEditor() {
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
-                lang="en"
                 aria-label={t('focus.allowlist.addDomainLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addDomain}>
@@ -259,7 +257,6 @@ export function MaxFocusAllowlistEditor() {
                 value={appInput}
                 onChange={(e) => setAppInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
-                lang="en"
                 aria-label={t('focus.allowlist.addAppLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addApp}>

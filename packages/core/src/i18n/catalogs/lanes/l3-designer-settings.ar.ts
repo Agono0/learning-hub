@@ -913,7 +913,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'خط النظام',
   'settings.appearance.arabicFace.systemWarning':
     'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
-  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent, number}٪',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent}',
   'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
   'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',

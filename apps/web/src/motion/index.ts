@@ -64,6 +64,7 @@ export type { MagneticPressProps } from './primitives'
  * one-file change here plus a codemod of the existing direct imports.
  */
 export {
+  animate,
   motion,
   AnimatePresence,
   MotionConfig,
@@ -71,6 +72,7 @@ export {
   useAnimationControls,
   useInView,
   useSpring,
+  useMotionValue,
   useMotionValueEvent,
 } from 'framer-motion'
 export type { TargetAndTransition, Transition, Variants } from 'framer-motion'

@@ -23,6 +23,7 @@ import { fontAttribution } from '@learning-hub/core/settings/font-assets'
 import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { Button } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'
 
@@ -79,7 +80,7 @@ export function ArabicFontPicker() {
 
       <div className="rounded-lg border border-line p-4" data-testid="arabic-font-preview">
         <p className="mb-2 text-xs text-tertiary">
-          {t('settings.appearance.arabicFace.previewLabel', { percent: 150 })}
+          {t('settings.appearance.arabicFace.previewLabel', { percent: formatAppPercent(1.5) })}
         </p>
         <p
           dir="rtl"

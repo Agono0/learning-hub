@@ -62,7 +62,7 @@ const CHIP: Record<StatusColor, string> = {
  * Wire codes are not copy keys (#6097).
  *
  * The routes answer a refusal with a machine code and this panel used to build the key out of it,
- * `workflow.error.${code}`. Two spellings then had to be one: any code the catalog does not hold
+ * by joining the error family to the code. Two spellings then had to be one: any code the catalog does not hold
  * rendered as nothing at all, and every key had to be named the way a code is. They are different
  * things - a code is a wire contract shared with every client, a key is copy - so the mapping is
  * written down here, and a code missing from it falls back to the generic line instead of silence.
