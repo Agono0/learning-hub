@@ -13,6 +13,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { userSessions, workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
 import { listUserSessions } from './auth-sessions'
+import { withTransaction } from '../transaction'
 
 /** The reason stored on a session ended by a deactivation (a free-text column). */
 export const SESSION_DEACTIVATED_REASON = 'membership_deactivated'
@@ -74,7 +75,7 @@ export function deactivateMember(
 ): { memberId: string; deactivatedAt: string; sessionsRevoked: number } {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const actor = loadActor(t, input.workspaceId, input.actorId)
     const target = load(t, input.workspaceId, input.memberId)
@@ -117,7 +118,7 @@ export function deactivateMember(
       at: now,
     })
     return { memberId: target.id, deactivatedAt: now, sessionsRevoked: ids.length }
-  })
+  }, db)
 }
 
 export function reactivateMember(
@@ -126,7 +127,7 @@ export function reactivateMember(
 ): { memberId: string } {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const actor = loadActor(t, input.workspaceId, input.actorId)
     const target = load(t, input.workspaceId, input.memberId)
@@ -146,5 +147,5 @@ export function reactivateMember(
       at: now,
     })
     return { memberId: target.id }
-  })
+  }, db)
 }

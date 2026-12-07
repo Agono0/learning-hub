@@ -36,6 +36,7 @@ import {
   usageMeters,
   workspaceEntitlements,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** The local app has one workspace row; hosted rows join by id later. */
 export const LOCAL_WORKSPACE_ID = 'local'
@@ -359,7 +360,7 @@ export function correctMeter(
 ): UsageCorrectionRecord {
   const db = opts.db ?? getDb()
   const workspaceId = input.workspaceId ?? LOCAL_WORKSPACE_ID
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const existing = readMeter(
       {
         workspaceId,
@@ -400,7 +401,7 @@ export function correctMeter(
         .run()
     }
     return record
-  })
+  }, db)
 }
 
 /** A meter's recent corrections, newest first (rule 9). */

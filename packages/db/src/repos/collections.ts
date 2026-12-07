@@ -44,6 +44,7 @@ import {
 } from '../schema'
 import { listStoredPages } from './pages'
 import { appendEvent } from './webhooks'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -370,7 +371,7 @@ export function deleteCollection(scope: Scope, id: string, opts: Opts = {}): Col
   const row = liveCollection(scope, id, db)
   if (!row) return { ok: false, error: { code: 'not_found' } }
   const now = nowIso(opts)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(collectionItems)
       .set({ deletedAt: now, updatedAt: now })
       .where(and(eq(collectionItems.collectionId, id), isNull(collectionItems.deletedAt)))
@@ -383,7 +384,7 @@ export function deleteCollection(scope: Scope, id: string, opts: Opts = {}): Col
       .set({ deletedAt: now, updatedAt: now })
       .where(eq(collections.id, id))
       .run()
-  })
+  }, db)
   changed(db, scope, { op: 'delete', id })
   return { ok: true }
 }
@@ -681,14 +682,14 @@ export function cleanupCollection(
   const now = nowIso(opts)
   const gone = items.filter((item) => !existing.has(item.noteId))
   if (gone.length > 0) {
-    db.transaction((tx) => {
+    withTransaction((tx) => {
       for (const item of gone) {
         tx.update(collectionItems)
           .set({ deletedAt: now, updatedAt: now })
           .where(eq(collectionItems.id, item.id))
           .run()
       }
-    })
+    }, db)
   }
   changed(db, scope, { op: 'cleanup', id: collectionId, removed: gone.length })
   return {

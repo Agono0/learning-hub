@@ -1648,7 +1648,7 @@ export async function mergeBackup(
     const tableStats = order.filter((t) => statsByTable.has(t)).map((t) => statsByTable.get(t)!)
 
     return { tablesProcessed, inserted, updated, tombstoned, cardsToReplay, tableStats }
-  })()
+  }).immediate()
 
   // Step 2: Async FSRS-6 history replay outside SQLite transaction (Hard Rule #6)
   const patches: {
@@ -1688,7 +1688,7 @@ export async function mergeBackup(
         )
         if (res.changes > 0) rescheduledCards += 1
       }
-    })()
+    }).immediate()
   }
 
   return {

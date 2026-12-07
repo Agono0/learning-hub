@@ -47,6 +47,7 @@ import {
   warningDismissals,
 } from '../schema'
 import { LOCAL_WORKSPACE_ID, resolveWorkspaceEntitlements } from './plans-usage'
+import { withTransaction } from '../transaction'
 
 /** Insert a limit version row plus its audit row, atomically (LIM-001). */
 export function recordLimitVersion(
@@ -73,7 +74,7 @@ export function recordLimitVersion(
     def.unit,
   )
   const db = opts.db ?? getDb()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(limitVersions)
       .values({
         limitKey: input.limitKey,
@@ -98,7 +99,7 @@ export function recordLimitVersion(
         createdAt: new Date().toISOString(),
       })
       .run()
-  })
+  }, db)
 }
 
 /** Read a limit's version history, oldest first, sentinel-parsed. */
@@ -195,7 +196,7 @@ export function evaluateWarningsForMeter(
     resetThresholds({ reading, periodId: input.cycle, fired }).map((row) => row.threshold),
   )
   const resetShares = fired.map((row) => row.threshold).filter((share) => !kept.has(share))
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     if (warning && reading.limit !== null) {
       tx.insert(limitWarnings)
         .values({
@@ -222,7 +223,7 @@ export function evaluateWarningsForMeter(
         )
         .run()
     }
-  })
+  }, db)
   return { fire: warning, resetShares }
 }
 

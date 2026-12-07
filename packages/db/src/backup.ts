@@ -475,7 +475,7 @@ export function restoreAll(data: unknown, database: RawSqliteHandle = getRawDb()
     void savedSyncConfigs
 
     return { tables: Object.keys(backupTables).length, rows: rowCount }
-  })
+  }).immediate
 
   return restore()
 }
