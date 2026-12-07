@@ -188,6 +188,7 @@
     "check:text-scale:test": "node scripts/check-text-scale.mjs --self-test",
     "check:touch-targets": "node scripts/check-touch-targets.mjs",
     "check:touch-targets:test": "node --test scripts/check-touch-targets.test.mjs",
+    "check:raw-local-storage": "node scripts/check-raw-local-storage.mjs",
     "check:platform-mobile": "node scripts/check-platform-mobile.mjs",
     "bytes:domains": "node scripts/route-bytes-domains.mjs",
     "check:merge-reverts": "node scripts/check-merge-reverts.mjs",
