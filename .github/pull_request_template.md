@@ -21,6 +21,7 @@ Closes #
 
 <!-- See CONTRIBUTING.md for details. Reviewers will ask for these. -->
 
+- [ ] The branch starts at current `origin/main` and carries only this PR's commits: `node scripts/check-branch-base.mjs` prints the counts and refuses otherwise
 - [ ] `tsc --noEmit` passes in every touched workspace (strict TS)
 - [ ] A scoped typecheck that died is **did-not-fit, not red**: quote the peak RSS and the closure, and say in the PR body that the cell is did-not-fit and unverified before merge. There is no branch CI here, so what does not fit is covered only by the main-branch typecheck after the merge. The heap flag is inert on the native compiler (`--max-old-space-size` is never read), see the header of `scripts/project-partition-tsc.sh` before spending the hour on it.
 - [ ] Touched `apps/web`? `npm run check:scope-order` passes: a value read above its declaration in a component compiles locally and only fails the typecheck job after merge

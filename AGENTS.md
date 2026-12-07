@@ -110,6 +110,11 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
     verification gate (rule 17: typecheck + lint + format:check) â€” then push.
     Never force-push shared branches.
+    **Before opening or updating a PR, run `node scripts/check-branch-base.mjs`.**
+    It prints how far the branch is ahead of and behind `origin/main`, and
+    refuses a branch that is behind at all or ahead by more than the commits
+    meant for it. A worktree at an old base is clean, so `git status` says ready
+    while the diff a reviewer sees is not the change that was written.
 19. **Delete merged branches locally.** After any branch is successfully
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
@@ -168,7 +173,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 15   | A green gate before merge           | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
 | 16   | Continuous pipelined productivity   | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
-| 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
+| 18   | Pull before push                    | no force-pushes; `node scripts/check-branch-base.mjs` refuses a branch behind the base or ahead by more than its own commits |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
 | 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 | 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
