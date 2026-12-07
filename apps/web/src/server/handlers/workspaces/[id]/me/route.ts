@@ -21,7 +21,7 @@ import {
 } from '@learning-hub/core/presence/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
-import { requireSessionOnly } from '../../api-keys/_session'
+import { requireSessionOnly } from '../../../api-keys/_session'
 import { pageAction, routeId, type IdContext } from '../../../pages/_collab'
 
 const bodySchema = z
