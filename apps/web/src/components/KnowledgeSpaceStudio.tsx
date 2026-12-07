@@ -169,6 +169,19 @@ export function KnowledgeSpaceStudio() {
     })
   }
 
+  // The deck on screen is the export: the cards were generated once and held in state, so the
+  // button writes them out as JSON rather than asking the server for them again.
+  const exportDeck = () => {
+    if (deck.length === 0) return
+    const body = JSON.stringify({ domainId: selectedDomainId, cards: deck }, null, 2)
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }))
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `knowledge-space-deck-${selectedDomainId || 'deck'}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <MotionSurface id="studio.knowledge-space" className="space-y-6">
       {/* HUD Telemetry Banner */}
@@ -584,7 +597,11 @@ export function KnowledgeSpaceStudio() {
                 position
               </p>
             </div>
-            <Button className="min-h-[44px] flex items-center gap-1.5">
+            <Button
+              onClick={exportDeck}
+              disabled={deck.length === 0}
+              className="min-h-[44px] flex items-center gap-1.5"
+            >
               <Download className="w-4 h-4" />
               Export Deck
             </Button>
