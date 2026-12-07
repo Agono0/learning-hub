@@ -118,6 +118,15 @@ describe('failureFacts', () => {
     )
   })
 
+  it('makes no support claim when the case has no version to compare', () => {
+    const text = value({ ...base, platform: 'android', version: Number.NaN }, 'version-support')
+    expect(text).toBe(
+      'No version reported, so no support claim is made. Reading and export keep working.',
+    )
+    expect(text).not.toContain('final version')
+    expect(text).not.toContain('Supported')
+  })
+
   it('never blocks reading or export at end of support', () => {
     expect(value(base, 'end-of-support')).toBe('Never blocks reading or export; both keep working.')
   })

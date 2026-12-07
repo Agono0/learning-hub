@@ -146,7 +146,9 @@ export function failureFacts(input: FailureCase): FailureFact[] {
       ? `Supported. The floor is ${PLATFORM_LABEL[input.platform]} ${floor}.`
       : verdict.kind === 'warn-ends-soon'
         ? `One step behind: warned, with support ending ${verdict.endDate}. Reading and export keep working.`
-        : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
+        : verdict.kind === 'unknown'
+          ? 'No version reported, so no support claim is made. Reading and export keep working.'
+          : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
   const launchCrashes = input.launchCrashesLastMinute
   const crashLoop = crashLoopDetected(input.crashesLastFiveMinutes)
   const nativeAction = nativeCrashAction(launchCrashes)
