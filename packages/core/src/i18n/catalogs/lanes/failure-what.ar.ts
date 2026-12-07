@@ -121,4 +121,5 @@ export const ar: Record<string, string> = {
   'failure.what.probeResult': 'نتيجة الفحص',
   'failure.what.installNumbers': 'أعداد التثبيت الخاصة بك',
   'failure.what.reminders': 'تذكيراتك',
+  'failure.what.pinnedQuotes': 'الاقتباسات المثبتة',
 }
