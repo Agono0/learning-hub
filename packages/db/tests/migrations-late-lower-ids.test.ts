@@ -9,10 +9,12 @@
  * merge with main brings 130 and 131 in: it never hardcodes what the higher
  * ids are, only that whatever is above the late three is not re-applied.
  *
- * Tables come from the caller here, not from the registry: migrations only
- * bring existing tables up to schema.ts, and a fresh database is created from
- * schema.ts by drizzle-kit push / the webview DDL. So the two tables the late
- * steps touch are created below in their pre-migration shape.
+ * Tables come from the caller here, not from the registry: migrations only bring existing tables up
+ * to schema.ts, and a fresh database is created from schema.ts by drizzle-kit push / the webview DDL.
+ * So the fixture is the real schema DDL (`schemaTableSql()`, generated from `schema.ts`) with the
+ * three late steps' effects removed again - which is what an install from before those three
+ * registered actually holds. It used to be a hand-written three-table subset; that rotted every
+ * time a later migration read a table the subset did not have, which is how #6684 found it.
  */
 import { describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
@@ -24,6 +26,7 @@ import {
   type Migration,
 } from '../src/migrations'
 import type { RawSqliteHandle } from '../src/index'
+import { schemaTableSql } from '../src/schema-ddl'
 
 /** The ids that were registered late, below ids that had already shipped. */
 const LATE_LOWER_IDS = [118, 119, 124] as const
@@ -42,54 +45,19 @@ const tableExists = (raw: RawSqliteHandle, table: string) =>
   raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)
 
 /**
- * `quotes`, `focus_sessions` and `courses` as an earlier build left them: every column from
- * schema.ts except the ones the late steps and the L9 enrolment step add. `courses` is here
- * because 157 alters it (enrolment mode, published and archived times), so a database that
- * predates that step already has the table and only lacks the columns.
+ * The current schema with the three late steps undone: the columns 118 adds to `quotes`, the one
+ * 124 adds to `focus_sessions`, and the `agenda_skips` table 119 creates. `DROP COLUMN` needs
+ * SQLite 3.35+, which the bundled better-sqlite3 has.
  */
-const createPreMigrationTables = (raw: RawSqliteHandle) =>
+const createPreMigrationTables = (raw: RawSqliteHandle) => {
+  for (const sql of schemaTableSql()) raw.exec(sql)
   raw.exec(`
-    CREATE TABLE quotes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      text TEXT NOT NULL,
-      author TEXT NOT NULL,
-      context TEXT,
-      tags TEXT NOT NULL DEFAULT '[]',
-      is_user_added INTEGER NOT NULL DEFAULT 0,
-      favorite INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL
-    );
-    CREATE TABLE focus_sessions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      started_at TEXT NOT NULL,
-      ended_at TEXT,
-      planned_minutes INTEGER NOT NULL,
-      actual_minutes REAL,
-      type TEXT NOT NULL DEFAULT 'pomodoro',
-      task TEXT,
-      leaks INTEGER NOT NULL DEFAULT 0,
-      completed INTEGER NOT NULL DEFAULT 0,
-      mood INTEGER,
-      notes TEXT,
-      mode TEXT NOT NULL DEFAULT 'standard',
-      locked_until TEXT,
-      allowlist_id INTEGER,
-      allow_snapshot TEXT,
-      exit_requested_at TEXT,
-      ended_early INTEGER NOT NULL DEFAULT 0,
-      state TEXT,
-      tier TEXT,
-      exit_reason TEXT,
-      hard_cap_at TEXT
-    );
-    CREATE TABLE courses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      track_id TEXT NOT NULL,
-      title TEXT NOT NULL,
-      "order" INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL
-    );
+    ALTER TABLE quotes DROP COLUMN language;
+    ALTER TABLE quotes DROP COLUMN hidden;
+    ALTER TABLE focus_sessions DROP COLUMN exit_pin_failures;
+    DROP TABLE IF EXISTS agenda_skips;
   `)
+}
 
 describe('late-registered migrations below already-shipped ids', () => {
   it('applies 118, 119 and 124 to a database that recorded everything else, and re-runs nothing', () => {

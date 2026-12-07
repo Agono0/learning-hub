@@ -19,6 +19,8 @@ import { verifyBackfill } from '@learning-hub/core/integrity/backfill-check'
 const TABLE = 'course_exam_attempts'
 // Contexts are created per runner invocation. Never share a capture between connections or retries.
 const beforeCounts = new WeakMap<MigrationContext, number>()
+/** The table was absent when `up` ran, so there is no count to compare - only an absence to keep. */
+const ABSENT = -1
 
 function rowCount(ctx: MigrationContext): number {
   const row = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${TABLE}"`).get() as { n: number }
@@ -31,7 +33,12 @@ export const examAttemptPassedNullableMigration: Migration = {
   name: 'exam-attempt-passed-nullable',
   up(ctx) {
     beforeCounts.delete(ctx)
-    if (!ctx.hasTable(TABLE)) return
+    if (!ctx.hasTable(TABLE)) {
+      // Nothing to rebuild. Record that, because `verify` cannot tell an absent table from a
+      // capture that never happened, and the second is the bug it exists to catch.
+      beforeCounts.set(ctx, ABSENT)
+      return
+    }
     const before = rowCount(ctx)
     const columns = ctx.raw.pragma(`table_info("${TABLE}")`) as { name: string; notnull: number }[]
     const passed = columns.find((c) => c.name === 'passed')
@@ -68,6 +75,27 @@ export const examAttemptPassedNullableMigration: Migration = {
     // Consume before reading anything that can throw. A second verify cannot reuse this capture.
     beforeCounts.delete(ctx)
     if (before === undefined) throw new Error('742: missing pre-copy count capture')
+    if (before === ABSENT) {
+      if (ctx.hasTable(TABLE)) throw new Error('742: the table appeared while the step ran')
+      const ranAt = new Date().toISOString()
+      return {
+        result: verifyBackfill({
+          migration: 'exam-attempt-passed-nullable',
+          compared: 0,
+          mismatched: 0,
+          sampleIds: [],
+          batches: [],
+          onCopy: false,
+          ranAt,
+        }),
+        scanned: 0,
+        truncated: false,
+        complete: true,
+        onCopy: false,
+        batches: [],
+        ranAt,
+      }
+    }
     const after = rowCount(ctx)
     if (after !== before) throw new Error(`742: row count changed from ${before} to ${after}`)
     const columns = ctx.raw.pragma(`table_info("${TABLE}")`) as { name: string; notnull: number }[]
