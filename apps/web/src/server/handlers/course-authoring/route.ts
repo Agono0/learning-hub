@@ -104,7 +104,8 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
-const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
+// 32 lowercase hex, the shape `newId()` in `packages/db/src/repos/workspace-admin.ts` mints.
+const WORKSPACE_ID = /^[0-9a-f]{32}$/
 
 const ENTITIES = [
   'course',

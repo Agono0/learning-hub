@@ -12,7 +12,11 @@ import * as navPinsRepo from '@learning-hub/db/repos/nav-pins'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
+// A workspace id is what `newId()` in `packages/db/src/repos/workspace-admin.ts` mints:
+// `crypto.randomUUID()` without its dashes, 32 lowercase hex characters. The ULID shape this used
+// to demand is what blocks and tokens look like, and nothing in the app mints a workspace that way,
+// so every workspace created through `POST /api/workspaces` was refused here with 400.
+const ID = /^[0-9a-f]{32}$/
 const scope = (req: Request): string => {
   const id = new URL(req.url).searchParams.get('workspaceId')
   if (!id || !ID.test(id)) throw new ApiError(400, 'A valid workspaceId is required')

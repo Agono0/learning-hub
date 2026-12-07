@@ -94,7 +94,10 @@ export function pageScope(req: Request, need: PageNeed): string {
   const principal = requirePrincipal(req, { allowMember: true })
   const url = new URL(req.url)
   const id = url.searchParams.get('workspaceId')
-  if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
+  // 32 lowercase hex: what `newId()` in `packages/db/src/repos/workspace-admin.ts` mints, and the
+  // only shape a workspace row can hold (the table has no id default). The ULID shape this used to
+  // demand refused every workspace the app creates.
+  if (!id || !/^[0-9a-f]{32}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, id)
   requirePageAccess(principal, id, pageIdFromPath(url.pathname), need, pageOperation(req.method))
