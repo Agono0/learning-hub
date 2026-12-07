@@ -236,6 +236,16 @@ export function CommandPalette() {
          * the folded edges.
          */}
         <div className="p-3.5">
+        {/*
+         * A short block at the top of the pane, so the material has something with an edge in it. Two
+         * lines, no more: the point is that the refraction has something to bend and the panel reads as
+         * glass rather than as a frosted rectangle, not that the palette becomes a landing page. The
+         * menu follows underneath and is what the reader came for.
+         */}
+        <div className="px-4 pb-1 pt-2">
+          <p className="text-[13px] font-medium text-ac-text">Everything, one search</p>
+          <p className="text-[11px] text-tertiary">Commands, workspaces and notes</p>
+        </div>
         <Command.Input
           autoFocus
           value={query}
