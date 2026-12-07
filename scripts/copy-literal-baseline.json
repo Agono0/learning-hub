@@ -1000,8 +1000,6 @@
   "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ts:l7.noscript.site.search.results|apps/web/tests/sites-no-script.test.ts": "rendered:l7.noscript.site.search.results",
   "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ts:l7.noscript.site.search.partial|apps/web/tests/sites-search-cap.test.ts": "rendered:l7.noscript.site.search.partial",
   "packages/core/src/i18n/catalogs/lanes/a16-offline-use.ts:a16.offline.stale.hours|apps/web/tests/stale-data.test.ts": "rendered:a16.offline.stale.hours",
-  "packages/core/src/i18n/catalogs/lanes/a16-offline-stale.ts:offline.stale.updatedStrong|apps/web/tests/stale-data.test.ts": "rendered:offline.stale.updatedStrong",
-  "packages/core/src/i18n/catalogs/lanes/a16-offline-stale.ts:offline.stale.copy|apps/web/tests/stale-data.test.ts": "rendered:offline.stale.copy",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:storage.clear-total|apps/web/tests/storage-pressure-ui.test.ts": "rendered:storage.clear-total",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:storage.offline-limit|apps/web/tests/storage-pressure-ui.test.ts": "rendered:storage.offline-limit",
   "packages/core/src/i18n/catalogs/lanes/a16-capture-accessibility.ts:capture.a11y.notify.waiting|apps/web/tests/sw-notification-capture.test.ts": "rendered:capture.a11y.notify.waiting",
