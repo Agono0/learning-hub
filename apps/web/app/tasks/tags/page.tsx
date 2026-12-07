@@ -174,6 +174,9 @@ export default function TagsPage() {
             error={tasksQ.error}
             what={t('s4.failure.what.tasks')}
             onRetry={() => void tasksQ.refetch()}
+            // The tags alert above offers its own retry, and its copy names it "Try again". Two
+            // buttons with that name would retry different requests, so this one says which.
+            retryLabel="Retry loading tasks"
           />
         </div>
       )}
