@@ -76,22 +76,6 @@ export function kindKey(kind: string): string {
 }
 
 /** The fields the list shows for one row (PRM-353 rule 1). */
-export function rowFields(row: AuthSessionRow): {
-  label: string
-  kind: string
-  region: string | null
-  createdAt: string
-  lastSeenAt: string
-} {
-  return {
-    label: row.deviceLabel,
-    kind: row.kind,
-    region: row.region,
-    createdAt: row.createdAt,
-    lastSeenAt: row.lastSeenAt,
-  }
-}
-
 /** How many sessions "end all others" would revoke right now (PRM-354 rule 2). */
 export function endAllCount(rows: readonly AuthSessionRow[], currentId: string | null): number {
   return rows.filter((r) => r.state === 'active' && !r.current && r.id !== currentId).length

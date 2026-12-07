@@ -20,6 +20,7 @@ import {
   type RuleConflict,
 } from '@learning-hub/core/capture/rules'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
@@ -151,7 +152,7 @@ export default function InboxRulesPage() {
   // shared settings-registry edit; the value only decides how the preview reads a capture.
   const [stop, setStop] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false
-    return window.localStorage.getItem(STOP_KEY) === '1'
+    return readDeviceStorage(STOP_KEY) === '1'
   })
   const rememberStop = (next: boolean) => {
     setStop(next)

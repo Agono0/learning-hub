@@ -46,10 +46,10 @@ export class MarketplaceGateError extends Error {
   }
 }
 
-/** Unknown listing, or the action does not apply to its state. The handler answers 404 or 409. */
+/** Unknown listing, the action does not apply to its state, or the caller may not do it. */
 export class MarketplaceStateError extends Error {
-  readonly status: 400 | 404 | 409
-  constructor(message: string, status: 400 | 404 | 409 = 409) {
+  readonly status: 400 | 403 | 404 | 409
+  constructor(message: string, status: 400 | 403 | 404 | 409 = 409) {
     super(message)
     this.name = 'MarketplaceStateError'
     this.status = status
@@ -157,7 +157,14 @@ function checkedMajor(major: number | undefined): number {
 }
 
 export function publishListing(
-  input: { doc: unknown; source?: 'own' | 'imported'; version?: number; major?: number },
+  input: {
+    doc: unknown
+    source?: 'own' | 'imported'
+    version?: number
+    major?: number
+    /** The workspace publishing this listing: the only one that may unpublish it (#5751). */
+    ownerWorkspaceId?: string | null
+  },
   db: Db = getDb(),
 ): { listing: Listing; created: boolean; versionBumped: boolean } {
   const doc = coerceDocument(input.doc)
@@ -182,6 +189,7 @@ export function publishListing(
           version: Math.max(1, input.version ?? 1),
           major,
           source,
+          ownerWorkspaceId: input.ownerWorkspaceId ?? null,
           doc: payload,
           publishedAt: now,
           updatedAt: now,
@@ -214,7 +222,22 @@ export function publishListing(
 }
 
 /** Take the learner's own listing out of the catalog. Installs of it keep working. */
-export function withdrawListing(listingId: string, db: Db = getDb()): boolean {
+/**
+ * Who is asking to withdraw a listing (#5751). `workspaceId` is the caller's workspace, or null for
+ * a caller that has none. `isInstallOwner` is the one caller allowed to withdraw a row that records
+ * no publisher: rows written before the column existed cannot say whose they are, and refusing them
+ * outright would strand every listing already in a catalog.
+ */
+export interface WithdrawScope {
+  workspaceId: string | null
+  isInstallOwner?: boolean
+}
+
+export function withdrawListing(
+  listingId: string,
+  scope: WithdrawScope,
+  db: Db = getDb(),
+): boolean {
   const row = db
     .select()
     .from(marketplaceListings)
@@ -223,6 +246,17 @@ export function withdrawListing(listingId: string, db: Db = getDb()): boolean {
   if (!row) throw new MarketplaceStateError('No such listing.', 404)
   if (row.source !== 'own')
     throw new MarketplaceStateError('Only your own listings can be unpublished.')
+  // The row's publisher, not the row's kind, decides who may unpublish it. `source: 'own'` is true
+  // of every listing this install published, including other workspaces' ones.
+  const mayWithdraw =
+    row.ownerWorkspaceId === null
+      ? scope.isInstallOwner === true
+      : scope.workspaceId !== null && row.ownerWorkspaceId === scope.workspaceId
+  if (!mayWithdraw)
+    throw new MarketplaceStateError(
+      'Only the workspace that published a listing can unpublish it.',
+      403,
+    )
   if (row.withdrawnAt) return false
   db.update(marketplaceListings)
     .set({ withdrawnAt: new Date().toISOString() })

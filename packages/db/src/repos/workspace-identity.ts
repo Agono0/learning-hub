@@ -15,6 +15,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
+import { withTransaction } from '../transaction'
 
 function loadWorkspace(db: LearningHubDB, workspaceId: string) {
   const ws = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
@@ -38,7 +39,7 @@ export function renameWorkspace(
   const now = opts.now ?? new Date().toISOString()
   const checked = captureCheckDisplayName(input.name)
   if (!checked.ok) throw new ValidationError(checked.reason)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const ws = loadWorkspace(t, input.workspaceId)
     // The actor arrives as the session's ACCOUNT actor id, the value the other workspace repos take;
@@ -87,5 +88,5 @@ export function renameWorkspace(
       identity: captureWorkspaceIdentity({ name: checked.name, slug: ws.slug }),
       changed: true,
     }
-  })
+  }, db)
 }

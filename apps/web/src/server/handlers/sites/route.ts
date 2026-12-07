@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardSiteError } from './guard'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
@@ -22,6 +22,7 @@ const createSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { workspaceId } = readQuery(req, querySchema)
   const workspace = principal.workspaceId ?? workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -30,6 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.create')
   const body = await readJson(req, createSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

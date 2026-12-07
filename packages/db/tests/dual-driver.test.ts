@@ -120,13 +120,18 @@ describe('(a) initDb({ driver: "better-sqlite3" })', () => {
     expect('handle' in (dbpkg.getRawDb() as object)).toBe(false)
 
     seedReviewFixtures(instance, NOW)
-    const result = await executeReview({
-      cardId: 1,
-      grade: 3,
-      confidence: 1,
-      timeMs: 4000,
-      today: NOW,
-    })
+    const result = await executeReview(
+      {
+        cardId: 1,
+        grade: 3,
+        confidence: 1,
+        timeMs: 4000,
+        today: NOW,
+        // The server clock this test pins: a review may only be dated inside the window the engine
+        // accepts around it (#5653), so the fixed day and the fixed clock travel together.
+      },
+      { now: NOW },
+    )
     expect(result.card.state).toBeGreaterThan(0)
     expect(result.card.reps).toBe(1)
     expect(result.preReview.state).toBe(0)
@@ -184,13 +189,18 @@ describe('(b) initDb({ driver: "sqlite-wasm" })', () => {
 
     // review round-trip on the wasm drizzle instance
     seedReviewFixtures(instance, NOW)
-    const result = await executeReview({
-      cardId: 1,
-      grade: 3,
-      confidence: 1,
-      timeMs: 4000,
-      today: NOW,
-    })
+    const result = await executeReview(
+      {
+        cardId: 1,
+        grade: 3,
+        confidence: 1,
+        timeMs: 4000,
+        today: NOW,
+        // The server clock this test pins: a review may only be dated inside the window the engine
+        // accepts around it (#5653), so the fixed day and the fixed clock travel together.
+      },
+      { now: NOW },
+    )
     expect(result.card.state).toBeGreaterThan(0)
     expect(result.card.reps).toBe(1)
     expect(result.revlog.rating).toBe(3)
@@ -226,13 +236,18 @@ describe('(b) initDb({ driver: "sqlite-wasm" })', () => {
 
     // fully usable afterwards, including writes (needs deserialize headroom)
     seedReviewFixtures(instance, NOW)
-    const result = await executeReview({
-      cardId: 1,
-      grade: 3,
-      confidence: 1,
-      timeMs: 4000,
-      today: NOW,
-    })
+    const result = await executeReview(
+      {
+        cardId: 1,
+        grade: 3,
+        confidence: 1,
+        timeMs: 4000,
+        today: NOW,
+        // The server clock this test pins: a review may only be dated inside the window the engine
+        // accepts around it (#5653), so the fixed day and the fixed clock travel together.
+      },
+      { now: NOW },
+    )
     expect(result.card.reps).toBe(1)
     expect(instance.select().from(schema.revlog).all()).toHaveLength(1)
   })

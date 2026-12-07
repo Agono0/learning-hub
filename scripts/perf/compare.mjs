@@ -19,13 +19,13 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /** A row is flaky when its runs spread by more than this share of the median (PRF-011 rule 4). */
-export const FLAKY_PCT = 15
+const FLAKY_PCT = 15
 
 /**
  * The middle value, or the mean of the two middle values for an even count. No interpolation: a
  * median of readings is not a curve.
  */
-export function median(values) {
+function median(values) {
   if (!Array.isArray(values) || values.length === 0) return null
   const sorted = [...values].sort((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
@@ -39,7 +39,7 @@ export function median(values) {
  * compared on its absolute delta instead. Returning 0 for both keeps a zero row from being marked
  * flaky forever, which would be the same as never checking it.
  */
-export function spreadPct(values) {
+function spreadPct(values) {
   if (!Array.isArray(values) || values.length < 2) return 0
   const middle = median(values)
   if (!middle) return 0
@@ -47,7 +47,7 @@ export function spreadPct(values) {
 }
 
 /** True when the row's runs disagree by more than `threshold` percent (strictly above). */
-export function isFlaky(values, threshold = FLAKY_PCT) {
+function isFlaky(values, threshold = FLAKY_PCT) {
   return spreadPct(values) > threshold
 }
 
@@ -136,7 +136,7 @@ export function compareRows(baseRows, currentRows, { maxDeltaPct = FLAKY_PCT } =
 }
 
 /** The confidence note PRF-011 rule 3 asks for, said in one line per comparison. */
-export function confidenceNote(rows) {
+function confidenceNote(rows) {
   const flaky = rows.filter((row) => row.verdict === 'flaky').length
   const widest = rows
     .filter((row) => typeof row.spreadPct === 'number')

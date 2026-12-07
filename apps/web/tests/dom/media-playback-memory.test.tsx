@@ -14,8 +14,13 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { MediaBlock } from '../../src/components/pages/editor/renderers/MediaBlock'
-import { PLAYBACK_MEMORY_STORAGE_KEY } from '../../src/lib/playback-memory'
 import type { BlockRenderProps } from '../../src/components/pages/editor/contract'
+
+/**
+ * The key the module writes under, asserted here rather than imported: a stored position outlives a
+ * deploy, so the string is a contract, and a test that imports it cannot notice it changing.
+ */
+const PLAYBACK_MEMORY_STORAGE_KEY = 'lh.editor.playback-positions'
 
 const SRC = 'assets/talk.mp4'
 

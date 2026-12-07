@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
@@ -25,7 +26,9 @@ import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
+import '@/ui/lane-catalogs/subsets/src-components--s40-billing-copy'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -163,7 +166,7 @@ export function BillingScreen() {
   const [owners, setOwners] = useState<string[]>([])
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   useEffect(() => {
@@ -308,7 +311,13 @@ export function BillingScreen() {
 
   const rows = list?.rows ?? []
   const totals = summary?.summary && summary.summary.ok ? summary.summary : null
-  const invoiceCount = summary?.counts.invoices ?? 0
+  // A 200 is not a payload: `counts` and `seats` are what this screen prints, so a body without
+  // them (a proxy, a partial deploy, a handler answering `{}`) says the summary could not be read
+  // instead of printing a zero, which is the other way a failed read lies.
+  const counts =
+    summary?.counts && typeof summary.counts.invoices === 'number' ? summary.counts : null
+  const seats = summary?.seats && typeof summary.seats.used === 'number' ? summary.seats : null
+  const invoiceCount = counts?.invoices ?? null
 
   return (
     <div className="space-y-4">
@@ -317,11 +326,13 @@ export function BillingScreen() {
         subtitle={t('billing.subtitle')}
         actions={
           <Badge>
-            {invoiceCount === 0
-              ? t('billing.count.invoices.zero')
-              : invoiceCount === 1
-                ? t('billing.count.invoices.one')
-                : t('billing.count.invoices', { count: invoiceCount })}
+            {invoiceCount === null
+              ? t('billing.usage.error')
+              : invoiceCount === 0
+                ? t('billing.count.invoices.zero')
+                : invoiceCount === 1
+                  ? t('billing.count.invoices.one')
+                  : t('billing.count.invoices', { count: invoiceCount })}
           </Badge>
         }
       />
@@ -347,12 +358,13 @@ export function BillingScreen() {
           <div>
             <dt className="text-secondary">{t('billing.seats')}</dt>
             <dd className="font-medium">
-              {summary?.seats.limit === null
-                ? t('billing.seats.unlimited', { used: summary?.seats.used ?? 0 })
-                : t('billing.seats.value', {
-                    used: summary?.seats.used ?? 0,
-                    limit: summary?.seats.limit ?? 0,
-                  })}
+              {!seats ? (
+                t('billing.usage.error')
+              ) : seats.limit === null ? (
+                t('billing.seats.unlimited', { used: seats.used })
+              ) : (
+                t('billing.seats.value', { used: seats.used, limit: seats.limit })
+              )}
             </dd>
           </div>
           <div>

@@ -46,7 +46,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export function SpatialCognitionStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -833,7 +833,7 @@ export function SpatialCognitionStudio() {
                                 ? isCorrect
                                   ? 'bg-emerald-500/10 border-emerald-500/40 text-strong font-medium'
                                   : 'bg-rose-500/10 border-rose-500/40 text-strong'
-                                : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
+                                : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
                             }`}
                           >
                             <span
@@ -951,7 +951,7 @@ export function SpatialCognitionStudio() {
                                 : 'bg-white/50 dark:bg-(--hub-panel)/50 border-neutral-200/50 dark:border-(--hub-border)/50 text-secondary opacity-60'
                             : isSelected
                               ? 'bg-indigo-500/15 border-indigo-500 text-strong'
-                              : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
+                              : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) hover:border-neutral-400 dark:hover:border-neutral-600 text-secondary'
                         }`}
                       >
                         <span dir="auto">{opt}</span>

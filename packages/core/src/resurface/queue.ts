@@ -49,7 +49,7 @@ export function buildDailyQueue(
 
 export interface Sentence {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
 }
 
 const DAY_MS = 86_400_000
@@ -64,7 +64,7 @@ export function explain(item: { lastReviewedAt?: string | null }, today: Date): 
   const days = Math.max(0, Math.floor((today.getTime() - last) / DAY_MS))
   if (days === 0) return { key: 'l7d.resurface.explainToday', params: {} }
   if (days === 1) return { key: 'l7d.resurface.explainOne', params: {} }
-  return { key: 'l7d.resurface.explain', params: { days: String(days) } }
+  return { key: 'l7d.resurface.explain', params: { days } }
 }
 
 /** Rule 7: an empty queue is a normal day, and it offers the library rather than a blank screen. */

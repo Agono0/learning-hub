@@ -12,6 +12,8 @@
  *
  * Owner-only: every method starts with requirePrincipal. Strokes record the verified actor as author, never
  * a caller-supplied identity. Reading needs `ink.read`, writing needs `ink.write` (owner sessions hold `*`).
+ * An owner that names a reader source (`source`, `document`, `pdf-page`) is then scoped to that row's
+ * workspace by the reader's own guard, so a page of a document the caller cannot open is a 404 (#5116).
  */
 import { z } from 'zod'
 import * as inkRepo from '@learning-hub/db/repos/ink'
@@ -24,6 +26,7 @@ import {
 } from '@learning-hub/core/ink/page'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertInkOwnerScope } from '@/server/handlers/ink/_scope'
 
 type Ctx = { params: Promise<{ ownerType: string; ownerId: string }> }
 
@@ -56,8 +59,9 @@ async function owner(ctx: Ctx): Promise<{ ownerType: string; ownerId: string }> 
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'ink.read' })
+  const principal = requirePrincipal(req, { capability: 'ink.read' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.read')
   const raw = new URL(req.url).searchParams.get('page')
   const n = raw === null || raw === '' ? 0 : Number(raw)
   if (!Number.isInteger(n) || n < 0 || n > 100000)
@@ -86,6 +90,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.write')
   const body = await readJson(req, putSchema)
   let size: { width: number; height: number } | null = null
   if (body.width !== undefined || body.height !== undefined) {
@@ -131,6 +136,7 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.write')
   const body = await readJson(req, postSchema)
   const id =
     body.action === 'undo'

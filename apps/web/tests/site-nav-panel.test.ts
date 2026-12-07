@@ -6,7 +6,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   NavItemRow,
   SiteNavPanel,
-  navErrorKey,
+  navErrorCode,
   navPayload,
   toDraft,
 } from '../src/components/sites/SiteNavPanel'
@@ -25,16 +25,16 @@ const row = {
   position: 0,
 }
 
-describe('navErrorKey', () => {
+describe('navErrorCode', () => {
   it('names each refusal the menu save can return', () => {
-    expect(navErrorKey('nav_depth')).toBe('l7.nav.error.nav_depth')
-    expect(navErrorKey('nav_cycle')).toBe('l7.nav.error.nav_cycle')
-    expect(navErrorKey('invalid')).toBe('l7.nav.error.invalid')
+    expect(navErrorCode('nav_depth')).toBe('nav_depth')
+    expect(navErrorCode('nav_cycle')).toBe('nav_cycle')
+    expect(navErrorCode('invalid')).toBe('invalid')
   })
 
   it('falls back to the plain refusal for an unknown or missing code', () => {
-    expect(navErrorKey('rate_limited')).toBe('l7.nav.error.invalid')
-    expect(navErrorKey(undefined)).toBe('l7.nav.error.invalid')
+    expect(navErrorCode('rate_limited')).toBe('invalid')
+    expect(navErrorCode(undefined)).toBe('invalid')
   })
 })
 

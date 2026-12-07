@@ -64,8 +64,16 @@ describe('the plural block beyond what the existing tests reach', () => {
   const arArab = createTranslator('ar', CATALOGS, { numerals: 'arab' })
   const arLatn = createTranslator('ar', CATALOGS, { numerals: 'latn' })
 
-  const hundred: Parameters<typeof formatIntervalParts>[0] = { count: 100, unit: 'day', lessThanOne: false }
-  const oneAndAHalf: Parameters<typeof formatIntervalParts>[0] = { count: 1.5, unit: 'day', lessThanOne: false }
+  const hundred: Parameters<typeof formatIntervalParts>[0] = {
+    count: 100,
+    unit: 'day',
+    lessThanOne: false,
+  }
+  const oneAndAHalf: Parameters<typeof formatIntervalParts>[0] = {
+    count: 1.5,
+    unit: 'day',
+    lessThanOne: false,
+  }
 
   it('takes the `other` form for 100, not `few`', () => {
     const out = formatIntervalParts(hundred, arArab.t)
@@ -110,19 +118,43 @@ describe('mergeGradedCard', () => {
       nextPreviews: { 1: '1m', 2: '10m', 3: '2d', 4: '8d' } as never,
       nextIntervals,
     })
-    expect(merged.intervals).toEqual(nextIntervals)
-    expect(merged.previews).toEqual({ 1: '1m', 2: '10m', 3: '2d', 4: '8d' })
+    expect(merged.refused).toBe(false)
+    expect(merged.card).toEqual({
+      ...before,
+      previews: { 1: '1m', 2: '10m', 3: '2d', 4: '8d' },
+      intervals: nextIntervals,
+    })
   })
 
   it('keeps the intervals it had when the response carries none', () => {
     const withIntervals = { ...before, intervals: nextIntervals }
     const merged = mergeGradedCard(withIntervals, { nextPreviews: { 1: '1m' } as never })
-    expect(merged.intervals).toEqual(nextIntervals)
+    expect(merged.card).toEqual({ ...withIntervals, previews: { 1: '1m' } })
   })
 
-  it('lets the response card row win over the card it replaces', () => {
+  // #5677. This case used to read "lets the response card row win over the card it replaces" and
+  // assert that a response for card 9 overwrote card 7 - which is the defect itself: the hands-free
+  // loop captured card 7, the person graded or advanced meanwhile, and the answer for card 7 was
+  // spread over whatever card was current. The response is refused now, and the refusal names both
+  // ids so a caller can say what happened.
+  it('refuses a response for another card, and reports both ids', () => {
     const merged = mergeGradedCard(before, { card: { id: 9 } as never })
-    expect(merged.id).toBe(9)
+    if (!merged.refused) throw new Error('a response for card 9 must not be merged into card 7')
+    expect(merged.card).toBe(before)
+    expect(merged.expectedCardId).toBe(7)
+    expect(merged.responseCardId).toBe(9)
+  })
+
+  it('takes the response card row when it is the same card', () => {
+    const merged = mergeGradedCard(before, { card: { id: 7, reps: 3 } as never })
+    expect(merged.refused).toBe(false)
+    expect((merged.card as { reps?: number }).reps).toBe(3)
+  })
+
+  it('merges a response that carries no card id, since there is nothing to compare', () => {
+    const merged = mergeGradedCard(before, { nextPreviews: { 1: '1m' } as never })
+    expect(merged.refused).toBe(false)
+    expect(merged.card.previews).toEqual({ 1: '1m' })
   })
 })
 

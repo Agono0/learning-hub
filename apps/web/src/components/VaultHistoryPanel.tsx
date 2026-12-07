@@ -47,7 +47,7 @@ import {
 } from '@learning-hub/core/private-vault/versions'
 import { Badge, Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 export interface VaultHistoryPanelProps {
   itemId: string
@@ -214,14 +214,16 @@ export function VaultHistoryPanel({
                     {t('vaultitems.history.pinned')}
                   </Button>
                 ) : null}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={!canWrite}
-                  onClick={() => setConfirmRestore(entry.version)}
-                >
-                  {t('vaultitems.history.restoreAction')}
-                </Button>
+                {onRestore ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    onClick={() => setConfirmRestore(entry.version)}
+                  >
+                    {t('vaultitems.history.restoreAction')}
+                  </Button>
+                ) : null}
               </span>
             </li>
           )

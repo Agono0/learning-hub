@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'collab.orphan.where': 'أين نعيدها',
   'collab.presence.title': 'الموجودون في هذه الصفحة',
   'collab.presence.stack-label':
     '{count, plural, zero {# أشخاص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه الصفحة',
@@ -43,7 +44,6 @@ export const ar: Record<string, string> = {
   'collab.search.source.library': 'مكتبتك',
   'collab.search.result-revoked': 'لم يعد لديك وصول إلى هذه الصفحة.',
   'notif.cat.collab': 'التعاون',
-  'route.title.comments': 'التعليقات',
   'comments.inbox.unread':
     '{count, plural, zero {لا شيء غير مقروء} one {عنصر واحد غير مقروء} two {عنصران غير مقروءين} few {# عناصر غير مقروءة} many {# عنصرًا غير مقروء} other {# عنصر غير مقروء}}',
   'comments.inbox.unread-one': 'غير مقروء',
@@ -110,4 +110,18 @@ export const ar: Record<string, string> = {
   'collab.notify.deck.off': 'إيقاف',
   'collab.notify.deck.saved': 'حُفظ لهذا الدك.',
   'collab.notify.deck.error': 'لم يُحفظ هذا التغيير.',
+  'notif.channel.collab_access_granted.description': 'تحصل على وصول إلى صفحة أو مساحة عمل.',
+  'notif.channel.collab_access_granted.title': 'منح الوصول',
+  'notif.channel.collab_access_removed.description': 'يُزال وصولك إلى صفحة أو مساحة عمل.',
+  'notif.channel.collab_access_removed.title': 'إزالة الوصول',
+  'notif.channel.collab_assignment.description': 'تعليق ما يكلفك بمهمة.',
+  'notif.channel.collab_assignment.title': 'التكليفات',
+  'notif.channel.collab_mention.description': 'شخص ما يشير إليك في تعليق على صفحة يمكنك قراءتها.',
+  'notif.channel.collab_mention.title': 'الإشارات',
+  'notif.channel.collab_reply.description': 'شخص ما يرد في سلسلة تعليقات أنت جزء منها.',
+  'notif.channel.collab_reply.title': 'ردود التعليقات',
+  'notif.channel.collab_resolution.description': 'سلسلة تعليقات أنت جزء منها تُحل أو يعاد فتحها.',
+  'notif.channel.collab_resolution.title': 'حلول السلاسل',
+  'notif.channel.collab_review_request.description': 'شخص ما يطلب منك مراجعة صفحة.',
+  'notif.channel.collab_review_request.title': 'طلبات المراجعة',
 }

@@ -500,9 +500,15 @@ describe('design laws: custom properties resolve', () => {
  * Scenario field and the three assumption cards on model inquiry were dark boxes on a white page
  * because of exactly this. `docs/ui-design-signature.md` 3.3 states the pattern (a light utility
  * with the token behind `dark:`); this is the gate that makes breaking it fail.
+ *
+ * `--glass-bg` and `--glass-bg-strong` are not on the list, because they are not dark-only:
+ * `app/globals.css:265` defines them for light (`color-mix(in oklab, #ffffff 62%, transparent)`)
+ * and `:434` for dark (`color-mix(in oklab, var(--hub-panel) 58%, transparent)`). The list named
+ * them, which made the law report the glass material's own fill - the one fill that is supposed to
+ * be unprefixed - as a violation. The list was wrong and the code was right.
  */
 const DARK_ONLY_TOKEN =
-  'hub-panel|hub-panel-2|hub-sunken|hub-bg|hub-border|hub-border-strong|glass-bg|glass-bg-strong'
+  'hub-panel|hub-panel-2|hub-sunken|hub-bg|hub-border|hub-border-strong'
 
 const DARK_TOKEN_UTILITY = new RegExp(
   `(?:^|[\\s"\'\`])((?:[a-z-]+:)*)(?:bg|text|border|from|to|via|ring|fill|stroke|divide|outline|shadow)-(?:\\[var\\(--(?:${DARK_ONLY_TOKEN})\\)\\]|\\(--(?:${DARK_ONLY_TOKEN})\\))`,
@@ -563,6 +569,11 @@ describe('design laws: a dark-only token carries dark:', () => {
       '<div className="bg-white dark:bg-[var(--hub-panel)]" />',
       '<div className="border-neutral-200 dark:border-(--hub-border)" />',
     ].join('\n')
+    expect(unprefixedDarkTokens(planted)).toEqual([])
+  })
+
+  it('does not fire on the glass fill, which is defined in both themes', () => {
+    const planted = '<div className="bg-(--glass-bg) bg-[var(--glass-bg-strong)]" />'
     expect(unprefixedDarkTokens(planted)).toEqual([])
   })
 })

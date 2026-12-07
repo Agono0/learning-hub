@@ -14,6 +14,16 @@
  *    `total`, `num`) and does not select on it with a plural block. The message
  *    is frozen in one grammatical form, whatever number arrives.
  *
+ *  - locale-parity: the English value selects on a count with a plural block and
+ *    the Arabic value does not. Asymmetric on purpose, and measured both ways when
+ *    it was written: 767 English keys select on a count, 7 of them had a fixed-form
+ *    Arabic value (the findings this reports), and 526 Arabic values select on a
+ *    count where English does not - "{n} min", "+{count} more", "Starting in {n}
+ *    seconds". Those 526 are not defects: English legitimately uses one fixed form
+ *    for an abbreviation or a fragment where Arabic must inflect, so a symmetric
+ *    rule would enforce English grammar on Arabic and bury the 7 real findings
+ *    under 526 pieces of noise. The reference is the English value, always.
+ *
  * A message that genuinely does not inflect ("عرض أول {count} من {total}") goes
  * in scripts/plural-allowlist.json with the reason. Anything else not yet
  * rewritten sits in scripts/plural-baseline.json, which only shrinks: a new or
@@ -30,6 +40,7 @@ import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
 import {
   collectFindings,
   fixedEntries,
+  localeParityFindings,
   pluralisedCount,
   pluralisedCounts,
   regressions,
@@ -59,6 +70,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
   const current = collectFindings(ALL_AR, ALL_EN)
+  // Second rule: a count the reference locale selects on must be selected on here too.
+  for (const f of localeParityFindings(ALL_EN, { ar: ALL_AR })) {
+    if (!(f.key in current)) current[f.key] = f.why
+  }
   const allowlist = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : {}
   const ids = Object.keys(current).filter((id) => !(id in allowlist))
   if (process.argv.includes('--update')) {

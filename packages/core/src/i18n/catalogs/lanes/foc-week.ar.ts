@@ -3,7 +3,6 @@
  * word for word copy of the English.
  */
 export const ar: Record<string, string> = {
-  'focWeek.title': 'مراجعة الأسبوع',
   'focWeek.subtitle': 'ثلاثة أرقام من الأسبوع الذي انتهى للتو، وسؤال واحد اختياري.',
   'focWeek.weekOf': 'الأسبوع من {from} إلى {to}',
   'focWeek.due': 'هذه المراجعة مفتوحة الآن.',

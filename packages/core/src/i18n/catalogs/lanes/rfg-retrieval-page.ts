@@ -17,7 +17,7 @@ export const en: Record<string, string> = {
   'rfg.saved': 'Saved to history.',
   'rfg.actionError': 'The action could not be saved. Try again.',
   'rfg.summary':
-    '{scanned, plural, one {# card scanned} other {# cards scanned}}, {clustered, plural, one {# competing group} other {# competing groups}}, mean risk {risk}%.',
+    '{scanned, plural, one {# card scanned} other {# cards scanned}}, {clustered, plural, one {# competing group} other {# competing groups}}, mean risk {risk}.',
   'rfg.truncated':
     '{count, plural, one {Only the first # card was checked} other {Only the first # cards were checked}}. Pick a deck to check the rest.',
   'rfg.rescue.title': 'Rescue queue',
@@ -34,9 +34,9 @@ export const en: Record<string, string> = {
   'rfg.clusters.title': 'Competing groups',
   'rfg.clusters.empty': 'No groups of cards share a cue and differ in answer.',
   'rfg.clusters.sharedCue': 'Shared cue',
-  'rfg.clusters.balance': 'balance {percent}%',
+  'rfg.clusters.balance': 'balance {percent}',
   'rfg.history.title': 'Saved audits',
-  'rfg.history.row': '{date}: {atRisk} high, {watch} watch, mean {mean}%',
+  'rfg.history.row': '{date}: {atRisk} high, {watch} watch, mean {mean}',
   'rfg.loading': 'Running the audit…',
   'rfg.card': 'Card {id}',
 }

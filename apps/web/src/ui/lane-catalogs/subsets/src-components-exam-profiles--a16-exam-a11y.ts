@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a16-exam-a11y": {
+    "exam.a11y.map.summary": "{answered} answered, {unanswered} unanswered, {flagged} flagged",
     "exam.a11y.selfcheck.fail": "Needs a fix",
     "exam.a11y.selfcheck.pass": "Works",
     "exam.a11y.selfcheck.title": "Check your exam setup",

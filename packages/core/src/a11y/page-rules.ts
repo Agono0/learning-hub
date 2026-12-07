@@ -9,7 +9,9 @@
  * AS-BUILT: `./wcag.ts` already owns the app-level contrast thresholds (`CONTRAST_THRESHOLDS`,
  * `checkWcagContrast`). This module reuses that check for page colours rather than restating it.
  */
-import { takeBlockIdToken } from '../blocks/index'
+// `takeBlockIdToken` lives in `./refs`. Through `../blocks/index` it came with the whole block
+// engine: #4345 widened that barrel, and every page running these rules paid for the editor.
+import { takeBlockIdToken } from '../blocks/refs'
 import { checkWcagContrast } from './wcag'
 
 export const A11Y_RULES = [

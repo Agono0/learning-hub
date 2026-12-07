@@ -69,6 +69,24 @@ export function loadActiveRevlogs(
   `)
 }
 
+/** One card's non-undone history, in the order the replay reads it. */
+function activeHistory(
+  database: Pick<LearningHubDB, 'all'>,
+  cardId: number,
+): FsrsOptimizerRevlog[] {
+  return database.all<FsrsOptimizerRevlog>(sql`
+    SELECT r.id AS id,
+           r.card_id AS cardId,
+           r.rating AS rating,
+           r.reviewed_at AS reviewedAt,
+           r.elapsed_days AS elapsedDays
+    FROM revlog r
+    WHERE r.card_id = ${cardId}
+      AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+    ORDER BY r.reviewed_at ASC, r.id ASC
+  `)
+}
+
 /**
  * Inspect current FSRS-6 status (active weights, retention, default vs active
  * Log-Loss & calibration RMSE) globally or for a specific deck.
@@ -170,8 +188,23 @@ export async function optimizeAndPersistFsrs(
     }
   }
 
-  // Pre-compute rescheduled card patches BEFORE opening synchronous transaction (Rule #6)
-  const patches = new Map<number, Awaited<ReturnType<typeof rescheduleCardHistory>>>()
+  // Pre-compute rescheduled card patches BEFORE opening synchronous transaction (Rule #6).
+  // The replay awaits once per card, so a review can land on a card before its patch is written.
+  // Each patch therefore remembers the history it was built from, and the write below applies it
+  // only while that is still the card's active history (see `replayCards`).
+  type CardPatch = NonNullable<Awaited<ReturnType<typeof rescheduleCardHistory>>>
+  const patches = new Map<number, { patch: CardPatch; builtFrom: string }>()
+  const historyKey = (history: readonly FsrsOptimizerRevlog[]): string =>
+    history.map((h) => h.id).join(',')
+  const replayCards = async (byCard: Map<number, FsrsOptimizerRevlog[]>): Promise<void> => {
+    for (const [cardId, history] of byCard.entries()) {
+      const patch = await rescheduleCardHistory(history, {
+        desiredRetention: effectiveRetention,
+        weights: nextWeights,
+      })
+      if (patch) patches.set(cardId, { patch, builtFrom: historyKey(history) })
+    }
+  }
   if (opts.reschedule) {
     const byCard = new Map<number, FsrsOptimizerRevlog[]>()
     for (const r of revlogs) {
@@ -182,17 +215,30 @@ export async function optimizeAndPersistFsrs(
       }
       arr.push(r)
     }
-    for (const [cardId, history] of byCard.entries()) {
-      const patch = await rescheduleCardHistory(history, {
-        desiredRetention: effectiveRetention,
-        weights: nextWeights,
-      })
-      if (patch) patches.set(cardId, patch)
-    }
+    await replayCards(byCard)
   }
 
   const nowIso = new Date().toISOString()
   let rescheduledCards = 0
+  const moved = new Set<number>()
+  const applyCardPatches = (tx: Parameters<Parameters<typeof withTransaction>[0]>[0]): void => {
+    if (patches.size === 0) return
+    const existingCards = tx
+      .select({ id: cards.id })
+      .from(cards)
+      .where(inArray(cards.id, [...patches.keys()]))
+      .all()
+    for (const row of existingCards) {
+      const entry = patches.get(row.id)
+      if (!entry) continue
+      if (historyKey(activeHistory(tx, row.id)) !== entry.builtFrom) {
+        moved.add(row.id)
+        continue
+      }
+      tx.update(cards).set(entry.patch).where(eq(cards.id, row.id)).run()
+      rescheduledCards += 1
+    }
+  }
 
   withTransaction((tx) => {
     if (opts.deckId !== undefined) {
@@ -226,21 +272,23 @@ export async function optimizeAndPersistFsrs(
       }
     }
 
-    if (patches.size > 0) {
-      const targetIds = [...patches.keys()]
-      const existingCards = tx
-        .select({ id: cards.id })
-        .from(cards)
-        .where(inArray(cards.id, targetIds))
-        .all()
-      for (const row of existingCards) {
-        const patch = patches.get(row.id)
-        if (!patch) continue
-        tx.update(cards).set(patch).where(eq(cards.id, row.id)).run()
-        rescheduledCards += 1
-      }
-    }
+    applyCardPatches(tx)
   }, database)
+
+  // Cards that took a review while their replay was pending are replayed again from their current
+  // history, a bounded number of rounds. A card still moving after that keeps the schedule its own
+  // review wrote, which is correct up to the one review.
+  for (let round = 0; round < 3 && moved.size > 0; round++) {
+    const again = new Map<number, FsrsOptimizerRevlog[]>()
+    for (const cardId of moved) {
+      const history = activeHistory(database, cardId)
+      if (history.length > 0) again.set(cardId, history)
+    }
+    moved.clear()
+    patches.clear()
+    await replayCards(again)
+    withTransaction((tx) => applyCardPatches(tx), database)
+  }
 
   return {
     mode,
@@ -368,11 +416,24 @@ export function undoCardReview(
       .where(eq(cards.id, payload.cardId))
       .run()
 
+    const undoneCard = tx
+      .select({ deckId: cards.deckId })
+      .from(cards)
+      .where(eq(cards.id, payload.cardId))
+      .get()
+    const undoneDeck = undoneCard
+      ? tx
+          .select({ workspaceId: decks.workspaceId })
+          .from(decks)
+          .where(eq(decks.id, undoneCard.deckId))
+          .get()
+      : undefined
     const res = tx
       .insert(revlogUndos)
       .values({
         revlogId: targetRevlogId,
         cardId: payload.cardId,
+        workspaceId: undoneDeck?.workspaceId ?? null,
         undoneAt: new Date().toISOString(),
       })
       .onConflictDoNothing()

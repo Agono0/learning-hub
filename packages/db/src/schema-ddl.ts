@@ -170,7 +170,11 @@ export function createIndexSql(table: Table): string[] {
  */
 function schemaTables(): Table[] {
   const tables: Table[] = []
-  for (const value of Object.values(schemaModule)) {
+  // The namespace is read as `unknown`, not as its own type. `Object.values(schemaModule)` typed the
+  // loop over every exported table with its own columns, which instantiates the full drizzle generic
+  // once per table: that single expression was measured at 428 MB of typecheck peak, on a box whose
+  // whole ceiling is 1993 MB. `is()` narrows each value at runtime anyway, so nothing is lost.
+  for (const value of Object.values(schemaModule as Record<string, unknown>)) {
     if (typeof value === 'object' && value !== null && is(value, Table)) {
       tables.push(value as unknown as Table)
     }

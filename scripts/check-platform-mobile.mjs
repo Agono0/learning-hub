@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Config check for Android and iOS packaging (H16).
 //
-// Covers docs/product-spec/25-platform-specific:
+// Covers 25-platform-specific, recorded in docs/spec-inventory.md:
 //   PLAT-230 Android signing and distribution (rules 1 and 3, acceptance "no keystore or password in the repo")
 //   PLAT-231 iOS signing and distribution (rule 1: nothing signing-related committed)
 //   PLAT-144..148 permission catalog vs. the Android manifest (gap report only)

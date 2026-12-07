@@ -21,6 +21,9 @@ export const REQUEST_TTL_MS = 14 * 86_400_000
 /** After a denial the person waits 24 hours before asking again. */
 export const REQUEST_COOLDOWN_MS = 86_400_000
 
+/** Values a refusal names in its sentence; the catalog holds the words around them. */
+export type RefusalParams = Readonly<Record<string, string | number>>
+
 export type RequestState = 'open' | 'approved' | 'denied' | 'expired'
 
 export interface AccessRequest {
@@ -51,7 +54,11 @@ export type CreateRequestResult =
   | {
       ok: false
       key:
-        'access.request.note-too-long' | 'access.request.already-open' | 'access.request.cooldown'
+        | 'access.request.note-too-long'
+        | 'access.request.already-open'
+        | 'access.request.cooldown'
+      /** The numbers the refusal's sentence names, so the screen never hardcodes them. */
+      params?: RefusalParams
     }
 
 /** One open request per page, and a denial blocks a new one for 24 hours. */
@@ -65,7 +72,7 @@ export function createRequest(input: {
   existing: readonly AccessRequest[]
 }): CreateRequestResult {
   if ([...input.note].length > REQUEST_NOTE_MAX) {
-    return { ok: false, key: 'access.request.note-too-long' }
+    return { ok: false, key: 'access.request.note-too-long', params: { max: REQUEST_NOTE_MAX } }
   }
   const mine = input.existing.filter(
     (request) => request.pageId === input.pageId && request.userId === input.userId,
@@ -77,7 +84,11 @@ export function createRequest(input: {
     .filter((request) => request.state === 'denied' && request.decidedAt !== null)
     .sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0))[0]
   if (denied && denied.decidedAt !== null && input.at - denied.decidedAt < REQUEST_COOLDOWN_MS) {
-    return { ok: false, key: 'access.request.cooldown' }
+    return {
+      ok: false,
+      key: 'access.request.cooldown',
+      params: { hours: REQUEST_COOLDOWN_MS / 3_600_000 },
+    }
   }
   return {
     ok: true,
@@ -97,7 +108,7 @@ export function createRequest(input: {
 
 export type DecideResult =
   | { ok: true; request: AccessRequest; level: ShareLevel }
-  | { ok: false; key: 'access.request.closed' | 'access.request.expired' }
+  | { ok: false; key: 'access.request.closed' | 'access.request.expired'; params?: RefusalParams }
 
 /**
  * The first decision closes the request for every other manager, and the
@@ -112,7 +123,7 @@ export function decideRequest(input: {
 }): DecideResult {
   if (input.request.state !== 'open') return { ok: false, key: 'access.request.closed' }
   if (input.at > input.request.createdAt + REQUEST_TTL_MS) {
-    return { ok: false, key: 'access.request.expired' }
+    return { ok: false, key: 'access.request.expired', params: { days: REQUEST_TTL_MS / 86_400_000 } }
   }
   const level = input.approve ? input.level : input.request.level
   return {

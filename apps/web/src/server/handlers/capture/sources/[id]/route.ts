@@ -33,7 +33,7 @@ async function readId(ctx: Ctx): Promise<number | null> {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const id = await readId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const input = await readJson(req, sourceSchema)
@@ -43,7 +43,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const id = await readId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!captureOrganizeRepo.removeSource(id)) {

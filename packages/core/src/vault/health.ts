@@ -29,7 +29,10 @@ export interface HealthItem {
 export type HealthReason = 'reused' | 'short' | 'common' | 'pattern' | 'old'
 
 export interface HealthGroup {
-  /** Stable key for the group: the sorted item ids. Also what an accepted mark stores. */
+  /**
+   * Stable key for the group: the fingerprint of the shared value, so an accepted mark survives a
+   * re-paste that moves the group to different lines (#2390). Also what an accepted mark stores.
+   */
   key: string
   itemIds: string[]
   names: string[]
@@ -105,9 +108,12 @@ export const PATTERN_RUN = 4
 const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', '1234567890']
 
 /**
- * A fingerprint of the value, kept in memory for the length of one run and never stored. It is a
- * plain hash rather than a password hash on purpose: it never leaves the device and only has to be
- * comparable inside this process.
+ * A fingerprint of the value. It is a plain hash rather than a password hash on purpose: it only has
+ * to be comparable, and the value it came from never leaves the device.
+ *
+ * A group's key is this fingerprint, so an accepted mark stores a hash of the shared value and not
+ * the value itself (#2390). Nothing else about a secret is stored: the report carries ids, names and
+ * reason codes only.
  */
 export function fingerprint(secret: string): string {
   // FNV-1a over the UTF-16 code units, widened with a second pass so equal values always match and
@@ -193,13 +199,10 @@ export async function runHealthCheck(input: {
 
   const groups: HealthGroup[] = []
   const flags: HealthFlag[] = []
-  for (const bucket of byFingerprint.values()) {
+  for (const [groupKey, bucket] of byFingerprint) {
     if (bucket.length >= 2) {
       const group: HealthGroup = {
-        key: bucket
-          .map((i) => i.id)
-          .sort()
-          .join('|'),
+        key: groupKey,
         itemIds: bucket.map((i) => i.id),
         names: bucket.map((i) => i.name),
       }

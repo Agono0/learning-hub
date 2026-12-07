@@ -10,6 +10,7 @@
       "@learning-hub/core": ["../../packages/core/src/index.ts"],
       "@learning-hub/core/*": ["../../packages/core/src/*"],
       "@learning-hub/db": ["../../packages/db/src/index.ts"],
+      "@learning-hub/db/*": ["../../packages/db/src/*"],
       "@learning-hub/ai-adapters": ["../../packages/ai-adapters/src/index.ts"],
       "@learning-hub/ai-adapters/*": ["../../packages/ai-adapters/src/*"]
     }

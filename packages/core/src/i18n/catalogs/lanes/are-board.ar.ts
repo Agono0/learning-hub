@@ -28,7 +28,6 @@ export const ar: Record<string, string> = {
   'exam.reminders.reason.suppress_channel_hours': 'خارج ساعات القناة',
   'exam.reminders.reason.suppress_cap': 'بلغ الحد اليومي',
 
-  'exam.board.title': 'لوحة الاختبارات',
   'exam.board.subtitle': 'كل اختبار في مساحة العمل هذه، مع جلساته وطابور التصحيح',
   'exam.board.failed': 'لم نستطع قراءة اللوحة. حاول مرة أخرى.',
   'exam.items.failed': 'لم نستطع قراءة أسئلة هذا الاختبار. حاول مرة أخرى.',

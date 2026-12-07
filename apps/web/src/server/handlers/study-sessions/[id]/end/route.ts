@@ -21,7 +21,7 @@ const endSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, endSchema)
   const session = studySessionsRepo.endSession(id, body)

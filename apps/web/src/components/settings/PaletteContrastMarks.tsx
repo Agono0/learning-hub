@@ -27,7 +27,11 @@ import { useContrastLevel } from '@/lib/contrast-level'
 import { PALETTES, type PaletteId } from '@/lib/palettes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import './settings-lane-catalogs'
+
+/** A contrast ratio reads to two places; the digits and the decimal mark are the reader's. */
+const RATIO_DIGITS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
 
 /** Token names the palette owns and the checks need. */
 const TOKENS = [
@@ -146,7 +150,7 @@ export function PaletteContrastMarks() {
                     {t('settings.appearance.contrastMarks.fails', {
                       level,
                       areas: mark.failing
-                        .map((f) => `${areaLabel(f.id, t)} (${f.ratio.toFixed(2)}:1)`)
+                        .map((f) => `${areaLabel(f.id, t)} (${formatAppNumber(f.ratio, RATIO_DIGITS)}:1)`)
                         .join(locale === 'ar' ? '، ' : ', '),
                     })}
                   </span>

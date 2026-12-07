@@ -26,9 +26,9 @@ const TONE = {
 } as const
 
 /** Look a key up and fall back to a plain label so a new server value never shows a raw key. */
-function lookup(t: Translator['t'], key: string, fallback: string): string {
-  const text = t(key)
-  return text === key ? fallback : text
+/** The catalog's words, or the fallback when the family did not resolve. */
+function resolved(value: string, namespace: string, fallback: string): string {
+  return value.startsWith(namespace) ? fallback : value
 }
 
 export function OverviewPanel({
@@ -146,7 +146,7 @@ export function OverviewPanel({
                 name: name(n.ruleId),
                 // A number, not `String(n.failures)`: the Arabic notice is an ICU plural.
                 n: n.failures,
-                reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
+                reason: resolved(t(`l7.ov.class.${n.errorClass}`), 'l7.ov.class.', t('l7.ov.class.unknown')),
                 action: n.actionType,
               })}
             </span>
@@ -240,7 +240,7 @@ export function OverviewPanel({
             {r.pausedReason !== null && (
               <div className="mt-2 space-y-1">
                 <Callout tone="warning">
-                  {lookup(t, `l7.ov.paused.${r.pausedReason}`, t('l7.ov.state.paused'))}
+                  {resolved(t(`l7.ov.paused.${r.pausedReason}`), 'l7.ov.paused.', t('l7.ov.state.paused'))}
                 </Callout>
                 {r.missedTriggers > 0 && (
                   <p className="text-sm text-tertiary">

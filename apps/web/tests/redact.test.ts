@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { SECRET_KEYS, redactHeaders, redactQueryString, redactValue, safeError, stripAbsolutePaths } from '@learning-hub/core/permissions/redact'
+import {
+  SECRET_KEYS,
+  redactHeaders,
+  redactQueryString,
+  redactValue,
+  safeError,
+  stripAbsolutePaths,
+} from '@learning-hub/core/permissions/redact'
 import { REDACTED } from '@learning-hub/core'
 
 const FIXTURE = {
@@ -40,6 +47,13 @@ describe('secret redaction (PRM-078)', () => {
     expect(out).toContain('page=2')
     expect(out).not.toContain('abc')
     expect(redactQueryString('?api_key=k&q=hi')).not.toContain('=k')
+  })
+
+  it('leaves an address with no query exactly as it was', () => {
+    // An address with nothing after the path has no query to redact, so it must come back
+    // untouched rather than percent-encoded as if it were a bare query string.
+    expect(redactQueryString('https://api.example.com/x')).toBe('https://api.example.com/x')
+    expect(redactQueryString('api.example.com/x')).toBe('api.example.com/x')
   })
 
   it('strips absolute paths from a stack trace', () => {

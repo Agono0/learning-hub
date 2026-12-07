@@ -25,7 +25,7 @@ const args = Object.fromEntries(
 const OUT = args.out ? String(args.out) : '/downloads/rv5y'
 fs.mkdirSync(OUT, { recursive: true })
 
-const SURFACES = (args.surfaces ? String(args.surfaces) : 'reading,highlights,tools,book').split(
+const SURFACES = (args.surfaces ? String(args.surfaces) : 'reading,highlights,book').split(
   ',',
 )
 const WIDTHS = (args.widths ? String(args.widths) : '360,1280').split(',').map(Number)

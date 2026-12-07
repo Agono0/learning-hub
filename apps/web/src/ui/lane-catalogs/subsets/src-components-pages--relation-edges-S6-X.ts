@@ -11,7 +11,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "relation-edges-S6-X": {
     "relations.pinned-title": "Pinned pages",
+    "relations.pinned.both": "Pinned both ways",
+    "relations.pinned.in": "Pinned from the other page",
     "relations.pinned.one-way": "one way",
+    "relations.pinned.out": "Pinned from this page",
     "relations.pinned.trashed": "In the trash",
   },
 })

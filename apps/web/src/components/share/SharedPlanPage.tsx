@@ -14,7 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { reportWriteFailure } from '@/lib/write-failure'
 import type { CopiedPlan, SharedPlanPayload } from '@learning-hub/core/share/plan-view'
 import { EmptyState, Skeleton } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { CopiedPlansPanel } from '@/components/share/CopiedPlansPanel'
 import { SharedPlanView, type CopyState } from '@/components/share/SharedPlanView'
@@ -52,7 +52,7 @@ export function SharedPlanPage() {
     : copy.isSuccess
       ? 'done'
       : copy.isError
-        ? /copy_off|not allowed|owner did not/i.test(copy.error.message)
+        ? copy.error instanceof HubApiError && copy.error.code === 'copy_off'
           ? 'off'
           : 'error'
         : 'idle'

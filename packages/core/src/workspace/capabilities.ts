@@ -43,8 +43,15 @@ export interface CapabilityDef {
   /** Stable id, never reused for a different meaning (rule 9). */
   id: string
   area: CapabilityArea
-  /** Plain-words description generated onto the roles screen (rule 3). */
-  label: string
+  /**
+   * Plain-words description generated onto the roles screen (rule 3), and the thing that makes a
+   * capability a capability a person can be asked to grant. A capability with no label is one no
+   * human grants - it is held through `ALL` or by an allowlist row, and it is asked for by a route
+   * that decides for itself - so the roles screen and the effective-capabilities list filter on
+   * this being present rather than on a list of ids to exclude. A new capability earns its label
+   * before anyone is shown a checkbox for it.
+   */
+  label?: string
 }
 
 /**
@@ -52,8 +59,25 @@ export interface CapabilityDef {
  * from every role in the same change, with an audit entry (rule 4), and a
  * stored custom role that referenced it resolves to the next narrower set
  * (see {@link resolveRoleCapabilities}).
+ *
+ * Ids no handler asks for by name, and what each is for. Every one of them is either held by a
+ * built-in role or allowlist-only (rule 11), so none is dead: the line here says where its use is,
+ * because "no `capability:` literal in `handlers`" is not the same as "nothing reads it".
+ *
+ *   automation.read       `SCOPE_CAPABILITIES` (`automation:read`) and `ROUTE_CAPABILITIES.automationRead`
+ *   automation.write      `SCOPE_CAPABILITIES` (`automation:write`) and `ROUTE_CAPABILITIES.automationWrite`
+ *   billing.manage        the billing routes (`handlers/billing/*`) through their own `BillingCapability`
+ *   billing.view          `SCOPE_CAPABILITIES` (`billing:read`, `usage:read`) and `handlers/billing/workspace.ts`
+ *   habits.read           `ROUTE_CAPABILITIES.habitsRead`, asked by the habits routes through that table
+ *   habits.write          `ROUTE_CAPABILITIES.habitsWrite`, asked by the habits routes through that table
+ *   marketplace.moderate  allowlist-only: `handlers/marketplace/moderators`, `hub/handlers-registry`
+ *   members.remove        `handlers/access/overview`, `handlers/vault/epoch`, `WorkspacePrincipalsStudio`
+ *   members.role          `core/access/ceiling.ts`, `core/access/audit-denials.ts`, `handlers/access/overview`
+ *   online.manage         reserved: install-scoped and allowlist-only, with no route asking yet. Kept
+ *                         because removing a capability from a role is a product change (rule 7)
+ *   sharing.invite        the share routes (`access/links`, `collections/[id]/share`, `pages/[id]/access-requests`)
  */
-export const CAPABILITIES: readonly CapabilityDef[] = [
+export const CAPABILITIES = [
   { id: 'content.read', area: 'content', label: 'Read shared pages and databases' },
   { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
   { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
@@ -72,6 +96,17 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // their own is a product decision, and until it is taken the route refuses them for key callers.
   { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
+  // Database rows get two abilities of their own because a row is not a page: reading a page must
+  // not read a database, and writing a deck must not write one. No scope grants these yet, so a key
+  // is refused every database route until a scope names them. That mapping is a product decision and
+  // is deliberately absent here rather than guessed.
+  { id: 'row.read', area: 'content', label: 'Read database rows' },
+  { id: 'row.write', area: 'content', label: 'Create and edit database rows' },
+  // No scope grants this ability either, and for the reason `ADMIN_ONLY_RESOURCES` in
+  // `core/publicapi/scopes.ts` names `export` among the resources no key may hold at all. The route
+  // that takes a deck or a course out of the app asks it by this name so the refusal is reachable:
+  // `content.read` - which five scopes grant - was the only door that route had.
+  { id: 'content.export', area: 'content', label: 'Take content out of the app as a file' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
@@ -79,6 +114,15 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'members.role', area: 'members', label: "Change a member's role" },
   { id: 'members.remove', area: 'members', label: 'Remove a member' },
   { id: 'settings.workspace', area: 'settings', label: 'Change workspace settings' },
+  // API-key webhook access uses independent read, write, secrets, and deliver grants.
+  { id: 'webhooks.read', area: 'settings', label: 'Read webhook endpoints, events and deliveries' },
+  { id: 'webhooks.write', area: 'settings', label: 'Create and update webhook endpoints' },
+  { id: 'webhooks.secrets', area: 'settings', label: 'Rotate webhook secrets' },
+  {
+    id: 'webhooks.deliver',
+    area: 'settings',
+    label: 'Replay webhook deliveries and test inbound webhooks',
+  },
   { id: 'settings.roles', area: 'settings', label: 'Create and edit custom roles' },
   { id: 'settings.domains', area: 'settings', label: 'Manage join domains' },
   { id: 'audit.read', area: 'settings', label: 'Read and export the audit log' },
@@ -91,6 +135,24 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
     area: 'danger',
     label: 'Hide, remove or take down marketplace items',
   },
+  // The install-scoped names below were strings at call sites before they were capabilities. Each
+  // one reaches past a single workspace to the install itself - the backup of its database, the
+  // model provider's embeddings, the push keys, the remote leagues and leaderboard service, the
+  // calendar feeds it fetches - so no workspace role may hand one out. They are declared here so a
+  // route can ask for them by a name the catalog knows, and they are allowlist-only
+  // (`ALLOWLIST_ONLY_CAPABILITIES`) with no allowlist of their own, so the only thing that satisfies
+  // them is the owner's wildcard and no key can hold one.
+  { id: 'backup.read', area: 'settings', label: "Read this install's backups" },
+  { id: 'backup.restore', area: 'danger', label: 'Restore this install from a backup' },
+  { id: 'calendar.feeds', area: 'settings', label: "Manage this install's calendar feeds" },
+  { id: 'embeddings.manage', area: 'settings', label: "Rebuild this install's embeddings" },
+  { id: 'insights.read', area: 'content', label: "Read this install's usage insights" },
+  { id: 'leagues.remote', area: 'content', label: 'Reach the remote leagues service' },
+  { id: 'online.manage', area: 'content', label: "Manage this install's online presence" },
+  { id: 'push.manage', area: 'settings', label: "Manage this install's push keys" },
+  { id: 'settings.read', area: 'settings', label: "Read this install's settings" },
+  { id: 'settings.write', area: 'settings', label: "Change this install's settings" },
+  { id: 'social.leaderboard', area: 'content', label: "Sync this install's leaderboard" },
   // The next seven ids were strings at call sites before they were capabilities: `courses.staff`
   // in `server/curriculum-identity.ts`, `collab.edit` in `handlers/collab/presence/route.ts`,
   // `study.state` in `server/study-state.ts`, and the automation and exam ids an API key's scopes
@@ -122,13 +184,72 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // siblings for the same reason as the seven above: it is a name for content work, not a new kind
   // of power.
   { id: 'reading.read', area: 'content', label: 'Read book pages and reader documents' },
+  // `anki.sync` was the last string a route asked for that the catalog did not know (#2736): two
+  // call sites in `handlers/anki/connect`, so `hasCapability` could only ever answer it from the
+  // owner's wildcard, the roles screen could not show it, and no scope translated to it. It sits in
+  // `content` beside the reading siblings for the same reason they do: syncing a deck is content
+  // work, not a new kind of power.
+  { id: 'anki.sync', area: 'content' },
+  // Journal privacy changes who may read the owner's journal, so no API-key scope grants it.
+  // Journal privacy changes who may read the owner's journal; this is the deliberate fail-closed key boundary.
+  { id: 'journal.privacy', area: 'content' },
+  // Five more names a route asked for through a local constant rather than a literal, so they were
+  // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
+  // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
+  // the name is one the catalog knows, which is what typing the option requires.
+  { id: 'cognitive.metacognition', area: 'content' },
+  { id: 'devices.pair', area: 'settings' },
+  { id: 'platform.intake', area: 'settings' },
+  { id: 'tutor.practice', area: 'content' },
+  // None of those six carries a label, and that is the point: no person is asked to grant
+  // `anki.sync` or `devices.pair`, so no row for them belongs on a screen that exists to let an
+  // admin subtract powers from a role. They stay held by owner and admin through `ALL`, which is
+  // computed from the catalog rather than from labels, and they stay off the checklist because it
+  // filters on the label being present. The rule is in {@link CapabilityDef.label}.
   // The habits routes asked for no capability at all, so an API key reached them whatever its
   // scopes said (#2579, #3130). These two are the names they ask for now. No scope in
   // `SCOPE_CAPABILITIES` translates to either, so no key holds them today: the owner's session
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
-] as const
+  // The ten below are ids a handler asks for that the catalog did not declare (#2736): every
+  // `capability:` argument in a route was scanned, and each of these is a live string at a call
+  // site, not a typo. The rest of that scan's findings are already declared above, so they are
+  // not repeated here. No scope in `SCOPE_CAPABILITIES` translates to any of these, so a key
+  // holds none of them today: the owner's wildcard does.
+  { id: 'capture.sources', area: 'content', label: 'Connect and manage capture sources' },
+  { id: 'collab.read', area: 'content', label: 'Follow a page someone else is editing live' },
+  {
+    id: 'courses.accommodations.manage',
+    area: 'content',
+    label: 'Manage learner accommodations on a course',
+  },
+  { id: 'courses.bank.manage', area: 'content', label: 'Create and edit question banks' },
+  { id: 'courses.extensions.manage', area: 'content', label: 'Manage course extensions' },
+  { id: 'courses.lifecycle.manage', area: 'content', label: 'Create, publish and retire courses' },
+  { id: 'courses.log.read', area: 'content', label: 'Read a course change log' },
+  { id: 'courses.teaching.manage', area: 'content', label: 'Manage who teaches a course' },
+  { id: 'link-index.manage', area: 'content', label: 'Run and read the link-index diagnostics' },
+  {
+    id: 'reading.write',
+    area: 'content',
+    label: 'Write reader documents: bookmarks, outline and progress',
+  },
+  // The vault is the user's own secret store, and the sign-in sessions are the user's own
+  // sessions: neither is workspace content, and neither belongs to a key. They are ordinary
+  // capabilities, held by every built-in role because a member must be able to open their own
+  // vault and end their own sessions, and no scope in `SCOPE_CAPABILITIES` translates to either,
+  // so a key is refused whatever it was minted for.
+  { id: 'vault.read', area: 'content', label: 'Read the secret vault' },
+  { id: 'vault.write', area: 'content', label: 'Add to and change the secret vault' },
+  { id: 'session.manage', area: 'content', label: 'Read, record and change focus-session records' },
+  // Quarantine is a staff decision about someone else's content, so it rides with admin and the
+  // owner only; no scope grants it and a key is refused.
+  { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
+  // AI calls can send private text to a configured provider and spend the owner's credit. A key
+  // needs an explicit `ai:invoke` scope; neither content reads nor writes imply it.
+  { id: 'ai:invoke', area: 'content', label: 'Run AI features and use your AI credit' },
+] as const satisfies readonly CapabilityDef[]
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
@@ -153,6 +274,11 @@ export const ROUTE_CAPABILITIES = {
   readingPage: 'reading.read',
   habitsRead: 'habits.read',
   habitsWrite: 'habits.write',
+  vaultRead: 'vault.read',
+  vaultWrite: 'vault.write',
+  sessionManage: 'session.manage',
+  securityStaff: 'security.staff',
+  aiInvoke: 'ai:invoke',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -226,9 +352,29 @@ const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c
  * A moderation decision can hide or remove someone else's work, so it must never arrive with a
  * role: a new workspace member, or a role edit, would otherwise hand it out silently. These
  * capabilities therefore default to nobody, and the only way to hold one is a row in its allowlist
- * (for moderation, `marketplace_moderators`). Removing the row takes it back.
+ * (for moderation, `marketplace_moderators`). These are not in any built-in role. `ai:invoke` and
+ * webhook capabilities are ordinary role capabilities, but an API key still needs its explicit
+ * matching scope because key scopes are intersected with the holder's seat.
  */
-export const ALLOWLIST_ONLY_CAPABILITIES = ['marketplace.moderate'] as const
+export const ALLOWLIST_ONLY_CAPABILITIES = [
+  'marketplace.moderate',
+  // Install-scoped powers. `admin` is every id except the two danger ones, so declaring these as
+  // ordinary capabilities would hand a workspace admin the install's database backup, its model
+  // provider spend and its push keys. They are allowlist-only with no allowlist table, which is the
+  // shape that means "the owner, and nobody else": no role holds them, and a key's scopes translate
+  // through `SCOPE_CAPABILITIES`, which names none of them.
+  'backup.read',
+  'backup.restore',
+  'calendar.feeds',
+  'embeddings.manage',
+  'insights.read',
+  'leagues.remote',
+  'online.manage',
+  'push.manage',
+  'settings.read',
+  'settings.write',
+  'social.leaderboard',
+] as const
 
 /** True when this capability is granted by an allowlist row and never by a role (rule 11). */
 export function isAllowlistOnly(id: string): boolean {
@@ -240,6 +386,44 @@ export const BUILTIN_ROLES = ['owner', 'admin', 'editor', 'commenter', 'viewer']
 export type BuiltinRole = (typeof BUILTIN_ROLES)[number]
 
 const ALL: readonly CapabilityId[] = CAPABILITIES.map((c) => c.id)
+
+/**
+ * Capabilities the catalog declares and no built-in role below `owner` holds yet (#2736, #5052).
+ *
+ * These are the ids handlers already ask for. They were absent from the catalog, so the only answer
+ * that ever reached them was the owner's wildcard, and declaring them without this list would hand
+ * every one of them to the admin role, because `admin` is `ALL` minus the danger ids. That is a
+ * permission change, and the change that declared them is a bookkeeping one: the role question -
+ * which of these an admin should hold, which stay owner-only, which want an allowlist - is open and
+ * belongs to AG. The table on #5052 carries the ids, the routes that ask for each, and the question.
+ *
+ * They stay in `owner`, which is where rule 10 requires a declared capability to sit, and out of
+ * every narrower set. Deleting an id from here is the act of granting it.
+ */
+export const UNDECIDED_ROLE_CAPABILITIES = [
+  'anki.sync',
+  'backup.read',
+  'backup.restore',
+  'calendar.feeds',
+  'capture.sources',
+  'collab.read',
+  'courses.accommodations.manage',
+  'courses.bank.manage',
+  'courses.extensions.manage',
+  'courses.lifecycle.manage',
+  'courses.log.read',
+  'courses.teaching.manage',
+  'embeddings.manage',
+  'insights.read',
+  'leagues.remote',
+  'link-index.manage',
+  'online.manage',
+  'push.manage',
+  'reading.write',
+  'settings.read',
+  'settings.write',
+  'social.leaderboard',
+] as const satisfies readonly CapabilityId[]
 
 function caps(...ids: CapabilityId[]): readonly CapabilityId[] {
   return ids
@@ -256,7 +440,10 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     (id) =>
       !isAllowlistOnly(id) &&
       id !== 'danger.transfer-ownership' &&
-      id !== 'danger.delete-workspace',
+      id !== 'danger.delete-workspace' &&
+      // Declared, not yet assigned: see UNDECIDED_ROLE_CAPABILITIES. Keeping them out of this row
+      // is what makes the catalog change a declaration rather than a grant.
+      !(UNDECIDED_ROLE_CAPABILITIES as readonly string[]).includes(id),
   ),
   editor: caps(
     'content.read',
@@ -269,14 +456,29 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.read',
     'capture.rules',
     'capture.organize',
+    'vault.read',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
-  // book. No reader route admits a member session anyway (`requirePrincipal` without
-  // `allowMember` refuses one first), so the grant keeps the catalog honest without widening a
-  // single route's reach.
-  viewer: caps('content.read', 'reading.read'),
+  // book. The reader family admits a member session and decides by the member's seat in the
+  // source's workspace (`sourceFor` in handlers/reading/guard.ts), so this grant is the reach
+  // itself: without it a member who may open a shared book cannot annotate it.
+  //
+  // `vault.write` and `session.manage` are not here, and not on `commenter` or `editor` either:
+  //   - `vault.write` says a reader may add to and change the workspace's secret vault. A reader
+  //     who may not edit the workspace's content may not write its secrets, and the capability was
+  //     the only thing standing between a viewer and the vault on any handler that asks for it by
+  //     name. `vault.read` stays: reading a vault the workspace shares is the same reach as reading
+  //     its content.
+  //   - `session.manage` gates focus-session records (handlers/sessions/route.ts:31, :113, :156,
+  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32), and its
+  //     label says so. Those handlers read and delete every record in the workspace with no actor
+  //     or owner predicate (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the
+  //     capability can only be held safely by a role allowed to touch everyone's records. It sits
+  //     with admin and the owner until those routes can say whose record they are; the follow-up is
+  //     the missing column, not a wider grant.
+  viewer: caps('content.read', 'reading.read', 'vault.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */

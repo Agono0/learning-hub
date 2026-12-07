@@ -41,9 +41,16 @@ export function refuse(key: string): never {
   throw new ApiError(403, 'Permission denied', { messageId: key })
 }
 
-/** A request the current state refuses, such as a second open access request. */
-export function conflict(key: string, status = 409): never {
-  throw new ApiError(status, 'Conflict', { messageId: key })
+/**
+ * A request the current state refuses, such as a second open access request. The params are the
+ * numbers the refusal's sentence names, so the screen that shows it never hardcodes them.
+ */
+export function conflict(
+  key: string,
+  status = 409,
+  params?: Readonly<Record<string, string | number>>,
+): never {
+  throw new ApiError(status, 'Conflict', params ? { messageId: key, params } : { messageId: key })
 }
 
 export function notFound(what: string): never {

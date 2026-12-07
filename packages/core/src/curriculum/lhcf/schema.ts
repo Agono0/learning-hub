@@ -138,10 +138,19 @@ export const projectSchema = z.object({
   stages: z.array(projectStageSchema).min(1).max(20),
 })
 
+/**
+ * The pass mark a course gets when its author states none (0..1).
+ *
+ * One constant, so the schema's default and every reader that needs the same fallback cannot drift:
+ * `packages/db/src/repos/learning.ts` used to repeat `0.8` beside the schema, and two sources of one
+ * default is how they disagree later. Readers take this constant instead of the literal.
+ */
+export const PASS_SCORE_DEFAULT = 0.8
+
 /** Final assessment; passing it (plus the rules below) earns the certificate. */
 export const finalExamSchema = z.object({
   /** Fraction of points needed to pass (0..1). */
-  passScore: z.number().min(0).max(1).default(0.8),
+  passScore: z.number().min(0).max(1).default(PASS_SCORE_DEFAULT),
   /** Suggested time limit in minutes. */
   minutes: z.number().int().min(1).max(600).optional(),
   exercises: z.array(exerciseSchema).min(1).max(100),

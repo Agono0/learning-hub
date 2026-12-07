@@ -128,14 +128,14 @@ describe('repos/cards — decks, basic card generation, cognitive projections', 
   })
 
   it('findOrCreateDeck is idempotent by name and honors emoji on create', () => {
-    const first = findOrCreateDeck('Inbox', { db })
-    const second = findOrCreateDeck('Inbox', { db })
+    const first = findOrCreateDeck({ workspaceId: null }, 'Inbox', { db })
+    const second = findOrCreateDeck({ workspaceId: null }, 'Inbox', { db })
     expect(second.id).toBe(first.id)
     // A DIFFERENT name with the same emoji still creates its own deck row.
-    const named = findOrCreateDeck('Emoji deck', { emoji: '🧠', db })
+    const named = findOrCreateDeck({ workspaceId: null }, 'Emoji deck', { emoji: '🧠', db })
     expect(named.emoji).toBe('🧠')
     expect(named.id).not.toBe(first.id)
-    expect(findOrCreateDeck('Emoji deck', { db }).id).toBe(named.id)
+    expect(findOrCreateDeck({ workspaceId: null }, 'Emoji deck', { db }).id).toBe(named.id)
   })
 
   it('parseBasicCards handles Q:/A: pairs, "::" and " | " separators and continuations', () => {
@@ -152,7 +152,7 @@ describe('repos/cards — decks, basic card generation, cognitive projections', 
   })
 
   it('createBasicCards inserts due basic cards transactionally and counts skips', () => {
-    const deck = findOrCreateDeck('Inbox', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Inbox', { db })
     const { cardIds, skipped } = createBasicCards(
       deck.id,
       'Q1: alpha\nA1: beta\norphan ::\ntheta :: omega',
@@ -188,8 +188,8 @@ describe('repos/cards — decks, basic card generation, cognitive projections', 
   })
 
   it('listCardsByStability orders weakest-first, filters suspended, honors deckId and limit', () => {
-    const deck = findOrCreateDeck('D', { db })
-    const other = findOrCreateDeck('Other', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
+    const other = findOrCreateDeck({ workspaceId: null }, 'Other', { db })
     db.insert(schema.cards)
       .values([
         {
@@ -235,7 +235,7 @@ describe('repos/cards — decks, basic card generation, cognitive projections', 
   })
 
   it('recentReviewEvents excludes undone reviews and returns newest first', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const card = db
       .insert(schema.cards)
       .values({
@@ -389,7 +389,7 @@ describe('repos/fsrs dueQueue — the shared review session queue', () => {
   })
 
   it('orders most-overdue first and puts an ACTIVE confident-wrong review at the front', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const plain = db
       .insert(schema.cards)
       .values(reviewableCard({ deckId: deck.id, due: daysAgoIso(1) }))
@@ -425,7 +425,7 @@ describe('repos/fsrs dueQueue — the shared review session queue', () => {
   })
 
   it('excludes undone (erased) reviews from the hypercorrection signal', async () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const plain = db
       .insert(schema.cards)
       .values(reviewableCard({ deckId: deck.id, due: daysAgoIso(1) }))
@@ -460,8 +460,8 @@ describe('repos/fsrs dueQueue — the shared review session queue', () => {
   })
 
   it('honors limit and deckId', () => {
-    const deck = findOrCreateDeck('D', { db })
-    const other = findOrCreateDeck('Other', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
+    const other = findOrCreateDeck({ workspaceId: null }, 'Other', { db })
     for (let i = 1; i <= 3; i++) {
       db.insert(schema.cards)
         .values(reviewableCard({ deckId: deck.id, due: daysAgoIso(i) }))
@@ -477,7 +477,7 @@ describe('repos/fsrs dueQueue — the shared review session queue', () => {
   })
 
   it('excludes cards buried into the future but returns cards whose bury expired', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     db.insert(schema.cards)
       .values([
         // sibling-burying: not available until buryUntil passes (core buildSession)
@@ -503,7 +503,7 @@ describe('repos/stats dailyReviewsSeries', () => {
   })
 
   it('reads v_daily_reviews ascending, respecting the days window and undo tombstones', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const card = db
       .insert(schema.cards)
       .values({
@@ -566,7 +566,7 @@ describe('repos/knowledge-graph graphOverview', () => {
     const noteA = db.insert(schema.notes).values({ title: 'A' }).returning().all()[0]!
     const noteB = db.insert(schema.notes).values({ title: 'B' }).returning().all()[0]!
     const noteC = db.insert(schema.notes).values({ title: 'C' }).returning().all()[0]!
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     db.insert(schema.cards)
       .values([
         {
@@ -612,8 +612,8 @@ describe('repos/workload — projection and transactional due shifts', () => {
   })
 
   it('workloadCards projects the WorkloadCardItem shape, filtering suspended cards', () => {
-    const deck = findOrCreateDeck('D', { db })
-    const other = findOrCreateDeck('Other', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
+    const other = findOrCreateDeck({ workspaceId: null }, 'Other', { db })
     db.insert(schema.cards)
       .values([
         {
@@ -661,7 +661,7 @@ describe('repos/workload — projection and transactional due shifts', () => {
   })
 
   it('applyWorkloadShifts writes absolute due dates in one transaction', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const a = db
       .insert(schema.cards)
       .values({
@@ -700,7 +700,7 @@ describe('repos/workload — projection and transactional due shifts', () => {
   })
 
   it('rolls back the whole shift batch when one write violates a constraint', () => {
-    const deck = findOrCreateDeck('D', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'D', { db })
     const a = db
       .insert(schema.cards)
       .values({

@@ -30,6 +30,8 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   }
 })
 
+import { CATALOGS } from '@learning-hub/core/i18n'
+import { CHANNEL_POLICY } from '@learning-hub/core/notification-center/gate'
 import { ChannelDetails, SuppressionFeed } from '@/components/NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from '@/components/NotificationSnooze'
 import { TransportPanel } from '@/components/TransportPanel'
@@ -84,4 +86,25 @@ it('TransportPanel paints its own status line for a feature', async () => {
   const status = await screen.findByRole('status')
   expect(status.textContent?.trim().length).toBeGreaterThan(0)
   expect(status.textContent?.trim()).not.toMatch(/^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)+$/)
+})
+
+/**
+ * The channel sentences, not just the heading. `ChannelDetails` renders `t(pol.descriptionKey)`,
+ * `t(pol.maxFrequencyKey)` and `t(pol.offConsequenceKey)` with no fallback, and those keys are built
+ * from the channel id (`core/notification-center/gate.ts`), so a literal scan that deletes keys no
+ * `t('literal')` call site mentions takes all 69 of them and this panel shows every one as its key.
+ * The heading test above passed through exactly that.
+ */
+it('ChannelDetails paints every channel sentence, not its key', () => {
+  wrap(<ChannelDetails prefs={defaultNotificationPrefs()} onHours={() => {}} />)
+  const text = document.body.textContent ?? ''
+  for (const id of NOTIFICATION_CHANNEL_IDS) {
+    const pol = CHANNEL_POLICY[id]
+    for (const key of [pol.descriptionKey, pol.maxFrequencyKey, pol.offConsequenceKey]) {
+      const words = CATALOGS.en[key]
+      expect(words, `no English copy for ${key}`).toBeTruthy()
+      expect(text, `renders the key ${key}`).not.toContain(key)
+      expect(text, `renders no copy for ${key}`).toContain(words)
+    }
+  }
 })

@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-collab": {
+    "notif.cat.collab": "Collaboration",
     "notif.digest.daily": "Once a day",
     "notif.digest.description": "One summary of mentions, replies and resolutions on your pages, instead of a ping for each.",
     "notif.digest.empty": "Nothing is waiting for the next digest.",

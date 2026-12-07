@@ -269,7 +269,7 @@ function Lesson() {
       {/* Where the learner is, in the course: a segmented track of the course's own lessons (one
           segment per lesson, done ones filled, this one ringed). It stays on screen while the
           lesson scrolls, and each segment links to its lesson. */}
-      <div className="sticky top-0 z-10 space-y-2 bg-surface/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+      <div className="sticky top-0 z-10 space-y-2 bg-white/95 dark:bg-(--hub-panel)/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
           {data.position.total > 0 && (
             <span>

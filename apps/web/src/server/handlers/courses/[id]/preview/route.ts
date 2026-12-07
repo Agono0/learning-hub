@@ -40,7 +40,7 @@ function completionRuleOf(spec: {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.slug, id)).get()

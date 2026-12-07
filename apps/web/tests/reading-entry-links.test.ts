@@ -3,8 +3,9 @@
  *
  * The studio and the tools existed as routes reachable by typing the URL and by nothing else:
  * `href="/reading/studio"` appeared zero times in the app, and `href="/reading/tools"` appeared once,
- * inside `/reading/tools` itself. The nav below is what `/reading` renders, so rendering it is what
- * proves the four ways in exist; the source assertions then prove the shelf really renders it and
+ * inside `/reading/tools` itself. `/reading/tools` has since been deleted (#2386) - a page built from
+ * constants that the nav presented as a tool - so the surface has three ways in, not four. The nav
+ * below is what `/reading` renders, so rendering it is what proves they exist; the source assertions then prove the shelf really renders it and
  * keeps its own header links, which a component render on its own cannot see.
  */
 import { readFileSync } from 'node:fs'
@@ -24,7 +25,6 @@ const SCREENS = [
   'app/reading/studio/page.tsx',
   'app/reading/lists/page.tsx',
   'app/reading/split/page.tsx',
-  'app/reading/tools/page.tsx',
   // Pen settings was reachable by typing `/reading/pen` and by nothing else; highlights by one card
   // at the foot of the shelf. Both are screens of the surface, so both are held to the same rule.
   'app/reading/pen/page.tsx',
@@ -38,8 +38,8 @@ const routeOf = (screen: string) =>
 describe('the reading surface has a way in', () => {
   const html = renderToString(h(ReadingSubNav, { current: '/reading' }))
 
-  it('the shelf links to the studio, the lists, the split view and the tools', () => {
-    for (const href of ['/reading/studio', '/reading/lists', '/reading/split', '/reading/tools']) {
+  it('the shelf links to the studio, the lists and the split view', () => {
+    for (const href of ['/reading/studio', '/reading/lists', '/reading/split']) {
       expect(html, `the reading nav must link to ${href}`).toContain(`href="${href}"`)
     }
   })
@@ -48,9 +48,9 @@ describe('the reading surface has a way in', () => {
     expect(html).toContain('aria-current="page"')
   })
 
-  it('the shelf keeps its own header links to the studio and the tools', () => {
+  it('the shelf keeps its own header links to the studio and the lists', () => {
     const shelf = read(SHELF)
-    for (const href of ['/reading/studio', '/reading/tools', '/reading/lists', '/reading/split']) {
+    for (const href of ['/reading/studio', '/reading/lists', '/reading/split']) {
       expect(shelf, `${SHELF} must keep a header link to ${href}`).toContain(`href="${href}"`)
     }
   })

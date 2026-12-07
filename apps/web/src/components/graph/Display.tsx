@@ -87,7 +87,7 @@ export function Display({ t, options, onChange, listView, onToggleListView }: Di
             <option value="fixed">{t('graph.display.node-size.fixed')}</option>
           </select>
         </label>
-        <label className="inline-flex items-center gap-1">
+        <label className="inline-flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={options.arrows}

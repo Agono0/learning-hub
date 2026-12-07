@@ -145,6 +145,12 @@ export interface SourceLibraryScope extends SourceWorkspaceOptions {
   offset?: number
 }
 export function listSourceLibrary(opts: SourceLibraryScope) {
+  // A required scope, enforced at runtime as well as in the type: `{}` is the widest query, and no
+  // workflow type-checks a head, so a caller that forgets the argument would read everything
+  // (#4467, #4981, #5113).
+  if (opts === undefined) {
+    throw new TypeError('listSourceLibrary needs a scope: omitting it is the widest query')
+  }
   const db = opts.db ?? getDb()
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
@@ -940,6 +946,7 @@ export function convertSq3rToCards(
             name: deckName,
             description: `SQ3R active-reading questions from "${source.title}"`,
             emoji: '📖',
+            workspaceId: opts.workspaceId,
           })
           .returning()
           .all()
@@ -964,6 +971,7 @@ export function convertSq3rToCards(
           },
           tags: ['sq3r'],
           source: `sq3r:${source.id}`,
+          workspaceId: opts.workspaceId,
           due: now,
           createdAt: now,
         })

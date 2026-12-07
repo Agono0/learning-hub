@@ -9,6 +9,7 @@ import {
   type PageMap,
 } from '../pages/index'
 import { activeProperty, dbAssert, databaseId } from './validation'
+import { assertRowRoom } from './operations'
 import { cellValue, propertySpec, validateCell } from './properties'
 import { DatabaseError, type CellValue, type DatabaseState } from './types'
 
@@ -114,6 +115,9 @@ export function planBulkRows(
     affectedPages: 0,
   }
   let current = new Map(pages)
+  // Rule 6: the rows this batch has already brought back take places as they land, so a restore of
+  // many rows is checked against the limit one row at a time instead of all at once.
+  let restored = 0
   for (const rowId of input.rowIds) {
     try {
       const row = state.rows.find((r) => r.id === rowId)
@@ -142,7 +146,9 @@ export function planBulkRows(
         changed = trashPage(current, row.pageId, state.workspaceId, now)
       } else {
         dbAssert(row.deletedAt !== null, 'row_live', 'Row is not in trash')
+        assertRowRoom(state, restored + 1)
         changed = restorePage(current, row.pageId, state.workspaceId, now)
+        restored++
       }
       const beforePages = changed.changed.map((p) => structuredClone(current.get(p.id)!))
       plan.patches.push({
@@ -191,6 +197,7 @@ export function planBulkUndo(
     affectedPages: 0,
   }
   let current = new Map(pages)
+  let restored = 0
   for (const patch of [...receipt.patches].reverse()) {
     try {
       dbAssert(
@@ -232,10 +239,14 @@ export function planBulkUndo(
             'undo_conflict',
             'A new descendant would be affected by undo',
           )
-        changed =
-          receipt.input.change.kind === 'trash'
-            ? restorePage(current, row.pageId, state.workspaceId, now)
-            : trashPage(current, row.pageId, state.workspaceId, now)
+        if (receipt.input.change.kind === 'trash') {
+          // Undoing a trash brings rows back, so rule 6's re-check applies here too.
+          assertRowRoom(state, restored + 1)
+          changed = restorePage(current, row.pageId, state.workspaceId, now)
+          restored++
+        } else {
+          changed = trashPage(current, row.pageId, state.workspaceId, now)
+        }
       }
       plan.patches.push({
         rowId: row.id,

@@ -41,10 +41,10 @@ describe('MetricsPage (SSR-safe)', () => {
     stubPendingFetch()
     const html = renderPage()
     expect(html).toContain('Metrics')
-    expect(html).toContain('Tracked time')
+    expect(html).toContain('s4.el.metrics.tracked.title')
     expect(html).toContain('Reviews')
     // Honest empty-state copy is the contract while queries are pending.
-    expect(html).toContain('No tracked time yet')
+    expect(html).toContain('s4.el.metrics.tracked.emptyTitle')
   })
 
   it('does not call the clock during render (hydration-safe)', () => {

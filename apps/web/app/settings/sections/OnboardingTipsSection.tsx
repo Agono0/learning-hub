@@ -24,6 +24,7 @@ import { Button } from '@/ui'
 import { writeStoredSetting } from '@/lib/settings-store'
 import { restoreTipOptions, showTipsAgain, useTipPrefs } from '@/lib/tip-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface Choice {
   value: SettingValue
@@ -54,7 +55,7 @@ function ChoiceRow({
         {choices.map((choice) => (
           <label
             key={String(choice.value)}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
           >
             <input
               type="radio"
@@ -121,7 +122,12 @@ export function OnboardingTipsSection() {
     preview: t(skipLabelKey(w)),
   }))
   return (
-    <section id="settings-onboarding-tips" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-onboarding-tips"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-5 md:scroll-mt-24"
+    >
       <SectionHeader title={t('tips.section.title')} />
       <p className="text-sm text-tertiary">{t('tips.section.scope')}</p>
       <ChoiceRow
@@ -190,6 +196,6 @@ export function OnboardingTipsSection() {
           {note}
         </p>
       </div>
-    </section>
+    </GlassPanel>
   )
 }
