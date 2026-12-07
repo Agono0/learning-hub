@@ -24,7 +24,9 @@ import {
   TextField,
   Toggle,
 } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { readDeviceStorage } from '@/lib/device-storage'
+import { apiGet } from '@/lib/transport'
 import { VaultActivity } from '@/components/VaultActivity'
 import { RecoveryKeyDialog } from '@/components/RecoveryKeyDialog'
 import { VaultSearch } from './VaultSearch'
@@ -52,6 +54,12 @@ import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
 import type { Expiry } from '@learning-hub/core/vault-items/lifecycle'
 import { useSessionKind } from '@/lib/capture-session'
+
+/**
+ * The last name the shell gave for the signed-in person, kept on the device so a save made offline
+ * still says who wrote it. Nothing writes this except a successful read of `/api/me`.
+ */
+const ACTOR_KEY = 'vault.actor.handle'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -646,6 +654,40 @@ function Editor({
   // for, not the number in force: the panel applies it and, when it is outside the range the rules
   // allow, shows the count in force with the sentence that says why.
   const historyLimit = useStoredSetting<number>('vault.history.limit')
+  /**
+   * Who the shell says is signed in, so a version says who saved it. The vault is local, so this
+   * cannot be a requirement: a read that fails leaves the cached name, and a device that has never
+   * named anyone stamps nothing rather than inventing one.
+   */
+  const [actor, setActor] = useState<string | null>(() => readDeviceStorage(ACTOR_KEY))
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const workspaceId =
+          readDeviceStorage('pages-active-workspace') ??
+          (await apiGet<{ memberships?: Array<{ workspaceId: string }> }>('/api/me'))
+            .memberships?.[0]?.workspaceId
+        if (!workspaceId) return
+        const body = await apiGet<{ principal?: { handle?: string | null } | null }>(
+          `/api/me?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        const handle = body.principal?.handle?.trim()
+        if (!alive || !handle) return
+        setActor(handle)
+        try {
+          window.localStorage.setItem(ACTOR_KEY, handle)
+        } catch {
+          // A device without storage still stamps this session's saves from memory.
+        }
+      } catch {
+        // Offline, or a session with no seat: the cached name stands, or nothing does.
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     setVersions(id ? ctl.versions(id) : [])
@@ -711,7 +753,7 @@ function Editor({
     setBusy(true)
     setError(null)
     setSaved(false)
-    const r = await ctl.save({ id, title, body, expiry })
+    const r = await ctl.save({ id, title, body, expiry, author: actor })
     setBusy(false)
     if (r.ok) {
       setId(r.item.id)
@@ -833,6 +875,9 @@ function Editor({
             if (!id) return
             if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
           }}
+          // The range sentence is a standing message until the stored number is inside it, so it
+          // carries the action that writes the count in force back and takes itself away.
+          onAcceptLimit={(limit) => writeStoredSetting('vault.history.limit', limit)}
           // A restore writes a new version of the note from the revision, so the editor shows what
           // the item now holds. The revision list is re-read from the device, not patched here.
           onRestore={(version) => {
