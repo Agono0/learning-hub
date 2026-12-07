@@ -16,7 +16,7 @@ registerLaneCatalogs({
     "focus.block.add.placeholder": "example.com",
     "focus.block.add.save": "Block this site",
     "focus.block.conflict": "A saved allowlist already permits this site. The session allowlist wins while a lock runs.",
-    "focus.block.empty.body": "Add a site you open without meaning to. It is matched with its subdomains, so one entry covers the whole site.",
+    "focus.block.empty.body": "Add a site you open without meaning to. Subdomains come with it, so one entry covers the whole site.",
     "focus.block.empty.title": "Sites you block land here",
     "focus.block.limit": "You can keep up to {count} sites on this list.",
     "focus.block.remove": "Remove",
@@ -25,7 +25,7 @@ registerLaneCatalogs({
     "focus.block.row.hostOnly": "This address only",
     "focus.block.row.neverHit": "Not attempted yet",
     "focus.block.row.subdomains": "Includes subdomains",
-    "focus.block.subtitle": "While a Max Focus session runs, the session allowlist decides. The rest of the day, this list does.",
+    "focus.block.subtitle": "While a locked session runs, the session allowlist decides. The rest of the day, this list does.",
     "focus.block.title": "Sites you keep away from",
   },
 })

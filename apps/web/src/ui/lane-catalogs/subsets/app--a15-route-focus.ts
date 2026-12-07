@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "focusRoute.deviceOwner.copy": "Copy command",
     "focusRoute.deviceOwner.notProvisioned": "Not provisioned yet — run the command above, then reopen this page.",
     "focusRoute.deviceOwner.provisioned": "This device is provisioned — Lock Task Mode is available.",
-    "focusRoute.deviceOwner.title": "Device Owner provisioning — Max Focus Tier 1 (Android)",
+    "focusRoute.deviceOwner.title": "Device owner setup for a locked session (Android)",
     "focusRoute.deviceOwner.unknown": "Provisioning state unknown until the native shell reports it.",
     "focusRoute.distraction.add": "Add",
     "focusRoute.distraction.addLabel": "Add a distraction app or domain",

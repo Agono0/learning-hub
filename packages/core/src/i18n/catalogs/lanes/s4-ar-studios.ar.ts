@@ -1,6 +1,6 @@
 /** MSA translations for s4-ar-studios. */
 export const ar: Record<string, string> = {
-  's4m.maxfocus.disclosures': 'إفصاحات أذونات Max Focus',
+  's4m.maxfocus.disclosures': 'إفصاحات أذونات الجلسة المقفلة',
   's4m.interleaving.targetDeck': 'المجموعة المستهدفة للبطاقات المحفوظة',
   's4m.interleaving.category': 'اختر الفئة البنيوية',
   's4m.reflectiveequilibrium.01': 'مجموعة المجال المعرفي:',

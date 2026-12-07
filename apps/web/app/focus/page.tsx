@@ -702,8 +702,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         })
       }
       toast({
-        title: 'Max Focus Engaged',
-        description: `Locked for ${maxMinutes} minutes. Distractions shielded.`,
+        title: tShared('focPhone.max.engaged'),
+        description: tShared('focPhone.max.engagedBody', { minutes: maxMinutes }),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
@@ -1338,7 +1338,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
                   <Shield className="h-4 w-4" />
-                  Max Focus Lockdown Active
+                  {tShared('focPhone.max.active')}
                 </div>
 
                 <div>
@@ -1565,7 +1565,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />
-                    Engage Max Focus ({maxMinutes} min)
+                    {tShared('focPhone.max.engage', { minutes: maxMinutes })}
                   </Button>
                 </div>
 

@@ -26,7 +26,7 @@ registerLaneCatalogs({
     "idle.intro": "You were away from {task}. What happened?",
     "idle.keep": "Keep tracking - I was working on it",
     "idle.later": "Decide later",
-    "idle.maxFocus": "Idle detection is paused during a Max Focus session.",
+    "idle.maxFocus": "Idle detection is paused during a locked session.",
     "idle.title": "Away for {minutes} min",
     "idle.unknownGap": "The clock looked odd, so no idle time was counted. Your tracked time is unchanged.",
   },

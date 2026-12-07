@@ -48,6 +48,10 @@ export const en: Record<string, string> = {
   'focPhone.max.body':
     'Chrome opens only the sites you allow. Windows closes every other desktop app. Leaving early takes a minute, a reason and your PIN.',
   'focPhone.max.duration': 'How long',
+  'focPhone.max.engage': 'Lock {minutes} minutes',
+  'focPhone.max.engaged': 'Locked in',
+  'focPhone.max.engagedBody': 'Locked for {minutes} minutes.',
+  'focPhone.max.active': 'Session locked',
   'focPhone.history.emptyBody':
     'Your finished blocks will show up here, with how many times you switched tabs.',
 }

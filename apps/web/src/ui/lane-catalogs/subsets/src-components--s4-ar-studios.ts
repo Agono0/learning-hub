@@ -559,7 +559,7 @@ registerLaneCatalogs({
     "s4m.inquiry.33": "Inertial mass exactly balances gravitational mass in the equation of motion a = g sin(θ), making the period strictly invariant to bob mass.",
     "s4m.interleaving.category": "Choose the structural category",
     "s4m.interleaving.targetDeck": "Target deck for saved cards",
-    "s4m.maxfocus.disclosures": "Max Focus permission disclosures",
+    "s4m.maxfocus.disclosures": "Locked session permission disclosures",
     "s4m.reciprocal.01": "Reset Session",
     "s4m.reciprocal.02": "Core Causal Thesis",
     "s4m.reciprocal.03": "Constituent Mechanisms (Palincsar Cognitive Pillars):",

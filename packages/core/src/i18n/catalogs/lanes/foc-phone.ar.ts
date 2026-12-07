@@ -49,5 +49,9 @@ export const ar: Record<string, string> = {
   'focPhone.max.body':
     'كروم يفتح فقط المواقع التي تسمح بها. ويندوز يغلق كل تطبيق سطح مكتب آخر. الخروج المبكر يحتاج دقيقة وسببا ورمز PIN.',
   'focPhone.max.duration': 'كم المدة',
+  'focPhone.max.engage': 'اقفل لمدة {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+  'focPhone.max.engaged': 'مقفل الآن',
+  'focPhone.max.engagedBody': 'مقفل لمدة {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+  'focPhone.max.active': 'الجلسة مقفلة',
   'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
 }
