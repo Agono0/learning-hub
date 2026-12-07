@@ -38,6 +38,8 @@ export const GENERATORS = [
   { label: 'enforcement wiring', script: 'scripts/enforcement-wiring.mjs', via: 'node' },
   { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node' },
   { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
+  { label: 'motion map', script: 'scripts/motion-map.mjs', via: 'node' },
+  { label: 'route baseline', script: 'scripts/generate-undeclared-routes.ts', via: 'tsx' },
 ]
 
 /** The manifest's path patterns, so the lane-work guard only looks inside generated artifacts. */
