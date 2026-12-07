@@ -305,7 +305,7 @@ export function DesirableDifficultyStudio({
             {t('s4m.desirabledifficulty.04')}
           </span>
           <select
-            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={sessionState.currentChallengeId}
             onChange={(e) => handleChallengeSelect(e.target.value)}
           >
@@ -336,7 +336,7 @@ export function DesirableDifficultyStudio({
                     className={`flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isCurrent
                         ? 'border-(--ac-strong) bg-indigo-600/10 shadow-sm ring-1 ring-(--ac-strong)/40'
-                        : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
+                        : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
                     }`}
                   >
                     <span className="text-10 font-bold uppercase tracking-wider text-tertiary">
@@ -421,7 +421,7 @@ export function DesirableDifficultyStudio({
                             className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isChosen
                                 ? 'opacity-30 border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100 dark:bg-(--hub-panel-2) cursor-not-allowed line-through'
-                                : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong) hover:bg-indigo-600/5 shadow-2xs'
+                                : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:border-(--ac-strong) hover:bg-indigo-600/5 shadow-2xs'
                             }`}
                           >
                             {frag}
@@ -442,7 +442,7 @@ export function DesirableDifficultyStudio({
                 </label>
                 <textarea
                   rows={4}
-                  className="w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) p-3 text-xs leading-relaxed text-strong placeholder:text-faint focus:border-(--ac-strong) focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
+                  className="w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) p-3 text-xs leading-relaxed text-strong placeholder:text-faint focus:border-(--ac-strong) focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
                   placeholder={
                     sessionState.currentTier === 'analogy_synthesis'
                       ? 'Synthesize a physical or organizational metaphor, then describe where it breaks...'
@@ -864,7 +864,7 @@ export function DesirableDifficultyStudio({
                       className={`flex-1 rounded-lg border py-2 text-center text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text shadow-xs'
-                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                       }`}
                     >
                       {item.label}
@@ -1054,7 +1054,7 @@ export function DesirableDifficultyStudio({
                 {fsrsCards.map((card) => (
                   <div
                     key={card.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-(--glass-bg) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">

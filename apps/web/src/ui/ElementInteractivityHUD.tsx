@@ -103,7 +103,7 @@ export function ElementInteractivityHUD({
                 onClick={() => onPhaseSelect?.(phase)}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   currentPhase === phase
-                    ? 'bg-white dark:bg-(--hub-panel) text-strong shadow-sm'
+                    ? 'bg-(--glass-bg) text-strong shadow-sm'
                     : 'text-tertiary hover:text-strong'
                 }`}
               >

@@ -86,6 +86,7 @@ import {
   type PageDirection,
 } from '@learning-hub/core/reading/ink-rtl'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 import './lane-catalogs/subsets/src-ui--s5-rv5a-textsearch'
 import './lane-catalogs/subsets/src-ui--s5ink-layers'
@@ -449,8 +450,10 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
@@ -595,7 +598,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           <Layers className="h-4 w-4" aria-hidden />
           {showAnnotations ? t('l6.reader.hideAnnotations') : t('l6.reader.showAnnotations')}
         </button>
-      </div>
+      </GlassPanel>
 
       {findOpen ? (
         <DocTextSearch

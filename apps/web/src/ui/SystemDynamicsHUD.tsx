@@ -114,7 +114,7 @@ export function SystemDynamicsHUD({
 
         {/* 4 Quantitative Systems Thinking Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <Layers className="h-3.5 w-3.5 text-cyan-500" />
@@ -128,7 +128,7 @@ export function SystemDynamicsHUD({
             </span>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <ArrowRightLeft className="h-3.5 w-3.5 text-cyan-500" />
@@ -140,7 +140,7 @@ export function SystemDynamicsHUD({
             <span className="text-10 text-tertiary">Forrester (1968) Polarity Accuracy</span>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-cyan-500" />
@@ -152,7 +152,7 @@ export function SystemDynamicsHUD({
             <span className="text-10 text-tertiary">Meadows (2008) Lag Recognition</span>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <Activity className="h-3.5 w-3.5 text-cyan-500" />
@@ -205,7 +205,7 @@ export function SystemDynamicsHUD({
           ) : (
             <div
               data-mapping-state={mappingState}
-              className="rounded border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 flex items-start gap-2 text-xs text-secondary"
+              className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 flex items-start gap-2 text-xs text-secondary"
             >
               <Repeat className="h-4 w-4 text-tertiary shrink-0 mt-0.5" aria-hidden="true" />
               <span>
@@ -226,7 +226,7 @@ export function SystemDynamicsHUD({
             {t('s57.systemdynamicshud.17')}
           </h3>
 
-          <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs leading-relaxed text-secondary space-y-2">
+          <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs leading-relaxed text-secondary space-y-2">
             <p className="font-medium text-strong">{evaluation.leveragePointAnalysis}</p>
             <p className="text-11 text-tertiary">{t('s57.systemdynamicshud.18')}</p>
           </div>

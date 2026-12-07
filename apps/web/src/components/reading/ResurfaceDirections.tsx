@@ -13,6 +13,7 @@ import React, { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { Button, PageHeader, Scroller } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   RESURFACE_DIRECTION_COPY,
   directionCopy,
@@ -115,7 +116,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
         <PageHeader title={c('a.title')} subtitle={c('a.subtitle')} />
 
         {current ? (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <div className="flex items-center justify-between gap-3">
               <QueueMarks total={total} decided={decided} label={c('a.queueShape')} />
               <span className="text-xs text-tertiary">
@@ -134,16 +135,16 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
                 <X className="h-4 w-4" aria-hidden /> {c('a.discard')}
               </Button>
             </div>
-          </div>
+          </GlassPanel>
         ) : (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <QueueMarks total={0} decided={0} label={c('a.queueShape')} />
             <h2 className="mt-3 text-base font-semibold text-strong">{c('c.emptyTitle')}</h2>
             <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
-          </div>
+          </GlassPanel>
         )}
 
-        <div className="panel p-3">{addLine}</div>
+        <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
       </MotionSurface>
     )
   }
@@ -188,7 +189,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
         </Scroller>
 
         {current ? (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <blockquote className="text-base leading-7 text-strong">{current.text}</blockquote>
             <p className="mt-2 text-xs text-tertiary">{seenLine(current, c, lang)}</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -202,15 +203,15 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
             <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <p className="text-xs text-tertiary">{c('c.cloze')}</p>
             </div>
-          </div>
+          </GlassPanel>
         ) : (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <h2 className="text-base font-semibold text-strong">{c('b.emptyTitle')}</h2>
             <p className="mt-1 text-sm text-secondary">{c('b.emptyBody')}</p>
-          </div>
+          </GlassPanel>
         )}
 
-        <div className="panel p-3">{addLine}</div>
+        <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
       </MotionSurface>
     )
   }
@@ -228,7 +229,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
         }
       />
       {current ? (
-        <div className="panel p-5">
+        <GlassPanel as="div" radius={18} className="p-5">
           <p
             className={`text-lg leading-8 text-strong ${
               lang === 'ar' ? 'font-[var(--font-arabic-naskh)]' : 'font-serif'
@@ -248,14 +249,14 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
               </Button>
             </div>
           </div>
-        </div>
+        </GlassPanel>
       ) : (
-        <div className="panel p-5">
+        <GlassPanel as="div" radius={18} className="p-5">
           <h2 className="text-base font-semibold text-strong">{c('c.emptyTitle')}</h2>
           <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
-        </div>
+        </GlassPanel>
       )}
-      <div className="panel p-3">{addLine}</div>
+      <GlassPanel as="div" radius={18} className="p-3">{addLine}</GlassPanel>
     </MotionSurface>
   )
 }

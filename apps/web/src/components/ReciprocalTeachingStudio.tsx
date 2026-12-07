@@ -313,7 +313,7 @@ export function ReciprocalTeachingStudio() {
                   aria-label={t('s4m.reciprocal.27')}
                   value={selectedPassageId}
                   onChange={(e) => handlePassageChange(e.target.value)}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 >
                   {passages.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -346,7 +346,7 @@ export function ReciprocalTeachingStudio() {
                   {currentPassage.keyMechanisms.map((mech, i) => (
                     <div
                       key={`mech-${i}`}
-                      className="flex items-start gap-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5 text-xs text-secondary"
+                      className="flex items-start gap-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs text-secondary"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text mt-0.5 shrink-0" />
                       <span>{mech}</span>
@@ -380,7 +380,7 @@ export function ReciprocalTeachingStudio() {
                       className={`w-full text-start rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.08)) ring-1 ring-(--hub-primary)'
-                          : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:bg-surface-elevated'
+                          : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -420,7 +420,7 @@ export function ReciprocalTeachingStudio() {
               {currentPassage.stems.map((stem) => (
                 <div
                   key={stem.id}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3.5 space-y-2 flex flex-col justify-between"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3.5 space-y-2 flex flex-col justify-between"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
@@ -466,7 +466,7 @@ export function ReciprocalTeachingStudio() {
               {currentPassage.commonMisconceptions.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
                 >
                   <div className="text-xs font-semibold text-danger-text dark:text-danger-text">
                     Misconception: "{m.misconception}"
@@ -531,7 +531,7 @@ export function ReciprocalTeachingStudio() {
                     className={`flex flex-col rounded-lg p-3.5 space-y-2 border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isUser
                         ? 'border-(--hub-primary-soft,rgba(59,130,246,0.3)) bg-(--hub-primary-soft,rgba(59,130,246,0.04)) ms-4 sm:ms-12'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) me-4 sm:me-12'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) me-4 sm:me-12'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
@@ -614,7 +614,7 @@ export function ReciprocalTeachingStudio() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder={`Contribute as ${roleDescriptions[currentRole].title}... (Use causal markers like 'because', 'consequently', or challenge peer ideas to reach Interactive ICAP level)`}
-                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs sm:text-sm text-strong placeholder:text-secondary/60 focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong placeholder:text-secondary/60 focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                       handleSendTurn()
@@ -685,7 +685,7 @@ export function ReciprocalTeachingStudio() {
                 {calibratedDeck.cards.map((card) => (
                   <div
                     key={card.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 space-y-3 flex flex-col justify-between"
+                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-4 space-y-3 flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">

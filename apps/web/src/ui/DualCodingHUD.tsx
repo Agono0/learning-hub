@@ -158,7 +158,7 @@ export function DualCodingHUD({
                 className={`rounded-lg border p-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeLogogenId
                     ? 'border-(--ac-strong) bg-indigo-600/10 ring-1 ring-(--ac-strong)/40'
-                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel)'
+                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg)'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
@@ -180,7 +180,7 @@ export function DualCodingHUD({
                 className={`rounded-lg border p-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeImagenId
                     ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
-                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel)'
+                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg)'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
