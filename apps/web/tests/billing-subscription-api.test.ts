@@ -4,8 +4,8 @@
  * What these tests hold: the screen reads one row for the period end and the renewal date, a
  * cancellation ends renewal at that date and never mid-period, an uncancel restores it, a pause
  * moves the charge by whole periods, and the notice run sends the renewal reminder once and records
- * that it did. Every write is refused without a fresh proof, which is the money-write rule this
- * route inherits from the step-up gate.
+ * that it did. A write needs the workspace seat and the owner role; step-up is out of 0.1 (#3127), so
+ * what the trail carries for each change is the audit row this route appends, not a proof.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
@@ -15,9 +15,7 @@ import { join } from 'node:path'
 import {
   createWorkspace,
   getWorkspaceSubscription,
-  listUserSessions,
   openSubscriptionPeriod,
-  recordStepUpProof,
   saveWorkspaceSubscription,
 } from '@learning-hub/db'
 
@@ -49,12 +47,6 @@ const req = (path: string, method = 'GET', body?: unknown) =>
   })
 
 const anonymous = (path: string) => new Request(`http://localhost/api/${path}`)
-
-const armProof = () => {
-  const [session] = listUserSessions(ownerActorId())
-  if (!session) throw new Error('the test owner has no session to prove on')
-  recordStepUpProof({ sessionId: session.id, action: 'billing.subscription', method: 'password' })
-}
 
 const read = async (id = workspaceId) =>
   (await route.GET(req(`billing/subscription?workspaceId=${id}`))).json()
@@ -95,7 +87,8 @@ describe('reading the row', () => {
     expect(body.subscription.periodEnd).toBe(periodEnd)
     expect(body.renewalOn).toBe(periodEnd)
     expect(body.line).toEqual({ key: 's6l.billing.renewsOn', date: periodEnd.slice(0, 10) })
-    expect(body.stepUp.action).toBe('billing.subscription')
+    // The gate is out of 0.1, so the screen is not told to arm a proof it cannot take (#3127).
+    expect(body.stepUp).toBeUndefined()
   })
 
   it('says no period is open for a workspace that never subscribed', async () => {
@@ -111,16 +104,7 @@ describe('reading the row', () => {
 })
 
 describe('changing the row', () => {
-  it('refuses a money write without a fresh proof', async () => {
-    const res = await send({ action: 'cancel' })
-    expect(res.status).toBe(403)
-    const body = await res.json()
-    expect(body.code).toBe('billing.subscription.step_up_required')
-    expect(getWorkspaceSubscription(workspaceId)?.cancelAtPeriodEnd).toBe(false)
-  })
-
   it('cancels at the period end, then restores the renewal in one action', async () => {
-    armProof()
     const cancelled = await send({ action: 'cancel', reasonChoice: 'price' })
     expect(cancelled.status).toBe(200)
     const cancelBody = await cancelled.json()
@@ -168,7 +152,7 @@ describe('changing the row', () => {
     expect(resumeBody.subscription.pauseUntil).toBeNull()
   })
 
-  it('records each money write on the trail, with the proof that let it through', async () => {
+  it('records each money write on the trail', async () => {
     const { getDb, workspaceAuditLog, workspaceSubscriptions } = await import('@learning-hub/db')
     const { eq } = await import('drizzle-orm')
     const row = getDb()
@@ -178,19 +162,26 @@ describe('changing the row', () => {
       .get()
     expect(row).toBeTruthy()
 
+    const changes = getDb()
+      .select()
+      .from(workspaceAuditLog)
+      .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+      .all()
+      .filter((e) => e.action === 'billing.subscription.changed')
+    // cancel, uncancel, pause and resume each left one, and each names the subscription row it
+    // changed rather than the workspace or an invoice.
+    expect(changes.length).toBeGreaterThanOrEqual(4)
+    expect(changes.every((e) => e.target === String(row?.id))).toBe(true)
+    const named = changes.map((e) => (e.newValue as { change?: string } | null)?.change)
+    expect(named).toEqual(expect.arrayContaining(['cancel', 'uncancel', 'pause', 'resume']))
+    // No step-up row is claimed, because none was taken (#3127).
     const proofs = getDb()
       .select()
       .from(workspaceAuditLog)
       .where(eq(workspaceAuditLog.workspaceId, workspaceId))
       .all()
       .filter((e) => e.action === 'billing.money.step_up_proved')
-    // cancel, uncancel, pause and resume each left one, and each names the subscription row it
-    // changed rather than the workspace or an invoice.
-    expect(proofs.length).toBeGreaterThanOrEqual(4)
-    expect(proofs.every((e) => e.target === String(row?.id))).toBe(true)
-    expect(proofs.map((e) => (e.newValue as { action?: string } | null)?.action)).toContain(
-      'billing.subscription',
-    )
+    expect(proofs).toEqual([])
   })
 
   it('refuses a pause that is not one, two or three periods', async () => {
