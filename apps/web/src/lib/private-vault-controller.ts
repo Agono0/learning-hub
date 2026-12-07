@@ -87,6 +87,12 @@ interface StoredItem {
   sealed: SealedItem
   updatedAt: number
   /**
+   * Who last wrote what the item holds now, as the shell named them. Absent on items written before
+   * the store recorded an actor. The version in force reads this, because it is the current body
+   * rather than a kept revision and has no revision row of its own.
+   */
+  author?: string | null
+  /**
    * The workspace vault epoch this item was sealed under (ENC-294). Absent on items written before the
    * column existed, which read as the first epoch: the model already states that content a person
    * could already read stays readable to them.
@@ -107,6 +113,11 @@ export interface StoredRevision {
   sealed: SealedItem
   savedAt: number
   pinned: boolean
+  /**
+   * Who saved it, as the shell named them at the time. Absent on rows written before the store
+   * recorded an actor, which is honest: nothing on this device can name the person who wrote them.
+   */
+  author?: string | null
 }
 
 /** The stored size of a seal: the ciphertext is base64, so its byte count is the decoded length. */
@@ -601,6 +612,8 @@ export class PrivateVaultController {
     title: string
     body: string
     expiry?: Expiry | null
+    /** Who saved it, as the shell names them. Null when nothing on this device can name them. */
+    author?: string | null
   }): Promise<ItemResult> {
     const v = this.read()
     if (!this.key || !v) return { ok: false, error: 'locked' }
@@ -648,7 +661,12 @@ export class PrivateVaultController {
     const kept = previous
       ? [
           ...(previous.history ?? []),
-          { sealed: previous.sealed, savedAt: previous.updatedAt, pinned: false },
+          {
+            sealed: previous.sealed,
+            savedAt: previous.updatedAt,
+            pinned: false,
+            author: input.author ?? null,
+          },
         ]
       : []
     const pinnedKept = kept.filter((r) => r.pinned)
@@ -661,7 +679,13 @@ export class PrivateVaultController {
       ...v,
       items: {
         ...v.items,
-        [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH, history },
+        [id]: {
+          sealed,
+          updatedAt,
+          epoch: v.vaultEpoch ?? FIRST_EPOCH,
+          author: input.author ?? null,
+          history,
+        },
       },
     })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
@@ -699,7 +723,12 @@ export class PrivateVaultController {
     const updatedAt = this.deps.now()
     const nextHistory = history.map((revision, i) =>
       i === index
-        ? { sealed: item.sealed, savedAt: item.updatedAt, pinned: revision.pinned }
+        ? {
+            sealed: item.sealed,
+            savedAt: item.updatedAt,
+            pinned: revision.pinned,
+            author: revision.author ?? null,
+          }
         : revision,
     )
     this.write({
@@ -731,7 +760,7 @@ export class PrivateVaultController {
       itemId: id,
       version: index + 1,
       savedAt: revision.savedAt,
-      author: null,
+      author: revision.author ?? null,
       authorUnverified: false,
       pinned: revision.pinned,
       restoredFrom: null,
@@ -742,7 +771,7 @@ export class PrivateVaultController {
       itemId: id,
       version: kept.length + 1,
       savedAt: item.updatedAt,
-      author: null,
+      author: item.author ?? null,
       authorUnverified: false,
       pinned: false,
       restoredFrom: null,

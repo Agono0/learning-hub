@@ -11,6 +11,13 @@ import { RowFrame, ToggleFrame } from '../../../app/settings/sections/rows'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
+/** A row's field-level clamp, so a number the row's own surface would have to explain is never
+ * written in the first place. */
+function clampedNumber(value: number, range?: { min: number; max: number }): number {
+  if (!range) return value
+  return Math.min(range.max, Math.max(range.min, Math.round(value)))
+}
+
 export function RegistryRow({ id }: { id: string }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef | undefined
   const value = useStoredSetting(id)
@@ -55,13 +62,13 @@ export function RegistryRow({ id }: { id: string }) {
           dir="ltr"
           className="input w-32"
           aria-describedby={`${id}-d`}
-          min={def.min}
-          max={def.max}
+          min={def.inputRange?.min ?? def.min}
+          max={def.inputRange?.max ?? def.max}
           step={def.max !== undefined && def.max <= 1 ? 0.05 : 1}
           value={Number(value)}
           onChange={(e) => {
             const next = e.target.valueAsNumber
-            if (Number.isFinite(next)) writeStoredSetting(id, next)
+            if (Number.isFinite(next)) writeStoredSetting(id, clampedNumber(next, def.inputRange))
           }}
         />
       </RowFrame>

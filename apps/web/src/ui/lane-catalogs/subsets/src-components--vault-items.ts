@@ -50,6 +50,7 @@ registerLaneCatalogs({
     "vaultitems.history.cancel": "Cancel",
     "vaultitems.history.count": "{n, plural, one {# version} other {# versions}}",
     "vaultitems.history.limit": "Keeping the last {n} versions",
+    "vaultitems.history.limitAccept": "Keep {n, plural, one {# version} other {# versions}}",
     "vaultitems.history.limitRange": "Choose between {min} and {max} versions",
     "vaultitems.history.noWrite": "You can read this item but not change it, so a version cannot be restored",
     "vaultitems.history.pinLimit": "You can pin up to {max} versions",

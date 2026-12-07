@@ -67,6 +67,11 @@ export interface VaultHistoryPanelProps {
   formatSize: (bytes: number) => string
   onRestore?: (version: number) => void
   onPin?: (version: number) => void
+  /**
+   * Writes the count in force back, so the range sentence stops applying. Without it the sentence is
+   * only a report, and a device that once asked for a number outside the range carries it for ever.
+   */
+  onAcceptLimit?: (limit: number) => void
   comparison?: Comparison | null
   comparisonBytes?: { previousBytes: number; nextBytes: number }
   previousOpens?: boolean
@@ -101,6 +106,7 @@ export function VaultHistoryPanel({
   formatSize,
   onRestore,
   onPin,
+  onAcceptLimit,
   comparison = null,
   comparisonBytes,
   previousOpens = true,
@@ -131,6 +137,9 @@ export function VaultHistoryPanel({
   const header = versionCountHeader(versions)
   const list = versionListPage({ versions, page })
   const limitState = normalizeVersionLimit(limit)
+  // Bound to a name so the plural block is handed a number rather than a member the check cannot
+  // prove finite (check-plural-args).
+  const acceptLimit = limitState.limit
   const restoreTarget =
     confirmRestore === null ? null : versions.find((v) => v.version === confirmRestore)
   const restorePlan = restoreTarget
@@ -175,6 +184,18 @@ export function VaultHistoryPanel({
         <div role="status">
           <Callout tone="warning">
             {t('vaultitems.history.limitRange', limitState.params)}
+            {onAcceptLimit ? (
+              <div className="mt-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-testid="vault-history-accept-limit"
+                  onClick={() => onAcceptLimit(acceptLimit)}
+                >
+                  {t('vaultitems.history.limitAccept', { n: acceptLimit })}
+                </Button>
+              </div>
+            ) : null}
           </Callout>
         </div>
       ) : null}
