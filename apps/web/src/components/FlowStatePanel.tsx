@@ -181,7 +181,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
                   type="button"
                   onClick={() => gradeMutation.mutate({ strain })}
                   aria-pressed={false}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-indigo-400 dark:border-(--hub-border) dark:text-secondary"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-indigo-400 dark:border-(--hub-border) dark:text-secondary [@media(pointer:coarse)]:min-h-11"
                 >
                   <Battery className="h-3.5 w-3.5" />
                   Grade strain {strain}/5
