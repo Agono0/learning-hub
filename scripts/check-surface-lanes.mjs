@@ -55,9 +55,20 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
-import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { LEGACY_EN } = await loadTs(
+  new URL('../packages/core/src/i18n/catalogs/en.ts', import.meta.url),
+  'check:surface-lanes',
+)
+const { EAGER_LANE_TAGS } = await loadTs(
+  new URL('../packages/core/src/i18n/catalogs/registry.ts', import.meta.url),
+  'check:surface-lanes',
+)
+const { LANE_FILES } = await loadTs(
+  new URL('../packages/core/src/i18n/catalogs/lanes/files.ts', import.meta.url),
+  'check:surface-lanes',
+)
 import { LANE_LOADERS } from '../packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs'
 import { execFileSync } from 'node:child_process'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
@@ -474,4 +485,6 @@ const slackFound = reportSlack({
 // eager lane, is wrong whatever the baseline says. They were collected above and never read.
 for (const problem of problems) console.log(`  PROBLEM ${problem}`)
 for (const p of mapProblems) console.log(`  ${p}`)
-process.exit(fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 && !slackFound ? 0 : 1)
+process.exit(
+  fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 && !slackFound ? 0 : 1,
+)
