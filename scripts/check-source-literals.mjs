@@ -355,6 +355,10 @@ export function isProseLine(line) {
   // does not cover this one, and the line was reported as a sentence.
   if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*\??\.\s*\(/.test(text)) return false
   if (isTypeExpression(text)) return false
+  // A bare ternary head, `weekly.isError ? (`: the dot makes two words and the `?` supplies the
+  // punctuation, so the prose fallback reads a guard as a sentence. A line that ends by opening a
+  // ternary branch is a construct, never copy (#6628).
+  if (/\?\s*\($/.test(text)) return false
   return isHardcodedCopy(text)
 }
 
