@@ -97,7 +97,10 @@ export function PageTrash() {
       }>('/api/deletion-restore', 'POST', { workspaceId }),
     onSuccess: (result) => {
       setRecent(result)
-      setNotice({ tone: 'success', key: 'ptrash.restore.done' })
+      // Nothing came back: no green banner. The panel below says "0 pages restored" and names why
+      // each page stayed gone; a success notice on top of that congratulates someone for a restore
+      // that did not happen, and they read the banner and stop before the reasons (#3811).
+      setNotice(result.restored.length > 0 ? { tone: 'success', key: 'ptrash.restore.done' } : null)
       void refresh()
     },
     onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),

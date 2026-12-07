@@ -110,5 +110,8 @@ describe('page trash restore with a workspace open', () => {
     fireEvent.click(await screen.findByRole('button', { name: /restore/i }))
     expect(await screen.findByText(summary(0, 2))).toBeTruthy()
     expect(await screen.findByText(STATEMENT)).toBeTruthy()
+    // No green banner over a restore that brought nothing back: the person would read it as success
+    // and stop before the reasons underneath.
+    expect(screen.queryByText(en['ptrash.restore.done'])).toBeNull()
   })
 })
