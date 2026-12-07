@@ -53,6 +53,11 @@ export const SEAT_CHECKS = [
   // empty list. Proved by tests/vault-history-routes.test.ts, which drives the family with a caller
   // who holds no seat there.
   'requireVaultHistoryScope(',
+  // The install's own rows: a row with no workspace column belongs to the install, so a key that
+  // carries a pin is refused and only a session may act on it. Proved by
+  // tests/capture-accept-workspace-scope.test.ts, which accepts an install capture with a key pinned
+  // to a workspace and reads the refusal.
+  'requireInstallRowSessionOnly(',
   // The domain join: the address in the body has to be one of the caller's own, proved by
   // tests/domains-join-own-address.test.ts, which posts someone else's address and reads the refusal.
   'requireOwnAddress(',
