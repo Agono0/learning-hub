@@ -1,0 +1,15 @@
+{
+  "ceiling": 8,
+  "names": [
+    "check:arabic",
+    "check:hooks",
+    "check:numbers",
+    "check:perf",
+    "check:stray-python",
+    "check:surface-lanes",
+    "check:touch-targets",
+    "check:unused"
+  ],
+  "measuredAt": "c5fc54279",
+  "note": "The repo checks that are red on main and therefore inherited by every run (#4728). The count may only shrink: a run whose inherited set is larger than `ceiling` fails, and the failure names the checks that appeared. Lower `ceiling` and delete the names in the same commit that fixes one. The eight here are the seven the workflow's prose named plus check:arabic, measured at c5fc54279 in the issue; re-derive on the first full run after this lands."
+}

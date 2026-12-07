@@ -187,7 +187,9 @@ jobs:
       # replaces the individual check:api / callers / direction / barrel-imports / arabic steps that
       # used to be listed here by hand while seventeen other members ran nowhere. Every member is
       # source-reading and takes seconds, none needs a build. check:arabic used to run on manual
-      # runs only; it passes on main and now runs on every push. The whole-program typecheck above
+      # runs only and now runs on every push; it is red on main, so it is one of the inherited set
+      # below rather than a pass - the earlier version of this comment claimed otherwise (#4728).
+      # The whole-program typecheck above
       # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
       # place `check` and CI differ in method.
       - name: Repo checks (bun run check:members)
@@ -202,11 +204,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run check:members
 
-      # Seven repo checks are red on main (hooks, numbers, perf, stray-python, surface-lanes,
-      # touch-targets, unused) and `check:members` exits 1 if any member is red. Failing this job for
-      # them would make every run red for findings the commit did not write, and a real new red would
-      # be indistinguishable from them. So this reads the commit it replaced, by check name, and
-      # fails only on names that commit did not fail, printing the inherited ones with its sha.
+      # Some repo checks are red on main and `check:members` exits 1 if any member is red. Failing
+      # this job for them would make every run red for findings the commit did not write, and a real
+      # new red would be indistinguishable from them. So this reads the commit it replaced, by check
+      # name, and fails only on names that commit did not fail, printing the inherited ones with its
+      # sha.
+      #
+      # The inherited set is recorded in `scripts/inherited-reds.json`, not in this comment: the
+      # count may only shrink, and a run whose inherited set is larger than the recorded ceiling
+      # fails and names what appeared (#4728). Inheriting by name alone could only grow - a red that
+      # lands becomes the base for the next push and is inherited forever - which is why the count
+      # is the ratchet and the individual reds are not.
       # The base tree is only needed when this run has reds, and its verdict is cached per commit:
       # each run saves its own verdict under its sha (below), so the next run restores it as its base
       # instead of running 58 checks on the base tree.
