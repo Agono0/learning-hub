@@ -616,10 +616,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // The start the lifecycle asks for. It goes to the one timer, which creates the server session
   // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
   // timer, the record and the summary carry one length).
-  // #2311: the ticks ride the start request so the session row records what was true when the
-  // block began. Nothing gates on them: a person can start with none ticked.
-  const protocolTicks = () =>
-    Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
+  // The max pre-commit checklist is a commitment made on screen: it is shown, it is not sent.
+  // `maxFocusStartSchema` has no `protocol` field, so a body carrying one would look wired and
+  // arrive stripped. The state stays local until there is a column to keep it.
 
   // The press and the server answer are not the same moment: the block only shows as running once
   // the session row exists, so the button has to say it is starting until then, and a second press
@@ -666,7 +665,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
             extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
             extraApps: extraApps.length > 0 ? extraApps : undefined,
             task: maxTask.trim() || undefined,
-            protocol: protocolTicks(),
           },
         )
 
