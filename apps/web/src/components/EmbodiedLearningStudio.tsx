@@ -154,7 +154,7 @@ export function EmbodiedLearningStudio() {
         id,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that scenario')
+      reportWriteFailure(err, t('s4m.embodiedlearning.36'))
       return
     }
     setScenario(res.scenario)
@@ -176,7 +176,7 @@ export function EmbodiedLearningStudio() {
         coreElements,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that plan check')
+      reportWriteFailure(err, t('s4m.embodiedlearning.37'))
       return
     }
     setPlanReport(report)
@@ -199,7 +199,7 @@ export function EmbodiedLearningStudio() {
         samples,
       })
     } catch (err) {
-      reportWriteFailure(err, 'that mismatch check')
+      reportWriteFailure(err, t('s4m.embodiedlearning.38'))
       return
     }
     setMismatchReport(report)
@@ -322,7 +322,9 @@ export function EmbodiedLearningStudio() {
                     <Badge tone="accent">{g.channel}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-neutral-700">{g.gestureDescription}</p>
-                  <p className="mt-1 text-xs text-neutral-500">Say: {g.verbalAnchor}</p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {t('s4m.embodiedlearning.34', { anchor: g.verbalAnchor })}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -415,7 +417,9 @@ export function EmbodiedLearningStudio() {
                     <p className="text-sm font-medium">Rung {i + 1}</p>
                   </div>
                   <p className="mt-1 text-sm text-neutral-700">{rung.activity}</p>
-                  <p className="mt-1 text-xs text-neutral-500">Bridge: {rung.bridgePrompt}</p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {t('s4m.embodiedlearning.35', { prompt: rung.bridgePrompt })}
+                  </p>
                 </li>
               ))}
             </ol>
