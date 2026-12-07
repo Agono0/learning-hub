@@ -21,7 +21,6 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './online-lane-catalogs'
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
