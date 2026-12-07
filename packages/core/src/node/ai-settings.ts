@@ -24,8 +24,8 @@ import type { AISettings } from '../types'
 /** Reads the single user_settings row. The db package is loaded here, lazily, and only here. */
 export function createDbAISettingsStore(): () => Promise<AISettings | null> {
   return async (): Promise<AISettings | null> => {
-    const { db } = await import('@learning-hub/db')
-    const { userSettings } = await import('@learning-hub/db')
+    const { db } = await import('@learning-hub/db/client')
+    const { userSettings } = await import('@learning-hub/db/schema')
     const [row] = await db.select().from(userSettings).limit(1)
     if (!row) return null
     let headers: Record<string, string> | undefined
