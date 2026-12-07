@@ -16,7 +16,7 @@
  * No page owns the timer; pages consume it via {@link useGlobalTimer}.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { cancelSettlement } from './timer-settle'
+import { cancelSettlement, createStartLatch } from './timer-settle'
 import {
   advance,
   addTimerLeak,
@@ -331,48 +331,20 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
 
   eventsHandlerRef.current = handleEvents
 
-  const start = useCallback(
-    async (config: TimerStartConfigInput) => {
-      const cfg = timerStartConfigSchema.parse(config)
-      // One timer: a block that is already running is replaced, never started beside (the core
-      // engine refuses a second start, and a screen that asked for one must not crash on it).
-      if (
-        stateRef.current.phase === 'focusing' ||
-        stateRef.current.phase === 'breaking' ||
-        stateRef.current.phase === 'paused'
-      ) {
-        setState((prev) => cancelTimer(prev))
-      }
-      let serverSessionId: number | null = null
-      try {
-        const created = await apiSend<{ session: { id: number } }>('/api/focus', 'POST', {
-          plannedMinutes: cfg.plannedMinutes,
-          type: cfg.type,
-          task: cfg.task ?? undefined,
-          protocol: cfg.protocol ?? undefined,
-        })
-        serverSessionId = created?.session?.id ?? null
-      } catch {
-        // Offline/worker hiccup: run the timer device-only; completion logs later.
-      }
-      setState((prev) => startFocus(prev, { ...cfg, serverSessionId }, new Date()))
-      void queryClient.invalidateQueries({ queryKey: ['focus'] })
-    },
-    [queryClient],
-  )
-
-  const pause = useCallback(() => setState((prev) => pauseTimer(prev, new Date())), [])
-  const resume = useCallback(() => setState((prev) => resumeTimer(prev, new Date())), [])
-  const cancel = useCallback(() => {
-    const prev = stateRef.current
-    const owed = cancelSettlement(prev, new Date())
-    if (owed) {
+  // A block stopped before its end owes the server its minutes. Cancel and a replacing start both
+  // end a block, so both go through this one write: the row is settled with what was spent, never
+  // left open.
+  const settleStopped = useCallback(
+    (prev: FocusTimerState) => {
+      const owed = cancelSettlement(prev, new Date())
+      if (!owed) return
       // Same rule as a completion: the minutes stopped at are kept, not thrown away
       // because the server did not answer at that exact moment.
       void settleFocusSession({
         sessionId: owed.sessionId,
         actualMinutes: owed.actualMinutes,
         completed: false,
+        leaks: owed.leaks,
       }).then((settlement) => {
         if (settlement !== 'queued') return
         toast({
@@ -381,10 +353,58 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
           tone: 'neutral',
         })
       })
-    }
+    },
+    [toast],
+  )
+
+  // One start at a time: a second press while the first is still waiting for the server is
+  // ignored, so it cannot create a second session row.
+  const startLatch = useRef(createStartLatch())
+
+  const start = useCallback(
+    async (config: TimerStartConfigInput) => {
+      const cfg = timerStartConfigSchema.parse(config)
+      if (!startLatch.current.tryEnter()) return
+      try {
+        // One timer: a block that is already running is replaced, never started beside (the core
+        // engine refuses a second start, and a screen that asked for one must not crash on it).
+        // The block it replaces is settled first, the way a cancel settles it.
+        if (
+          stateRef.current.phase === 'focusing' ||
+          stateRef.current.phase === 'breaking' ||
+          stateRef.current.phase === 'paused'
+        ) {
+          settleStopped(stateRef.current)
+          setState((prev) => cancelTimer(prev))
+        }
+        let serverSessionId: number | null = null
+        try {
+          const created = await apiSend<{ session: { id: number } }>('/api/focus', 'POST', {
+            plannedMinutes: cfg.plannedMinutes,
+            type: cfg.type,
+            task: cfg.task ?? undefined,
+            protocol: cfg.protocol ?? undefined,
+          })
+          serverSessionId = created?.session?.id ?? null
+        } catch {
+          // Offline/worker hiccup: run the timer device-only; completion logs later.
+        }
+        setState((prev) => startFocus(prev, { ...cfg, serverSessionId }, new Date()))
+        void queryClient.invalidateQueries({ queryKey: ['focus'] })
+      } finally {
+        startLatch.current.leave()
+      }
+    },
+    [queryClient, settleStopped],
+  )
+
+  const pause = useCallback(() => setState((prev) => pauseTimer(prev, new Date())), [])
+  const resume = useCallback(() => setState((prev) => resumeTimer(prev, new Date())), [])
+  const cancel = useCallback(() => {
+    settleStopped(stateRef.current)
     setState((p) => cancelTimer(p))
     void queryClient.invalidateQueries({ queryKey: ['focus'] })
-  }, [queryClient, toast])
+  }, [queryClient, settleStopped])
   const continueToBreak = useCallback(() => setState((prev) => startBreak(prev, new Date())), [])
 
   /**

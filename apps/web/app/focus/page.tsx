@@ -77,6 +77,8 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
+import { createStartLatch, leakCounts } from '@/lib/timer-settle'
+import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
@@ -566,14 +568,16 @@ export default function FocusPage() {
 
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
+  // A break is time off, so only a focus block counts: `timer.focusing` is false while breaking.
+  const countsLeaks = leakCounts(timer.state)
   useEffect(() => {
-    if (!running) return
+    if (!countsLeaks) return
     const onVisibility = () => {
       if (document.hidden) timer.addLeak()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [running, timer])
+  }, [countsLeaks, timer])
 
   /**
    * End the block the app is running. The timer settles the one session (minutes, leaks, XP), so
@@ -624,12 +628,19 @@ export default function FocusPage() {
   const protocolTicks = () =>
     Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
 
+  // The press and the server answer are not the same moment: the block only shows as running once
+  // the session row exists, so the button has to say it is starting until then, and a second press
+  // in that gap must not send a second POST.
+  const startLatch = useRef(createStartLatch())
+  const [startPending, setStartPending] = useState(false)
   const startSession = {
     mutate: (start: {
       plannedMinutes: number
       task?: string
       protocol?: Record<string, boolean>
     }) => {
+      if (!startLatch.current.tryEnter()) return
+      setStartPending(true)
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -640,47 +651,53 @@ export default function FocusPage() {
           protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
+        .finally(() => {
+          startLatch.current.leave()
+          setStartPending(false)
+        })
     },
-    isPending: false,
+    isPending: startPending,
   }
 
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
-      // Mobile presentation: fullscreen + keep-screen-awake for the session.
-      void requestFocusPresentation()
-      const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
-        '/api/focus/max',
-        'POST',
-        {
-          minutes: maxMinutes,
-          allowlistId: selectedPresetId,
-          extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
-          extraApps: extraApps.length > 0 ? extraApps : undefined,
-          task: maxTask.trim() || undefined,
-        },
-      )
+      // Mobile presentation: fullscreen + keep-screen-awake for the session, given back when the
+      // start fails so a refused start leaves nothing fullscreen behind.
+      return holdPresentationWhile(requestFocusPresentation, releaseFocusPresentation, async () => {
+        const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
+          '/api/focus/max',
+          'POST',
+          {
+            minutes: maxMinutes,
+            allowlistId: selectedPresetId,
+            extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
+            extraApps: extraApps.length > 0 ? extraApps : undefined,
+            task: maxTask.trim() || undefined,
+          },
+        )
 
-      // Invoke native Windows watchdog if on Tauri
-      if (isTauriDesktop) {
-        try {
-          const { invoke } = await import('@tauri-apps/api/core')
-          const nativeToken = bridge.data?.pairingToken ?? ''
-          await invoke('focus_lock_apply', {
-            payload: {
-              ends_at: res.lock.endsAt,
-              apps: res.lock.allowlist.apps,
-              domains: res.lock.allowlist.domains,
-              token: nativeToken,
-              strict: false,
-            },
-          })
-          rememberNativeLockToken(nativeToken)
-        } catch (err) {
-          console.warn('Native focus watchdog apply note:', err)
+        // Invoke native Windows watchdog if on Tauri
+        if (isTauriDesktop) {
+          try {
+            const { invoke } = await import('@tauri-apps/api/core')
+            const nativeToken = bridge.data?.pairingToken ?? ''
+            await invoke('focus_lock_apply', {
+              payload: {
+                ends_at: res.lock.endsAt,
+                apps: res.lock.allowlist.apps,
+                domains: res.lock.allowlist.domains,
+                token: nativeToken,
+                strict: false,
+              },
+            })
+            rememberNativeLockToken(nativeToken)
+          } catch (err) {
+            console.warn('Native focus watchdog apply note:', err)
+          }
         }
-      }
-      return res
+        return res
+      })
     },
     onSuccess: (res) => {
       // The lock created the session server-side; the one timer takes it over so the countdown,
