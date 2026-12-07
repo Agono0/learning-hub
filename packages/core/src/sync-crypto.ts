@@ -13,8 +13,6 @@
  * - Authenticated cipher: AES-256-GCM with a fresh 12-byte CSPRNG IV and
  *   128-bit authentication tag (detects wrong passphrases or tampering).
  */
-import { z } from 'zod'
-
 /** Default PBKDF2-SHA256 iteration count (OWASP recommendation). */
 export const DEFAULT_PBKDF2_ITERATIONS = 210_000
 
@@ -31,22 +29,106 @@ export interface EncryptedSyncEnvelope {
   exportedAt: string
 }
 
-/** Zod validator for an encrypted sync/backup envelope. */
-export const encryptedSyncEnvelopeSchema = z.object({
-  encrypted: z.literal(true),
-  v: z.literal(1),
-  kdf: z.literal('PBKDF2-SHA256'),
-  iterations: z.number().int().min(10_000).max(2_000_000),
-  cipher: z.literal('AES-256-GCM'),
-  salt: z.string().min(16),
-  iv: z.string().min(12),
-  ciphertext: z.string().min(16),
-  exportedAt: z.string(),
+/** One validation problem, shaped like a schema-library issue so callers keep their reads. */
+export interface SyncEnvelopeIssue {
+  path: (string | number)[]
+  message: string
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+const literalIssue = (expected: unknown, raw: unknown, path: string[]): SyncEnvelopeIssue => ({
+  path,
+  message: `Invalid literal value, expected ${JSON.stringify(expected)}`,
 })
+
+const textIssue = (min: number, raw: unknown, path: string[]): SyncEnvelopeIssue =>
+  typeof raw === 'string'
+    ? { path, message: `String must contain at least ${min} character(s)` }
+    : { path, message: `Expected string, received ${describe(raw)}` }
+
+/**
+ * Validate an encrypted sync/backup envelope. Replaced the zod
+ * `encryptedSyncEnvelopeSchema` with the same rules: three literals, an integer iteration count
+ * inside the OWASP-plausible range, three base64 fields with the minimum lengths the cipher needs,
+ * and an export timestamp. Unknown keys are dropped (the object was not strict) and every bad
+ * field is reported in one pass.
+ */
+export function validateEncryptedSyncEnvelope(
+  raw: unknown,
+): { data: EncryptedSyncEnvelope } | { issues: SyncEnvelopeIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: `Expected object, received ${describe(raw)}` }] }
+  }
+  const issues: SyncEnvelopeIssue[] = []
+  if (raw.encrypted !== true) issues.push(literalIssue(true, raw.encrypted, ['encrypted']))
+  if (raw.v !== 1) issues.push(literalIssue(1, raw.v, ['v']))
+  if (raw.kdf !== 'PBKDF2-SHA256') issues.push(literalIssue('PBKDF2-SHA256', raw.kdf, ['kdf']))
+  if (raw.cipher !== 'AES-256-GCM') {
+    issues.push(literalIssue('AES-256-GCM', raw.cipher, ['cipher']))
+  }
+  const iterations = raw.iterations
+  if (typeof iterations !== 'number' || !Number.isFinite(iterations)) {
+    issues.push({
+      path: ['iterations'],
+      message: `Expected number, received ${describe(iterations)}`,
+    })
+  } else if (!Number.isInteger(iterations)) {
+    issues.push({ path: ['iterations'], message: 'Expected integer, received float' })
+  } else if (iterations < 10_000) {
+    issues.push({ path: ['iterations'], message: 'Number must be greater than or equal to 10000' })
+  } else if (iterations > 2_000_000) {
+    issues.push({ path: ['iterations'], message: 'Number must be less than or equal to 2000000' })
+  }
+  for (const [key, min] of [
+    ['salt', 16],
+    ['iv', 12],
+    ['ciphertext', 16],
+  ] as const) {
+    const value = raw[key]
+    if (typeof value !== 'string' || value.length < min) {
+      issues.push(textIssue(min, value, [key]))
+    }
+  }
+  if (typeof raw.exportedAt !== 'string') {
+    issues.push({
+      path: ['exportedAt'],
+      message: `Expected string, received ${describe(raw.exportedAt)}`,
+    })
+  }
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      encrypted: true,
+      v: 1,
+      kdf: 'PBKDF2-SHA256',
+      iterations: iterations as number,
+      cipher: 'AES-256-GCM',
+      salt: raw.salt as string,
+      iv: raw.iv as string,
+      ciphertext: raw.ciphertext as string,
+      exportedAt: raw.exportedAt as string,
+    },
+  }
+}
+
+/** The envelope, or a thrown error naming every field that is wrong. */
+export function parseEncryptedSyncEnvelope(raw: unknown): EncryptedSyncEnvelope {
+  const result = validateEncryptedSyncEnvelope(raw)
+  if ('data' in result) return result.data
+  const detail = result.issues
+    .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+    .join('; ')
+  throw new Error(`Invalid encrypted sync envelope: ${detail}`)
+}
 
 /** Type guard for an encrypted sync/backup envelope. */
 export function isEncryptedSyncEnvelope(data: unknown): data is EncryptedSyncEnvelope {
-  return encryptedSyncEnvelopeSchema.safeParse(data).success
+  return 'data' in validateEncryptedSyncEnvelope(data)
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -161,7 +243,7 @@ export async function encryptSyncPayload(
  * Throws a clear error if the passphrase is wrong or the ciphertext was tampered with.
  */
 export async function decryptSyncPayload(envelope: unknown, passphrase: string): Promise<string> {
-  const parsed = encryptedSyncEnvelopeSchema.parse(envelope)
+  const parsed = parseEncryptedSyncEnvelope(envelope)
   const salt = base64ToBytes(parsed.salt)
   const iv = base64ToBytes(parsed.iv)
   const ciphertext = base64ToBytes(parsed.ciphertext)
