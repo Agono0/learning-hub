@@ -126,6 +126,20 @@ function checkEntrance(check, proof, label) {
     `${label}: no frame showed the entrance: lowest opacity ${Math.min(...opacities)}, and no frame carried both a partial opacity and a rise`,
   )
 
+  // The flash: a surface that paints its settled state and only then hides is one frame of the
+  // finished page, then a jump back to invisible, then the entrance. Nothing settled may come
+  // before the first hidden or moving frame.
+  const firstNonSettled = frames.findIndex(
+    (frame) => frame.opacity < 0.999 || Math.abs(translateY(frame.transform)) > 0.01,
+  )
+  const settledBefore = frames
+    .slice(0, firstNonSettled < 0 ? frames.length : firstNonSettled)
+    .filter((frame) => frame.opacity >= 0.999)
+  check(
+    settledBefore.length === 0,
+    `${label}: ${settledBefore.length} frame(s) painted the settled surface before the entrance hid it (first at t=${settledBefore[0]?.t}ms, opacity ${settledBefore[0]?.opacity})`,
+  )
+
   const firstMoving = frames.findIndex(
     (frame) => frame.opacity <= 0.05 || Math.abs(translateY(frame.transform)) > 0.01,
   )
@@ -172,8 +186,13 @@ function checkEntrance(check, proof, label) {
     `${label}: the entrance moved the surface or the page sideways: ${[...boxes].join(' -> ')}`,
   )
 
+  // The entrance's own window ends when the surface's content changes height: these screens paint a
+  // skeleton and swap in rows a few hundred milliseconds in, and that swap shifts the page for a
+  // reason that is the loading path and not the motion. Everything before it is the entrance.
+  const firstHeight = window_[0].layout.height
+  const contentChange = window_.find((frame) => frame.layout.height !== firstHeight)
   const from = proof.mountedAt + moved.t
-  const to = proof.mountedAt + done.t
+  const to = contentChange ? proof.mountedAt + contentChange.t : proof.mountedAt + done.t
   const shifts = proof.shifts.filter(
     (shift) =>
       shift.value > 0 && !shift.hadRecentInput && shift.t >= from - 20 && shift.t <= to + 20,

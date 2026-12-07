@@ -22,6 +22,7 @@
  */
 import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { markMotionReady } from '@/motion/capability'
 
 export interface EntranceLayout {
   top: number
@@ -117,6 +118,11 @@ export function installEntranceProof(options: {
   sampleMs?: number
 }): void {
   const { surface, page, sampleMs = 1600 } = options
+  // The harness page is a bare document with no `app/layout.tsx`, so the pre-paint step the real
+  // page performs is done here: without it the surface would hide one paint late and the proof
+  // would be measuring a document the app never serves.
+  markMotionReady()
+
   const host = document.getElementById('root') as HTMLElement
   let root: Root | null = null
 
