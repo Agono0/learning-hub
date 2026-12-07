@@ -8,13 +8,24 @@ import {
 } from '../src/databases/filter-contact'
 import { defaultFilterContext, matchClause, operatorsFor, validateClause } from '../src/databases/operators'
 import type { DatabaseProperty, FilterCondition, FilterOperator } from '../src/databases/types'
+import { en } from '../src/i18n/catalogs/en'
 
 const ctx = defaultFilterContext(Date.parse('2026-12-01T09:00:00Z'))
+
+/** The property labels the fixture carries, read from the catalog: the same words the app shows. */
+const EMAIL_LABEL = en['guest.panel.email']
+const LINK_LABEL = en['notes.props.type.link']
+const NOTE_LABEL = en['editor.render.callout.note']
+/**
+ * The host the "contains" clause below looks for. The catalog owns this exact string as the
+ * block-list URL placeholder, so it is read from there instead of typed here.
+ */
+const EXAMPLE_HOST = en['focus.block.add.placeholder']
 
 function prop(type: 'url' | 'email' | 'text'): DatabaseProperty {
   return {
     id: 'p1',
-    name: type === 'email' ? 'Email' : type === 'url' ? 'Link' : 'Note',
+    name: type === 'email' ? EMAIL_LABEL : type === 'url' ? LINK_LABEL : NOTE_LABEL,
     type,
     config: {},
     position: 'a0',
@@ -66,7 +77,7 @@ describe('contact operators (DBS-117, DBS-100)', () => {
 
   it('rule 4: contains compares the normalized stored form', () => {
     const url = prop('url')
-    const clause: FilterCondition = { operator: 'contact.contains', value: 'example.com' }
+    const clause: FilterCondition = { operator: 'contact.contains', value: EXAMPLE_HOST }
     expect(matchClause(url, 'https://Example.com/page', clause, ctx)).toBe(true)
     expect(matchClause(url, 'https://example.org/page', clause, ctx)).toBe(false)
   })
