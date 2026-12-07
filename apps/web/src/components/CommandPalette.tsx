@@ -31,7 +31,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
+import { frecencyBonus, topCommands } from '@learning-hub/core/commands/frecency'
+import type { UsageMap } from '@learning-hub/core/commands/frecency'
+import { effectiveKeymap } from '@learning-hub/core/commands/keymap'
 import { useVisibleNav } from './nav/use-visible-nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'

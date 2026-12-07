@@ -48,7 +48,7 @@ import {
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
 import type { TrashEntry } from '@learning-hub/core/tasks'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'

@@ -23,7 +23,9 @@
  */
 
 import React, { useEffect, useId, useRef, useState } from 'react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
 import { AnimatePresence, duration, ease, motion, useAnimationControls } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { SegmentedControl, SegmentedItem, SegmentedPill } from '@/components/ui/toggle-group'
