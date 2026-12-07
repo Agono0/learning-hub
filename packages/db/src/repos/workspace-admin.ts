@@ -1172,6 +1172,53 @@ export function setWorkspaceSetting(
 
 // ─── Workspace delete (ADX-006, WCR-004) ────────────────────────────────────
 
+/**
+ * SUS-001 rule 7 and SUS-002, asked by every path that starts or completes a delete.
+ *
+ * "May start" has one definition, `canStartDeletion` in `core/workspace/suspension`: no suspension
+ * and no hold. The three delete paths - the one-step empty delete, the schedule, and the
+ * confirmation of a schedule made earlier - read the two rows here and ask it before writing
+ * anything, so a suspended workspace or one on a legal hold cannot be deleted by any entry point.
+ *
+ * The rows are read in this file rather than through `workspace-rules.ts`, which imports this file.
+ * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
+ * the owner's does not.
+ */
+function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+  const suspensionRow = tx
+    .select()
+    .from(workspaceSuspensions)
+    .where(eq(workspaceSuspensions.workspaceId, workspaceId))
+    .get()
+  const holdRow = tx
+    .select()
+    .from(workspaceLegalHolds)
+    .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
+    .get()
+  const suspension: Suspension | null = suspensionRow
+    ? {
+        reason: suspensionRow.reason as SuspensionReason,
+        sinceMs: suspensionRow.sinceMs,
+        endsAtMs: suspensionRow.endsAtMs,
+      }
+    : null
+  const hold: LegalHold | null = holdRow
+    ? {
+        authorityRef: holdRow.authorityRef,
+        endsAtMs: holdRow.endsAtMs,
+        openEnded: holdRow.openEnded,
+        sinceMs: holdRow.sinceMs,
+      }
+    : null
+  if (!canStartDeletion(suspension, hold)) {
+    throw new ValidationError(
+      hold
+        ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
+        : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
+    )
+  }
+}
+
 export function scheduleWorkspaceDelete(
   input: { workspaceId: string; actorId: string; typedName: string },
   opts: { db?: LearningHubDB; now?: string } = {},
@@ -1182,6 +1229,8 @@ export function scheduleWorkspaceDelete(
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    // A suspended or held workspace is not scheduled in the first place (SUS-001 rule 7, SUS-002).
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const existing = tx
       .select()
       .from(workspaceDeletions)
@@ -1280,6 +1329,9 @@ export function confirmWorkspaceDelete(
   const now = opts.now ?? new Date().toISOString()
   return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    // A state that arrived during the grace period stops the completion too, not only the schedule
+    // (SUS-001 rule 7, SUS-002): the suspension is read again here, in this transaction.
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const row = tx
       .select()
       .from(workspaceDeletions)
@@ -1368,7 +1420,8 @@ export function workspaceEmptinessCounts(workspaceId: string, opts: { db?: Learn
  * `workspace_suspensions` (SUS-001 rule 7: the delete path waits for reactivation) and
  * `workspace_legal_holds` (SUS-002: a hold freezes deletion). Each is the state that froze the
  * delete, so clearing it to let the delete through would erase the reason it existed. The decision
- * is `canStartDeletion` in `core/workspace/suspension`; this function reads the two rows and asks it.
+ * is `canStartDeletion` in `core/workspace/suspension`, asked through `assertDeletionMayStart`,
+ * which the schedule and confirm steps ask too.
  */
 export function deleteEmptyWorkspace(
   input: { workspaceId: string; actorId: string; typedName: string },
@@ -1380,40 +1433,8 @@ export function deleteEmptyWorkspace(
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
-    const suspensionRow = tx
-      .select()
-      .from(workspaceSuspensions)
-      .where(eq(workspaceSuspensions.workspaceId, input.workspaceId))
-      .get()
-    const holdRow = tx
-      .select()
-      .from(workspaceLegalHolds)
-      .where(eq(workspaceLegalHolds.workspaceId, input.workspaceId))
-      .get()
-    const suspension: Suspension | null = suspensionRow
-      ? {
-          reason: suspensionRow.reason as SuspensionReason,
-          sinceMs: suspensionRow.sinceMs,
-          endsAtMs: suspensionRow.endsAtMs,
-        }
-      : null
-    const hold: LegalHold | null = holdRow
-      ? {
-          authorityRef: holdRow.authorityRef,
-          endsAtMs: holdRow.endsAtMs,
-          openEnded: holdRow.openEnded,
-          sinceMs: holdRow.sinceMs,
-        }
-      : null
-    // SUS-001 rule 7 and SUS-002. SUS-002 rule 5 keeps the authority reference out of this message:
-    // the operator's view carries it, the owner's does not.
-    if (!canStartDeletion(suspension, hold)) {
-      throw new ValidationError(
-        hold
-          ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
-          : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
-      )
-    }
+    // SUS-001 rule 7 and SUS-002, the same guard the schedule and confirm steps ask.
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const counts = workspaceEmptinessCounts(input.workspaceId, {
       db: tx as unknown as LearningHubDB,
     })
