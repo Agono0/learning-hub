@@ -156,8 +156,6 @@
   "s5.rv5a.position": "count-not-plural: {total} reads as a fixed form",
   "s54.concept-schema.counts": "count-not-plural: {props} reads as a fixed form",
   "s54.concept-schema.depth": "count-not-plural: {nodes} reads as a fixed form",
-  "s57.interleavinghud.26": "count-not-plural: {a} reads as a fixed form",
-  "s57.metacalibrationhud.30": "count-not-plural: {a} reads as a fixed form",
   "s57.techniqueaudithud.25": "count-not-plural: {value} reads as a fixed form",
   "s5ink.layers.count": "count-not-plural: {count} reads as a fixed form",
   "s5rv5y.hl.chipCount": "count-not-plural: {count} reads as a fixed form",
