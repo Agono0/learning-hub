@@ -150,7 +150,7 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/scenes':
-    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+    'per-capability: each method calls requirePrincipal before it reads or writes, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing): GET needs content.read, POST (an upsert) needs content.edit, and DELETE needs content.delete, which no scope translates to, so a standing key can never remove a scene',
   'api/scenes/[id]':
     'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
   'api/scenes/order':
