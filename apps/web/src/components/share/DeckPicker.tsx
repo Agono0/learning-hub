@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
-import { Badge, Callout, EmptyState, TextField } from '@/ui'
+import { Badge, EmptyState, TextField } from '@/ui'
 import type { DeckOptionView } from './types'
 import { LoadFailure } from '@/ui/LoadFailure'
 import './share-lane-catalogs'
@@ -28,6 +28,11 @@ export function DeckPicker({
   const [filter, setFilter] = useState('')
 
   useEffect(() => {
+    // The retry counter is the trigger, not a value the read uses. Reading it here is what makes
+    // `reload` a dependency the effect actually has, which is the shape the other retry effects in
+    // the app use (Bookmarks, CollectionsIndex); without it the dependency list names a variable the
+    // effect never reads and `check:hooks` refuses the tree (#3953).
+    void reload
     let cancelled = false
     void (async () => {
       try {
