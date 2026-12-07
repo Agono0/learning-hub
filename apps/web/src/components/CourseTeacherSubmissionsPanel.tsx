@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface TeacherSubmissionRow {
   id: number
@@ -69,7 +69,7 @@ export function TeacherSubmissionList({
       {rows.map((row) => (
         <li
           key={row.id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
         >
           <span className="text-sm font-medium">
             {row.userId} · {t.t('l9.ver.version')} {row.versionNo}
@@ -205,7 +205,7 @@ export function CourseTeacherSubmissionsPanel({
               <select
                 value={extLearner || learnerIds[0] || ''}
                 onChange={(e) => setExtLearner(e.target.value)}
-                className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current"
+                className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current"
               >
                 {learnerIds.map((id) => (
                   <option key={id} value={id}>
@@ -220,7 +220,7 @@ export function CourseTeacherSubmissionsPanel({
                 type="datetime-local"
                 value={newDue}
                 onChange={(e) => setNewDue(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <Button
@@ -251,7 +251,7 @@ export function CourseTeacherSubmissionsPanel({
               <select
                 value={kind}
                 onChange={(e) => setKind(e.target.value as LatePolicyView['kind'])}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               >
                 {(['none', 'deduct_per_day', 'cutoff', 'feedback_only'] as const).map((option) => (
                   <option key={option} value={option}>
@@ -268,7 +268,7 @@ export function CourseTeacherSubmissionsPanel({
                   min={0}
                   value={perDay}
                   onChange={(e) => setPerDay(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 />
               </label>
             ) : null}

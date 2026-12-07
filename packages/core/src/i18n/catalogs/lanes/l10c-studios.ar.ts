@@ -349,6 +349,8 @@ export const ar: Record<string, string> = {
   'studios.clt.nextIntervalBaseline': '(مقابل خط أساس ٤٫٠ أيام)',
   'studios.clt.intervalNote': 'معدّل بحسب هامش الذاكرة العاملة عند كوان وتباين تردد ضغطات المفاتيح.',
   'studios.clt.simTitle': 'مراجعة بطاقات FSRS محاكاة مع التعديل المعرفي',
+  'studios.clt.scheduleProjection':
+    'هذه الـ intervals التي سيُجدولها هذا السيناريو وفق FSRS، وليست أداة grading.',
   // ---- استوديو التصنيف بالنموذج الأولي والمثال ----
   'studios.proto.empty':
     'لم تُرسل شيئًا بعد — قيّم ثلاثة عناصر على الأقل في المرحلة ٢ وصنّف بعضها في المرحلة ٣، ثم شغّل التقييم.',

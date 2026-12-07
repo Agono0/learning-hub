@@ -161,7 +161,7 @@ export function InquiryStudio() {
           <select
             value={selectedLabId}
             onChange={(e) => handleSelectLab(e.target.value)}
-            className="text-xs px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 font-medium"
+            className="text-xs px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 font-medium"
           >
             {labs.map((l) => (
               <option key={l.id} value={l.id}>
@@ -293,7 +293,7 @@ export function InquiryStudio() {
                 value={hypothesisText}
                 onChange={(e) => setHypothesisText(e.target.value)}
                 rows={2}
-                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
+                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
                 placeholder={t('s4m.inquiry.30')}
               />
               <div className="flex items-center gap-2 pt-1">
@@ -302,7 +302,7 @@ export function InquiryStudio() {
                   id="falsifyCheck"
                   checked={isFalsificationProbe}
                   onChange={(e) => setIsFalsificationProbe(e.target.checked)}
-                  className="rounded accent-(--ac-strong) cursor-pointer"
+                  className="h-6 w-6 shrink-0 cursor-pointer rounded accent-(--ac-strong) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 />
                 <label
                   htmlFor="falsifyCheck"
@@ -366,7 +366,7 @@ export function InquiryStudio() {
                     key={idx}
                     className={`p-4 rounded-xl border text-xs space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       trial.votatCompliantWithPrevious
-                        ? 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+                        ? 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
                         : 'border-amber-300 dark:border-amber-900/50 bg-amber-50/20 dark:bg-amber-950/10'
                     }`}
                   >
@@ -543,7 +543,7 @@ export function InquiryStudio() {
                     className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedReaction === item.key
                         ? 'border-teal-500 bg-teal-50/30 dark:bg-teal-950/20 ring-1 ring-teal-500'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                     }`}
                   >
                     <div className="font-bold text-strong">{item.label}</div>
@@ -560,7 +560,7 @@ export function InquiryStudio() {
                 value={reactionExplanation}
                 onChange={(e) => setReactionExplanation(e.target.value)}
                 rows={3}
-                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
+                className="w-full text-xs p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong focus:outline-none focus:ring-1 focus:ring-teal-500 leading-relaxed font-sans"
                 placeholder={t('s4m.inquiry.31')}
               />
             </div>

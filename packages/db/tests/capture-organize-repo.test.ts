@@ -418,6 +418,20 @@ describe('sources', () => {
     expect(row.deletedAt).not.toBeNull()
   })
 
+  it('restores a tombstoned source under the same id, and only once', () => {
+    const added = repo.addSource(book, { db })
+    expect(added.ok).toBe(true)
+    if (!added.ok) return
+    repo.removeSource(added.value.id, { db, now })
+    expect(repo.listSources({ db })).toHaveLength(0)
+
+    // The undo the delete's notice offers: the captures were never touched, so clearing the
+    // tombstone puts the same row back under the same id.
+    expect(repo.restoreSource(added.value.id, { db, now })).toBe(true)
+    expect(repo.listSources({ db }).map((s) => s.id)).toEqual([added.value.id])
+    expect(repo.restoreSource(added.value.id, { db, now })).toBe(false)
+  })
+
   it('rejects a source with a bad ISBN and no title', () => {
     expect(repo.addSource({ ...book, isbn: '9780815344321' }, { db })).toMatchObject({
       ok: false,

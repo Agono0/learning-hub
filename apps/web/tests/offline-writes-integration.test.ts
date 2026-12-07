@@ -79,6 +79,38 @@ describe('sendOrQueue', () => {
     expect(queued[0]).toMatchObject({ path: '/api/cards', method: 'POST', label: 'saved card' })
   })
 
+  it('tells the caller which entries the caps pushed out to make room', async () => {
+    // The one moment the queue's promise matters is the moment it is under pressure: the newest
+    // edit is kept and the oldest is discarded, so a caller that only hears "queued" is telling
+    // the person their older edit is on its way when it is gone (#5036).
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    }) as never
+    const { queue, writes } = await load()
+    for (let i = 0; i < queue.MAX_QUEUED_WRITES; i++) {
+      await writes.sendOrQueue('/api/cards', 'POST', { i }, `write ${i}`)
+    }
+    expect(queue.loadQueue()).toHaveLength(queue.MAX_QUEUED_WRITES)
+
+    const outcome = await writes.sendOrQueue('/api/cards', 'POST', { i: 'newest' }, 'newest write')
+    if (!outcome.queued) throw new Error('expected the write to be queued')
+    expect(outcome.dropped).toHaveLength(1)
+    expect(outcome.dropped[0]).toMatchObject({ label: 'write 0' })
+    expect(outcome.entry.label).toBe('newest write')
+    expect(queue.loadQueue()).toHaveLength(queue.MAX_QUEUED_WRITES)
+    expect(queue.loadQueue()[0]).toMatchObject({ label: 'write 1' })
+  })
+
+  it('reports nothing dropped when the queue has room', async () => {
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('Failed to fetch')
+    }) as never
+    const { writes } = await load()
+    const outcome = await writes.sendOrQueue('/api/cards', 'POST', { front: 'q' }, 'saved card')
+    if (!outcome.queued) throw new Error('expected the write to be queued')
+    expect(outcome.dropped).toEqual([])
+  })
+
   it('rethrows a refusal instead of queueing it, because the server already decided', async () => {
     globalThis.fetch = vi.fn(
       async () =>

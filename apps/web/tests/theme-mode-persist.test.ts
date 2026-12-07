@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyThemePreference, THEME_STORAGE_KEY } from '../src/components/ThemeSync'
-import { PALETTE_MODES, initialThemeChoice, paletteMode } from '../src/lib/theme-mode'
+import { normalizeThemePreference } from '@learning-hub/core/platform-calm-sensory/index'
+import { PALETTE_MODES, paletteMode } from '../src/lib/theme-mode'
 
 /**
  * What may be written, and what may not (THM-003 follow-up to #4947).
@@ -60,15 +61,17 @@ describe('a resolved mode is painted, not stored', () => {
     expect(storage[THEME_STORAGE_KEY]).toBe('dark')
     // The pre-paint script reads this value, so the next load agrees with ThemeSync without a
     // round trip for the account setting.
-    expect(initialThemeChoice(storage[THEME_STORAGE_KEY], 'atelier')).toBe('dark')
+    expect(normalizeThemePreference(storage[THEME_STORAGE_KEY] ?? null)).toBe('dark')
   })
 })
 
 describe('a stored choice survives a palette change', () => {
   it('wins over every palette, in both directions', () => {
+    // A stored value never meets a palette in the resolver: it is normalized alone. So the claim is
+    // that both directions survive, for every palette the app can be on.
     for (const palette of Object.keys(PALETTE_MODES)) {
-      expect(initialThemeChoice('dark', palette)).toBe('dark')
-      expect(initialThemeChoice('light', palette)).toBe('light')
+      expect(normalizeThemePreference('dark'), palette).toBe('dark')
+      expect(normalizeThemePreference('light'), palette).toBe('light')
     }
   })
 
@@ -78,6 +81,6 @@ describe('a stored choice survives a palette change', () => {
     applyThemePreference(paletteMode('calm'), false)
     expect(storage[THEME_STORAGE_KEY]).toBe('light')
     expect(classes.has('dark')).toBe(true)
-    expect(initialThemeChoice(storage[THEME_STORAGE_KEY], 'calm')).toBe('light')
+    expect(normalizeThemePreference(storage[THEME_STORAGE_KEY] ?? null)).toBe('light')
   })
 })

@@ -19,7 +19,7 @@ import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requirePrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const cursor = url.searchParams.get('cursor')
   const rawLimit = url.searchParams.get('limit')
@@ -82,7 +82,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const poll = pollHeldEvents({ queue: heldEventQueue })
   return Response.json({
     ok: true,

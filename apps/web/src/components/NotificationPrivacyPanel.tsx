@@ -19,7 +19,7 @@ import {
 import { Callout, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 /** "22-7" to quiet hours; anything else is no quiet period rather than a guess. */
 export function parseQuietHours(raw: string): QuietHours | null {
@@ -71,7 +71,7 @@ export function NotificationPrivacyPanel({ locale }: { locale?: string }) {
       <label className="flex items-center justify-between gap-4">
         <span className="text-sm">{t('settings.privacy.quietHours.label')}</span>
         <input
-          className="w-24 rounded border border-border bg-surface px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
+          className="w-24 rounded border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           dir="ltr"
           value={quietRaw}
           placeholder={formatQuietHours(DEFAULT_NOTIFICATION_PRIVACY.quiet)}

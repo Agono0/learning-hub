@@ -57,9 +57,9 @@ describe('shelf storage (SHL-005, SHL-008)', () => {
 
   it('warns with the count, the bytes and the notes it will keep', () => {
     expect(deleteWarning(rows, ['a']).params).toEqual({
-      count: '1',
+      count: 1,
       bytes: '1000',
-      annotations: '3',
+      annotations: 3,
     })
   })
 })

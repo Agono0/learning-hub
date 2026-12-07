@@ -13,6 +13,7 @@ import {
   type ContentRef,
 } from '@learning-hub/core/template-package'
 import { SelectField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './template-runtime-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -25,12 +26,17 @@ export interface DeckOption {
 export function NeedsMapping({
   content,
   decks,
+  decksError,
+  onRetryDecks,
   mapping,
   onChange,
   t,
 }: {
   content: readonly ContentRef[]
   decks: readonly DeckOption[]
+  /** The deck read failed: the empty list is not evidence that the learner has no decks. */
+  decksError?: unknown
+  onRetryDecks?: () => void
   mapping: ContentMapping
   onChange: (next: ContentMapping) => void
   t: T
@@ -40,7 +46,16 @@ export function NeedsMapping({
     <div className="space-y-2" data-testid="needs-mapping">
       <h4 className="text-sm font-semibold">{t('l11d.map.title')}</h4>
       <p className="text-xs text-tertiary">{t('l11d.map.hint')}</p>
-      {decks.length === 0 && <p className="text-xs text-tertiary">{t('l11d.map.noDecks')}</p>}
+      {decks.length === 0 &&
+        (decksError ? (
+          <LocalizedLoadFailure
+            error={decksError}
+            what={t('l11d.map.title')}
+            onRetry={onRetryDecks}
+          />
+        ) : (
+          <p className="text-xs text-tertiary">{t('l11d.map.noDecks')}</p>
+        ))}
       {content.map((c) => {
         const key = contentMapKey(c)
         const value = mapping[key]

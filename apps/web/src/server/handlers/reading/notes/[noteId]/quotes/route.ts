@@ -10,6 +10,7 @@ import { z } from 'zod'
 import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../guard'
 
 const bodySchema = z.object({
   highlightIds: z.array(z.number().int().positive()).max(500).optional(),
@@ -24,10 +25,18 @@ function parseId(raw: string): number {
 
 export const POST = withRoute(
   async (req: Request, ctx: { params: Promise<{ noteId: string }> }) => {
-    requirePrincipal(req, { capability: 'content.edit' })
+    const principal = requirePrincipal(req, { allowMember: true })
     const { noteId } = await ctx.params
+    const id = parseId(noteId)
+    const sourceId = literatureNoteRepo.literatureNoteSourceId(id)
+    if (sourceId === null) {
+      return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
+    }
+    const source = sourceFor(principal, sourceId, 'content.edit')
     const body = await readJson(req, bodySchema)
-    const result = literatureNoteRepo.insertKeptQuotesIntoNote(parseId(noteId), {
+    const result = literatureNoteRepo.insertKeptQuotesIntoNote(id, {
+      sourceId,
+      workspaceId: source.workspaceId,
       highlightIds: body.highlightIds,
     })
     if (!result) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })

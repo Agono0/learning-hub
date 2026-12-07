@@ -175,7 +175,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
               if (created) router.push(`/design/layouts?id=${encodeURIComponent(created.id)}`)
             })
           }}
-          className="inline-flex items-center gap-1 rounded-xl border border-neutral-900/10 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/10 dark:hover:bg-white/5"
+          className="inline-flex items-center gap-1 rounded-xl border border-neutral-900/10 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/10 dark:hover:bg-white/5 h-6 [@media(pointer:coarse)]:min-h-11"
         >
           <Plus aria-hidden className="h-3 w-3" />
           {t('designerPanels.list.new')}

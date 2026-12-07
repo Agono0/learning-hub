@@ -36,7 +36,7 @@ interface GraphNode {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const courseId = queryId(new URL(req.url).searchParams, 'courseId')
   if (courseId !== null) {
     return courseMindMap(courseId)

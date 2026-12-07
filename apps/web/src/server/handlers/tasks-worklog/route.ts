@@ -23,7 +23,7 @@ function daysAgo(n: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const from = q.from ?? daysAgo(6)
   const to = q.to ?? daysAgo(0)

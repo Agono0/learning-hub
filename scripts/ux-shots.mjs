@@ -832,6 +832,11 @@ export function buildManifest(
     generated: 'scripts/ux-shots.mjs',
     commit,
     shots: totalShots(routes, widths, themes, statesTable),
+    // A row's state text can read "harness capture, not a route shot": a frame of the page
+    // mounted from apps/web/render-preview, taken when the route itself could not be shot.
+    notes: [
+      'A state that says "harness capture, not a route shot" is a frame of the page component mounted from apps/web/render-preview against stubbed reads, not a photograph of the served route; the route shot for that row is still outstanding.',
+    ],
     routes: rows,
   }
 }

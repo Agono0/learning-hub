@@ -506,7 +506,7 @@ export function CanvasWorkspace() {
                           </option>
                         ))}
                       </select>
-                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                      <label className="flex min-h-11 items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="checkbox"
                           checked={e.fromEnd === 'arrow'}
@@ -516,7 +516,7 @@ export function CanvasWorkspace() {
                           }
                         />
                       </label>
-                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                      <label className="flex min-h-11 items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="checkbox"
                           checked={edgeArrows(e).to}

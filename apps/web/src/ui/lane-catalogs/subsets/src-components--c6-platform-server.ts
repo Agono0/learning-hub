@@ -45,6 +45,7 @@ registerLaneCatalogs({
     "c6.digest.subtitle": "What this week’s summary says, who it goes to, and what happened to last week’s.",
     "c6.digest.title": "Weekly digest",
     "c6.digest.window": "Window: {since} to {until}",
+    "c6.platform.runtime": "Platform runtime",
     "c6.server.areas": "{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}",
     "c6.server.composition": "Composition root: {line}",
     "c6.server.config": "Listening on {url} (host from {hostSource}, port from {portSource})",

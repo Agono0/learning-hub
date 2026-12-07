@@ -8,7 +8,6 @@ import { z } from 'zod'
 import {
   addFormField,
   deleteFormField,
-  getForm,
   listFormFields,
 } from '@learning-hub/db/repos/forms'
 import {
@@ -20,7 +19,7 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import type { PropertyType } from '@learning-hub/core/databases/types'
-import { formParams, guardFormError, notFound } from '../../guard'
+import { formParams, getOwnedForm, guardFormError, notFound } from '../../guard'
 
 const addSchema = z.object({
   propertyId: z.string().trim().min(1).max(100),
@@ -35,9 +34,9 @@ const addSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
-  const form = getForm(id)
+  const form = getOwnedForm(principal, id)
   if (!form) return notFound()
   const body = await readJson(req, addSchema)
   return guardFormError(() => {
@@ -77,10 +76,12 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   const { fieldId } = readQuery(req, z.object({ fieldId: z.string().trim().min(1).max(100) }))
+  const field = getFormField(fieldId)
+  if (!field || field.formId !== id) return notFound()
   deleteFormField(fieldId)
   return Response.json({ deleted: true })
 })

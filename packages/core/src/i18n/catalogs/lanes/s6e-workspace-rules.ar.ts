@@ -94,5 +94,8 @@ export const ar: Record<string, string> = {
   's6e.mail.resend': 'أرسله مرة أخرى',
   's6e.mail.resendLater': 'يمكن إعادة الإرسال من {at}.',
   's6e.mail.resendFailed': 'لم تُرسل الرسالة مرة أخرى.',
+  's6e.mail.newLink': 'أرسل رابطًا جديدًا',
+  's6e.mail.extend': 'أضف سبعة أيام',
+  's6e.mail.actionFailed': 'لم ينجح ذلك.',
   's6e.mail.expiry': 'حالة البريد لا تمدّد صلاحية الدعوة ولا تقصّرها.',
 }

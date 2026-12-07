@@ -13,6 +13,6 @@ import { serverSurface } from '@/server/platform/server-surface'
 export const GET = withRoute(async (req: Request) => {
   // Owner-only, not member: this describes the whole process rather than one workspace,
   // so a member session has no business reading it.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   return Response.json({ ok: true, ...(await serverSurface(process.env)) })
 })

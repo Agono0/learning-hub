@@ -54,7 +54,9 @@ import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
+import '@/ui/lane-catalogs/subsets/src-components--l4-sync-collab'
+import '@/ui/lane-catalogs/subsets/src-components--l6-ink-S6-H'
 
 export interface PeerRow {
   pairId: string

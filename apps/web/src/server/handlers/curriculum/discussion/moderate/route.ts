@@ -55,7 +55,7 @@ const fail = (code: string) =>
   Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'courses.staff' })
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!viewer.teacher) return fail('not-a-teacher-of-this-course')

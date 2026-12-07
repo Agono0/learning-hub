@@ -18,6 +18,7 @@ registerLaneCatalogs({
     "pln.templates.created": "Task created.",
     "pln.templates.delete": "Delete",
     "pln.templates.deleteFailed": "Could not delete the template.",
+    "pln.templates.deleteTitle": "Delete the template \"{name}\"?",
     "pln.templates.deleted": "Template deleted.",
     "pln.templates.empty": "No templates yet",
     "pln.templates.emptyBody": "Save one from a title pattern and a checklist, or paste a template file someone shared.",

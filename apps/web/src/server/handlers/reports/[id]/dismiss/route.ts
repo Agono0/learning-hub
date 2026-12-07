@@ -25,7 +25,7 @@ const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // The principal comes first: a lookup before it answers 404 to a stranger and tells them nothing
   // true about the report, and an ungated POST closes anyone's report.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const row = db.select().from(cardReports).where(eq(cardReports.id, id)).get()
   if (!row) return Response.json({ error: 'not found' }, { status: 404 })

@@ -58,6 +58,24 @@ export const SCOPE_KINDS: Record<SearchScope, readonly SearchKind[]> = {
   cards: ['card'],
 }
 
+/**
+ * The four named scopes, in the order the `/search` overview lists them (QRY-006 rule 5). `all` is
+ * not one of them: it is every kind, not a group of them.
+ */
+export const SEARCH_GROUPS = ['captures', 'notes', 'reading', 'cards'] as const
+
+/**
+ * The kinds no named scope covers. `project`, `mindmap`, `canvas` and `palace` are real search
+ * targets - the index keeps a table for each - and belong to none of the four groups, so the `All`
+ * overview renders them in a trailing section of their own instead of dropping them (#5074).
+ *
+ * Derived from the table rather than listed by hand, so a kind added to `SEARCH_KINDS` tomorrow is
+ * reachable on `/search` the day it lands instead of disappearing until someone notices.
+ */
+export const UNGROUPED_KINDS: readonly SearchKind[] = SEARCH_KINDS.filter(
+  (kind) => !SEARCH_GROUPS.some((group) => SCOPE_KINDS[group].includes(kind)),
+)
+
 /** Hits a scoped search returns per page. */
 export const SCOPE_PAGE_SIZE = 25
 

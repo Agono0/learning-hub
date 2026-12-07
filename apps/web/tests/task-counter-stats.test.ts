@@ -30,6 +30,7 @@ const day = (offset: number, count = 1): { day: string; count: number } => ({
 const panel = (
   logsByCounter: Record<number, { day: string; count: number }[]> = {},
   countersIn: CounterRow[] = counters,
+  showTap = true,
 ): string =>
   renderToString(
     React.createElement(
@@ -39,6 +40,7 @@ const panel = (
         counters: countersIn,
         logsByCounter,
         today: TODAY,
+        showTap,
       }),
     ),
   ).replace(/<!-- -->/g, '')
@@ -69,5 +71,11 @@ describe('CounterStatsPanel rendering', () => {
 
   it('shows the honest empty state without counters', () => {
     expect(panel({}, [])).toContain('No counters yet')
+  })
+
+  it('leaves the tap to the page when the caller hides it', () => {
+    const html = panel({ 1: [day(0)] }, counters, false)
+    expect(html).toContain('Water')
+    expect(html).not.toContain('+1')
   })
 })

@@ -30,7 +30,7 @@ function mapError(err: unknown): Response {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { viewId } = await ctx.params
   const body = await readJson(req, patchSchema)
   try {
@@ -41,7 +41,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { viewId } = await ctx.params
   try {
     deleteCanvasView(viewId)

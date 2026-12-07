@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
 import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
@@ -37,7 +38,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
-import type { IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
@@ -409,6 +410,14 @@ function ReviewPageInner() {
     },
     enabled: started,
   })
+  // The calibration card plots the reader's own confidence against their own outcomes. The route
+  // derives both from revlog and answers an empty history honestly, so a reader with no history
+  // gets no card rather than a sample one.
+  const calibration = useQuery<{ trials: JudgmentOfLearning[]; sampleSize: number }>({
+    queryKey: ['review-calibration'],
+    queryFn: () =>
+      apiGet<{ trials: JudgmentOfLearning[]; sampleSize: number }>('/api/cognitive/metacognition'),
+  })
   // a mixed-practice link starts the session immediately
   useEffect(() => {
     if (courseId !== null && !Number.isNaN(courseId)) setStarted(true)
@@ -425,7 +434,7 @@ function ReviewPageInner() {
   const profileLimitAppliedRef = useRef(false)
   useEffect(() => {
     if (profileLimitAppliedRef.current) return
-    const raw = settingsData?.settings.learnerProfile?.appliedKnobs?.reviewDefaultLimit
+    const raw = settingsData?.settings?.learnerProfile?.appliedKnobs?.reviewDefaultLimit
     if (raw === undefined) return
     const n = Number(raw)
     if (!Number.isFinite(n) || n < 1) return
@@ -1395,7 +1404,7 @@ function ReviewPageInner() {
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
-                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-surface">
+                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-white dark:bg-(--hub-panel)">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
@@ -1627,9 +1636,10 @@ function ReviewPageInner() {
             />
           </MotionSurface>
         )}
-        {stats.total > 0 && (
+        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
           <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
             <MetacognitiveCalibrationCard
+              initialJudgments={calibration.data.trials}
               deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
               className="mt-4"
             />
@@ -2911,7 +2921,7 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           )}
 
           {sketch.referenceText && (
-            <p className="text-sm text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
+            <p className="text-sm text-tertiary dark:text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
           )}
 
           {sketch.rubric && sketch.rubric.length > 0 && (

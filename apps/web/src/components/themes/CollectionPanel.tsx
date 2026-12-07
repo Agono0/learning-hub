@@ -27,7 +27,7 @@ export interface CollectionPanelProps {
 }
 
 export function CollectionPanel({ collections, busy, onInstall, t }: CollectionPanelProps) {
-  if (collections.length === 0) {
+  if (!collections?.length) {
     return (
       <p className="mt-6 text-sm opacity-70" role="status">
         {t.t('l9.collections.empty')}
@@ -36,7 +36,7 @@ export function CollectionPanel({ collections, busy, onInstall, t }: CollectionP
   }
   return (
     <ul className="mt-6 space-y-6">
-      {collections.map((collection) => (
+      {(collections ?? []).map((collection) => (
         <li key={collection.id} className="rounded border p-4">
           <h2 className="font-medium">{collection.title}</h2>
           {collection.description ? (

@@ -693,7 +693,6 @@ export const en: Record<string, string> = {
   'l7.forms.opening.toGo.minutes': 'Opens in {n} minutes',
   'l7.forms.opening.toGo.hours': 'Opens in {n} hours',
   'l7.forms.opening.toGo.days': 'Opens in {n} days',
-  'l7.admin.page.title': 'Workspace admin',
   'l7.admin.page.subtitle':
     'Members, ownership, domain join, plan limits and the danger zone for one workspace.',
   'l7.admin.page.tabs': 'Admin sections',

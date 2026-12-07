@@ -40,13 +40,13 @@ const toWire = (r: ReturnType<typeof recordSpatialAttempt>) => ({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, querySchema)
   return Response.json({ attempts: listSpatialAttempts(limit).map(toWire) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   return Response.json({ ok: true, attempt: toWire(recordSpatialAttempt(body)) }, { status: 201 })
 })

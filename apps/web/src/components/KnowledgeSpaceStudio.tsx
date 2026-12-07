@@ -114,7 +114,7 @@ export function KnowledgeSpaceStudio() {
   }
 
   const activeStructure = spaces.find((s) => s.domainId === selectedDomainId) || spaces[0]
-  const currentItem = activeStructure?.domainItems.find(
+  const currentItem = activeStructure?.domainItems?.find(
     (i) => i.id === session?.nextSuggestedItemId,
   )
 
@@ -169,6 +169,19 @@ export function KnowledgeSpaceStudio() {
     })
   }
 
+  // The deck on screen is the export: the cards were generated once and held in state, so the
+  // button writes them out as JSON rather than asking the server for them again.
+  const exportDeck = () => {
+    if (deck.length === 0) return
+    const body = JSON.stringify({ domainId: selectedDomainId, cards: deck }, null, 2)
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }))
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `knowledge-space-deck-${selectedDomainId || 'deck'}.json`
+    anchor.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <MotionSurface id="studio.knowledge-space" className="space-y-6">
       {/* HUD Telemetry Banner */}
@@ -176,7 +189,7 @@ export function KnowledgeSpaceStudio() {
         session={session}
         diagnosis={diagnosis}
         domainTitle={activeStructure?.title}
-        totalDomainItems={activeStructure?.domainItems.length ?? 6}
+        totalDomainItems={activeStructure?.domainItems?.length ?? 6}
       />
 
       {/* Domain Selection Bar */}
@@ -218,7 +231,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('adaptive_assessment')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'adaptive_assessment'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -232,7 +245,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('prerequisite_graph')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'prerequisite_graph'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -246,7 +259,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('state_lattice')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'state_lattice'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -260,7 +273,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('fsrs_deck')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'fsrs_deck'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -274,7 +287,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('curriculum_audit')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'curriculum_audit'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -424,8 +437,8 @@ export function KnowledgeSpaceStudio() {
               </p>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
-                {activeStructure?.states.map((st) => {
-                  const prob = session?.stateProbabilities[st.stateId] ?? 0
+                {activeStructure?.states?.map((st) => {
+                  const prob = session?.stateProbabilities?.[st.stateId] ?? 0
                   const pct = Math.round(prob * 100)
                   const isMostLikely = session?.mostLikelyStateId === st.stateId
 
@@ -472,7 +485,7 @@ export function KnowledgeSpaceStudio() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {activeStructure?.domainItems.map((item) => (
+            {activeStructure?.domainItems?.map((item) => (
               <div key={item.id} className="panel-inset p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h5 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
@@ -515,7 +528,7 @@ export function KnowledgeSpaceStudio() {
                 Well-Graded Learning Space Lattices
               </h4>
               <p className="text-xs text-neutral-500">
-                {activeStructure?.states.length} valid states • Closed under union & intersection
+                {activeStructure?.states?.length ?? 0} valid states • Closed under union & intersection
               </p>
             </div>
             <Badge tone="success">Well-Graded: True</Badge>
@@ -533,7 +546,7 @@ export function KnowledgeSpaceStudio() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200/60 dark:divide-neutral-800">
-                {activeStructure?.states.map((st) => {
+                {activeStructure?.states?.map((st) => {
                   const isCurrent = session?.mostLikelyStateId === st.stateId
                   return (
                     <tr
@@ -548,7 +561,7 @@ export function KnowledgeSpaceStudio() {
                         {st.itemIds.slice(0, 2).join(', ') || '∅'}
                       </td>
                       <td className="py-2.5 px-3 text-teal-700 dark:text-teal-400 font-medium">
-                        {activeStructure.domainItems
+                        {(activeStructure?.domainItems ?? [])
                           .filter((i) => !st.itemIds.includes(i.id))
                           .slice(0, 2)
                           .map((i) => i.id)
@@ -584,7 +597,11 @@ export function KnowledgeSpaceStudio() {
                 position
               </p>
             </div>
-            <Button className="min-h-[44px] flex items-center gap-1.5">
+            <Button
+              onClick={exportDeck}
+              disabled={deck.length === 0}
+              className="min-h-[44px] flex items-center gap-1.5"
+            >
               <Download className="w-4 h-4" />
               Export Deck
             </Button>
