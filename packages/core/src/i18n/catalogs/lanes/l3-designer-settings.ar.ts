@@ -1586,7 +1586,7 @@ export const ar: Record<string, string> = {
   'settings.reminders.kind.break_reminder':
     'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
   'settings.reminders.kind.curriculum_nudge':
-    'تنبيه المنهج (خامل منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو أكثر)',
+    'إشعار المنهج (خامل منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو أكثر)',
   'settings.reminders.format.perDay':
     '{count, plural, zero {لا شيء} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
@@ -2284,8 +2284,8 @@ export const ar: Record<string, string> = {
   'notif.channel.break_reminder.description': 'يقترح استراحة بعد فترة تركيز متواصلة طويلة.',
   'notif.channel.break_reminder.title': 'وقت الاستراحة',
   'notif.channel.curriculum_nudge.description': 'دورة لم تلمسها منذ فترة.',
-  'notif.channel.curriculum_nudge.title': 'تنبيه المنهج',
-  'notif.channel.exam_countdown.description': 'تنبيهات مراحل مع اقتراب الامتحان.',
+  'notif.channel.curriculum_nudge.title': 'إشعار المنهج',
+  'notif.channel.exam_countdown.description': 'إشعارات مراحل مع اقتراب الامتحان.',
   'notif.channel.exam_countdown.title': 'العدّ التنازلي للامتحان',
   'notif.channel.focus_complete.title': 'انتهى مؤقت التركيز',
   'notif.channel.form_responses.title': 'ردود النماذج',
@@ -2297,7 +2297,7 @@ export const ar: Record<string, string> = {
   'notif.channel.max_focus.title': 'قفل التركيز الأقصى',
   'notif.channel.review_due.description': 'قائمة التكرار المتباعد اليومية جاهزة.',
   'notif.channel.review_due.title': 'المراجعات المستحقة',
-  'notif.channel.streak_saver.description': 'تنبيه مسائي لطيف قبل أن تتعرض سلسلتك للخطر.',
+  'notif.channel.streak_saver.description': 'إشعار مسائي لطيف قبل أن تتعرض سلسلتك للخطر.',
   'notif.channel.streak_saver.title': 'منقذ السلسلة',
   'notifications.channel.achievement.description': 'يعلن عن إنجاز حققته',
   'notifications.channel.achievement.maxFrequency': 'مرة لكل إنجاز',
@@ -2355,7 +2355,7 @@ export const ar: Record<string, string> = {
   'notifications.channel.streak_saver.maxFrequency': 'مرة واحدة يوميًا كحد أقصى',
   'notifications.channel.streak_saver.offConsequence': 'لن تصلك تنبيهات قبل انقطاع السلسلة',
   'notif.channel.focus_complete.description': 'يعمل لحظة اكتمال جلسة التركيز، حتى والتطبيق في الخلفية.',
-  'notif.channel.form_responses.description': 'ملخص (أو تنبيه لكل رد إن اخترت) عندما تصل ردود على نموذج لك.',
+  'notif.channel.form_responses.description': 'ملخص (أو إشعار لكل رد إن اخترت) عندما تصل ردود على نموذج لك.',
   'notif.channel.idea_resurface.description': 'يعيد إظهار فكرة أو ملاحظة خبا ذكرها لإعادة النظر فيها عمدًا.',
   'notif.channel.max_focus.description': 'يعمل عند تفعيل قفل التركيز الأقصى وعند فتحه: بالمؤقت أو رمز PIN أو البطارية أو العبث.',
   'notifications.channel.billing_renewal.description': 'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
