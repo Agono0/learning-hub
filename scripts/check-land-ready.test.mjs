@@ -71,3 +71,46 @@ test('a generator that is current does not fail that step', () => {
   const { output } = landReady(repo)
   assert.doesNotMatch(output, /lane catalogs:/, 'a passing generator is not reported as a failure')
 })
+
+test('a branch behind the base is judged on its own commits, not on the base\'s', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-fork-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 1\n')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 1\n')
+  git('add', '-A')
+  git('commit', '-qm', 'branch point')
+  git('branch', '-M', 'work')
+
+  // main moves on, editing a file this branch never opens
+  git('checkout', '-qb', 'main')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 2\nexport const c = 3\n')
+  git('add', '-A')
+  git('commit', '-qm', 'main edits its own file')
+
+  // the branch edits its own file, without merging main in
+  git('checkout', '-q', 'work')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 2\n')
+  git('add', '-A')
+  git('commit', '-qm', 'the branch change')
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--touched-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, output)
+  assert.match(output, /apps\/web\/mine\.ts/, 'the branch\'s own change is in the touched list')
+  assert.doesNotMatch(
+    output,
+    /apps\/web\/theirs\.ts/,
+    'a file only main touched is not this landing\'s work, so it must not be checked',
+  )
+})

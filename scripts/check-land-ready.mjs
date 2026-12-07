@@ -82,6 +82,29 @@ const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560'
   .filter(Boolean)
   .join(' ')
 
+/**
+ * The commit this branch forked from the base, once per run.
+ *
+ * A two-dot diff against a moving base is not "what this landing changes". On a branch that is behind
+ * main it carries main's own work backwards, so every gate below reads main's edits as this branch's
+ * deletions and reports files the landing never touches - a branch behind main printed six
+ * `test cases: ... loses` lines for test files it had not opened. A check that cries about innocent
+ * files trains its reader to skim, and then the one real line goes past. The merge base is the only
+ * ref that means "what I changed".
+ */
+let forkPointCache
+function forkPoint() {
+  if (forkPointCache !== undefined) return forkPointCache
+  const result = run('git', ['merge-base', 'HEAD', base])
+  forkPointCache = result.status === 0 ? result.stdout.trim() : ''
+  return forkPointCache
+}
+
+/** The ref to diff against: the fork point, or the base itself when there is no common ancestor. */
+function diffFrom() {
+  return forkPoint() || base
+}
+
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
   const before = failures.length
@@ -127,9 +150,9 @@ function checkGenerators() {
   )
 }
 
-/** The files this landing changes, relative to the base. */
+/** The files this landing changes: its own commits, not the base's. */
 function touchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', diffFrom()])
   if (diff.status !== 0) return []
   return diff.stdout
     .split('\n')
@@ -193,10 +216,11 @@ function checkTemplateGates() {
 
 /** 2 and 3. The touched files: a registry entry nothing binds, a binding or key declared twice. */
 async function checkTouchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const from = diffFrom()
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', from])
   if (diff.status !== 0) {
     console.error(
-      `land-ready: could not diff against ${base} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
+      `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
     process.exit(2)
   }
@@ -362,6 +386,16 @@ function checkLint(touched) {
   }
   if (failures.length === before) failures.push(`eslint: exited ${result.status} with no diagnostic line`)
   lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
+}
+
+// A diagnostic mode for the touched list alone: no generator, no lint, no toolchain. It is what
+// shows that a branch behind main is judged on its own commits rather than on main's.
+if (args.includes('--touched-only')) {
+  const from = diffFrom()
+  const touched = touchedFiles()
+  console.log(`land-ready: ${touched.length} touched file(s), diffed from ${from}${from === base ? ' (the base; no merge base)' : ` (the merge base with ${base})`}`)
+  for (const file of touched) console.log(`land-ready:   ${file}`)
+  process.exit(0)
 }
 
 checkGenerators()
