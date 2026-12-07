@@ -167,14 +167,17 @@ export function UndoStrip({
   undo: ScheduleUndo
   busy: boolean
   t: Translate
-  onUndo: () => void
+  /** Absent once the undo has been spent: the strip keeps its message and drops the control. */
+  onUndo?: () => void
 }): React.ReactElement {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-neutral-100 px-4 py-2 text-sm dark:bg-(--hub-panel)">
       <span role="status">{undo.message}</span>
-      <Button variant="secondary" onClick={onUndo} disabled={busy}>
-        {t('l6c.cs.undo')}
-      </Button>
+      {onUndo && (
+        <Button variant="secondary" onClick={onUndo} disabled={busy}>
+          {t('l6c.cs.undo')}
+        </Button>
+      )}
     </div>
   )
 }
@@ -211,6 +214,9 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [undo, setUndo] = useState<ScheduleUndo | null>(null)
+  // A spent undo keeps its message and loses its control: a second press would post the same
+  // before/after pair again, and the server would have to refuse it.
+  const [undoSpent, setUndoSpent] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -299,6 +305,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
         return
       }
       if (res.undo) {
+        setUndoSpent(false)
         setUndo({
           cardId: panel.card.id,
           message:
@@ -328,6 +335,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
         after: undo.after,
       })
       setUndo({ ...undo, message: t('l6c.cs.undone') })
+      setUndoSpent(true)
       setReload((n) => n + 1)
     } catch (err) {
       setUndo({ ...undo, message: errorText(err) })
@@ -362,7 +370,9 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
         </SelectField>
       )}
 
-      {undo && <UndoStrip undo={undo} busy={busy} t={t} onUndo={runUndo} />}
+      {undo && (
+        <UndoStrip undo={undo} busy={busy} t={t} onUndo={undoSpent ? undefined : runUndo} />
+      )}
       {loadError && <Callout tone="danger">{t('l6c.cs.loadError')}</Callout>}
       {decks && decks.length === 0 && <EmptyState title={t('l6c.cs.noDecks')} />}
       {deckId !== null && !cards && !loadError && (

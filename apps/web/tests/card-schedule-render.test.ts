@@ -101,6 +101,19 @@ describe('the undo strip', () => {
     expect(idle).not.toContain('disabled')
     expect(busy).toContain('disabled')
   })
+
+  it('keeps the message and drops the control once the undo has been spent', () => {
+    const { t } = createTranslator('en')
+    const undo = {
+      cardId: 1,
+      message: 'Undone. The card is back as it was.',
+      before: {} as never,
+      after: {} as never,
+    }
+    const spent = renderToString(h(UndoStrip, { undo, busy: false, t }))
+    expect(spent).toContain('Undone. The card is back as it was.')
+    expect(spent).not.toContain('<button')
+  })
 })
 
 describe('Arabic counts', () => {
