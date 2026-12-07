@@ -10,6 +10,8 @@
  *
  * See AGENTS.md → "Change the database".
  */
+import { registerMigrations } from '../client'
+import { runMigrations } from './runner'
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
@@ -1148,3 +1150,15 @@ export const MIGRATIONS: readonly Migration[] = [
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
 export type { Migration, MigrationContext, MigrationReport } from './runner'
+
+/**
+ * Register the list with the client, which no longer imports it.
+ *
+ * This module is the only place the 462 migrations are named, so it is the only module that can hand
+ * them to the client - and it does it at import time, which means the package entry point
+ * (`export { LATEST_MIGRATION_ID } from './migrations'` in `src/index.ts`) registers them exactly
+ * when a consumer imports the package the way it always has. A consumer that imports
+ * `@learning-hub/db/client` alone and opens a database that needs migrating gets the client's
+ * specific error naming this module, not a schema-less database.
+ */
+registerMigrations({ apply: (sqlite) => runMigrations(sqlite, MIGRATIONS) })
