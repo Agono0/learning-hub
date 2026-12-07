@@ -110,6 +110,8 @@ export const en: Record<string, string> = {
   's4.el.forms.database': 'Database',
   's4.el.forms.form': 'Form',
   's4.el.forms.empty': 'No forms on this database yet.',
+  's4.el.forms.missing':
+    'That form is not here: {id}. It may have been deleted, or it may be in another workspace.',
   's4.el.forms.tabsLabel': 'Form tools',
   's4.el.forms.tab.fields': 'Fields',
   's4.el.forms.tab.responses': 'Responses',
