@@ -1,5 +1,6 @@
 'use client'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { writeClipboardText } from '@/lib/clipboard'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
@@ -109,7 +110,7 @@ import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSettingHydrated } from '@/lib/settings-store'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
   pageLink,
@@ -479,7 +480,7 @@ export function PageWorkspace() {
     const timer = setTimeout(() => {
       const key = `pages-recents:${workspaceId}`
       const next = recordRecentPage(
-        readRecentPages(localStorage.getItem(key)),
+        readRecentPages(readDeviceStorage(key)),
         loadedId,
         Date.now(),
       )
@@ -516,7 +517,7 @@ export function PageWorkspace() {
           ])
           const remembered = resolveRememberedWorkspace(
             r.workspaces,
-            localStorage.getItem('pages-active-workspace'),
+            readDeviceStorage('pages-active-workspace'),
           )
           if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
             setWorkspaceGone(remembered.kind)
@@ -537,9 +538,9 @@ export function PageWorkspace() {
     if (!workspaceId) return
     writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
-    setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
+    setTabsState(parseTabs(readDeviceStorage(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
-    setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
+    setRecents(readRecentPages(readDeviceStorage(`pages-recents:${workspaceId}`)))
     setSearch('')
     let current = true
     setDirty(false)
@@ -985,6 +986,7 @@ export function PageWorkspace() {
                 setDirty(false)
               },
               setNotice,
+              setError,
               tr,
             })}
           />
@@ -1184,10 +1186,11 @@ export function PageWorkspace() {
                       disabled={busy}
                       onClick={() =>
                         void action(async () => {
-                          await navigator.clipboard.writeText(
+                          const ok = await writeClipboardText(
                             new URL(pageLink(detail.page.id), window.location.origin).href,
                           )
-                          setNotice(tr('pagesWs.copied'))
+                          if (ok) setNotice(tr('pagesWs.copied'))
+                          else setError(tr('clipboard.copyFailed'))
                         })
                       }
                     >

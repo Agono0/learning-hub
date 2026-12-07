@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeClipboardText } from '@/lib/clipboard'
 import {
   syncSnapshot,
   subscribeSync,
@@ -29,6 +30,7 @@ const FALLBACK: Record<string, string> = {
   'sync.rejected-title': 'Changes the server refused',
   'sync.rejected-item': '{page}: {reason}',
   'sync.rejected-copy': 'Copy the change',
+  'clipboard.copyFailed': 'Could not copy. Select the text and copy it by hand.',
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
   'sync.unreadable':
@@ -37,13 +39,11 @@ const FALLBACK: Record<string, string> = {
 
 /**
  * Copy a refused change's text (PGS-1223 rule 4): the person keeps the words the server refused,
- * rather than retyping them from a one-line reason. Returns false when the browser offers no
- * clipboard, so a caller can say so instead of pretending the copy happened.
+ * rather than retyping them from a one-line reason. Resolves false when there is no clipboard or
+ * the browser refused the write, so a caller can say so instead of pretending the copy happened.
  */
-export function copyRejectedText(body: string): boolean {
-  if (typeof navigator === 'undefined' || !navigator.clipboard) return false
-  void navigator.clipboard.writeText(body)
-  return true
+export function copyRejectedText(body: string): Promise<boolean> {
+  return writeClipboardText(body)
 }
 
 const t0: Translate = (key, params) => {
@@ -92,6 +92,7 @@ export function SyncStatusView({
   t = t0,
 }: SyncStatusViewProps) {
   const word = t(`sync.${snapshot.indicator}`)
+  const [copyFailedSeq, setCopyFailedSeq] = useState<number | null>(null)
   return (
     <div className="relative inline-block text-sm">
       <button
@@ -151,10 +152,19 @@ export function SyncStatusView({
                       type="button"
                       className="ms-2 underline"
                       data-testid={`sync-rejected-copy-${change.seq}`}
-                      onClick={() => copyRejectedText(change.body)}
+                      onClick={() => {
+                        void copyRejectedText(change.body).then((ok) =>
+                          setCopyFailedSeq(ok ? null : change.seq),
+                        )
+                      }}
                     >
                       {t('sync.rejected-copy')}
                     </button>
+                    {copyFailedSeq === change.seq && (
+                      <span role="status" className="ms-2 text-rose-700 dark:text-rose-400">
+                        {t('clipboard.copyFailed')}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

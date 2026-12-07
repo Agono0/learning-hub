@@ -15,6 +15,7 @@
  */
 import React, { useCallback, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeClipboardText } from '@/lib/clipboard'
 import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
@@ -48,8 +49,8 @@ export interface SyncQueueViewProps {
   onFilter?: (filter: QueueFilter) => void
   /** One row's action. Called with the row's seq, never with the whole queue. */
   onRowAction?: (seq: number, action: QueueAction) => void
-  /** Copy a stuck row's error code; returns false when the browser has no clipboard. */
-  onCopyCode?: (code: string) => boolean
+  /** Copy a stuck row's error code; resolves false when the copy failed. */
+  onCopyCode?: (code: string) => boolean | Promise<boolean>
 }
 
 /** A queued time as the learner reads times elsewhere in settings. */
@@ -134,7 +135,7 @@ function QueueRowView({
   t: Translate
   locale: string
   onRowAction?: (seq: number, action: QueueAction) => void
-  onCopyCode?: (code: string) => boolean
+  onCopyCode?: (code: string) => boolean | Promise<boolean>
 }) {
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
   const kind = t(`syncQueue.kind.${row.kind as QueuedChangeKind}`)
@@ -185,8 +186,9 @@ function QueueRowView({
               variant="ghost"
               data-queue-copy={row.reason.errorCode}
               onClick={() => {
-                const ok = onCopyCode?.(row.reason?.errorCode ?? '') ?? false
-                setCopied(ok ? 'copied' : 'failed')
+                void Promise.resolve(onCopyCode?.(row.reason?.errorCode ?? '') ?? false).then((ok) =>
+                  setCopied(ok ? 'copied' : 'failed'),
+                )
               }}
             >
               {t('syncQueue.copyCode')}
@@ -315,11 +317,7 @@ export function SyncQueue() {
     [filter],
   )
 
-  const onCopyCode = useCallback((code: string) => {
-    if (typeof navigator === 'undefined' || navigator.clipboard === undefined) return false
-    void navigator.clipboard.writeText(code)
-    return true
-  }, [])
+  const onCopyCode = useCallback((code: string) => writeClipboardText(code), [])
 
   return (
     <SyncQueueView

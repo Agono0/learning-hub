@@ -1168,6 +1168,7 @@ export const ar: Record<string, string> = {
   'palette.recentCommands': 'الأوامر الأخيرة',
   'hotkeys.copyMarkdown': 'نسخ بصيغة ماركداون',
   'hotkeys.copied': 'تم النسخ.',
+  'clipboard.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
   'hotkeys.sheetTitle': 'اختصارات Learning Hub',
   'editor.core.placeholder': 'ابدأ الكتابة. اكتب / للكتل و [[ لربط صفحة.',
   'editor.core.task.toggle': 'تبديل المهمة',

@@ -29,6 +29,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseTeachingLine } from '@/components/CourseTeachingLine'
@@ -140,6 +141,7 @@ function ImproveSheet({
   const t = useCoursesT()
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const build = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.improvePrompt(courseId, request),
@@ -179,11 +181,16 @@ function ImproveSheet({
               variant="ghost"
               icon={<ClipboardCopy className="h-4 w-4" />}
               onClick={async () => {
-                await navigator.clipboard.writeText(build.data!)
-                setCopied(true)
+                const ok = await writeClipboardText(build.data!)
+                setCopied(ok)
+                setCopyFailed(!ok)
               }}
             >
-              {copied ? t.t('cls.course.copied') : t.t('cls.course.copyPrompt')}
+              {copied
+                ? t.t('cls.course.copied')
+                : copyFailed
+                  ? t.t('clipboard.copyFailed')
+                  : t.t('cls.course.copyPrompt')}
             </Button>
             <textarea
               readOnly

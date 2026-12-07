@@ -13,6 +13,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Panel, SelectField } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
 import { changesToText, diffChanges, diffWords, navigateChange } from '@learning-hub/core/multidoc'
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
@@ -33,6 +34,7 @@ export function ComparePanel({
   const [afterId, setAfterId] = useState(() => sources[1]?.id ?? '')
   const [current, setCurrent] = useState(-1)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
 
   // The shelf arrives after the first render, so the pair is filled in when it lands.
   useEffect(() => {
@@ -140,10 +142,10 @@ export function ComparePanel({
               variant="ghost"
               disabled={changes.length === 0}
               onClick={() => {
-                if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                  void navigator.clipboard.writeText(changesToText(changes))
-                }
-                setCopied(true)
+                void writeClipboardText(changesToText(changes)).then((ok) => {
+                  setCopied(ok)
+                  setCopyFailed(!ok)
+                })
               }}
             >
               {t('l6m.compare.export')}
@@ -152,6 +154,11 @@ export function ComparePanel({
           {copied ? (
             <p className="text-xs text-tertiary" role="status">
               {t('l6m.compare.copied')}
+            </p>
+          ) : null}
+          {copyFailed ? (
+            <p className="text-xs text-status-danger-text" role="status">
+              {t('clipboard.copyFailed')}
             </p>
           ) : null}
 

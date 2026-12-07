@@ -20,6 +20,7 @@ import {
   SelfExplanationSession,
 } from '@learning-hub/core/explanation/self-explanation-engine'
 import { Badge, Button, Panel } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
 import { SelfExplanationHUD } from '@/ui/SelfExplanationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -167,10 +168,14 @@ export function SelfExplanationStudio({
   }
 
   // Copy FSRS JSON
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    setCopyStatus('Copied Self-Explanation JSON to clipboard!')
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    setCopyStatus(
+      ok
+        ? 'Copied Self-Explanation JSON to clipboard!'
+        : 'Could not copy. Select the text and copy it by hand.',
+    )
     setTimeout(() => setCopyStatus(null), 3000)
   }
 
