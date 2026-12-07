@@ -130,12 +130,25 @@ function repoRoot() {
 const REPO = repoRoot()
 const rel = (p) => path.relative(REPO, p) || p
 
+// Ask the binary whether it takes --singleThreaded instead of inferring it from the label. The flag
+// was added because one native build accepts it and every native label was then given it by
+// analogy; a build that rejects it answers `error TS5023` to every chunk and compiles nothing, so
+// the run covers zero files while each chunk prints a diagnostic. One probe removes the class.
+function acceptsSingleThreaded(bin) {
+  try {
+    const probe = spawnSync(bin, ['--singleThreaded', '--version'], { encoding: 'utf8' })
+    return !/error TS5023/.test(`${probe.stdout ?? ''}${probe.stderr ?? ''}`)
+  } catch {
+    return false
+  }
+}
+
 function pickCompiler() {
   const native = path.join(REPO, 'node_modules/@typescript/typescript-linux-x64/lib/tsc')
   const jsBin = path.join(REPO, 'node_modules/.bin/tsc')
   if (opts.compiler === 'js') return { bin: jsBin, kind: 'js', singleThreaded: false }
-  if (opts.compiler === 'native') return { bin: native, kind: 'native', singleThreaded: true }
-  if (fs.existsSync(native)) return { bin: native, kind: 'native', singleThreaded: true }
+  if (opts.compiler === 'native') return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
+  if (fs.existsSync(native)) return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
   return { bin: jsBin, kind: 'js', singleThreaded: false }
 }
 const compiler = pickCompiler()

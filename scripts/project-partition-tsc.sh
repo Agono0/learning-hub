@@ -65,10 +65,14 @@
 # The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
 # did-not-fit with that peak, never as red, because a box limit is not a code failure.
 #
-# Four outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
+# Five outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
 # (a semantic diagnostic, TS2xxx and up), `syntax-aborted` (only parse diagnostics, TS1xxx: the
 # program stopped before it checked anything, so its files are unread and it is still a real
-# failure) and `killed` (134/135/137: the box, not the code). They are counted separately on the
+# failure), `config-aborted` (only configuration diagnostics, TS5xxx: the compiler refused an
+# option or a config key and never opened a single file) and `killed` (134/135/137: the box, not
+# the code). `config-aborted` is the one that hid worst: a rejected compiler flag reads, from a
+# distance, as a type failure in whatever partition printed it, and a partition that never
+# compiled anything is not evidence about its files either way. They are counted separately on the
 # union line because an aborted program peaks lower than a checked one, so a run that stops at a
 # parse error reads as the cheapest run in the table when it is the emptiest.
 #
@@ -104,7 +108,8 @@
 # been shown to decide fit on this box either (the same program has been killed at 2048 and completed
 # at 1600), so the flag is not a bound there either. Report the peak, not the flag.
 #
-# Exit: 0 when every partition is clean and the union covers the project; 1 otherwise.
+# Exit: 0 when every partition is clean and the union covers the project; 1 otherwise. 5 means the
+# compiler refused its configuration and nothing was checked, which is not a verdict on the code.
 set -u
 
 heap=1536
@@ -161,6 +166,18 @@ if [ ! -x "$tsc_bin" ]; then
   echo "no tsc binary at $native or $repo_root/node_modules/.bin/tsc" >&2
   exit 2
 fi
+# Ask the compiler whether it takes --singleThreaded instead of inferring it from the version
+# string. The flag was added because one native binary accepts it, and every native label was then
+# given it by analogy; a native build that does not accept it answers `error TS5023` to every
+# partition and compiles nothing, so each cell reports a diagnostic and the run covers zero files.
+# One probe at startup costs a process spawn and removes the whole class.
+st=0
+if "$tsc_bin" --singleThreaded --version >/dev/null 2>&1; then
+  st=1
+elif ! "$tsc_bin" --singleThreaded --version 2>&1 | grep -qE 'error TS5023'; then
+  st=1
+fi
+st_label=$([ "$st" -eq 1 ] && echo "on" || echo "off(unsupported)")
 type_roots="$repo_root/node_modules/@types"
 
 showconfig=$(mktemp)
@@ -184,7 +201,7 @@ covered=$(mktemp); : > "$covered"
 # partition matched nothing, or project files no partition covered), 4 a cell was killed (134, 135,
 # 137: did-not-fit, which says nothing about the code). When several apply the order is 1, then 4,
 # then 3, so a 1 is always a real compiler complaint and a 3 or 4 never is.
-type_err=0; killed=0; shortfall=0
+type_err=0; killed=0; shortfall=0; config_err=0
 maxpeak=0
 partitions=0
 did_not_fit=0
@@ -198,6 +215,7 @@ files_checked=0
 completed=0
 diagnostic_failure=0
 syntax_aborted=0
+config_aborted=0
 # One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
 # pattern loop below and, when --rest is given, once more for every project file no pattern matched.
 run_partition() {
@@ -266,12 +284,12 @@ json.dump({"compilerOptions": opts, "files": files}, open(cfg, "w"), indent=2)
 PY
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   out="/tmp/part-$name.log"
-  stats=$(python3 - "$tsc_bin" "$cfg" "$heap" "$out" "$compiler_label" <<'PY'
+  stats=$(python3 - "$tsc_bin" "$cfg" "$heap" "$out" "$compiler_label" "$st" <<'PY'
 import resource, subprocess, sys, time
 tsc, cfg, heap, out = sys.argv[1:5]
 start = time.time()
 with open(out, "w") as fh:
-    extra = ["--singleThreaded"] if "native" in sys.argv[5] else []
+    extra = ["--singleThreaded"] if sys.argv[6] == "1" else []
     proc = subprocess.run([tsc, "-p", cfg, "--listFiles"] + extra,
                           stdout=fh, stderr=subprocess.STDOUT,
                           env={"NODE_OPTIONS": f"--max-old-space-size={heap}", "PATH": "/usr/bin:/bin"})
@@ -299,18 +317,30 @@ PY
   # error never checks the types in it, so its partition is neither clean nor a type failure and has
   # to say which it is. Two lanes lost a day to a run whose only diagnostic was TS1005 being read as
   # a cheap pass, because the peak of an aborted program is lower than the peak of a checked one.
+  # Codes are four digits and the old pattern was three: `error TS[2-9][0-9][0-9]` matches the
+  # first three digits of TS5023, so a configuration error was counted as a semantic one and the
+  # partition read as "these files are wrong" rather than "no file was opened". Count the whole
+  # family once and subtract, so a code added later lands in a bucket instead of a gap.
+  errors=$(grep -cE 'error TS[0-9]+' "$out" || true)
   syntax=$(grep -cE 'error TS1[0-9][0-9][0-9]' "$out" || true)
-  semantic=$(grep -cE 'error TS[2-9][0-9][0-9]' "$out" || true)
+  # TS5xxx is configuration: an option the compiler does not know, a config key it rejects. It is
+  # not a finding about any file, because no file was opened.
+  config=$(grep -cE 'error TS5[0-9][0-9][0-9]' "$out" || true)
+  semantic=$((errors - syntax - config))
+  [ "$semantic" -lt 0 ] && semantic=0
   case "$code" in
     0) outcome=completed ;;
     134|135|137) outcome=killed ;;
-    *) if [ "$semantic" -eq 0 ] && [ "$syntax" -gt 0 ]; then outcome=syntax-aborted; else outcome=diagnostic-failure; fi ;;
+    *) if [ "$config" -gt 0 ] && [ "$semantic" -eq 0 ] && [ "$syntax" -eq 0 ]; then outcome=config-aborted
+       elif [ "$semantic" -eq 0 ] && [ "$syntax" -gt 0 ]; then outcome=syntax-aborted
+       else outcome=diagnostic-failure; fi ;;
   esac
   echo "partition=$name files=$count program=$program $stats outcome=$outcome$note"
   case "$outcome" in
     completed) completed=$((completed + 1)) ;;
     killed) killed=1; did_not_fit=$((did_not_fit + 1)) ;;
     syntax-aborted) type_err=1; syntax_aborted=$((syntax_aborted + 1)) ;;
+    config-aborted) config_err=1; config_aborted=$((config_aborted + 1)) ;;
     *) type_err=1; diagnostic_failure=$((diagnostic_failure + 1)) ;;
   esac
   if [ "$outcome" != "completed" ]; then
@@ -325,6 +355,8 @@ PY
         echo "did-not-fit: killed before it checked anything ($count files unread, peak ${peak}MB)" ;;
       syntax-aborted)
         echo "syntax-aborted: $syntax parse error(s) stopped this program before it checked anything ($count file(s) unread; a parse error is a real failure, not a box limit)" ;;
+      config-aborted)
+        echo "not-checked: the compiler refused its configuration ($config TS5xxx diagnostic(s)) and opened no file, so all $count file(s) here are unread. This is not a verdict on them." ;;
       *)
         echo "error_lines=$(grep -c 'error TS' "$out" || true)" ;;
     esac
@@ -361,12 +393,15 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure syntax_aborted=$syntax_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure syntax_aborted=$syntax_aborted config_aborted=$config_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
 if [ "$did_not_fit" -gt 0 ]; then
   echo "union: $did_not_fit of $partitions partition(s) were killed before they checked anything, so $((total - files_checked)) file(s) were never typechecked. This run proves nothing about those files."
 fi
 if [ "$syntax_aborted" -gt 0 ]; then
   echo "union: $syntax_aborted partition(s) stopped at a parse error, so the files in them were never typechecked either. That is a real failure in the tree, and its peak is the peak of an aborted program: do not read it as a cheap run."
+fi
+if [ "$config_aborted" -gt 0 ]; then
+  echo "union: $config_aborted partition(s) never compiled anything because the compiler refused its own configuration (TS5xxx), so those files are unread, not clean and not red. Fix the configuration (compiler=$compiler_label single_threaded=$st_label) before reading any verdict from this run."
 fi
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
@@ -374,6 +409,7 @@ if [ "$misscount" -gt 0 ]; then
 fi
 rm -f "$covered" "$showconfig"
 if [ "$type_err" -eq 1 ]; then final=1
+elif [ "$config_err" -eq 1 ]; then final=5
 elif [ "$killed" -eq 1 ]; then final=4
 elif [ "$shortfall" -eq 1 ]; then final=3
 else final=0
@@ -381,5 +417,5 @@ fi
 # One line that answers both questions a reader asks of this run: what it checked, and what it did
 # not. The partition lines carry `tsc_exit=`, the compiler's own code for one partition; quoting that
 # as the run's verdict is how "six files compiled" became "the typecheck passed" (#3846's shape).
-echo "verdict: partitions=$partitions completed=$completed/$partitions files_checked=$files_checked/$total uncovered=$((total - files_checked)) type_errors=$type_err killed=$did_not_fit exit=$final"
+echo "verdict: partitions=$partitions completed=$completed/$partitions files_checked=$files_checked/$total uncovered=$((total - files_checked)) type_errors=$type_err config_aborted=$config_aborted killed=$did_not_fit single_threaded=$st_label exit=$final"
 exit "$final"
