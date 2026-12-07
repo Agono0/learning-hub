@@ -253,6 +253,15 @@
       "measuredBy": "scripts/check-upsert-scope.mjs",
       "command": "node scripts/check-upsert-scope.mjs",
       "measured": "2026-12-06"
+    },
+    "scripts/percent-sign-baseline.json": {
+      "quantity": "catalog templates that type their own percent sign instead of an ICU placeholder",
+      "unit": "templates",
+      "shape": "array",
+      "count": 242,
+      "measuredBy": "scripts/check-percent-signs.mjs",
+      "command": "node scripts/check-percent-signs.mjs",
+      "measured": "2026-12-07"
     }
   }
 }
