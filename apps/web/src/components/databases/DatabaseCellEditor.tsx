@@ -10,6 +10,12 @@ import {
 import type { Translator } from '@learning-hub/core/i18n/index'
 import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import {
+  listWorkspaceFiles,
+  storeWorkspaceFile,
+  toBase64,
+  type WorkspaceFileView,
+} from '@/lib/database-files'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
@@ -67,6 +73,17 @@ export function DatabaseCellEditor({
   }
   // Formula cells are computed on read; the table and list render them, other surfaces show nothing.
   if (property.type === 'formula') return null
+  // A files cell holds `workspace_files.id` values, so it edits through the workspace file store.
+  if (property.type === 'files')
+    return (
+      <FilesCellEditor
+        ids={Array.isArray(value) ? value : []}
+        label={label}
+        busy={busy}
+        error={error}
+        onCommit={save}
+      />
+    )
   if (['created_time', 'edited_time'].includes(property.type))
     return <span>{cellText(row, property)}</span>
   if (property.type === 'checkbox')
@@ -258,5 +275,94 @@ export function DatabaseCellEditor({
         </p>
       )}
     </form>
+  )
+}
+
+/**
+ * A files cell (DBS-119, #6388). The ids it holds are `workspace_files.id` values, so the list and
+ * the upload both go through the workspace file store and a cell can only name files this workspace
+ * owns. The names are read from the same list; an id whose file is gone shows as its id rather than
+ * disappearing, so a cell never hides a broken reference.
+ */
+function FilesCellEditor({
+  ids,
+  label,
+  busy,
+  error,
+  onCommit,
+}: {
+  ids: string[]
+  label: string
+  busy: boolean
+  error: string
+  onCommit: (value: CellValue) => Promise<void>
+}) {
+  const [files, setFiles] = React.useState<WorkspaceFileView[] | null>(null)
+  const [uploading, setUploading] = React.useState(false)
+  const [uploadError, setUploadError] = React.useState('')
+
+  React.useEffect(() => {
+    let live = true
+    listWorkspaceFiles()
+      .then((rows) => live && setFiles(rows))
+      .catch(() => live && setFiles([]))
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const nameOf = (id: string) => files?.find((file) => file.id === id)?.name ?? id
+
+  async function add(file: File) {
+    setUploadError('')
+    setUploading(true)
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const stored = await storeWorkspaceFile(file.name, toBase64(bytes))
+      setFiles((current) => [...(current ?? []), stored])
+      await onCommit([...ids, stored.id])
+    } catch (e) {
+      setUploadError(writeFailureText(e, 'failure.what.change'))
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className="space-y-1">
+      <ul className="space-y-1">
+        {ids.map((id) => (
+          <li key={id} className="flex items-center gap-2 text-sm">
+            <span className="truncate" dir="auto">
+              {nameOf(id)}
+            </span>
+            <button
+              type="button"
+              aria-label={`${label}: ${nameOf(id)}`}
+              disabled={busy || uploading}
+              onClick={() => void onCommit(ids.filter((each) => each !== id))}
+              className="rounded px-1 text-xs text-secondary"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <input
+        aria-label={label}
+        type="file"
+        disabled={busy || uploading}
+        onChange={(e) => {
+          const picked = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (picked) void add(picked)
+        }}
+      />
+      {error || uploadError ? (
+        <p dir="auto" role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          {uploadError || error}
+        </p>
+      ) : null}
+    </div>
   )
 }
