@@ -25,6 +25,9 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   // Read the workspace first and hold the caller to it: a member session is pinned to the
   // workspace it was issued for, and a route that takes the id from the query without comparing
   // it would list another workspace's keys to that session (#3458).
@@ -34,6 +37,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   const b = await readJson(req, postSchema)
   const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
   assertClaim(principal, b.actorId)
