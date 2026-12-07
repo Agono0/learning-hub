@@ -27,7 +27,8 @@ import {
   markInvoiceSettled,
   reverseInvoiceSettlement,
 } from '@learning-hub/db/repos/invoice-settlements'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -116,7 +117,7 @@ export const POST = withRoute(async (req: Request) => {
     )
     // The mark and the proof that let it through are one transaction: the row that says the money
     // arrived cannot exist without the row that says who proved it, and neither exists alone.
-    const settlement = getDb().transaction((tx) => {
+    const settlement = withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const marked = markInvoiceSettled(
         {
@@ -140,7 +141,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
   const proof = requireMoneyProof(principal, MONEY_STEP_UP.reverse, MONEY_STEP_UP_CODES.settlements)
-  const settlement = getDb().transaction((tx) => {
+  const settlement = withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const reversed = reverseInvoiceSettlement(
       {

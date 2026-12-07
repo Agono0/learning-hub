@@ -185,6 +185,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
   'check:hub-registry',
