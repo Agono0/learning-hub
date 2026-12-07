@@ -12,10 +12,10 @@ const iso = (text: string) => `\u2068${text}\u2069`
 
 describe('a counted number renders through the app formatter (FMT-004, FMT-007, LAN-006)', () => {
   it('groups the number in both locales under the default preference', () => {
-    // The registry default is `auto`, and auto resolves to Latin digits: a reader
-    // who never touched the setting sees Western digits and locale grouping.
+    // The registry default is `auto`, and auto follows the screen: a reader who never touched
+    // the setting sees the Arabic screen's own digits, and Latin digits in English.
     expect(formatMessage(EN, { count: 5000 }, 'en', 'auto')).toBe('5,000 cards')
-    expect(formatMessage(AR, { count: 5000 }, 'ar', 'auto')).toBe('5,000 بطاقة')
+    expect(formatMessage(AR, { count: 5000 }, 'ar', 'auto')).toBe('٥٬٠٠٠ بطاقة')
     expect(formatMessage(EN, { count: 5000 }, 'en', 'latn')).toBe('5,000 cards')
   })
 
@@ -117,7 +117,7 @@ describe('a missing or non-number count renders a sentence instead of blanking a
 
   it('still renders the number when the count is a number', () => {
     expect(formatMessage(EN, { count: 3 }, 'en', 'auto')).toBe('3 cards')
-    expect(formatMessage(AR, { count: 3 }, 'ar', 'auto')).toBe('3 بطاقات')
+    expect(formatMessage(AR, { count: 3 }, 'ar', 'auto')).toBe('٣ بطاقات')
   })
 
   it('renders a pre-formatted string count as a sentence without the figure', () => {
@@ -134,8 +134,10 @@ describe('the print sheet numbers agree (the owner’s acceptance case)', () => 
     expect(arab.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
     expect(arab.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
 
+    // `auto` is the default, and it now lands on the same digits as an explicit Arabic choice:
+    // the page number and the header count agree whichever of the two the reader has stored.
     const auto = createTranslator('ar', CATALOGS, { numerals: 'auto' })
-    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('1')} من ${iso('2')}`)
-    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('8')} بطاقات`)
+    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
+    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
   })
 })

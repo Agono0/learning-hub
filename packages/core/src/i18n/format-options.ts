@@ -7,7 +7,7 @@
  * existing output byte for byte.
  */
 
-import { DEFAULT_LOCALE } from './locales'
+import { DEFAULT_LOCALE, findLocale } from './locales'
 
 export const NUMERAL_PREFERENCES = ['auto', 'latn', 'arab'] as const
 export type NumeralPreference = (typeof NUMERAL_PREFERENCES)[number]
@@ -19,12 +19,23 @@ export function isNumeralPreference(value: unknown): value is NumeralPreference 
   return typeof value === 'string' && (NUMERAL_PREFERENCES as readonly string[]).includes(value)
 }
 
-/** Resolves the preference to an Intl numbering system. Unknown values mean latn. */
+/**
+ * Resolves the preference to an Intl numbering system.
+ *
+ * An explicit choice wins both ways. `auto` - and a preference that has not resolved yet - means
+ * Arabic-Indic digits on an Arabic screen and Latin digits everywhere else: this product ships one
+ * Arabic locale, `ar`, and CLDR gives `ar` Latin digits, so a literal locale lookup would leave the
+ * setting doing nothing on the only Arabic screen there is. A value the registry does not offer
+ * stays Latin rather than guessing.
+ */
 export function resolveNumberingSystem(
-  _locale: string,
+  locale: string,
   preference?: NumeralPreference | string | null,
 ): NumberingSystem {
-  return preference === 'arab' ? 'arab' : 'latn'
+  if (preference === 'arab') return 'arab'
+  if (preference === 'latn') return 'latn'
+  if (preference !== undefined && preference !== null && preference !== 'auto') return 'latn'
+  return findLocale(locale)?.code === 'ar' ? 'arab' : 'latn'
 }
 
 /**

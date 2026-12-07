@@ -14,9 +14,13 @@ const d = new Date(2026, 0, 15, 9, 30)
 const spaced = (s: string) => s.replace(/\s/g, ' ')
 
 describe('numeral preference (LAN-006)', () => {
-  it('resolves auto and latn to Western digits, arab to Arabic-Indic', () => {
-    expect(resolveNumberingSystem('ar', 'auto')).toBe('latn')
-    expect(resolveNumberingSystem('ar')).toBe('latn')
+  it('resolves auto to the Arabic screen digits, and an explicit choice both ways', () => {
+    // `auto` is the registry default, so this is what a reader who never opened the setting gets:
+    // Arabic-Indic digits on an Arabic screen, Latin digits everywhere else.
+    expect(resolveNumberingSystem('ar', 'auto')).toBe('arab')
+    expect(resolveNumberingSystem('ar')).toBe('arab')
+    expect(resolveNumberingSystem('ar', 'latn')).toBe('latn')
+    expect(resolveNumberingSystem('en', 'auto')).toBe('latn')
     expect(resolveNumberingSystem('en', 'latn')).toBe('latn')
     expect(resolveNumberingSystem('en', 'arab')).toBe('arab')
     expect(resolveNumberingSystem('en', 'nonsense')).toBe('latn')
@@ -38,18 +42,18 @@ describe('numeral preference (LAN-006)', () => {
     expect(new Intl.NumberFormat('und-u-nu-arab').resolvedOptions().numberingSystem).toBe('latn')
   })
 
-  it('keeps the output recorded from the previous formatters when no preference is given', () => {
+  it('keeps each formatter words and separators, in the screen digits', () => {
     const num = { maximumFractionDigits: 1 }
     expect(formatNumber(12345.6, 'en', num)).toBe('12,345.6')
-    expect(formatNumber(12345.6, 'ar', num)).toBe('12,345.6')
+    expect(formatNumber(12345.6, 'ar', num)).toBe('١٢٬٣٤٥٫٦')
     expect(formatMinutes(95, 'en')).toBe('1:35')
-    expect(formatMinutes(95, 'ar')).toBe('1:35')
+    expect(formatMinutes(95, 'ar')).toBe('١:٣٥')
     expect(formatDate(d, 'en')).toBe('January 15, 2026')
-    expect(formatDate(d, 'ar')).toBe('15 يناير 2026')
+    expect(formatDate(d, 'ar')).toBe('١٥ يناير ٢٠٢٦')
     expect(formatDate(d, 'en', { calendar: 'islamic-umalqura' })).toBe('Rajab 26, 1447 AH')
-    expect(formatDate(d, 'ar', { calendar: 'islamic-umalqura' })).toBe('26 رجب 1447 هـ')
+    expect(formatDate(d, 'ar', { calendar: 'islamic-umalqura' })).toBe('٢٦ رجب ١٤٤٧ هـ')
     expect(spaced(formatTime(d, 'en'))).toBe('09:30 AM')
-    expect(spaced(formatTime(d, 'ar'))).toBe('09:30 ص')
+    expect(spaced(formatTime(d, 'ar'))).toBe('٠٩:٣٠ ص')
   })
 
   it('accepts the dateStyle and timeStyle presets next to the calendar', () => {
@@ -60,12 +64,20 @@ describe('numeral preference (LAN-006)', () => {
     expect(spaced(formatTime(d, 'en', { timeStyle: 'short', calendar: 'gregory' }))).toBe('9:30 AM')
   })
 
-  it('auto and latn match the no-preference output', () => {
-    for (const pref of ['auto', 'latn']) {
-      expect(formatNumber(12345.6, 'ar', undefined, pref)).toBe(formatNumber(12345.6, 'ar'))
-      expect(formatMinutes(95, 'ar', pref)).toBe('1:35')
-      expect(formatDate(d, 'ar', undefined, pref)).toBe(formatDate(d, 'ar'))
-    }
+  it('auto matches the no-preference output, and latn overrides it on an Arabic screen', () => {
+    expect(formatNumber(12345.6, 'ar', undefined, 'auto')).toBe(formatNumber(12345.6, 'ar'))
+    expect(formatDate(d, 'ar', undefined, 'auto')).toBe(formatDate(d, 'ar'))
+    expect(formatNumber(12345.6, 'ar', undefined, 'latn')).toBe('12,345.6')
+    expect(formatMinutes(95, 'ar', 'latn')).toBe('1:35')
+    expect(formatDate(d, 'ar', undefined, 'latn')).toBe('15 يناير 2026')
+  })
+
+  it('takes the digits of the locale for auto, not a fixed answer', () => {
+    // The shipped Arabic locale is `ar`; `ar-EG` is the case a locale lookup would have answered
+    // differently, and the two agree because auto means Arabic-Indic on Arabic either way.
+    expect(resolveNumberingSystem('ar-EG', 'auto')).toBe('arab')
+    expect(resolveNumberingSystem('ar-EG', 'latn')).toBe('latn')
+    expect(formatNumber(1234, 'ar-EG', undefined, 'auto')).toBe('١٬٢٣٤')
   })
 
   it('arab renders Arabic-Indic digits for numbers, minutes, dates and Hijri dates', () => {
