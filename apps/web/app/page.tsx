@@ -18,7 +18,6 @@ import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
-import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
@@ -32,7 +31,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
 import { InstallAffordance } from '@/ui/InstallAffordance'
 import { classifyRequestError } from '@/lib/use-api-error'
-import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
 import { FirstRunChecklist } from '@/components/FirstRunChecklist'
 import { NextUpCard } from '@/components/dashboard/NextUpCard'
@@ -390,19 +388,6 @@ export default function DashboardPage() {
             {c('dash.page.tryAgain', 'Try again')}
           </button>
         </div>
-      )}
-
-      {/* The hero, the stat tiles and the quick-review strip are part of the box grid's own
-          composition, not the page's: the other systems answer "what do I do now" with their own
-          blocks, and rendering this above them repeated the same facts twice on one screen. */}
-      {system.kind === 'grid' && (
-        <Entrance step={ENTRANCE_SLOT.quickReview}>
-          <BentoGrid>
-            <TodayHeroTile data={d} />
-            <TodayStatTiles data={d} />
-            <QuickReviewWidget className="bento-lg" />
-          </BentoGrid>
-        </Entrance>
       )}
 
       {d.freshStart && (

@@ -24,6 +24,8 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
+import { TodayHeroTile, TodayStatTiles } from './TodayHero'
+import { QuickReviewWidget } from '../QuickReviewWidget'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion, MotionSurface, MotionItem } from '@/motion'
 import type { TargetAndTransition } from '@/motion'
@@ -871,7 +873,28 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 
 import { timerWidgetDef } from './TimerWidget'
 
+/**
+ * The hero block and the quick-review strip used to render as a fixed block above the grid, so
+ * customize mode could not touch them and, since #2209, they left the screen entirely while the
+ * learner edited the page they are part of. As placements they are two more cells: movable,
+ * hideable, and present in the editor like everything else.
+ */
+function HeroWidget({ data }: WidgetProps) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <TodayHeroTile data={data} />
+      <TodayStatTiles data={data} />
+    </div>
+  )
+}
+
+function QuickReviewStripWidget() {
+  return <QuickReviewWidget className="bento-lg" />
+}
+
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
+  { id: 'hero', title: 'Today', span: 'full', component: HeroWidget },
+  { id: 'quick-review', title: 'Quick review', span: 'full', component: QuickReviewStripWidget },
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },
   { id: 'stats', title: 'Stats', span: 'full', component: StatsWidget },
   timerWidgetDef,
