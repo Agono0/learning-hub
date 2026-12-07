@@ -183,7 +183,7 @@ export function SchemaDistillationStudio({
     if (!builderSourceId || !builderTargetId || !builderPhrase.trim()) {
       setBuilderFeedback({
         isSuccess: false,
-        text: 'Please select source concept, target concept, and type a linking phrase.',
+        text: t('s4m.schemadistillation.30'),
       })
       playAudioEarcon('error')
       hapticWarning()
@@ -306,8 +306,8 @@ export function SchemaDistillationStudio({
           {/* Audio Mute & Reset */}
           <div className="flex items-center gap-2">
             <IconButton
-              label={audioMuted ? 'Unmute audio feedback' : 'Mute audio feedback'}
-              title={audioMuted ? 'Unmute Earcons' : 'Mute Earcons'}
+              label={audioMuted ? t('s4m.schemadistillation.31') : t('s4m.schemadistillation.32')}
+              title={audioMuted ? t('s4m.schemadistillation.33') : t('s4m.schemadistillation.34')}
               onClick={() => setAudioMuted(!audioMuted)}
               className="rounded-xl border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
             >
@@ -414,10 +414,10 @@ export function SchemaDistillationStudio({
                 const nodesAtLevel = nodesByLevel.get(lvl) || []
                 const levelLabel =
                   lvl === 1
-                    ? 'Level 1: Root Anchor Schema (Ausubelian Anchor)'
+                    ? t('s4m.schemadistillation.35')
                     : lvl === 2
-                      ? 'Level 2: Intermediate Conceptual Subsumptions'
-                      : 'Level 3: Specific Exemplars & Mechanisms'
+                      ? t('s4m.schemadistillation.36')
+                      : t('s4m.schemadistillation.37')
 
                 return (
                   <div
@@ -546,7 +546,7 @@ export function SchemaDistillationStudio({
                             >
                               <div className="flex flex-col gap-1">
                                 <span className="text-10 text-faint font-mono">
-                                  {isOut ? '→ Outbound' : '← Inbound'} (
+                                  {isOut ? t('s4m.schemadistillation.38') : t('s4m.schemadistillation.39')} (
                                   {l.propositionType.replace('_', ' ')})
                                 </span>
                                 <p className="text-11 text-slate-200">
@@ -584,7 +584,9 @@ export function SchemaDistillationStudio({
                     className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Synthesize Proposition with {activeConcept.label}</span>
+                    <span>
+                      {t('s4m.schemadistillation.40', { name: activeConcept.label })}
+                    </span>
                   </button>
                 </div>
               ) : (
@@ -604,9 +606,9 @@ export function SchemaDistillationStudio({
                 {t('s4m.schemadistillation.12')}
               </span>
               <p className="text-xs text-secondary leading-relaxed">
-                Construct meaningful propositions connecting concepts via precise mechanistic
-                linking verbs. Avoid vacuous words (<em>"is", "has", "related to"</em>) that fail to
-                generate deep schema acquisition.
+                {t('s4m.schemadistillation.41')}
+                <em>{t('s4m.schemadistillation.43')}</em>
+                {t('s4m.schemadistillation.42')}
               </p>
             </div>
 
@@ -691,7 +693,7 @@ export function SchemaDistillationStudio({
                     type="text"
                     value={builderPhrase}
                     onChange={(e) => setBuilderPhrase(e.target.value)}
-                    placeholder="e.g. 'imposes hard capacity constraints upon', 'is formally guaranteed by'..."
+                    placeholder={t('s4m.schemadistillation.44')}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
 
@@ -803,7 +805,7 @@ export function SchemaDistillationStudio({
                           </span>
                         </div>
                         <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 uppercase font-bold text-faint">
-                          Severity: {anomaly.severity}
+                          {t('s4m.schemadistillation.45', { level: anomaly.severity })}
                         </span>
                       </div>
 
@@ -889,7 +891,10 @@ export function SchemaDistillationStudio({
                         {card.metadata.sourceConcept} → {card.metadata.targetConcept}
                       </span>
                       <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
-                        Diff: {card.suggestedDifficulty}/10 • Stab: {card.suggestedStability}d
+                        {t('s4m.schemadistillation.46', {
+                          diff: card.suggestedDifficulty,
+                          stab: card.suggestedStability,
+                        })}
                       </span>
                     </div>
 
