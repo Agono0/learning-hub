@@ -70,6 +70,14 @@ fallback), the body stack on the English ones. Size is the app's `appearance.fon
 stepper on the card writes: at `?size=xlarge` the sample measures `font-size: 20.8px` (16 × 1.3),
 and at the default 16px.
 
+## The frames
+
+`docs/renders/settings-study/` holds ten: `01`-`07` are the section at 1440 and 390, light and dark,
+English and Arabic; `08` is `?state=changed` (all six off their defaults, so the sample is visibly
+narrow, justified, looser and hyphenated); `09` is `?size=xlarge` (the sample at 20.8px); `10` is a
+control under focus, which is the only time the hint line is drawn. Every frame reports `sideways=0`,
+and the only console error is the harness's own missing favicon.
+
 ## What was not verified
 
 - **No Next runtime.** The frames are the settings page mounted in `AppShell` through the render
