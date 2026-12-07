@@ -278,9 +278,9 @@ export function PageWorkspace() {
   // Note system commands from the shared command catalog. They only apply while a page is open
   // (template insert, properties); a handler that returns false tells the palette "not here".
   const hasPageRef = useRef(false)
-  hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  hasPageRef.current = Boolean(detail?.page && !detail.legacyNoteId)
   // The review facts the page's own session published. Reading them opens nothing.
-  const collabReview = useCollabReview(workspaceId, detail?.page.id ?? '')
+  const collabReview = useCollabReview(workspaceId, detail?.page?.id ?? '')
   // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
   const [backlinksHidden, setBacklinksHidden] = useState(false)
   const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
@@ -373,8 +373,8 @@ export function PageWorkspace() {
   const menus = useEditorMenus({
     workspaceId,
     translator,
-    currentPageId: detail?.page.id,
-    readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
+    currentPageId: detail?.page?.id,
+    readOnly: Boolean(detail?.legacyNoteId || detail?.page?.locked || detail?.page?.deletedAt),
   })
   dirtyRef.current = dirty
   const pendingScroll = useRef<{
@@ -385,7 +385,7 @@ export function PageWorkspace() {
     resolveRefSpan(span, {
       pages: new Map(pages.map((p) => [p.id, p])),
       workspaceId,
-      currentPageId: detail?.page.id ?? '',
+      currentPageId: detail?.page?.id ?? '',
       blocks: [],
     })
   // Embedded pages are read once per page id and kept until this page is saved or the workspace
@@ -393,19 +393,19 @@ export function PageWorkspace() {
   const embedCache = useRef(new Map<string, Promise<string | null>>())
   useEffect(() => {
     embedCache.current.clear()
-  }, [workspaceId, detail?.page.id, dirty])
+  }, [workspaceId, detail?.page?.id, dirty])
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
     embed: async (span: RefSpan) => {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return null
       // A page that embeds itself would only show a copy of what is already on screen.
-      if (r.page.id === detail?.page.id && !span.parsed.heading && !span.parsed.blockId) return null
+      if (r.page.id === detail?.page?.id && !span.parsed.heading && !span.parsed.blockId) return null
       const id = r.page.id
       let pending = embedCache.current.get(id)
       if (!pending) {
         pending =
-          id === detail?.page.id
+          id === detail?.page?.id
             ? Promise.resolve(markdown)
             : pagesRequest<{ markdown: string }>(`pages/${id}`, workspaceId)
                 .then((p) => p.markdown)
@@ -424,7 +424,7 @@ export function PageWorkspace() {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return
       const target = { heading: span.parsed.heading, blockId: span.parsed.blockId }
-      if (r.page.id === detail?.page.id) {
+      if (r.page.id === detail?.page?.id) {
         const at = scrollTargetOffset(markdown, target)
         if (at !== null) editorRef.current?.scrollToOffset(at)
         return
@@ -434,7 +434,7 @@ export function PageWorkspace() {
       navigatePage(r.page.id)
     },
   }
-  const loadedId = detail?.page.id
+  const loadedId = detail?.page?.id
   function storeRecents(next: RecentPage[]) {
     setRecents(next)
     writeDeviceStorage(`pages-recents:${workspaceId}`, JSON.stringify(next))
@@ -577,14 +577,14 @@ export function PageWorkspace() {
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
   }, [pagesReady, pages])
-  const openedId = detail?.page.id
+  const openedId = detail?.page?.id
   useEffect(() => {
     if (openedId && tabsFor === workspaceId) setTabsState((s) => openTab(s, openedId))
   }, [openedId, tabsFor, workspaceId])
   const tabItems = tabsState.tabs.map((id) => ({
     id,
-    title: id === detail?.page.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
-    dirty: id === detail?.page.id && dirty,
+    title: id === detail?.page?.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
+    dirty: id === detail?.page?.id && dirty,
   }))
   async function closeTabById(id: string) {
     const closingActive = id === routePageId
@@ -620,7 +620,7 @@ export function PageWorkspace() {
   }
   /** Trash the open page, keeping the row it deleted so the undo bar can bring it back. */
   async function trashPage() {
-    if (!detail) return
+    if (!detail || !detail.page) return
     const id = detail.page.id
     const name = detail.page.title
     if (!(await mayLeave())) return
@@ -669,7 +669,7 @@ export function PageWorkspace() {
     setDirty(false)
     await refresh(workspaceId)
   }
-  const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  const readOnly = Boolean(detail?.legacyNoteId || detail?.page?.locked || detail?.page?.deletedAt)
   /**
    * A restore from history replaces the whole body, so co-editing is held off for its duration and the
    * page says why (COL-010 rule 8). The switch itself is the workspace's; this is the page-level hold.
@@ -932,14 +932,14 @@ export function PageWorkspace() {
             onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
             workspaceId={workspaceId}
-            selectedId={detail?.page.id}
+            selectedId={detail?.page?.id}
             onOpen={async (id) => {
               if (await mayLeave()) openPage(id)
             }}
             {...pageTreeActions({
               pages,
               workspaceId,
-              openId: detail?.page.id,
+              openId: detail?.page?.id,
               action,
               refresh,
               mayLeave,
@@ -1107,7 +1107,7 @@ export function PageWorkspace() {
           )}
           <div className={tabsState.splitId && detail ? 'mt-4 grid gap-6 md:grid-cols-2' : 'mt-4'}>
             <div className="min-w-0">
-              {!detail ? (
+              {!detail || !detail.page ? (
                 <div className="py-14">
                   <h2 className="text-xl font-medium">{tr('pagesWs.emptyTitle')}</h2>
                   <p className="mt-3 text-sm opacity-70">{tr('pagesWs.emptyBody')}</p>
@@ -1600,12 +1600,12 @@ export function PageWorkspace() {
                         aria-expanded={!backlinksHidden}
                         onClick={() => setBacklinksHidden((h) => !h)}
                       >
-                        {tr('pagesWs.backlinks', { count: detail.backlinks.length })}
+                        {tr('pagesWs.backlinks', { count: detail.backlinks?.length ?? 0 })}
                       </button>
                     </h2>
-                    {backlinksHidden ? null : detail.backlinks.length ? (
+                    {backlinksHidden ? null : detail.backlinks?.length ? (
                       <ul>
-                        {detail.backlinks.map((b, i) => (
+                        {(detail.backlinks ?? []).map((b, i) => (
                           <li key={i}>
                             <button
                               className="min-h-11 text-start text-sm underline"
