@@ -422,6 +422,18 @@ export const DELETION_INVENTORY: readonly RegistryEntry[] = [
     action: 'delete',
     reason: 'Your subject skill graph is removed.',
   },
+  {
+    table: 'import_manifests',
+    key: 'owner_id',
+    action: 'delete',
+    reason: 'The manifest of each import batch you ran is removed with your account.',
+  },
+  {
+    table: 'platform_intake_log',
+    key: 'owner_id',
+    action: 'delete',
+    reason: 'The intake events recorded for your account are removed with your account.',
+  },
 ]
 
 /** The tables the run touches, in registry order. */
