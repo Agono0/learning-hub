@@ -18,8 +18,8 @@ import {
   type UploadItem,
 } from '../src/lib/form-fill'
 import {
-  abuseActionKey,
-  abuseKindKey,
+  abuseActionCode,
+  abuseKindCode,
   abuseTotals,
   describeDiff,
   publicLink,
@@ -160,10 +160,10 @@ describe('owner tools wording', () => {
   })
 
   it('keys every refusal kind and owner action, and never hands back a raw code', () => {
-    expect(abuseKindKey('honeypot')).toBe('l7.forms.abuse.kind.honeypot')
-    expect(abuseKindKey('rate_limited')).toBe('l7.forms.abuse.kind.rate_limited')
-    expect(abuseKindKey('constructor')).toBe('l7.forms.abuse.kind.other')
-    expect(abuseActionKey('form.burst.purged')).toBe('l7.forms.abuse.action.form.burst.purged')
-    expect(abuseActionKey('archive_burst')).toBe('l7.forms.abuse.action.other')
+    expect(abuseKindCode('honeypot')).toBe('honeypot')
+    expect(abuseKindCode('rate_limited')).toBe('rate_limited')
+    expect(abuseKindCode('constructor')).toBe('other')
+    expect(abuseActionCode('form.burst.purged')).toBe('form.burst.purged')
+    expect(abuseActionCode('archive_burst')).toBe('other')
   })
 })

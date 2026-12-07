@@ -78,34 +78,6 @@
       "detail": "7 of 7 audio-packs-S6-AC key(s) under audioPacks.change. are not in the src-components--audio-packs-S6-AC subset, e.g. audioPacks.change.kind_changed, audioPacks.change.data_kinds_changed, audioPacks.change.license_changed"
     },
     {
-      "id": "missing|apps/web/src/components/automations/BundlesCard.tsx|l7.export.err.",
-      "kind": "missing",
-      "file": "apps/web/src/components/automations/BundlesCard.tsx",
-      "stem": "l7.export.err.",
-      "detail": "8 of 9 l7-forms-export key(s) under l7.export.err. are not in the src-components-automations--l7-forms-export subset, e.g. l7.export.err.not_owner, l7.export.err.range_too_long, l7.export.err.range_invalid"
-    },
-    {
-      "id": "missing|apps/web/src/components/automations/ExportsPanel.tsx|l7.export.err.",
-      "kind": "missing",
-      "file": "apps/web/src/components/automations/ExportsPanel.tsx",
-      "stem": "l7.export.err.",
-      "detail": "8 of 9 l7-forms-export key(s) under l7.export.err. are not in the src-components-automations--l7-forms-export subset, e.g. l7.export.err.not_owner, l7.export.err.range_too_long, l7.export.err.range_invalid"
-    },
-    {
-      "id": "missing|apps/web/src/components/automations/OverviewPanel.tsx|l7.ov.class.",
-      "kind": "missing",
-      "file": "apps/web/src/components/automations/OverviewPanel.tsx",
-      "stem": "l7.ov.class.",
-      "detail": "5 of 6 l7-forms-export key(s) under l7.ov.class. are not in the src-components-automations--l7-forms-export subset, e.g. l7.ov.class.action_unavailable, l7.ov.class.destination_gone, l7.ov.class.timeout"
-    },
-    {
-      "id": "missing|apps/web/src/components/automations/OverviewPanel.tsx|l7.ov.paused.",
-      "kind": "missing",
-      "file": "apps/web/src/components/automations/OverviewPanel.tsx",
-      "stem": "l7.ov.paused.",
-      "detail": "6 of 6 l7-forms-export key(s) under l7.ov.paused. are not in the src-components-automations--l7-forms-export subset, e.g. l7.ov.paused.failures, l7.ov.paused.quota, l7.ov.paused.rate-limit"
-    },
-    {
       "id": "missing|apps/web/src/components/billing/BillingUsageSection.tsx|billing.usage.meter.",
       "kind": "missing",
       "file": "apps/web/src/components/billing/BillingUsageSection.tsx",
@@ -218,20 +190,6 @@
       "detail": "1 of 1 wgt-home-widgets key(s) under shell.navShort. are not in the src-components--wgt-home-widgets subset, e.g. shell.navShort.settings-widgets"
     },
     {
-      "id": "missing|apps/web/src/components/NotificationCenter.tsx|notif.cat.",
-      "kind": "missing",
-      "file": "apps/web/src/components/NotificationCenter.tsx",
-      "stem": "notif.cat.",
-      "detail": "1 of 1 l4c-collab key(s) under notif.cat. are not in the src-components--l4c-collab subset, e.g. notif.cat.collab"
-    },
-    {
-      "id": "missing|apps/web/src/components/NotificationCenter.tsx|notif.decision.",
-      "kind": "missing",
-      "file": "apps/web/src/components/NotificationCenter.tsx",
-      "stem": "notif.decision.",
-      "detail": "7 of 7 l3-designer-settings key(s) under notif.decision. are not in the src-components--l3-designer-settings subset, e.g. notif.decision.deliver, notif.decision.suppress_master, notif.decision.suppress_dnd"
-    },
-    {
       "id": "missing|apps/web/src/components/pages/ShortcutHelpOverlay.tsx|help.overlay.scope.",
       "kind": "missing",
       "file": "apps/web/src/components/pages/ShortcutHelpOverlay.tsx",
@@ -274,13 +232,6 @@
       "detail": "3 of 4 s6a-settings key(s) under s6a.profiles.error. are not in the src-components-settings--s6a-settings subset, e.g. s6a.profiles.error.profile_name_required, s6a.profiles.error.profile_name_taken, s6a.profiles.error.profile_schema_mismatch"
     },
     {
-      "id": "missing|apps/web/src/components/sites/SiteNavPanel.tsx|l7.nav.error.",
-      "kind": "missing",
-      "file": "apps/web/src/components/sites/SiteNavPanel.tsx",
-      "stem": "l7.nav.error.",
-      "detail": "3 of 3 l7c-site-nav key(s) under l7.nav.error. are not in the src-components-sites--l7c-site-nav subset, e.g. l7.nav.error.nav_depth, l7.nav.error.nav_cycle, l7.nav.error.invalid"
-    },
-    {
       "id": "missing|apps/web/src/components/SupportPanel.tsx|support.checklist.",
       "kind": "missing",
       "file": "apps/web/src/components/SupportPanel.tsx",
@@ -307,20 +258,6 @@
       "file": "apps/web/src/lib/file-quarantine-controller.ts",
       "stem": "quarantine.state.",
       "detail": "4 of 4 l5-security-vault key(s) under quarantine.state. are not in the src-lib--l5-security-vault subset, e.g. quarantine.state.pending, quarantine.state.clean, quarantine.state.blocked"
-    },
-    {
-      "id": "missing|apps/web/src/lib/form-owner.ts|l7.forms.abuse.action.",
-      "kind": "missing",
-      "file": "apps/web/src/lib/form-owner.ts",
-      "stem": "l7.forms.abuse.action.",
-      "detail": "4 of 4 l7-forms-export key(s) under l7.forms.abuse.action. are not in the src-lib--l7-forms-export subset, e.g. l7.forms.abuse.action.embed.settings.changed, l7.forms.abuse.action.form.burst.purged, l7.forms.abuse.action.form.deletion.resolved"
-    },
-    {
-      "id": "missing|apps/web/src/lib/form-owner.ts|l7.forms.abuse.kind.",
-      "kind": "missing",
-      "file": "apps/web/src/lib/form-owner.ts",
-      "stem": "l7.forms.abuse.kind.",
-      "detail": "8 of 8 l7-forms-export key(s) under l7.forms.abuse.kind. are not in the src-lib--l7-forms-export subset, e.g. l7.forms.abuse.kind.honeypot, l7.forms.abuse.kind.rate, l7.forms.abuse.kind.rate_limited"
     },
     {
       "id": "missing|apps/web/src/lib/interference-pair-copy.ts|interference.kind.",
