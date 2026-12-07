@@ -21,6 +21,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw, ServerCog } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   FetchResult,
@@ -69,6 +71,7 @@ interface PlatformRuntimeEnvelope {
 }
 
 export function PlatformRuntimePanel() {
+  const { t } = useAppTranslator()
   const query = useQuery({
     queryKey: ['platform-runtime'],
     queryFn: () => apiGet<PlatformRuntimeEnvelope>('/api/platform/runtime'),
@@ -82,7 +85,7 @@ export function PlatformRuntimePanel() {
       <section className="space-y-4">
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
+          {t('c6.platform.runtime')}
         </h1>
         <LoadFailure
           error={query.error}
@@ -98,7 +101,7 @@ export function PlatformRuntimePanel() {
       <section className="space-y-4" aria-busy>
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
+          {t('c6.platform.runtime')}
         </h1>
         <p className="text-sm text-tertiary">Reading the headless server…</p>
       </section>
@@ -122,7 +125,7 @@ export function PlatformRuntimePanel() {
             className="flex items-center gap-2 text-xl font-semibold"
           >
             <ServerCog aria-hidden className="size-5 text-tertiary" />
-            Platform runtime
+            {t('c6.platform.runtime')}
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
             What the headless server exposes and how this process is bound. Read from{' '}

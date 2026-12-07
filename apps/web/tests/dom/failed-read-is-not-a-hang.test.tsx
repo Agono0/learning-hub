@@ -13,6 +13,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { en as s4 } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 const h = vi.hoisted(() => ({ reads: 0 }))
 
@@ -48,7 +49,7 @@ afterEach(cleanup)
 describe('a panel whose read failed', () => {
   it('does not read the platform runtime as if it were still loading', async () => {
     renderWithQuery(<PlatformRuntimePanel />)
-    const retry = await screen.findByRole('button', { name: /Try again/ })
+    const retry = await screen.findByRole('button', { name: s4['s4.el.shared.loadFailure.tryAgain'] })
     expect(screen.queryByText(/Reading the headless server/)).toBeNull()
 
     const before = h.reads
@@ -58,7 +59,7 @@ describe('a panel whose read failed', () => {
 
   it('does not draw the embodied studio as a studio with no scenarios', async () => {
     renderWithQuery(<EmbodiedLearningStudio />)
-    const retry = await screen.findByRole('button', { name: /Try again/ })
+    const retry = await screen.findByRole('button', { name: s4['s4.el.shared.loadFailure.tryAgain'] })
     expect(screen.queryByText('Loading…')).toBeNull()
     expect(screen.queryByText('Scenarios')).toBeNull()
 
