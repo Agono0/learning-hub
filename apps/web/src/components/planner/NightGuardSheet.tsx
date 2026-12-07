@@ -10,7 +10,9 @@
  *
  * The move is a real write, not a message: the page passes the block that is still open tonight and
  * a callback that moves it through `PATCH /api/planner/blocks/:id`, and the guard says "moved" only
- * after that write landed, naming the time tomorrow took it. With no block left there is nothing to
+ * after that write landed, naming the time tomorrow took it and saying how long it holds: the next
+ * rebuild of that range places the week from the template again, so the move is gone from then on.
+ * With no block left there is nothing to
  * move, so the answer is not offered at all rather than offered and ignored. A day with no room for
  * the block answers 409 `no_room_on_day` and the guard says so and stays up.
  *

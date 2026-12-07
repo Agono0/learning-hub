@@ -40,7 +40,7 @@ export const en: Record<string, string> = {
   'planner.day.guardStart': 'Start anyway',
   'planner.day.guardTomorrow': 'Schedule for tomorrow',
   'planner.day.guardOff': 'Turn off the guard',
-  'planner.day.guardMoved': 'Moved to tomorrow at {time}. Tonight is closed.',
+  'planner.day.guardMoved': 'Moved to tomorrow at {time}. Tonight is closed. It stays there until the plan is regenerated for that range.',
   'planner.day.guardNoRoom': 'Tomorrow has no free time that holds it, so nothing moved.',
   'planner.day.conflictBanner': '{count} blocks moved off busy time',
   'planner.day.conflictMoved': 'Moved from {from} to {to}',
