@@ -27,8 +27,18 @@ describe('translator numerals', () => {
     expect(t.t('k.count', { count: 82 })).not.toContain('٨٢')
   })
 
-  it('leaves the digits as they were when no preference is set', () => {
+  // The registry default is 'auto'. On the one Arabic screen this product ships, 'auto' means
+  // Arabic-Indic digits: a reader who never opened the setting still gets `٨٢`, and an explicit
+  // `latn` above still wins. This test used to assert the opposite, because 'auto' fell through to
+  // String() and left every plain `{n}` hole Latin.
+  it('writes the Arabic screen its own digits when no preference is set', () => {
     const t = createTranslator('ar', catalogs)
+    expect(t.t('k.count', { count: 82 })).toContain('٨٢')
+    expect(t.t('k.count', { count: 82 })).not.toContain('82')
+  })
+
+  it('still writes Latin digits on an English screen with no preference', () => {
+    const t = createTranslator('en', catalogs)
     expect(t.t('k.count', { count: 82 })).toContain('82')
   })
 })

@@ -18,7 +18,6 @@ describe('translator numerals reach plural messages', () => {
   it('writes the same digits in a plural as in a plain message, for every preference', () => {
     for (const [numerals, three, big] of [
       ['latn', `${iso('3')} عناصر`, `${iso('1,290')} عنصرًا`],
-      ['auto', `${iso('3')} عناصر`, `${iso('1,290')} عنصرًا`],
       ['arab', `${iso('٣')} عناصر`, `${iso('١٬٢٩٠')} عنصرًا`],
     ] as const) {
       const { t } = createTranslator('ar', cat, { numerals })
@@ -54,8 +53,12 @@ describe('translator numerals reach plural messages', () => {
     }
   })
 
-  it('without a preference, output is unchanged from before', () => {
+  // 'auto' is the registry default and on an Arabic screen it is Arabic-Indic, the same as an
+  // explicit 'arab'. This replaces a test that pinned 'auto' to Latin: that was the old contract,
+  // and it is what left a plain `{n}` hole Latin inside an Arabic sentence.
+  it('with no preference, an Arabic screen writes the Arabic-Indic digits', () => {
     const { t } = createTranslator('ar', cat)
-    expect(t('k.wait', { count: 1290 })).toBe(`${iso('1290')} عنصرًا`)
+    expect(t('k.wait', { count: 3 })).toBe(`${iso('٣')} عناصر`)
+    expect(t('k.wait', { count: 1290 })).toBe(`${iso('١٬٢٩٠')} عنصرًا`)
   })
 })
