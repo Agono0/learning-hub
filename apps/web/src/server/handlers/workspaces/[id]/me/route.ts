@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/presence/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireSessionOnly } from '../../api-keys/_session'
 import { pageAction, routeId, type IdContext } from '../../../pages/_collab'
 
 const bodySchema = z
@@ -61,7 +62,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  // The caller's own membership row, so a key is refused (#5718).
+  const principal = requireSessionOnly(req)
   const workspaceId = await routeId(ctx)
   requireWorkspaceMember(principal, workspaceId)
   const input = await readJson(req, bodySchema)
