@@ -14,7 +14,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { OwnerRequest as Request } from './helpers/principal'
+import { OwnerRequest as Request, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-readjson-')), 'db.sqlite')
 
@@ -31,6 +31,9 @@ let H: {
   tasksCommit: typeof import('@/server/handlers/tasks/import/commit/route')
 }
 
+/** A real source row: the reader routes check the caller's seat in the source's workspace first. */
+let docId = 0
+
 beforeAll(async () => {
   H = {
     ingest: await import('@/server/handlers/reading/ingest/route'),
@@ -42,6 +45,11 @@ beforeAll(async () => {
     tasksImport: await import('@/server/handlers/tasks/import/route'),
     tasksCommit: await import('@/server/handlers/tasks/import/commit/route'),
   }
+  // `ownerHeaders` pairs the owner and opens the database this suite's temp path names; the source
+  // row is created after it so the reader routes have a real row to check a seat against.
+  ownerHeaders()
+  const dbm = await import('@learning-hub/db')
+  docId = dbm.createSource({ title: 'Body cap probe', content: 'Page text.' }).id
 })
 
 const enc = new TextEncoder()
@@ -209,8 +217,14 @@ describe('POST /api/backup/workspace body cap', () => {
 })
 
 describe('PUT /api/reader/documents/:id/pages body cap', () => {
-  const ctx = { params: Promise.resolve({ id: '7' }) }
-  const url = 'http://localhost/api/reader/documents/7/pages'
+  // The route checks the caller's seat in the source's workspace before it reads a body, so the
+  // document has to be a real source row (seeded in the file-level beforeAll).
+  let ctx: { params: Promise<{ id: string }> }
+  let url = ''
+  beforeAll(() => {
+    ctx = { params: Promise.resolve({ id: String(docId) }) }
+    url = `http://localhost/api/reader/documents/${docId}/pages`
+  })
 
   it('stores a page batch of more than 1 MiB', async () => {
     const text = noise(400_000)
@@ -218,9 +232,7 @@ describe('PUT /api/reader/documents/:id/pages body cap', () => {
     expect(enc.encode(JSON.stringify(body)).length).toBeGreaterThan(1.1 * MiB)
     const res = await H.readerPages.PUT(json(url, body), ctx)
     expect(res.status).toBe(200)
-    const list = await (
-      await H.readerPages.GET(new Request('http://localhost/api/reader/documents/7/pages'), ctx)
-    ).json()
+    const list = await (await H.readerPages.GET(new Request(url), ctx)).json()
     expect(list.pages.map((p: { page: number }) => p.page)).toEqual([1, 2, 3])
     expect(list.pages[0].text).toBe(text)
   })
@@ -237,8 +249,14 @@ describe('PUT /api/reader/documents/:id/pages body cap', () => {
 })
 
 describe('PUT /api/reader/documents/:id/text-layers body cap', () => {
-  const ctx = { params: Promise.resolve({ id: '7' }) }
-  const url = 'http://localhost/api/reader/documents/7/text-layers'
+  // Same source row as the pages block above, whose stored pages this block's recognizer writes
+  // over.
+  let ctx: { params: Promise<{ id: string }> }
+  let url = ''
+  beforeAll(() => {
+    ctx = { params: Promise.resolve({ id: String(docId) }) }
+    url = `http://localhost/api/reader/documents/${docId}/text-layers`
+  })
 
   it('stores a text-layer batch of more than 1 MiB', async () => {
     const text = noise(400_000)

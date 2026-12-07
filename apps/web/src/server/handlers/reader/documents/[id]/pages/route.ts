@@ -7,13 +7,14 @@
  * PUT { pages: [{ page, text?, words? }] } -> { ok, saved }: store or replace the extracted text of those
  *      pages. Re-extracting a page replaces it rather than growing a history.
  *
- * Owner-only (requirePrincipal first). Page text is read with `reading.read` and written with
- * `reading.write`.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace. Page text is read with `content.read` and written with `content.edit`.
  */
 import { z } from 'zod'
 import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -55,20 +56,21 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
-  return Response.json(
-    { pages: readingStateRepo.listPages(documentIdOf(documentId)) },
-    { headers: noStore },
-  )
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.read')
+  return Response.json({ pages: readingStateRepo.listPages(id) }, { headers: noStore })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
+  const docId = documentIdOf(documentId)
+  sourceFor(principal, docId, 'content.edit')
   const body = await readJson(req, putSchema, { maxBytes: MAX_PAGES_BODY_BYTES })
   const saved = readingStateRepo.savePages(
-    documentIdOf(documentId),
+    docId,
     body.pages.map((p) => ({
       page: p.page,
       words: p.words === undefined ? null : p.words,
@@ -76,7 +78,6 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
     })),
   )
   // A page whose text was replaced loses its old layers' freshness, and the new text is its next native layer.
-  const docId = documentIdOf(documentId)
   for (const p of body.pages) if (p.text !== undefined) noteLayerChange(docId, p.page, 'replace')
   seedNativeLayers(
     docId,

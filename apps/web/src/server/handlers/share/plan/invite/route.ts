@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { createPlanInvite, revokePlanInvite } from '@learning-hub/db/repos/plan-shares'
 
 const createSchema = z.object({
@@ -21,6 +21,7 @@ const revokeSchema = z.object({ inviteId: z.string().min(1).max(120) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.publish')
   const body = await readJson(req, createSchema)
   const result = createPlanInvite({
     shareId: body.shareId,
@@ -45,6 +46,7 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.publish')
   const { inviteId } = await readJson(req, revokeSchema)
   const result = revokePlanInvite({ inviteId, actorId: principal.actorId })
   if (!result.ok) {

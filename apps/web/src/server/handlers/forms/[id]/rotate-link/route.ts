@@ -9,7 +9,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   return Response.json({ publicId: rotateFormLink(id) })

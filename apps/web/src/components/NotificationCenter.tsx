@@ -47,7 +47,7 @@ import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
 import { type NotificationLogEntry } from '@learning-hub/core/notification-center'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface PrefsPayload {
   ok: boolean

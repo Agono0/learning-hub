@@ -13,7 +13,7 @@ import type { PublicVerifyBody } from '@learning-hub/core/courses'
 import { Button, Panel, TextField } from '@/ui'
 import { HubApiError, apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export function VerifyResult({
   check,

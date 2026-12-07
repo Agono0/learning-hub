@@ -17,11 +17,12 @@
 name: Route smoke sweep
 
 on:
-  # Dispatch needs this file on the default branch; until it is there, a push to this branch is what
-  # fires it. The pull_request trigger is the one that matters once merged.
+  # main is the branch that matters: the sweep exists to say whether the app still answers after a
+  # merge, and until now nothing measured it there. pull_request keeps the pre-merge reading, and
+  # workflow_dispatch is how one branch is checked by hand.
   push:
     branches:
-      - 'feat/route-smoke-sweep'
+      - main
   workflow_dispatch:
   pull_request:
 
@@ -93,6 +94,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
+      # A route that answers 200 with an error boundary rendered is a failure the verdict names but
+      # cannot show, so a failed route is also photographed. Same browser install the shots
+      # workflows use.
+      - name: Install Chromium for the failure screenshots
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
       - name: Download the build
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
         with:
@@ -108,6 +115,7 @@ jobs:
             --skip-build \
             --shard "${{ matrix.shard }}/8" \
             --out "$GITHUB_WORKSPACE/route-smoke" \
+            --shots \
             2>&1 | tee "$GITHUB_WORKSPACE/route-smoke/run.log"
 
       - name: Upload the verdicts

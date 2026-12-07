@@ -8,11 +8,12 @@
  */
 import { cancelDeletionRequest } from '@learning-hub/db/repos/account-deletion'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(
   async (req: Request, context: { params: Promise<{ id: string }> }) => {
     const principal = requirePrincipal(req)
+    requireKeyHolds(principal, 'content.edit')
     const { id } = await context.params
     const result = cancelDeletionRequest({
       id,

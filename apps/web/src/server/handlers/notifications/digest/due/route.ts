@@ -18,7 +18,7 @@ const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const results = []

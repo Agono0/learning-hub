@@ -27,7 +27,7 @@ import { MotionSurface } from '@/motion'
 import { Callout, PageHeader, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
 

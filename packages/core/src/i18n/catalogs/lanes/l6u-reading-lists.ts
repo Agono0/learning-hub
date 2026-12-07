@@ -14,7 +14,6 @@ export const en: Record<string, string> = {
   'l6.lists.empty.course': 'No readings for {name} yet.',
   'l6.lists.empty.due': 'Nothing is due in {name}.',
   'l6u.lists.title': 'Reading lists',
-  'l6u.lists.pageTitle': 'Reading lists',
   'l6u.lists.pageSubtitle': 'Group what you read, in the order you chose, and see what is next.',
   'l6u.lists.back': 'Back to reading',
   'l6u.lists.intro':

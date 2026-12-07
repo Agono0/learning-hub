@@ -13,7 +13,7 @@ import { z } from 'zod'
 import { instantiateTemplate } from '@learning-hub/core/automations'
 import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal, requireSeat } from '@/lib/auth'
+import { assertClaim, requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 export const access = { public: false, scope: 'workspace-member' } as const
@@ -29,6 +29,7 @@ const postSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.write')
   const body = await readJson(req, postSchema)
   requireSeat(principal, body.workspaceId)
   assertClaim(principal, body.actorId)

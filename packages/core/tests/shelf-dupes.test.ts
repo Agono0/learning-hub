@@ -42,6 +42,6 @@ describe('duplicates (SHL-006, SHL-008)', () => {
 
   it('says what the review screen shows', () => {
     const [group] = findDuplicates(rows)
-    expect(mergeSummary(group!).params).toEqual({ count: '2', annotations: '3' })
+    expect(mergeSummary(group!).params).toEqual({ count: 2, annotations: 3 })
   })
 })

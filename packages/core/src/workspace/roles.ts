@@ -80,12 +80,17 @@ export function roleChecklist(): {
 }[] {
   return CAPABILITY_AREAS.map((area) => ({
     area,
-    // An allowlist-only capability is never a role's to grant (rule 11), so the checklist omits it:
-    // a checkbox that could not be saved would be a lie on screen.
-    items: CAPABILITIES.filter((c) => c.area === area && !isAllowlistOnly(c.id)).map((c) => ({
-      id: c.id,
-      label: c.label,
-    })),
+    // Two things keep a capability off this screen, and neither is a list of ids. An allowlist-only
+    // capability is never a role's to grant (rule 11), so a checkbox for it could not be saved and
+    // would be a lie on screen. And a capability with no label is one no person is asked to grant
+    // (see `CapabilityDef.label`): the screen asks an admin to subtract powers by name, so a
+    // capability with nothing to read is not something to offer. Everything else is listed, which
+    // is what makes this generated from the catalog rather than maintained beside it.
+    items: CAPABILITIES.flatMap((c) =>
+      c.area === area && !isAllowlistOnly(c.id) && 'label' in c
+        ? [{ id: c.id, label: c.label }]
+        : [],
+    ),
   })).filter((group) => group.items.length > 0)
 }
 
@@ -104,11 +109,13 @@ export function explainEffectiveCapabilities(
       byId.get(id)!.add(source)
     }
   })
-  return CAPABILITIES.filter((c) => byId.has(c.id)).map((c) => ({
-    id: c.id,
-    label: c.label,
-    from: [...byId.get(c.id)!],
-  }))
+  // The same rule as the checklist: a member is shown what they hold in words, so a capability
+  // with no label is not something to explain to them.
+  return CAPABILITIES.flatMap((c) =>
+    byId.has(c.id) && 'label' in c
+      ? [{ id: c.id, label: c.label, from: [...byId.get(c.id)!] }]
+      : [],
+  )
 }
 
 /**

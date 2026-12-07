@@ -34,7 +34,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, bodySchema)
 
   const mode = importMode(body.mode)

@@ -38,7 +38,7 @@ import { courseActor } from '@/server/curriculum-identity'
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.teaching.manage',
+  capability: 'courses.staff',
 }
 
 const patchSchema = z.record(z.string(), z.unknown())

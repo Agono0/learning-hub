@@ -22,7 +22,7 @@ export async function readReport(path: string = REPORT_PATH): Promise<unknown | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const report = await readReport()
   return Response.json({ ok: true, report })
 })

@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   'l6.lists.empty.course': 'لا توجد قراءات لـ {name} بعد.',
   'l6.lists.empty.due': 'لا شيء مستحق في {name}.',
   'l6u.lists.title': 'قوائم القراءة',
-  'l6u.lists.pageTitle': 'قوائم القراءة',
   'l6u.lists.pageSubtitle': 'اجمع ما تقرأه بالترتيب الذي اخترته، واعرف ما التالي.',
   'l6u.lists.back': 'العودة إلى القراءة',
   'l6u.lists.intro': 'القائمة عنوان وملاحظة ومستندات بترتيبك. تبقى على هذا الجهاز حتى تصدّرها.',

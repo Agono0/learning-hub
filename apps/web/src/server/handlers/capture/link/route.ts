@@ -52,7 +52,7 @@ function firstSentence(markdown: string): string | null {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, schema)
 
   let fetched

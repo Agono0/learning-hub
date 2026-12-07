@@ -1329,7 +1329,7 @@ function DuelsTab({
   const [answersText, setAnswersText] = useState('')
   const [playSlug, setPlaySlug] = useState<string | null>(null)
 
-  const openDuels = useMemo(() => detail?.duels.filter((d) => d.status === 'open') ?? [], [detail])
+  const openDuels = useMemo(() => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [], [detail])
   const [stats, setStats] = useState<DuelPlayerStats[]>([])
   useEffect(() => {
     if (!selected) return
@@ -1404,7 +1404,7 @@ function DuelsTab({
           </EmptyState>
         ) : (
           <ul className="space-y-2" data-testid="duel-list">
-            {detail?.duels.map((d) => (
+            {(detail?.duels ?? []).map((d) => (
               <li
                 key={d.slug}
                 className="flex items-center justify-between rounded-lg border border-neutral-200 p-2 text-sm dark:border-neutral-700"
@@ -1427,7 +1427,7 @@ function DuelsTab({
                       variant="secondary"
                       data-testid={`duel-rematch-${d.slug}`}
                       onClick={() => {
-                        const taken = new Set(detail?.duels.map((x) => x.slug) ?? [])
+                        const taken = new Set((detail?.duels ?? []).map((x) => x.slug))
                         let n = 2
                         while (taken.has(`${d.slug}-r${n}`)) n += 1
                         void act(
@@ -1866,7 +1866,7 @@ function TournamentsTab({
           </EmptyState>
         ) : (
           <ul className="space-y-3" data-testid="tournament-list">
-            {detail?.tournaments.map((t) => (
+            {(detail?.tournaments ?? []).map((t) => (
               <li
                 key={t.slug}
                 className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700"

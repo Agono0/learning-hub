@@ -128,7 +128,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            aria-label="Concept to check"
+            lang="en" aria-label="Concept to check"
           >
             <option value="">Pick a concept…</option>
             {targets.map((t) => (
@@ -272,9 +272,9 @@ export default function GraphPage() {
   })
 
   const graph = useMemo(() => {
-    const nodes = (data?.nodes ?? []).filter((n) => filters[n.kind])
+    const nodes = (Array.isArray(data?.nodes) ? data.nodes : []).filter((n) => filters[n.kind])
     const ids = new Set(nodes.map((n) => n.id))
-    const edges = (data?.edges ?? [])
+    const edges = (Array.isArray(data?.edges) ? data.edges : [])
       .filter((e) => ids.has(String(e.source)) && ids.has(String(e.target)))
       .map((e) => ({ ...e, source: String(e.source), target: String(e.target) }))
     return { nodes, links: edges }

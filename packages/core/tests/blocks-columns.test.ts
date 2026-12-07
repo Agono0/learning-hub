@@ -6,6 +6,7 @@ import {
   normalizeRatios,
   parseColumns,
   resizeColumns,
+  setColumnBody,
   setColumnRatios,
   shouldDissolve,
 } from '../src/blocks/columns'
@@ -96,5 +97,63 @@ describe('column strings', () => {
   it('has Arabic text for every key', () => {
     for (const k of ['group', 'column', 'resize', 'empty'])
       expect(ar[`editor.render.columns.${k}`]).toMatch(/[\u0600-\u06FF]/)
+  })
+})
+
+/**
+ * A realistic list: a nested callout and a nested task list in the first column, a nested toggle
+ * with props on its carrier line and two paragraphs in the second (#4733).
+ */
+const REAL = [
+  LIST,
+  col(0.5),
+  '    > [!note] Read this',
+  '    > quoted body',
+  '',
+  '    - [ ] first task',
+  '    - [x] second task',
+  col(0.5),
+  '    <!--lh:block {"type":"toggle","props":{"open":true}}-->Details',
+  '      child line inside the toggle',
+  '',
+  '    First paragraph',
+  '',
+  '    Second paragraph',
+].join('\n')
+
+describe('setColumnBody', () => {
+  it('returns the source byte-identical for every column whose body is unchanged', () => {
+    const parsed = parseColumns(REAL)!
+    expect(parsed.columns).toHaveLength(2)
+    parsed.columns.forEach((c, i) => {
+      expect(setColumnBody(REAL, i, c.body)).toBe(REAL)
+    })
+  })
+
+  it('changes one character in one column and nothing else', () => {
+    const parsed = parseColumns(REAL)!
+    const next = setColumnBody(REAL, 0, parsed.columns[0]!.body.replace('[ ]', '[x]'))
+    expect(next).toBe(REAL.replace('- [ ] first task', '- [x] first task'))
+    expect(next.length).toBe(REAL.length)
+    expect(next.split('\n').length).toBe(REAL.split('\n').length)
+  })
+
+  it('keeps every carrier line and every other column', () => {
+    const parsed = parseColumns(REAL)!
+    const next = setColumnBody(
+      REAL,
+      1,
+      parsed.columns[1]!.body.replace('First paragraph', 'Changed'),
+    )
+    const carriers = (s: string) => s.split('\n').filter((l) => l.includes('"type":"column"'))
+    expect(carriers(next)).toEqual(carriers(REAL))
+    expect(next).toBe(REAL.replace('First paragraph', 'Changed'))
+    expect(parseColumns(next)!.columns[1]!.body).toContain('Changed')
+    expect(parseColumns(next)!.columns[0]!.body).toBe(parsed.columns[0]!.body)
+  })
+
+  it('ignores an index the list does not have', () => {
+    expect(setColumnBody(REAL, 2, 'x')).toBe(REAL)
+    expect(setColumnBody(REAL, -1, 'x')).toBe(REAL)
   })
 })

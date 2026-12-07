@@ -38,7 +38,7 @@ const PIActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const suites = getCanonicalConcepTestSuites()
   return Response.json({
     success: true,
@@ -47,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, PIActionSchema)
   const suite = getConcepTestSuiteById(body.suiteId) || getCanonicalConcepTestSuites()[0]
 

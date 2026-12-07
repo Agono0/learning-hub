@@ -305,7 +305,6 @@ export const ar: Record<string, string> = {
   'l6.reader.noBookmarks': 'لا علامات بعد.',
   'l6.reader.removeBookmark': 'إزالة العلامة',
   'l6.reader.bookmarkBroken': 'بعد آخر صفحة في هذه النسخة',
-  'route.title.reading.source': 'قراءة مصدر',
   'l6.reader.outline': 'مخطط المستند',
   'l6.reader.outlineFlattened': 'هذا المخطط أعمق من أربعة مستويات، لذلك يظهر كقائمة واحدة.',
   'l6.reader.outlineBroken': 'لا صفحة له في هذا الملف',
@@ -317,8 +316,8 @@ export const ar: Record<string, string> = {
   'l6.epub.nextChapter': 'الفصل التالي',
   'l6.epub.smallerText': 'نص أصغر',
   'l6.epub.biggerText': 'نص أكبر',
-  'l6.epub.lineHeight': 'تباعد الأسطر',
-  'l6.epub.measure': 'عرض السطر',
+  'l6.epub.lineHeight': 'تباعد الأسطر {value, number, 1}',
+  'l6.epub.measure': 'عرض السطر {value, number}',
   'l6.epub.theme': 'سمة الصفحة',
   'l6.epub.theme.paper': 'ورقي',
   'l6.epub.theme.sepia': 'سيبيا',
@@ -408,7 +407,6 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا أنواع ملاحظات غير مدعومة: {names}.} one {نوع ملاحظات واحد غير مدعوم: {names}.} two {نوعا ملاحظات غير مدعومين: {names}.} few {# أنواع ملاحظات غير مدعومة: {names}.} many {# نوعًا من الملاحظات غير مدعوم: {names}.} other {# نوع من الملاحظات غير مدعوم: {names}.}}',
   'l6.importPreview.newDeck': 'ستُنشأ مجموعة جديدة: {name}',
   // صفحة مؤقت الدراسة (المواصفة 18، PLN-131 وPLN-132)
-  'l6.studyTimer.title': 'مؤقت الدراسة',
   'l6.studyTimer.subtitle':
     'اعمل على فترات تتخللها استراحات قصيرة. لا تُحسب الاستراحة من وقت الدراسة.',
   'l6.studyTimer.workField': 'دقائق العمل',
@@ -452,7 +450,6 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.openFor.days':
     '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
-  'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',
   'l6.automation.loading': 'جارٍ التحميل…',
   'l6.automation.retry': 'حاول مجددًا',
@@ -519,7 +516,6 @@ export const ar: Record<string, string> = {
   'l6.footnotes.empty': 'الحاشية {label} بلا نص.',
   'l6.footnotes.missing':
     '{count, plural, zero {لا حواشٍ بلا علامة في النص.} one {حاشية واحدة بلا علامة في النص.} two {حاشيتان بلا علامة في النص.} few {# حواشٍ بلا علامة في النص.} many {# حاشية بلا علامة في النص.} other {# حاشية بلا علامة في النص.}}',
-  'l6.practice.title': 'تدريب',
   'l6.practice.subtitle': 'جرّب هذه البطاقات للتدريب فقط. لا يُحفظ شيء.',
   'l6.practice.badge': 'تدريب',
   'l6.practice.progress': '{done} من {total}',

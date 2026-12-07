@@ -47,7 +47,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a11-metacognition'
 import { writeFailureText } from '@/lib/write-failure'
 import {
   EPISTEMIC_CRUCIBLE_PROBLEMS,

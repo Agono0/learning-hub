@@ -28,6 +28,7 @@ registerLaneCatalogs({
     "publish.open": "Publish",
     "publish.openReader": "Open as a visitor",
     "publish.privateCount": "{count, plural, zero {No blocks are marked private} one {One block is marked private} two {Two blocks are marked private} few {{count} blocks are marked private} many {{count} blocks are marked private} other {{count} blocks are marked private}}",
+    "publish.privateCountNone": "No blocks are marked private",
     "publish.properties": "Properties",
     "publish.propertiesHint": "Hidden by default. Tick one to show it to readers.",
     "publish.refusal.link_not_public": "Turn on \"Anyone with the link\" in Share first. Publishing needs the right to share the page.",

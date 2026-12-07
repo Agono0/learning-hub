@@ -75,7 +75,10 @@ export default function WorldCoinsPage() {
           limit: COINS_PAGE_SIZE,
           offset,
         })
-        setRows((prev) => (append ? [...prev, ...res.transactions] : res.transactions))
+        // A page the server did not describe is not a page of history: `rows` below is read for
+        // its length and mapped, so an unshaped body reads as no more rows.
+        const transactions = Array.isArray(res.transactions) ? res.transactions : []
+        setRows((prev) => (append ? [...prev, ...transactions] : transactions))
         setHasMore(res.hasMore)
         setStatus('success')
       } catch {

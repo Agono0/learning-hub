@@ -34,7 +34,6 @@ export const en: Record<string, string> = {
   'platform.device.row.pairingToken': 'Pairing token comparison',
   'platform.device.row.pairingSync': 'Pairing token',
   'platform.device.row.buildAge': 'Build age',
-  'route.title.diagnostics.platformEdges': 'Platform edges',
   'designer.focus.skipToWidgets': 'Skip to widgets',
   'designer.focus.moved': 'Focus moved to {title}',
   'focus.clock.label': 'Time remaining {time}',
