@@ -15,6 +15,7 @@ import {
   listStoredPages,
   searchStoredPages,
 } from '@learning-hub/db/repos/pages'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -376,7 +377,16 @@ export const GET = withRoute(async (req: Request) => {
       workspaceId,
       found.map((p) => p.id),
     )
-    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+    const pages = found.filter((p) => readable.has(p.id))
+    // One read for the whole list, not one per page: the tree marks every page it is showing, and a
+    // request per row would be the price of that. This answers it in the response the tree already
+    // asks for, and the publish route stays the owner of the fact - a page is named here only when
+    // that route would answer "live" for it, so an expired or revoked row is not named (PGS-290 r8).
+    const live = new Set(listLivePublishedPages(workspaceId, Date.now()).map((row) => row.pageId))
+    return Response.json({
+      pages,
+      publishedPageIds: pages.filter((p) => live.has(p.id)).map((p) => p.id),
+    })
   })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
