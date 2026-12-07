@@ -87,10 +87,12 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
                 <Bookmark className="size-3" aria-hidden />
                 <span className="max-w-[14rem] truncate">{view.name}</span>
               </button>
+              {/* Icon-only, so the coarse-pointer floor is set on both axes: the visible box stays
+                  small for a pointer, and a thumb gets the 44px minimum. */}
               <button
                 type="button"
                 aria-label={t('taskspanels.sv-delete', { name: view.name })}
-                className="rounded-lg p-0.5 text-tertiary hover:text-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-lg p-0.5 min-h-6 min-w-6 text-tertiary hover:text-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 disabled={remove.isPending && remove.variables === view.id}
                 onClick={() => remove.mutate(view.id)}
               >
