@@ -223,6 +223,7 @@ export default function ScenePage() {
         <button
           type="button"
           onClick={() => setSwitching((s) => !s)}
+          aria-expanded={switching}
           className="min-h-11 shrink-0 rounded-full bg-black/50 px-3 py-2 text-xs sm:px-4 font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
         >
           {t('ambient.scenes.label')}
@@ -246,6 +247,7 @@ export default function ScenePage() {
         <button
           type="button"
           onClick={() => setPreferencesOpen((open) => !open)}
+          aria-expanded={preferencesOpen}
           className="min-h-11 shrink-0 rounded-full bg-black/50 px-3 py-2 text-xs sm:px-4 font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
         >
           {t('ambient.prefs.open')}
