@@ -480,7 +480,10 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
   // A variable id the graph does not contain would be conditioned on as if it were a node, and the
   // admissibility answer would describe a graph the caller did not name. Refuse it as a client
   // error, the way the host handler's requireVariables does.
-  const unknown = conditioningSet.filter((id) => !(id in model.variables))
+  // `Object.hasOwn`, not `in`: `in` walks the prototype chain, so `constructor`, `toString`,
+  // `hasOwnProperty` and `__proto__` passed as variable ids and the route conditioned on a node the
+  // graph does not have.
+  const unknown = conditioningSet.filter((id) => !Object.hasOwn(model.variables, id))
   if (unknown.length > 0) {
     throw new ApiError(400, `Unknown conditioning variable: ${unknown.join(', ')}`)
   }
