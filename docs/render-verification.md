@@ -102,9 +102,15 @@ This is an absence, not a render. The row still says `unrun`, the text beside it
 first sentence that no frame was inspected, and nobody may read it as evidence of pixels. Two things
 keep that honest:
 
-- **The count is printed on every run**, pass or fail: `OK - every page changed since <base> has a
-  rendered verdict (git); 220 unrun (no reason: 220)`. On main on 2026-12-07 that number was 220, all
-  of them without a reason. An exemption that lives only in a JSON file is one nobody is watching.
+- **The count is printed on every run**, pass or fail. On main on 2026-12-07 it printed, verbatim:
+
+      check-render-manifest: OK - every page changed since 417192b93 has a rendered verdict (git); 220 unrun (no reason: 220)
+
+  The manifest has 270 rows: 44 `rendered`, 6 `captured`, 220 `unrun`. Four rows in five have no
+  picture, so a green gate says the changed pages on this branch were looked at - it does not say the
+  manifest is proof of much. An exemption that lives only in a JSON file is one nobody is watching.
 - **A row that claims an older render still fails.** A seen verdict describes the page it was taken
   of; a row whose recorded `sha` is not the page's current blob is claiming a picture of a page that
-  no longer exists, and the gate reports it as `<verdict> (older render)`.
+  no longer exists, and the gate reports it as `<verdict> (older render)`. Before this rule the
+  blob-sha path noticed that a page had changed and then let its old `rendered` verdict pass anyway,
+  so the gate could go green on a changed page whose only proof predated the change - silently.
