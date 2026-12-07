@@ -56,6 +56,10 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // Its cases were a vitest file in a directory no vitest project includes, so nothing could
+  // collect them; they are node:test now and the runner starts them like any other guard.
+  'test:hub-registry',
+  'test:surface-subsets',
   // A handler's `access` declaration and the gate call beside it are two statements of the same
   // rule, and nothing compared them: the handler kept refusing correctly while the declaration
   // said something else, and the next reader believed the declaration (#2817). The gate shipped

@@ -100,7 +100,10 @@ test('finding fewer files than the floor fails instead of passing', () => {
   }
 })
 
-test('a stated reason for a file that does not exist fails', () => {
+test(
+  'a stated reason for a file that does not exist fails',
+  { skip: Object.keys(REASONS).length === 0 && 'no waivers left to go stale' },
+  () => {
   const { root } = tree()
   try {
     const [first] = Object.keys(REASONS)
@@ -111,7 +114,8 @@ test('a stated reason for a file that does not exist fails', () => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
-})
+  },
+)
 
 test('a script nothing calls is not a route, and the gate names the script', () => {
   // The first version of this gate accepted any package.json script that named the file, which made
@@ -147,6 +151,20 @@ test('a workflow running the script is a route even when the script is not in th
   })
   try {
     assert.equal(run(root).code, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a vitest file under scripts/ fails the gate even when a script names it', () => {
+  // The file this gate used to waive: a script naming it is not a route, because no vitest project
+  // includes scripts/ and `node --test` cannot start it.
+  const { root, names } = tree()
+  try {
+    writeFileSync(join(root, names[0]), "import { test } from 'vitest'\ntest('planted', () => {})\n")
+    const { code, out } = run(root)
+    assert.equal(code, 1)
+    assert.match(out, new RegExp(`${names[0]} asks vitest`))
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
