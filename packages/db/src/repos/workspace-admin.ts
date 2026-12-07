@@ -376,6 +376,7 @@ export function changeWorkspaceSlug(
     )
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    assertSlugChangeMayProceed(tx as unknown as LearningHubDB, input.workspaceId)
     const decision = decideSlugChange({
       createdAt: ws.createdAt,
       priorChanges: ws.slugChangeCount,
@@ -1187,7 +1188,10 @@ export function setWorkspaceSetting(
  * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
  * the owner's does not.
  */
-function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+function readSuspensionAndHold(
+  tx: LearningHubDB,
+  workspaceId: string,
+): { suspension: Suspension | null; hold: LegalHold | null } {
   const suspensionRow = tx
     .select()
     .from(workspaceSuspensions)
@@ -1213,11 +1217,37 @@ function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
         sinceMs: holdRow.sinceMs,
       }
     : null
+  return { suspension, hold }
+}
+
+function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+  const { suspension, hold } = readSuspensionAndHold(tx, workspaceId)
   if (!canStartDeletion(suspension, hold)) {
     throw new ValidationError(
       hold
         ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
         : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
+    )
+  }
+}
+
+/**
+ * A rename is refused for the same two states as a deletion, and for its own reason: the slug is the
+ * workspace's public address, and redirecting an address while the workspace is suspended or held is
+ * an act on a workspace that is not taking acts. The messages say "renamed", not "deleted" - #5907
+ * put the deletion guard here, which refused the rename with a sentence about a deletion that was
+ * never asked for.
+ */
+function assertSlugChangeMayProceed(tx: LearningHubDB, workspaceId: string): void {
+  const { suspension, hold } = readSuspensionAndHold(tx, workspaceId)
+  if (hold) {
+    throw new ValidationError(
+      'a legal hold is in force, so this workspace cannot be renamed until the hold is lifted',
+    )
+  }
+  if (suspension) {
+    throw new ValidationError(
+      'this workspace is suspended, so it cannot be renamed until the suspension is lifted',
     )
   }
 }

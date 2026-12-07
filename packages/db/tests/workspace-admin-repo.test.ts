@@ -20,7 +20,12 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
-import { workspaceDeletions, workspaceDomains, workspaceLegalHolds } from '../src/schema'
+import {
+  workspaceDeletions,
+  workspaceDomains,
+  workspaceLegalHolds,
+  workspaceSuspensions,
+} from '../src/schema'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -425,5 +430,80 @@ describe('settings (ADX-005)', () => {
       },
       { db },
     )
+  })
+})
+
+/**
+ * #6091: a suspended or held workspace cannot be renamed.
+ *
+ * `changeWorkspaceSlug` accepted the rename while the workspace was suspended or under a legal hold,
+ * and #5907's attempt to close that by reusing the deletion guard would have told the person a
+ * deletion could not start - a sentence about an act they never asked for. The refusal here is the
+ * same two states with its own words, and the test reads the sentence to prove it is about the
+ * rename.
+ */
+describe('a slug change on a workspace that is not taking acts (SUS-001, SUS-002)', () => {
+  it('refuses the rename while the workspace is suspended, and says so', () => {
+    const { created, owner } = setup()
+    db.insert(workspaceSuspensions)
+      .values({
+        workspaceId: created.workspaceId,
+        reason: 'reported-abuse',
+        sinceMs: Date.parse(NOW),
+        endsAtMs: null,
+        setBy: 'operator',
+      })
+      .run()
+    let message = ''
+    expect(() => {
+      try {
+        changeWorkspaceSlug(
+          { workspaceId: created.workspaceId, newSlug: 'renamed-suspended', actorId: owner.id },
+          { db, now: NOW },
+        )
+      } catch (error) {
+        message = (error as Error).message
+        throw error
+      }
+    }).toThrow(/cannot be renamed until the suspension is lifted/)
+    expect(message).not.toMatch(/deleted/)
+    const ws = db.select().from(workspaces).all().find((w) => w.id === created.workspaceId)!
+    expect(ws.slug).not.toBe('renamed-suspended')
+  })
+
+  it('refuses the rename while a legal hold is in force, and says so', () => {
+    const { created, owner } = setup()
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId: created.workspaceId,
+        authorityRef: 'CASE-6091',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: 'operator',
+      })
+      .run()
+    let message = ''
+    expect(() => {
+      try {
+        changeWorkspaceSlug(
+          { workspaceId: created.workspaceId, newSlug: 'renamed-held', actorId: owner.id },
+          { db, now: NOW },
+        )
+      } catch (error) {
+        message = (error as Error).message
+        throw error
+      }
+    }).toThrow(/cannot be renamed until the hold is lifted/)
+    expect(message).not.toMatch(/deleted/)
+  })
+
+  it('still renames an active workspace', () => {
+    const { created, owner } = setup()
+    const result = changeWorkspaceSlug(
+      { workspaceId: created.workspaceId, newSlug: `renamed-active-${created.workspaceId.slice(-4)}`, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(result.slug).toMatch(/^renamed-active-/)
   })
 })
