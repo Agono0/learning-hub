@@ -7,9 +7,6 @@ export const ar: Record<string, string> = {
 
   'capture.settings.row.destinations.label': 'الوجهات',
   'capture.settings.row.diagnostics.label': 'التشخيص',
-  'capture.settings.row.storage.label': 'التخزين',
-  'capture.settings.row.notifications.label': 'الإشعارات',
-  'capture.settings.row.extension.label': 'الإضافة',
   'capture.settings.row.transfer.label': 'ملف إعدادات الالتقاط',
   'capture.settings.row.audio.label': 'الصوت والتسجيل',
   'capture.settings.row.defaults.label': 'الافتراضي لكل سطح',
