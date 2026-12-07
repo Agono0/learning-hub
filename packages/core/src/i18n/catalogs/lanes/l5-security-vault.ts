@@ -4,7 +4,7 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'privatevault.title': 'Private vault',
+  'privatevault.title': 'Secrets',
   'privatevault.subtitle':
     'Notes only you can open. They are sealed on this device with your passphrase.',
   'privatevault.create.heading': 'Make your vault',

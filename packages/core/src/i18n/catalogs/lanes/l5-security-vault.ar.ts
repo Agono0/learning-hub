@@ -1,5 +1,5 @@
 export const ar: Record<string, string> = {
-  'privatevault.title': 'الخزنة الخاصة',
+  'privatevault.title': 'الأسرار',
   'privatevault.subtitle': 'ملاحظات لا يفتحها غيرك. تُحكَم على هذا الجهاز بعبارة المرور الخاصة بك.',
   'privatevault.create.heading': 'أنشئ خزنتك',
   'privatevault.create.intro':
