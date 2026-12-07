@@ -41,4 +41,9 @@ export const en: Record<string, string> = {
     'Hidden scenes ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'ambient.scenes.hidden.show': 'Show {name} in the list',
   'ambient.scenes.hidden.failed': 'That scene was not brought back. Try again.',
+  'focus.allowlist.loading': 'Loading presets…',
+  'focus.allowlist.empty': 'No presets yet — create one below.',
+  'focus.allowlist.nameLabel': 'New allowlist preset name',
+  'focus.allowlist.addDomainLabel': 'Add an allowed domain',
+  'focus.allowlist.addAppLabel': 'Add an allowed desktop app',
 }

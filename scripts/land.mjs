@@ -104,6 +104,7 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { regenerateGeneratedFiles } from './lib/regenerate-generated.mjs'
 
 const API = 'https://api.github.com'
 const REPO = process.env.LAND_REPO || 'Agono0/learning-hub'
@@ -277,6 +278,12 @@ export function staleBaseCollisions({ repo, mainSha, headSha }) {
     })
     const commits = (moved && moved.failed ? '' : moved).split('\n').filter(Boolean)
     if (commits.length === 0) continue
+    // A file main moved is only a collision if the branch would push a different copy of it. After a
+    // rebase onto main the branch already carries main's version, and main moves every thirty seconds
+    // (2026-12-07: 417192b93 -> 176f6fc523 -> 30be5d06cc in three minutes), so refusing on the move
+    // alone refuses every rebased branch. Compare content, not the fact that main touched the file.
+    const differs = git(['diff', '--quiet', mainSha, headSha, '--', file], { cwd: repo, allowFail: true })
+    if (!differs || !differs.failed) continue
     collisions.push({
       file,
       commits,
@@ -464,6 +471,20 @@ function assertLanderIsMain(repo, { override = '' } = {}) {
   return { running, onMain, overridden: true, override }
 }
 
+/**
+ * What the landing comment says about regenerated files. A landing that quietly regenerated a surface
+ * manifest would hide whose change caused the drift, which is the one property the old refusal had
+ * that is worth keeping: the comment names the file and, for a lane list, the lanes that moved.
+ */
+export function regeneratedNote(lines) {
+  if (!lines.length) return []
+  return [
+    'Generated files did not match their inputs at land time, so this landing commit regenerated them:',
+    ...lines.map((line) => `- ${line}`),
+    '',
+  ]
+}
+
 export async function land({
   number,
   token,
@@ -525,6 +546,32 @@ export async function land({
     }
   }
 
+  // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
+  // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
+  // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
+  // would delete a line the branch itself added, in which case the landing stops rather than commit
+  // the generator's answer over a person's work.
+  //
+  // The order is the fix: regenerate, then check, then land. `assertLandReady` below runs the gate in
+  // a worktree of the commit this function is about to push, so the verdict is taken on the merged
+  // tree including this regeneration. Take the verdict before this line and it measures a tree that
+  // is not the one that lands - which is what happened on #6552, whose landing comment says the gates
+  // ran at `b807ef37` (the branch head) while `417192b93` is what landed; that landing left
+  // `gen-surface-catalogs --check` failing on a subset nothing regenerated, and every landing after
+  // it refused on that inconsistency instead of on its own diff. Do not move this call below the
+  // commit or below `assertLandReady` because it looks tidier there.
+  const regenerated = []
+  ;({ tree } = regenerateGeneratedFiles({
+    repo,
+    tree,
+    mainSha,
+    headSha,
+    log: (line) => {
+      log(line)
+      regenerated.push(line)
+    },
+  }))
+
   // Before the commit is written: a squash of a branch whose content is already on main has no diff.
   assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
 
@@ -572,6 +619,7 @@ export async function land({
     '',
     landerLine,
     '',
+    ...regeneratedNote(regenerated),
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',

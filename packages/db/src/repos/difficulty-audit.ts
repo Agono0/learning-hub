@@ -7,6 +7,7 @@
  * tables stay append-only — Hard Rule #8).
  */
 import { desc, eq, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type MeasuredBehavior } from '@learning-hub/core/difficulty-audit/index'
 import { getDb, type LearningHubDB } from '../client'
@@ -38,7 +39,7 @@ export function deriveMeasuredBehavior(
     })
     .from(revlog)
     .innerJoin(cards, eq(cards.id, revlog.cardId))
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.id))
     .limit(3000)
     .all()

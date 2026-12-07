@@ -4,6 +4,7 @@
  * grids on the client.
  */
 import { dateKeyOf, dayKey } from './streaks'
+import { isCorrectGrade } from './grades'
 
 // ─── Forecast histogram ─────────────────────────────────────────────────────
 
@@ -255,7 +256,7 @@ export function calibrationByCard(
     }
     stat.reviews += 1
     if (r.confidence === 1 && r.rating === 1) stat.overconfident += 1
-    if (r.confidence === 0 && r.rating >= 3) stat.underconfident += 1
+    if (r.confidence === 0 && isCorrectGrade(r.rating)) stat.underconfident += 1
     byCard.set(r.cardId, stat)
   }
   return [...byCard.values()]

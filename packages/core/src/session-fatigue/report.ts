@@ -35,7 +35,7 @@ function line(key: string, text: string, params?: Record<string, number | string
 export function summarizeFatigue(a: FatAudit): FatReport {
   const caveats = [
     'This is a pattern in your own reviews, not an experiment. If you save harder or newer cards for late in a session, that can look like tiredness.',
-    'Accuracy is corrected for how often each card is usually answered correctly, but not for everything else (time of day, sleep, topic).',
+    'The good-or-better rate is corrected for how often each card is usually answered correctly, but not for everything else (time of day, sleep, topic).',
     'The drop is measured on reviews that were not used to find where it starts, so it is not inflated by picking the worst spot.',
   ]
   const caveatLines = [
@@ -65,7 +65,7 @@ export function summarizeFatigue(a: FatAudit): FatReport {
       days: a.windowDays,
     })
   } else if (k.verdict === 'fatigue' && k.at !== null && k.drop !== null) {
-    headline = `Accuracy falls by about ${Math.round(k.drop * 100)} points after roughly ${k.at} reviews in a session.`
+    headline = `Good-or-better rate falls by about ${Math.round(k.drop * 100)} points after roughly ${k.at} reviews in a session.`
     headlineLine = line('sched.fatigue.headline.fatigue', headline, {
       drop: Math.round(k.drop * 100),
       at: k.at,
@@ -83,12 +83,12 @@ export function summarizeFatigue(a: FatAudit): FatReport {
       )
     }
   } else if (k.verdict === 'steady') {
-    headline = 'No sign that accuracy falls inside your review sessions.'
+    headline = 'No sign that your good-or-better rate falls inside your review sessions.'
     headlineLine = line('sched.fatigue.headline.steady', headline)
     advice.push(a.advice.why)
     adviceLines.push(line(a.advice.whyKey, a.advice.why, a.advice.whyParams))
   } else {
-    headline = `Accuracy differs by ${Math.round((k.drop ?? 0) * 100)} points after the best-looking cut-off, but the data cannot separate that from chance yet.`
+    headline = `Good-or-better rate differs by ${Math.round((k.drop ?? 0) * 100)} points after the best-looking cut-off, but the data cannot separate that from chance yet.`
     headlineLine = line('sched.fatigue.headline.chance', headline, {
       drop: Math.round((k.drop ?? 0) * 100),
     })

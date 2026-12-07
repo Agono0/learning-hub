@@ -52,6 +52,9 @@ export const en: Record<string, string> = {
   's39.pw.reason.breach-check':
     'A password already in a breach list is a password someone else already has.',
   's39.pw.reason.reuse-horizon': 'Reusing a recent password makes an old leak work again.',
+  's39.pw.refusal.minLength': 'The minimum length is between {min} and {max}.',
+  's39.pw.refusal.ownerOnly': 'Only the workspace owner can change the password policy.',
+  's39.pw.refusal.reuseHorizon': 'The reuse horizon is between {min} and {max}.',
   's39.pw.fail.min-length': 'Use at least {n} characters.',
   's39.pw.fail.breach-check': 'That password appears in a known breach. Choose another.',
   's39.pw.fail.reuse-horizon':

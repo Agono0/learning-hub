@@ -43,7 +43,7 @@ beforeEach(async () => {
 describe('handwriting in search', () => {
   it('stores nothing for a notebook the reader did not turn on', () => {
     expect(inkSearch.saveRecognizedPage(rec(0))).toEqual({ ok: false, reason: 'not-opted-in' })
-    expect(inkSearch.listSearchableInk()).toEqual([])
+    expect(inkSearch.listSearchableInk({ install: true })).toEqual([])
   })
 
   it('stores recognized text once opted in, and a re-run replaces it', () => {
@@ -53,7 +53,7 @@ describe('handwriting in search', () => {
       ok: true,
       replaced: true,
     })
-    const rows = inkSearch.listSearchableInk()
+    const rows = inkSearch.listSearchableInk({ install: true })
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ pageId: 'note:n1:0', text: 'a new reading' })
   })
@@ -67,7 +67,7 @@ describe('handwriting in search', () => {
   it('counts the pages that were not searched', () => {
     inkSearch.setInkSearchOptIn({ ownerType: 'note', ownerId: 'n1', enabled: true })
     inkSearch.saveRecognizedPage(rec(0))
-    expect(inkSearch.inkPagesUnrecognized()).toBe(1)
+    expect(inkSearch.inkPagesUnrecognized({ install: true })).toBe(1)
     expect(inkSearch.listInkOwners()).toEqual([
       { ownerType: 'note', ownerId: 'n1', pages: 2, recognized: 1, optedIn: true },
     ])
@@ -82,7 +82,7 @@ describe('handwriting in search', () => {
       enabled: false,
       deletedText: 1,
     })
-    expect(inkSearch.listSearchableInk()).toEqual([])
+    expect(inkSearch.listSearchableInk({ install: true })).toEqual([])
     expect(db.select().from(inkPages).all()).toHaveLength(2)
   })
 
@@ -90,7 +90,7 @@ describe('handwriting in search', () => {
     inkSearch.setInkSearchOptIn({ ownerType: 'note', ownerId: 'n1', enabled: true })
     inkSearch.saveRecognizedPage(rec(1))
     getRawDb().exec(`DELETE FROM ink_pages WHERE page_key = 'note:n1:1'`)
-    expect(inkSearch.listSearchableInk()).toEqual([])
+    expect(inkSearch.listSearchableInk({ install: true })).toEqual([])
     expect(getRawDb().prepare('SELECT count(*) AS n FROM ink_recognized_pages').get()).toEqual({
       n: 0,
     })
@@ -119,5 +119,62 @@ describe('documents and highlights', () => {
       note: 'my note',
       triaged: 1,
     })
+  })
+})
+
+describe('a workspace scope reaches only its own handwriting (#3413)', () => {
+  const raw = () => getRawDb()
+
+  function seed() {
+    raw().exec(`
+      INSERT INTO page_workspaces (id, name, created_at) VALUES ('ws-a', 'Alpha', 1), ('ws-b', 'Beta', 1);
+      INSERT INTO workspace_pages (id, workspace_id, kind, title, properties, position, created_at, updated_at)
+        VALUES ('page-a', 'ws-a', 'doc', 'A page', '{}', 'a0', 1, 1);
+      INSERT INTO sources (kind, title, content, workspace_id, added_at)
+        VALUES ('pdf', 'A source', 'body', 'ws-b', 1);
+    `)
+    const pageB = raw().exec(`SELECT id FROM sources WHERE title = 'A source'`)[0]
+    return { sourceId: String(pageB?.values?.[0]?.[0] ?? '1') }
+  }
+
+  function recognize(ownerType: string, ownerId: string) {
+    inkSearch.setInkSearchOptIn({ ownerType, ownerId, enabled: true })
+    savePage({ ownerType, ownerId, pageNo: 0, width: 100, height: 100, authorId: 'u' }, { now })
+    inkSearch.saveRecognizedPage({
+      ownerType,
+      ownerId,
+      pageNo: 0,
+      text: 'workspace handwriting',
+      confidence: 0.9,
+      modelVersion: 'm1',
+    })
+  }
+
+  it('returns a page-owned notebook to its own workspace and not to another', () => {
+    seed()
+    recognize('page', 'page-a')
+
+    expect(inkSearch.listSearchableInk({ workspaceId: 'ws-a' }).map((p) => p.ownerId)).toEqual([
+      'page-a',
+    ])
+    expect(inkSearch.listSearchableInk({ workspaceId: 'ws-b' })).toEqual([])
+  })
+
+  it('returns a source-owned notebook to its own workspace and not to another', () => {
+    const { sourceId } = seed()
+    recognize('source', sourceId)
+
+    expect(inkSearch.listSearchableInk({ workspaceId: 'ws-b' }).map((p) => p.ownerId)).toEqual([
+      sourceId,
+    ])
+    expect(inkSearch.listSearchableInk({ workspaceId: 'ws-a' })).toEqual([])
+  })
+
+  it('does not hand a workspace the ink of an owner it cannot place', () => {
+    seed()
+    recognize('note', 'n1')
+
+    expect(inkSearch.listSearchableInk({ workspaceId: 'ws-a' })).toEqual([])
+    expect(inkSearch.listSearchableInk({ install: true }).map((p) => p.ownerId)).toContain('n1')
   })
 })

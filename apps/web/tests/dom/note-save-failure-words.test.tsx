@@ -5,6 +5,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useNoteEditorSession } from '@/lib/use-note-editor-session'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 afterEach(() => cleanup())
 
@@ -32,7 +34,9 @@ describe('a failed note save', () => {
       await result.current.saveNow()
     })
     expect(result.current.state.error).toBe(
-      "Couldn't save your note. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+      `${s4En['s4.el.failure.writeTitle']!.replace('{what}', failureWhatEn['failure.what.note']!)} ${
+        s4En['s4.el.failure.recovery.server']!
+      }`,
     )
     expect(result.current.state.error).not.toContain('SQLITE')
   })

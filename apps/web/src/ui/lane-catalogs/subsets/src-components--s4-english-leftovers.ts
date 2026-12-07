@@ -63,7 +63,6 @@ registerLaneCatalogs({
     "s4.el.probe.digest.rejected": "skipped as {reason}: its own filter said no to this event",
     "s4.el.probe.digest.typeMismatch.label": "The event type is not the one it wants",
     "s4.el.probe.digest.typeMismatch.value": "skipped as type-mismatch",
-    "s4.el.probe.error": "The probe could not be answered.",
     "s4.el.probe.exposure.bound": "Bound to ⁨{host}:{port}⁩",
     "s4.el.probe.exposure.exposed": "beyond loopback, so another machine can reach this port",
     "s4.el.probe.exposure.loopback": "loopback only, so the exposed-bind warning cannot fire here",

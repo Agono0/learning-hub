@@ -140,7 +140,7 @@ export const decks = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('decks_name_idx').on(t.name)],
+  (t) => [uniqueIndex('decks_workspace_name_idx').on(t.workspaceId, t.name)],
 )
 
 /**

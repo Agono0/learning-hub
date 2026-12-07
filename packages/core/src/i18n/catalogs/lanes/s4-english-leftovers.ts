@@ -509,8 +509,9 @@ export const en: Record<string, string> = {
   's4.el.failure.what.decks': 'your decks',
   's4.el.failure.recovery.offline':
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
-  's4.el.failure.recovery.server':
-    'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
+  // One clause that does not name the action: this is the default remedy for every
+  // server-classified failure, and it sits beside a retry control that already says "Try again".
+  's4.el.failure.recovery.server': 'Wait a moment.',
   // A 404 is not a slow server: the item is gone, so retrying the same write cannot help.
   // The words follow the classification in packages/core/src/errors ("Go back and try again...").
   's4.el.failure.recovery.not_found':
@@ -532,8 +533,9 @@ export const en: Record<string, string> = {
     'Refresh to see the newest version, then make your change again.',
   's4.el.failure.recovery.too_large':
     'Make it smaller or split it, then try again. Retrying as it is will not help.',
-  's4.el.failure.recovery.unknown':
-    'Try again. If it repeats, copy the details below and report it.',
+  // The same rule as `recovery.server`: the retry control beside the sentence is the one place the
+  // action is named, so the sentence keeps only the part the control cannot say.
+  's4.el.failure.recovery.unknown': 'If it repeats, copy the details below and report it.',
 
   // ---- the taxonomy's own titles: a crash callout names the failure itself, not the action ----
   // Each English value is core's `COPY[code].title` character for character (pinned by

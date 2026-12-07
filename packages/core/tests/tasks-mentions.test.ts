@@ -7,7 +7,7 @@ import {
   DEFAULT_MENTION_CONFIG,
   escapeAtSigns,
   extractMentions,
-  mentionConfigSchema,
+  resolveMentionConfig,
   unescapeAtSigns,
   validateMentions,
 } from '../src/tasks/mentions'
@@ -28,7 +28,7 @@ describe('extractMentions', () => {
   })
 
   it('unknown names return marked unknown when the config allows', () => {
-    const cfg = mentionConfigSchema.parse({ onlyKnownNames: false })
+    const cfg = resolveMentionConfig({ onlyKnownNames: false })
     const mentions = extractMentions('hi @stranger', cfg, NAMES)
     expect(mentions).toEqual([
       { name: 'stranger', known: false, raw: '@stranger', start: 3, end: 12 },
@@ -38,14 +38,14 @@ describe('extractMentions', () => {
   it('project mentions follow their own toggle (off by default)', () => {
     const note = 'ask @ana and @+web'
     expect(extractMentions(note, DEFAULT_MENTION_CONFIG, NAMES)).toHaveLength(1)
-    const cfg = mentionConfigSchema.parse({ projects: true })
+    const cfg = resolveMentionConfig({ projects: true })
     const withProjects = extractMentions(note, cfg, NAMES)
     expect(withProjects.map((m) => m.raw)).toEqual(['@ana', '@+web'])
     expect(withProjects[1]).toMatchObject({ name: 'web', known: false })
   })
 
   it('prefix toggles disable people mentions entirely', () => {
-    const cfg = mentionConfigSchema.parse({ people: false, projects: true })
+    const cfg = resolveMentionConfig({ people: false, projects: true })
     expect(extractMentions('ask @ana and @+web', cfg, NAMES).map((m) => m.raw)).toEqual(['@+web'])
   })
 

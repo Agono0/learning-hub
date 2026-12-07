@@ -18,12 +18,14 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_cap_capture_organize } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s6m_inbox } from '@learning-hub/core/i18n/catalogs/lanes/s6m-inbox'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'a16-destructive': en_a16_destructive,
   'cap-capture-organize': en_cap_capture_organize,
   'failure-what': en_failure_what,
   'l6-learning-capture': en_l6_learning_capture,

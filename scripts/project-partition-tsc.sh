@@ -279,10 +279,10 @@ usage = resource.getrusage(resource.RUSAGE_CHILDREN)
 code = proc.returncode
 if code < 0:
     code = 128 + (-code)  # a signal is reported the way a shell reports it: 137 = SIGKILL
-print(f"exit={code} wall={time.time()-start:.1f}s peakRSS={usage.ru_maxrss//1024}MB")
+print(f"tsc_exit={code} wall={time.time()-start:.1f}s peakRSS={usage.ru_maxrss//1024}MB")
 PY
 )
-  code=$(printf '%s' "$stats" | sed -n 's/.*exit=\([0-9]*\).*/\1/p')
+  code=$(printf '%s' "$stats" | sed -n 's/.*tsc_exit=\([0-9]*\).*/\1/p')
   peak=$(printf '%s' "$stats" | sed -n 's/.*peakRSS=\([0-9]*\)MB.*/\1/p')
   program=$(grep -cE '\.(ts|tsx)$' "$out" || true)
   rm -rf "$cfgdir"
@@ -373,7 +373,13 @@ if [ "$misscount" -gt 0 ]; then
   echo "project files no partition covered:"; printf '%s\n' "$missing"; shortfall=1
 fi
 rm -f "$covered" "$showconfig"
-if [ "$type_err" -eq 1 ]; then exit 1; fi
-if [ "$killed" -eq 1 ]; then exit 4; fi
-if [ "$shortfall" -eq 1 ]; then exit 3; fi
-exit 0
+if [ "$type_err" -eq 1 ]; then final=1
+elif [ "$killed" -eq 1 ]; then final=4
+elif [ "$shortfall" -eq 1 ]; then final=3
+else final=0
+fi
+# One line that answers both questions a reader asks of this run: what it checked, and what it did
+# not. The partition lines carry `tsc_exit=`, the compiler's own code for one partition; quoting that
+# as the run's verdict is how "six files compiled" became "the typecheck passed" (#3846's shape).
+echo "verdict: partitions=$partitions completed=$completed/$partitions files_checked=$files_checked/$total uncovered=$((total - files_checked)) type_errors=$type_err killed=$did_not_fit exit=$final"
+exit "$final"

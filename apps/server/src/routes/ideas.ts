@@ -90,7 +90,7 @@ const createIdeaLinkSchema = z.object({
   fromIdeaId: z.number().int().positive(),
   toIdeaId: z.number().int().positive(),
   type: z.enum(IDEA_LINK_TYPES).default('related'),
-  context: z.string().max(1000).optional(),
+  context: z.string().max(IDEA_LIMITS.linkContextMax).optional(),
 })
 
 /** POST /ideas {title, content?, tags?, stage?, linkedTo?} — capture an idea into the inbox (stage: seed by default). */

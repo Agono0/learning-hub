@@ -14,6 +14,7 @@ registerLaneCatalogs({
     "l6x.excerpts.missingMeta": "Missing {fields}",
     "l6x.excerpts.moved": "The quote moved in the source.",
     "l6x.excerpts.orphan": "The quoted text is no longer in the source.",
+    "l6x.excerpts.pinPickerLabel": "Quote to pin",
     "l6x.excerpts.stale": "The source text has changed since you quoted it.",
     "l6x.excerpts.tooLong": "That selection is {chars} characters. A quote can be up to {max}.",
   },

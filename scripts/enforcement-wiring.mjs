@@ -10,15 +10,17 @@
  * So the answer is measured instead. For each control, this script finds the export that would
  * enforce it, then asks whether any production file outside the module that owns it imports that
  * export. When someone wires the enforcement, the next run of this script flips the answer, and the
- * screen follows - nobody has to trust their memory. `apps/web/tests/enforcement-wiring.test.ts`
+ * screen follows - nobody has to trust their memory. `apps/web/tests/compliance-panel-module.test.ts`
  * recomputes the same thing and fails if the generated file is stale.
  *
- *   npx tsx scripts/enforcement-wiring.mjs
+ *   npx tsx scripts/enforcement-wiring.mjs           # write
+ *   node scripts/enforcement-wiring.mjs --check      # exit 1 when stale, write nothing
  *
  * Writes `packages/core/src/admin/enforcement-wiring.generated.ts`. No dependencies, no build step.
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import * as prettier from 'prettier'
 import { join, relative } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -110,8 +112,8 @@ const body = `/**
  * For each control the compliance checklist can report, whether the export that enforces it is
  * imported by any production file outside the module that owns it. \`wired: false\` means the policy
  * can be stored and nothing reads it on a request path, so the checklist says partial rather than
- * on. Regenerate with \`npx tsx scripts/enforcement-wiring.mjs\`; a test fails when this file is
- * stale.
+ * on. Regenerate with \`npx tsx scripts/enforcement-wiring.mjs\`; \`apps/web/tests/compliance-panel-module.test.ts\`
+ * recomputes it and fails when this file is stale.
  */
 export interface EnforcementWiring {
   /** The checklist item this row answers for. */
@@ -136,7 +138,41 @@ export function enforcementWired(item: EnforcementWiring['item']): boolean {
 }
 `
 
-writeFileSync(join(ROOT, OUT), body)
+const args = process.argv.slice(2)
+const known = new Set(['--check', '--write'])
+const unknown = args.filter((arg) => !known.has(arg))
+if (unknown.length) {
+  console.error(
+    `enforcement-wiring: unknown flag ${unknown.join(' ')}. This script knows --check and --write, and nothing else: it used to ignore whatever it was given and write the file anyway, so a "wiring check rc=0" line could be a report about a flag nobody implemented.`,
+  )
+  process.exit(2)
+}
+if (args.includes('--check') && args.includes('--write')) {
+  console.error('enforcement-wiring: --check and --write are different jobs; ask for one.')
+  process.exit(2)
+}
+
+const target = join(ROOT, OUT)
+// Written the way prettier writes it, so the checked-in file and the check agree. The committed file
+// has always been formatted; a generator that compares its own raw JSON.stringify output against a
+// formatted file reports drift that is only quoting and trailing commas.
+const text = await prettier.format(body, {
+  ...(await prettier.resolveConfig(target)),
+  filepath: target,
+})
+const current = existsSync(target) ? readFileSync(target, 'utf8') : null
+if (args.includes('--check')) {
+  if (current === text) {
+    console.log(`enforcement wiring: current (${rows.length} control(s), ${files.length} production file(s) read)`)
+    process.exit(0)
+  }
+  console.error(
+    `enforcement wiring: stale - ${OUT} does not match a fresh run. Regenerate with npx tsx scripts/enforcement-wiring.mjs and review the diff: a control's wired flag moves when someone wires or unwires the export that enforces it.`,
+  )
+  process.exit(1)
+}
+
+writeFileSync(target, text)
 console.log(
   `enforcement wiring: ${rows.map((r) => `${r.item}=${r.wired ? 'wired' : 'stored-only'}`).join(', ')}`,
 )

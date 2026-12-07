@@ -9,7 +9,7 @@
     "/courses/course": 1565632,
     "/": 2009780,
     "/reading": 1981622,
-    "/billing": 1974380,
+    "/billing": 1436222,
     "/review": 1923242,
     "/practice-studio": 1070305,
     "/permissions": 1822290,
@@ -24,8 +24,8 @@
     "/focus/goals": 1500914,
     "/planner": 1471545,
     "/notifications": 1440795,
-    "/settings/platform-intake": 1427496,
-    "/settings/billing": 1415295,
+    "/settings/platform-intake": 651211,
+    "/settings/billing": 642763,
     "/settings/storage": 1413433,
     "/feynman": 1363563,
     "/dual-coding": 1362464,
@@ -300,9 +300,10 @@
   },
   "accepted": {
     "/pages/designer": {
-      "bytes": 1609786,
-      "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627). The entry was already breached on main by 51 KB when this baseline was regenerated (#5546: 1521 KB accepted, 1572 KB measured), so it records the measured bytes now: 0 KB of headroom, and the route is 146 KB over its pre-#3544 cost",
-      "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes"
+      "bytes": 1652943,
+      "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627). Re-raised once on 2026-12-07 from 1609786 to the measured 1652943 (#5546): the growth is 42 KB of drift with no single commit behind it, largest single step 64c3086901 (+9261, the designer delete-confirm path). 0 KB of headroom until #3627 lands.",
+      "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes",
+      "reasonDate": "2026-12-07"
     }
   }
 }

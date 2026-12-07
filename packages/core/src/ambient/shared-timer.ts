@@ -119,7 +119,12 @@ export type TimerResult =
 export const MIN_BLOCK_MS = 60_000
 export const MAX_BLOCK_MS = 4 * 60 * 60_000
 
-/** Wire schema for a stored room timer, so a corrupt value is rejected on the way in. */
+/**
+ * Wire schema for a stored room timer, so a corrupt value is rejected on the way in.
+ *
+ * #6305 deleted this as "a schema nothing parsed". It is parsed: `online/index.ts` composes it into
+ * `roomStateSchema` as a defaulted field, and the module crashed on load without it. Restored.
+ */
 export const sharedTimerSchema = z.object({
   status: z.enum(['idle', 'running', 'paused', 'ended']),
   startedAtMs: z.number().nullable(),

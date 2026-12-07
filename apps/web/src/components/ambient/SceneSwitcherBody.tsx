@@ -13,6 +13,7 @@
  */
 
 import { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { hiddenScenesInOrder, visibleScenes } from '@learning-hub/core/ambient/scene-hidden'
 import { type Scene } from '@learning-hub/core/ambient/scene'
@@ -76,9 +77,13 @@ export function SceneSwitcherBody({
             {t('ambient.scenes.loading')}
           </p>
         ) : list.isError ? (
-          <p role="alert" className="col-span-full px-1 py-2 text-xs text-danger-text">
-            {t('ambient.scenes.error')}
-          </p>
+          <div className="col-span-full px-1 py-2">
+            <LocalizedLoadFailure
+              error={list.error}
+              what={t('failure.what.ambientScenes')}
+              onRetry={() => void list.refetch()}
+            />
+          </div>
         ) : shown.length === 0 ? (
           <p className="col-span-full px-1 py-2 text-xs text-tertiary">
             {t('ambient.scenes.empty')}

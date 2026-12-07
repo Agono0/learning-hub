@@ -507,8 +507,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.what.decks': 'مجموعاتك',
   's4.el.failure.recovery.offline':
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
-  's4.el.failure.recovery.server':
-    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
+  's4.el.failure.recovery.server': 'استنى لحظة.',
   's4.el.failure.recovery.not_found':
     'ارجع وحدّث القائمة. لو استمرت المشكلة، يمكن العنصر يكون اتشال.',
   's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
@@ -525,7 +524,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.conflict': 'حدّث الصفحة لترى أحدث نسخة ثم أعد إجراء تغييرك.',
   's4.el.failure.recovery.too_large':
     'صغّره أو قسّمه ثم أعد المحاولة. لن تفيد إعادة المحاولة كما هو.',
-  's4.el.failure.recovery.unknown': 'أعد المحاولة. إن تكرر الأمر فانسخ التفاصيل أدناه وأبلغ عنه.',
+  's4.el.failure.recovery.unknown': 'لو اتكرر، انسخ التفاصيل اللي تحت وبلّغ عنه.',
 
   // ---- عناوين الأخطاء نفسها: تنبيه العطل يسمّي الفشل لا الإجراء ----
   's4.el.failure.title.offline': 'أنت غير متصل بالإنترنت',

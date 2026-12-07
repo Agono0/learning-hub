@@ -49,8 +49,11 @@ export const PUT = withRoute(async (req: Request) => {
   const writes: Partial<Record<ActorPreferenceKey, string>> = {}
   if (body.theme !== undefined) writes.theme = body.theme
   if (body.hapticsEnabled !== undefined) writes.hapticsEnabled = String(body.hapticsEnabled)
+  // The schema takes `null` as the way to clear the list, and the read type is `string[] | null`,
+  // so the stored value is what the caller wrote. A `null` here used to become `[]`, which made
+  // "cleared" and "empty" the same answer and silently changed the value the client sent.
   if (body.sidebarCollapsedGroups !== undefined)
-    writes.sidebarCollapsedGroups = JSON.stringify(body.sidebarCollapsedGroups ?? [])
+    writes.sidebarCollapsedGroups = JSON.stringify(body.sidebarCollapsedGroups)
   if (Object.keys(writes).length === 0)
     throw new ApiError(400, 'No preference named', undefined, 'empty_patch')
   writeActorPreferences(principal.actorId, writes)

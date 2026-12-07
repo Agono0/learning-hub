@@ -3,6 +3,7 @@
  * and unlock evaluations citing Clear's immediate rewards and Ryan & Deci's SDT competence.
  */
 import { and, eq, gte, lt, lte, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   ACHIEVEMENTS,
   achievementProgress,
@@ -140,7 +141,7 @@ export function getOrCreateDailyQuests(
       and(
         gte(revlog.reviewedAt, start),
         lt(revlog.reviewedAt, end),
-        sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+        notUndoneReview(revlog.id),
       ),
     )
     .all()
@@ -279,7 +280,7 @@ export function getAchievementStats(
   const [reviewCount] = db
     .select({ n: sql<number>`count(*)` })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .all()
 
   const [streakRow] = db.select().from(streaks).limit(1).all()

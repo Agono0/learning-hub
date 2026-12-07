@@ -12,6 +12,7 @@
  */
 
 import type { EnvironmentArchetype, SpatialLocus, SpatialVector3 } from './types'
+import { isCorrectGrade } from '../grades'
 
 export interface WallSegment {
   id: string
@@ -799,7 +800,7 @@ export class PalaceReviewSession {
    */
   public getSummary(): {
     totalReviewed: number
-    accuracyPct: number // % of rating >= 3 (Good/Easy)
+    accuracyPct: number // % of reviews that counted as correct (isCorrectGrade: Good/Easy)
     averageLatencyMs: number
     durationSeconds: number
   } {
@@ -813,7 +814,7 @@ export class PalaceReviewSession {
       }
     }
 
-    const correctCount = this.recallHistory.filter((r) => r.rating >= 3).length
+    const correctCount = this.recallHistory.filter((r) => isCorrectGrade(r.rating)).length
     const totalLatency = this.recallHistory.reduce((sum, r) => sum + r.latencyMs, 0)
 
     return {

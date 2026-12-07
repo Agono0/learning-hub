@@ -15,24 +15,34 @@
  * (Windows `GetSystemPowerStatus`, Android `ACTION_BATTERY_CHANGED`) and this
  * module owns the decision.
  */
-import { z } from 'zod'
-
 /**
  * Battery percentage at or below which a battery-powered session force-unlocks.
  * 15% ≈ "minutes left" on most hardware; deliberately generous to safety.
  */
 export const DEFAULT_BATTERY_UNLOCK_THRESHOLD = 15
 
-/** One battery reading from the native monitor (percent 0–100 + power state). */
-export const batteryStatusSchema = z.object({
-  /** Battery percentage, 0–100 (rounded by the native reader). */
-  levelPct: z.number().int().min(0).max(100),
+/** One battery reading from the native monitor (percent 0-100 + power state). */
+export interface BatteryStatus {
+  /** Battery percentage, 0-100 (rounded by the native reader). */
+  levelPct: number
   /** True when the device is plugged in (AC or USB). */
-  pluggedIn: z.boolean(),
-})
+  pluggedIn: boolean
+}
 
-/** The parsed {@link batteryStatusSchema} shape. */
-export type BatteryStatus = z.infer<typeof batteryStatusSchema>
+/**
+ * The bounds `batteryStatusSchema` enforced, kept as a predicate: a whole
+ * percentage inside 0-100 and a real boolean. A reading that fails is junk from
+ * a sensor, which is why the caller treats it as "no decision" rather than an
+ * error.
+ */
+function isBatteryStatus(value: BatteryStatus): boolean {
+  return (
+    Number.isInteger(value.levelPct) &&
+    value.levelPct >= 0 &&
+    value.levelPct <= 100 &&
+    typeof value.pluggedIn === 'boolean'
+  )
+}
 
 /**
  * The M2-19 decision: should the running session force-unlock on battery?
@@ -48,8 +58,7 @@ export function shouldAutoUnlockBattery(
   pluggedIn: boolean,
   thresholdPct: number = DEFAULT_BATTERY_UNLOCK_THRESHOLD,
 ): boolean {
-  const parsed = batteryStatusSchema.safeParse({ levelPct, pluggedIn })
-  if (!parsed.success) return false
+  if (!isBatteryStatus({ levelPct, pluggedIn })) return false
   if (typeof thresholdPct !== 'number' || !Number.isFinite(thresholdPct) || thresholdPct < 0) {
     return false
   }

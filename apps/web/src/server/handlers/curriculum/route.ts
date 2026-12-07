@@ -18,8 +18,9 @@ import {
   parseGeneratedCourse,
 } from '@learning-hub/core/curriculum/pedagogy'
 import { XP_REWARDS } from '@learning-hub/core/xp'
+import { normalizeCourseLanguage } from '@learning-hub/core/courses/language'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
-import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { ApiError, aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../reading/_workspace'
@@ -30,7 +31,26 @@ const generateSchema = z.object({
   depth: z.string().max(100).optional(),
   /** Manual (non-AI) course structure — validated with the same schema the AI output must satisfy. */
   manual: z.unknown().optional(),
+  /**
+   * The language the author states for the course, filled by the client from its own interface
+   * language. Optional: a course with no stated language reads as "not stated" and the `language`
+   * action corrects it later, which is better than writing a guess onto content (#3306).
+   */
+  language: z.string().trim().max(35).optional(),
 })
+
+/**
+ * The language tag the request states, or null. A tag that is not a well formed one is refused
+ * rather than stored: the column is read back by `contentDirection` and shown as the course's
+ * language, so a junk value is worse than none.
+ */
+function statedLanguage(value: string | undefined): string | null {
+  if (value === undefined) return null
+  const tag = normalizeCourseLanguage(value)
+  if (tag === null)
+    throw new ApiError(400, 'That is not a language tag', undefined, 'invalid_language')
+  return tag
+}
 
 const patchLessonSchema = z.object({
   lessonId: z.number().int().positive('lessonId required'),
@@ -83,9 +103,10 @@ export const POST = withRoute(async (req: Request) => {
 
   // Manual path: { manual: GeneratedCourse } — no AI involved, same validation
   // and persistence as generated output (Bloom-verb rule included).
+  const language = statedLanguage(body.language)
   if (body.manual !== undefined) {
     const parsed = parseGeneratedCourse(body.manual)
-    const ids = await insertGeneratedCourse(parsed, principal.actorId)
+    const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
     return Response.json({ ok: true, mode: 'manual', ...ids, course: parsed })
   }
 
@@ -132,7 +153,7 @@ export const POST = withRoute(async (req: Request) => {
     return aiErrorResponse(e)
   }
   const parsed = parseGeneratedCourse(raw)
-  const ids = await insertGeneratedCourse(parsed, principal.actorId)
+  const ids = await insertGeneratedCourse(parsed, principal.actorId, language)
   return Response.json({ ok: true, ...ids, course: parsed })
 })
 

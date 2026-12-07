@@ -10,6 +10,7 @@ export const en: Record<string, string> = {
   'l6x.excerpts.moved': 'The quote moved in the source.',
   'l6x.excerpts.orphan': 'The quoted text is no longer in the source.',
   'l6x.excerpts.missingMeta': 'Missing {fields}',
+  'l6x.excerpts.pinPickerLabel': 'Quote to pin',
   'l6x.excerpts.counts':
     '{count, plural, zero {no quotes} one {# quote} two {# quotes} few {# quotes} many {# quotes} other {# quotes}}',
 }

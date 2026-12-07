@@ -16,11 +16,11 @@ import {
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { checkinHabit, createHabit, db, getHabit, habitLogs, listHabits } from '@learning-hub/db'
+import { habitContextFor, getHabitPlan, listHabitEntries } from '@learning-hub/db/repos/habit-plans'
 import { dayKey, eventBus, validateHabit } from '@learning-hub/core'
+import { computeHabitStreak, type HabitEntryState } from '@learning-hub/core/habits/streak'
 import { jsonError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
-
-const DAY_MS = 86_400_000
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -70,22 +70,15 @@ const habitHistoryQuerySchema = z.object({
 
 // ── Handlers ────────────────────────────────────────────────────────────────
 
-/**
- * Current-streak walk over a habit's logged day keys (YYYY-MM-DD): today only
- * counts once logged, otherwise the streak counts back from yesterday. Steps
- * are exact 86_400_000 ms over UTC date strings, so no DST drift. Same math as
- * the MCP habit_list tool — one definition per host.
- */
-function currentStreak(logDates: string[], today: string): number {
-  const logSet = new Set(logDates)
-  let cursor = new Date(today)
-  if (!logSet.has(today)) cursor = new Date(cursor.getTime() - DAY_MS)
-  let streak = 0
-  while (logSet.has(cursor.toISOString().slice(0, 10))) {
-    streak++
-    cursor = new Date(cursor.getTime() - DAY_MS)
-  }
-  return streak
+/** Logged days as core entries, with the states habit_entries records winning per day. */
+function habitStreakEntries(
+  logDates: readonly string[],
+  stored: readonly { localDate: string; state: HabitEntryState }[],
+): { localDate: string; state: HabitEntryState }[] {
+  const byDate = new Map<string, HabitEntryState>()
+  for (const date of logDates) byDate.set(date, 'done')
+  for (const entry of stored) byDate.set(entry.localDate, entry.state)
+  return [...byDate.entries()].map(([localDate, state]) => ({ localDate, state }))
 }
 
 /** GET /habits?all=1&tzOffset=N — habits in chain order with streaks, stages, today state. */
@@ -106,7 +99,19 @@ async function getHabits(_req: IncomingMessage, res: ServerResponse, url: URL): 
       response: h.response,
       reward: h.reward,
       anchor: h.anchor,
-      currentStreak: currentStreak(h.logDates, result.today),
+      // The streak is core's (packages/core/src/habits/streak.ts): a timesPerWeek habit, a paused
+      // range and a repaired day all change what counts, and the web insights page already asks
+      // that function. A consecutive-day walk here answered a different question for the same
+      // habit on a different host.
+      //
+      // The entries are the union of both tables: a plain check-in lives in habit_logs and counts
+      // as done, while habit_entries carries the states a check-in cannot express (repaired,
+      // skipped). habit_entries wins where a day is in both, because that is the later record.
+      currentStreak: computeHabitStreak(
+        habitContextFor(h.createdAt, getHabitPlan(h.id)),
+        habitStreakEntries(h.logDates, listHabitEntries(h.id)),
+        result.today,
+      ).current,
       todayDone: h.todayDone,
       stage: h.solidifying.stage,
       totalLoggedDays: h.solidifying.days,
