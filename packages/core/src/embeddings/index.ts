@@ -5,17 +5,14 @@
  * product, euclidean distance) and top-K ranked search across high-dimensional
  * embeddings (e.g. 384-dim all-MiniLM-L6-v2 or 512-dim multilingual models).
  */
-import { z } from 'zod'
+export type EmbeddingModel = 'all-MiniLM-L6-v2' | 'bge-small-en-v1.5' | 'custom'
 
-export const embeddingModelSchema = z.enum(['all-MiniLM-L6-v2', 'bge-small-en-v1.5', 'custom'])
-export type EmbeddingModel = z.infer<typeof embeddingModelSchema>
-
-export const vectorEmbeddingSchema = z.object({
-  id: z.number().int().positive(),
-  vector: z.array(z.number()),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-})
-export type VectorEmbedding = z.infer<typeof vectorEmbeddingSchema>
+/** A stored vector and whatever metadata came with it. */
+export interface VectorEmbedding {
+  id: number
+  vector: number[]
+  metadata?: Record<string, unknown>
+}
 
 export interface SimilarityMatch<T = unknown> {
   id: number

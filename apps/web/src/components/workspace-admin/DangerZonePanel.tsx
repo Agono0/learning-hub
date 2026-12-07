@@ -78,6 +78,8 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
       setState(deleteState)
       setPages(pageList.workspaces ?? [])
       setLoadFailed(false)
+      // The sentence belongs to the read that failed; a read that answered is not that failure.
+      setError(null)
     } catch {
       setError(t('l7.admin.common.error'))
       setLoadFailed(true)
@@ -115,6 +117,9 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
     return (
       <div className="space-y-4">
         <Callout tone="danger">{error ?? t('l7.admin.common.error')}</Callout>
+        <Button variant="secondary" onClick={() => void load()}>
+          {t('l7.admin.common.retry')}
+        </Button>
         <Panel title={t('l7.admin.danger.workspace.title')}>
           <Callout tone="warning">{t('l7.admin.danger.workspace.missing')}</Callout>
         </Panel>

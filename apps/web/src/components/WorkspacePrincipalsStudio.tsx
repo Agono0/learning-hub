@@ -104,25 +104,27 @@ export function WorkspacePrincipalsStudio() {
   // save shows could never be reached.
   const editing = roleChange !== null || removing !== null
 
-  useEffect(() => {
-    let alive = true
-    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
-      .then((body) => {
-        if (!alive) return
-        const list = body.workspaces ?? []
-        setWorkspaces(list)
-        setWorkspaceId((cur) => cur || (list[0]?.id ?? ''))
-      })
-      .catch((err: unknown) => {
-        if (!alive) return
-        const status = apiFailureStatus(err)
-        setRefused(status === 401 || status === 403)
-        setFailed(true)
-      })
-    return () => {
-      alive = false
+  // A retry has to re-run the read that failed. The member list and the workspace list are two
+  // reads and the panel cannot tell which one failed, so it runs both: `loadWorkspaces` re-runs the
+  // workspace read, `load` re-runs the members. The retry calls the readers rather than bumping a
+  // counter the effect would have to depend on: a dependency the effect never reads is a hooks-gate
+  // finding, and the counter bought nothing the call does not.
+  const loadWorkspaces = useCallback(async () => {
+    try {
+      const body = await apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
+      const list = body.workspaces ?? []
+      setWorkspaces(list)
+      setWorkspaceId((cur) => cur || (list[0]?.id ?? ''))
+    } catch (err: unknown) {
+      const status = apiFailureStatus(err)
+      setRefused(status === 401 || status === 403)
+      setFailed(true)
     }
   }, [])
+
+  useEffect(() => {
+    void loadWorkspaces()
+  }, [loadWorkspaces])
 
   // The seat cap belongs to the plan, so it comes from the billing summary, which reports it as
   // `seats.limit` (null when the plan sets no limit). A refusal leaves the cap unknown, not zero.
@@ -166,6 +168,7 @@ export function WorkspacePrincipalsStudio() {
         `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
       )
       setPrincipals(list.principals ?? [])
+      setFailed(false)
     } catch {
       setFailed(true)
       setPrincipals([])
@@ -175,6 +178,16 @@ export function WorkspacePrincipalsStudio() {
   useEffect(() => {
     void load()
   }, [load])
+
+  // Members stay null while this runs, so the panel shows its skeleton rather than an empty list:
+  // a retry that has not answered yet is not a member list with nobody in it.
+  const retry = useCallback(() => {
+    setFailed(false)
+    setRefused(false)
+    setPrincipals(null)
+    void loadWorkspaces()
+    void load()
+  }, [load, loadWorkspaces])
 
   /**
    * A write from a panel whose actor has just been narrowed is refused here rather than sent: the
@@ -288,6 +301,11 @@ export function WorkspacePrincipalsStudio() {
         <Callout tone="danger">
           {refused ? t('principals.refused.ownerOnly') : t('principals.failed')}
         </Callout>
+        {refused ? null : (
+          <Button variant="secondary" onClick={retry}>
+            {t('principals.retry')}
+          </Button>
+        )}
       </div>
     )
   }
