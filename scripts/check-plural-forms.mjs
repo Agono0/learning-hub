@@ -24,6 +24,18 @@
  *    rule would enforce English grammar on Arabic and bury the 7 real findings
  *    under 526 pieces of noise. The reference is the English value, always.
  *
+ * **What this check cannot see, and now reports.** The rule above reads four
+ * placeholder names as counts. A count that arrives in `{shown}`, `{asked}` or
+ * any other name is invisible to it however many nouns follow: "أكثر {shown}
+ * سؤالا" is a count and a counted noun, and the rule says nothing (#6849). So the
+ * run also prints `unclassified`: every Arabic value that carries a placeholder
+ * and no plural block, whatever the placeholder is called, minus the allowlist.
+ * That is a **list, not a verdict** - each entry is either a counted noun to fix
+ * or a placeholder that is not a count and belongs in the allowlist with a
+ * reason. It does not fail the run: the classification is the work, and a gate
+ * that fails on a list nobody has classified teaches the tree to ignore it.
+ * `--list-unclassified` prints every entry rather than the first ten.
+ *
  * A message that genuinely does not inflect ("عرض أول {count} من {total}") goes
  * in scripts/plural-allowlist.json with the reason. Anything else not yet
  * rewritten sits in scripts/plural-baseline.json, which only shrinks: a new or
@@ -130,6 +142,25 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       })
     ) {
       process.exit(1)
+    }
+    // The name-based rule's blind spot, reported rather than enforced (#6849): any value with a
+    // placeholder and no plural block, whatever the placeholder is called.
+    const unclassified = Object.entries(ALL_AR)
+      .filter(
+        ([key, value]) =>
+          typeof value === 'string' &&
+          value.includes('{') &&
+          !value.includes('plural') &&
+          !(key in allowlist),
+      )
+      .map(([key]) => key)
+      .sort()
+    if (unclassified.length) {
+      const listed = process.argv.includes('--list-unclassified')
+      if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
+      console.log(
+        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block - a list to classify, not a failure. Each is a counted noun to fix or a non-count to allowlist with a reason${listed ? '' : ' (--list-unclassified to print them)'}`,
+      )
     }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
