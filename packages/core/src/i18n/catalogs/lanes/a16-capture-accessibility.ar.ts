@@ -2,7 +2,7 @@ export const ar: Record<string, string> = {
   'capture.a11y.command.savePage': 'احفظ هذه الصفحة في القارئ',
   'capture.a11y.result.saved': 'حُفظ {title} في {place}.',
   'capture.a11y.result.savedForLater': 'حُفظ لوقت لاحق. سيُرسل عند عودة الاتصال.',
-  'capture.a11y.result.cut': 'قُصّ إلى {kept} حرفًا.',
+  'capture.a11y.result.cut': 'قُصّ إلى {kept, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'capture.a11y.lastCapture.saved': 'آخر التقاط: {text}',
   'capture.a11y.lastCapture.failed': 'فشل آخر التقاط.',
   'capture.a11y.pairing.saved': 'حُفظ.',
@@ -17,7 +17,7 @@ export const ar: Record<string, string> = {
   'capture.a11y.alt.missing': 'لا يوجد نص بديل. أضف واحدًا لتكون الصورة مقروءة.',
   'capture.a11y.sheet.shareTarget':
     '{name}، {count, plural, zero {لا عناصر تمت مشاركتها} one {عنصر واحد تمت مشاركته} two {عنصران تمت مشاركتهما} few {# عناصر تمت مشاركتها} many {# عنصرًا تمت مشاركتها} other {# عنصر تمت مشاركتها}}.',
-  'capture.a11y.sheet.destination': 'الحفظ في {folder}. بداخلها {inside} مجلدات.',
+  'capture.a11y.sheet.destination': 'الحفظ في {folder}. بداخلها {inside, plural, zero {صفر مجلد} one {مجلد واحد} two {مجلدان} few {# مجلدات} many {# مجلدًا} other {# مجلد}}.',
   'capture.a11y.sheet.camera': 'التقط صورة بالكاميرا.',
   'capture.a11y.sheet.cameraReason':
     'تُستخدم الكاميرا للصورة التي تلتقطها الآن فقط. لا يُسجَّل شيء في الخلفية.',

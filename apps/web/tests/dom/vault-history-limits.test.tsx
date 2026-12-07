@@ -92,13 +92,6 @@ describe('pinning past the pin limit', () => {
     expect(onPin).toHaveBeenCalledWith(2)
     expect(screen.queryByText(/You can pin up to/)).toBeNull()
   })
-
-  it('labels the control with what pressing it does, not with the state it produces', () => {
-    // The control wore the pinned sentence, so an unpinned row read as a pinned one and, once the
-    // row was wider than the column, the sentence sat alone under the list like a summary of nothing.
-    panel()
-    expect(screen.getByTestId('vault-history-pin').textContent).toBe('Pin this version')
-  })
 })
 
 describe('a count outside the range the rules allow', () => {

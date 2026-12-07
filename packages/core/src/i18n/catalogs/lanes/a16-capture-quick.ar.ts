@@ -20,7 +20,7 @@ export const ar: Record<string, string> = {
   'capture.dictation.permissionDenied':
     'إذن الميكروفون مغلق. افتحه من إعدادات المتصفح، أو اكتب بدلًا منه.',
   'capture.dictation.start': 'إملاء',
-  'capture.dictation.trimmed': 'قُصّ إلى {limitChars} حرفًا. لم تُضف {removedChars} حرفًا.',
+  'capture.dictation.trimmed': 'قُصّ إلى {limitChars, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. لم يُضف {removedChars, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'capture.dictation.unsupported': 'الإملاء غير متاح في هذا المتصفح. اكتب بدلًا منه.',
   'capture.digest.sentence':
     '{total, plural, zero {لا عناصر في صندوقك.} one {عنصر واحد في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} two {عنصران في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} few {# عناصر في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} many {# عنصرًا في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} other {# عنصر في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.}}',
@@ -29,7 +29,7 @@ export const ar: Record<string, string> = {
   'capture.limit.wait':
     'عدد الالتقاطات كبير الآن. أعد المحاولة بعد {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'capture.lock.textOnly': 'الالتقاط النصي وحده يعمل من شاشة القفل.',
-  'capture.selection.trimmed': 'قُصّ التحديد إلى {limitChars} حرفًا. النص الكامل ما زال في الصفحة.',
+  'capture.selection.trimmed': 'قُصّ التحديد إلى {limitChars, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. النص الكامل ما زال في الصفحة.',
   'capture.undo.archived': 'أُرشف. يمكنك التراجع في أي وقت.',
   'capture.undo.deleted':
     'حُذف. يمكنك التراجع خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',

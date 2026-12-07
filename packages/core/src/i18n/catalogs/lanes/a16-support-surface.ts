@@ -167,18 +167,4 @@ export const en: Record<string, string> = {
   'support.crash.modeLabel': 'When a crash happens',
   'support.crash.settingsLine':
     'version, platform, event codes and a filtered stack trace; never a memory snapshot or the workspace id',
-  'support.checklist.corrupt.0': 'ask about a restore or an interrupted write',
-  'support.checklist.corrupt.1': 'offer the reset path',
-  'support.checklist.locked.0': 'say it is not a fault',
-  'support.checklist.locked.1': 'ask for the next unlock attempt',
-  'support.checklist.missing_device_key.0': 'offer an approved join',
-  'support.checklist.missing_device_key.1': 'offer the recovery key path',
-  'support.checklist.no_key_no_code.0': 'state plainly that the contents cannot be recovered',
-  'support.checklist.no_key_no_code.1': 'offer the reset',
-  'support.checklist.quota.0': 'say it is not an unlock fault',
-  'support.checklist.quota.1': 'point at the storage settings',
-  'support.checklist.unsupported_version.0': 'ask the person to update the app',
-  'support.checklist.unsupported_version.1': 'do not reset',
-  'support.checklist.wrong_key.0': 'guide to the recovery key',
-  'support.checklist.wrong_key.1': 'check for a second device',
 }
