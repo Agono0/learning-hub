@@ -202,13 +202,15 @@
     },
     {
       "path": ".github/workflows/native.yml",
-      "sha256": "8cb786faf2ac0544f263d9802e6acb47d1c18308f283895a888f953c2701587b",
+      "sha256": "3272c09082e2f7661a3ac52ceff5c2cb20dc99c992eaf8430df88f05557ec83f",
       "directScripts": [
         "android:build",
         "app:build",
         "web:tauri"
       ],
-      "directScriptPaths": [],
+      "directScriptPaths": [
+        "scripts/tauri-android.mjs"
+      ],
       "scriptClosure": [
         "--filter",
         "android:build",
@@ -582,7 +584,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "3f857a558cb77707caaeec89a88b0d8a11a9f4802297eed5592e416eb4502a47",
+      "sha256": "5773e5d8506f10a222b77356ff50930a07a3ad13a4243e3d2594027c7274448f",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -778,7 +780,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "5ac64d28568ab719de3c72a9d9189382f5752ba185b19f910e7a1709e6113d1b",
+      "sha256": "c944319b7466d8cc9c56d99fa3fb378cb9c70981c3269b3f0618556db2c4d83c",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -792,7 +794,7 @@
     },
     {
       "path": "scripts/check-load-failure-adoption.mjs",
-      "sha256": "741c093901525fe951b5cb274f43abd2d88a2cf943777102050de5952cf57ee9",
+      "sha256": "eb409ffab6a24ee86a700d478c37a47973e40c86c89d43bc51b577f698df422f",
       "directScriptReferences": [
         "check:load-failure"
       ]
