@@ -8,7 +8,7 @@
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 import { SearchBox } from '../../app/courses/lesson/LessonDiscussion'
 
@@ -61,6 +61,20 @@ describe('LessonDiscussion search', () => {
   it('keeps the no-results sentence for a search that answered', async () => {
     search()
     await screen.findByText('lmsd.search.empty')
+    expect(screen.queryByTestId('localized-load-failure')).toBeNull()
+  })
+
+  it('runs that search again when the retry is pressed', async () => {
+    fail = true
+    search()
+    await screen.findByTestId('localized-load-failure')
+    const before = (globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length
+    fail = false
+    fireEvent.click(within(screen.getByTestId('localized-load-failure')).getByRole('button'))
+    await screen.findByText('lmsd.search.empty')
+    expect((globalThis.fetch as unknown as { mock: { calls: unknown[] } }).mock.calls.length).toBe(
+      before + 1,
+    )
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })
