@@ -95,7 +95,6 @@
   "l6u.state.ready": "count-not-plural: {tabs} reads as a fixed form",
   "l6x.excerpts.fairUse": "count-not-plural: {words} reads as a fixed form",
   "l6x.excerpts.tooLong": "count-not-plural: {chars} reads as a fixed form",
-  "l7.admin.members.endDate.saved": "count-not-plural: {name} reads as a fixed form",
   "l7b.sessions.focusOn": "count-not-plural: {held} reads as a fixed form",
   "l7b.sessions.pace": "count-not-plural: {fast} reads as a fixed form",
   "l7f.extract.found": "count-not-plural: {seen} reads as a fixed form",
