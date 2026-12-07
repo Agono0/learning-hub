@@ -155,6 +155,7 @@ export function addBasicCard(
       content: { basic: { front, back } },
       due: (opts.now ?? new Date()).toISOString(),
       source: opts.source ?? 'automation',
+      workspaceId: deck.workspaceId,
     })
     .returning()
     .all()

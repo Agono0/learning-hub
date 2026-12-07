@@ -29,7 +29,7 @@ import {
 } from '@learning-hub/core/reading/note-review'
 import type { CiteFormat } from '@learning-hub/core/reading/cite'
 import { getDb, type LearningHubDB } from '../client'
-import { cards, highlights, notes, sources } from '../schema'
+import { cards, decks, highlights, notes, sources } from '../schema'
 import { createNote, getNoteDetail, updateNote } from './notes'
 
 type Opts = { db?: LearningHubDB; now?: Date; workspaceId?: string }
@@ -279,10 +279,17 @@ export function createCardFromNote(
     .all()[0]
   if (existing) return { cardId: existing.id, draft: built.draft, refusal: null }
 
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+
   const card = db
     .insert(cards)
     .values({
       deckId,
+      workspaceId: deck?.workspaceId ?? null,
       noteId,
       bulletId: built.draft.bulletId,
       type: 'basic',

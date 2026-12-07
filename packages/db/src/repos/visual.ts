@@ -125,12 +125,18 @@ export function batchCreateOcclusionCards(
   const nowIso = new Date().toISOString()
 
   return withTransaction((tx) => {
+    const targetDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     const createdList: (typeof cards.$inferSelect)[] = []
     for (const item of expanded) {
       const [row] = tx
         .insert(cards)
         .values({
           deckId,
+          workspaceId: targetDeck?.workspaceId ?? null,
           type: item.type,
           content: item.content,
           due: nowIso,
