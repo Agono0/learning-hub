@@ -11,6 +11,7 @@
  */
 import { z } from 'zod'
 import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import { sourceLinkState } from '@learning-hub/core/reading/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -33,10 +34,14 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const source = sourceFor(principal, sourceId, 'content.read')
-  const note = literatureNoteRepo.literatureNoteForSource(sourceId, { workspaceId: source.workspaceId })
+  const note = literatureNoteRepo.literatureNoteForSource(sourceId, {
+    workspaceId: source.workspaceId,
+  })
   if (!note) return Response.json({ note: null })
   const exists = Boolean(getSourceDetail(sourceId, { workspaceId: source.workspaceId }))
-  const change = literatureNoteRepo.literatureCitationChange(note.id, { workspaceId: source.workspaceId })
+  const change = literatureNoteRepo.literatureCitationChange(note.id, {
+    workspaceId: source.workspaceId,
+  })
   return Response.json({
     note,
     linkState: sourceLinkState({ sourceId: String(sourceId) }, exists),
