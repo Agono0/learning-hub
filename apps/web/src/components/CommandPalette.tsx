@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
+import { GlassPanel } from './ui/glass-panel'
 import {
   BellRing,
   Bookmark,
@@ -213,7 +214,20 @@ export function CommandPalette() {
       shouldFilter={false} // server-side search; nav items filtered by cmdk is redundant here
     >
       <div className="fixed inset-0 bg-black/50" onMouseDown={() => setOpen(false)} aria-hidden />
-      <div className="fixed inset-x-4 top-[12dvh] mx-auto max-w-xl overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-(--hub-border) dark:bg-(--hub-panel)">
+      {/*
+       * The palette is the one surface in the app that is always over content - a list, a card, a
+       * reader - so it is the one place the material's bend has something to refract. It is a
+       * `GlassPanel` with a heavier tint than a card (0.28): the palette carries a text input and a
+       * result list, and a clear pane over a busy page would cost the reader contrast. `positioned`
+       * drops the wrapper's own `relative`, because the palette is `fixed` already.
+       */}
+      <GlassPanel
+        radius={16}
+        tint={0.22}
+        frost={6}
+        positioned
+        className="fixed inset-x-4 top-[12dvh] mx-auto max-w-xl overflow-hidden shadow-2xl"
+      >
         <Command.Input
           autoFocus
           value={query}
@@ -574,7 +588,7 @@ export function CommandPalette() {
               </Command.Group>
             ))}
         </Command.List>
-      </div>
+      </GlassPanel>
     </Command.Dialog>
   )
 }
