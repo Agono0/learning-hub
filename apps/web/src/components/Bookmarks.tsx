@@ -304,8 +304,11 @@ export function Bookmarks() {
             <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
           </Badge>
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-1">
-          <div className="flex items-center gap-0.5">
+        {/* Below sm the controls join the row itself (`contents`), so the group picker can take the
+            whole last line instead of squeezing beside the arrows: a name that does not fit its
+            box was clipped mid-word at 360 (#5839). From sm up nothing changes. */}
+        <div className="ms-auto flex shrink-0 items-center gap-1 max-sm:contents">
+          <div className="flex items-center gap-0.5 max-sm:ms-auto">
             <button
               type="button"
               onClick={() => void moveBy(b.id, -1, list, groupId)}
@@ -327,7 +330,7 @@ export function Bookmarks() {
           </div>
           {groups.length > 0 && (
             <select
-              className="input h-8 w-auto max-w-44 shrink-0 text-xs"
+              className="input h-8 w-auto max-w-44 shrink-0 text-xs max-sm:order-last max-sm:h-11 max-sm:w-full max-sm:max-w-none"
               value={b.groupId ?? ''}
               aria-label={t('bookmarks.group.picker')}
               onChange={(e) => void move(b.id, e.target.value || null)}
