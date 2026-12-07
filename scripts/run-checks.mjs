@@ -277,6 +277,16 @@ export const MEMBERS = [
   // Its own test, so the gate's failing case is a regression test and not a one-off run: a
   // planted .mjs-only target has to fail with the finding, and this tree has to pass.
   'check:extensionless-imports:test',
+  // The bundle budget had a unit test in check:tooling and no runner entry, so the thing the test
+  // tested was never run: a route or bundle regression it exists to catch was invisible to every
+  // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
+  // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
+  'check:bundle-budget',
+  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
+  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
+  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
+  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  'check:i18n-keys',
   // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
   // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
   // and which it reported on main until this entry. The gate itself runs from scripts/land.mjs, not
