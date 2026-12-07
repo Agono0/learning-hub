@@ -22,11 +22,12 @@ import {
   type TelemetryFetch,
 } from '@learning-hub/core/telemetry'
 import { withRoute } from '@/lib/api'
+import { clientAddress, clientKey } from '@/server/public-limits'
 
 /** A crash payload is small. Anything larger is not one, and is dropped before it is parsed. */
 const MAX_BODY_BYTES = 64 * 1024
 
-/** One person's crash loop is one report; this is the same shape as the worker's own limit. */
+/** One client in a crash loop is one report; the worker applies the same shape of limit. */
 const RATE_LIMIT = { perWindow: 30, windowMs: 60_000 } as const
 
 const payloadSchema = z
@@ -66,11 +67,17 @@ function withinRateLimit(address: string, now: number): boolean {
   return true
 }
 
-/** The sender's address as the platform reports it, or a single shared bucket when it does not. */
-function addressOf(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  const first = forwarded?.split(',')[0]?.trim()
-  return first || req.headers.get('x-real-ip') || 'unknown'
+/**
+ * The bucket this request counts under.
+ *
+ * Not `x-forwarded-for`'s first hop: a caller writes that one itself, and a limiter keyed on it is
+ * a limiter any client can step around by prepending an address of its own. `clientAddress` is the
+ * repo's reader for this - it takes the rightmost hop the install does not trust, and reads the
+ * header at all only when a proxy is configured (`TRUSTED_PROXIES`) - and `clientKey` gives the
+ * shared bucket when the install cannot tell callers apart. See `server/public-limits.ts`.
+ */
+function keyOf(req: Request): string {
+  return clientKey(clientAddress(req))
 }
 
 async function readPayload(req: Request): Promise<CrashPayload | null> {
@@ -110,8 +117,16 @@ function forward(payload: CrashPayload): void {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  if (!withinRateLimit(addressOf(req), Date.now())) return new Response(null, { status: 204 })
+  if (!withinRateLimit(keyOf(req), Date.now())) return new Response(null, { status: 204 })
   const payload = await readPayload(req)
-  if (payload) forward(payload)
+  if (payload) {
+    // The route's contract is 204 for every outcome, so a builder that throws on a payload shape
+    // this schema let through is still a dropped report, not a 500 the client has to handle.
+    try {
+      forward(payload)
+    } catch {
+      // dropped quietly, by design
+    }
+  }
   return new Response(null, { status: 204 })
 })

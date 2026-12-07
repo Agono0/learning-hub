@@ -3,8 +3,8 @@
   "appDir": "apps/web/app",
   "counts": {
     "page": 294,
-    "api": 1086,
-    "total": 1380,
+    "api": 1087,
+    "total": 1381,
     "dynamicPages": 6
   },
   "routes": [
@@ -5410,6 +5410,11 @@
     {
       "path": "/api/usage/warnings/dismiss",
       "file": "apps/web/app/api/usage/warnings/dismiss/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/v1/telemetry/crash",
+      "file": "apps/web/app/api/v1/telemetry/crash/route.ts",
       "kind": "api"
     },
     {
