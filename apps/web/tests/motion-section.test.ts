@@ -13,7 +13,9 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { TRANSITIONS } from '@learning-hub/core/transitions/catalog'
+import { en as platformA11yEn } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { MAX_TRANSITION_MS, TRANSITIONS } from '@learning-hub/core/transitions/catalog'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const stored: Record<string, string> = {
   'language.locale': 'en',
@@ -80,8 +82,10 @@ describe('the motion section', () => {
 
   it('says on screen that no transition is over budget, so a broken table is visible', () => {
     const out = withPreference('allow')
-    expect(out).toContain('No transition in the catalog runs longer than 300 ms')
-    expect(out).toContain('The app never uses parallax.')
+    expect(out).toContain(
+      formatMessage(platformA11yEn['settings.motion.budgetOk'], { max: MAX_TRANSITION_MS }, 'en'),
+    )
+    expect(out).toContain(platformA11yEn['settings.motion.noParallax'])
   })
 
   it('names the ambient scene as outside the budget, so the ceiling is not read as app-wide', () => {
