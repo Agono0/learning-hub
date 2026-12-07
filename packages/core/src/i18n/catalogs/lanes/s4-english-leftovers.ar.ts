@@ -416,7 +416,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.dialog.encrypted.post': '. أدخل عبارة مرور التشفير لفتحها أدناه.',
   's4.el.backup.dialog.plain.mid': ' تحوي ',
   's4.el.backup.dialog.plain.post':
-    ' صفًّا في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}} (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
+    '{rows, plural, zero {لا صفوف} one {صفًّا واحدًا} two {صفين} few {# صفوف} many {# صفًّا} other {# صف}} في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}} (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
   's4.el.backup.dialog.passphrase.placeholder': 'أدخل عبارة مرور التشفير للفتح',
   's4.el.backup.dialog.passphrase.aria': 'عبارة مرور تشفير النسخة الاحتياطية',
   's4.el.backup.dialog.cancel': 'إلغاء',

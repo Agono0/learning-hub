@@ -419,7 +419,7 @@ export const en: Record<string, string> = {
   's4.el.backup.dialog.encrypted.post': '. Enter the encryption passphrase to unlock it below.',
   's4.el.backup.dialog.plain.mid': ' contains ',
   's4.el.backup.dialog.plain.post':
-    ' rows across {tables} tables (unverified). Inspect it before choosing how to apply it.',
+    '{rows, plural, one {# row} other {# rows}} across {tables, plural, one {# table} other {# tables}} (unverified). Inspect it before choosing how to apply it.',
   's4.el.backup.dialog.passphrase.placeholder': 'Enter encryption passphrase to unlock',
   's4.el.backup.dialog.passphrase.aria': 'Backup encryption passphrase',
   's4.el.backup.dialog.cancel': 'Cancel',

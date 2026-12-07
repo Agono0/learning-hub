@@ -1292,8 +1292,10 @@ export default function BackupPage() {
                   {pendingBackup?.name}
                 </bdi>
                 {t('s4.el.backup.dialog.plain.mid')}
-                {pendingBackup?.rows ?? 0}
-                {t('s4.el.backup.dialog.plain.post', { tables: pendingBackup?.tables ?? 0 })}
+                {t('s4.el.backup.dialog.plain.post', {
+                  rows: pendingBackup?.rows ?? 0,
+                  tables: pendingBackup?.tables ?? 0,
+                })}
               </AlertDialogDescription>
             )}
           </AlertDialogHeader>

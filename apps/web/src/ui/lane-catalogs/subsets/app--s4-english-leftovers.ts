@@ -69,7 +69,7 @@ registerLaneCatalogs({
     "s4.el.backup.dialog.passphrase.aria": "Backup encryption passphrase",
     "s4.el.backup.dialog.passphrase.placeholder": "Enter encryption passphrase to unlock",
     "s4.el.backup.dialog.plain.mid": " contains ",
-    "s4.el.backup.dialog.plain.post": " rows across {tables} tables (unverified). Inspect it before choosing how to apply it.",
+    "s4.el.backup.dialog.plain.post": "{rows, plural, one {# row} other {# rows}} across {tables, plural, one {# table} other {# tables}} (unverified). Inspect it before choosing how to apply it.",
     "s4.el.backup.dialog.title": "Import backup snapshot",
     "s4.el.backup.download": "Download backup",
     "s4.el.backup.download.preparing": "preparing…",

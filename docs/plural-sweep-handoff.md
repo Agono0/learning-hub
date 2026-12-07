@@ -147,9 +147,11 @@ Reading the render is what catches the dual, and the case depends on the slot, n
   singular for a non-human plural ("3 ملفات تطابق البيان"), so the verb form belongs inside the
   block branches.
 
-`s4.el.backup.dialog.plain.post` is a hole this sweep cannot close from the catalog side. The row
-count is concatenated by the caller (`apps/web/app/backup/page.tsx`, the `plain.mid` / count /
-`plain.post` sequence) and never passed as an argument, so Arabic can only carry the fixed form
-"صفًّا" and the number the reader sees is inflected by nobody. Passing `rows` as an argument in both
-locales would close it; that is a source change, not a translation, so the key keeps its `{tables}`
-block and a fixed "صفًّا", and this note records why.
+**A count the caller concatenated.** `s4.el.backup.dialog.plain.post` used to take only `{tables}`:
+the row count was a bare expression between `plain.mid` and `plain.post` in
+`apps/web/app/backup/page.tsx`, so one row, two rows and eleven rows all read the same fixed
+"صفًّا". The count now travels as a `rows` argument in both locales and the sentence is composed
+inside the message, which is why the Arabic branches are accusative: they are the object of the
+"تحوي" in `plain.mid` ("صفًّا واحدًا", "صفين", "3 صفوف", "11 صفًّا", "100 صف"), and the `tables`
+branches stay genitive because "في" governs them. When a count sits outside the message, no plural
+block can reach it: pass it in, do not wrap the word.
