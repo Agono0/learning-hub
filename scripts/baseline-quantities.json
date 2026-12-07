@@ -66,6 +66,14 @@
       "measuredBy": "scripts/check-i18n-keys-used.mjs",
       "recordedAt": "9f7462df48616ed7e640b7f5c4d5c91a76b46606"
     },
+    "scripts/key-route-ratchet-baseline.json": {
+      "quantity": "mutating route-methods whose generated policy is 'refuse'",
+      "unit": "mutating",
+      "shape": "mutating",
+      "count": 468,
+      "measuredBy": "scripts/check-key-route-ratchet.mjs",
+      "recordedAt": "8dfee020e069f5fa0d7829317ca84f0aed667150"
+    },
     "scripts/knip-baseline.json": {
       "quantity": "unused files, exports, types, duplicates and dependencies, with the accepted ceiling per category",
       "unit": "findings",
