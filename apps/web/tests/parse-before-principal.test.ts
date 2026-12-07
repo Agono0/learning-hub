@@ -79,4 +79,31 @@ it('says what the rule says: flags parse-then-consult, passes consult-then-parse
     ].join('\n'),
   }
   expect(scanParseOrder(consultFirst)).toHaveLength(0)
+
+  // The social shape: the consult is the read's own argument, so it is evaluated first.
+  const consultInArgument = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const body = await readJson(await withSessionAlias(req), schema)',
+      '  await bindCaller(req, body)',
+      '  return Response.json({ ok: true })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanParseOrder(consultInArgument)).toHaveLength(0)
+
+  // The same helper moved after the read is still a violation, so the widening is not a pass: the
+  // name is what the scanner knows, the order is what it measures.
+  const helperAfterParse = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const body = await readJson(req, schema)',
+      '  await withSessionAlias(req)',
+      '  return Response.json({ ok: true })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanParseOrder(helperAfterParse)).toHaveLength(1)
 })
