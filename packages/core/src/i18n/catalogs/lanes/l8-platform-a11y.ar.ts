@@ -38,7 +38,8 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
     '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
-  'exam.profiles.minutes': '{minutes} دقيقة',
+  'exam.profiles.minutes':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
   'exam.profiles.edit': 'تعديل',
