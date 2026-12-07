@@ -20,10 +20,30 @@ export default defineConfig({
         test: {
           name: 'node',
           include: ['tests/**/*.test.ts'],
+          // A test that reaches a route opens a database: the registration the server's boot path
+          // performs, then a migrated temp database, removed afterwards (tests/setup/temp-db.ts).
+          // Declared on this project rather than at the root so the `boot` project below can run
+          // with nothing registered.
+          setupFiles: ['./tests/setup/temp-db.ts', './tests/setup/i18n-catalogs.ts'],
+          // The one suite that proves what happens with nothing registered: it must not inherit the
+          // harness registration, so it runs in its own project below with no setup files.
+          exclude: ['tests/db-boot-migrations.test.ts'],
           globals: true,
           environment: 'node',
           testTimeout: 120000,
           hookTimeout: 180000,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'boot',
+          include: ['tests/db-boot-migrations.test.ts'],
+          // Nothing inherited: this project exists to run with no registration and no database.
+          setupFiles: [],
+          globals: true,
+          environment: 'node',
+          testTimeout: 120000,
         },
       },
       {
