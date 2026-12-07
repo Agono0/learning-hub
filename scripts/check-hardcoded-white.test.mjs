@@ -10,7 +10,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadTypeScript } from './lib/typescript-tool.mjs'
-import { scanSource, violationsIn } from './check-hardcoded-white.mjs'
+import {
+  isDarkHexSurface,
+  paintsInlineColour,
+  relativeLuminance,
+  scanSource,
+  violationsIn,
+} from './check-hardcoded-white.mjs'
 
 const ts = await loadTypeScript()
 
@@ -102,4 +108,69 @@ test('a class list built at runtime is not judged', () => {
     }
   `
   assert.deepEqual(scan(source), [])
+})
+
+test('an arbitrary hex surface is read by its luminance, both ways', () => {
+  // The gate cannot read a named shade in `bg-[#12121a]`, so it reads the colour instead. The cut is
+  // where white stops clearing 4.5:1: #6f6f6f carries white text, #767676 (4.48:1) does not.
+  assert.ok(relativeLuminance('12121a') < 0.01)
+  assert.ok(relativeLuminance('f0f0f0') > 0.85)
+  assert.equal(isDarkHexSurface('bg-[#12121a]'), true)
+  assert.equal(isDarkHexSurface('bg-[#0b0b12]/80'), true)
+  assert.equal(isDarkHexSurface('bg-[#6f6f6f]'), true)
+  assert.equal(isDarkHexSurface('bg-[#767676]'), false)
+  assert.equal(isDarkHexSurface('bg-[#f0f0f0]'), false)
+  // Three-digit hex is the same colour, so it is the same answer.
+  assert.equal(isDarkHexSurface('bg-[#111]'), true)
+  assert.equal(isDarkHexSurface('bg-[#eee]'), false)
+
+  const dark = `
+    <div className="rounded bg-[#12121a] p-2">
+      <p className="text-sm text-white/70">on a dark hex panel</p>
+    </div>
+  `
+  assert.deepEqual(scan(dark), [])
+  const light = `
+    <div className="rounded bg-[#f0f0f0] p-2">
+      <p className="text-sm text-white/70">on a light hex panel</p>
+    </div>
+  `
+  assert.deepEqual(
+    scan(light).map((hit) => hit.token),
+    ['text-white/70'],
+  )
+})
+
+test('an inline background is a colour, for the element and for its children', () => {
+  assert.equal(paintsInlineColour('{{ backgroundColor: c.color }}'), true)
+  assert.equal(paintsInlineColour("{{ background: g.color === 'gray' ? '#6b7280' : g.color }}"), true)
+  assert.equal(paintsInlineColour('{{ width: column.width, minWidth: column.width }}'), false)
+  assert.equal(paintsInlineColour("{{ backgroundColor: 'transparent' }}"), false)
+  assert.equal(paintsInlineColour("{coverStyle({ kind: 'gradient', value: name })}"), true)
+  // A style helper the gate has not been taught paints nothing as far as the rule knows: that is the
+  // direction it must fail in, because the other direction would silence a real violation.
+  assert.equal(paintsInlineColour('{editorColumnStyle(prefs)}'), false)
+
+  const own = `
+    <span style={{ backgroundColor: c.color }} className="rounded px-1 text-white">
+      cursor
+    </span>
+  `
+  assert.deepEqual(scan(own), [])
+  const child = `
+    <span style={{ backgroundColor: style.color }} className="rounded px-1">
+      <em className="text-white">label</em>
+    </span>
+  `
+  assert.deepEqual(scan(child), [])
+  // The geometry-only style attribute still leaves the word on the page.
+  const geometry = `
+    <span style={{ left: x, top: y }} className="absolute px-1 text-white">
+      label
+    </span>
+  `
+  assert.deepEqual(
+    scan(geometry).map((hit) => hit.token),
+    ['text-white'],
+  )
 })

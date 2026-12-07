@@ -25,11 +25,17 @@
  *    `bg-neutral-900`, `bg-slate-950/80`) or `bg-black`: white on a brand colour is white on a
  *    colour, not on the page, and reads the same in both themes;
  *  - a token carrying a `dark:` variant is the correct idiom and is never a violation;
+ *  - a surface written as an arbitrary hex is read by its luminance: `bg-[#12121a]` is dark,
+ *    `bg-[#f0f0f0]` is not, and the cut is 0.18 relative luminance, where white clears 4.5:1;
+ *  - an element whose `style` attribute paints a background - `style={{ backgroundColor: … }}`, or
+ *    one of the helpers named in `COLOUR_STYLE_HELPERS` - is on a colour, because a colour is a
+ *    colour whether it arrives as a class or as an inline style;
  *  - `bg-white` and `border-white` with no alpha are a deliberate solid light surface, not this
  *    gate's business.
  *
- * What it cannot see, and says so: a component whose dark surface is painted by its parent in
- * another file. `<SceneTaskStrip />` inside a dark scene reads as "on the page" to a rule that reads
+ * What it cannot see, and says so: a surface painted by a style helper this file does not name, a
+ * background chosen at runtime and passed in as a variable, and a component whose dark surface is
+ * painted by its parent in another file. `<SceneTaskStrip />` inside a dark scene reads as "on the page" to a rule that reads
  * one file's tree. Those stay in the baseline, which is a ceiling with a note rather than a claim
  * that they are fine.
  *
@@ -60,6 +66,53 @@ const WHITE_ALPHA = /^(?:text|bg|border)-white\/\d{1,3}$/
 const WHITE_TEXT = /^text-white$/
 /** A surface that is dark in both palettes: a shade 800 or darker, or black. */
 const DARK_SURFACE = /^bg-(?:black|(?:black|slate|neutral|zinc|gray|stone)-(?:800|900|950)(?:\/\d{1,3})?)$/
+/** A dark surface written as an arbitrary hex: `bg-[#12121a]`, `bg-[#0b0b12]/80`. */
+const ARBITRARY_HEX_BG = /^bg-\[#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\](?:\/\d{1,3})?$/
+/**
+ * The luminance a surface must stay at or below for white text on it to clear 4.5:1.
+ *
+ * `#777777` is 0.184 and white on it is 4.48:1, so the cut sits just under it: a surface this dark
+ * or darker carries white text, and one a shade lighter does not.
+ */
+const DARK_HEX_MAX_LUMINANCE = 0.18
+/**
+ * Style helpers in this tree that paint a background.
+ *
+ * The gate reads source, so a call is opaque to it. Add a name here only after reading the helper
+ * and confirming it sets a background: a name in this list that paints nothing would silence a real
+ * violation under it, and `editorColumnStyle` is the example of a style helper that does not.
+ */
+const COLOUR_STYLE_HELPERS = new Set(['coverStyle'])
+
+/** WCAG relative luminance of a 3- or 6-digit hex, no leading `#`. */
+export function relativeLuminance(hex) {
+  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(full.slice(offset, offset + 2), 16) / 255
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** True when this token paints a background dark enough to carry white text. */
+export function isDarkHexSurface(token) {
+  const match = ARBITRARY_HEX_BG.exec(token)
+  return match ? relativeLuminance(match[1]) <= DARK_HEX_MAX_LUMINANCE : false
+}
+
+/**
+ * True when a `style` attribute paints a colour.
+ *
+ * An object literal with a `background` or `backgroundColor` key is a colour the class list cannot
+ * show; so is a call to a helper this gate has been taught. A `background: 'transparent'` is not.
+ */
+export function paintsInlineColour(text) {
+  const call = /^\{?\s*([A-Za-z_$][\w$]*)\s*\(/.exec(text)
+  if (call && COLOUR_STYLE_HELPERS.has(call[1])) return true
+  const match = /background(?:Color)?\s*:\s*([^,}]+)/.exec(text)
+  if (!match) return false
+  return !/^['"`]?\s*(?:transparent|none|inherit|unset|currentcolor)/i.test(match[1].trim())
+}
 /**
  * True when a `bg-` token leaves the page showing through, so a white word on it is white on white.
  *
@@ -148,7 +201,7 @@ export function paintsDarkSurface(classList) {
   // wrap themselves in `className="dark ..."` and say so in a comment. Everything under it is on a
   // dark surface whatever the page's palette is.
   if (tokens.includes('dark')) return true
-  return tokens.some((token) => DARK_SURFACE.test(token))
+  return tokens.some((token) => DARK_SURFACE.test(token) || isDarkHexSurface(token))
 }
 
 /**
@@ -193,11 +246,21 @@ export function scanSource(text, fileName, ts) {
     let dark = onDarkSurface
     if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
       const opening = ts.isJsxElement(node) ? node.openingElement : node
+      // A style attribute is read before the class lists, so an element that paints a colour inline
+      // is a colour for its own classes too, whatever order the two attributes are written in.
+      const inlineColour = opening.attributes.properties.some(
+        (attribute) =>
+          ts.isJsxAttribute(attribute) &&
+          attribute.name.getText() === 'style' &&
+          attribute.initializer !== undefined &&
+          paintsInlineColour(attribute.initializer.getText(source)),
+      )
       for (const attribute of opening.attributes.properties) {
         if (!ts.isJsxAttribute(attribute) || attribute.name.getText() !== 'className') continue
         if (!attribute.initializer) continue
         const { complete: lists, fragments } = classStrings(attribute, ts)
         const elementDark =
+          inlineColour ||
           lists.some((list) => paintsDarkSurface(list)) ||
           fragments.some((list) => paintsDarkSurface(list))
         const inside = onDarkSurface || elementDark
