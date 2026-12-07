@@ -41,6 +41,9 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
         pageId: id,
         workspaceId,
         principalId: principal.actorId,
+        // A request that names no language gets English on purpose: this digest is an answer to a
+        // request, not a surface with a reader. The body-fallback baseline records the decision
+        // rather than a debt (#5127).
         locale: locale ?? 'en',
         arabicIndicDigits: arabicIndicDigits === '1',
       }),

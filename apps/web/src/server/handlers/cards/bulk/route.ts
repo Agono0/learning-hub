@@ -276,6 +276,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (needsTypedConfirm(body.action.action)) {
+    // A request that names no language gets English on purpose: this answer has no reader to
+    // follow, and the confirm word has to match one the caller was shown. The body-fallback
+    // baseline records the decision rather than a debt (#5127).
     const locale = body.locale ?? 'en'
     if (!confirmMatches(body.confirm ?? '', locale))
       throw new ApiError(400, `type ${CONFIRM_WORDS[locale]} to confirm`, {
