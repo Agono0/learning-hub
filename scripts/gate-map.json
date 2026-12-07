@@ -51,6 +51,8 @@
         "check:access-declarations",
         "check:anonymous-refusal",
         "check:api",
+        "check:app-icons",
+        "check:app-icons:test",
         "check:arabic",
         "check:arabic:test",
         "check:arg-order",
@@ -310,6 +312,8 @@
         "check:access-declarations",
         "check:anonymous-refusal",
         "check:api",
+        "check:app-icons",
+        "check:app-icons:test",
         "check:arabic",
         "check:arabic:test",
         "check:arg-order",
@@ -1192,6 +1196,30 @@
     {
       "name": "check:api",
       "command": "node scripts/check-api-flows.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:app-icons",
+      "command": "node scripts/gen-app-icons.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:app-icons:test",
+      "command": "node --test scripts/gen-app-icons.test.mjs",
       "groups": [
         "members"
       ],

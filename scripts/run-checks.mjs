@@ -240,6 +240,12 @@ export const MEMBERS = [
   // and a URL a route serves instead of public/ needs an entry in scripts/asset-paths-allow.json.
   'check:asset-paths',
   'check:asset-paths:test',
+  // The other half of the icon problem: the four web PNGs are derived from `icon.svg` and were
+  // exports made by hand, so nothing regenerated them when the artwork changed and `credits.json`
+  // hashed whatever was on disk. This renders the set in memory and fails on any difference, so a
+  // rebrand cannot leave the exports behind - and `--write` is the remedy it names.
+  'check:app-icons',
+  'check:app-icons:test',
   'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',

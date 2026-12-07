@@ -773,7 +773,7 @@
     },
     {
       "path": "apps/web/public/apple-touch-icon.png",
-      "hash": "e5c0d87d17e17f63fb9f1118f4ff1f2d8cbe1a956c8321f6686c79fcb324217f",
+      "hash": "7835afff2020ae37f5e5e82475d503df7f181679cc747b59ec9da1c87d719322",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -783,7 +783,7 @@
     },
     {
       "path": "apps/web/public/icon-192.png",
-      "hash": "13ab2dc58af2e6a1682947735d866302267ca19939a408ad79989958bf15c47e",
+      "hash": "439653da750688ab033740e8dd22f0374758623559bfecea3676684f0bc66995",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -793,7 +793,7 @@
     },
     {
       "path": "apps/web/public/icon-32.png",
-      "hash": "f631083ded804a7abc803cc55b373199fa4eeff79a0d71697558e564f83ea550",
+      "hash": "b0caf1b9bff50b040eada460b8b56c11febc9d8f333c70356387046d0567343e",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -803,7 +803,7 @@
     },
     {
       "path": "apps/web/public/icon-512.png",
-      "hash": "524852bd108fef3b1f3e25eaedb2b792b117fbb271958c3411507dc0e3197d51",
+      "hash": "fd44741cfa7daffdebfd1bd12933953eaa8a675cb55fe2d04bc25ed2841c7a6f",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -822,7 +822,7 @@
       "originCommit": "8373bef47"
     }
   ],
-  "noticesEntryCount": 1011,
+  "noticesEntryCount": 1024,
   "notices": [
     {
       "name": "@axe-core/playwright",
@@ -919,6 +919,84 @@
       "version": "0.35.5",
       "licence": "Apache-2.0 AND LGPL-3.0-or-later",
       "scope": "prod"
+    },
+    {
+      "name": "@resvg/resvg-js",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-android-arm-eabi",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-android-arm64",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-darwin-arm64",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-darwin-x64",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-linux-arm-gnueabihf",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-linux-arm64-gnu",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-linux-arm64-musl",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-linux-x64-gnu",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-linux-x64-musl",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-win32-arm64-msvc",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-win32-ia32-msvc",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@resvg/resvg-js-win32-x64-msvc",
+      "version": "2.6.2",
+      "licence": "MPL-2.0",
+      "scope": "dev"
     },
     {
       "name": "argparse",
