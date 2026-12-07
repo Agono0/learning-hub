@@ -85,6 +85,10 @@ export const MEMBERS = [
   // the file that declares it, a one-line catalog counts, an object literal outside the call does
   // not, and a key one test declares does not cover a sibling test that asks for it.
   'check:i18n-keys-used:test',
+  // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
+  // union of literals or an array of ids the file states, with every member a key, and never through
+  // a prefix.
+  'check:i18n-key-domain:test',
   // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
   // language, so English in an aria-label on an Arabic screen is the same defect as an English
   // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a

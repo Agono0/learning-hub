@@ -94,6 +94,7 @@
     "new-locale": "node scripts/new-locale.mjs",
     "check:i18n-parity": "tsx scripts/check-i18n-parity.mjs",
     "check:i18n-keys-used": "tsx scripts/check-i18n-keys-used.mjs",
+    "check:i18n-key-domain:test": "node --test scripts/check-i18n-key-domain.test.mjs",
     "check:i18n-keys-used:test": "node --test scripts/check-i18n-keys-used.test.mjs",
     "check:i18n-dynamic-keys": "node scripts/check-i18n-dynamic-keys.mjs",
     "check:i18n-dynamic-keys:test": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
