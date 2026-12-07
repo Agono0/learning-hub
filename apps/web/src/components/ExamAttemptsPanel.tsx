@@ -316,7 +316,7 @@ export function ExamAttemptsPanel({
       {undo ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
           <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
-          <span className="font-semibold">{formatNumber(undo.left, locale, undefined, currentNumerals())}</span>
+          <span className="font-semibold">{formatNumber(undo.left, t.locale, undefined, currentNumerals())}</span>
           <button
             type="button"
             className="[@media(pointer:coarse)]:min-h-11 underline"
@@ -355,11 +355,11 @@ export function ExamAttemptsPanel({
               <p className="text-xs text-faint">
                 {confirming.preview.losesBest && confirming.preview.bestBefore !== null
                   ? t.t('l9.exam.deleteLosesBest', {
-                      score: percent(confirming.preview.bestBefore, locale),
+                      score: percent(confirming.preview.bestBefore, t.locale),
                     })
                   : confirming.preview.bestAfter !== null
                     ? t.t('l9.exam.deleteKeepsBest', {
-                        score: percent(confirming.preview.bestAfter, locale),
+                        score: percent(confirming.preview.bestAfter, t.locale),
                       })
                     : null}
               </p>
