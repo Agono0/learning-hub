@@ -15,6 +15,7 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { voiceLoopMayWrite } from '@/lib/review-voice-loop'
+import { useApiError } from '@/lib/use-api-error'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
@@ -2997,6 +2998,13 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
 function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
   const t = useT()
   const sketch = card.content.sketch
+  const { present } = useApiError()
+  /**
+   * InkPad reports once per pointer-up, so two quick strokes send two writes. Chaining them keeps
+   * the stored attempt the newest image instead of whichever request happened to land last, and a
+   * failed write is shown rather than becoming an unhandled rejection (audit 5675).
+   */
+  const writeChain = useRef<Promise<unknown>>(Promise.resolve())
   if (!sketch) return null
 
   return (
@@ -3009,10 +3017,16 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           height={220}
           readOnly={revealed}
           onChange={(url) => {
-            void apiSend('/api/review/attempt-image', 'POST', {
-              cardId: card.id,
-              imageData: url,
-            })
+            writeChain.current = writeChain.current
+              .then(() =>
+                apiSend('/api/review/attempt-image', 'POST', {
+                  cardId: card.id,
+                  imageData: url,
+                }),
+              )
+              .catch((err) => {
+                present(err, { toast: true })
+              })
           }}
         />
       </div>

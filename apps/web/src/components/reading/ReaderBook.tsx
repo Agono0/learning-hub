@@ -30,6 +30,7 @@ import React, {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { useApiError } from '@/lib/use-api-error'
 import {
   BookOpen,
   List,
@@ -289,6 +290,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
+  const { present } = useApiError()
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
   const [linkNotice, setLinkNotice] = useState<string | null>(null)
   /** An external link waits here for the reader's yes; nothing opens before it. */
@@ -1314,9 +1316,15 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             className="mt-3"
             text={chapter?.markdown ?? ''}
             breaks={lineBreaks}
-            onHighlight={(text) => {
-              void apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
-              void marksQuery.refetch()
+            onHighlight={async (text) => {
+              // The refetch reads stored marks, so the write has to land first; otherwise the new
+              // highlight is missing until some later refetch (audit 5675).
+              try {
+                await apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
+                await marksQuery.refetch()
+              } catch (err) {
+                present(err, { toast: true })
+              }
             }}
           />
 
