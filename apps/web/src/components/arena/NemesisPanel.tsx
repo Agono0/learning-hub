@@ -9,12 +9,13 @@
  * recovered. It is a practice-insight view built on self-reported grades:
  * never a scheduler input, never an economy input.
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Skull, Sparkles, Swords } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n'
 import { Badge, Button, EmptyState, Panel, ProgressBar, Skeleton } from '@/ui'
 import { createAppTranslator } from '@/lib/app-translator'
 import { apiGet } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { CardTimeline } from './CardTimeline'
 
@@ -85,27 +86,37 @@ export function NemesisPanel({
 }): React.ReactElement {
   const t = useAppTranslator()
   const [data, setData] = useState<NemesisPayload | null>(null)
-  const [failed, setFailed] = useState(false)
+  // A read that failed is not an empty panel. It used to draw nothing at all: the reader got a gap
+  // where the cards should be, with no sentence and no way to ask again (#2854 class A).
+  const [failure, setFailure] = useState<unknown>(null)
   const [openCard, setOpenCard] = useState<number | null>(null)
+
+  // The retry calls this directly. A counter in the effect's dependencies was a dependency the
+  // effect never read, which the hooks gate reports as "more dependencies than necessary".
+  const load = useCallback(async () => {
+    setFailure(null)
+    try {
+      setData(await apiGet<NemesisPayload>('/api/arena/nemesis', { limit: 5 }))
+    } catch (error) {
+      setFailure(error)
+    }
+  }, [])
 
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
-    let live = true
-    setFailed(false)
-    apiGet<NemesisPayload>('/api/arena/nemesis', { limit: 5 })
-      .then((d) => {
-        if (live) setData(d)
-      })
-      .catch(() => {
-        if (live) setFailed(true)
-      })
-    return () => {
-      live = false
-    }
-  }, [refreshKey])
+    void load()
+  }, [refreshKey, load])
 
-  if (failed) return <></>
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what={t.t('arena.nemesis.title')}
+        onRetry={() => void load()}
+      />
+    )
+  }
   if (!data) return <Skeleton className="h-24 w-full" />
 
   return (
