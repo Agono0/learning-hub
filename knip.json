@@ -20,7 +20,7 @@
         "tailwindcss",
         "fflate"
       ],
-      "ignoreBinaries": ["google-chrome", "pdfinfo", "pdftotext", "pdftoppm"]
+      "ignoreBinaries": ["google-chrome", "pdfinfo", "pdftotext", "pdftoppm", "diff"]
     },
     "apps/web": {
       "entry": [

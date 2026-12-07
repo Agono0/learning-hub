@@ -156,5 +156,3 @@ export function CounterStatsPanel({
     </ul>
   )
 }
-
-export default CounterStatsPanel
