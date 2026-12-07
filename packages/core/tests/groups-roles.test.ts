@@ -83,6 +83,18 @@ describe('mute', () => {
     expect(mayPost([r.mute], 'mem', 61 * 60_000)).toBe(true)
     expect(r.log).toMatchObject({ actor: 'off', action: 'mute', period: '1h' })
   })
+  it('refuses a period named after a prototype member instead of reading it', () => {
+    // `'constructor' in MUTE_PERIODS_MS` is true, so the name passed the period check and the mute
+    // duration became a function rather than a number.
+    for (const period of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+      expect(() => mute(ms, 'off', 'mem', period, 0, null)).not.toThrow()
+      expect(mute(ms, 'off', 'mem', period, 0, null)).toEqual({
+        ok: false,
+        error: { code: 'bad_period' },
+      })
+    }
+  })
+
   it('has no permanent period, and ends with the group', () => {
     expect(mute(ms, 'off', 'mem', 'forever', 0, null)).toEqual({
       ok: false,
