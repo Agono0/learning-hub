@@ -71,7 +71,15 @@ export interface PairingMediatorOptions {
   newCode?: () => string
 }
 
-function createPairingMediator(options: PairingMediatorOptions = {}) {
+/**
+ * The mediator itself, built over its own maps so a test can drive it with a fixed clock.
+ *
+ * Exported because `apps/server/tests/pairing-claim-limit.test.ts` holds the two claim keys apart
+ * (#5865) and could not: it imported this name, the module did not export it, and all three of its
+ * cases failed on `createPairingMediator is not a function` rather than on the behaviour they
+ * describe.
+ */
+export function createPairingMediator(options: PairingMediatorOptions = {}) {
   const now = options.now ?? (() => Date.now())
   const newSessionId = options.newSessionId ?? (() => randomBytes(16).toString('base64url'))
   const newCode = options.newCode ?? (() => generatePairingCode())
