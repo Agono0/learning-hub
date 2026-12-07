@@ -13,9 +13,13 @@
  */
 import { setVersionPin } from '@learning-hub/db/repos/vault-versions'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pinBodySchema, requireVaultHistoryScope } from '../_shared'
 
 export const POST = withRoute(async (req: Request) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requirePrincipal(req)
   const body = await readJson(req, pinBodySchema)
   const scope = requireVaultHistoryScope(req, 'vault.write', body.workspaceId ?? null)
   const outcome = setVersionPin(
