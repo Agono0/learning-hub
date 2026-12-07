@@ -250,6 +250,57 @@ test('a bare ternary head is a construct, not a sentence (#6628)', () => {
   )
 })
 
+test('the gate reads packages and scripts, and not their catalogs or tests', () => {
+  // The gate read only apps/web/app and apps/web/src, so a branch that repaired a script could not
+  // be measured by it at all: the #6628 fix lives in scripts/check-source-literals.mjs itself.
+  assert.equal(isSourcePath('packages/core/src/i18n/message.ts'), true)
+  assert.equal(isSourcePath('packages/db/src/migrations/750-intake-owner.ts'), true)
+  assert.equal(isSourcePath('scripts/check-source-literals.mjs'), true)
+  // The catalog tree is English copy in the place copy belongs, like the generated subsets.
+  assert.equal(isSourcePath('packages/core/src/i18n/catalogs/lanes/a16-announce.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'), false)
+  // Tests and declaration files stay out.
+  assert.equal(isSourcePath('scripts/check-source-literals.test.mjs'), false)
+  assert.equal(isSourcePath('packages/core/src/types.d.ts'), false)
+})
+
+test('a diff that holds only filtered source is could-not-run, not a pass', () => {
+  // The gate was asked about source under a root it walks and could read none of it. That is
+  // COULD-NOT-RUN (#5853), and it must not read as a clean tree. A docs-only diff is the other
+  // case: there was genuinely nothing to compare, so it stays a clean exit.
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-filtered-'))
+  const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'gate@example.invalid'])
+  git(['config', 'user.name', 'gate'])
+  mkdirSync(join(root, 'apps/web/src'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/Ok.tsx'),
+    "export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n",
+  )
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  // A test file is source-shaped and under a source root, and the gate does not read it.
+  writeFileSync(join(root, 'apps/web/src/Ok.test.tsx'), "it('says', () => {\n  expect('x').toBe('x')\n})\n")
+  // Staged, not untracked: `git diff HEAD` is what the gate reads, and an untracked file is in no
+  // diff at all.
+  git(['add', 'apps/web/src/Ok.test.tsx'])
+  const filtered = run(root, {}, ['--base', 'HEAD'])
+  assert.equal(filtered.status, 2, filtered.out)
+  assert.match(filtered.out, /could not run - the diff touches 1 source file/u)
+
+  // A docs-only diff has nothing to compare, and that is a clean exit rather than a could-not-run.
+  git(['reset', '-q'])
+  rmSync(join(root, 'apps/web/src/Ok.test.tsx'))
+  writeFileSync(join(root, 'README.md'), '# notes\n')
+  const docs = run(root, {}, ['--base', 'HEAD'])
+  assert.equal(docs.status, 0, docs.out)
+  assert.match(docs.out, /nothing was checked/u)
+
+  rmSync(root, { recursive: true })
+})
+
 test('only the given lines are read, which is what the diff scope does', () => {
   const src = 'export const a = 1\n\n  Save your changes before you leave.\n'
   assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, new Set([1])), [])
