@@ -43,14 +43,14 @@ describe('tutor statements pause read', () => {
     stub.get.mockResolvedValue({ pause: { paused: false } })
     render(<TutorStatementsNote locale="en" />)
     await screen.findByTestId('tutor-statements')
-    expect(screen.queryByText(/failure\.what\./)).toBeNull()
+    expect(screen.queryByTestId('localized-load-failure')).toBeNull()
     expect(screen.queryByTestId('request-pause')).toBeNull()
   })
 
   it('says the pause did not load instead of drawing as if none were scheduled', async () => {
     stub.get.mockRejectedValue(new Error('500 from tutor attendance'))
     render(<TutorStatementsNote locale="en" />)
-    expect(await screen.findByText(/failure\.what\.streakPause/)).toBeTruthy()
+    expect(await screen.findByTestId('localized-load-failure')).toBeTruthy()
     expect(screen.queryByTestId('request-pause')).toBeNull()
   })
 })
