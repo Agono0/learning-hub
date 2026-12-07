@@ -748,3 +748,26 @@ test("a surface's own string module and the lane catalogs are out of scope", () 
     'a component is still read',
   )
 })
+
+// A string thrown as one of the language's own errors is a developer message, not copy (#5140).
+test('a TypeError message is not copy, a plain Error message still is', () => {
+  const ts =
+    "if (!scope) throw new TypeError('pageScope needs the need: omitting it falls back to read access')\n"
+  assert.deepEqual(findingsFor('apps/web/src/server/handlers/pages/route.ts', ts, null), [])
+  // Plain `Error` is outside the carve-out: this one renders through `prep.error.message`.
+  const plain = "  if (!value.trim()) throw new Error('Enter a whole number.')\n"
+  assert.equal(findingsFor('apps/web/src/components/exam-prep/types.ts', plain, null).length, 1)
+})
+
+// An app's own error class is the HTTP body a client reads back, so its message is copy.
+test('an app error class keeps its message as a finding', () => {
+  const single =
+    "  if (seat === null) throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')\n"
+  assert.equal(
+    findingsFor('apps/web/src/server/handlers/diagnostics/outbound/route.ts', single, null).length,
+    1,
+  )
+  const multi =
+    "  throw new ApiError(\n    403,\n    'A key cannot export or restore the database.',\n  )\n"
+  assert.equal(findingsFor('apps/web/src/server/handlers/backup/route.ts', multi, null).length, 1)
+})

@@ -38,6 +38,16 @@
  * - a one-word label (`'Save'`), because a single token is indistinguishable from an enum value and
  *   firing on those is what gets a gate muted;
  * - a developer-facing string that happens to read like copy (a log line, a test id);
+ * - a string thrown as a `TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`, `URIError`,
+ *   `EvalError` or `AggregateError`, which is what #5140's `throw new TypeError('pageScope needs the
+ *   need: omitting it falls back to read access')` is: a contract violation for whoever calls the
+ *   function, and it reaches a log or a stack trace rather than a screen. Two classes are outside
+ *   this carve-out on purpose. Plain `Error` carries form-validation copy that renders in this tree
+ *   (`new Error('Enter a whole number.')` in components/exam-prep/types.ts, shown through
+ *   `prep.error.message` in ExamPrepStudio.tsx), and an app's own class is the HTTP body a client
+ *   reads back (`apps/web/src/lib/api.ts` answers with `jsonError(err.status, err.message, ...)` and
+ *   `apps/web/src/lib/l7-api.ts` reads `json.error`), so `new ApiError(403, 'A key cannot export or
+ *   restore the database. Use a signed-in session.')` stays a finding, multi-line or not;
  * - class-name strings, which are excluded by shape: a run of lowercase hyphenated tokens with no
  *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence. A token
  *   behind a variant prefix counts as one token, including the arbitrary variants the touch-target
@@ -625,8 +635,59 @@ function isJsxTextLine(lines, index) {
 }
 
 /** The hardcoded strings on one source line. */
+/**
+ * Where a line sits inside a `new …Error(` argument list, as `{ inside, openAt }`.
+ *
+ * `inside` is true when the line starts inside one (the message on its own line under
+ * `throw new ApiError(`), and `openAt` is the index where one opens on this line, or -1. Strings are
+ * blanked before the parens are counted so a `(` in a message does not move the depth.
+ */
+export function errorConstructionLines(lines) {
+  const out = []
+  let depth = 0
+  // Only the language's own error classes. A message thrown as one of these is a programmer's
+  // contract violation ("pageScope needs the need: omitting it falls back to read access"), and it
+  // reaches a log or a stack trace. An app's own class is different: `new ApiError(403, 'A key
+  // cannot export or restore the database. Use a signed-in session.')` is the HTTP body a client
+  // reads back (apps/web/src/lib/api.ts returns jsonError(err.status, err.message, ...)), so its
+  // message is copy and stays a finding.
+  const OPEN =
+    /\bnew\s+(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError)\s*\(/g
+  for (const line of lines) {
+    const inside = depth > 0
+    const bare = line
+      .replace(/'(?:\\.|[^'\\])*'/g, "''")
+      .replace(/"(?:\\.|[^"\\])*"/g, '""')
+      .replace(/`(?:\\.|[^`\\])*`/g, '``')
+    let openAt = -1
+    for (let i = 0; i < bare.length; i += 1) {
+      if (bare[i] === '(') {
+        const head = bare.slice(0, i)
+        if (
+          /\bnew\s+(?:TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError)\s*$/.test(
+            head,
+          )
+        ) {
+          if (depth === 0 && openAt === -1) openAt = i
+          depth += 1
+        } else if (depth > 0) depth += 1
+      } else if (bare[i] === ')' && depth > 0) {
+        depth -= 1
+      }
+    }
+    out.push({ inside, openAt })
+  }
+  return out
+}
+
 export function literalsOnLine(line, options = {}) {
   const found = []
+  // A string thrown as an Error is a developer message: it reaches a log or a stack trace, never a
+  // person's screen, so keying it through t() would be wrong. A line that starts inside a
+  // `new …Error(` list is skipped whole, and on a line where one opens, every literal after it.
+  if (options.inError) return found
+  const errorAt = options.errorAt ?? -1
+  const pastError = (index) => errorAt >= 0 && index >= errorAt
   const code = options.code ?? line.replace(/\/\/.*$/, '')
   // A `.ts` file has no JSX, so the shapes below are not shapes it can have. Reading them there
   // turns every call with a dot in it (`requireKeyHolds(principal, 'content.read')`) into a sentence
@@ -638,6 +699,7 @@ export function literalsOnLine(line, options = {}) {
     // included, and that is exactly the line this rule exists to read.
     if (!/^\s*import\b/.test(code) && !/\bfrom\s+['"]/.test(code)) {
       for (const match of code.matchAll(STRING_LITERAL)) {
+        if (pastError(match.index)) continue
         if (code[match.index + match[0].length] === ':') continue
         const text = unescape(match[2])
         if (isHardcodedCopy(text) && !found.some((hit) => hit.text === text)) found.push({ text })
@@ -646,10 +708,12 @@ export function literalsOnLine(line, options = {}) {
     return found
   }
   for (const match of code.matchAll(ATTR_LITERAL)) {
+    if (pastError(match.index)) continue
     const text = unescape(match[2])
     if (isHardcodedCopy(text)) found.push({ text })
   }
   for (const match of code.matchAll(TEXT_NODE)) {
+    if (pastError(match.index)) continue
     // The `>` that opens a text node ends a tag. It does not end an arrow (`=>`), a call (`fn()`),
     // a union or a ternary arm, and those are the shapes that made `() => boolean | Promise<boolean>`
     // read as the text ` boolean | Promise`. A tag's `>` follows a name, a quote, a brace, a slash
@@ -659,7 +723,7 @@ export function literalsOnLine(line, options = {}) {
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && !options.inConstruct) {
+  if (found.length === 0 && !options.inConstruct && errorAt < 0) {
     // A line that is one quoted string, with or without a trailing comma, is read as the string it
     // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
     // in isHardcodedCopy from seeing it.
@@ -796,6 +860,7 @@ export function findingsFor(file, src, lines) {
   const found = []
   const source = codeLines(src)
   const map = constructMap(src)
+  const errorLines = errorConstructionLines(source)
   // A file whose braces do not balance is a file this scan lost track of, so its kinds are not
   // trusted: every property-shaped line is read as a line again. More findings is the safe
   // direction; a construct that was never really there would be silence.
@@ -810,7 +875,14 @@ export function findingsFor(file, src, lines) {
         isPropertyShape(line) &&
         !isJsxTextLine(source, index))
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line, { inConstruct, stringsOnly, code: line })) {
+    const error = errorLines[index] ?? { inside: false, openAt: -1 }
+    for (const hit of literalsOnLine(line, {
+      inConstruct,
+      stringsOnly,
+      code: line,
+      inError: error.inside,
+      errorAt: error.openAt,
+    })) {
       found.push({ file, line: lineNumber, text: hit.text })
     }
   })
