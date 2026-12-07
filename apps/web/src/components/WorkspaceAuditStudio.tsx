@@ -23,7 +23,6 @@ import {
   actionParts,
   auditExportHref,
   auditQueryParams,
-  countLabel,
   defaultRange,
   emptyMessageKey,
   groupRowsByDay,
@@ -511,7 +510,7 @@ export function WorkspaceAuditStudio() {
           <>
             <p className="text-xs text-faint">
               {pager.canLoadMore
-                ? t('audit.countMore', { n: countLabel(rows.length, true) })
+                ? t('audit.countMore', { n: rows.length })
                 : t('audit.count', { n: rows.length })}
             </p>
             <div className="space-y-6">

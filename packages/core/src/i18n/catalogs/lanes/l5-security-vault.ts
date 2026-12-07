@@ -127,7 +127,7 @@ export const en: Record<string, string> = {
   'audit.error.body': 'Nothing changed. Try again.',
   'audit.error.retry': 'Try again',
   'audit.count': '{n} events',
-  'audit.countMore': '{n}+ events',
+  'audit.countMore': '{n, plural, one {#+ event} other {#+ events}}',
   'audit.clamped': 'Older events have expired, so the range starts at the retention window.',
   'audit.truncated': 'This range holds more than one page can carry. Export it to read all of it.',
   'audit.loadMore': 'Load older events',
@@ -189,7 +189,7 @@ export const en: Record<string, string> = {
   'roles.capabilities.heading': 'Capabilities',
   'roles.capabilities.hint':
     'Only what the copied role allows is listed. Untick to remove; the role can never hold more than its copy.',
-  'roles.role.caps': '{granted} of {base} capabilities',
+  'roles.role.caps': '{granted} of {base, plural, one {# capability} other {# capabilities}}',
   'roles.role.capCount': '{n} capabilities',
   'roles.role.removes': 'Leaves out: {list}',
   'roles.role.none': 'Matches its copy exactly.',
@@ -401,7 +401,7 @@ export const en: Record<string, string> = {
   'health.clear': 'Clear',
   'health.empty.title': 'Nothing checked yet',
   'health.empty.body':
-    'The check flags values shorter than {length} characters, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days} days.',
+    'The check flags values shorter than {length, plural, one {# character} other {# characters}}, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days, plural, one {# day} other {# days}}.',
   'health.clean.title': 'Nothing to flag',
   'health.clean.body':
     '{n, plural, one {# value compared, and none of them is reused, weak or old.} other {# values compared, and none of them is reused, weak or old.}}',
@@ -591,7 +591,7 @@ export const en: Record<string, string> = {
     'A URL that carries a query is where a token or a value travels, so it is replaced.',
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
-    'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
+    'Every quarter {traces, plural, one {# trace} other {# traces}}, {crashes, plural, one {# crash report} other {# crash reports}} and {events, plural, one {# analytics event} other {# analytics events}} are sampled against these lists. A failure means a fix and a re-sample of the same size.',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
   'residency.noWorkspace.title': 'No workspace on this device yet',
@@ -629,7 +629,7 @@ export const en: Record<string, string> = {
   'residency.exception.metrics.what': 'operational metrics',
   'residency.exception.metrics.why': 'aggregated telemetry contains no workspace content',
   'residency.create.limit':
-    'You can keep at most {limit} workspaces. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
+    'You can keep at most {limit, plural, one {# workspace} other {# workspaces}}. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
   'compliance.title': 'Compliance',
