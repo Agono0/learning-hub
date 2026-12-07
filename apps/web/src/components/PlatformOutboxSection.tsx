@@ -116,7 +116,7 @@ export function PlatformOutboxSection() {
           size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
-          aria-label="Send the queued writes now"
+          lang="en" aria-label="Send the queued writes now"
         >
           {sending ? 'Sending…' : 'Send now'}
         </Button>

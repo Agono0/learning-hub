@@ -203,7 +203,7 @@ export function PlatformRuntimeSurfacePanel() {
           variant="ghost"
           size="sm"
           onClick={() => void loadReport()}
-          aria-label="Refresh report"
+          lang="en" aria-label="Refresh report"
         >
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
