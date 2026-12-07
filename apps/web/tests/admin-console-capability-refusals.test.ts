@@ -624,6 +624,15 @@ beforeAll(async () => {
     creatorEmail: 'owner@example.test',
     creatorLanguage: 'en',
   }).workspaceId
+  // The storage row reads the workspace's pages, and a tenant made by `createWorkspace` holds no
+  // `page_workspaces` row until it has pages, so the read answers 404 (#5234). The owner's own
+  // console has one, and this row is about the capability gate rather than about that 404, so the
+  // fixture gives the workspace the row a real one has.
+  store
+    .getDb()
+    .insert(store.pageWorkspaces)
+    .values({ id: workspaceId, name: 'Admin console refusals', createdAt: Date.now() })
+    .run()
   ownerMemberId = store
     .getDb()
     .select()
