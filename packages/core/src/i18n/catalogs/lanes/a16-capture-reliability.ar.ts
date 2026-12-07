@@ -6,7 +6,7 @@ export const ar: Record<string, string> = {
     'حدّث الإضافة لمتابعة الالتقاط. تحتاج إلى الإصدار {minimum} أو أحدث.',
   'capture.reliability.defaultedField':
     'حقل لا يرسله هذا الإصدار أخذ قيمته الافتراضية، والعنصر يسجّل ذلك.',
-  'capture.reliability.heldUntilUpdate': 'بانتظار تحديث الإضافة.',
+  'capture.reliability.heldUntilUpdate': 'بانتظار تحديث إضافة المتصفح.',
   'capture.reliability.mergeUndo':
     'دُمج مع لقطة أخرى. يمكنك التراجع عن ذلك خلال {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'capture.reliability.mergedFromOtherDevice': 'دُمج مع لقطة من جهاز آخر.',
