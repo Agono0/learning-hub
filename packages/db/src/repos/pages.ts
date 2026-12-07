@@ -28,6 +28,8 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { reclaimBlobsForHashes } from './orphan-blobs'
+import { filesOnlyPurgedPagesNamed, retireFileRows } from './page-purge-assets'
 import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   pageSearchIndex,
@@ -260,9 +262,11 @@ function deletePageIdColumns(raw: Raw, keys: readonly string[]) {
 
 /**
  * Permanently delete whole deletion operations from a workspace's trash (PGS-004 rule 3 and 5), with
- * every row that points at their pages. Only pages that are in trash and carry one of the named
- * operation ids go; a live page, another workspace's page and an unknown id are never touched.
- * One transaction: a failure leaves the trash as it was. Returns the page ids removed.
+ * every row that points at their pages, and the assets those pages were the only ones naming: a
+ * vault file no other page or canvas needs is retired with them, and its bytes go once nothing live
+ * names them. Only pages that are in trash and carry one of the named operation ids go; a live page,
+ * another workspace's page and an unknown id are never touched. One transaction: a failure leaves
+ * the trash as it was. Returns the page ids removed.
  */
 export function purgeStoredPageOperations(
   workspaceId: string,
@@ -275,6 +279,10 @@ export function purgeStoredPageOperations(
     .filter((p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId))
     .map((p) => p.id)
   if (ids.length === 0) return []
+  // Read the references before the rows go: which vault files these pages named, and whether any
+  // other page or canvas in the workspace still needs them.
+  const { fileIds } = filesOnlyPurgedPagesNamed(workspaceId, ids, db)
+  let hashes: string[] = []
   db.$client.transaction(() => {
     for (let i = 0; i < ids.length; i += 200) {
       const chunk = ids.slice(i, i + 200)
@@ -283,7 +291,11 @@ export function purgeStoredPageOperations(
       deletePageIdColumns(db.$client, chunk)
       deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
     }
+    hashes = retireFileRows(workspaceId, fileIds, db.$client)
   }).immediate()
+  // After the commit: the blob reclaim owns its own transaction and the byte deletion, so a purge
+  // that failed above leaves every byte where it was.
+  reclaimBlobsForHashes(hashes, db)
   return ids
 }
 
