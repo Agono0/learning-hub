@@ -93,6 +93,12 @@ describe('settings → capture, the rows', () => {
       expect(RAW_KEY.test(label.trim()), label).toBe(false)
       expect(consequence.trim()).not.toBe('')
     }
+    // The storage row is built by the panel itself (`row('storage', ...)`), not by the settings
+    // home, so its label key had no sentence in the lane and the row read
+    // `capture.settings.row.storage.label` on screen (#5152).
+    expect(screen.getByTestId('capture-row-storage').querySelector('span')?.textContent).toBe(
+      'Storage',
+    )
   })
 
   it('the notification switch is the preference the sender reads, and off says what that means', async () => {
