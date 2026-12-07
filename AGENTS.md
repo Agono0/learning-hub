@@ -140,6 +140,13 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     before anyone noticed. Search the issues and the tree for what is missing;
     fetch the open branches for what is already being built.
 
+23. **A PR that resolves an issue ends its body with `Closes #<n>`, and knows
+    what that does not do.** Twelve of the last thirteen landings named their
+    issue only in the title and in prose, which GitHub does not read, so the
+    issue stayed open through the merge. And a PR landed by pushing its commit
+    and closing the PR rather than merging never fires the line at all: close
+    that issue by hand, naming the landed sha.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
