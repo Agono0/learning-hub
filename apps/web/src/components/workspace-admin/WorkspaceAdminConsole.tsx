@@ -202,6 +202,13 @@ export function WorkspaceAdminConsole() {
     ? tab
     : (tabs[0]?.key ?? null)
 
+  // Renaming the workspace is `settings.workspace` on its own route
+  // (`handlers/admin/workspace/identity/route.ts`), not a console panel, so it is gated here beside
+  // the panels rather than by the panel table: a seat the console draws for but that cannot rename
+  // was handed a control whose every submit is a 403. Unknown powers are not a yes, the rule the
+  // nav and the panels use, so the control waits for the answer.
+  const canRename = held !== null && held.includes('settings.workspace')
+
   const header = (
     <PageHeader
       title={t('l7.admin.page.title')}
@@ -314,62 +321,64 @@ export function WorkspaceAdminConsole() {
         sends a name and nothing else, and the answer carries the slug back unchanged, so the
         screen never offers to change an address it has no business changing.
       */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="ghost"
-          data-testid="admin-rename-open"
-          disabled={!workspace || renaming}
-          onClick={() => {
-            if (!workspace) return
-            setRenameValue(workspace.name)
-            setIdentityNotice(null)
-            setIdentityFailed(false)
-            setRenameOpen(true)
-          }}
-        >
-          {t('l7.admin.identity.rename')}
-        </Button>
-        {renameOpen && workspace ? (
-          <form
-            data-testid="admin-rename"
-            className="flex flex-wrap items-center gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void submitRename(workspace)
+      {canRename ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="ghost"
+            data-testid="admin-rename-open"
+            disabled={!workspace || renaming}
+            onClick={() => {
+              if (!workspace) return
+              setRenameValue(workspace.name)
+              setIdentityNotice(null)
+              setIdentityFailed(false)
+              setRenameOpen(true)
             }}
           >
-            <label className="flex items-center gap-2 text-sm">
-              <span className="text-tertiary">{t('l7.admin.identity.name.label')}</span>
-              <input
-                className="rounded border px-2 py-1"
-                value={renameValue}
-                onChange={(event) => setRenameValue(event.target.value)}
-                disabled={renaming}
-              />
-            </label>
-            <Button variant="secondary" size="sm" type="submit" disabled={renaming}>
-              {t('l7.admin.identity.rename.save')}
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              disabled={renaming}
-              onClick={() => setRenameOpen(false)}
+            {t('l7.admin.identity.rename')}
+          </Button>
+          {renameOpen && workspace ? (
+            <form
+              data-testid="admin-rename"
+              className="flex flex-wrap items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void submitRename(workspace)
+              }}
             >
-              {t('l7.admin.identity.rename.cancel')}
-            </Button>
-          </form>
-        ) : null}
-        {identityNotice && (
-          <span
-            role={identityFailed ? 'alert' : undefined}
-            className={identityFailed ? 'text-sm text-danger' : 'text-sm text-secondary'}
-          >
-            {identityNotice}
-          </span>
-        )}
-      </div>
+              <label className="flex items-center gap-2 text-sm">
+                <span className="text-tertiary">{t('l7.admin.identity.name.label')}</span>
+                <input
+                  className="rounded border px-2 py-1"
+                  value={renameValue}
+                  onChange={(event) => setRenameValue(event.target.value)}
+                  disabled={renaming}
+                />
+              </label>
+              <Button variant="secondary" size="sm" type="submit" disabled={renaming}>
+                {t('l7.admin.identity.rename.save')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                disabled={renaming}
+                onClick={() => setRenameOpen(false)}
+              >
+                {t('l7.admin.identity.rename.cancel')}
+              </Button>
+            </form>
+          ) : null}
+          {identityNotice && (
+            <span
+              role={identityFailed ? 'alert' : undefined}
+              className={identityFailed ? 'text-sm text-danger' : 'text-sm text-secondary'}
+            >
+              {identityNotice}
+            </span>
+          )}
+        </div>
+      ) : null}
 
       {membersFailure ? (
         <div className="space-y-2" data-testid="workspace-admin-members-failed">

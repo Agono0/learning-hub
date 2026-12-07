@@ -252,6 +252,21 @@ describe('the console says what it cannot show (#nav-capability)', () => {
     expect(screen.queryByText('l7.admin.common.retry')).toBeNull()
   })
 
+  it('offers the rename control only to a seat that holds settings.workspace', async () => {
+    mount(['audit.read', 'members.read'])
+    await waitFor(() =>
+      expect(
+        stub.get.mock.calls.some((call) => String(call[0]).includes('/api/access/overview')),
+      ).toBe(true),
+    )
+    expect(screen.queryByTestId('admin-rename-open')).toBeNull()
+
+    cleanup()
+    stub.get.mockReset()
+    mount(['audit.read', 'members.read', 'settings.workspace'])
+    expect(await screen.findByTestId('admin-rename-open')).not.toBeNull()
+  })
+
   it('keeps every nav item capability equal to the table the console gates on', () => {
     for (const item of ALL_NAV_ITEMS) {
       const row = NAV_DESTINATION_CAPABILITIES[item.href]
