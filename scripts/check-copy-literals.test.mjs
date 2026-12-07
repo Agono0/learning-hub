@@ -19,6 +19,7 @@ import {
   siteKey,
   staleEntries,
   uncomparableRange,
+  resolveRange,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
@@ -531,4 +532,43 @@ test('no baselined entry is unreachable under the current matcher', () => {
     `baselined entries the matcher can no longer reach: ${stale.join(', ')}. ` +
       'Prune them in the land that narrowed the matcher: node scripts/check-copy-literals.mjs --prune',
   )
+})
+
+test('on a clean checkout whose base is HEAD, the run compares the commit HEAD just received', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-main-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  // The commit main just received: this is the change the gate has to be able to see on main.
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'landed'\n")
+  git('add', '.')
+  git('commit', '-q', '-m', 'two')
+
+  const resolved = resolveRange('HEAD', { root: dir })
+  assert.match(resolved.note ?? '', /resolves to HEAD and the working tree is clean, so this run compares the commit HEAD just received/)
+  assert.equal(uncomparableRange(resolved.range, dir), null, 'the fallback range is comparable')
+  assert.deepEqual(
+    [...changedTestLines(resolved.base, dir, resolved.range).get('packages/core/tests/a.test.ts')],
+    [2],
+    'the fallback reads the commit HEAD just received, not the whole history',
+  )
+})
+
+test('a root commit still refuses: with no parent there is genuinely nothing to compare', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-root-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const resolved = resolveRange('HEAD', { root: dir })
+  assert.equal(resolved.note, null)
+  assert.match(uncomparableRange(resolved.range, dir) ?? '', /comparison range is empty/)
 })

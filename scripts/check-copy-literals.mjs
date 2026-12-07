@@ -372,6 +372,49 @@ export function uncomparableRange(resolved, root = REPO) {
   return `copy-literals: cannot verify against ${resolved.base}: it resolves to HEAD and the working tree is clean, so the comparison range is empty`
 }
 
+/** The commit before `sha`, or null when it has no parent (a root commit). */
+export function parentCommit(sha, root = REPO) {
+  try {
+    return execFileSync('git', ['rev-parse', '--verify', `${sha}^`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The base and range this run should compare, with the one fallback the gate needs to report on main.
+ *
+ * A base that resolves to HEAD on a clean tree leaves an empty range, and refusing it is right: an
+ * empty pass is the thing this guard exists to stop. But on `main` itself - and on any clean
+ * checkout where `origin/main` *is* HEAD - that refusal is every run, so the gate could never report
+ * there at all (#6624). The change that matters on main is the commit HEAD just received, so the
+ * fallback compares `HEAD^..HEAD` and says so. A root commit has no parent and still refuses,
+ * because there is genuinely nothing to compare.
+ */
+export function resolveRange(base, { root = REPO, maintenance = false } = {}) {
+  let effectiveBase = base
+  let range = diffRange(effectiveBase, root)
+  if (!maintenance && uncomparableRange(range, root)) {
+    const parent = parentCommit(range.head, root)
+    if (parent) {
+      effectiveBase = parent
+      range = diffRange(effectiveBase, root)
+      return {
+        base: effectiveBase,
+        range,
+        note:
+          `copy-literals: ${base} resolves to HEAD and the working tree is clean, so this run ` +
+          `compares the commit HEAD just received (${parent.slice(0, 12)})`,
+      }
+    }
+  }
+  return { base: effectiveBase, range, note: null }
+}
+
 /**
  * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
  * A modified line counts as added, which is what a changed assertion is.
@@ -576,15 +619,20 @@ async function main(argv) {
   const maintenance = argv.includes('--seed-rendered') || argv.includes('--migrate-keys')
   let range
   let changed
+  let baseNote = null
   try {
-    range = diffRange(base)
+    const resolved = resolveRange(base, { maintenance })
+    range = resolved.range
+    baseNote = resolved.note
     // A range that resolves to HEAD on a clean tree is empty: the gate would scan nothing and pass.
+    // resolveRange falls back to the commit HEAD just received when there is one, so what reaches
+    // here is the case where there is genuinely nothing to compare.
     const uncomparable = maintenance ? null : uncomparableRange(range)
     if (uncomparable) {
       console.error(uncomparable)
       return 2
     }
-    changed = changedTestLines(base, REPO, range)
+    changed = changedTestLines(resolved.base, REPO, range)
   } catch (error) {
     if (!(error instanceof GateError)) throw error
     console.log(error.message)
@@ -597,6 +645,7 @@ async function main(argv) {
       `copy-literals: ${catalogs.size} catalog strings, ${Object.keys(baseline).length} baselined, ${files.length} changed test files against ${base}`,
     )
     console.log(`copy-literals: range ${describeRange(range)}`)
+    if (baseNote) console.log(baseNote)
     // A run over no changed files is not a verdict about the tree: nothing was read. Saying which
     // it is keeps "I looked and it is clean" apart from "I was not asked to look" (#6089). The
     // stale check below still covers the whole tree, so a drifted baseline is still reported here.
