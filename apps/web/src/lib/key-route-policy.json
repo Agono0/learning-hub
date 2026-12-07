@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1088,
     "methods": 1738,
-    "refuse": 13,
+    "refuse": 14,
     "scopes": 292,
     "seat": 90,
-    "capability": 1212,
+    "capability": 1211,
     "none": 131
   },
   "bounds": {
@@ -5038,7 +5038,7 @@
       "POST": "refuse"
     },
     "/api/share-channels": {
-      "POST": "capability:sharing.publish"
+      "POST": "refuse"
     },
     "/api/share/[token]": {
       "GET": "none"

@@ -13,7 +13,7 @@
 import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
 import {
@@ -402,9 +402,10 @@ export const POST = withRoute(async (req: Request) => {
   // member reaching a host action still reads `not_owner` and not a new kind of failure.
   const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, postSchema)
-  if (!principal.isOwner && !MEMBER_ACTIONS.has(body.action)) {
-    throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
-  }
+  // The refusal is the guard's own, not a second copy of its words: `requireOwnerHandle` answers a
+  // member with the same 403 `not_owner` body `requirePrincipal` used to answer with, so a client
+  // that already reads that code keeps reading it.
+  if (!MEMBER_ACTIONS.has(body.action)) requireOwnerHandle(principal)
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
