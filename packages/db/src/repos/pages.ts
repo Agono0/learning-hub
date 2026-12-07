@@ -182,10 +182,6 @@ function deleteWithDependents(raw: Raw, table: string, column: string, keys: unk
 export const PAGE_ID_COLUMNS_WITHOUT_FK: readonly { table: string; column: string }[] = [
   { table: 'access_grants', column: 'page_id' },
   { table: 'access_links', column: 'page_id' },
-  { table: 'ink_pages', column: 'page_key' },
-  { table: 'ink_recognized_pages', column: 'page_key' },
-  { table: 'ink_regions', column: 'page_key' },
-  { table: 'ink_strokes', column: 'page_key' },
   { table: 'link_index_rows', column: 'page_id' },
   { table: 'mention_ignores', column: 'source_page_id' },
   { table: 'mention_ignores', column: 'target_page_id' },
@@ -213,9 +209,25 @@ export const PAGE_ID_COLUMNS_WITHOUT_FK: readonly { table: string; column: strin
   { table: 'workspace_page_links', column: 'target_page_id' },
 ]
 
-/** See `PAGE_ID_COLUMNS_WITHOUT_FK`: records that must outlive the page, and open product questions. */
+/**
+ * See `PAGE_ID_COLUMNS_WITHOUT_FK`: records that must outlive the page, open product questions, and
+ * the four ink tables.
+ *
+ * The ink tables are here rather than in the purge list because a delete keyed on the page id alone
+ * cannot reach them. They key a page as `page_key` = `${ownerType}:${ownerId}:${pageNo}`
+ * (packages/db/src/repos/ink.ts `pageKeyOf`), so `page_key IN (<page id>)` matches nothing, and the
+ * column that does hold the id, `owner_id`, is shared with every other ink owner - a note, a source,
+ * a document, a review - so deleting by it would take another owner's ink whose id happened to match.
+ * Clearing a purged page's ink needs a delete scoped to `owner_type = 'page' AND owner_id IN (...)`,
+ * which this purge does not have; until it does, these four stay behind and are named here rather
+ * than being listed as cleared (#3849).
+ */
 export const PAGE_ID_COLUMNS_UNDECIDED: readonly { table: string; column: string }[] = [
   { table: 'collab_ops', column: 'page_id' },
+  { table: 'ink_pages', column: 'page_key' },
+  { table: 'ink_recognized_pages', column: 'page_key' },
+  { table: 'ink_regions', column: 'page_key' },
+  { table: 'ink_strokes', column: 'page_key' },
   { table: 'collab_seeds', column: 'page_id' },
   { table: 'collab_sessions', column: 'page_id' },
   { table: 'history_purges', column: 'page_id' },
