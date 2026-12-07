@@ -71,7 +71,7 @@ describe('habit check-in window', () => {
   })
 
   it('refuses a date older than yesterday, a future date, and an impossible day', () => {
-    const habit = createHabit({ name: 'Read' }, { db })
+    const habit = createHabit({ name: 'reading' }, { db })
 
     for (const date of ['2026-12-05', '2025-01-01', '2026-12-08', '2099-01-01', '2026-02-30']) {
       const res = checkinHabit({ habitId: habit.id, date, today: TODAY, now: NOW, db })
@@ -95,7 +95,7 @@ describe('habit check-in window', () => {
   })
 
   it('pays one award per day and nothing for a repeat', () => {
-    const habit = createHabit({ name: 'Journal' }, { db })
+    const habit = createHabit({ name: 'journaling' }, { db })
     checkinHabit({ habitId: habit.id, date: '2026-12-06', today: TODAY, now: NOW, db })
     checkinHabit({ habitId: habit.id, date: TODAY, today: TODAY, now: NOW, db })
     const repeat = checkinHabit({ habitId: habit.id, date: TODAY, today: TODAY, now: NOW, db })
