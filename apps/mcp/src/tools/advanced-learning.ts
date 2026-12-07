@@ -413,13 +413,28 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('Factual observed evidence (e.g., { StudyHours: 6, ExamScore: 48 }).'),
       interventions: z
         .record(z.string(), z.number())
+        // Required and non-empty: the tool used to fall back to 'StudyHours' when the caller named
+        // no intervention, so it answered a counterfactual about an intervention nobody chose
+        // (#5850).
+        .refine((value) => Object.keys(value).length > 0, {
+          message: 'interventions must name at least one variable to intervene on',
+        })
         .describe('Hypothetical intervention do(X=x*) (e.g., { StudyHours: 18 }).'),
       targetVariableId: z
         .string()
         .default('ExamScore')
         .describe('Outcome variable to predict under counterfactual condition.'),
+      // The adjustment set is the caller's decision, not a computation: the tool used to condition
+      // on a literal ['Aptitude'] whatever the caller asked (#5850), so isBackdoorAdmissible and
+      // dSeparationPathsEvaluated described a set nobody chose. Required, as on the REST route, so a
+      // caller has to state the set it wants the answer for; an empty array is a real answer.
+      adjustmentSet: z
+        .array(z.string())
+        .describe(
+          'Variables to condition on for the admissibility and d-separation answers, e.g. ["PriorKnowledge"]. Empty means none.',
+        ),
     },
-    async ({ evidence, interventions, targetVariableId }) => {
+    async ({ evidence, interventions, targetVariableId, adjustmentSet }) => {
       const model = createStandardEducationSCM()
       const result = evaluateCounterfactual(model, {
         modelId: model.id,
@@ -428,17 +443,19 @@ export const advancedLearningTools: RegisteredTool[] = [
         targetVariableId,
       })
 
-      const dsep = checkDSeparation(
-        model,
-        Object.keys(interventions)[0] ?? 'StudyHours',
-        targetVariableId,
-        ['Aptitude'],
-      )
+      // The schema refuses an empty map; the check keeps the narrowing honest for callers that
+      // invoke the handler directly, as the host-parity suite does.
+      const interventionKey = Object.keys(interventions)[0]
+      if (interventionKey === undefined) {
+        throw new Error('interventions must name at least one variable to intervene on')
+      }
+      const conditioned = adjustmentSet ?? []
+      const dsep = checkDSeparation(model, interventionKey, targetVariableId, conditioned)
       const backdoor = evaluateBackdoorAdmissibility(
         model,
-        Object.keys(interventions)[0] ?? 'StudyHours',
+        interventionKey,
         targetVariableId,
-        ['Aptitude'],
+        conditioned,
       )
 
       return json({
@@ -449,6 +466,8 @@ export const advancedLearningTools: RegisteredTool[] = [
         narrativeExplanation: result.narrativeExplanation,
         isBackdoorAdmissible: backdoor.isAdmissible,
         dSeparationPathsEvaluated: dsep.paths.length,
+        // Echoed so a caller can tell which set the two answers above are about.
+        adjustmentSet: conditioned,
       })
     },
   ),
