@@ -31,6 +31,7 @@ import {
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
+import { requireContentScope, type ContentScope } from './content-scope'
 import { appendAuthoringLog } from './authoring-log'
 import type { Transaction } from '../transaction'
 import {
@@ -170,10 +171,12 @@ export interface CopyResult {
  * the deck is new, the state is draft, and `copied_from_id` records the source.
  */
 export function copyCourse(
+  scope: ContentScope | undefined,
   sourceId: number,
   _input: { by: string; now?: number; actorId?: string } = { by: 'teacher' },
   db: LearningHubDB = getDb(),
 ): CopyResult | ({ ok: false } & LifecycleFailure) {
+  const workspaceId = requireContentScope(scope, 'copyCourse')
   const source = db.select().from(courses).where(eq(courses.id, sourceId)).all()[0]
   if (!source) return { ok: false, code: 'not_found' }
   const existingSlugs = db
@@ -206,7 +209,7 @@ export function copyCourse(
   return withTransaction((tx) => {
     const deck = tx
       .insert(decks)
-      .values({ name: `${source.title} (copy)` })
+      .values({ workspaceId, name: `${source.title} (copy)` })
       .returning({ id: decks.id })
       .all()[0]!
     const created = tx

@@ -79,12 +79,12 @@ describe('every insert path names the owner when a verified actor is given', () 
 
   it('copyCourse (lifecycle.ts) writes the copier, and ignores the free-text `by` label', () => {
     const source = makeCourse('acct-source-owner', 'copy-source')
-    const res = copyCourse(source, { by: 'self', actorId: 'acct-copier' })
+    const res = copyCourse({ workspaceId: null }, source, { by: 'self', actorId: 'acct-copier' })
     expect(res.ok).toBe(true)
     const id = (res as { courseId?: number; id?: number }).courseId ?? (res as { id?: number }).id!
     expect(ownerOf(id)).toBe('acct-copier')
     const source2 = makeCourse('acct-source-owner', 'copy-source-two')
-    const labelOnly = copyCourse(source2, { by: 'acct-forged' })
+    const labelOnly = copyCourse({ workspaceId: null }, source2, { by: 'acct-forged' })
     const id2 =
       (labelOnly as { courseId?: number; id?: number }).courseId ??
       (labelOnly as { id?: number }).id!
