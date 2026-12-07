@@ -883,9 +883,6 @@ export const ar: Record<string, string> = {
   'l6.rpage.webHint': 'ينزع التنقّل والإعلانات والسكربتات ويترك عناوين Markdown وفقرات نظيفة.',
   'l6.rpage.youtubeHint':
     'يستورد مسارات الترجمة مجمّعة في مقاطع مدتها {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} بطوابع زمنية جاهزة لـ SQ3R.',
-  'l6.rtools.back': 'العودة إلى القراءة',
-  'l6.rtools.seeEmpty': 'اعرض الحالة الفارغة',
-  'l6.rtools.seeContent': 'اعرضها بمحتوى',
   'l6.rlib.searchTitles': 'ابحث في العناوين فقط',
   'l6.rlib.sourceKindLabel': 'نوع المصدر',
   'l6.rlib.statusLabel': 'حالة القراءة',
@@ -907,9 +904,6 @@ export const ar: Record<string, string> = {
     'قائم على المدخل المفهوم عند كراشن (1985) وأبحاث المفردات العَرَضية (Nation 2001، Webb 2007). الكلمات التي تُلقى طبيعيًا عبر {encounters, plural, zero {صفر جلسة متباعدة} one {جلسة واحدة متباعدة} two {جلستين متباعدتين} few {# جلسات متباعدة} many {# جلسة متباعدة} other {# جلسة متباعدة}} أو أكثر على ≥{days, plural, zero {صفر يوم مختلف} one {يوم واحد مختلف} two {يومين مختلفين} few {# أيام مختلفة} many {# يومًا مختلفًا} other {# يوم مختلف}} تكتسب ترسيخًا مفهوميًا عميقًا.',
   'l6.rpage.threshold':
     'الحد: ≥{encounters, plural, zero {صفر لقاء} one {لقاء واحد} two {لقاءين} few {# لقاءات} many {# لقاءً} other {# لقاء}} على ≥{days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
-  'l6.rtools.inkTitle': 'مناطق الحبر، بترتيب القراءة',
-  'l6.rtools.inkCaption':
-    'ثلاث ضربات على الصفحة 4، مجمّعة في مناطق ومرتّبة وفق اتجاه الصفحة. الصفحات العربية تبدأ من الحافة اليمنى، فيكون الترتيب معكوسًا.',
 
   // RV-5b: copy that was built inside expressions.
   'l6.rcopy.libAllKinds': 'كل الأنواع',

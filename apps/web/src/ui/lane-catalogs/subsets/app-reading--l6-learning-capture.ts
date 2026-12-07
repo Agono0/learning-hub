@@ -9,10 +9,5 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
-  "l6-learning-capture": {
-    "l6.rtools.back": "Back to Reading",
-    "l6.rtools.inkTitle": "Ink regions, in reading order",
-    "l6.rtools.seeContent": "See it with content",
-    "l6.rtools.seeEmpty": "See the empty state",
-  },
+  'l6-learning-capture': {},
 })
