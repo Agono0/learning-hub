@@ -5,47 +5,36 @@
  * (`./palace-engine`, `./spatial-rotation-engine`) and `./index` all import
  * from here so no module self-barrels through `./index` (load-order fragile).
  */
-import { z } from 'zod'
 
 export type EnvironmentArchetype =
   'roman_villa' | 'modern_gallery' | 'cyber_sanctum' | 'renaissance_library' | 'zen_monastery'
 
-export const spatialVector3Schema = z.tuple([z.number(), z.number(), z.number()])
-export type SpatialVector3 = z.infer<typeof spatialVector3Schema>
+/** [x, y, z] in meters. */
+export type SpatialVector3 = [number, number, number]
 
-export const spatialLocusSchema = z.object({
-  id: z.string().min(1),
-  cardId: z.number().int().positive().optional(),
-  title: z.string().default('Locus Anchor'),
-  position: spatialVector3Schema, // [x, y, z] in meters
-  rotationY: z.number().default(0), // Yaw angle in radians
-  assetType: z
-    .enum(['pedestal_plaque', 'wall_canvas', 'holographic_orb'])
-    .default('pedestal_plaque'),
-  contentPreview: z.string().optional(),
-})
-export type SpatialLocus = z.infer<typeof spatialLocusSchema>
+export interface SpatialLocus {
+  id: string
+  cardId?: number
+  /** Defaulted to 'Locus Anchor' by the schema. */
+  title: string
+  /** [x, y, z] in meters */
+  position: SpatialVector3
+  /** Yaw angle in radians; the schema defaulted this to 0. */
+  rotationY: number
+  /** The schema defaulted this to 'pedestal_plaque'. */
+  assetType: 'pedestal_plaque' | 'wall_canvas' | 'holographic_orb'
+  contentPreview?: string
+}
 
-export const palace3dSceneSchema = z.object({
-  palaceId: z.number().int().positive(),
-  title: z.string().min(1),
-  environmentArchetype: z
-    .enum([
-      'roman_villa',
-      'modern_gallery',
-      'cyber_sanctum',
-      'renaissance_library',
-      'zen_monastery',
-    ])
-    .default('roman_villa'),
-  cameraStartPos: z.object({
-    x: z.number().default(0),
-    y: z.number().default(1.6), // Standard standing eye height (1.6m)
-    z: z.number().default(5),
-    pitch: z.number().default(0),
-    yaw: z.number().default(0),
-  }),
-  loci: z.array(spatialLocusSchema).default([]),
-  audioPanningEnabled: z.boolean().default(true),
-})
-export type Palace3dScene = z.infer<typeof palace3dSceneSchema>
+export interface Palace3dScene {
+  palaceId: number
+  title: string
+  /** The schema defaulted this to 'roman_villa'. */
+  environmentArchetype: EnvironmentArchetype
+  /** Defaults from the schema: x 0, y 1.6 (standing eye height), z 5, pitch 0, yaw 0. */
+  cameraStartPos: { x: number; y: number; z: number; pitch: number; yaw: number }
+  /** The schema defaulted this to an empty list. */
+  loci: SpatialLocus[]
+  /** The schema defaulted this to true. */
+  audioPanningEnabled: boolean
+}

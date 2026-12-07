@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 /**
  * Flow State & Ultradian Rhythm Engine.
  *
@@ -12,42 +10,41 @@ import { z } from 'zod'
  * - Sweller (1988): Cognitive Load Theory (intrinsic vs extraneous load).
  */
 
-export const ultradianFlowZoneSchema = z.enum(['flow', 'boredom', 'anxiety', 'fatigue'])
-export type UltradianFlowZone = z.infer<typeof ultradianFlowZoneSchema>
+export type UltradianFlowZone = 'flow' | 'boredom' | 'anxiety' | 'fatigue'
 
-export const sessionTelemetrySchema = z.object({
-  accuracy: z.number().min(0).max(1),
+export interface SessionTelemetry {
+  /** 0-1 */
+  accuracy: number
   /** Optional: a caller with no measured latency omits it rather than sending a placeholder. */
-  averageLatencyMs: z.number().positive().optional(),
-  expectedLatencyMs: z.number().positive().default(3000),
+  averageLatencyMs?: number
+  /** The schema defaulted this to 3000 ms. */
+  expectedLatencyMs: number
   /** Optional: nothing in the evaluation reads it, so it must not be required of a caller. */
-  cardsAnswered: z.number().int().nonnegative().optional(),
-  elapsedFocusMinutes: z.number().nonnegative(),
-  subjectiveStrain: z.number().min(1).max(5).optional(),
-})
+  cardsAnswered?: number
+  elapsedFocusMinutes: number
+  /** 1-5 */
+  subjectiveStrain?: number
+}
 
-export type SessionTelemetry = z.infer<typeof sessionTelemetrySchema>
-
-export const flowStateEvaluationSchema = z.object({
-  zone: ultradianFlowZoneSchema,
-  flowScore: z.number().min(0).max(100),
-  challengeSkillRatio: z.number().positive(),
+export interface FlowStateEvaluation {
+  zone: UltradianFlowZone
+  /** 0-100 */
+  flowScore: number
+  challengeSkillRatio: number
   /** False when no latency was given: the ratio above is then the neutral 1, not a measurement. */
-  latencyKnown: z.boolean(),
-  ultradianPhase: z.enum(['peak_focus', 'sustained_effort', 'restorative_break_due']),
-  remainingFocusMinutes: z.number().nonnegative(),
+  latencyKnown: boolean
+  ultradianPhase: 'peak_focus' | 'sustained_effort' | 'restorative_break_due'
+  remainingFocusMinutes: number
   /**
    * The sentence, in English, for a caller with no catalog of its own (the CLI, a log line). A
    * surface with a translator should print {@link recommendationCode} instead: the code selects a
    * sentence in the reader's language, and this string would otherwise be English on an Arabic page.
    */
-  recommendation: z.string(),
+  recommendation: string
   /** Which sentence that is. The panel picks the catalog entry by this, never by the wording. */
-  recommendationCode: z.enum(['rest_due', 'ease_off', 'ramp_up', 'hold_flow']),
-  suggestedAction: z.enum(['continue', 'increase_difficulty', 'ease_difficulty', 'take_rest']),
-})
-
-export type FlowStateEvaluation = z.infer<typeof flowStateEvaluationSchema>
+  recommendationCode: 'rest_due' | 'ease_off' | 'ramp_up' | 'hold_flow'
+  suggestedAction: 'continue' | 'increase_difficulty' | 'ease_difficulty' | 'take_rest'
+}
 
 /**
  * Standard 90-minute ultradian focus block (Kleitman BRAC).
