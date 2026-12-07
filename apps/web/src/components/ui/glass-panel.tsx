@@ -49,6 +49,14 @@ export interface GlassPanelOwnProps {
   aberration?: number
   /** Blur after refraction, in px. */
   frost?: number
+  /**
+   * Set when the panel is itself positioned (`fixed`, `absolute` or `sticky`). The wrapper then
+   * drops its own `relative`: `cn` is a plain joiner, not a conflict resolver, so both classes would
+   * sit on the element and the stylesheet, not the call site, would decide which one wins. A
+   * positioned panel is already a containing block, so the glass layer still has something to inset
+   * into, and `isolate` is what keeps that layer behind the content and above the page.
+   */
+  positioned?: boolean
   className?: string
   children?: ReactNode
 }
@@ -64,6 +72,7 @@ export function GlassPanel<T extends ElementType = 'div'>({
   scale,
   aberration,
   frost,
+  positioned = false,
   className,
   children,
   ...rest
@@ -74,7 +83,7 @@ export function GlassPanel<T extends ElementType = 'div'>({
   return (
     <Tag
       {...elementProps}
-      className={cn('glass-panel relative isolate', className)}
+      className={cn('glass-panel isolate', positioned ? undefined : 'relative', className)}
       style={{ borderRadius: radius, ...style }}
     >
       {/*
