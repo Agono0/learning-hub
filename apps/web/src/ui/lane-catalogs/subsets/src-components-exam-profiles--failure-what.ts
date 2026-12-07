@@ -14,6 +14,7 @@ registerLaneCatalogs({
     "failure.what.drillSource": "your drill",
     "failure.what.exam": "your exam",
     "failure.what.examCalendars": "your academic calendars",
+    "failure.what.examCertificate": "your exam certificate",
     "failure.what.oralAnswers": "your oral answers",
     "failure.what.reminderSettings": "your reminder settings",
   },

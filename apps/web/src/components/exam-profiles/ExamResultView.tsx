@@ -18,6 +18,7 @@ import type { PaperScore } from '@learning-hub/core/exam-profiles'
 import { formatVerificationCode, type ExamCertificate } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
@@ -199,7 +200,13 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
 
       <Panel className="space-y-3 p-5" data-testid="exam-certificate-panel" data-print-page>
         <h2 className="text-sm font-semibold">{t('exam.certificate.title')}</h2>
-        {live.length > 0 ? (
+        {certificatesQuery.isError ? (
+          <LocalizedLoadFailure
+            error={certificatesQuery.error}
+            what={t('failure.what.examCertificate')}
+            onRetry={() => void certificatesQuery.refetch()}
+          />
+        ) : live.length > 0 ? (
           live.map((certificate) => (
             <div key={certificate.id} className="space-y-2" data-testid="exam-certificate-issued">
               <p className="text-sm text-secondary">{t('exam.certificate.issued')}</p>
