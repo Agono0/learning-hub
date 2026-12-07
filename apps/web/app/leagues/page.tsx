@@ -1483,8 +1483,8 @@ function DuelsTab({
           </table>
         )}
         {detail && detail.duels.length === 0 ? (
-          <EmptyState title="No duels yet">
-            Challenge a rival to a recall duel — accuracy first, speed breaks ties.
+          <EmptyState title={t('leagues.page.duels.empty')}>
+            {t('leagues.page.duels.emptyBody')}
           </EmptyState>
         ) : (
           <ul className="space-y-2" data-testid="duel-list">
@@ -1573,19 +1573,19 @@ function DuelsTab({
             }}
           >
             <TextField
-              label="Duel id (auto-generated when empty)"
+              label={t('leagues.page.duels.idAuto')}
               value={duelSlug}
               onChange={(e) => setDuelSlug(e.target.value)}
               data-testid="duel-slug"
             />
             <TextField
-              label="Challenger"
+              label={t('leagues.page.duels.challenger')}
               value={playerA}
               onChange={(e) => setPlayerA(e.target.value)}
               data-testid="duel-player-a"
             />
             <TextField
-              label="Opponent"
+              label={t('leagues.page.duels.opponent')}
               value={playerB}
               onChange={(e) => setPlayerB(e.target.value)}
               data-testid="duel-player-b"
@@ -1613,7 +1613,7 @@ function DuelsTab({
             )}
             {deckId.trim() && (
               <TextField
-                label="Prompt count"
+                label={t('leagues.page.duels.promptCount')}
                 value={deckLimit}
                 onChange={(e) => setDeckLimit(e.target.value)}
                 data-testid="duel-deck-limit"
@@ -1627,11 +1627,11 @@ function DuelsTab({
                 data-testid="duel-advanced-toggle"
                 className="cursor-pointer text-xs text-neutral-500 dark:text-neutral-400"
               >
-                Advanced: raw deck id or prompt lines
+                {t('leagues.page.duels.advanced')}
               </summary>
               <div className="mt-2 space-y-3">
                 <TextField
-                  label="Deck id (build prompts from its cards)"
+                  label={t('leagues.page.duels.deckId')}
                   value={deckId}
                   onChange={(e) => setDeckId(e.target.value)}
                   data-testid="duel-deck-id"
@@ -1703,7 +1703,7 @@ function DuelsTab({
               }}
             >
               <TextField
-                label="Duel id"
+                label={t('leagues.page.duels.id')}
                 value={answerDuel}
                 onChange={(e) => setAnswerDuel(e.target.value)}
                 data-testid="answer-duel-slug"
@@ -1816,7 +1816,7 @@ function GuidedDuelPlayer({
 
   if (loadError) {
     return (
-      <Callout tone="danger" title="Duel failed to load">
+      <Callout tone="danger" title={t('leagues.page.duels.loadFailed')}>
         <Bidi>{loadError}</Bidi>
       </Callout>
     )
@@ -1899,7 +1899,7 @@ function GuidedDuelPlayer({
             {prompt.question}
           </p>
           <TextField
-            label="Your answer"
+            label={t('leagues.page.duels.yourAnswer')}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
             data-testid="guided-answer-input"
