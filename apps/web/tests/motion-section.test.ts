@@ -80,8 +80,17 @@ describe('the motion section', () => {
 
   it('says on screen that no transition is over budget, so a broken table is visible', () => {
     const out = withPreference('allow')
-    expect(out).toContain('No transition runs longer than 300 ms')
+    expect(out).toContain('No transition in the catalog runs longer than 300 ms')
     expect(out).toContain('The app never uses parallax.')
+  })
+
+  it('names the ambient scene as outside the budget, so the ceiling is not read as app-wide', () => {
+    // The budget is a check over the catalog table. The ambient scene's fade floor is 800 ms
+    // (MOTION_LIMITS.fadeMinMs), and a line that says "no transition runs longer than 300 ms" with
+    // nothing beside it reads as a rule the scene is breaking. The copy has to say which
+    // animations the number covers (#6611).
+    const out = withPreference('allow')
+    expect(out).toContain('The ambient scene has its own fades, pulse and drift')
   })
 
   it('offers the three preferences and writes the real setting', () => {
