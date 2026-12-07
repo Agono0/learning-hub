@@ -26,6 +26,7 @@ import { SleepConsolidationHUD } from '@/ui/SleepConsolidationHUD'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 interface TmrCueItem {
@@ -50,6 +51,7 @@ interface TmrPlanResponse {
 }
 
 export default function SleepTmrPage() {
+  const { t } = useAppTranslator()
   // GSAP reveal ref for the tonight-queue rows (see the list below).
   const queueRevealRef = useGsapReveal<HTMLUListElement>()
   // The acoustic ceiling the planner panel holds; the player's audition follows it.
@@ -236,17 +238,17 @@ export default function SleepTmrPage() {
       <div className="fixed inset-0 z-50 flex select-none flex-col items-center justify-between bg-black p-8 text-tertiary">
         <div className="space-y-2 pt-8 text-center">
           <Moon className="mx-auto h-12 w-12 animate-pulse text-indigo-400/80" />
-          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">Sleep replay running</h1>
+          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">{t('s4.page.sleep-tmr.night.heading')}</h1>
           <p className="text-xs text-tertiary">
-            Soft cues every 20–40 seconds. Keep this screen open.
+            {t('s4.page.sleep-tmr.night.body')}
           </p>
         </div>
         <div className="space-y-2 text-center" aria-live="polite">
           <div className="font-mono text-4xl text-indigo-300">{playedCount}</div>
-          <div className="text-xs uppercase tracking-wider text-tertiary">cues played tonight</div>
+          <div className="text-xs uppercase tracking-wider text-tertiary">{t('s4.page.sleep-tmr.night.cuesPlayed')}</div>
           {currentFreq ? (
             <div className="flex items-center justify-center gap-1 text-xs text-status-success-text">
-              <Sparkles className="h-3 w-3" /> cue ({Math.round(currentFreq)} Hz)
+              <Sparkles className="h-3 w-3" /> {t('s4.page.sleep-tmr.night.cue', { n: Math.round(currentFreq) })}
             </div>
           ) : null}
         </div>
@@ -261,7 +263,7 @@ export default function SleepTmrPage() {
           onClick={exitNight}
           className="min-h-[48px] w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-900 px-6 py-4 text-sm font-semibold text-neutral-300 transition hover:bg-neutral-800"
         >
-          Wake up / exit
+          {t('s4.page.sleep-tmr.night.exit')}
         </button>
       </div>
     )
@@ -276,8 +278,8 @@ export default function SleepTmrPage() {
           client-side only when motionOK() allows. */}
       <MotionSurface id="sleep-tmr.page">
         <PageHeader
-          title="Sleep Replay (TMR)"
-          subtitle="Soft audio cues paired with today's cards, replayed during sleep to support overnight consolidation."
+          title={t('s4.page.sleep-tmr.title')}
+          subtitle={t('s4.page.sleep-tmr.subtitle')}
           icon={<Moon className="h-5 w-5" />}
         />
       </MotionSurface>
@@ -310,9 +312,7 @@ export default function SleepTmrPage() {
       {/* What the schedule is built on, said where the schedule is: every input below the earcons is
           a default, and the panel should not read as a measurement of tonight. */}
       <p className="text-xs text-tertiary" data-testid="sleep-tmr-plan-basis">
-        This plan is built on defaults, not on measurements of tonight: difficulty 0.5 for every
-        card, a {sleepHours}-hour night from the plan&apos;s default 23:00–07:00 profile, and a{' '}
-        {acousticCeilingDba} dBA ceiling from the sleep profile until you move it in the panel.
+        {t('s4.page.sleep-tmr.plan.basis', { hours: sleepHours, dba: acousticCeilingDba })}
       </p>
       <UnsavedCuesNotice count={unsavedIds.length} onRetry={() => recordPlayback(unsavedIds)} />
 
@@ -329,20 +329,17 @@ export default function SleepTmrPage() {
       </MotionSurface>
 
       <MotionSurface id="sleep-tmr.page" when="view">
-        <Callout tone="accent" title="Set a safe volume first">
+        <Callout tone="accent" title={t('s4.page.sleep-tmr.volume.title')}>
           <span className="inline-flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            Press Preview on a cue and lower your device volume until it is barely audible. The app
-            cannot measure loudness — your device volume sets it. Evidence for sleep cueing comes
-            from lab studies (Rasch &amp; Born 2007); treat it as a small bonus, not a substitute
-            for review.
+            {t('s4.page.sleep-tmr.volume.body')}
           </span>
         </Callout>
       </MotionSurface>
 
       <MotionSurface id="sleep-tmr.page" when="view">
         <Panel
-          title="Tonight's queue"
+          title={t('s4.page.sleep-tmr.queue.title')}
           actions={
             <Button
               variant="ghost"
@@ -357,26 +354,26 @@ export default function SleepTmrPage() {
             <p className="text-xs text-tertiary">
               {mintRecent.data.minted > 0
                 ? `${mintRecent.data.minted} cards from the last 24 hours queued.`
-                : 'No reviews in the last 24 hours to queue.'}
+                : t('s4.page.sleep-tmr.queue.none')}
             </p>
           ) : null}
           {mintRecent.isError ? (
             <p role="alert" className="text-xs text-danger-text">
-              Could not queue reviews — try again.
+              {t('s4.page.sleep-tmr.queue.error')}
             </p>
           ) : null}
 
           {isLoading ? (
             <Skeleton className="h-24" />
           ) : isError ? (
-            <Callout tone="danger" title="Could not load cues">
+            <Callout tone="danger" title={t('s4.page.sleep-tmr.loadError.title')}>
               <Button variant="ghost" onClick={() => void refetch()}>
-                Try again
+                {t('s4.page.sleep-tmr.loadError.retry')}
               </Button>
             </Callout>
           ) : cues.length === 0 ? (
-            <EmptyState icon={<Moon className="h-6 w-6" />} title="Nothing queued yet">
-              Finish a commute audio session, or press “Queue today&apos;s reviews” after studying.
+            <EmptyState icon={<Moon className="h-6 w-6" />} title={t('s4.page.sleep-tmr.empty.title')}>
+              {t('s4.page.sleep-tmr.empty.body')}
             </EmptyState>
           ) : (
             <>
@@ -429,12 +426,12 @@ function UnsavedCuesNotice({ count, onRetry }: { count: number; onRetry: () => v
     <div data-testid="sleep-tmr-unsaved">
       <Callout
         tone="warning"
-        title={`${count} played ${count === 1 ? 'cue was' : 'cues were'} not saved`}
+        title={t('s4.page.sleep-tmr.unsaved.title', { n: count })}
       >
         <span className="inline-flex flex-wrap items-center gap-2">
-          Tonight&apos;s cue history is short until these are recorded.
+          {t('s4.page.sleep-tmr.unsaved.body')}
           <Button variant="ghost" onClick={onRetry} data-testid="sleep-tmr-unsaved-retry">
-            Save them again
+            {t('s4.page.sleep-tmr.unsaved.retry')}
           </Button>
         </span>
       </Callout>

@@ -114,4 +114,44 @@ export const ar: Record<string, string> = {
     'أبقِ الخريطة',
   's4.page.mindmap.delete.confirm':
     'حذف الخريطة',
+  's4.page.sleep-tmr.title':
+    'إعادة تشغيل النوم (TMR)',
+  's4.page.sleep-tmr.subtitle':
+    'إشارات صوتية هادئة مقترنة ببطاقات اليوم، تُعاد أثناء النوم لدعم التثبيت الليلي.',
+  's4.page.sleep-tmr.night.heading':
+    'إعادة تشغيل النوم جارية',
+  's4.page.sleep-tmr.night.body':
+    'إشارات هادئة كل عشرين إلى أربعين ثانية. أبقِ هذه الشاشة مفتوحة.',
+  's4.page.sleep-tmr.night.cuesPlayed':
+    'إشارات شُغّلت هذه الليلة',
+  's4.page.sleep-tmr.night.cue':
+    'إشارة ({n} هرتز)',
+  's4.page.sleep-tmr.night.exit':
+    'استيقظ / اخرج',
+  's4.page.sleep-tmr.plan.basis':
+    'هذه الخطة مبنية على قيم افتراضية لا على قياسات الليلة: صعوبة بمقدار النصف لكل بطاقة، وليلة من {hours} ساعات وفق الملف الافتراضي من الحادية عشرة مساءً إلى السابعة صباحًا، وسقف {dba} دBA من ملف النوم حتى تغيّره في اللوحة.',
+  's4.page.sleep-tmr.volume.title':
+    'اضبط مستوى صوت آمنًا أولًا',
+  's4.page.sleep-tmr.volume.body':
+    'اضغط معاينة على إشارة واخفض صوت جهازك حتى يكاد لا يُسمع. التطبيق لا يقيس ارتفاع الصوت، وصوت جهازك هو ما يحدده. الأدلة على التنبيه أثناء النوم تأتي من دراسات مخبرية (Rasch و Born 2007)؛ اعتبرها مكسبًا صغيرًا لا بديلًا عن المراجعة.',
+  's4.page.sleep-tmr.queue.title':
+    'قائمة الليلة',
+  's4.page.sleep-tmr.queue.none':
+    'لا مراجعات في آخر يوم كامل لوضعها في القائمة.',
+  's4.page.sleep-tmr.queue.error':
+    'تعذّر وضع المراجعات في القائمة — أعد المحاولة.',
+  's4.page.sleep-tmr.loadError.title':
+    'تعذّر تحميل الإشارات',
+  's4.page.sleep-tmr.loadError.retry':
+    'أعد المحاولة',
+  's4.page.sleep-tmr.empty.title':
+    'لا شيء في القائمة بعد',
+  's4.page.sleep-tmr.empty.body':
+    'أكمل جلسة صوتية في الطريق، أو اضغط "ضع مراجعات اليوم في القائمة" بعد الدراسة.',
+  's4.page.sleep-tmr.unsaved.title':
+    '{n, plural, zero {لم تُحفظ أي إشارة مشغّلة} one {لم تُحفظ إشارة مشغّلة واحدة} two {لم تُحفظ إشارتا تشغيل} few {لم تُحفظ # إشارات مشغّلة} many {لم تُحفظ # إشارة مشغّلة} other {لم تُحفظ # إشارة مشغّلة}}',
+  's4.page.sleep-tmr.unsaved.body':
+    'سجل إشارات الليلة ناقص حتى تُسجَّل هذه.',
+  's4.page.sleep-tmr.unsaved.retry':
+    'احفظها مرة أخرى',
 }
