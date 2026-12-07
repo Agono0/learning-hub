@@ -3,18 +3,23 @@
  *
  * GET  /api/assignments/[id]/submissions?workspaceId=        what the caller may read
  * POST /api/assignments/[id]/submissions?workspaceId= { action: ... }
- *   turn-in      { pageId, dueAt?, closesAt?, zone?, teacherIds? }  freeze the page and hand it in
+ *   create-assignment { title?, teacherIds, dueAt?, closesAt?, zone? }  a workspace admin sets the
+ *                                                                    teachers and the deadline
+ *   turn-in      { pageId }                                        freeze the page and hand it in
  *   open         { submissionId }                                  a teacher opened it
  *   reopen       { submissionId }                                  a teacher allows a fresh turn in
  *   split        { submissionId, weights }                         a teacher splits the credit
  *   share-example { submissionId, memberConsent }                  share it, only with the member's yes
  *
- * The deadline the assignment carries arrives with the turn in, because an assignment in this build
- * has no row of its own: the columns on the turn in are the record of the deadline it landed
- * against. The server sets the time; a client-sent time is never read.
+ * The teachers and the deadline belong to the assignment row a workspace admin creates, and a turn in
+ * reads them from it. The request that hands work in cannot name its own teachers or move its own
+ * deadline: the body schema does not accept those fields. The server sets the time; a client-sent
+ * time is never read.
  */
 import { z } from 'zod'
 import { getPageTree } from '@learning-hub/db/repos/blocks'
+import { createPageAssignment, getPageAssignment } from '@learning-hub/db/repos/page-assignments'
+import { pageWorkspaceRole } from '@learning-hub/db/repos/page-access'
 import { listPageGrants } from '@learning-hub/db/repos/page-permissions'
 import {
   createTurnIn,
@@ -49,12 +54,18 @@ const querySchema = z
 const bodySchema = z.discriminatedUnion('action', [
   z
     .object({
-      action: z.literal('turn-in'),
-      pageId: z.string().min(1).max(128),
+      action: z.literal('create-assignment'),
+      title: z.string().max(200).default(''),
+      teacherIds: z.array(z.string().min(1).max(128)).min(1).max(50),
       dueAt: z.number().int().positive().nullable().default(null),
       closesAt: z.number().int().positive().nullable().default(null),
       zone: z.string().min(2).max(64).nullable().default(null),
-      teacherIds: z.array(z.string().min(1).max(128)).max(50).default([]),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('turn-in'),
+      pageId: z.string().min(1).max(128),
     })
     .strict(),
   z.object({ action: z.literal('open'), submissionId: z.string().min(1).max(128) }).strict(),
@@ -83,6 +94,9 @@ const bodySchema = z.discriminatedUnion('action', [
 const NOT_FOUND = 'submission.not_found'
 const TEACHER_ONLY = 'submission.teacher_only'
 const SHARE_FORBIDDEN = 'submission.share_forbidden'
+const ADMIN_ONLY = 'assignment.admin_only'
+const ASSIGNMENT_EXISTS = 'assignment.exists'
+const ASSIGNMENT_NOT_FOUND = 'assignment.not_found'
 
 /**
  * The submission an action names, read inside this assignment and workspace. The scoped read is the
@@ -149,18 +163,41 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     switch (input.action) {
+      case 'create-assignment': {
+        // Only a workspace admin (or the install owner) says who teaches and when it is due.
+        const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
+        if (role !== 'owner' && role !== 'admin')
+          throw new ApiError(403, ADMIN_ONLY, undefined, ADMIN_ONLY)
+        const created = createPageAssignment({
+          workspaceId,
+          id: assignmentId,
+          title: input.title,
+          teacherIds: input.teacherIds,
+          dueAt: input.dueAt,
+          closesAt: input.closesAt,
+          zone: input.zone,
+          createdBy: principal.actorId,
+          nowMs: Date.now(),
+        })
+        if (!created) throw new ApiError(409, ASSIGNMENT_EXISTS, undefined, ASSIGNMENT_EXISTS)
+        return Response.json({ assignment: created }, { status: 201 })
+      }
       case 'turn-in': {
+        // The assignment is read inside the caller's workspace before anything else: no row, no
+        // turn in, and the teachers and deadline come from it.
+        const assignment = getPageAssignment({ workspaceId, id: assignmentId })
+        if (!assignment)
+          throw new ApiError(404, ASSIGNMENT_NOT_FOUND, undefined, ASSIGNMENT_NOT_FOUND)
         const detail = scopedPage(input.pageId, workspaceId)
         const page = detail.page
         const now = Date.now()
         const blocks = getPageTree(page.id)
         const size = submissionSizeProblem(measureContent(blocks))
-        if (size) throw new ApiError(422, 'Submission too large', undefined, size.code)
-        const dueAt = input.dueAt
-        const closesAt = input.closesAt
+        if (size) throw new ApiError(422, size.code, undefined, size.code)
+        const dueAt = assignment.dueAt
+        const closesAt = assignment.closesAt
         const state = deadlineState({ dueAtMs: dueAt, closesAtMs: closesAt, nowMs: now })
-        if (state === 'closed')
-          throw new ApiError(409, 'The assignment is closed', undefined, CLOSED_CODE)
+        if (state === 'closed') throw new ApiError(409, CLOSED_CODE, undefined, CLOSED_CODE)
         const members = groupMembersAtTurnIn(
           [principal.actorId, ...listPageGrants(page.id).map((grant) => grant.principalId)],
           now,
@@ -172,7 +209,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           reopened: previous !== undefined && previous.reopenedAt !== null,
           closed: false,
         })
-        if (problem) throw new ApiError(409, 'Turn in refused', undefined, problem)
+        if (problem) throw new ApiError(409, problem, undefined, problem)
         const record = createTurnIn({
           id: turnInId(assignmentId, page.id, now),
           assignmentId,
@@ -180,7 +217,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           workspaceId,
           submittedBy: principal.actorId,
           memberIds: members.memberIds,
-          teacherIds: input.teacherIds,
+          teacherIds: assignment.teacherIds,
           frozen: freezeCopy({
             pageId: page.id,
             versionId: `v-${page.updatedAt}`,
@@ -190,7 +227,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           }),
           dueAt,
           closesAt,
-          zone: input.zone,
+          zone: assignment.zone,
           late: state === 'late',
           attemptNo: previous === undefined ? 1 : previous.attemptNo + 1,
         })
@@ -250,8 +287,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         )
           throw new ApiError(403, SHARE_FORBIDDEN, undefined, SHARE_FORBIDDEN)
         const shared = shareAsExample({ memberConsent: input.memberConsent })
-        if (!shared.ok)
-          throw new ApiError(403, 'The member has not agreed', undefined, shared.problem)
+        if (!shared.ok) throw new ApiError(403, shared.problem, undefined, shared.problem)
         return Response.json({ shared: true, frozen: row.frozen })
       }
     }
