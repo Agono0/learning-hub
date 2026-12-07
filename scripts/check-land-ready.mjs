@@ -460,6 +460,16 @@ function checkGenerators() {
     { label: 'surface manifests', script: 'scripts/gen-surface-manifests.mjs', via: 'tsx' },
     { label: 'lane catalogs', script: 'scripts/gen-lane-catalogs.mjs', via: 'node' },
     { label: 'key-route policy', script: 'scripts/gen-key-route-policy.mjs', via: 'node' },
+    // A schema change that does not regenerate packages/db/tests/fixtures/schema-ddl.snapshot.sql
+    // reaches main with nothing in the merge path to notice: check:schema-ddl is a check:members
+    // member, so the red arrives after the landing. It renders from the schema sources and needs no
+    // database; measured at 1.0s on a lane box.
+    { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
+    // Not a generator, but the same shape of drift: the map records what runs where, and a gate
+    // added, dropped or re-pointed reaches main with nothing in the merge path to notice. Its default
+    // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated
+    // by the map itself, which is the edit under review rather than a map change.
+    { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node', args: [] },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -471,7 +481,7 @@ function checkGenerators() {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
     }
-    const result = run(command, [script, '--check'])
+    const result = run(command, [script, ...(generator.args ?? ['--check'])])
     ran += 1
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
