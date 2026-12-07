@@ -115,7 +115,7 @@ function WorkRow({
           onClick={onOpen}
           aria-expanded={open}
         >
-          {t.t(open ? 'l9.work.close' : 'l9.work.open')}
+          {open ? t.t('l9.work.close') : t.t('l9.work.open')}
         </Button>
       </div>
       {open ? (
