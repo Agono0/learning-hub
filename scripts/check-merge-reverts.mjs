@@ -206,15 +206,18 @@ function rangeMode() {
  *   node scripts/check-merge-reverts.mjs --base origin/main --refs ready-refs.txt
  *
  * A queue run cannot fail a merge that has not happened, so it reports two numbers instead: how many
- * branches the coarse test flags, and how many of those really delete a line the base added after the
- * branch point, in a source file. On 2026-12-07 the coarse test flagged 22 of 83 ready branches. All
- * 22 were false: twenty were package.json, gate-map.json and baseline JSON where both sides had
- * edited the same file, and the other two were import lines that moved inside a rewritten import
- * block, which the branch's own diff shows as both a removal and an addition. The second number is
- * what a reader needs; printing the first alone would have sent a lane to read twenty non-findings.
+ * branches the coarse test flags, and how many of those carry a file with the stale-snapshot
+ * signature. On 2026-12-07 the coarse test flagged 22 of 83 ready branches and none carried the
+ * signature. All 22 were false: twenty were package.json, gate-map.json and baseline JSON where both
+ * sides had edited the same file, and two were import lines that moved inside a rewritten block,
+ * which the branch's own diff shows as both a removal and an addition. A first version of this mode
+ * counted any line the base still had that the branch removed, and reported five: four renames and a
+ * dropped binding, every one an ordinary edit. The signature is what separates a stale tree from an
+ * edit, and the number it produces is the one worth reading.
  *
- * A line only counts as lost when the branch removes it and does not add it back (a reorder is not a
- * loss), the base still has it, and it is a source file.
+ * A file is reported only when the branch removes at least 3 lines the base still has, does not add
+ * them back (a reorder is not a loss), and removes more lines in that file than it adds: the shape of
+ * a stale snapshot, not of an edit. It is printed as a note and never refuses anything.
  *
  * Why not "the base added it after the merge-base": that condition cannot be met. A line the base
  * added after the merge-base is not in the merge base, so the branch cannot remove it; the only
@@ -255,8 +258,13 @@ function queueMode() {
     if (!hit.length) continue
     coarse.push(ref)
     const lost = []
-    for (const [, , file] of hit) {
+    for (const [adds, dels, file] of hit) {
       if (!SOURCE.test(file)) continue
+      // The stale-snapshot signature: a tree that was cut before the base's work and carried forward
+      // loses several of the base's lines at once and takes away more than it puts back. An ordinary
+      // edit - a rename, a dropped binding, a rewritten test - removes a line or two and usually
+      // adds at least as much. Five of tonight's six line-level hits were the second kind.
+      if (Number(dels) <= Number(adds)) continue
       const baseLines = new Set(
         git('show', `${BASE}:${file}`)
           .split('\n')
@@ -267,7 +275,7 @@ function queueMode() {
       const gone = [...removedLines(mb, head, file)].filter(
         (l) => l.length > MIN_LINE && baseLines.has(l) && !branchAdded.has(l),
       )
-      if (gone.length) lost.push({ file, gone })
+      if (gone.length >= 3) lost.push({ file, gone, adds: Number(adds), dels: Number(dels) })
     }
     if (lost.length) real.push({ ref, mb, lost })
   }
@@ -276,7 +284,7 @@ function queueMode() {
     : ''
   console.log(`merge-reverts: queue of ${refs.length} ref(s) against ${BASE}${note}`)
   console.log(
-    `merge-reverts: ${coarse.length} flagged by the coarse scan (any file), of which ${real.length} delete a line ${BASE} still has, in a source file`,
+    `merge-reverts: ${coarse.length} flagged by the coarse scan (any file), of which ${real.length} carry a file with the stale-snapshot signature (3+ lines ${BASE} still has, more removed than added) - a heuristic note, not a verdict`,
   )
   for (const { ref, mb, lost } of real) {
     for (const { file, gone } of lost) {
@@ -296,7 +304,9 @@ function queueMode() {
       console.log(`    - ${gone[0].trim().slice(0, 100)}`)
     }
   }
-  process.exit(real.length ? 1 : 0)
+  // A note, never a refusal: the signature is a heuristic and this mode is a report over a queue,
+  // not a gate on one tree.
+  process.exit(0)
 }
 
 const scope = REFS ? queueMode() : RANGE ? rangeMode() : branchMode()
