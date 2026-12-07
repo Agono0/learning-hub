@@ -30,6 +30,7 @@ import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
+import { PublishControl } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -1650,7 +1651,16 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+                    {/* Per-page publishing (spec 04 PGS-290…295). The dialog was written and
+                        never mounted: /p/[token] served what it published, but nothing in the
+                        app could turn publishing on. */}
+                    <PublishControl
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      t={(key, params) => translator.t(key, params)}
+                      onRequestShare={() => setShareOpen(true)}
+                    />
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}
