@@ -48,6 +48,7 @@ import {
   resolveReadingGap,
   startReadingSession,
   tickReadingSession,
+  focusLockSuppressesIdle,
 } from '@learning-hub/core/reading-session'
 import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import type { ReadingSession } from '@learning-hub/core/reading-session'
@@ -204,7 +205,10 @@ export default function ReadingPage() {
       apiGet<{ ok: boolean; lock: { active: boolean; mode: string } | null }>('/api/focus/max'),
     refetchInterval: 30_000,
   })
-  const maxFocusActive = focusLock.data?.lock?.active === true && focusLock.data.lock.mode === 'max'
+  // A lock read that has not answered is not evidence that no lock is on. Until it answers the
+  // session is treated as protected, so a failed read never asks the idle question in a session
+  // the learner asked Max Focus to protect. See `focusLockSuppressesIdle`.
+  const maxFocusActive = focusLockSuppressesIdle(focusLock.data?.lock, focusLock.status)
   useEffect(() => {
     setReadingSession(startReadingSession(new Date()))
   }, [])
