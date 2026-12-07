@@ -1880,6 +1880,9 @@ export const en: Record<string, string> = {
   'dash.timeline.title': 'Activity',
   'dash.timeline.analytics': 'analytics →',
   'dash.timeline.error': "Couldn't load your activity. Try again.",
+  'dash.timeline.what': 'your activity',
+  'dash.insights.what': 'your insights',
+  'dash.cat.what': 'your categorization history',
   'dash.timeline.empty':
     'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',

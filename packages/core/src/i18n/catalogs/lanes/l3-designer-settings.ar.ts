@@ -1861,6 +1861,9 @@ export const ar: Record<string, string> = {
   'dash.timeline.title': 'النشاط',
   'dash.timeline.analytics': 'التحليلات ←',
   'dash.timeline.error': 'تعذّر تحميل نشاطك. حاول مرة أخرى.',
+  'dash.timeline.what': 'نشاطك',
+  'dash.insights.what': 'رؤاك',
+  'dash.cat.what': 'سجل تصنيفك',
   'dash.timeline.empty':
     'لا نشاط مسجّلًا خلال آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',
