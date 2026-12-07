@@ -1,5 +1,5 @@
 'use client'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
@@ -312,13 +312,14 @@ export function CommonContextPanel({
 
   // A pair asked for from another panel: fill both sides and read it. Without the scroll the action
   // would look like it did nothing, because this panel sits below the one that asked.
+  // `findPair` is rebuilt every render (the translator comes in as an inline function), so the effect
+  // reaches it through a ref instead of listing it: a request is a new `pair` object, which is the
+  // only thing that should open a pair, and a function dependency would re-run this on every render.
+  const findPairRef = useRef(findPair)
+  findPairRef.current = findPair
   useEffect(() => {
     if (!pair || pair.from === '' || pair.to === '') return
-    void findPair(pair.from, pair.to)
-    // `findPair` is rebuilt every render and the translator comes in as an inline function, so listing
-    // it here would run this again on every render. A request is a new `pair` object, which is the
-    // only thing that should open a pair.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    void findPairRef.current(pair.from, pair.to)
   }, [pair])
 
   useEffect(() => {

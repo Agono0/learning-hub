@@ -15,6 +15,13 @@
  * touched. Nothing already in the tree is reported, and no baseline file is needed, which also means
  * no baseline can go stale.
  *
+ * What it does carry is `scripts/source-literals-allow.json`: entries of `{file, text, reason}` that
+ * let one line through, each with a written reason, printed on every run as `suppressed` so the
+ * exception is visible rather than silent. Two rules keep it from becoming the baseline this gate
+ * refuses to keep: an entry with no reason fails the run, and an entry that matches nothing fails it
+ * too. It is keyed on the file and the literal text, not a line number, so a line that moves keeps
+ * its entry and a line that changes its text loses it.
+ *
  * What it reads on a line:
  * - a JSX text node whose text sits between `>` and `<` on the same line;
  * - a line of bare JSX text, which is the multi-line shape: no `<`, `>`, `{`, `}`, `=` or `;` on it,
@@ -625,15 +632,59 @@ function main(argv) {
     )
   }
 
+  const allowPath = join(ROOT, 'scripts/source-literals-allow.json')
+  const allow = existsSync(allowPath) ? JSON.parse(readFileSync(allowPath, 'utf8')) : []
+  const allowProblems = []
+  const used = new Set()
+  const suppressed = []
+  const real = []
   for (const finding of findings) {
+    const entry = allow.find((e) => e && e.file === finding.file && e.text === finding.text)
+    if (!entry) {
+      real.push(finding)
+      continue
+    }
+    if (typeof entry.reason !== 'string' || entry.reason.trim() === '') {
+      allowProblems.push(
+        `${entry.file}: the allowlist entry for "${entry.text}" carries no reason. A suppression without a reason is a baseline with extra steps.`,
+      )
+      real.push(finding)
+      continue
+    }
+    used.add(entry)
+    suppressed.push({ finding, reason: entry.reason.trim() })
+  }
+  const inScope = new Set(files)
+  for (const entry of allow) {
+    if (used.has(entry)) continue
+    // Only a file this run actually read can make its entry stale. The gate is diff-scoped, so on
+    // most runs the allowlisted file is not in the diff at all and its finding cannot be seen; that
+    // is not the entry outliving its finding. A whole-tree run reads every file, and there an
+    // unmatched entry is stale and fails.
+    if (!inScope.has(entry.file)) continue
+    allowProblems.push(
+      `${entry.file}: the allowlist entry for "${entry.text}" matched nothing in this run, and the file was read. Remove it: an entry that outlives its finding is the baseline this gate refuses to keep.`,
+    )
+  }
+
+  for (const { finding, reason } of suppressed) {
+    console.log(`${finding.file}:${finding.line}: suppressed "${finding.text}" - ${reason}`)
+  }
+  for (const finding of real) {
     console.log(
       `${finding.file}:${finding.line}: hardcoded string "${finding.text}" - key it and render it through t()`,
     )
   }
-  if (findings.length > 0) {
+  for (const problem of allowProblems) console.log(problem)
+
+  if (real.length > 0) {
     console.log(
-      `\nsource-literals: ${findings.length} hardcoded string(s) added. Put the sentence in the catalog and render it through t().`,
+      `\nsource-literals: ${real.length} hardcoded string(s) added. Put the sentence in the catalog and render it through t().`,
     )
+    return 1
+  }
+  if (allowProblems.length > 0) {
+    console.log(`\nsource-literals: ${allowProblems.length} problem(s) in scripts/source-literals-allow.json.`)
     return 1
   }
   if (unclosed.length > 0) {
