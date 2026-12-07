@@ -125,7 +125,7 @@ export function PublishControl({
         onClick={() => (needsShare ? onRequestShare() : setOpen(true))}
         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
       >
-        {t(needsShare ? 'publish.shareFirst' : 'publish.open')}
+        {needsShare ? t('publish.shareFirst') : t('publish.open')}
         {badge ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
             <span aria-hidden>●</span>

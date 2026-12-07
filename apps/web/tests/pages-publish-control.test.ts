@@ -18,6 +18,7 @@ import {
   type PublishPayload,
   type PublishState,
 } from '../src/components/pages/PublishDialog'
+import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 
 const t = (key: string): string => key
 
@@ -44,7 +45,7 @@ const payload = (
   publish: state(status),
   page: {
     id: 'page-1',
-    title: 'Page',
+    title: en_legacy['switcher.kind.page'],
     locked: false,
     hasChildren: false,
     privateBlockCount: 0,
