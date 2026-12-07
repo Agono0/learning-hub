@@ -48,6 +48,7 @@
         "--filter",
         "check:a11y-labels",
         "check:a11y-labels:test",
+        "check:access-declarations",
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
@@ -300,6 +301,7 @@
         "--filter",
         "check:a11y-labels",
         "check:a11y-labels:test",
+        "check:access-declarations",
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
@@ -1145,9 +1147,14 @@
     {
       "name": "check:access-declarations",
       "command": "node scripts/check-access-declarations.mjs",
-      "groups": [],
+      "groups": [
+        "members"
+      ],
       "exclusionReason": null,
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:anonymous-refusal",

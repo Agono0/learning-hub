@@ -56,6 +56,13 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // A handler's `access` declaration and the gate call beside it are two statements of the same
+  // rule, and nothing compared them: the handler kept refusing correctly while the declaration
+  // said something else, and the next reader believed the declaration (#2817). The gate shipped
+  // with its cases in check:tooling and was in neither this list nor NOT_IN_RUNNER, which is the
+  // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
+  // and is green on main, so it is a member and not an exclusion.
+  'check:access-declarations',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
