@@ -30,7 +30,9 @@ const generateSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // Spending the owner's AI credit is its own capability: a key minted to edit content must not
+  // reach a provider on the owner's account (`packages/core/src/workspace/capabilities.ts:250`).
+  const principal = requirePrincipal(req, { capability: 'ai:invoke' })
   requireKeyHolds(principal, 'content.edit')
   const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, generateSchema)
