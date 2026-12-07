@@ -21,6 +21,7 @@ registerLaneCatalogs({
     "l6c.cs.forget.done": "Card forgotten. It is back in the new queue.",
     "l6c.cs.forget.keeps": "The wording, tags and deck stay. Your review history stays on the record.",
     "l6c.cs.forget.lost": "This discards {reps, plural, one {# review} other {# reviews}} and {lapses, plural, one {# lapse} other {# lapses}} of memory. The card goes back to the new queue.",
+    "l6c.cs.forget.preview": "Show what forgetting costs",
     "l6c.cs.forget.title": "Forget this card",
     "l6c.cs.loadError": "The cards did not load. Nothing was changed.",
     "l6c.cs.loading": "Loading cards",
