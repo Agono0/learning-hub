@@ -2057,7 +2057,13 @@ export type LeagueDigest = {
     }[]
   }
   eloMovers: { handle: string; delta: number; duels: number }[]
-  newAchievements: { handle: string; achievementId: string; earnedAt: string }[]
+  newAchievements: {
+    handle: string
+    achievementId: string
+    /** The achievement's title, so a reader sees "First 10 duels" and not the row's id (#6869). */
+    title: string
+    earnedAt: string
+  }[]
 }
 
 const DIGEST_WINDOW_DAYS = 7
@@ -2155,7 +2161,15 @@ export function buildLeagueDigest(slug: string, database?: LearningHubDB): Leagu
     .orderBy(desc(leagueAchievements.id))
     .all()
     .filter((a) => a.earnedAt >= since)
-    .map((a) => ({ handle: a.handle, achievementId: a.achievementId, earnedAt: a.earnedAt }))
+    .map((a) => ({
+      handle: a.handle,
+      achievementId: a.achievementId,
+      // The title the achievement catalogue holds for this id, and the id itself when the catalogue
+      // has no definition: the same fallback the roster rows use a few hundred lines above, so a
+      // reader never gets an empty cell and a missing definition stays visible (#6869).
+      title: getLeagueAchievement(a.achievementId)?.title ?? a.achievementId,
+      earnedAt: a.earnedAt,
+    }))
 
   return {
     slug: league.slug,

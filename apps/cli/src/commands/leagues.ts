@@ -699,7 +699,7 @@ function digestCommand(args: string[]): void {
   }
   if (d.newAchievements.length > 0) {
     lines.push('', 'New badges (7d):')
-    for (const a of d.newAchievements) lines.push(`  ${a.handle}: ${a.achievementId}`)
+    for (const a of d.newAchievements) lines.push(`  ${a.handle}: ${a.title}`)
   }
   if (d.duels.recentCompleted.length > 0) {
     lines.push('', 'Recent duels:')
