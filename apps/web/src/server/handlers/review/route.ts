@@ -31,11 +31,15 @@ import {
 } from '@learning-hub/db/repos/delayed-feedback'
 import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
+import {
+  deckFsrsConfigs,
+  globalFsrsConfig,
+  resolveFsrsConfig,
+} from '@learning-hub/db/repos/fsrs-config'
 import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
 import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
 import { buildSession, interleaveBy } from '@learning-hub/core/review'
 import {
@@ -78,17 +82,6 @@ const reviewBodySchema = z.object({
   // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
   tzOffset: tzOffsetValueSchema.optional().default(0),
 })
-
-async function globalFsrsConfig(): Promise<{
-  desiredRetention: number
-  fsrsWeights: number[] | null
-}> {
-  const [settings] = await db.select().from(userSettings).limit(1)
-  return {
-    desiredRetention: settings?.desiredRetention ?? 0.9,
-    fsrsWeights: settings?.fsrsWeights ?? null,
-  }
-}
 
 function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
   const out = { 1: '', 2: '', 3: '', 4: '' } as Record<Grade, string>
@@ -371,26 +364,24 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   const finalCards = explicitRows ?? shaped.rows
-  const globalCfg = await globalFsrsConfig()
+  const globalCfg = globalFsrsConfig({ db })
   const deckIds = [...new Set(finalCards.map((c) => c.deckId))]
   const deckRows = deckIds.length
     ? await db
-        .select({
-          id: decks.id,
-          desiredRetention: decks.desiredRetention,
-          delayedFeedback: decks.delayedFeedback,
-          fsrsWeights: decks.fsrsWeights,
-        })
+        .select({ id: decks.id, delayedFeedback: decks.delayedFeedback })
         .from(decks)
         .where(inArray(decks.id, deckIds))
     : []
   const deckById = new Map(deckRows.map((d) => [d.id, d]))
+  const fsrsByDeck = deckFsrsConfigs(deckIds, { db })
 
   const cardsWithPreviews = await Promise.all(
     finalCards.map(async (c) => {
-      const deckCfg = deckById.get(c.deckId)
-      const retention = deckCfg?.desiredRetention ?? globalCfg.desiredRetention
-      const weights = deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights
+      const { desiredRetention: retention, fsrsWeights: weights } = resolveFsrsConfig(
+        c.deckId,
+        fsrsByDeck,
+        globalCfg,
+      )
       const gradePreviews = await previewGrades(c, retention, { now, weights })
       const previews = toPreviewRecord(gradePreviews)
       // The same intervals as data, so a surface can format them in the reader's locale (#3222).
@@ -398,7 +389,7 @@ export const GET = withRoute(async (req: Request) => {
       const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
+      return { ...c, previews, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
     }),
   )
 
@@ -473,20 +464,15 @@ export const POST = withRoute(async (req: Request) => {
   // CardNotFoundError (→ 404 via withRoute) propagates if the card is missing.
   const result = await executeReview(payload)
 
-  const globalCfg = await globalFsrsConfig()
-  const [deckCfg] = await db
-    .select({ desiredRetention: decks.desiredRetention, fsrsWeights: decks.fsrsWeights })
-    .from(decks)
-    .where(eq(decks.id, result.card.deckId))
-    .limit(1)
-  const nextGradePreviews = await previewGrades(
-    result.card,
-    deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
-    {
-      now,
-      weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-    },
+  const nextConfig = resolveFsrsConfig(
+    result.card.deckId,
+    deckFsrsConfigs([result.card.deckId], { db }),
+    globalFsrsConfig({ db }),
   )
+  const nextGradePreviews = await previewGrades(result.card, nextConfig.desiredRetention, {
+    now,
+    weights: nextConfig.fsrsWeights,
+  })
   const nextPreviews = toPreviewRecord(nextGradePreviews)
   const nextIntervals = intervalRecord(nextGradePreviews)
 

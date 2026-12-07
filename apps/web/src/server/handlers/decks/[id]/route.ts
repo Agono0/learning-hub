@@ -20,7 +20,7 @@ import {
   hostedChannelsForDeck,
 } from '@learning-hub/db/repos/share-channel-host'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { globalFsrsConfig } from '@learning-hub/db/repos/fsrs-config'
 import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -152,12 +152,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       locale,
     })
   }
-  const [settings] = await db
-    .select({ desiredRetention: userSettings.desiredRetention })
-    .from(userSettings)
-    .where(eq(userSettings.id, 'default'))
-    .limit(1)
-  const retention = resolveDeckRetention(deck?.desiredRetention, settings?.desiredRetention)
+  const retention = resolveDeckRetention(
+    deck?.desiredRetention,
+    globalFsrsConfig({ db }).desiredRetention,
+  )
   return Response.json({ ok: true, deck, retention, retentionWarning })
 })
 

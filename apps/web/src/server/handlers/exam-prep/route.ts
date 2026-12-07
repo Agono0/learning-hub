@@ -14,6 +14,7 @@
  */
 import { z } from 'zod'
 import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { PREP_DEFAULTS } from '@learning-hub/core/exam-prep'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -34,7 +35,7 @@ const querySchema = z.object({
   examId: z.coerce.number().int().positive().optional(),
   date: z.string().max(40).optional(),
   title: z.string().trim().min(1).max(120).optional(),
-  target: z.coerce.number().min(0.5).max(0.99).default(0.85),
+  target: z.coerce.number().min(0.5).max(0.99).default(PREP_DEFAULTS.targetRecall),
   perDay: z.coerce.number().int().min(0).max(100).default(30),
   minGain: z.coerce.number().min(0).max(0.5).default(0.01),
   maxReviewsPerCard: z.coerce.number().int().min(1).max(10).default(3),
