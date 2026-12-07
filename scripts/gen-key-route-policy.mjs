@@ -46,7 +46,7 @@
  * (`apps/web/src/lib/auth.ts:175`), so a route that gates through it names a capability, and the key
  * is bounded by the one it names.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -283,7 +283,10 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
  */
 function pageBoundFloor(root) {
   const file = join(root, 'apps/web/src/server/handlers/pages/route.ts')
-  const source = readFileSync(file, 'utf8')
+  // A tree without the pages handler is a fixture the generator's own tests build under /tmp. There is
+  // no floor to read there, so the bound stays unnamed instead of the build dying with ENOENT before it
+  // can report the route it was asked about.
+  const source = existsSync(file) ? readFileSync(file, 'utf8') : ''
   const write = /const\s+KEY_WRITE_CAPABILITY[^=]*=\s*'([a-z][\w]*(?:\.[\w-]+)+)'/.exec(source)
   const legacy = /const\s+LEGACY_KEY_NEED_FLOOR[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/.exec(
     source,
