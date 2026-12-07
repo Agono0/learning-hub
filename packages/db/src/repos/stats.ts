@@ -249,6 +249,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
   const rows = db
     .select({
       id: decks.id,
+      workspaceId: decks.workspaceId,
       name: decks.name,
       description: decks.description,
       emoji: decks.emoji,
