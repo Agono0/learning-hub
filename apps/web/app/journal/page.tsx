@@ -17,6 +17,8 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
 import { StudyLogPanel } from '@/components/journal/StudyLogPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   canDeleteDay,
   deleteConfirmCopy,
@@ -127,6 +129,7 @@ function JournalPageInner() {
   const [deleteStage, setDeleteStage] = useState<DeleteStage>('idle')
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
   const searchParams = useSearchParams()
+  const { t } = useAppTranslator()
   const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
   const smallWinsRef = useRef<HTMLTextAreaElement | null>(null)
 
@@ -599,6 +602,12 @@ function JournalPageInner() {
             </div>
           )}
         </div>
+      ) : weekly.isError ? (
+        <LocalizedLoadFailure
+          error={weekly.error}
+          what={t('failure.what.weeklyReview')}
+          onRetry={() => void weekly.refetch()}
+        />
       ) : (
         <>
           {/* week calendar */}
