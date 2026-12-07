@@ -1,5 +1,20 @@
 # Gates that are red on main
 
+## How to read this
+
+**Nothing here says the app is broken.** The measured picture is a dozen small defects, two
+bookkeeping drifts, and two gates that could not run:
+
+- **21 red rows below**, of which 18 are real findings in the tree and 3 are the gates' own test
+  suites failing.
+- **2 drifted baselines** where the gate is right and the baseline is stale.
+- **2 that could not run** for a missing `GITHUB_TOKEN` - not a pass.
+
+That is 25 rows, not the 22 this list started as. The first pass counted exit codes; characterising
+them moved three rows (see "Corrections to my own first pass" at the end) and split drift out of red.
+Anyone quoting a bare "22 red" is quoting the uncharacterised count.
+
+
 Measured by running every check in the repo on `main`, one command at a time, on a 2 GB lane box.
 Read this before treating "gates clean" as a fact: CI is not running these, so a lane's "clean" means
 "the gates I ran are clean".
@@ -59,3 +74,24 @@ to completion.
 
 A closure line for a server route therefore reads "types unproven", never "clean". Do not convert one
 into the other.
+
+## Corrections to my own first pass
+
+A list that drops its own mistakes teaches the next reader to trust the wrong numbers, so:
+
+- **`check:identity` passes** on main (exit 0, `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`).
+  It appeared red in the first pass and is not.
+- **Five `node-test:` rows were my instrument, not the repo.** The first driver ran
+  `bun run node-test:scripts/<file>` where the right command is `node --test scripts/<file>`, so those
+  five reported `Module not found`. They are unmeasured, not red, and were re-run correctly.
+- **Sixty rows initially reported exit 127** (`bash: line 1: bun: command not found`) because the
+  driver ran without `bun` on `PATH`. They are unmeasured in that pass, not green; re-running them
+  with `PATH=/tmp/.bun/bin:$PATH` is what produced most of the findings above.
+
+## `check:route-bytes`: the number may have been fiction
+
+271 routes are over their own budget and the tree is 3413 KB over the baseline, but the clause worth
+reading twice is this one: **12 routes record a number larger than the tree measures.** A recorded
+budget above the measurement means the recorded number was not written by the measurement, so the
+gate can pass while a real regression spends the difference. That is a gate whose evidence is partly
+itself, and it needs its own decision rather than a baseline rewrite. Not fixed here.
