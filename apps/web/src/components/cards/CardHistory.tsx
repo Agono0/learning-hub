@@ -70,9 +70,20 @@ export function CardHistory({ cardId }: { cardId: number }) {
             />
           )}
           {error ? (
-            <p dir="auto" role="alert" className="text-xs text-secondary">
-              {error}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p dir="auto" role="alert" className="text-xs text-secondary">
+                {error}
+              </p>
+              {/* The read that failed may be the first page or a "more" page, so the retry asks
+                  for the same offset the failure came from rather than starting over. */}
+              <Button
+                variant="ghost"
+                className="text-xs"
+                onClick={() => void load(data === null ? 0 : data.rows.length)}
+              >
+                {t.t('l6.cardHistory.retry')}
+              </Button>
+            </div>
           ) : null}
         </>
       ) : null}

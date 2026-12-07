@@ -41,6 +41,14 @@ import {
   type VaultStatus,
 } from '@/lib/private-vault-controller'
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
+import {
+  pinVaultHistoryVersion,
+  readVaultHistory,
+  setVaultHistoryLimit,
+  toVersionRecords,
+  vaultHistoryMirror,
+  type VaultHistoryView,
+} from '@/lib/vault-history-client'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeClipboardText } from '@/lib/clipboard'
@@ -97,6 +105,10 @@ function makeController(): PrivateVaultController {
     // ENC-294: the device writes its wrap when the vault unlocks, so a removal has real wraps to
     // delete and move instead of reporting zero in the audit row.
     epoch: vaultEpochReporter,
+    // ENC-388: the history this device already had is handed over once, at unlock, so a person who
+    // saved versions before the server kept any does not lose them. The controller holds the key and
+    // seals each version; this is only where the sealed batch goes.
+    historyMirror: vaultHistoryMirror(),
   })
 }
 
@@ -646,13 +658,30 @@ function Editor({
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
   /**
-   * The revisions kept beside this item, read from the device. The history is as local as the item:
-   * the vault key never leaves the device, so neither can a revision (ENC-380 to ENC-389).
+   * The versions this item has, as the panel draws them.
+   *
+   * They come from the server when it answers, because a device-local list is a list that disagrees
+   * with the database: a person on a second device, or one who restored this one, saw a history that
+   * the store did not have. The device's own copy is the fallback for the case the vault is built
+   * for - unlocked with no network - and the panel is told which of the two it is looking at.
    */
   const [versions, setVersions] = useState<VersionRecord[]>([])
+  /** The server's answer for this item, or null when it did not answer (offline, no seat). */
+  const [serverHistory, setServerHistory] = useState<VaultHistoryView | null>(null)
+  /**
+   * A refusal the server reported for the count in force (ENC-1079 rule 1). It carries the same two
+   * edges the panel's own clamp names, so the panel draws one sentence whichever side refused.
+   */
+  const [limitRefusal, setLimitRefusal] = useState<{ min: number; max: number } | null>(null)
+  /** A pin the server refused, for the case a second device pinned first. */
+  const [pinRefusal, setPinRefusal] = useState<{
+    refusal: 'pin-limit' | 'missing'
+    max: number
+  } | null>(null)
   // The count this device asks an item to keep (ENC-1079 rule 7). It is the number as it was asked
   // for, not the number in force: the panel applies it and, when it is outside the range the rules
-  // allow, shows the count in force with the sentence that says why.
+  // allow, shows the count in force with the sentence that says why. The server holds the number it
+  // enforces; this one is what the settings screen shows and what is offered to the server once.
   const historyLimit = useStoredSetting<number>('vault.history.limit')
   /**
    * Who the shell says is signed in, so a version says who saved it. The vault is local, so this
@@ -689,9 +718,52 @@ function Editor({
     }
   }, [])
 
+  /**
+   * Read one item's history: the server first, the device's own copy when the server did not answer.
+   *
+   * The two are told apart rather than merged. A merge would invent versions neither store holds, and
+   * a silent fallback would show a stale list as if it were current.
+   */
+  const readHistoryFor = useCallback(
+    async (itemId: string | undefined) => {
+      if (!itemId) {
+        setVersions([])
+        setServerHistory(null)
+        return
+      }
+      const vaultId = ctl.vaultId()
+      const view = vaultId ? await readVaultHistory({ vaultId, itemId }) : null
+      setServerHistory(view)
+      setVersions(view ? toVersionRecords(view) : ctl.versions(itemId))
+    },
+    [ctl],
+  )
+
   useEffect(() => {
-    setVersions(id ? ctl.versions(id) : [])
-  }, [ctl, id])
+    void readHistoryFor(id)
+  }, [readHistoryFor, id])
+
+  /**
+   * Hand the count this device asks for to the server, once, when the server has never been told.
+   *
+   * Until it is, the count lives only on this device and the server applies its default: a person who
+   * chose 50 versions would watch the store keep 200. The refusal the server answers with is kept, so
+   * the panel can say which range the number left (ENC-1079 rule 1) instead of the choice quietly
+   * becoming the nearest edge.
+   */
+  useEffect(() => {
+    if (!serverHistory || serverHistory.limitStored) return
+    if (typeof historyLimit !== 'number') return
+    let alive = true
+    void setVaultHistoryLimit(historyLimit).then((answer) => {
+      if (!alive || !answer) return
+      setLimitRefusal(answer.refusal === 'out-of-range' ? answer.params : null)
+      void readHistoryFor(id)
+    })
+    return () => {
+      alive = false
+    }
+  }, [serverHistory, historyLimit, id, readHistoryFor])
   const [copyNote, setCopyNote] = useState(false)
 
   const reveal = async () => {
@@ -757,11 +829,15 @@ function Editor({
     setBusy(false)
     if (r.ok) {
       setId(r.item.id)
-      // A save writes a version, so the history below the editor is now one row out of date. The
-      // list was read only when the item changed, which left the count and the rows stale until
-      // the item was closed and reopened.
-      setVersions(ctl.versions(r.item.id))
       setSaved(true)
+      // A save writes a version. The list below the editor is re-read after the new version is
+      // handed to the server, so the row the save just wrote is in the list the panel draws rather
+      // than appearing at the next unlock. A failed sync leaves the device copy as the fallback and
+      // the item unstamped, so the next unlock uploads it.
+      void (async () => {
+        await ctl.syncItemHistory(r.item.id)
+        await readHistoryFor(r.item.id)
+      })()
       return
     }
     const map: Record<string, string> = {
@@ -860,11 +936,20 @@ function Editor({
         </div>
       )}
       {revealed && <VaultTotpCode body={body} />}
+      {id && serverHistory === null ? (
+        // The two lists are never merged and never silently swapped: a person looking at the copy
+        // this device holds is told so, because that copy can be behind the one the server keeps.
+        <p className="text-xs text-tertiary">{vi.t('vaultitems.history.localOnly')}</p>
+      ) : null}
       {id ? (
         <VaultHistoryPanel
           itemId={id}
           versions={versions}
-          limit={historyLimit}
+          // The server's count is the one a save applies, so it is the one the panel states. Without
+          // an answer the device's own number stands, which is the only count an offline vault has.
+          limit={serverHistory ? serverHistory.limit : historyLimit}
+          limitRefusal={limitRefusal}
+          pinRefusal={pinRefusal}
           canWrite
           locale={fmt.locale}
           formatSavedAt={(savedAt) =>
@@ -873,23 +958,56 @@ function Editor({
           formatSize={formatAppSize}
           onPin={(version) => {
             if (!id) return
-            if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+            const vaultId = ctl.vaultId()
+            if (!vaultId) {
+              if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+              return
+            }
+            void (async () => {
+              const answer = await pinVaultHistoryVersion({
+                vaultId,
+                itemId: id,
+                version,
+                pinned: true,
+              })
+              if (answer === null) {
+                // The server did not answer: the device keeps the pin, and the next unlock mirrors it.
+                if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+                return
+              }
+              setPinRefusal(
+                answer.refusal ? { refusal: answer.refusal, max: answer.params.max } : null,
+              )
+              // The device copy follows the server so an offline visit shows the same pins.
+              ctl.pinVersion(id, version, answer.pinned)
+              await ctl.syncItemHistory(id, { full: true })
+              await readHistoryFor(id)
+            })()
           }}
           // The range sentence is a standing message until the stored number is inside it, so it
-          // carries the action that writes the count in force back and takes itself away.
-          onAcceptLimit={(limit) => writeStoredSetting('vault.history.limit', limit)}
+          // carries the action that writes the count in force back and takes itself away. The count
+          // in force is the server's now, so the accept writes it there as well as here.
+          onAcceptLimit={(limit) => {
+            writeStoredSetting('vault.history.limit', limit)
+            void setVaultHistoryLimit(limit).then((answer) => {
+              if (!answer) return
+              setLimitRefusal(answer.refusal === 'out-of-range' ? answer.params : null)
+              void readHistoryFor(id)
+            })
+          }}
           // A restore writes a new version of the note from the revision, so the editor shows what
-          // the item now holds. The revision list is re-read from the device, not patched here.
+          // the item now holds and the new version goes to the server like any other save.
           onRestore={(version) => {
             if (!id) return
-            void ctl.restoreVersion(id, version).then((r) => {
+            void ctl.restoreVersion(id, version).then(async (r) => {
               if (!r.ok) return
-              setVersions(ctl.versions(id))
               setTitle(r.item.title)
               setBody(r.item.body)
               setExpiry(r.item.expiry ?? null)
               setRevealedAt(Date.now())
               setRevealed(true)
+              await ctl.syncItemHistory(id)
+              await readHistoryFor(id)
             })
           }}
         />

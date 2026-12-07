@@ -1,6 +1,7 @@
 import type { RevlogTrialRow } from './correction-crucible'
 
 import type { JudgmentOfLearning, MetacognitiveReport } from './metacognition.schema'
+import { isCorrectGrade } from '../grades'
 export type { JudgmentOfLearning, MetacognitiveReport } from './metacognition.schema'
 
 /**
@@ -119,7 +120,7 @@ export function judgmentOfLearningFromRevlogRows(rows: RevlogTrialRow[]): Judgme
   return rows.map((r) => ({
     cardId: r.cardId,
     confidence: r.confidence === 1 ? 0.9 : 0.35,
-    outcome: r.rating >= 3 ? 1 : 0,
+    outcome: isCorrectGrade(r.rating) ? 1 : 0,
     latencyMs: r.timeMs ?? undefined,
   }))
 }

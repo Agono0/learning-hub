@@ -56,6 +56,7 @@ import {
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
+  RELEARNING_DECAY_LAMBDA,
   calibrateFSRSDifficulty,
 } from '@learning-hub/core/practice'
 import {
@@ -272,8 +273,8 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ initialLearningSeconds, relearningSeconds, daysElapsed, initialTrialsCount }) => {
       const savings = calculateEbbinghausSavings(initialLearningSeconds, relearningSeconds)
-      const predictedRetention = predictRetentionAtDays(0.1, daysElapsed)
-      const fsrsStability = calibrateFSRSStability(0.08)
+      const predictedRetention = predictRetentionAtDays(RELEARNING_DECAY_LAMBDA, daysElapsed)
+      const fsrsStability = calibrateFSRSStability(RELEARNING_DECAY_LAMBDA)
       const fsrsDifficulty = calibrateFSRSDifficulty(initialTrialsCount, 1)
 
       return json({

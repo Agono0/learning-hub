@@ -18,6 +18,7 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { type DailyReviewsRow } from '@learning-hub/core/journal'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 /**
  * GET /api/analytics?tzOffset=N — every chart dataset in one call, computed from real rows.
@@ -49,7 +50,7 @@ export const GET = withRoute(async (req: Request) => {
       retrievability: revlog.retrievability,
     })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.reviewedAt))
     .limit(5000)
     .all()

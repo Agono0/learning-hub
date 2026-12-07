@@ -34,6 +34,7 @@ export const ar: Record<string, string> = {
   'l6.cardHistory.grade.easy': 'سهل',
   'l6.cardHistory.note': 'السجل شاهد لا أداة تحكّم: الإلغاء يحدث في الجلسة، لا هنا.',
   'l6.cardHistory.err': 'تعذّر تحميل السجل.',
+  'l6.cardHistory.retry': 'حاول مرة أخرى',
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.catchUp.title': 'تعويض الأيام الفائتة',

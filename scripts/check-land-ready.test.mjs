@@ -193,3 +193,53 @@ test('a file that replaces recent lines with as many of its own is a note, not a
   assert.match(output, /were replaced, not dropped/)
   assert.match(output, /adds at least as many lines as it removes/)
 })
+
+test('a generated file this branch carries is reported when the base regenerated it too', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-generated-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/core'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  writeFileSync(
+    join(root, 'scripts/generated-paths.json'),
+    JSON.stringify({
+      files: [{ path: 'packages/core/generated.json', generator: 'scripts/gen-thing.mjs' }],
+    }),
+  )
+  const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  const target = join(root, 'packages/core/generated.json')
+  const rows = (tag, count) => JSON.stringify(Array.from({ length: count }, (_, i) => `${tag}${i}`), null, 2)
+
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  writeFileSync(target, rows('first', 30))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'branch point'])
+  git(['branch', '-M', 'work'])
+
+  // main regenerates the same file after the branch point
+  git(['checkout', '-qb', 'main'])
+  writeFileSync(target, rows('regenerated', 40))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'regenerate the file'])
+  const regeneratedBy = git(['rev-parse', '--short', 'HEAD']).trim()
+
+  // the branch carries its own, shorter copy - a regeneration, not a loss
+  git(['checkout', '-q', 'work'])
+  writeFileSync(target, rows('mine', 10))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'my own regeneration'])
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--deletions-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, 'a regenerated file is never refused on its line count')
+  assert.match(output, /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/)
+  assert.match(output, new RegExp(`would undo ${regeneratedBy}`))
+  assert.doesNotMatch(output, /FAIL/)
+})

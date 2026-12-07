@@ -3,6 +3,7 @@
  * retention/weights currently in force. Writes nothing.
  */
 import { desc, eq, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   MAX_CARDS_READ,
   type PlannerCard,
@@ -11,6 +12,7 @@ import {
 } from '@learning-hub/core/retention-planner/model'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog, userSettings } from '../schema'
+import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
 
 /** Most revlog rows ever read for timing and calibration. */
 export const PLANNER_MAX_REVLOG = 50_000
@@ -26,7 +28,7 @@ export function loadRetentionPlannerData(
   const database = opts.db ?? getDb()
   const now = opts.now ?? new Date()
   const settings = database.select().from(userSettings).limit(1).get()
-  let currentRetention = settings?.desiredRetention ?? 0.9
+  let currentRetention = settings?.desiredRetention ?? FSRS_DEFAULT_RETENTION
   let currentSource: 'deck' | 'global' = 'global'
   let weights: number[] | null = settings?.fsrsWeights ?? null
   if (opts.deckId !== undefined) {
@@ -78,7 +80,7 @@ export function loadRetentionPlannerData(
       timeMs: revlog.timeMs,
     })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.id))
     .limit(PLANNER_MAX_REVLOG)
     .all()

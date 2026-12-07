@@ -8,6 +8,7 @@
  * handlers and pages never inline it.
  */
 import { sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
 
@@ -60,7 +61,7 @@ export function listDelayedFeedbackCorrections(opts: {
       SELECT max(r.id)
       FROM revlog r
       WHERE r.card_id = c.id
-        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+        AND ${notUndoneReview(sql`r.id`)}
     )
     WHERE c.deck_id = ${opts.deckId}
       AND l.rating IN (1, 2)

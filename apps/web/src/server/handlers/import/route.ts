@@ -9,7 +9,7 @@
  * Always creates a NEW deck (name gets an "(import N)" suffix on collision) and
  * its cards; invalid card contents are skipped and reported, never half-inserted.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
@@ -24,6 +24,7 @@ import { findDuplicates } from '@learning-hub/core/import/duplicates'
 import { previewSamples } from '@learning-hub/core/import/preview'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
 const MAX_APKG_BASE64_CHARS = 50 * 1024 * 1024
@@ -119,13 +120,13 @@ async function parsePayload(kind: 'apkg' | 'txt' | 'json', payload: string): Pro
 }
 
 /** First unused "name", appending "(import 2)", "(import 3)"… on collisions. */
-async function uniqueDeckName(base: string): Promise<string> {
+async function uniqueDeckName(base: string, workspaceId: string | null): Promise<string> {
   let candidate = base
   for (let n = 2; ; n++) {
     const [existing] = await db
       .select({ id: decks.id })
       .from(decks)
-      .where(eq(decks.name, candidate))
+      .where(and(eq(decks.name, candidate), sameDeckWorkspace(workspaceId)))
       .limit(1)
     if (!existing) return candidate
     candidate = `${base} (import ${n})`
@@ -133,7 +134,7 @@ async function uniqueDeckName(base: string): Promise<string> {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = await parsePayload(body.kind, body.payload)
 
@@ -164,7 +165,7 @@ export const POST = withRoute(async (req: Request) => {
   // (IRS-001 rule 2). Positions here count the imported cards, which is where the learner will look.
   const duplicateReport = findDuplicates(valid)
 
-  const deckName = await uniqueDeckName(body.deckName ?? parsed.name)
+  const deckName = await uniqueDeckName(body.deckName ?? parsed.name, principal.workspaceId)
 
   // IRS-003: a dry run answers with what the real import would do and stops here. Everything above is
   // read-only — parsing, validation, the name check — so the counts and the name are the ones the real
@@ -198,6 +199,7 @@ export const POST = withRoute(async (req: Request) => {
     const [deck] = tx
       .insert(decks)
       .values({
+        workspaceId: principal.workspaceId,
         name: deckName,
         emoji: '📥',
         description: `Imported (${body.kind}) on ${due.slice(0, 10)}`,

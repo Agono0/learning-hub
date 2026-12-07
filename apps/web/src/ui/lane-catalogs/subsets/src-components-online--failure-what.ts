@@ -11,5 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "failure-what": {
     "failure.what.installNumbers": "your install numbers",
+    "failure.what.libraryRows": "the library checklist",
+    "failure.what.libraryThemes": "the themes",
   },
 })

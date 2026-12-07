@@ -35,6 +35,7 @@ import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './client'
 import { ValidationError } from './review-service'
 import type { Transaction } from './transaction'
 import { recordDeletionTombstone } from './repos/sync-meta'
+import { FSRS_DEFAULT_RETENTION } from './repos/fsrs-config'
 
 /**
  * One last-write-wins decision where both devices held different content for the same record.
@@ -1601,7 +1602,7 @@ export async function mergeBackup(
             .prepare('SELECT desired_retention, fsrs_weights FROM "user_settings" LIMIT 1')
             .get() as { desired_retention: number | null; fsrs_weights: string | null } | undefined)
         : undefined
-      const globalRetention = settingsRow?.desired_retention ?? 0.9
+      const globalRetention = settingsRow?.desired_retention ?? FSRS_DEFAULT_RETENTION
       let globalWeights: number[] | null = null
       if (settingsRow?.fsrs_weights) {
         try {

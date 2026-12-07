@@ -12,11 +12,13 @@
  * 200 files and 3545 lines, and nothing went red. This gate exists so the next
  * one does not have to be found by hand.
  *
- * Two modes:
+ * Three modes:
  *   (default) branch mode - would merging this branch into the base delete work
  *             the base gained after the branch point? Run it on a PR branch.
  *   --range   history mode - audit squashes that already landed, e.g.
  *             `--range origin/main~40..origin/main`.
+ *   --refs    queue mode - the same test over every branch about to land, reported
+ *             as two numbers. See queueMode below.
  *
  * A deletion is reported with the commit that added the file, and a line-level
  * revert is reported with the commit whose change it undoes. Both are proven
@@ -24,6 +26,7 @@
  * restored exactly the pre-add version.
  */
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
 const opt = (name, fallback) => {
@@ -32,6 +35,7 @@ const opt = (name, fallback) => {
 }
 const BASE = opt('--base', 'origin/main')
 const RANGE = opt('--range', null)
+const REFS = opt('--refs', null)
 const LIMIT = Number(opt('--limit', '40'))
 const MIN_LINE = 12
 const MIN_LINES = 3
@@ -196,7 +200,106 @@ function rangeMode() {
   return range
 }
 
-const scope = RANGE ? rangeMode() : branchMode()
+/**
+ * Queue mode: the same test over every branch that is about to land.
+ *
+ *   node scripts/check-merge-reverts.mjs --base origin/main --refs ready-refs.txt
+ *
+ * A queue run cannot fail a merge that has not happened, so it reports two numbers instead: how many
+ * branches the coarse test flags, and how many of those really delete a line the base added after the
+ * branch point, in a source file. On 2026-12-07 the coarse test flagged 22 of 83 ready branches. All
+ * 22 were false: twenty were package.json, gate-map.json and baseline JSON where both sides had
+ * edited the same file, and the other two were import lines that moved inside a rewritten import
+ * block, which the branch's own diff shows as both a removal and an addition. The second number is
+ * what a reader needs; printing the first alone would have sent a lane to read twenty non-findings.
+ *
+ * A line only counts as lost when the branch removes it and does not add it back (a reorder is not a
+ * loss), the base still has it, and it is a source file.
+ *
+ * Why not "the base added it after the merge-base": that condition cannot be met. A line the base
+ * added after the merge-base is not in the merge base, so the branch cannot remove it; the only
+ * lines matching both sides are ones the base's own diff re-marked as added when it rewrote a hunk.
+ * Both of the 2026-12-07 hits were exactly that - import lines the branch kept and moved. What can
+ * be met, and is the loss a squash actually causes, is a line the base still has that the branch
+ * removes: merging would delete it from the base. The coarse filter already requires the base to
+ * have changed that file after the branch point, so "recent" is carried there.
+ *
+ * Blind spot: a branch that has already merged the base has merge-base == base, so nothing counts
+ * as changed after it and this mode reports 0 for that branch. Branch mode and the landing gate's
+ * recent-work refusal cover that case.
+ */
+function queueMode() {
+  const refs = lines(readFileSync(REFS, 'utf8'))
+  const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
+  const coarse = []
+  const real = []
+  const skipped = []
+  for (const ref of refs) {
+    const head = git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`).trim()
+    if (!head) {
+      skipped.push(ref)
+      continue
+    }
+    const mb = git('merge-base', BASE, head).trim()
+    if (!mb) {
+      skipped.push(ref)
+      continue
+    }
+    const touched = new Set(lines(git('diff', '--name-only', mb, BASE)))
+    if (!touched.size) continue
+    const stat = git('diff', '--numstat', mb, head)
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => l.split('\t'))
+    const hit = stat.filter(([, del, file]) => Number(del) > 0 && touched.has(file))
+    if (!hit.length) continue
+    coarse.push(ref)
+    const lost = []
+    for (const [, , file] of hit) {
+      if (!SOURCE.test(file)) continue
+      const baseLines = new Set(
+        git('show', `${BASE}:${file}`)
+          .split('\n')
+          .map((l) => l.trim()),
+      )
+      if (!baseLines.size) continue
+      const branchAdded = addedLines(mb, head, file)
+      const gone = [...removedLines(mb, head, file)].filter(
+        (l) => l.length > MIN_LINE && baseLines.has(l) && !branchAdded.has(l),
+      )
+      if (gone.length) lost.push({ file, gone })
+    }
+    if (lost.length) real.push({ ref, mb, lost })
+  }
+  const note = skipped.length
+    ? ` (${skipped.length} not fetched: ${skipped.slice(0, 3).join(', ')})`
+    : ''
+  console.log(`merge-reverts: queue of ${refs.length} ref(s) against ${BASE}${note}`)
+  console.log(
+    `merge-reverts: ${coarse.length} flagged by the coarse scan (any file), of which ${real.length} delete a line ${BASE} still has, in a source file`,
+  )
+  for (const { ref, mb, lost } of real) {
+    for (const { file, gone } of lost) {
+      const add = git(
+        'log',
+        '-1',
+        '--format=%H',
+        `-G${gone[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+        `${mb}..${BASE}`,
+        '--',
+        file,
+      )
+        .trim()
+        .split('\n')[0]
+      const from = add ? `${short(add)} ${subject(add)}` : 'a commit git could not name'
+      console.log(`  ${ref} ${file}: ${gone.length} line(s) from ${from}`)
+      console.log(`    - ${gone[0].trim().slice(0, 100)}`)
+    }
+  }
+  process.exit(real.length ? 1 : 0)
+}
+
+const scope = REFS ? queueMode() : RANGE ? rangeMode() : branchMode()
 
 if (findings.length === 0) {
   console.log(`merge-reverts: clean across ${scope}`)

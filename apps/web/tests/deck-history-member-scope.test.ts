@@ -8,6 +8,10 @@
  *
  * Real handlers, a real key, a real session, no stubs. The deck is shared, so the line in it was
  * written by a person who is a member of the other workspace only.
+ *
+ * The first case changed with #2421: a deck carries a workspace now, so a key pinned to another
+ * workspace is refused before the roster question arises. The roster scoping is still the control
+ * for who is named inside a workspace, which is what the second case holds.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -84,11 +88,15 @@ beforeAll(async () => {
 })
 
 describe('the roster a deck history may name', () => {
-  it('names nobody for a key pinned to a workspace of one member, though another workspace has two', async () => {
-    const { status, body } = await read(asKey(keyA, `/api/decks/${deckId}/history`))
-    expect(status).toBe(200)
-    expect(body.showActor).toBe(false)
-    expect(body.lines.map((line) => line.actor)).toEqual([null])
+  it('refuses a key pinned to another workspace rather than naming nobody in it', async () => {
+    // This test used to expect 200 with the actors redacted, because "a deck belongs to no
+    // workspace" and the roster scoping was the only thing between two workspaces. #2421 removed
+    // that premise: the deck carries a workspace, so a key pinned elsewhere is refused outright.
+    const res = await history.GET(asKey(keyA, `/api/decks/${deckId}/history`), {
+      params: Promise.resolve({ id: String(deckId) }),
+    })
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code?: string }).code).toBe('deck_not_in_workspace')
   })
 
   it('still names the actor for the owner session, who holds a seat in every workspace', async () => {

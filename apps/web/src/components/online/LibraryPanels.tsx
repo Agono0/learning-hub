@@ -329,7 +329,15 @@ export function InstalledThemesPanel() {
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.themes.intro')}</p>
       </div>
 
-      {themes.length === 0 ? (
+      {themesQuery.isError && (
+        <LocalizedLoadFailure
+          error={themesQuery.error}
+          what={t('failure.what.libraryThemes')}
+          onRetry={() => void themesQuery.refetch()}
+        />
+      )}
+
+      {!themesQuery.isError && themes.length === 0 ? (
         <p className="text-xs text-faint">{t('online.hub.library.panel.themes.empty')}</p>
       ) : (
         <ul className="space-y-3">
@@ -682,6 +690,13 @@ export function GovernanceChecklistPanel() {
         <h3 className="font-bold">{t('online.hub.library.panel.gov.title')}</h3>
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.gov.intro')}</p>
       </div>
+      {listQuery.isError && (
+        <LocalizedLoadFailure
+          error={listQuery.error}
+          what={t('failure.what.libraryRows')}
+          onRetry={() => void listQuery.refetch()}
+        />
+      )}
       <ul className="space-y-2 text-sm">
         {rows.map((row) => {
           const answerKey = ROW_ANSWER[row.item] ?? null

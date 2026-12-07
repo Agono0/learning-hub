@@ -7,10 +7,19 @@
  * where the principal is known, and it refuses by code rather than by pretending the deck does not
  * exist - a caller in the wrong workspace and a caller naming a deleted deck are different mistakes.
  */
-import { eq } from 'drizzle-orm'
+import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
+
+/**
+ * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
+ * A null workspace is the install's own content, so it matches null rather than matching nothing -
+ * `eq(column, null)` would compile and never match, which is the quiet way to lose a row.
+ */
+export function sameDeckWorkspace(workspaceId: string | null) {
+  return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
+}
 
 export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
   const deck = db

@@ -33,7 +33,7 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1068,
+      "count": 1067,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
       "measured": "2026-12-07"
@@ -42,7 +42,7 @@
       "quantity": "React hook dependency findings accepted as standing",
       "unit": "findings",
       "shape": "map",
-      "count": 269,
+      "count": 268,
       "measuredBy": "scripts/check-hooks.mjs",
       "command": "node scripts/check-hooks.mjs",
       "measured": "2026-12-07"
@@ -114,7 +114,7 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 478,
+      "count": 473,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
       "measured": "2026-12-07"
@@ -177,16 +177,16 @@
       "quantity": "catalog keys whose plural forms break a CLDR rule",
       "unit": "keys",
       "shape": "map",
-      "count": 311,
+      "count": 209,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/route-bytes-baseline.json": {
       "quantity": "route payload size in KB per route, with the accepted tolerance",
       "unit": "routes",
       "shape": "routes",
-      "count": 293,
+      "count": 294,
       "measuredBy": "scripts/check-route-bytes.mjs",
       "command": "node scripts/check-route-bytes.mjs",
       "measured": "2026-12-07"
@@ -270,6 +270,15 @@
       "count": 60,
       "measuredBy": "scripts/check-i18n-key-families.mjs",
       "command": "npx tsx scripts/check-i18n-key-families.mjs --write-baseline",
+      "measured": "2026-12-07"
+    },
+    "scripts/load-failure-adoption-baseline.json": {
+      "quantity": "files that build the load-failure sentence instead of rendering <LoadFailure>",
+      "unit": "files",
+      "shape": "files",
+      "count": 1,
+      "measuredBy": "scripts/check-load-failure-adoption.mjs",
+      "command": "node scripts/check-load-failure-adoption.mjs",
       "measured": "2026-12-07"
     }
   }

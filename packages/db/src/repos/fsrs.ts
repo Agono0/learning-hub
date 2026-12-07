@@ -3,6 +3,7 @@
  * repository — shared across Web handlers, MCP tools, CLI, and headless server.
  */
 import { and, desc, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { buildSession, type SessionMode } from '@learning-hub/core/review'
 import {
   evaluateFsrsWeights,
@@ -19,6 +20,7 @@ import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
+import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
 export interface PreReviewSnapshot {
@@ -53,7 +55,7 @@ export function loadActiveRevlogs(
       FROM revlog r
       JOIN cards c ON c.id = r.card_id
       WHERE c.deck_id = ${opts.deckId}
-        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+        AND ${notUndoneReview(sql`r.id`)}
       ORDER BY r.reviewed_at ASC, r.id ASC
     `)
   }
@@ -64,7 +66,7 @@ export function loadActiveRevlogs(
            r.reviewed_at AS reviewedAt,
            r.elapsed_days AS elapsedDays
     FROM revlog r
-    WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+    WHERE ${notUndoneReview(sql`r.id`)}
     ORDER BY r.reviewed_at ASC, r.id ASC
   `)
 }
@@ -82,7 +84,7 @@ function activeHistory(
            r.elapsed_days AS elapsedDays
     FROM revlog r
     WHERE r.card_id = ${cardId}
-      AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+      AND ${notUndoneReview(sql`r.id`)}
     ORDER BY r.reviewed_at ASC, r.id ASC
   `)
 }
@@ -100,7 +102,7 @@ export function getFsrsStatus(opts: { deckId?: number; db?: LearningHubDB } = {}
 } {
   const database = opts.db ?? getDb()
   const settings = database.select().from(userSettings).limit(1).get()
-  let desiredRetention = settings?.desiredRetention ?? 0.9
+  let desiredRetention = settings?.desiredRetention ?? FSRS_DEFAULT_RETENTION
   let customWeights: number[] | null = settings?.fsrsWeights ?? null
 
   if (opts.deckId !== undefined) {
@@ -170,7 +172,7 @@ export async function optimizeAndPersistFsrs(
     .from(userSettings)
     .where(eq(userSettings.id, 'default'))
     .get()
-  const globalRetention = settingsRow?.desiredRetention ?? 0.9
+  const globalRetention = settingsRow?.desiredRetention ?? FSRS_DEFAULT_RETENTION
   const clampedRetention =
     opts.desiredRetention !== undefined && opts.desiredRetention !== null
       ? Math.max(0.5, Math.min(0.97, opts.desiredRetention))
@@ -370,7 +372,7 @@ export function undoCardReview(
     const existing = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
     if (!existing) throw new CardNotFoundError(payload.cardId)
 
-    const notUndone = sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`
+    const notUndone = notUndoneReview(revlog.id)
     const latestActive = tx
       .select({ id: revlog.id, state: revlog.state, reviewedAt: revlog.reviewedAt })
       .from(revlog)

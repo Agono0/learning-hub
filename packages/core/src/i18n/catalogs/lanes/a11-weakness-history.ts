@@ -20,4 +20,5 @@ export const en: Record<string, string> = {
   'a11.weaknessHistory.threshold': 'A card counts as a leech at {threshold} lapses.',
   'a11.weaknessHistory.checkToday': 'Check today',
   'a11.weaknessHistory.failed': 'The history did not load. Try again.',
+  'a11.weaknessHistory.retry': 'Try again',
 }

@@ -209,6 +209,9 @@ export const MEMBERS = [
   'check:deps',
   'check:hub-registry',
   'check:motion',
+  // The load-failure adoption ratchet (#3953): a surface that builds its own notice out of
+  // loadFailureText instead of rendering <LoadFailure>. Its baseline only shrinks.
+  'check:load-failure',
   'check:motion-map',
   'check:perf',
   // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
