@@ -17,7 +17,7 @@
  *   keep an undo buffer (see /api/review/undo).
  */
 import { queryLimit } from '@/lib/query-params'
-import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, lte, notInArray } from 'drizzle-orm'
 import {
   TZ_OFFSET_DEFAULT,
   tzOffsetQueryValueSchema,
@@ -29,8 +29,11 @@ import {
   listDelayedFeedbackCorrections,
   type DelayedFeedbackCorrection,
 } from '@learning-hub/db/repos/delayed-feedback'
-import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
-import { notUndoneReview } from '@learning-hub/db/repos/cards'
+import {
+  latestActiveRevlogByCard,
+  recentRatingsForDecks,
+  servedTodayByDeck,
+} from '@learning-hub/db/repos/review-recent'
 import {
   deckFsrsConfigs,
   globalFsrsConfig,
@@ -58,12 +61,7 @@ import {
   teachingSystemById,
   type TeachingMaterial,
 } from '@learning-hub/core/teaching-systems/index'
-import {
-  CARD_NEW,
-  CARD_REVIEW,
-  newCardsAllowed,
-  planReviewCap,
-} from '@learning-hub/core/deck-options/index'
+import { CARD_NEW, newCardsAllowed, planReviewCap } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
 import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
@@ -265,15 +263,9 @@ export const GET = withRoute(async (req: Request) => {
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
       ).toISOString()
-      const served = await db.all<{ deck_id: number; n: number }>(sql`
-        SELECT c.deck_id AS deck_id, count(*) AS n
-        FROM revlog r JOIN cards c ON c.id = r.card_id
-        WHERE r.state = ${CARD_REVIEW}
-          AND r.reviewed_at >= ${dayStartIso}
-          AND ${notUndoneReview(sql`r.id`)}
-        GROUP BY c.deck_id
-      `)
-      const servedBy = new Map(served.map((r) => [r.deck_id, Number(r.n)]))
+      // The ledger the cap is measured against comes from the repo that owns revlog reads: the
+      // route does not decide what counts as a review that already happened.
+      const servedBy = servedTodayByDeck({ sinceIso: dayStartIso, db })
       const keep = new Set<number>()
       for (const d of capped) {
         const rows = orderedAll.filter((c) => c.deckId === d.id)
@@ -337,20 +329,9 @@ export const GET = withRoute(async (req: Request) => {
   let recentAccuracy: number | null = null
   if (teachingConfig.newItemPolicy === 'target-accuracy' && ordered.length > 0) {
     const accuracyDeckIds = [...new Set(ordered.map((c) => c.deckId))]
-    const recentRatings = await db.all<{ rating: number }>(sql`
-      SELECT r.rating AS rating
-      FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(
-        accuracyDeckIds.map((id) => sql`${id}`),
-        sql`, `,
-      )})
-        AND ${notUndoneReview(sql`r.id`)}
-      ORDER BY r.reviewed_at DESC
-      LIMIT 50
-    `)
+    const recentRatings = recentRatingsForDecks({ deckIds: accuracyDeckIds, limit: 50, db })
     if (recentRatings.length >= 10) {
-      recentAccuracy =
-        recentRatings.filter((row) => Number(row.rating) >= 3).length / recentRatings.length
+      recentAccuracy = recentRatings.filter((rating) => rating >= 3).length / recentRatings.length
     }
   }
 
