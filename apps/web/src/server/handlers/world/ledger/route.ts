@@ -11,12 +11,15 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { getCoinTransactions } from '@learning-hub/db/repos/world'
 import {
-  FOCUS_LEDGER_SECRET_ENV,
-  focusLedgerSecretSet,
-  focusMintLinkValid,
+  MINT_LINK_SECRET_ENV,
+  focusSourceDigest,
+  mintLinkSecretSet,
+  mintLinkValid,
+  reviewSourceDigest,
 } from '@learning-hub/core/world'
 import { verifyLedgerChain, type LedgerEntryPayload } from '@learning-hub/core/world/ledger'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import { revlog } from '@learning-hub/db/schema/01-content'
 import { db } from '@/lib/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -58,28 +61,44 @@ export const GET = withRoute(async (req: Request) => {
   // chain check re-derives it from the session record the server still holds. Without the key, or
   // without the session, the row cannot be judged and the export says so instead of calling it valid.
   // Rows written before links existed carry no `v2:` prefix and verify exactly as they always did.
-  const secret = process.env[FOCUS_LEDGER_SECRET_ENV]
+  const secret = process.env[MINT_LINK_SECRET_ENV]
   const chain = verifyLedgerChain(transactions, {
     verifyLink: (entry: LedgerEntryPayload & { signature: string }, previousLink: string) => {
-      if (!focusLedgerSecretSet(secret)) return null
+      if (!mintLinkSecretSet(secret)) return null
       const reference = entry.referenceId ?? ''
-      if (!reference.startsWith('focus_')) return null
-      const sessionId = reference.slice('focus_'.length)
-      const id = Number(sessionId)
-      if (!Number.isInteger(id)) return null
-      const session = db.select().from(focusSessions).where(eq(focusSessions.id, id)).get()
-      if (!session || session.actorId === null) return null
-      return focusMintLinkValid(
-        secret!,
-        {
-          workspaceId: session.workspaceId ?? '',
-          sessionId,
-          actorId: session.actorId,
-          quantity: entry.amount,
-          previousLink,
-        },
-        entry.signature,
-      )
+      const fields = (workspaceId: string, source: string) => ({
+        workspaceId,
+        referenceId: reference,
+        // The actor is the one the ledger row itself names, so editing the row's user breaks its link.
+        actorId: entry.userId,
+        quantity: entry.amount,
+        previousLink,
+        source,
+      })
+      if (reference.startsWith('focus_')) {
+        const id = Number(reference.slice('focus_'.length))
+        if (!Number.isInteger(id)) return null
+        const session = db.select().from(focusSessions).where(eq(focusSessions.id, id)).get()
+        if (!session) return null
+        return mintLinkValid(
+          secret!,
+          fields(session.workspaceId ?? '', focusSourceDigest(session)),
+          entry.signature,
+        )
+      }
+      if (reference.startsWith('review_')) {
+        const id = Number(reference.slice('review_'.length))
+        if (!Number.isInteger(id)) return null
+        const row = db.select().from(revlog).where(eq(revlog.id, id)).get()
+        if (!row) return null
+        return mintLinkValid(
+          secret!,
+          fields(row.workspaceId ?? '', reviewSourceDigest(row)),
+          entry.signature,
+        )
+      }
+      // A reference this build cannot resolve is not judged rather than assumed good.
+      return null
     },
   })
   return Response.json({

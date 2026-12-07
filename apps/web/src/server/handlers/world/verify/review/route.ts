@@ -1,12 +1,36 @@
 /**
- * /api/world/verify/review — Anti-cheat validation and study coin minting for card reviews.
+ * /api/world/verify/review — the review mint.
+ *
+ * The quantity comes from the `revlog` row this install wrote when the review was executed: the route
+ * reads `rating` and `time_ms` from that row, refuses a review for another card, an undone review, one
+ * outside the claim window and one that already paid. The request used to carry `elapsedMs` and `rating`
+ * as well; neither was ever read, and a field that does nothing invites the next reader to conclude the
+ * client is trusted, so both are gone. A caller that still sends them is unaffected: unknown keys are
+ * stripped.
+ *
+ * What was wrong here was the guard's shape rather than its inputs. "Has this review paid?" and "write
+ * the entry" were two statements, so two concurrent requests for the same review could both pass the
+ * first and both mint. The mint is now one `recordCoinTransactionOnce`, which checks and inserts inside a
+ * single transaction - the same shape the focus mint uses.
+ *
+ * The ledger row's link is the mint link (`@learning-hub/core/world/mint-link`): an HMAC over the
+ * workspace, the review reference, the economy actor, the server-derived quantity and the previous link,
+ * keyed by `FOCUS_LEDGER_SECRET`. Unset means refuse, and a refusal is recorded rather than credited.
  */
 import { z } from 'zod'
-import { verifyReviewForCoins } from '@learning-hub/core/world'
+import {
+  MINT_LINK_SECRET_ENV,
+  mintLink,
+  mintLinkSecretSet,
+  reviewSourceDigest,
+  verifyReviewForCoins,
+} from '@learning-hub/core/world'
 import {
   getCoinBalance,
+  getLatestLedgerLink,
   getRecentCoinEarnings5m,
-  recordCoinTransaction,
+  recordCoinTransactionOnce,
+  recordFocusMintRefusal,
   resolvePayableReview,
 } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
@@ -15,8 +39,6 @@ import { worldUserId } from '@/server/handlers/world/owner'
 
 const verifyReviewSchema = z.object({
   cardId: z.number().int().positive(),
-  elapsedMs: z.number().int().nonnegative(),
-  rating: z.number().int().min(1).max(4),
   /** the committed review row this coin pays for (spec 07/MKT-39201) */
   revlogId: z.number().int().positive().optional(),
 })
@@ -37,6 +59,22 @@ export const POST = withRoute(async (req: Request) => {
     })
   }
 
+  const refuse = (reason: string, status: number) =>
+    Response.json(
+      { ok: false, valid: false, coinsAwarded: 0, balance: getCoinBalance(userId), reason },
+      { status },
+    )
+
+  const secret = process.env[MINT_LINK_SECRET_ENV]
+  if (!mintLinkSecretSet(secret)) {
+    recordFocusMintRefusal({
+      actorId: principal.actorId,
+      sessionId: review.referenceId,
+      reason: 'The mint cannot be verified: no signing key is configured',
+    })
+    return refuse('The mint cannot be verified: no signing key is configured', 503)
+  }
+
   const recent5m = getRecentCoinEarnings5m(userId)
   // Rating and time come from the stored review row, not from the caller.
   const check = verifyReviewForCoins({
@@ -46,23 +84,37 @@ export const POST = withRoute(async (req: Request) => {
     recentReviewCoins5m: recent5m,
   })
 
-  let newBalance = getCoinBalance(userId)
-
-  if (check.valid && check.coinsAwarded > 0) {
-    const tx = recordCoinTransaction({
-      userId,
-      amount: check.coinsAwarded,
-      reason: 'verified_review',
-      referenceId: review.referenceId,
+  if (!check.valid || check.coinsAwarded <= 0) {
+    return Response.json({
+      ok: true,
+      valid: check.valid,
+      coinsAwarded: 0,
+      balance: getCoinBalance(userId),
+      reason: check.reason,
     })
-    newBalance = tx.balanceAfter
   }
+
+  const once = recordCoinTransactionOnce({
+    userId,
+    amount: check.coinsAwarded,
+    reason: 'verified_review',
+    referenceId: review.referenceId,
+    link: mintLink(secret!, {
+      workspaceId: review.workspaceId,
+      referenceId: review.referenceId,
+      actorId: userId,
+      quantity: check.coinsAwarded,
+      previousLink: getLatestLedgerLink(userId),
+      source: reviewSourceDigest(review),
+    }),
+  })
 
   return Response.json({
     ok: true,
-    valid: check.valid,
-    coinsAwarded: check.coinsAwarded,
-    balance: newBalance,
-    reason: check.reason,
+    valid: true,
+    coinsAwarded: once.applied ? check.coinsAwarded : 0,
+    alreadyCredited: once.alreadyApplied,
+    balance: once.balance,
+    reason: once.alreadyApplied ? 'That review already paid' : check.reason,
   })
 })
