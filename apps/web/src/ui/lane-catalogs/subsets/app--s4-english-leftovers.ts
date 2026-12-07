@@ -242,7 +242,7 @@ registerLaneCatalogs({
     "s4.el.interrogation.exportFailed": "Export failed. Try again.",
     "s4.el.interrogation.extractionFailed": "Extraction failed. Try again.",
     "s4.el.interrogation.gradingFailed": "Grading failed. Try again.",
-    "s4.el.interrogation.noFacts": "No sentence-length facts found. Use full sentences of 8 to 40 words.",
+    "s4.el.interrogation.noFacts": "No sentence-length facts found. Use full sentences of {min} to {max} words.",
     "s4.el.metrics.consistency.aria": "Consistency",
     "s4.el.metrics.consistency.body": "Every day your streak counted, and every day a freeze or a pause covered it.",
     "s4.el.metrics.consistency.open": "Open consistency",

@@ -934,7 +934,7 @@ export const ar: Record<string, string> = {
   's4.el.metrics.value': '{value}',
 
   // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
-  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من 8 إلى 40 كلمة.',
+  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
   's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
   's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
   's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',

@@ -13,6 +13,7 @@ import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { FACT_MAX_WORDS, FACT_MIN_WORDS } from '@learning-hub/core/elaborative-interrogation'
 import type {
   CalibrationPoint,
   CalibrationReport,
@@ -139,7 +140,7 @@ export default function ElaborativeInterrogationPage() {
     setError(null)
     try {
       const r = await apiSend<{ facts: EiFact[] }>(API, 'POST', { action: 'extract', text })
-      if (r.facts.length === 0) setError(t('s4.el.interrogation.noFacts'))
+      if (r.facts.length === 0) setError(t('s4.el.interrogation.noFacts', { min: FACT_MIN_WORDS, max: FACT_MAX_WORDS }))
       else
         setSaved((s) => ({
           facts: [

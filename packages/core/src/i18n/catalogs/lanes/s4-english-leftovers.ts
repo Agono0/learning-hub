@@ -954,7 +954,7 @@ export const en: Record<string, string> = {
 
   // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
   's4.el.interrogation.noFacts':
-    'No sentence-length facts found. Use full sentences of 8 to 40 words.',
+    'No sentence-length facts found. Use full sentences of {min} to {max} words.',
   's4.el.interrogation.extractionFailed': 'Extraction failed. Try again.',
   's4.el.interrogation.gradingFailed': 'Grading failed. Try again.',
   's4.el.interrogation.exportFailed': 'Export failed. Try again.',

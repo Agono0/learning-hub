@@ -646,9 +646,14 @@ export function summarize(facts: EiFact[], states: EiFactState[], today: number)
   }
 }
 
+/** The sentence-length window `extractFacts` keeps: a candidate fact must fall inside it. */
+export const FACT_MIN_WORDS = 8
+export const FACT_MAX_WORDS = 40
+
 /**
- * Split pasted study text into candidate facts: one sentence each, 8 to 40 words,
- * with key terms taken from capitalised words and the longest content words.
+ * Split pasted study text into candidate facts: one sentence each, inside the
+ * `FACT_MIN_WORDS` to `FACT_MAX_WORDS` window, with key terms taken from
+ * capitalised words and the longest content words.
  */
 export function extractFacts(text: string, max = 30): EiFact[] {
   const sentences = text
@@ -657,7 +662,7 @@ export function extractFacts(text: string, max = 30): EiFact[] {
     .map((s) => s.trim())
     .filter((s) => {
       const n = tokenize(s).length
-      return n >= 8 && n <= 40
+      return n >= FACT_MIN_WORDS && n <= FACT_MAX_WORDS
     })
   return sentences.slice(0, max).map((statement, i) => {
     const caps = (statement.match(/\b[A-Z][a-z]{3,}\b/g) ?? []).slice(1, 4)
