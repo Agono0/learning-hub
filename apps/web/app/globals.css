@@ -2702,3 +2702,10 @@ html[data-lh-tier='off'] .lh-star-border {
   }
 }
 
+
+/* The rim light is white light. On a dark pane the same alpha is a bigger perceptual step than on a
+   light one - measured 0.51 luminance against a 0.04 body, where the light theme measures 0.64 against
+   0.26 - so the dark theme scales the whole rim down. Set on the root so any surface picks it up. */
+.dark {
+  --glass-rim-strength: 0.5;
+}

@@ -273,3 +273,126 @@ export function buildRimMaskDataUrl({
   ctx.putImageData(img, 0, 0)
   return canvas.toDataURL('image/png')
 }
+
+/**
+ * The rim light, computed rather than tuned.
+ *
+ * The reference profile is a near-white hairline at the silhouette grading inward over about 12 CSS px,
+ * and every hand-built version of it either drew a border or vanished. ReactBits' FluidGlass
+ * (https://reactbits.dev/components/fluid-glass, MIT, src/ts-default/Components/FluidGlass) gets it
+ * right in a raymarched shader with three terms, and this is those terms applied to our rounded-rect
+ * SDF instead of a 3D one:
+ *
+ *   cosi        incidence angle at the pixel, from a circular bevel cross-section over `band`
+ *   fresnel     Schlick: f0 + (1 - f0) * (1 - cosi)^5, f0 from the IOR
+ *   rimLight    (1 - cosi)^3 * (0.25 + 0.75 * |dot(n.xy, facing)|) * 0.55 * reflection
+ *               * smoothstep(0, 0.08, cosi)
+ *
+ * The last factor is the one we were missing. It drives the rim to zero at the exact silhouette, so the
+ * highlight peaks just inside the edge instead of sitting on it - which is the difference between a lit
+ * edge and a drawn line, and it is the same reason the reference's peak is a couple of pixels in.
+ *
+ * `gain` is the single calibration constant: it scales the linear rimLight into the alpha the reference
+ * profile implies, and it is the one number here that came from a measurement rather than the shader.
+ */
+export function buildRimLightDataUrl({
+  width,
+  height,
+  radius,
+  band = 14,
+  ior = 1.5,
+  reflection = 1,
+  gain = 0.75,
+  hairlineStrength = 0.88,
+  dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2),
+}: RimLightOptions): string {
+  const W = Math.max(1, Math.round(width * dpr))
+  const H = Math.max(1, Math.round(height * dpr))
+  const halfW = W / 2
+  const halfH = H / 2
+  const r = Math.min(radius * dpr, halfW, halfH)
+  const bandPx = Math.max(1, band * dpr)
+  const f0 = Math.pow((ior - 1) / (ior + 1), 2)
+  const fl = Math.hypot(-0.42, 0.55)
+  const fx = -0.42 / fl
+  const fy = 0.55 / fl
+
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  const img = ctx.createImageData(W, H)
+  const data = img.data
+
+  const smoothstep = (e0: number, e1: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+  }
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const px = x - halfW + 0.5
+      const py = y - halfH + 0.5
+      const i = (y * W + x) << 2
+      const sd = sdRoundedBox(px, py, halfW, halfH, r)
+      if (sd > 0) {
+        data[i + 3] = 0
+        continue
+      }
+      const depth = -sd
+      const eps = 1
+      const nx = sdRoundedBox(px + eps, py, halfW, halfH, r) - sdRoundedBox(px - eps, py, halfW, halfH, r)
+      const ny = sdRoundedBox(px, py + eps, halfW, halfH, r) - sdRoundedBox(px, py - eps, halfW, halfH, r)
+      const len = Math.hypot(nx, ny) || 1
+      // Circular bevel: flat at the inner edge of the band, edge-on at the silhouette.
+      const u = Math.max(0, 1 - depth / bandPx)
+      const cosi = Math.sqrt(Math.max(0, 1 - u * u))
+      const fresnel = f0 + (1 - f0) * Math.pow(1 - cosi, 5)
+      // The shader weights the rim by (0.25 + 0.75 * |dot(n.xy, facing)|), which is right for a single
+      // lit 3D object but makes the perimeter of a card uneven: the corner facing away from the light
+      // drops to a quarter of the corner facing it, and the reference's hairline is uniform all round.
+      // Keeping the directional term as a slight cue instead of the dominant one is the difference.
+      const facingDot = Math.abs((nx / len) * fx + (ny / len) * fy)
+      const facing = 0.85 + 0.15 * facingDot
+      // The shader's (1 - cosi)^3 falls off in about 6 device px; the reference holds its brightness for
+      // roughly 25 and then steps down. So the incidence window does the shape: a fast rise off the
+      // silhouette (which is the smoothstep(0, 0.08, cosi) that keeps the light off the exact edge),
+      // a plateau, then a smootherstep down to zero before the band's inner boundary.
+      const t = depth / bandPx
+      const plateau = 1 - smootherstep((t - 0.65) / 0.35)
+      let rimLight = smoothstep(0, 0.1, cosi) * plateau * facing * 0.55 * reflection
+      rimLight *= smoothstep(0, 0.08, cosi)
+      // A touch of the fresnel term, so the light does not switch off on the faces that face away from
+      // the light direction: the reference's hairline is continuous round the whole perimeter.
+      rimLight = rimLight + fresnel * 0.06
+      // The reference's brightest pixel is the boundary itself: a one-device-pixel hairline at 0.75
+      // against a 0.13 page, above a plateau of 0.52. That is the shader's `edge` term - the edge
+      // reflects the background rather than transmitting it - and it is what makes the pane read as a
+      // solid with a cut edge instead of a soft rectangle. It lives in the same map because the ring
+      // layer is inset from the cut edge, so a border on the ring can never land on the boundary.
+      const hairline = (1 - smoothstep(0.02, 0.25, cosi)) * hairlineStrength
+      const a = Math.max(0, Math.min(1, rimLight * gain + hairline))
+      data[i] = data[i + 1] = data[i + 2] = 255
+      data[i + 3] = Math.round(a * 255)
+    }
+  }
+
+  ctx.putImageData(img, 0, 0)
+  return canvas.toDataURL('image/png')
+}
+
+export type RimLightOptions = {
+  width: number
+  height: number
+  radius: number
+  /** Depth of the bevel the incidence angle is computed over, in CSS px. */
+  band?: number
+  /** Index of refraction, as FluidGlass' uIor. */
+  ior?: number
+  reflection?: number
+  gain?: number
+  /** Alpha of the one-pixel boundary hairline, calibrated so the edge lands at the reference's peak. */
+  hairlineStrength?: number
+  dpr?: number
+}

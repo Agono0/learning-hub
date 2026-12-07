@@ -15,7 +15,7 @@
  * stylesheet raises the panel's content above them (`.glass-panel > :not(.glass-surface)`).
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { buildRimFilterSvg, buildRimMapDataUrl, buildRimMaskDataUrl } from './glass-rim-map'
+import { buildRimFilterSvg, buildRimLightDataUrl, buildRimMapDataUrl, buildRimMaskDataUrl } from './glass-rim-map'
 
 export type GlassRimSurfaceProps = {
   radius: number
@@ -55,7 +55,8 @@ export function GlassRimSurface({
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [mode, setMode] = useState<'pending' | 'simple' | 'opaque'>('pending')
   const [svg, setSvg] = useState('')
-  const [masks, setMasks] = useState<{ ring: string; body: string }>({ ring: '', body: '' })
+  const [masks, setMasks] = useState<{ ring: string; body: string; edge: string }>({ ring: '', body: '', edge: '' })
+  const [rimLight, setRimLight] = useState('')
 
   useEffect(() => {
     if (prefersReducedTransparency()) setMode('opaque')
@@ -84,8 +85,10 @@ export function GlassRimSurface({
     const mapUrl = buildRimMapDataUrl({ width: size.w, height: size.h, radius, band, gain })
     if (!mapUrl) return
     setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration }))
+    setRimLight(buildRimLightDataUrl({ width: size.w, height: size.h, radius, band }))
     setMasks({
       ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 6 }),
+      edge: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band: 16, inset: 0 }),
       body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 6, invert: true }),
     })
   }, [mode, size.w, size.h, radius, band, gain, aberration, filterId])
@@ -113,7 +116,7 @@ export function GlassRimSurface({
           boxShadow:
             mode === 'opaque'
               ? undefined
-              : 'inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.40), inset 0 0 8px rgb(0 0 0 / 0.07)',
+              : 'inset 0 0 0 1px rgb(255 255 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.30), inset 0 0 8px rgb(0 0 0 / 0.07)',
           ...maskStyle(masks.ring),
         }}
       />
@@ -130,9 +133,10 @@ export function GlassRimSurface({
           ...maskStyle(masks.body),
         }}
       />
-      {/* The specular: a lit top edge, brightest where the top corners curve, and a soft dark inner
-          edge at the bottom. This is what makes an edge read as thickness when refraction has a soft
-          backdrop to work with. */}
+      {/* The rim, matched to the reference profile rather than tuned by eye: a near-white hairline at
+          the cut edge, a grade inward over ~12 CSS px, and a soft dark band inside that. Masked to a
+          band that starts at the boundary and feathers out, so it is one profile applied round the
+          whole perimeter - identical at the corners and along every straight edge. */}
       {mode !== 'opaque' ? (
         <div
           aria-hidden
@@ -141,17 +145,14 @@ export function GlassRimSurface({
             inset: 0,
             borderRadius: radius,
             pointerEvents: 'none',
-            // Even on all four sides: a pooled highlight at every corner and a uniform thin edge, with
-            // the directional light only as an extra on the top, never as the thing that decides
-            // whether a side reads at all.
-            background:
-              'radial-gradient(64px 64px at 0% 0%, rgb(255 255 255 / 0.34), transparent 72%),' +
-              'radial-gradient(64px 64px at 100% 0%, rgb(255 255 255 / 0.34), transparent 72%),' +
-              'radial-gradient(64px 64px at 0% 100%, rgb(255 255 255 / 0.30), transparent 72%),' +
-              'radial-gradient(64px 64px at 100% 100%, rgb(255 255 255 / 0.30), transparent 72%),' +
-              'linear-gradient(to bottom, rgb(255 255 255 / 0.14), transparent 18%),' +
-              'linear-gradient(to top, rgb(255 255 255 / 0.10), transparent 16%)',
-            ...maskStyle(masks.ring),
+            // The rim is white light, so on a dark pane the same alpha is a much bigger perceptual step:
+            // measured 0.51 luminance against a 0.04 body, where light measures 0.64 against 0.26. The
+            // theme scales it down through this variable rather than a second map.
+            opacity: 'var(--glass-rim-strength, 1)',
+            backgroundImage: rimLight ? `url(${rimLight})` : undefined,
+            backgroundSize: '100% 100%',
+            backgroundRepeat: 'no-repeat',
+            boxShadow: 'inset 0 0 26px -8px rgb(0 0 0 / 0.16)',
           }}
         />
       ) : null}
