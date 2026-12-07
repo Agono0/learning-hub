@@ -59,3 +59,49 @@ describe('POST /cognitive/skills/run', () => {
     }
   })
 })
+
+/**
+ * #5850: /cognitive/causal/counterfactual conditioned on a literal `['Aptitude']` whatever the
+ * caller sent, so `isBackdoorAdmissible` and `dSeparationPathsCount` answered "is {Aptitude}
+ * admissible for this pair" and never the question a caller would ask. The adjustment set is the
+ * one part of a backdoor analysis that is the caller's decision.
+ *
+ * These cases pin the field through the real route table: a set that includes a descendant of the
+ * treatment is refused as inadmissible, the same call conditioning on Aptitude is not, an omitted
+ * set is reported in `defaultsApplied` rather than applied silently, and an id the graph does not
+ * contain is a 400 instead of being conditioned on as if it were a node.
+ */
+describe('POST /cognitive/causal/counterfactual', () => {
+  const base = {
+    evidence: { Aptitude: 50, StudyHours: 6, SleepRest: 50, ExamScore: 52 },
+    interventions: { StudyHours: 16 },
+    targetVariableId: 'ExamScore',
+  }
+  const ask = (extra: Record<string, unknown>) =>
+    prototypeExemplarRouteJson('POST', '/cognitive/causal/counterfactual', { ...base, ...extra })
+
+  it('lets the caller choose the adjustment set', async () => {
+    const onAptitude = await ask({ conditioningSet: ['Aptitude'] })
+    const onOutcome = await ask({ conditioningSet: ['ExamScore'] })
+    expect(onAptitude.status).toBe(200)
+    expect(onOutcome.status).toBe(200)
+    expect(onAptitude.data.isBackdoorAdmissible).toBe(true)
+    expect(onOutcome.data.isBackdoorAdmissible).toBe(false)
+  })
+
+  it('reports the default it applied instead of inventing it', async () => {
+    const omitted = await ask({})
+    expect(omitted.status).toBe(200)
+    expect(omitted.data.defaultsApplied).toEqual(['conditioningSet=[Aptitude]'])
+    expect(omitted.data.conditioningSet).toEqual(['Aptitude'])
+    const supplied = await ask({ conditioningSet: ['SleepRest'] })
+    expect(supplied.data.defaultsApplied).toEqual([])
+    expect(supplied.data.conditioningSet).toEqual(['SleepRest'])
+  })
+
+  it('refuses a conditioning variable the graph does not contain', async () => {
+    const unknown = await ask({ conditioningSet: ['no-such-variable'] })
+    expect(unknown.status).toBe(400)
+    expect(JSON.stringify(unknown.data)).toContain('no-such-variable')
+  })
+})

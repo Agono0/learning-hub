@@ -125,6 +125,12 @@ const causalCounterfactualBodySchema = z.object({
   evidence: z.record(z.string(), z.number()),
   interventions: z.record(z.string(), z.number()),
   targetVariableId: z.string().default('ExamScore'),
+  // The adjustment set is the one part of a backdoor analysis that is the caller's decision, not a
+  // computation: the route used to condition on a literal ['Aptitude'] whatever the caller asked
+  // (#5850), so both answers described a set nobody chose. Optional because the host handler
+  // (apps/web/src/server/handlers/causal/route.ts) reports the default it applied instead of
+  // inventing it silently; when it is omitted the response says so in defaultsApplied.
+  conditioningSet: z.array(z.string()).optional(),
 })
 
 const thresholdLiminalBodySchema = z.object({
@@ -467,12 +473,28 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     targetVariableId: body.targetVariableId,
   })
   const interventionKey = Object.keys(body.interventions)[0] ?? 'StudyHours'
-  const backdoor = evaluateBackdoorAdmissibility(model, interventionKey, body.targetVariableId, [
-    'Aptitude',
-  ])
-  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, ['Aptitude'])
+  /** Every input the route filled in, so a caller can tell a default from a supplied value. */
+  const defaultsApplied: string[] = []
+  if (body.conditioningSet === undefined) defaultsApplied.push('conditioningSet=[Aptitude]')
+  const conditioningSet = body.conditioningSet ?? ['Aptitude']
+  // A variable id the graph does not contain would be conditioned on as if it were a node, and the
+  // admissibility answer would describe a graph the caller did not name. Refuse it as a client
+  // error, the way the host handler's requireVariables does.
+  const unknown = conditioningSet.filter((id) => !(id in model.variables))
+  if (unknown.length > 0) {
+    throw new ApiError(400, `Unknown conditioning variable: ${unknown.join(', ')}`)
+  }
+  const backdoor = evaluateBackdoorAdmissibility(
+    model,
+    interventionKey,
+    body.targetVariableId,
+    conditioningSet,
+  )
+  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, conditioningSet)
   sendJson(res, 200, {
     ok: true,
+    defaultsApplied,
+    conditioningSet,
     factualValue: result.factualValue,
     counterfactualValue: result.counterfactualValue,
     causalLift: result.causalLift,
