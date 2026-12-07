@@ -7,7 +7,6 @@ import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/habits'
 import { dayKey } from '@learning-hub/core/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core/habits/scene-link'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
 import {
   Callout,
