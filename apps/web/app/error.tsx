@@ -7,6 +7,8 @@
 import { useEffect } from 'react'
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react'
 import { appLog } from '@/lib/log'
+import { useStoredSetting } from '@/lib/settings-store'
+import { crashCopy } from '@learning-hub/core/crash-client'
 import { reportCrash } from '@/lib/telemetry'
 import { CrashReportPrompt } from '@/components/CrashReportPrompt'
 import { MotionSurface } from '@/motion'
@@ -18,6 +20,11 @@ export default function ErrorPage({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  // The boundary's own chrome comes from the crash screen's copy, which carries English and Arabic
+  // side by side: a page that throws is the worst moment to show a raw key or the wrong language.
+  const locale = useStoredSetting<string>('language.locale')
+  const copy = crashCopy(locale)
+
   useEffect(() => {
     // report to the console so devtools/server logs keep the stack
     console.error(error)
@@ -37,18 +44,20 @@ export default function ErrorPage({
       <div className="panel celebrate mx-auto max-w-md space-y-4 py-10 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-status-warning-text" />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Something went wrong</h1>
-          <p className="mt-1 text-sm text-tertiary">
-            An unexpected error interrupted this page. Your data is safe — try again.
-          </p>
-          {error.digest && <p className="mt-1 text-xs text-faint">digest: {error.digest}</p>}
+          <h1 className="text-2xl font-bold tracking-tight">{copy.boundaryTitle}</h1>
+          <p className="mt-1 text-sm text-tertiary">{copy.boundaryBody}</p>
+          {error.digest && (
+            <p className="mt-1 text-xs text-faint">
+              {copy.digestLabel}: <bdi>{error.digest}</bdi>
+            </p>
+          )}
         </div>
         <div className="flex items-center justify-center gap-2">
           <button className="btn" onClick={reset}>
-            <RotateCcw className="h-4 w-4" /> Try again
+            <RotateCcw className="h-4 w-4" /> {copy.retry}
           </button>
           <a href="/" className="btn-ghost">
-            <Home className="h-4 w-4" /> Dashboard
+            <Home className="h-4 w-4" /> {copy.dashboard}
           </a>
         </div>
         <CrashReportPrompt />
