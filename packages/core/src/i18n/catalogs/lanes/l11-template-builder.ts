@@ -6,7 +6,7 @@
 export const en: Record<string, string> = {
   'template.studio.title': 'Template builder',
   'template.studio.subtitle':
-    'Design a study page once, then reuse it. Drafts and installs save to your workspace and are kept on this device too.',
+    'Design a study page once, then reuse it. Drafts stay on this device and are mirrored; a template you install follows you on every device you sign in on.',
   'template.studio.new': 'New template',
   'template.studio.drafts': 'Your drafts',
   'template.studio.delete': 'Delete draft',

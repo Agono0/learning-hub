@@ -52,7 +52,7 @@ function factsFor(workspaceId: string): GovernanceFacts {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const named = new URL(req.url).searchParams.get('workspace')
   const workspaceId = named ?? 'default'
   // `default` is this route's sentinel for "no workspace named", not a workspace a caller can be
@@ -64,7 +64,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.workspaceId !== 'default') requireSeat(principal, body.workspaceId)
   const facts = factsFor(body.workspaceId)

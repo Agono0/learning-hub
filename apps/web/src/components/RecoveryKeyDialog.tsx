@@ -10,7 +10,8 @@
 import React, { useState } from 'react'
 import { Button, Callout, Modal } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/subsets/src-components--a8-vault-keys'
 
 export interface RecoveryKeyDialogProps {
   open: boolean
@@ -53,7 +54,12 @@ export function RecoveryKeyDialog({
 
   const doCopy = async () => {
     try {
-      const write = onCopy ?? ((text: string) => navigator.clipboard.writeText(text))
+      const write =
+        onCopy ??
+        ((text: string) =>
+          writeClipboardText(text).then((ok) => {
+            if (!ok) throw new Error()
+          }))
       await write(recoveryKey)
       setCopy('done')
     } catch {
@@ -115,7 +121,7 @@ export function RecoveryKeyDialog({
             {t('vaultkeys.recovery.copyFailed')}
           </p>
         )}
-        <label className="flex min-h-11 items-center gap-3 text-sm text-white">
+        <label className="flex min-h-11 items-center gap-3 text-sm text-white py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={saved}

@@ -29,7 +29,8 @@ import {
   warningKey,
 } from '@/lib/sessions-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string
@@ -199,7 +200,7 @@ export function SessionsStudio() {
         }
       />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('sessions.pick.member')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('sessions.pick.member')}>
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1">
             <span className="label block">{t('sessions.pick.workspace')}</span>
@@ -249,7 +250,7 @@ export function SessionsStudio() {
             </select>
           </label>
         </div>
-      </section>
+      </GlassPanel>
 
       {endedAll !== null && (
         <Callout tone="success">
@@ -317,7 +318,7 @@ export function SessionsStudio() {
                 const warn = warningKey(row)
                 const ended = revokedLine(row)
                 return (
-                  <li key={row.id} className="glass rounded-2xl p-3 sm:p-4">
+                  <GlassPanel as="li" key={row.id} radius={16} className="p-3 sm:p-4">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="text-sm font-medium">{row.deviceLabel}</span>
                       {badge && (
@@ -402,7 +403,7 @@ export function SessionsStudio() {
                         </div>
                       </Callout>
                     )}
-                  </li>
+                  </GlassPanel>
                 )
               })}
             </ul>

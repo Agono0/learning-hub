@@ -5,14 +5,16 @@
  * (HTTP on the web, the in-webview hub worker in the native apps).
  */
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmbodiedLearningStudio } from '@/components/EmbodiedLearningStudio'
 
 export default function EmbodiedLearningPage() {
+  const { t } = useAppTranslator()
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Embodied Learning & Gesture Studio"
-        subtitle="Learn with your hands first: gesture plans, gesture-speech mismatch checks, concreteness fading and enactment practice, grounded in Goldin-Meadow, Bruner and the enactment effect."
+        title={t('s4.page.embodied-learning.title')}
+        subtitle={t('s4.page.embodied-learning.subtitle')}
       />
       <EmbodiedLearningStudio />
     </div>

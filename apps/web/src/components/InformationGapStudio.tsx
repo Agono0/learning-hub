@@ -58,6 +58,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 type StudioTab = 'clues' | 'crucible' | 'audit' | 'deck'
 
@@ -316,9 +318,13 @@ export function InformationGapStudio() {
     ]
   }, [mystery, metrics.memoryFacilitationMultiplier])
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
+      return
+    }
     triggerToast('Copied FSRS Epistemic Curiosity cards to clipboard!')
   }
 
@@ -354,7 +360,7 @@ export function InformationGapStudio() {
               setSelectedMysteryId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             {mysteries.map((m) => (
               <option key={m.id} value={m.id}>
@@ -382,7 +388,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('clues')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'clues'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -411,7 +417,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('audit')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'audit'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -424,7 +430,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -609,7 +615,7 @@ export function InformationGapStudio() {
                         ? opt.isAccurateResolution
                           ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
                           : 'border-rose-500/50 bg-rose-500/10 shadow-sm'
-                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
+                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                     }`}
                   >
                     <div className="flex items-center justify-between pb-1.5">

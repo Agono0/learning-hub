@@ -60,10 +60,10 @@ export function VaultSearch({
           placeholder="Search the vault"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          aria-label="Search the vault"
+          lang="en" aria-label="Search the vault"
         />
       </div>
-      <label className="flex items-center gap-2 text-xs text-tertiary">
+      <label className="flex items-center gap-2 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={searchInside}

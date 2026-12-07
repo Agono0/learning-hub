@@ -291,12 +291,24 @@ export function updateForm(
  * submissions stay — deleting a form deletes no rows.
  */
 export function deleteForm(id: string, db: LearningHubDB = getDb()): void {
-  db.delete(formFields).where(eq(formFields.formId, id)).run()
-  db.delete(formVersions).where(eq(formVersions.formId, id)).run()
-  db.delete(formSubmissionKeys).where(eq(formSubmissionKeys.formId, id)).run()
-  db.delete(formSubmissionTokens).where(eq(formSubmissionTokens.formId, id)).run()
-  db.delete(formDrafts).where(eq(formDrafts.formId, id)).run()
-  db.delete(forms).where(eq(forms.id, id)).run()
+  // Every table that references forms.id is cleared here, in one transaction. Four of the nine used
+  // to be missed - abuse counters, uploads, open attempts and the embed setting - so a form that had
+  // any of them threw `FOREIGN KEY constraint failed` on the parent delete, after its fields,
+  // versions, tokens and drafts were already gone: the form survived, stripped, with no way back.
+  // Submissions stay (FFM-001 rule 7 - a submission outlives its form), which is why
+  // form_submissions carries no foreign key.
+  withTransaction((tx) => {
+    tx.delete(formFields).where(eq(formFields.formId, id)).run()
+    tx.delete(formVersions).where(eq(formVersions.formId, id)).run()
+    tx.delete(formSubmissionKeys).where(eq(formSubmissionKeys.formId, id)).run()
+    tx.delete(formSubmissionTokens).where(eq(formSubmissionTokens.formId, id)).run()
+    tx.delete(formDrafts).where(eq(formDrafts.formId, id)).run()
+    tx.delete(formAbuseEvents).where(eq(formAbuseEvents.formId, id)).run()
+    tx.delete(formUploads).where(eq(formUploads.formId, id)).run()
+    tx.delete(formAttempts).where(eq(formAttempts.formId, id)).run()
+    tx.delete(formEmbeds).where(eq(formEmbeds.formId, id)).run()
+    tx.delete(forms).where(eq(forms.id, id)).run()
+  }, db)
 }
 
 /**

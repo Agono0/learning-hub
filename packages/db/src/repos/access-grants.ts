@@ -28,6 +28,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { accessGrants, accessLinks, workspaceMembers } from '../schema'
 import { ValidationError } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; nowMs?: number }
 
@@ -142,7 +143,7 @@ export function setAccessGrant(input: SetGrantInput, opts: Opts = {}): GrantView
   })
   if (!ceiling.ok) throw new AccessRefusal(ceiling.reason)
 
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     const id = existing?.id ?? newId('gr')
     const row = {
@@ -179,7 +180,7 @@ export function setAccessGrant(input: SetGrantInput, opts: Opts = {}): GrantView
       },
     })
     return toView(row as typeof accessGrants.$inferSelect)
-  })
+  }, db)
 }
 
 export function removeAccessGrant(
@@ -202,7 +203,7 @@ export function removeAccessGrant(
     existingRole: asBuiltin(row.role),
   })
   if (!ceiling.ok) throw new AccessRefusal(ceiling.reason)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     handle.delete(accessGrants).where(eq(accessGrants.id, row.id)).run()
     appendAuditEvent(handle, {
@@ -213,7 +214,7 @@ export function removeAccessGrant(
       targetTitle: input.pageTitle ?? null,
       oldValue: { principal: row.principalId, role: row.role, effect: row.effect },
     })
-  })
+  }, db)
   return true
 }
 
@@ -318,7 +319,7 @@ export async function createAccessLink(
     createdBy: input.actorId,
     createdAt: new Date(nowMs).toISOString(),
   }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     handle.insert(accessLinks).values(row).run()
     appendAuditEvent(handle, {
@@ -329,7 +330,7 @@ export async function createAccessLink(
       targetTitle: input.pageTitle ?? null,
       newValue: { linkId: row.id, role: row.role, expiresAtMs: row.expiresAtMs },
     })
-  })
+  }, db)
   return { link: linkView(row), token }
 }
 
@@ -358,7 +359,7 @@ export function revokeAccessLink(
     .where(and(eq(accessLinks.id, input.linkId), eq(accessLinks.workspaceId, input.workspaceId)))
     .get()
   if (!row || row.revokedAtMs !== null) return false
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     handle.update(accessLinks).set({ revokedAtMs: nowMs }).where(eq(accessLinks.id, row.id)).run()
     appendAuditEvent(handle, {
@@ -369,7 +370,7 @@ export function revokeAccessLink(
       targetTitle: input.pageTitle ?? null,
       oldValue: { linkId: row.id, role: row.role },
     })
-  })
+  }, db)
   return true
 }
 

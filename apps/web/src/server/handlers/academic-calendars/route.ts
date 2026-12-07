@@ -14,13 +14,13 @@ import { upsertAcademicCalendarSchema } from '../exam-dates/schema'
 
 /** GET /api/academic-calendars. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ calendars: examDatesRepo.listAcademicCalendars() })
 })
 
 /** POST /api/academic-calendars { draft }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { draft } = await readJson(req, upsertAcademicCalendarSchema)
   const violations = validateAcademicCalendar(draft)
   if (violations.length > 0) {

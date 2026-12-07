@@ -280,7 +280,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/leagues — action dispatch (create/join/points/duels/tournaments). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   try {
     switch (body.action) {

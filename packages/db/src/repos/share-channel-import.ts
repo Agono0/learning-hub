@@ -88,7 +88,7 @@ export function importChannelDeck(
   }
 
   const manifest = manifestViewOf(channelId, row)
-  const deck = findOrCreateDeck(channelDeckName(manifest), { emoji: '📡', db: database })
+  const deck = findOrCreateDeck({ workspaceId: null }, channelDeckName(manifest), { emoji: '📡', db: database })
   const due = (opts.now ?? new Date()).toISOString()
 
   let created = 0
@@ -125,6 +125,8 @@ export function importChannelDeck(
           source: 'channel',
           sourceKey,
           due,
+          // The deck this card joins is created through findOrCreateDeck with a null scope above.
+          workspaceId: null,
         })
         .run()
       created += 1
@@ -166,6 +168,6 @@ export function importChannelCourse(
   if (!spec) {
     return { ok: false, error: 'no importable lesson items', issues }
   }
-  const report = importCurriculum(spec, database)
+  const report = importCurriculum({ workspaceId: null }, spec, database)
   return { ok: true, report, courseSlug: spec.slug, issues }
 }

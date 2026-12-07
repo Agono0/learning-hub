@@ -35,6 +35,11 @@ export const SLUG_REDIRECT_DAYS = 90
  * the standard service words. A slug equal to one of these would shadow a
  * real route or imply an official surface.
  */
+/**
+ * Only a slug is checked here, and only the slug creation will actually use:
+ * an explicit slug wins and the name is never slugified, so a fixture that
+ * passes `slug:` cannot collide with this list.
+ */
 export const RESERVED_SLUGS: readonly string[] = [
   'api',
   'admin',

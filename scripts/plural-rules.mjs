@@ -149,6 +149,51 @@ export function collectFindings(catalog, en = {}) {
   return out
 }
 
+/** The arguments a value selects on with a plural or selectordinal block. */
+export function selectedArgs(value) {
+  const out = new Set()
+  if (typeof value !== 'string') return out
+  for (const m of value.matchAll(/\{\s*([A-Za-z0-9_]+)\s*,\s*(?:plural|selectordinal)\s*,/g))
+    out.add(m[1])
+  return out
+}
+
+/**
+ * A count the reference locale selects on must be selected on in every other locale too.
+ *
+ * Asymmetric on purpose. Measured both ways when this was written: 767 English keys select on a
+ * count, 7 of them had an Arabic value with no plural block (the findings this reports), and 526
+ * Arabic values select on a count where the English does not - "{n} min", "+{count} more",
+ * "Starting in {n} seconds". Those are not defects: English legitimately uses one fixed form for an
+ * abbreviation or a fragment where Arabic must inflect, so a symmetric rule would enforce English
+ * grammar on Arabic and bury the seven real findings under 526 pieces of noise.
+ *
+ * No list of argument names, which is how the previous rule missed `{days}`: any name the reference
+ * locale selects on is covered, so naming a variable something new cannot defeat it.
+ */
+export function localeParityFindings(reference, others) {
+  const found = []
+  for (const [key, ref] of Object.entries(reference)) {
+    const refArgs = selectedArgs(ref)
+    if (refArgs.size === 0) continue
+    for (const [locale, values] of Object.entries(others)) {
+      const value = values[key]
+      if (typeof value !== 'string') continue
+      const have = selectedArgs(value)
+      for (const arg of refArgs) {
+        if (have.has(arg)) continue
+        found.push({
+          key,
+          arg,
+          locale,
+          why: `locale-parity: en selects on {${arg}} and ${locale} reads as a fixed form`,
+        })
+      }
+    }
+  }
+  return found
+}
+
 /** How many values the rule actually looked at, so a run that scans nothing cannot pass quietly. */
 export function scannedCount(catalog) {
   return Object.values(catalog).filter((v) => typeof v === 'string').length

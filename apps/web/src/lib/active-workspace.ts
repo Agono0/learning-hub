@@ -13,7 +13,12 @@ export const ACTIVE_WORKSPACE_KEY = 'databases-active-workspace'
 
 export async function loadActiveWorkspaceId(): Promise<string> {
   const { workspaces } = await apiGet<{ workspaces: { id: string }[] }>('/api/workspaces')
-  const remembered =
-    typeof localStorage === 'undefined' ? null : localStorage.getItem(ACTIVE_WORKSPACE_KEY)
+  // A blocked profile throws SecurityError from getItem; the workspace list is still usable.
+  let remembered: string | null = null
+  try {
+    remembered = typeof localStorage === 'undefined' ? null : localStorage.getItem(ACTIVE_WORKSPACE_KEY)
+  } catch {
+    remembered = null
+  }
   return workspaces.find((w) => w.id === remembered)?.id ?? workspaces[0]?.id ?? ''
 }

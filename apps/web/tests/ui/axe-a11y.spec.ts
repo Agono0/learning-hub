@@ -1,6 +1,6 @@
 /**
  * Accessibility sweep on the real pages, AXS-101 in
- * docs/product-spec/69-a11y-sweep-as-built/01-a11y-sweep-and-reachability.md.
+ * 69-a11y-sweep-as-built/01-a11y-sweep-and-reachability.md, recorded in docs/spec-inventory.md.
  *
  * Scope, so the next reader does not take it for wider than it is: axe runs on the eight routes in
  * PAGES, once light and once dark, with the WCAG 2.0/2.1 A and AA tag set only, on the resting page

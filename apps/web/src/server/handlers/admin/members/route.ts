@@ -18,6 +18,7 @@ import {
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -58,7 +59,13 @@ export const GET = withRoute(async (req: Request) => {
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, endDateSchema)
+  // Ending a member's seat is member administration, and the sibling role, remove and reactivate
+  // routes all ask `members.invite` for it. Without this the call above reads the key's identity
+  // and nothing of its scopes, so a key minted for anything at all could set a seat's end date.
+  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
   // A body that names an actor must name the caller: the panel acts as the signed-in person.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Setting a seat's end date changes the workspace's people (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(setMemberEndDate(body))
 })

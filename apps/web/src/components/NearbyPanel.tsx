@@ -54,7 +54,9 @@ import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
+import '@/ui/lane-catalogs/subsets/src-components--l4-sync-collab'
+import '@/ui/lane-catalogs/subsets/src-components--l6-ink-S6-H'
 
 export interface PeerRow {
   pairId: string
@@ -400,6 +402,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [confirming, setConfirming] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
+  const [failure, setFailure] = useState<{ error: unknown; source: 'search' | 'load'; text?: string } | null>(null)
 
   const search = useCallback(async (text: string) => {
     const trimmed = text.trim()
@@ -412,12 +415,16 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         `/api/nearby/history/search?q=${encodeURIComponent(trimmed)}`,
       )
       setFound(res.matches.length)
-    } catch {
+      // A search that answered clears a search failure. It says nothing about a failed load.
+      setFailure((current) => (current?.source === 'search' ? null : current))
+    } catch (err) {
       setFound(null)
+      setFailure({ error: err, source: 'search', text: trimmed })
     }
   }, [])
 
   const load = useCallback(async () => {
+    setFailure(null)
     try {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
@@ -429,16 +436,16 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
       setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
-    } catch {
-      setStorage(null)
+    } catch (err) {
+      setFailure({ error: err, source: 'load' })
     }
     try {
       const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
         '/api/nearby/preview',
       )
       setPreview(res.local.totals)
-    } catch {
-      setPreview(null)
+    } catch (err) {
+      setFailure({ error: err, source: 'load' })
     }
   }, [])
 
@@ -459,6 +466,18 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     }
   }, [load])
 
+  if (failure?.source === 'load') {
+    return (
+      <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+        <LocalizedLoadFailure
+          error={failure.error}
+          what="the sync history for this device"
+          onRetry={() => void load()}
+        />
+      </section>
+    )
+  }
   if (!storage) return null
 
   return (
@@ -500,7 +519,13 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           {t('nearby.historyStorage.search.action')}
         </Button>
       </div>
-      {found !== null ? (
+      {failure?.source === 'search' ? (
+        <LocalizedLoadFailure
+          error={failure.error}
+          what="the history search"
+          onRetry={() => void search(failure.text ?? query)}
+        />
+      ) : found !== null ? (
         <p className="text-xs text-secondary">
           {t('nearby.historyStorage.search.found', { count: found })}
         </p>

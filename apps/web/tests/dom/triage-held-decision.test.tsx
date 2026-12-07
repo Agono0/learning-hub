@@ -1,6 +1,7 @@
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n'
 import HighlightTriagePage from '../../app/triage/page'
 
 const transport = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(), toast: vi.fn() }))
@@ -56,7 +57,11 @@ describe('triage decisions held during a write (#3196 lead 9)', () => {
       ['/api/highlights/bulk', 'POST', { action: 'keep', ids: [11] }],
       ['/api/highlights/bulk', 'POST', { action: 'discard', ids: [22] }],
     ])
-    await screen.findByText(/Nothing left to triage/)
+    // The empty state shows the copy, not the key. Asserting the key demanded that the page print
+    // `s4.el.triage.emptyTitle` on screen, which is the opposite of what it should do.
+    // The empty state shows the copy, not the key, and its title shares an element with the
+    // "2 decided" line, so the matcher is a regex over that element rather than an exact string.
+    await screen.findByText(new RegExp(createTranslator('en').t('s4.el.triage.emptyTitle')))
     expect(transport.toast).not.toHaveBeenCalled()
   })
 })

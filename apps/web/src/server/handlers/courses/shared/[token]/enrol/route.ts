@@ -23,7 +23,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, { capability: 'content.edit' })
   const { token } = await ctx.params
   const body = await readJson(req, bodySchema).catch(() => EMPTY_BODY)
   const result = enrolThroughShareLink({

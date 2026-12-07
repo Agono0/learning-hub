@@ -6,7 +6,9 @@
  * wrapped. A copy gives the whole text as plain text, cut part included, with nothing added. The
  * app never runs the text, never colours it, never guesses a language and never adds line numbers.
  */
-import React from 'react'
+import React, { useState } from 'react'
+import { writeClipboardText } from '@/lib/clipboard'
+
 import {
   CODE_COPY_KEY,
   CODE_LABEL_KEY,
@@ -34,15 +36,14 @@ export function CodeBlock({
   onChange?: (text: string) => void
 }) {
   const { t } = useAppTranslator(locale)
+  const [copyFailed, setCopyFailed] = useState(false)
   const view = codeView({ text })
   const limit = codeLimitNotice(text ?? '')
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(codeCopyText(view.text))
-    } catch {
-      // A copy the device refuses says nothing: no line follows a copy.
-    }
+    const ok = await writeClipboardText(codeCopyText(view.text))
+    setCopyFailed(!ok)
+    if (!ok) window.setTimeout(() => setCopyFailed(false), 3000)
   }
 
   return (
@@ -82,6 +83,11 @@ export function CodeBlock({
           >
             {t(CODE_COPY_KEY)}
           </button>
+        )}
+        {copyFailed && (
+          <span role="status" className="text-11 text-rose-700 dark:text-rose-400">
+            {t('common.copy.failed')}
+          </span>
         )}
         {limit && (
           <span data-code-limit className="text-11 text-tertiary">

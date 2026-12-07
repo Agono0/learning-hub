@@ -31,6 +31,7 @@ import {
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
+import { requireContentScope, type ContentScope } from './content-scope'
 import { appendAuthoringLog } from './authoring-log'
 import type { Transaction } from '../transaction'
 import {
@@ -170,10 +171,12 @@ export interface CopyResult {
  * the deck is new, the state is draft, and `copied_from_id` records the source.
  */
 export function copyCourse(
+  scope: ContentScope | undefined,
   sourceId: number,
   _input: { by: string; now?: number; actorId?: string } = { by: 'teacher' },
   db: LearningHubDB = getDb(),
 ): CopyResult | ({ ok: false } & LifecycleFailure) {
+  const workspaceId = requireContentScope(scope, 'copyCourse')
   const source = db.select().from(courses).where(eq(courses.id, sourceId)).all()[0]
   if (!source) return { ok: false, code: 'not_found' }
   const existingSlugs = db
@@ -206,7 +209,7 @@ export function copyCourse(
   return withTransaction((tx) => {
     const deck = tx
       .insert(decks)
-      .values({ name: `${source.title} (copy)` })
+      .values({ workspaceId, name: `${source.title} (copy)` })
       .returning({ id: decks.id })
       .all()[0]!
     const created = tx
@@ -242,6 +245,7 @@ export function copyCourse(
             skillId: card.skillId,
             sourceKey: card.sourceKey,
             due: new Date().toISOString(),
+            workspaceId,
           })
           .run()
         cardCount += 1
@@ -378,7 +382,18 @@ export function trackExists(trackId: number, db: LearningHubDB = getDb()): boole
   return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
 }
 
-/** Every course that holds a slug, live or retired, so a collision can name the holder. */
+/**
+ * Every course that holds a slug, live or retired, so a collision can name the holder.
+ *
+ * Collision detection is install-wide by nature - two courses in different tracks can still collide
+ * on one slug - so it filters on nothing and returns the title of every course holding a slug,
+ * including courses another account owns (`courses.owner_actor_id`). A route that named a holder
+ * back to a caller would therefore name another owner's course title; that caller needs the rows
+ * scoped to the courses it may see before it answers with one.
+ *
+ * NO CALL SITE YET. Only the tests call it; slug collision on import is the caller it is written
+ * for, and that path is not on main.
+ */
 export function slugHolders(db: LearningHubDB = getDb()): SlugHolder[] {
   return db
     .select()

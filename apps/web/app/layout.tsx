@@ -14,13 +14,15 @@ import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
 import { LastPathTracker } from '@/components/LastPathTracker'
+import { TelemetryBeacon } from '@/components/TelemetryBeacon'
 import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { MOTION_INIT_SCRIPT } from '@/motion/capability'
 import { PALETTE_MODES } from '@/lib/theme-mode'
 import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
-import { AmbientAura } from '@/components/ui/card-aura'
+import { GlassField } from '@/components/ambient/glass-field'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
@@ -128,6 +130,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Pre-paint motion readiness: lets a surface hide itself before the browser paints it
+            instead of one paint late (see MOTION_READY_ATTRIBUTE in src/motion/capability.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
         {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
             redirect: the desktop build runs output: 'export', where server routing does not exist. */}
@@ -137,9 +142,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
         <LastPathTracker />
+        {/* Analytics: a pageview per pathname change and the vitals for it, both inert unless
+            the Umami env is set and privacy.analytics.mode is on. Renders nothing. */}
+        <TelemetryBeacon />
         <RouteTitle />
-        {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
-        <AmbientAura />
+        {/* The floor the panes refract: a slow palette field plus a pointer pool
+            (globals.css .glass-field). Replaces the static .ambient-aura wash. */}
+        <GlassField />
         <GlobalErrorBoundary>
           <Providers>
             <FirstRunGate />

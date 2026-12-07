@@ -14,12 +14,12 @@ const en = createTranslator('en').t
 
 describe('data residency (DRS-001 and DRS-002)', () => {
   it('pins a workspace to a region the deployment runs, with its date', () => {
-    const chosen = chooseRegion({ region: 'eu-central', chosenOn: '2026-06-01' })
+    const chosen = chooseRegion({ region: 'eu', chosenOn: '2026-06-01' })
     if (!chosen.ok) throw new Error(chosen.reason)
     const row = residencyRow(chosen.record)
-    expect(row.region).toBe('eu-central')
-    expect(row.apiValue).toBe('eu-central')
-    expect(row.line).toContain(REGION_JURISDICTION['eu-central'])
+    expect(row.region).toBe('eu')
+    expect(row.apiValue).toBe('eu')
+    expect(row.line).toContain(REGION_JURISDICTION['eu'])
     expect(row.line).toContain('2026-06-01')
     expect(row.line).toContain('pinned')
   })
@@ -32,7 +32,7 @@ describe('data residency (DRS-001 and DRS-002)', () => {
   })
 
   it('labels a pre-regions workspace as assigned, with the date', () => {
-    const row = residencyRow(assignedRegion({ measured: 'us-east', assignedOn: '2025-02-02' }))
+    const row = residencyRow(assignedRegion({ measured: 'us', assignedOn: '2025-02-02' }))
     expect(row.line).toContain('assigned')
     expect(row.line).toContain('2025-02-02')
     // The row composes its sentence around the region and date, so only the tail of the catalog value is contiguous.
@@ -40,7 +40,7 @@ describe('data residency (DRS-001 and DRS-002)', () => {
   })
 
   it('states what the pin covers and every exception on the same row', () => {
-    const row = residencyRow({ region: 'uk-south', chosen: true, pinnedOn: '2026-01-01' })
+    const row = residencyRow({ region: 'mena', chosen: true, pinnedOn: '2026-01-01' })
     expect(row.covered).toEqual(RESIDENCY_COVERED)
     expect(row.covered).toContain('backups and snapshots')
     expect(row.exceptions.map((e) => e.what)).toEqual(RESIDENCY_EXCEPTIONS.map((e) => e.what))
@@ -52,8 +52,8 @@ describe('data residency (DRS-001 and DRS-002)', () => {
   it('logs an outside-region support access as an access event, not a residency claim', () => {
     const event = supportAccessEvent({
       operatorId: 'op1',
-      operatorRegion: 'us-east',
-      workspaceRegion: 'eu-central',
+      operatorRegion: 'us',
+      workspaceRegion: 'eu',
       at: '2026-06-01T09:00:00Z',
     })
     expect(event.logged).toBe(true)

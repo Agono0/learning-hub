@@ -5,7 +5,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/achievements — catalog with live unlock check from real aggregates. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { catalog, stats, newlyUnlocked } = evaluateAndUnlockAchievements()
 
   for (const key of newlyUnlocked) {

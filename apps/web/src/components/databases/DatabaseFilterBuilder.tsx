@@ -325,7 +325,7 @@ function Clause({
       )}
       {spec.operand === 'text' && (
         <div className="flex flex-wrap gap-3 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={clause.caseSensitive === true}
@@ -333,7 +333,7 @@ function Clause({
             />
             {t('database.views.caseSensitive')}
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={clause.arabicLoose === true}

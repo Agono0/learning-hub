@@ -97,7 +97,7 @@ export function DeliberatePracticeHUD({
                 onClick={() => onTierSelect?.(tier)}
                 className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                   zpdFrontier.currentTier === tier
-                    ? 'bg-white dark:bg-(--hub-panel) text-strong shadow-sm'
+                    ? 'bg-(--glass-bg) text-strong shadow-sm'
                     : 'text-secondary hover:text-strong'
                 }`}
               >

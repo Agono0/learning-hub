@@ -27,6 +27,7 @@ import {
   sites,
 } from '../schema'
 import { getStoredPage, listStoredPages } from './pages'
+import { withTransaction } from '../transaction'
 
 /** The site's stored menu for one language, in stored order. */
 export function listNavItems(
@@ -87,7 +88,7 @@ export function setNavItems(
     language,
   }))
   validateNavItems(scoped)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteNavItems)
       .where(and(eq(siteNavItems.siteId, siteId), eq(siteNavItems.language, language)))
       .run()
@@ -105,7 +106,7 @@ export function setNavItems(
         })
         .run()
     }
-  })
+  }, db)
   return listNavItems(siteId, language, db)
 }
 
@@ -162,14 +163,14 @@ export function renameSitePath(
   db: LearningHubDB = getDb(),
 ): SiteRedirect[] {
   const next = planRename(listRedirects(siteId, db), input)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteRedirects).where(eq(siteRedirects.siteId, siteId)).run()
     for (const redirect of next) {
       tx.insert(siteRedirects)
         .values({ siteId, ...redirect })
         .run()
     }
-  })
+  }, db)
   return next
 }
 
@@ -304,13 +305,13 @@ export function rebuildSearchIndex(
   const site = db.select().from(sites).where(eq(sites.id, siteId)).get()
   if (!site) return 0
   const { docs, pageCount } = buildSearchDocs(siteId, db)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).run()
     for (const doc of docs)
       tx.insert(siteSearchDocs)
         .values({ ...doc, updatedAt: now })
         .run()
-  })
+  }, db)
   return pageCount
 }
 

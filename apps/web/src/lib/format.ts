@@ -128,6 +128,8 @@ export function useAppFormatters() {
     numerals,
     number: (value: number, options?: Intl.NumberFormatOptions) =>
       formatNumber(value, locale, options, numerals),
+    percent: (fraction: number, options?: { fractionDigits?: number }) =>
+      formatPercent(fraction, locale, options, numerals),
     minutes: (totalMinutes: number) => formatMinutes(totalMinutes, locale, numerals),
     date: (date: Date, options?: Intl.DateTimeFormatOptions) =>
       formatDate(date, locale, { calendar: cal, ...options }, numerals),

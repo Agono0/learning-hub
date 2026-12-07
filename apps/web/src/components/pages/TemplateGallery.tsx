@@ -561,17 +561,22 @@ export function TemplateGalleryPanel({
   const [packReport, setPackReport] = useState<string | null>(null)
   const [importId, setImportId] = useState('')
 
-  const load = useCallback(async () => {
-    if (!workspaceId) return
-    try {
-      const body = await apiGet<{ templates: TemplateRecord[] }>(
-        `/api/templates?workspaceId=${encodeURIComponent(workspaceId)}`,
-      )
-      setTemplates(body.templates)
-    } catch {
-      setError(translate('template.gallery.failed-load'))
-    }
-  }, [workspaceId, translate])
+  const load = useCallback(
+    async (options?: { quiet?: boolean }): Promise<boolean> => {
+      if (!workspaceId) return true
+      try {
+        const body = await apiGet<{ templates: TemplateRecord[] }>(
+          `/api/templates?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        setTemplates(body.templates)
+        return true
+      } catch {
+        if (!options?.quiet) setError(translate('template.gallery.failed-load'))
+        return false
+      }
+    },
+    [workspaceId, translate],
+  )
 
   useEffect(() => {
     void load()
@@ -625,9 +630,11 @@ export function TemplateGalleryPanel({
         pageId,
         title: saveName.trim(),
       })
-      setNotice(translate('template.gallery.saved', { title: saveName.trim() }))
+      const saved = translate('template.gallery.saved', { title: saveName.trim() })
+      setNotice(
+        (await load({ quiet: true })) ? saved : `${saved} ${translate('common.refresh-failed')}`,
+      )
       setSaveName('')
-      await load()
     } catch (failure) {
       const named = serverMessage(failure)
       setError(
@@ -685,8 +692,10 @@ export function TemplateGalleryPanel({
       )
       setImportId('')
       setPackReport(null)
-      setNotice(translate('template.gallery.deleted'))
-      await load()
+      const removed = translate('template.gallery.deleted')
+      setNotice(
+        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+      )
     } catch {
       setError(translate('template.pack.failed'))
     }
@@ -718,9 +727,11 @@ export function TemplateGalleryPanel({
         `/api/templates?workspaceId=${encodeURIComponent(workspaceId)}&id=${encodeURIComponent(id)}`,
         'DELETE',
       )
-      setNotice(translate('template.gallery.deleted'))
+      const removed = translate('template.gallery.deleted')
+      setNotice(
+        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+      )
       if (form?.templateId === id) setForm(null)
-      await load()
     } catch {
       setError(translate('template.gallery.failed-delete'))
     }

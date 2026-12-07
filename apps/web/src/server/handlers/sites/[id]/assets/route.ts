@@ -10,7 +10,7 @@ import { workspaceStorageBytes } from '@learning-hub/db/repos/storage-usage'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { SITE_ASSET_LIMITS, SiteError } from '@learning-hub/core/sites'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardHostedWrite, recordHostedStorageLevel } from '@/server/plan-guard'
 import { getImageStore } from '@/server/storage'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
@@ -23,6 +23,7 @@ const jsonSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -32,6 +33,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

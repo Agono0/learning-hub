@@ -14,6 +14,7 @@ export const en: Record<string, string> = {
     'This hub no longer hosts that channel. Existing subscribers keep their copies.',
   'm1.share.hostedChannelUnreadable': 'Could not read the hosted channel.',
   'm1.share.noWebAddress': 'This window has no web address to fetch the channel from.',
+  'common.copy.failed': 'Could not copy. Select the text and copy it by hand.',
   'm1.share.channelNotFound': 'That channel was not found on its host.',
   'm1.study.listNotChecked': 'Could not check the list. Preview again and try once more.',
 }

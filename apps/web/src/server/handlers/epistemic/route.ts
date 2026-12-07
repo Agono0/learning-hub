@@ -86,7 +86,7 @@ const activeModel: EpistemicDiscourseModel = buildEpistemicDiscourseModel(
 )
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     model: activeModel,
     standardCodes: STANDARD_EPISTEMIC_CODES,
@@ -94,7 +94,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, EpistemicActionSchema)
 
   if (body.action === 'bridge_curriculum') {

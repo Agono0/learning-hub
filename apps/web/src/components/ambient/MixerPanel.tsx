@@ -267,7 +267,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 )
               }
               aria-label={t('audio.mixer.master')}
-              className="rounded p-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+              className="rounded p-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
               {mixer.masterVolume > 0 ? (
                 <Volume2 className="h-3.5 w-3.5" />
@@ -314,7 +314,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => setSavingAs((s) => !s)}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <Save className="h-3 w-3" />
             {t('audio.mixer.saveAsScene')}
@@ -322,7 +322,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => update(resetChannels(mixer))}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <RotateCcw className="h-3 w-3" />
             {t('audio.mixer.resetAll')}
@@ -430,7 +430,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   type="button"
                   onClick={() => update(removeChannel(mixer, channel.sound))}
                   aria-label={`Remove ${generator ? t(generator.nameKey) : channel.sound}`}
-                  className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+                  className="rounded p-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -467,7 +467,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   )
                   setPendingAdd(null)
                 }}
-                className="rounded bg-white px-2 py-0.5 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
+                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
               >
                 {t(SOUND_GENERATORS.find((g) => g.id === c.sound)?.nameKey ?? c.sound)}
               </button>
@@ -476,7 +476,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
               type="button"
               onClick={() => setPendingAdd(null)}
               aria-label={t('focus.block.remove')}
-              className="rounded px-2 py-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              className="rounded px-2 py-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 hover:bg-amber-100 dark:hover:bg-amber-900/40"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>
@@ -486,7 +486,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* Sound picker, grouped by family. */}
       <details className="group">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
           <Plus className="h-3 w-3" />
           {t('audio.mixer.addSound')}
         </summary>

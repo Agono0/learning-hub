@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { loadInstalls, type StoredInstall } from '@learning-hub/core/template-package'
 import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { TemplateActionHost } from '@/components/template-runtime/TemplateActionHost'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -23,7 +24,7 @@ export default function LearnPage() {
   const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => {
-    const r = loadInstalls(window.localStorage.getItem(INSTALLS_KEY))
+    const r = loadInstalls(readDeviceStorage(INSTALLS_KEY))
     setInstalls(r.installs)
     setUnreadable(r.unreadable)
     const wanted = new URLSearchParams(window.location.search).get('id')

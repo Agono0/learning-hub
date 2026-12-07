@@ -4,7 +4,7 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MAX_PINS } from '@learning-hub/core/pages/pins'
 import type { PinRow } from './usePins'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
 
@@ -38,7 +38,7 @@ export function Favorites({
   const key = `pages-favorites-collapsed:${workspaceId}`
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
-    setCollapsed(localStorage.getItem(key) === '1')
+    setCollapsed(readDeviceStorage(key) === '1')
   }, [key])
   function toggle(next: boolean) {
     setCollapsed(next)

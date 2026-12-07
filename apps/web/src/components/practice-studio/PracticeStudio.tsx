@@ -20,7 +20,6 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Panel, SelectField, TextField } from '@/ui'
 import { reasonCode, studioTranslator } from './strings'
-import '../shared-lane-catalogs'
 
 const API = '/api/practice-studio/sessions'
 
@@ -178,7 +177,7 @@ export function PracticeStudio() {
   }
 
   const done = session?.status === 'completed'
-  const total = session?.effective.itemCount ?? 0
+  const total = session?.effective?.itemCount ?? 0
   const answered = session?.attempts.length ?? 0
   const full = session !== null && answered >= total
   const evaluation = session?.evaluation ?? null

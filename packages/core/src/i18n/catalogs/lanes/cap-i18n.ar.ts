@@ -245,7 +245,7 @@ export const ar: Record<string, string> = {
   'capture.i18n.templates.tooBig': 'تجاوز هذا الملف {kb} كيلوبايت، لذا رُفض.',
   'capture.i18n.templates.badVersion': 'إصدار الملف {found}، والتطبيق يقرأ الإصدار {expected}.',
   'capture.i18n.templates.imported':
-    'استُورد {name}. الخصائص المربوطة: {mapped}، وغير المربوطة: {unmapped}.',
+    'استُورد {name}. الخصائص المربوطة: {mapped, plural, zero {لا خصائص} one {خاصية واحدة} two {خاصيتان} few {# خصائص} many {# خاصية} other {# خاصية}}، وغير المربوطة: {unmapped, plural, zero {لا خصائص} one {خاصية واحدة} two {خاصيتان} few {# خصائص} many {# خاصية} other {# خاصية}}.',
   'capture.i18n.templates.collision': ' يوجد قالب باسم {name}؛ غيّر الاسم إلى {renamed} أو استبدله.',
   'capture.i18n.templates.badFile': 'هذا الملف ليس ملف قالب يستطيع التطبيق قراءته.',
   'capture.i18n.templates.lastImported': 'آخر استيراد: {name}، المخطط {schema}، الإصدار {version}.',

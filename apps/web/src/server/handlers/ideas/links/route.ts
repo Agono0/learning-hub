@@ -33,13 +33,13 @@ const createSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listQuery)
   return Response.json({ links: listIdeaLinks({ ideaId: q.ideaId, limit: 400 }) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   try {
     const link = createIdeaLink({
@@ -58,7 +58,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const q = readQuery(req, deleteQuery)
   if (!deleteIdeaLink(q.id)) throw new ApiError(404, 'link not found')
   return Response.json({ ok: true })

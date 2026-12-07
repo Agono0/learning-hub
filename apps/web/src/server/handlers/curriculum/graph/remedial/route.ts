@@ -37,15 +37,22 @@ export const POST = withRoute(async (req: Request) => {
     strength: d.strength,
   }))
 
+  // A caller that sends no nodes gets one stand-in node, and the response says so: a learner
+  // scored against an invented 0.5 mastery must not read as a measurement.
+  const defaultsApplied: string[] = []
   const nodes: ConceptNode[] = body.nodes ?? [
     { id: body.conceptId, title: body.conceptId, mastery: 0.5, lapses: 0 },
   ]
+  if (body.nodes === undefined) {
+    defaultsApplied.push(`nodes=${body.conceptId}:mastery-0.5,lapses-0`)
+  }
 
   const result = evaluateRemedialPause(body.conceptId, nodes, edges, body.threshold)
 
   return Response.json({
     ok: true,
     result,
+    defaultsApplied,
   })
 })
 

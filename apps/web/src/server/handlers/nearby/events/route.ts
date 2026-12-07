@@ -16,10 +16,11 @@ import { ApiError, withRoute } from '@/lib/api'
 import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
+import { ApiError } from '@/lib/api'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const cursor = url.searchParams.get('cursor')
   const rawLimit = url.searchParams.get('limit')
@@ -40,9 +41,9 @@ export const GET = withRoute(async (req: Request) => {
   let maintenance: ReturnType<typeof runHistoryMaintenance> | null = null
   try {
     const held = pollHeldEvents({ queue: heldEventQueue, limit: 20 })
-    // The sweep rides this poll rather than a second endpoint: the listener already polls the
-    // stream, and a sweep is a small delete of rows nobody is reading (see history-maintenance.ts).
-    maintenance = runHistoryMaintenance()
+    // Stopgap only: retention must not be a side effect of a key's read. A scheduled retention
+    // path would make this read pure; until one exists, only a signed-in session runs the sweep.
+    if (principal.via !== 'api_key') maintenance = runHistoryMaintenance()
     // `cursor-missing` is a first run, not a loss: the listener reads from the start and replays,
     // which skips nothing, so the panel is not told anything is missing. Every other reason means
     // the listener and the stream disagreed, and changes may not have arrived.
@@ -82,7 +83,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const poll = pollHeldEvents({ queue: heldEventQueue })
   return Response.json({
     ok: true,

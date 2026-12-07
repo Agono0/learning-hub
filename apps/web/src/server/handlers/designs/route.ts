@@ -90,7 +90,7 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
  * and says so in `note`, so the screen never shows a checked set it does not have.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const active = getActiveDesign()
   const resolved = resolvePrintSet(active ?? undefined)
   return Response.json({

@@ -132,7 +132,13 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
   }
 
   return (
-    <div className={cx('space-y-4', className)} data-testid="pretesting-lab">
+    // Intentional dark surface (ux-audit D1), the same call the scaffolding, socratic,
+    // adaptive-exam and memory-palace studios make: the surface is designed dark in both
+    // themes, so `dark` scopes the dark token ramp to this subtree and an opaque backdrop
+    // gives the translucent panels the ground they assume. Without it, light mode resolves
+    // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
+    // --hub-bg on --hub-bg, so the dark render is identical.
+    <div className={cx('dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)', className)} data-testid="pretesting-lab">
       {/* Protocol banner */}
       <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white">
@@ -180,7 +186,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 }}
                 placeholder="Guess — wrong answers make the study episode stick"
                 rows={2}
-                aria-label="Your pretest guess"
+                lang="en" aria-label="Your pretest guess"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="flex flex-wrap items-center gap-2">
@@ -263,7 +269,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 value={retestInput}
                 onChange={(e) => setRetestInput(e.target.value)}
                 placeholder="Type the answer from memory…"
-                aria-label="Retest answer"
+                lang="en" aria-label="Retest answer"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="grid grid-cols-2 gap-3">

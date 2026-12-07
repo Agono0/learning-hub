@@ -32,6 +32,9 @@ export function InviteMailPanel({ workspaceId, t }: { workspaceId: string; t: T 
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // The three invitation actions take the caller's own member id: the handler checks the claim
+  // against the member the body names, so the id has to come from the server and not the client.
+  const [actorId, setActorId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -41,6 +44,21 @@ export function InviteMailPanel({ workspaceId, t }: { workspaceId: string; t: T 
     } catch {
       setFailed(true)
     }
+  }, [workspaceId])
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const who = await apiGet<{ members: { id: string }[]; selfMemberId: string | null }>(
+          '/api/admin/members',
+          { workspaceId },
+        )
+        setActorId(who.selfMemberId)
+      } catch {
+        // The actions below stay disabled; the mail list still reads on its own.
+        setActorId(null)
+      }
+    })()
   }, [workspaceId])
 
   useEffect(() => {
@@ -61,6 +79,25 @@ export function InviteMailPanel({ workspaceId, t }: { workspaceId: string; t: T 
       }
     },
     [workspaceId, load, t],
+  )
+
+  // The invitation itself, not its mail: a new token (the old one dies), seven more days, or a
+  // revoke. Each is the route that has always existed for it and had no control to reach it.
+  const act = useCallback(
+    async (path: string, inviteId: string) => {
+      if (!actorId) return
+      setBusy(inviteId)
+      setNotice(null)
+      try {
+        await apiSend(path, 'POST', { workspaceId, actorId, inviteId })
+        await load()
+      } catch {
+        setNotice(t('s6e.mail.actionFailed'))
+      } finally {
+        setBusy(null)
+      }
+    },
+    [workspaceId, actorId, load, t],
   )
 
   if (failed)
@@ -109,6 +146,31 @@ export function InviteMailPanel({ workspaceId, t }: { workspaceId: string; t: T 
                   <li key={action}>{t(`s6e.mail.action.${action}`)}</li>
                 ))}
               </ul>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={busy === row.inviteId || !actorId}
+                  onClick={() => void act('/api/workspaces/invites/resend', row.inviteId)}
+                >
+                  {t('s6e.mail.newLink')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={
+                    busy === row.inviteId || !actorId || Date.parse(row.expiresAt) <= Date.now()
+                  }
+                  onClick={() => void act('/api/workspaces/invites/extend', row.inviteId)}
+                >
+                  {t('s6e.mail.extend')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy === row.inviteId || !actorId}
+                  onClick={() => void act('/api/workspaces/invites/revoke', row.inviteId)}
+                >
+                  {t('s6e.mail.action.revoke')}
+                </Button>
+              </div>
               {row.resend.allowed ? (
                 <Button disabled={busy === row.inviteId} onClick={() => void resend(row.inviteId)}>
                   {t('s6e.mail.resend')}

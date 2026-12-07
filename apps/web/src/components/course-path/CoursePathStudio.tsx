@@ -119,7 +119,7 @@ export function LessonList({
                   data-testid={`lesson-${l.slug}`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                       <input
                         type="checkbox"
                         checked={f.stage === 'completed'}
@@ -507,7 +507,7 @@ export function CoursePathStudio() {
               <legend className="text-sm">Days off</legend>
               <div className="mt-1 flex flex-wrap gap-3 text-sm">
                 {WEEKDAYS.map((name, d) => (
-                  <label key={name} className="flex items-center gap-1">
+                  <label key={name} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={prefs.restWeekdays.includes(d)}

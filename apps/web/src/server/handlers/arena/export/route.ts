@@ -21,7 +21,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { format } = readQuery(req, querySchema)
   const runs: ArenaExportRun[] = listArenaRunsForExport().map((r) => ({
     id: r.id,

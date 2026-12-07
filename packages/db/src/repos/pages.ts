@@ -28,6 +28,9 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { reclaimBlobsForHashes } from './orphan-blobs'
+import { filesOnlyPurgedPagesNamed, retireFileRows } from './page-purge-assets'
+import { appendEvent } from './webhooks'
 import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   pageSearchIndex,
@@ -160,11 +163,159 @@ function deleteWithDependents(raw: Raw, table: string, column: string, keys: unk
   raw.prepare(`DELETE FROM "${table}" WHERE "${column}" IN (${marks})`).run(...keys)
 }
 
+
+/**
+ * The page-id columns the dependent walk cannot reach (#3849).
+ *
+ * `deleteWithDependents` follows SQLite's own foreign keys, so a table that declares
+ * `.references(() => workspacePages.id)` is cleared without a line here. These columns hold a page id
+ * with no foreign key behind them, so before this list existed the page row went and they stayed
+ * behind: a deleted page kept its share links, its published tokens, its slugs, its relations and its
+ * place in the ink tables.
+ *
+ * The list is deliberately explicit rather than derived. A column added to the schema tomorrow will
+ * not appear here, which is why `page-id-columns.test.ts` fails until it does: every column named like
+ * a page id has to be either foreign-keyed, in this list, or in `PAGE_ID_COLUMNS_UNDECIDED`.
+ *
+ * That last list is not a to-do. Those columns belong to records whose value is that they outlive the
+ * page (audit, purge history, moderation reports, approvals, the collaboration log) or to a product
+ * question (a site's root page), so the purge leaves them alone on purpose until someone decides what
+ * the record is for.
+ */
+export const PAGE_ID_COLUMNS_WITHOUT_FK: readonly { table: string; column: string }[] = [
+  { table: 'access_grants', column: 'page_id' },
+  { table: 'access_links', column: 'page_id' },
+  { table: 'link_index_rows', column: 'page_id' },
+  { table: 'mention_ignores', column: 'source_page_id' },
+  { table: 'mention_ignores', column: 'target_page_id' },
+  { table: 'nav_pins', column: 'page_id' },
+  { table: 'page_approval_requests', column: 'page_id' },
+  { table: 'page_freshness', column: 'page_id' },
+  { table: 'page_grant_changes', column: 'page_id' },
+  { table: 'page_learning_plans', column: 'target_page_id' },
+  { table: 'page_link_annotations', column: 'page_id' },
+  { table: 'page_link_annotations', column: 'target_page_id' },
+  { table: 'page_relations', column: 'page_id' },
+  { table: 'page_search_index', column: 'page_id' },
+  { table: 'page_seen_state', column: 'page_id' },
+  { table: 'page_slugs', column: 'page_id' },
+  { table: 'page_status', column: 'page_id' },
+  { table: 'page_template_applications', column: 'page_id' },
+  { table: 'page_text_layers', column: 'page_id' },
+  { table: 'presence_sessions', column: 'page_id' },
+  { table: 'published_page_tokens', column: 'page_id' },
+  { table: 'published_pages', column: 'page_id' },
+  { table: 'related_hidden', column: 'page_id' },
+  { table: 'share_links', column: 'page_id' },
+  { table: 'synthesis_dismissals', column: 'from_page_id' },
+  { table: 'synthesis_dismissals', column: 'to_page_id' },
+  { table: 'workspace_page_links', column: 'target_page_id' },
+]
+
+/**
+ * See `PAGE_ID_COLUMNS_WITHOUT_FK`: records that must outlive the page, and open product questions.
+ * The ink tables used to be here and are now cleared by `deletePageInk`, listed in
+ * `PAGE_ID_COLUMNS_INK` (#3849).
+ */
+export const PAGE_ID_COLUMNS_UNDECIDED: readonly { table: string; column: string }[] = [
+  { table: 'collab_ops', column: 'page_id' },
+  { table: 'collab_seeds', column: 'page_id' },
+  { table: 'collab_sessions', column: 'page_id' },
+  { table: 'history_purges', column: 'page_id' },
+  { table: 'history_restores', column: 'page_id' },
+  { table: 'link_index_quarantine', column: 'page_id' },
+  { table: 'page_audit_log', column: 'page_id' },
+  { table: 'page_block_edits', column: 'page_id' },
+  { table: 'page_reports', column: 'page_id' },
+  { table: 'page_turn_ins', column: 'page_id' },
+  { table: 'peer_review_rounds', column: 'page_id' },
+  { table: 'review_approvals', column: 'page_id' },
+  { table: 'review_requests', column: 'page_id' },
+  { table: 'review_rules', column: 'page_id' },
+  { table: 'site_pages', column: 'counterpart_page_id' },
+  { table: 'site_pages', column: 'page_id' },
+  { table: 'sites', column: 'root_page_id' },
+]
+
+/**
+ * The ink tables, which key a page as `page_key` = `${ownerType}:${ownerId}:${pageNo}`
+ * (`packages/db/src/repos/ink.ts` `pageKeyOf`) rather than by the id alone (#3849).
+ *
+ * `page_key IN (<page id>)` matches nothing, and the column that does hold the id, `owner_id`, is
+ * shared with every other ink owner - a note, a source, a document, a review - so deleting by it
+ * would take another owner's ink whose id happened to match. The purge therefore reads the keys of
+ * the pages going, scoped to `owner_type = 'page'`, and clears by that string.
+ */
+export const PAGE_ID_COLUMNS_INK: readonly { table: string; column: string }[] = [
+  { table: 'ink_pages', column: 'page_key' },
+  { table: 'ink_recognized_pages', column: 'page_key' },
+  { table: 'ink_regions', column: 'page_key' },
+  { table: 'ink_strokes', column: 'page_key' },
+]
+
+/**
+ * Clear the ink of the pages going, by the key those tables actually use.
+ *
+ * The child tables are found rather than listed: every ink table with a `page_key` column is cleared
+ * for the keys, then `ink_pages` itself. A table added under the ink prefix later is covered without
+ * an edit here, which is the reason the page-id list needs a test and this one does not.
+ */
+function deletePageInk(raw: Raw, keys: readonly string[]) {
+  if (keys.length === 0) return
+  const present = raw
+    .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ink_pages'")
+    .get()
+  if (!present) return
+  const marks = keys.map(() => '?').join(',')
+  const inkKeys = (
+    raw
+      .prepare(
+        `SELECT page_key AS k FROM ink_pages WHERE owner_type = 'page' AND owner_id IN (${marks})`,
+      )
+      .all(...keys) as { k: string }[]
+  ).map((row) => row.k)
+  if (inkKeys.length === 0) return
+  const keyMarks = inkKeys.map(() => '?').join(',')
+  const others = raw
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'ink_%' AND name <> 'ink_pages'",
+    )
+    .all() as { name: string }[]
+  for (const { name } of others) {
+    const columns = raw.pragma(`table_info("${name}")`) as { name: string }[]
+    if (!columns.some((column) => column.name === 'page_key')) continue
+    raw.prepare(`DELETE FROM "${name}" WHERE page_key IN (${keyMarks})`).run(...inkKeys)
+  }
+  raw.prepare(`DELETE FROM ink_pages WHERE page_key IN (${keyMarks})`).run(...inkKeys)
+}
+
+/** Delete the page-id rows the dependent walk cannot see, for the pages going in this transaction. */
+function deletePageIdColumns(raw: Raw, keys: readonly string[]) {
+  const marks = keys.map(() => '?').join(',')
+  for (const { table, column } of PAGE_ID_COLUMNS_WITHOUT_FK) {
+    const exists = raw
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(table)
+    if (!exists) continue
+    raw.prepare(`DELETE FROM "${table}" WHERE "${column}" IN (${marks})`).run(...keys)
+  }
+}
+
 /**
  * Permanently delete whole deletion operations from a workspace's trash (PGS-004 rule 3 and 5), with
- * every row that points at their pages. Only pages that are in trash and carry one of the named
- * operation ids go; a live page, another workspace's page and an unknown id are never touched.
- * One transaction: a failure leaves the trash as it was. Returns the page ids removed.
+ * every row that points at their pages, and the assets those pages were the only ones naming: a
+ * vault file no other page or canvas needs is retired with them, and its bytes go once nothing live
+ * names them. Only pages that are in trash and carry one of the named operation ids go; a live page,
+ * another workspace's page and an unknown id are never touched. One transaction: a failure leaves
+ * the trash as it was. Returns the page ids removed.
+ *
+ * The purge is final, and final without a tombstone of its own (#5903). The one record that outlives
+ * the page on purpose is the collaboration op log (`collab_ops.page_id` sits in
+ * `PAGE_ID_COLUMNS_UNDECIDED`), and a peer that still holds those ops cannot rebuild the page from
+ * them: `POST /api/collab/ops` resolves the page before it appends, so a push for a purged page is a
+ * 404, and no path in this tree creates a `workspace_pages` row out of a peer's ops.
+ * `apps/web/tests/page-purge-sync-finality.test.ts` pins that. A backup restore or a workspace
+ * transfer does create page rows from stored data, and that is a different question.
  */
 export function purgeStoredPageOperations(
   workspaceId: string,
@@ -177,10 +328,41 @@ export function purgeStoredPageOperations(
     .filter((p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId))
     .map((p) => p.id)
   if (ids.length === 0) return []
+  // Read the references before the rows go: which vault files these pages named, and whether any
+  // other page or canvas in the workspace still needs them.
+  const { fileIds } = filesOnlyPurgedPagesNamed(workspaceId, ids, db)
+  let hashes: string[] = []
   db.$client.transaction(() => {
-    for (let i = 0; i < ids.length; i += 200)
-      deleteWithDependents(db.$client, 'workspace_pages', 'id', ids.slice(i, i + 200))
-  })()
+    for (let i = 0; i < ids.length; i += 200) {
+      const chunk = ids.slice(i, i + 200)
+      // The unreferenced page-id columns first: they hold no foreign key, so the walk below cannot
+      // reach them and a row left here would outlive the page (#3849).
+      deletePageInk(db.$client, chunk)
+      deletePageIdColumns(db.$client, chunk)
+      deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
+    }
+    hashes = retireFileRows(workspaceId, fileIds, db.$client)
+  }).immediate()
+  // After the commit: the blob reclaim owns its own transaction and the byte deletion, so a purge
+  // that failed above leaves every byte where it was.
+  reclaimBlobsForHashes(hashes, db)
+  // PGS-004 rule 5 names this event and nothing emitted it (#3844). One event per purge, carrying
+  // every operation the call took: emptying a trash of two hundred deletions is one purge, and two
+  // hundred events would describe the same fact once each. Emitted after the commit, so a listener
+  // that reads the tree sees the pages gone rather than mid-delete.
+  appendEvent(
+    {
+      workspaceId,
+      type: 'page.purged',
+      data: {
+        operationIds: [...ops],
+        pageIds: ids,
+        pages: ids.length,
+        filesRetired: hashes.length,
+      },
+    },
+    db,
+  )
   return ids
 }
 
@@ -697,7 +879,7 @@ export function changeStoredPageTree(
     | { kind: 'restore' },
   db: LearningHubDB = getDb(),
 ) {
-  return withTransaction((tx) => {
+  const result = withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB,
       pages = pageMap(handle, workspaceId)
     const change =
@@ -723,6 +905,20 @@ export function changeStoredPageTree(
       missingParentId: 'missingParentId' in change ? change.missingParentId : null,
     }
   }, db)
+  // PGS-004 rule 5 names `page.restored` and no restore path emitted it (#3844). This function is
+  // the one restore path - the trash route, the content-restore plan, a daily note and a note-system
+  // restore all arrive here - so the event is emitted once, here, after the commit, rather than in
+  // each caller that would have to remember.
+  if (action.kind === 'restore')
+    appendEvent(
+      {
+        workspaceId,
+        type: 'page.restored',
+        data: { pageId: result.page.id, title: result.page.title, kind: result.page.kind },
+      },
+      db,
+    )
+  return result
 }
 
 /** Archive changes only the metadata listing state. Bodies, aliases, shares and descendants stay. */

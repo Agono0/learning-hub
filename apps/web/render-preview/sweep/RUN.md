@@ -99,7 +99,7 @@ Taken 2026-12-04 at origin/main `54181d612` plus this slice's harness changes (C
 cd apps/web
 node render-preview/sweep/build-css-sweep.mjs
 node render-preview/sweep/sweep.cjs --shoot --baseline=render-preview/sweep/baseline.json \
-  --pages=app/reading/page.tsx,app/reading/studio/,app/reading/lists/,app/reading/split/,app/reading/tools/,app/reading/highlights/,app/reading/book/,app/scene/
+  --pages=app/reading/page.tsx,app/reading/studio/,app/reading/lists/,app/reading/split/,app/reading/highlights/,app/reading/book/,app/scene/
 ```
 
 `seeds/<slug>.json` seeds that page's localStorage automatically (`reading-lists`, `reading-split`).

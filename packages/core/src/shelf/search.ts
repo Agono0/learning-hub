@@ -110,7 +110,7 @@ export function searchShelf(
 /** Rule 4 and the announcement: the count is what the screen reads out, once per settled query. */
 export function searchShelfCount(hits: readonly ShelfHit[]): {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
 } {
-  return { key: 'l6y.shelf.results', params: { count: String(hits.length) } }
+  return { key: 'l6y.shelf.results', params: { count: hits.length } }
 }

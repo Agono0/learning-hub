@@ -14,11 +14,13 @@
 import React from 'react'
 import { Brain, Compass, Flame, Shield, Target } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SelfRegulatedLearningStudio } from '@/components/SelfRegulatedLearningStudio'
 import { MotionSurface } from '@/motion'
 
 export default function SelfRegulatedLearningPage() {
+  const { t } = useAppTranslator()
   // GSAP reveal (per-page motion mandate): the studio rises in on scroll —
   // motionOK-gated; SSR/tests keep the static content.
   const studioRef = useGsapReveal<HTMLDivElement>({ y: 12 })
@@ -26,29 +28,29 @@ export default function SelfRegulatedLearningPage() {
     <MotionSurface id="srl.page" as="div" className="space-y-5">
       {/* Page Header */}
       <PageHeader
-        title="Self-Regulated Learning & Metacognitive Matrix Studio"
-        subtitle="Harness Barry J. Zimmerman's (2000, 2002) Tripartite Cyclical Model, Paul Pintrich's (2004) motivational regulation, Philip Winne's (1998) COPES architecture, and Bernard Weiner's (1986) causal attribution theory: articulate specific proximal goals, protect cognitive volitional focus against real-world execution friction, and conduct objective causal post-mortems to develop autonomous lifelong self-regulation."
+        title={t('s4.page.srl.title')}
+        subtitle={t('s4.page.srl.subtitle')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Compass className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
-              <span>Zimmerman (2000)</span>
+              <span>{t('s4.el.srl.badge.zimmerman')}</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Target className="h-3.5 w-3.5 text-status-info-text" />
-              <span>COPES Architecture</span>
+              <span>{t('s4.el.srl.badge.copes')}</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Flame className="h-3.5 w-3.5 text-status-warning-text" />
-              <span>Volitional Control</span>
+              <span>{t('s4.el.srl.badge.volition')}</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Shield className="h-3.5 w-3.5 text-status-success-text" />
-              <span>Weiner Attribution</span>
+              <span>{t('s4.el.srl.badge.weiner')}</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Brain className="h-3.5 w-3.5 text-ac-text" />
-              <span>FSRS Regulatory Deck</span>
+              <span>{t('s4.el.srl.badge.fsrs')}</span>
             </div>
           </div>
         }

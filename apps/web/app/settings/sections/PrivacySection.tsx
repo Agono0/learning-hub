@@ -31,6 +31,31 @@ function ToggleRow({ id, t, disabled }: { id: string; t: T; disabled?: boolean }
 }
 import { ToggleFrame } from './rows'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
+
+/**
+ * The one analytics switch, writing both keys it governs: `privacy.telemetry`, the switch this row
+ * shows and the person sets, and `privacy.analytics.mode`, the device key the analytics module
+ * reads. The two drifted apart once - the visible switch was read by nothing and the module's key
+ * was on no screen, so the switch said off while counts were being sent - so the row names both ids
+ * and writes them together, and the wiring ratchet checks both pairs on every run.
+ */
+function AnalyticsConsentRow({ t }: { t: T }) {
+  const def = SETTINGS_REGISTRY.get('privacy.telemetry') as SettingDef
+  const value = useStoredSetting<boolean>('privacy.telemetry')
+  return (
+    <ToggleFrame
+      id="privacy.telemetry"
+      label={t(def.labelKey)}
+      hint={t(def.descriptionKey)}
+      checked={value}
+      onChange={(next) => {
+        writeStoredSetting('privacy.telemetry', next)
+        writeStoredSetting('privacy.analytics.mode', next ? 'on' : 'off')
+      }}
+    />
+  )
+}
 
 /**
  * The microphone consent lives here, not only inside the capture HUD: a learner who closed the HUD
@@ -77,11 +102,16 @@ export function PrivacySection() {
   const { t } = useAppTranslator(locale)
 
   return (
-    <section id="settings-privacy" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-privacy"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.privacy')} />
-      <ToggleRow id="privacy.telemetry" t={t} />
+      <AnalyticsConsentRow t={t} />
       <p className="text-sm text-tertiary">{t('settings.privacy.telemetry.collected')}</p>
       <MicrophoneRow t={t} />
-    </section>
+    </GlassPanel>
   )
 }

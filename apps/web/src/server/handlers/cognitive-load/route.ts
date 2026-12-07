@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/cognitive-load'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const TelemetrySchema = z.object({
   responseLatencyMs: z.number().min(0).max(3_600_000).default(3500),
@@ -41,7 +42,7 @@ const CognitiveLoadRequestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     capacityLimit: 4.0, // Cowan (2001) working memory chunk capacity
@@ -88,12 +89,18 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, CognitiveLoadRequestSchema)
-  const scenario =
-    CALIBRATED_COGNITIVE_LOAD_SCENARIOS[body.scenarioId] ??
-    CALIBRATED_COGNITIVE_LOAD_SCENARIOS['distributed_paxos_consensus']!
+  const scenario = canonicalOr404(
+    Object.values(CALIBRATED_COGNITIVE_LOAD_SCENARIOS),
+    body.scenarioId,
+    'cognitive load scenario',
+  )
 
+  // Whatever this handler stands in for is named in `defaultsApplied` on the response, so a
+  // consumer can tell a measurement from a stand-in (the shape `causal/route.ts` uses).
+  const defaultsApplied: string[] = []
+  const assumedTelemetry = body.telemetry === undefined
   const telemetry = body.telemetry ?? {
     responseLatencyMs: 3800,
     baselineLatencyMs: 4000,
@@ -102,6 +109,26 @@ export const POST = withRoute(async (req: Request) => {
     taskElementCount: scenario.elementInteractivityScore,
     learnerDomainMastery: 0.7,
     targetTaskDifficulty: 0.75,
+  }
+  if (assumedTelemetry) {
+    defaultsApplied.push(
+      `telemetry.responseLatencyMs=${telemetry.responseLatencyMs}`,
+      `telemetry.baselineLatencyMs=${telemetry.baselineLatencyMs}`,
+      `telemetry.backspaceCount=${telemetry.backspaceCount}`,
+      `telemetry.recentErrorsInLast5Cards=${telemetry.recentErrorsInLast5Cards}`,
+      `telemetry.taskElementCount=${telemetry.taskElementCount}`,
+      `telemetry.learnerDomainMastery=${telemetry.learnerDomainMastery}`,
+      `telemetry.targetTaskDifficulty=${telemetry.targetTaskDifficulty}`,
+    )
+  }
+  if (telemetry.taskElementCount === undefined) {
+    defaultsApplied.push(`telemetry.taskElementCount=${scenario.elementInteractivityScore}`)
+  }
+  if (telemetry.learnerDomainMastery === undefined) {
+    defaultsApplied.push('telemetry.learnerDomainMastery=0.7')
+  }
+  if (telemetry.targetTaskDifficulty === undefined) {
+    defaultsApplied.push('telemetry.targetTaskDifficulty=0.75')
   }
 
   // Sort keystrokes if present to ensure proper interval calculations
@@ -133,5 +160,6 @@ export const POST = withRoute(async (req: Request) => {
     scenarioId: scenario.id,
     evaluation,
     activeScaffoldStage,
+    defaultsApplied,
   })
 })
