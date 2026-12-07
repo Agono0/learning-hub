@@ -61,6 +61,7 @@ import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
+import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
 import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
@@ -1236,12 +1237,12 @@ function CardEditorModal({
         source: source || null,
       }
       return existing
-        ? apiSend<{ ok?: boolean; error?: string; issues?: string[]; lint?: LintResult[] }>(
+        ? apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
             `/api/cards/${existing.id}`,
             'PATCH',
             payload,
           )
-        : apiSend<{ ok?: boolean; error?: string; issues?: string[]; lint?: LintResult[] }>(
+        : apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
             '/api/cards',
             'POST',
             payload,
@@ -1255,7 +1256,8 @@ function CardEditorModal({
         setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
-        setErrors(data.issues ?? [data.error ?? t('l7.decks.error.save')])
+        const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
+        setErrors(data.issues ?? [key ? t(key) : t('l7.decks.error.save')])
       }
     },
   })
@@ -1712,6 +1714,21 @@ function FormatEditor({
   return <div className="text-sm text-tertiary">Pick a format.</div>
 }
 
+/**
+ * The refusals these routes can name, in the person's language (#6445). The server's `code` is the
+ * contract; its English `error` is not, and this page no longer renders it. An unmapped code reads
+ * as the sentence the site already had.
+ *
+ * The name says KEY because `scripts/gen-surface-catalogs.mjs` reads a map of dotted strings by its
+ * binding name; without it these keys reach no subset and the page paints the raw key.
+ */
+const DECK_REFUSAL_KEYS: Record<string, string | undefined> = {
+  ai_provider_missing: 'l7.decks.error.generate.needsSetup',
+  image_file_required: 'l7.decks.error.upload',
+  image_type_unsupported: 'l7.decks.error.upload',
+  image_too_large: 'l7.decks.error.upload.size',
+}
+
 // ─── Occlusion editor (upload → drag normalized rects) ──────────────────────
 
 function OcclusionEditor({
@@ -1738,17 +1755,21 @@ function OcclusionEditor({
     const form = new FormData()
     form.set('file', file)
     try {
-      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string }>(
+      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string; code?: string }>(
         '/api/images',
         form,
       )
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
-        setUploadError(data.error ?? t('l7.decks.error.upload'))
+        const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
+        setUploadError(key ? t(key) : t('l7.decks.error.upload'))
       }
     } catch (e) {
-      setUploadError(t('l7.decks.error.upload'))
+      // The refusal the server named ("that image is larger than 8 MB") is worth more than a
+      // sentence that only says the upload did not go through.
+      const key = refusalKeyForCode(refusalCode(e), DECK_REFUSAL_KEYS)
+      setUploadError(key ? t(key) : t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1899,14 +1920,18 @@ function BasicImageAttach({
     const form = new FormData()
     form.set('file', file)
     try {
-      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string }>(
+      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string; code?: string }>(
         '/api/images',
         form,
       )
       if (data.ok && data.id) onChange(data.id)
-      else setError(data.error ?? t('l7.decks.error.upload'))
+      else {
+        const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
+        setError(key ? t(key) : t('l7.decks.error.upload'))
+      }
     } catch (e) {
-      setError(t('l7.decks.error.upload'))
+      const key = refusalKeyForCode(refusalCode(e), DECK_REFUSAL_KEYS)
+      setError(key ? t(key) : t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -2135,7 +2160,7 @@ function AiGenerateModal({
 
   const generate = useMutation({
     mutationFn: () =>
-      apiSend<{ ok?: boolean; cards?: number[]; error?: string; needsSetup?: boolean }>(
+      apiSend<{ ok?: boolean; cards?: number[]; error?: string; code?: string; needsSetup?: boolean }>(
         '/api/ai/generate',
         'POST',
         {
@@ -2150,7 +2175,8 @@ function AiGenerateModal({
         setError(null)
         onGenerated()
       } else {
-        setError(data.error ?? t('l7.decks.error.generate'))
+        const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
+        setError(key ? t(key) : t('l7.decks.error.generate'))
         setNeedsSetup(Boolean(data.needsSetup))
       }
     },
@@ -2160,7 +2186,12 @@ function AiGenerateModal({
         setError(null)
       } else {
         setLimitError(null)
-        setError(t('l7.decks.error.network'))
+        const code = refusalCode(e)
+        const key = refusalKeyForCode(code, DECK_REFUSAL_KEYS)
+        setError(key ? t(key) : t('l7.decks.error.network'))
+        // A missing provider is a setup problem, not a network one, and the manual prompt flow
+        // works without one - so the refusal keeps that route open.
+        if (code === 'ai_provider_missing') setNeedsSetup(true)
       }
     },
   })
