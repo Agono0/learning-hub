@@ -156,7 +156,10 @@ export function MarketplaceDetail({
   const copy = offlineCopy((pageDir === 'rtl' ? 'ar' : 'en') as OfflineLang)
   const { toast } = useToast()
   const [data, setData] = useState<DetailResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // The read's own error, kept as it arrived: this surface only reads here, and the sentence it
+  // used to build was a write's (#3953). The callout below owns the copy; this is what says
+  // whether the read failed at all.
+  const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<
     null | 'install' | 'update' | 'remove' | 'unpublish' | 'report'
@@ -206,7 +209,7 @@ export function MarketplaceDetail({
         return
       }
       setOffline(down)
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(e)
     }
   }, [id])
 

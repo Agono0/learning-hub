@@ -37,7 +37,6 @@ registerLaneCatalogs({
     "bookmarks.remove": "Remove bookmark",
     "bookmarks.removed": "Removed {title}.",
     "bookmarks.removed.undo": "Undo",
-    "bookmarks.retry": "Retry",
     "bookmarks.subtitle": "Your saved pages and links, in the order you chose.",
     "bookmarks.title": "Bookmarks",
     "bookmarks.ungrouped": "Ungrouped",
