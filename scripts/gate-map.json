@@ -779,7 +779,7 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "e54f36de75ff351585b9518cd2c6dc212ffdde5cd42bf5876907d35f9da3de17",
+      "sha256": "624129b91e5d40b2d1b512a8e61ef9fb4ddb5239e4c41933bfb2d12183db3933",
       "directScriptReferences": [
         "check:surface-lanes"
       ]

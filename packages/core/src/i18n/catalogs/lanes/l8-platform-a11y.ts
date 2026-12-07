@@ -23,7 +23,7 @@ export const en: Record<string, string> = {
   'counter.undo': 'Undo the last tap on {label}',
   'counter.saveFailed': 'That did not save. Try again.',
   'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
-    'counter.skippedMany':
+  'counter.skippedMany':
     '{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.',
   'exam.profiles.title': 'Exam papers',
   'exam.profiles.subtitle': 'Describe the real paper once, then practise it as often as you like.',
@@ -133,7 +133,6 @@ export const en: Record<string, string> = {
   'exam.sitting.noQuestions': 'This paper has no questions.',
   'exam.sitting.locked': 'This section is locked; its answers are already saved.',
   'exam.sitting.noDecks': 'You have no decks yet. Add cards first.',
-  'exam.result.title': 'Result',
   'exam.result.score': '{points} of {max}',
   'exam.result.band': 'Band',
   'exam.result.passed': 'Passed',
@@ -419,7 +418,6 @@ export const en: Record<string, string> = {
     'The search stopped after {count} notes before it could answer. Try two notes that are closer together.',
   'note-graph.alt.reason.no-disjoint':
     'Every other route reuses a note from a route above, so there is no separate way through.',
-  'route.title.notes.paths': 'Note paths',
   'notes.paths.title': 'Note paths',
   'notes.paths.subtitle':
     'A title is a path. Browse the workspace by namespace, see which titles cannot be one, and preview what a link to a note reads like.',
@@ -446,7 +444,7 @@ export const en: Record<string, string> = {
   'notes.paths.noNotesHint': 'Create a note and it will show up here, grouped by its path.',
   'notes.paths.createNote': 'Create a note',
   'notes.paths.previewOf': 'Preview for the note "{page}"',
-    'notes.paths.deeper':
+  'notes.paths.deeper':
     '{count, plural, zero {no deeper notes} one {# deeper note} two {# deeper notes} few {# deeper notes} many {# deeper notes} other {# deeper notes}}',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',

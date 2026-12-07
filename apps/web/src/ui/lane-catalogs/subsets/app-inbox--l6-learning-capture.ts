@@ -32,7 +32,6 @@ registerLaneCatalogs({
     "l6.automation.tagsHint": "When a capture contains one of the words or numbers, the tag is added and marked auto. Remove it from an item and it stays removed there.",
     "l6.automation.tagsLoadError": "Could not load your patterns.",
     "l6.automation.tagsTitle": "Auto tags",
-    "l6.automation.title": "Inbox automation",
     "l6.automation.usageItems": "{used} of {limit} captures today",
     "l6.automation.usageLimit": "A limit is reached. New captures wait on this device and save when there is room. Nothing is dropped.",
     "l6.automation.usageLoadError": "Could not load your usage.",

@@ -1,8 +1,4 @@
 export const ar: Record<string, string> = {
-  'route.title.inbox.organize': 'تنظيم اللقطات',
-  'route.title.inbox.digest': 'ملخص اللقطات',
-  'route.title.sources': 'مكتبة المصادر',
-
   'caporg.title': 'تنظيم اللقطات',
   'caporg.subtitle': 'ادمج وقسّم وصنّف ما التقطته ونظّفه.',
   'caporg.loading': 'جارٍ التحميل…',
