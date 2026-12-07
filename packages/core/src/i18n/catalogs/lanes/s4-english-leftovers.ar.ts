@@ -841,6 +841,8 @@ export const ar: Record<string, string> = {
   's4.el.selfExplanation.foundations.renkl.body':
     'سؤال «ماذا لو لم يتحقق هذا الشرط؟ ما الذي سينهار؟» يحوّل القبول السلبي إلى تحقق بنيوي فعّال، ويرسّخ الشروط المسبقة الضرورية والكافية للمعرفة.',
   's4.el.world.loading': 'جارٍ تحميل العالم…',
+  's4.el.world.canvas.label':
+    'جزيرة الدراسة التفاعلية. استخدم لوحة استكشاف الجزيرة للتنقل بلوحة المفاتيح.',
   's4.el.world.category.all': 'الكل',
   's4.el.world.category.character': 'الدارسون',
   's4.el.world.category.companion': 'الرفاق',
