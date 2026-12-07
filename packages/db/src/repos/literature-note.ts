@@ -217,7 +217,7 @@ export function insertKeptQuotesIntoNote(
   if (merged.inserted === 0) {
     return { inserted: 0, skipped: merged.skipped, content: detail.note.content }
   }
-  updateNote(noteId, { content: merged.content }, { db })
+  updateNote({ workspaceId: opts.workspaceId ?? null }, noteId, { content: merged.content }, { db })
   return { inserted: merged.inserted, skipped: merged.skipped, content: merged.content }
 }
 

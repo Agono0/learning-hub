@@ -11,7 +11,7 @@ beforeAll(async () => {
 })
 it('projects once with stable aliases, exact original bytes and no note mutation', () => {
   const content = '## نص عربي\r\n\n[[Other]] **bold**'
-  const note = createNote({ title: 'Original', content }, { db }).note
+  const note = createNote({ workspaceId: null }, { title: 'Original', content }, { db }).note
   const before = getNoteDetail(note.id, { db })!.note
   const first = projectLegacyNotes(db)
   expect(first.imported).toBe(1)
@@ -19,7 +19,7 @@ it('projects once with stable aliases, exact original bytes and no note mutation
   expect(page.legacyContent).toBe(content)
   expect(page.legacyNoteId).toBe(note.id)
   expect(getNoteDetail(note.id, { db })!.note).toEqual(before)
-  updateNote(note.id, { title: 'Changed in notes' }, { db })
+  updateNote({ workspaceId: null }, note.id, { title: 'Changed in notes' }, { db })
   expect(projectLegacyNotes(db).imported).toBe(0)
   expect(getStoredPage(page.page.id, first.workspaceId, db).page.title).toBe('Original')
   expect(() => updateStoredPage(page.page.id, first.workspaceId, { title: 'No' }, db)).toThrow(

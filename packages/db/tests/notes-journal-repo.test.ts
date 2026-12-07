@@ -52,13 +52,13 @@ afterAll(() => {
 describe('Notes repository (B1)', () => {
   it('creates notes, extracts wikilinks to existing notes, and parses bullet outlines', () => {
     // 1. Create target note first
-    const target = createNote({ title: 'Neuroplasticity' }, { db })
+    const target = createNote({ workspaceId: null }, { title: 'Neuroplasticity' }, { db })
     expect(target.note.id).toBeDefined()
 
     // 2. Create linking note with wikilink and bullets
     const content =
       'Overview of [[Neuroplasticity]] mechanisms:\n- Synaptic potentiation\n- Dendritic spine growth'
-    const source = createNote({ title: 'Brain Plasticity', content }, { db })
+    const source = createNote({ workspaceId: null }, { title: 'Brain Plasticity', content }, { db })
 
     expect(source.links).toHaveLength(1)
     expect(source.links[0]).toEqual({ target: 'Neuroplasticity', noteId: target.note.id })
@@ -72,9 +72,21 @@ describe('Notes repository (B1)', () => {
   })
 
   it('lists notes with search query filtering', () => {
-    createNote({ title: 'Calculus I', content: 'Derivatives and integrals' }, { db })
-    createNote({ title: 'Linear Algebra', content: 'Vectors and matrices' }, { db })
-    createNote({ title: 'Quantum Mechanics', content: 'Wavefunctions' }, { db })
+    createNote(
+      { workspaceId: null },
+      { title: 'Calculus I', content: 'Derivatives and integrals' },
+      { db },
+    )
+    createNote(
+      { workspaceId: null },
+      { title: 'Linear Algebra', content: 'Vectors and matrices' },
+      { db },
+    )
+    createNote(
+      { workspaceId: null },
+      { title: 'Quantum Mechanics', content: 'Wavefunctions' },
+      { db },
+    )
 
     const mathSearch = listNotes({ query: 'calculus', db })
     expect(mathSearch).toHaveLength(1)
@@ -90,6 +102,7 @@ describe('Notes repository (B1)', () => {
 
   it('updates notes and synchronizes bullet outlines with diffing plan', () => {
     const created = createNote(
+      { workspaceId: null },
       {
         title: 'Draft',
         content: '- First point\n- Second point',
@@ -98,6 +111,7 @@ describe('Notes repository (B1)', () => {
     )
 
     const updated = updateNote(
+      { workspaceId: null },
       created.note.id,
       {
         content: '- First point (updated)\n- Second point\n- Third point added',
@@ -112,8 +126,9 @@ describe('Notes repository (B1)', () => {
   })
 
   it('deletes notes and cascade-deletes bullets and links', () => {
-    const target = createNote({ title: 'Target' }, { db })
+    const target = createNote({ workspaceId: null }, { title: 'Target' }, { db })
     const source = createNote(
+      { workspaceId: null },
       { title: 'Source', content: 'Links to [[Target]]\n- A bullet' },
       { db },
     )
@@ -127,7 +142,11 @@ describe('Notes repository (B1)', () => {
   })
 
   it('links note bullets to flashcards', () => {
-    const created = createNote({ title: 'Study', content: '- An important fact' }, { db })
+    const created = createNote(
+      { workspaceId: null },
+      { title: 'Study', content: '- An important fact' },
+      { db },
+    )
     const detail = getNoteDetail(created.note.id, { db })
     const bulletId = detail!.bullets[0]!.id
 
