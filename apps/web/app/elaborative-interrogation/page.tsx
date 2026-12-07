@@ -202,6 +202,8 @@ export default function ElaborativeInterrogationPage() {
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">
+          {/* Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped; every setError
+              literal in this file feeds this one alert, so it needs keys rather than one string. */}
           {error}
         </p>
       ) : null}

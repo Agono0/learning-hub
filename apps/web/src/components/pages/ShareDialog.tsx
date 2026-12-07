@@ -405,6 +405,7 @@ export function ShareDialog({
       )
       setError(null)
     } catch {
+      // Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped, not re-derived here.
       setError('The share settings could not be loaded.')
     } finally {
       setLoading(false)
@@ -430,6 +431,7 @@ export function ShareDialog({
           setRefusal(refused)
           return
         }
+        // Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped, not re-derived here.
         setError('That change did not save. Nothing was changed.')
       } finally {
         setBusy(false)

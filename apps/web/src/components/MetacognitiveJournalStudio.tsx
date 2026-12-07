@@ -11,7 +11,15 @@
  */
 import { useId, useMemo, useState } from 'react'
 import { BookOpen, Brain, CheckCircle2, Gauge, Plus, RefreshCw, Sparkles, Zap } from 'lucide-react'
-import { analyzeMetacognitiveCalibration, formatFrictionMarkdown, formatGibbsMarkdown, generateMetacognitiveActionCard, type FrictionAuditSteps, type GibbsReflectionSteps, type MetacognitiveFramework } from '@learning-hub/core/journal/metacognition'
+import {
+  analyzeMetacognitiveCalibration,
+  formatFrictionMarkdown,
+  formatGibbsMarkdown,
+  generateMetacognitiveActionCard,
+  type FrictionAuditSteps,
+  type GibbsReflectionSteps,
+  type MetacognitiveFramework,
+} from '@learning-hub/core/journal/metacognition'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
 
@@ -86,6 +94,7 @@ export function MetacognitiveJournalStudio({
     } catch {
       // Nothing was stored. The answers stay in the form, so Save is the retry.
       setSaveSuccess(null)
+      // Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped, this literal is the text.
       setWriteFailure(
         'This reflection was not saved. Your answers are still here, so you can save again.',
       )

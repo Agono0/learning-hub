@@ -79,6 +79,7 @@ export function CalendarSubscriptions(): React.ReactElement {
   const add = () => {
     setError(null)
     if (name.trim().length === 0 || url.trim().length === 0) {
+      // Blocked on the owner's Arabic copy (#3953): validation, so a key, not writeFailureText.
       setError('Give the calendar a name and its https feed URL.')
       return
     }

@@ -505,12 +505,14 @@ export function DualCodingCanvasStudio({
         sketchSaved = false
       }
       if (!sketchSaved) {
+        // Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped, not re-derived here.
         setSaveError('The card was saved, but the drawing could not be stored.')
       }
 
       if (onCardSaved) onCardSaved()
       if (sketchSaved && onClose) onClose()
     } catch {
+      // Blocked on the owner's Arabic copy (#3953): writeFailureText-shaped, not re-derived here.
       setSaveError('Could not save the flashcard. Check the deck and try again.')
     } finally {
       setIsSaving(false)
