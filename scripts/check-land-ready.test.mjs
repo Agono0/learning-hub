@@ -66,6 +66,27 @@ test('a generator that runs and reports a problem is a refusal too', () => {
   assert.match(output, /lane catalogs: lane catalogs are stale/)
 })
 
+test('a tree that does not build is a refusal, named as a build failure', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  // The compile check is the worker bundle; a planted one that fails is a tree that does not build.
+  writeFileSync(
+    join(repo.root, 'scripts/build-hub-worker.mjs'),
+    "console.error('[hub-worker] bundle failed with 1 error(s)')\nconsole.error('  - No matching export in worker.ts for import panel')\nprocess.exit(1)\n",
+  )
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a tree that does not build must be refused')
+  assert.match(output, /land-ready: build: FAIL \(the tree does not build/, output)
+  assert.match(output, /land-ready: FAIL build: /, 'the failure has to name the build step')
+  assert.match(output, /No matching export/, 'the reason from the bundler is quoted, not swallowed')
+})
+
+test('a tree with no compile check is could-not-run, never clean', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.match(output, /land-ready: build: COULD-NOT-RUN/, output)
+  assert.doesNotMatch(output, /land-ready: ok - nothing this landing would push/, 'an absent compile check is not a clean tree')
+})
+
 test('a generator that is current does not fail that step', () => {
   const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
   const { output } = landReady(repo)
