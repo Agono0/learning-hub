@@ -149,7 +149,7 @@ export function AuditIntegrityPanel(props: {
       </div>
       {error === 'verify' && <Callout tone="danger">{t('auditTrail.integrity.failed')}</Callout>}
 
-      <div className="space-y-2 border-t border-white/10 pt-4">
+      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-4">
         <h3 className="label">{t('auditTrail.filters.heading')}</h3>
         {saved.length === 0 ? (
           <p className="text-xs text-faint">{t('auditTrail.filters.empty')}</p>
@@ -158,7 +158,7 @@ export function AuditIntegrityPanel(props: {
             {saved.map((f) => (
               <li
                 key={f.id}
-                className="flex items-center gap-1 rounded-full border border-white/15 ps-3"
+                className="flex items-center gap-1 rounded-full border border-neutral-200 dark:border-white/15 ps-3"
               >
                 <button
                   type="button"
