@@ -357,6 +357,7 @@ registerLaneCatalogs({
     "sync.never": "Not saved yet",
     "sync.pending": "{count, plural, zero {nothing waiting to sync} one {# waiting to sync} two {# waiting to sync} few {# waiting to sync} many {# waiting to sync} other {# waiting to sync}}",
     "sync.rejected-copy": "Copy the change",
+    "sync.rejected-copy-failed": "Could not copy. Select the text and copy it by hand.",
     "sync.rejected-item": "{page}: {reason}",
     "sync.rejected-title": "Changes the server refused",
     "sync.retry": "Try again",

@@ -30,7 +30,6 @@ const FALLBACK: Record<string, string> = {
   'sync.rejected-title': 'Changes the server refused',
   'sync.rejected-item': '{page}: {reason}',
   'sync.rejected-copy': 'Copy the change',
-  'clipboard.copyFailed': 'Could not copy. Select the text and copy it by hand.',
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
   'sync.unreadable':
@@ -162,7 +161,7 @@ export function SyncStatusView({
                     </button>
                     {copyFailedSeq === change.seq && (
                       <span role="status" className="ms-2 text-rose-700 dark:text-rose-400">
-                        {t('clipboard.copyFailed')}
+                        {t('sync.rejected-copy-failed')}
                       </span>
                     )}
                   </li>

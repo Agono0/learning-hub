@@ -271,6 +271,7 @@ export const ar: Record<string, string> = {
   'sync.rejected-item': '{page}: {reason}',
   'sync.dismiss': 'تجاهل',
   'sync.rejected-copy': 'نسخ التعديل',
+  'sync.rejected-copy-failed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
   'sync.clear-warning':
     '{count, plural, zero {مسح بيانات الموقع الآن لا يفقد أي تعديل لم يُرسل.} one {مسح بيانات الموقع الآن يفقد تعديلًا واحدًا لم يُرسل.} two {مسح بيانات الموقع الآن يفقد تعديلين لم يُرسلا.} few {مسح بيانات الموقع الآن يفقد # تعديلات لم تُرسل.} many {مسح بيانات الموقع الآن يفقد # تعديلًا لم يُرسل.} other {مسح بيانات الموقع الآن يفقد # تعديل لم يُرسل.}}',
   'metrics.title': 'مقاييس الرسم',

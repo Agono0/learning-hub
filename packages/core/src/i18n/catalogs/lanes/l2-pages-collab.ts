@@ -270,6 +270,7 @@ export const en: Record<string, string> = {
   'sync.rejected-title': 'Changes the server refused',
   'sync.rejected-item': '{page}: {reason}',
   'sync.rejected-copy': 'Copy the change',
+  'sync.rejected-copy-failed': 'Could not copy. Select the text and copy it by hand.',
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
   'metrics.title': 'Graph metrics',
