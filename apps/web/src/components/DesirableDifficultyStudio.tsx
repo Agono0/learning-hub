@@ -218,9 +218,14 @@ export function DesirableDifficultyStudio({
   }
 
   // Copy FSRS cards JSON
-  const handleCopyCardsJSON = () => {
+  const handleCopyCardsJSON = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     setCopyStatus('Copied JSON to clipboard!')
     setTimeout(() => setCopyStatus(null), 3000)
   }

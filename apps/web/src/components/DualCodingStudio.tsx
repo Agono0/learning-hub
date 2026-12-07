@@ -251,9 +251,14 @@ export function DualCodingStudio({
   }
 
   // Copy FSRS JSON
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     setCopyStatus(t('studios.dual.action_0'))
     setTimeout(() => setCopyStatus(null), 3000)
   }
