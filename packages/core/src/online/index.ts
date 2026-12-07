@@ -7,7 +7,7 @@
 import { LICENSES } from './license'
 import { filterContentSafetyText } from './content-safety'
 import { z } from 'zod'
-import { IDLE_TIMER, sharedTimerSchema } from '../ambient/shared-timer'
+import { IDLE_TIMER, validateSharedTimer, type SharedTimer } from '../ambient/shared-timer'
 
 /** Character alphabet excluding ambiguous characters (0, O, 1, I, L). */
 export const ROOM_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
@@ -71,7 +71,19 @@ export const studyRoomStateSchema = z.object({
    */
   timerExpiresAt: z.string().nullable().optional(),
   /** The server-owned block (AMB-803). Only the room object may change it. */
-  timer: sharedTimerSchema.default(IDLE_TIMER),
+  timer: z
+    .unknown()
+    .optional()
+    .transform((value, ctx): SharedTimer => {
+      // Was `sharedTimerSchema.default(IDLE_TIMER)`: a missing timer is the idle one, and the
+      // default is validated like any other value rather than trusted.
+      const parsed = validateSharedTimer(value === undefined ? IDLE_TIMER : value)
+      if ('data' in parsed) return parsed.data
+      for (const issue of parsed.issues) {
+        ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path })
+      }
+      return z.NEVER
+    }),
   /** The participant allowed to start, pause and resume blocks while permission is 'host'. */
   hostId: z.string().nullable().default(null),
   /**
