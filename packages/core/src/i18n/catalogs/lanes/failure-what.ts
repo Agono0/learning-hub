@@ -110,5 +110,6 @@ export const en: Record<string, string> = {
   'failure.what.oralAnswers': 'your oral answers',
   'failure.what.savedView': 'your saved view',
   'failure.what.planTomorrow': 'your plan for tomorrow',
-  'failure.what.plannedBlock': 'that planned block',
+  'failure.what.plannedBlock': 'that planned block',  'failure.what.freeRecallScore': 'the score for this round',
+  'failure.what.freeRecallHandoff': 'sending the gaps to the bank',
 }

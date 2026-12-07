@@ -700,7 +700,6 @@
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.type.group|packages/core/tests/exam-accessibility.test.ts": "vault.canvas.type.group",
   "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ts:l7.decks.field.question|packages/core/tests/exam-accessibility.test.ts": "l7.decks.field.question",
   "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts:s4.el.inspect.none|packages/core/tests/exam-accessibility.test.ts": "l9.outline.stats.none",
-  "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts:s4.el.insights.retry|packages/core/tests/exam-accessibility.test.ts": "curriculum.remedial.retry",
   "packages/core/src/i18n/catalogs/lanes/a16-shared-device.ts:privacy.profiles.locked|packages/core/tests/exam-aids.test.ts": "privacy.profiles.locked",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:maxfocus.history.running|packages/core/tests/exam-certificate.test.ts": "maxfocus.history.running",
   "packages/core/src/i18n/catalogs/legacy-en.ts:habits.practice.city.cairo|packages/core/tests/exam-certificate.test.ts": "habits.practice.city.cairo",

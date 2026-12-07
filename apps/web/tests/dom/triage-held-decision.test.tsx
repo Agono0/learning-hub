@@ -56,7 +56,7 @@ describe('triage decisions held during a write (#3196 lead 9)', () => {
       ['/api/highlights/bulk', 'POST', { action: 'keep', ids: [11] }],
       ['/api/highlights/bulk', 'POST', { action: 'discard', ids: [22] }],
     ])
-    await screen.findByText(/Nothing left to triage/)
+    await screen.findByText(/s4\.el\.triage\.emptyTitle/)
     expect(transport.toast).not.toHaveBeenCalled()
   })
 })

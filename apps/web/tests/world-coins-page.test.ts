@@ -24,7 +24,7 @@ describe('World coins page — SSR loading state', () => {
       vi.fn(() => new Promise<Response>(() => {})),
     )
     const html = renderToString(React.createElement(WorldCoinsPage))
-    expect(html).toContain('Coin history')
+    expect(html).toContain('s4.page.world-coins.title')
     expect(html).toContain('world-coins-loading')
     expect(html).toContain('/world')
   })

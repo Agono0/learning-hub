@@ -33,42 +33,45 @@ describe('scoreBody', () => {
 })
 
 describe('suggestedWaitLabel', () => {
-  it('renders 90 minutes as 2 h and 45 minutes as 45 min', () => {
-    expect(suggestedWaitLabel(90)).toBe('2 h')
-    expect(suggestedWaitLabel(45)).toBe('45 min')
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params?.count === undefined ? key : `${key}:${params.count}`
+
+  it('reads the wait from the catalog, in hours past an hour', () => {
+    expect(suggestedWaitLabel(90, t)).toBe('s4.el.freeRecall.wait.hours:2')
+    expect(suggestedWaitLabel(45, t)).toBe('s4.el.freeRecall.wait.minutes:45')
   })
 
   it('switches at an hour and rounds rather than truncating', () => {
-    expect(suggestedWaitLabel(59)).toBe('59 min')
-    expect(suggestedWaitLabel(60)).toBe('1 h')
-    expect(suggestedWaitLabel(150)).toBe('3 h')
+    expect(suggestedWaitLabel(59, t)).toBe('s4.el.freeRecall.wait.minutes:59')
+    expect(suggestedWaitLabel(60, t)).toBe('s4.el.freeRecall.wait.hours:1')
+    expect(suggestedWaitLabel(150, t)).toBe('s4.el.freeRecall.wait.hours:3')
   })
 })
 
 describe('handoffState', () => {
   it('does not show with zero gaps', () => {
-    expect(handoffState({ gapCount: 0, sent: false, busy: false }).visible).toBe(false)
+    expect(handoffState({ gapCount: 0, sent: false, busy: false, t }).visible).toBe(false)
   })
 
   it('names the gap count before a send and can be pressed', () => {
-    const state = handoffState({ gapCount: 2, sent: false, busy: false })
+    const state = handoffState({ gapCount: 2, sent: false, busy: false, t })
     expect(state.visible).toBe(true)
-    expect(state.label).toBe('Explain the 2 gap(s) (add to Elaborative Interrogation)')
+    expect(state.label).toBe('s4.el.freeRecall.handoff.add:2')
     expect(state.disabled).toBe(false)
   })
 
-  it('reads "Added to Elaborative Interrogation" and is disabled after a send', () => {
-    const state = handoffState({ gapCount: 2, sent: true, busy: false })
-    expect(state.label).toBe('Added to Elaborative Interrogation')
+  it('reads the sent label and is disabled after a send', () => {
+    const state = handoffState({ gapCount: 2, sent: true, busy: false, t })
+    expect(state.label).toBe('s4.el.freeRecall.handoff.sent')
     expect(state.disabled).toBe(true)
   })
 
   it('is disabled while the send is in flight', () => {
-    expect(handoffState({ gapCount: 2, sent: false, busy: true }).disabled).toBe(true)
+    expect(handoffState({ gapCount: 2, sent: false, busy: true, t }).disabled).toBe(true)
   })
 
   it('re-enables for the next round, which resets sent', () => {
-    expect(handoffState({ gapCount: 3, sent: false, busy: false }).disabled).toBe(false)
+    expect(handoffState({ gapCount: 3, sent: false, busy: false, t }).disabled).toBe(false)
   })
 })
 
@@ -79,7 +82,7 @@ describe('the free recall page uses the round module', () => {
     expect(page).toContain(
       "apiSend<ScoreResponse>(API, 'POST', scoreBody(passage, recall, history))",
     )
-    expect(page).toContain('{suggestedWaitLabel(result.delayMinutes)}')
+    expect(page).toContain('{suggestedWaitLabel(result.delayMinutes, t)}')
     expect(page).toContain('{handoff.visible ?')
     expect(page).toContain('disabled={handoff.disabled}')
     expect(page).not.toMatch(/delayMinutes\s*>=\s*60/)
