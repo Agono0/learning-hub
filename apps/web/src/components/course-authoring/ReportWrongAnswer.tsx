@@ -79,7 +79,7 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
   const read = useReadResult<Outcome[]>(
     async () => {
       const result = await apiGet<{ outcomes: Outcome[] }>('/api/course-authoring', {
-        workspaceId,
+        workspaceId: workspaceId ?? undefined,
         view: 'learner',
       })
       // Each outcome is told once: mark it seen after it has been read here.
