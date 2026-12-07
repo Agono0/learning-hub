@@ -29,7 +29,7 @@ export function requireSessionOnly(
   req: Request,
   opts: { workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
-  const principal = requirePrincipal(req, opts)
+  const principal = requirePrincipal(req, { ...opts, keyGate: 'session' })
   if (principal.via === 'api_key')
     throw new ApiError(
       403,
@@ -44,7 +44,7 @@ export function requireSessionPrincipal(
   req: Request,
   opts: { workspaceId?: string } = {},
 ): Principal {
-  const principal = requirePrincipal(req, opts)
+  const principal = requirePrincipal(req, { ...opts, keyGate: 'session' })
   if (principal.via === 'api_key')
     throw new ApiError(
       403,

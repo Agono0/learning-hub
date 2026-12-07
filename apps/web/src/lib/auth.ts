@@ -19,12 +19,13 @@ import {
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
 import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
+import { scopesGranting } from '@learning-hub/core/publicapi'
 import { principalLookup } from '@learning-hub/db/repos/owner-auth'
 import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import { actorAddresses, memberActorId } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
-import { rememberPrincipal } from './request-principal'
+import { principalOf, rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -137,7 +138,17 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: CapabilityId; workspaceId?: string; allowMember?: boolean } = {},
+  opts: {
+    capability?: CapabilityId
+    workspaceId?: string
+    allowMember?: boolean
+    /**
+     * A route that bounds a key itself instead of by a capability named here. `'route'`: the body
+     * decides next, from the key's own scopes. `'session'`: only a session may pass, and the caller
+     * throws `session_required` itself. Omitted, a key must name a capability or be refused here.
+     */
+    keyGate?: 'route' | 'session'
+  } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
@@ -155,10 +166,29 @@ export function requirePrincipal(
   // `isOwner` is reserved for the verified owner session (and the trusted in-process caller).
   // Otherwise an owner-issued key would inherit the install owner's identity and every scope
   // would be decorative on routes that only test `isOwner` or omit a capability.
-  if (p.via === 'api_key' && !opts.capability) {
+  // A route that declares a capability in `access` is admitted by `withAccess` before its body
+  // runs, and the body's own `requirePrincipal` then reads the identity that settled rather than
+  // refusing the same key a second time. Without this, a route that declares `content.read` admits
+  // a `page:read` key at the wrapper and answers `key_route_ungated` at the body (#2817).
+  const settledKey = principalOf(req)?.via === 'api_key'
+  if (p.via === 'api_key' && !opts.capability && !opts.keyGate && !settledKey) {
     throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
   }
   if (opts.capability && !hasCapability(p, opts.capability)) {
+    // A key's refusal names the capability and the scopes that would grant it, so the answer is
+    // actionable rather than a bare "not allowed". A session is refused without the scope list,
+    // because a session's reach is its seat and no scope of its own.
+    if (p.via === 'api_key') {
+      const scopes = scopesGranting(opts.capability)
+      throw new ApiError(
+        403,
+        scopes.length === 0
+          ? `This key cannot ${opts.capability}; no scope grants it, so a key cannot do this`
+          : `This key cannot ${opts.capability}; it needs one of: ${scopes.join(', ')}`,
+        { capability: opts.capability, scopes },
+        'capability_missing',
+      )
+    }
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {

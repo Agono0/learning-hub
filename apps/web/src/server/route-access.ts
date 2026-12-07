@@ -39,13 +39,19 @@ export type RouteBody<C> = (req: Request, context: C) => Promise<Response>
  * A declaration with no capability is returned untouched: it says who may see the route, not what
  * they may do, and inventing a capability for it would be a guess.
  */
-export function withAccess<C>(access: RouteAccess, body: RouteBody<C>): RouteBody<C> {
+export function withAccess<C>(
+  access: RouteAccess,
+  body: RouteBody<C>,
+  opts: { allowMember?: boolean } = {},
+): RouteBody<C> {
   const declared = access.capability
   if (!declared) return body
   return async (req: Request, context: C) => {
     const capability =
       typeof declared === 'string' ? declared : (declared[req.method] ?? declared.default)
-    requirePrincipal(req, { capability })
+    // `allowMember` mirrors what the body asks for. A page route admits a member and lets the page
+    // seat decide; refusing the member here would be a stricter gate than the route ever had.
+    requirePrincipal(req, { capability, allowMember: opts.allowMember })
     return body(req, context)
   }
 }
