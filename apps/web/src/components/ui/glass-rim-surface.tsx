@@ -28,6 +28,8 @@ export type GlassRimSurfaceProps = {
   frost?: number
   /** Channel separation in the band, in CSS px. Small on purpose: the colour should be a hint. */
   aberration?: number
+  /** Blur applied after the band's displacement, in px, to soften backdrop edges folded by the bend. */
+  bandBlur?: number
   className?: string
 }
 
@@ -47,6 +49,7 @@ export function GlassRimSurface({
   band = 14,
   gain = 28,
   frost = 8,
+  bandBlur = 6,
   aberration = 0,
   className,
 }: GlassRimSurfaceProps) {
@@ -98,8 +101,19 @@ export function GlassRimSurface({
 
   const bodyBackdrop =
     mode === 'opaque' ? 'none' : mode === 'simple' ? 'blur(20px) saturate(1.4)' : `blur(${frost}px) saturate(1.85) brightness(1.02)`
+  // The band bends the backdrop, and the backdrop is a page: its cards have edges of their own, and a
+  // 28px bend stretches an edge that crosses the band into a long arc that reads as a line drawn inside
+  // the rim. Measured: over the real page that arc is there, over a flat gradient it is not, so it is
+  // displaced page content and no amount of padding inside the panel touches it. A small blur after the
+  // displacement softens those edges into the band. It is applied after, not instead, so the bend keeps
+  // its full strength; the mask's feather takes the blur to zero at the band's inner edge, so it cannot
+  // bleed into the body.
   const rimBackdrop =
-    mode === 'opaque' || mode === 'simple' ? 'none' : svg ? `url(#${filterId}) saturate(0.6) brightness(1.02)` : 'none'
+    mode === 'opaque' || mode === 'simple'
+      ? 'none'
+      : svg
+        ? `blur(${bandBlur}px) url(#${filterId}) saturate(0.6) brightness(1.02)`
+        : 'none'
 
   return (
     <div ref={ref} aria-hidden data-refract={mode === 'pending' && svg ? 'true' : 'false'} style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
