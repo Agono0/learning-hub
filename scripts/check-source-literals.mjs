@@ -20,7 +20,9 @@
  * exception is visible rather than silent. Two rules keep it from becoming the baseline this gate
  * refuses to keep: an entry with no reason fails the run, and an entry that matches nothing fails it
  * too. It is keyed on the file and the literal text, not a line number, so a line that moves keeps
- * its entry and a line that changes its text loses it.
+ * its entry and a line that changes its text loses it. The file is empty today: its four entries were
+ * all code shapes that the construct scan now reads as code, and the mechanism stays for the case
+ * that has no shape to key on.
  *
  * What it reads on a line:
  * - a JSX text node whose text sits between `>` and `<` on the same line;
@@ -42,11 +44,18 @@
  *   work needs (`[@media(pointer:coarse)]:min-h-11`), which is what this shape used to miss;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
- * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
+ * Four shapes are read as constructs rather than as lines, because a line that is part of one is not a
  * literal however much it reads like prose:
- * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`), and
+ * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`),
  * - a property of a multi-line object literal (`count: d?.reviews ?? 0,`), which is a key and a
- *   value, not a sentence.
+ *   value, not a sentence,
+ * - a call expression (`void findPairRef.current(pair.from, pair.to)`, `mode.on('change', redraw),`),
+ *   which is a callee and its arguments, and
+ * - a bracketed list of bare identifiers (`[mode, arc]`), which is a dependency array.
+ *
+ * The last two are the shapes the allowlist used to carry, one entry at a time. A call whose argument
+ * is a sentence (`setMessage('Your card is due')`) is still copy and still fails, and so is a bracket
+ * that holds quoted copy (`['Save', 'Cancel']`).
  *
  * The second one is decided by a scan, not by the shape of the line: `Tip: Click the cross icon` and
  * `count: 12` are the same shape, and only the second one is inside an object. So the file is walked
@@ -203,6 +212,61 @@ export function isClassList(text) {
 /** The words that start a JavaScript statement, which no JSX text node can start with. */
 const STATEMENT_START = /^(?:return|const|let|var|if|for|while|await|throw|export|import|type|interface|function|switch|case|default|else|try|catch|finally|do|new|delete|yield|async|class|enum|declare|break|continue)\b/
 
+/** The keyword a call statement may carry in front of its callee, none of which is prose. */
+const CALL_PREFIX = /^(?:void|await|return|yield)\s+/
+
+/** A callee: a name, or a chain of member and index accesses, with no space anywhere in it. */
+const CALLEE = /^[A-Za-z_$][\w$]*(?:(?:\.[A-Za-z_$][\w$]*)|(?:\[[^\]\s]*\]))*$/
+
+/** Every quoted string on a line, whichever quote opened it. */
+const ANY_QUOTED = /'[^']*'|"[^"]*"|`[^`]*`/g
+
+/** A bare name, or a member chain, which is what a dependency array holds. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/
+
+/**
+ * Whether a whole line is a call expression rather than a sentence.
+ *
+ * `void findPairRef.current(pair.from, pair.to)` and `mode.on('change', redraw),` both reached the
+ * allowlist as prose: no capital letter to key on, a comma, and more than one word. A callee with no
+ * space in front of its parenthesis cannot be prose - `Save your work (optional)` has three - and a
+ * line that ends in `)` is a statement rather than a line of text.
+ *
+ * The one thing this does not exempt is a call that carries copy. `setMessage('Your card is due')`
+ * is a sentence in an argument list, so a quoted argument that reads as copy keeps the line a
+ * finding, which is the case this gate exists for.
+ */
+export function isCallExpression(text) {
+  const line = text.trim().replace(CALL_PREFIX, '').replace(/[,;]$/, '')
+  if (!/\)$/.test(line)) return false
+  const open = line.indexOf('(')
+  if (open <= 0) return false
+  if (!CALLEE.test(line.slice(0, open))) return false
+  for (const match of line.matchAll(ANY_QUOTED)) {
+    if (isHardcodedCopy(match[0].slice(1, -1))) return false
+  }
+  return true
+}
+
+/**
+ * Whether a whole line is a bracketed list of bare identifiers rather than a sentence.
+ *
+ * `[mode, arc]` is a `useEffect` dependency array: two identifiers and a comma, which the word count
+ * and the comma read as copy. A bracket holding a quoted string is not this shape - `['Save',
+ * 'Cancel']` is copy in a list and stays a finding - and neither is prose in brackets, because
+ * `[Save your work]` is not one identifier.
+ */
+export function isIdentifierList(text) {
+  const line = text.trim().replace(/[,;]$/, '')
+  if (!/^\[[\s\S]*\]$/.test(line)) return false
+  const parts = line
+    .slice(1, -1)
+    .split(',')
+    .map((part) => part.trim())
+  if (parts.length < 2) return false
+  return parts.every((part) => IDENTIFIER.test(part))
+}
+
 /** Whether a whole line is bare JSX text rather than code. */
 export function isProseLine(line) {
   const text = line.trim()
@@ -210,6 +274,10 @@ export function isProseLine(line) {
   if (STATEMENT_START.test(text)) return false
   if (/[<>{};=]/.test(text)) return false
   if (/^\/\/|^\*|^\/\*|^\)|^\]|^\}|^,/.test(text)) return false
+  // Code that carries no capital letter and a comma reads as prose to the word count. A call
+  // expression and a bracketed list of identifiers are the two shapes that did; both are constructs
+  // rather than lines, and both keep their copy a finding.
+  if (isCallExpression(text) || isIdentifierList(text)) return false
   return isHardcodedCopy(text)
 }
 

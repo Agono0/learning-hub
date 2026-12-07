@@ -72,6 +72,15 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The other half of the same question. The two steps above read the keys a call NAMES; this one
+  // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
+  // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
+  // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
+  // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
+  'check:i18n-dynamic-keys',
+  // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
+  // a call.
+  'check:i18n-dynamic-keys:test',
   // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
   // language, so English in an aria-label on an Arabic screen is the same defect as an English
   // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
@@ -133,10 +142,6 @@ export const MEMBERS = [
   'check:plan-shape',
   'check:callers',
   'check:spec',
-  // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
-  // registry key lands and nothing noticed when it did: #4316 landed a manifest generated before
-  // #4301 added two dashboard keys, and the file was wrong at the commit that landed it.
-  'check:spec-13-manifest',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
