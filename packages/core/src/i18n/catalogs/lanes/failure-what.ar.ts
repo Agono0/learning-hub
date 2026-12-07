@@ -114,4 +114,5 @@ export const ar: Record<string, string> = {
   'failure.what.plannedBlock': 'ذلك البلوك المخطّط',  'failure.what.freeRecallScore': 'نتيجة هذه الجولة',
   'failure.what.freeRecallHandoff': 'إرسال الفجوات إلى البنك',
   'failure.what.relatedContent': 'المحتوى المرتبط',
+  'failure.what.pinnedQuotes': 'الاقتباسات المثبتة',
 }
