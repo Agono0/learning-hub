@@ -12,6 +12,5 @@ registerLaneCatalogs({
   "l11b-consistency": {
     "consistency.loading": "Loading consistency",
     "consistency.subtitle": "Every day your streak counted, and every day something covered it.",
-    "consistency.title": "Consistency",
   },
 })

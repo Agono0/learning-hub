@@ -58,6 +58,7 @@ import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { LANE_LOADERS } from '../packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs'
 import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
@@ -225,6 +226,12 @@ for (const file of files) {
       problems.push(`${relative('.', file)}: lane "${lane}" has no catalog file`)
     else if (EAGER_LANE_TAGS.includes(lane))
       problems.push(`${relative('.', file)}: lane "${lane}" is eager, drop it from the manifest`)
+    // A lane the manifest names but the loader table cannot fetch is a key that never resolves:
+    // `ensureLanes` rejects with "unknown catalog lane" and the surface prints the key. The table
+    // is generated from the lane files, so the two can disagree whenever one moves without the
+    // other, and nothing asserted that they do not until this line.
+    else if (!LANE_LOADERS[lane])
+      problems.push(`${relative('.', file)}: lane "${lane}" has no entry in lanes/lane-loaders.mjs`)
   }
 }
 

@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'consistency.title': 'الانتظام',
   'consistency.subtitle': 'كل يوم حسبته سلسلتك، وكل يوم غطّاه شيء آخر.',
   'consistency.current':
     '{n, plural, zero {يوم متتابع} one {يوم متتابع} two {يومان متتابعان} few {أيام متتابعة} many {يومًا متتابعًا} other {يوم متتابع}}',

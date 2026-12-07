@@ -18,6 +18,5 @@ registerLaneCatalogs({
     "comments.inbox.resolved": "Resolved",
     "comments.inbox.unread": "{count, plural, zero {nothing unread} one {# unread} two {# unread} few {# unread} many {# unread} other {# unread}}",
     "comments.inbox.unread-one": "Unread",
-    "route.title.comments": "Comments",
   },
 })

@@ -46,7 +46,6 @@ export const en: Record<string, string> = {
   'collab.search.source.library': 'your library',
   'collab.search.result-revoked': 'You no longer have access to this page.',
   'notif.cat.collab': 'Collaboration',
-  'route.title.comments': 'Comments',
   'comments.inbox.unread':
     '{count, plural, zero {nothing unread} one {# unread} two {# unread} few {# unread} many {# unread} other {# unread}}',
   'comments.inbox.unread-one': 'Unread',

@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'route.title.cards': 'متصفح البطاقات',
   'cards.browser.title': 'متصفح البطاقات',
   'cards.browser.subtitle': 'رشّح بطاقاتك، ثم اعمل عليها كلها في خطوة واحدة.',
   'cards.browser.deck': 'المجموعة',

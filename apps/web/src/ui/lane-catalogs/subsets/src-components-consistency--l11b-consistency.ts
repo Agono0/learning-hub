@@ -39,7 +39,6 @@ registerLaneCatalogs({
     "consistency.table.mark": "What happened",
     "consistency.table.open": "Read these days as a list",
     "consistency.table.weekday": "Weekday",
-    "consistency.title": "Consistency",
     "consistency.whatCounts": "A day counts with one review, one focus session or one habit logged. Nothing else is counted, and a day with nothing recorded is never counted.",
     "consistency.window": "Last {days, plural, one {{digits} day} other {{digits} days}}, {from} to {to}",
   },
