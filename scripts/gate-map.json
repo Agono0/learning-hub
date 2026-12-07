@@ -143,7 +143,7 @@
     },
     {
       "path": ".github/workflows/commit-identity.yml",
-      "sha256": "98cdc80bd261e25fb76faa1648f5d69b8c61903619b42d4685877a21581df328",
+      "sha256": "b354dde5bc135417a73dafbe8352bab79e1f31d412d5ab2d674cd931bdb9fd6c",
       "directScripts": [],
       "scriptClosure": []
     },
