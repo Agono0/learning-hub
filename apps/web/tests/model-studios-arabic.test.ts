@@ -14,7 +14,7 @@ import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const STUDIOS: Record<string, number> = {
   counterfactual: 46,
-  embodiedlearning: 38,
+  embodiedlearning: 44,
   modelinquiry: 59,
   systemdynamics: 62,
 }
