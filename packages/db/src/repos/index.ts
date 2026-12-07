@@ -393,6 +393,8 @@ export * as captureOrganizeRepo from './capture-organize'
 export * as captureIntakeRepo from './capture-intake'
 export * as captureMailRepo from './capture-mail'
 export * as savedSearchScopeRepo from './saved-search-scope'
+export * as savedSearchRunsRepo from './saved-search-runs'
+export * as savedSearchQuotaRepo from './saved-search-quota'
 export * as pageNoCopyRepo from './page-no-copy'
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
 export * from './card-history'
