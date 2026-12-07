@@ -112,7 +112,7 @@ const listed = async (scope: string) =>
   }>
 
 it('creates an assignment once per id and keeps the teachers on it (5695)', async () => {
-  const r = await room('Create')
+  const r = await room('Create flow')
   const made = await createAssignment(r)
   expect(made.status).toBe(201)
   expect((await made.json()).assignment.teacherIds).toEqual([TEACHER])
@@ -122,7 +122,7 @@ it('creates an assignment once per id and keeps the teachers on it (5695)', asyn
 })
 
 it('takes the teachers from the assignment, and a body that names its own is refused (5695)', async () => {
-  const r = await room('Body')
+  const r = await room('Body flow')
   await createAssignment(r, { teacherIds: [TEACHER] })
 
   for (const extra of [
@@ -158,7 +158,7 @@ it('takes the teachers from the assignment, and a body that names its own is ref
 })
 
 it('reads the deadline from the assignment (5695)', async () => {
-  const closed = await room('Closed')
+  const closed = await room('Closed flow')
   await createAssignment(closed, { closesAt: Date.now() - 60_000 })
   const res = await post(closed.scope, { action: 'turn-in', pageId: closed.pageId })
   expect(res.status).toBe(409)
@@ -178,7 +178,7 @@ it('refuses a turn in to an assignment that does not exist in this workspace (56
 })
 
 it('does not let a caller who is not a member withdraw, and leaves it turned in (5696)', async () => {
-  const r = await room('Withdraw')
+  const r = await room('Withdraw flow')
   const seeded = seedStudentTurnIn(r)
   // The caller is the owner, who is not a member of this student's work.
   const res = await H.withdraw.POST(

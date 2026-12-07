@@ -164,11 +164,11 @@ it('keeps the frozen copy while the page moves on', async () => {
 })
 
 it('marks a late turn in instead of refusing it, and refuses past the hard close', async () => {
-  const late = await page('Late', { dueAt: Date.now() - 60_000 })
+  const late = await page('Late essay', { dueAt: Date.now() - 60_000 })
   const lateBody = await (await turnIn(late.id, late.scope)).json()
   expect(lateBody.submission.late).toBe(true)
 
-  const closed = await page('Closed', { closesAt: Date.now() - 60_000 })
+  const closed = await page('Closed essay', { closesAt: Date.now() - 60_000 })
   const closedRes = await turnIn(closed.id, closed.scope)
   expect(closedRes.status).toBe(409)
   expect((await closedRes.json()).code).toBe('assignment_closed')
@@ -208,7 +208,7 @@ it('reopens, keeps the old copy and takes a second attempt', async () => {
 })
 
 it('withdraws until the teacher opens it, then refuses', async () => {
-  const { scope, id } = await page('Withdrawn', { teacherIds: ['teacher'] })
+  const { scope, id } = await page('Withdrawn essay', { teacherIds: ['teacher'] })
   const first = await (await turnIn(id, scope)).json()
   const withdrawn = await H.withdraw.POST(
     req(`submissions/${first.submission.id}/withdraw?${scope}`, 'POST', {}),
