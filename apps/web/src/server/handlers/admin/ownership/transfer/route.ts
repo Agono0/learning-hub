@@ -25,10 +25,12 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
-  // Handing the workspace over is a member-writing act, and `members.invite` is the capability the
-  // console's other member-writing surfaces require; no scope grants it, so this stays
-  // owner-session-only (#4824). Asked for after the body is parsed, like the sibling admin routes.
-  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // Handing the workspace over is not a capability at all: a seat that could grant itself ownership
+  // would be the defect, so this asks for `members.role` (role administration, not invitation) and
+  // then the owner-row check below, which is the real gate (#4824). The capability line is here so the
+  // key-route table records that a key needs something more than identity to reach this; no scope
+  // grants it, and the owner row is what decides.
+  requirePrincipal(req, { capability: 'members.role', workspaceId: body.workspaceId })
   // A transfer moves who owns the workspace: new hosted work (SUS-001 rule 2).
   assertHostedWorkAllowed(body.workspaceId)
   // And the caller must be the workspace's owner, not merely a member of it: a member row is what

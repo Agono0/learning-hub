@@ -19,15 +19,16 @@ import {
 } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const purchaseSchema = z.object({
   itemId: z.string().min(1),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const catalog = getMarketCatalog()
-  const balance = getCoinBalance('default')
+  const balance = getCoinBalance(worldUserId(principal))
   return Response.json({
     ok: true,
     catalog,
@@ -36,11 +37,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const userId = worldUserId(principal)
   const body = await readJson(req, purchaseSchema)
   let result: ReturnType<typeof purchaseMarketItem>
   try {
-    result = purchaseMarketItem(body.itemId, 'default')
+    result = purchaseMarketItem(body.itemId, userId)
   } catch (err) {
     if (err instanceof MarketItemNotFoundError) {
       return Response.json(
@@ -67,7 +69,7 @@ export const POST = withRoute(async (req: Request) => {
           error: 'You already own that item.',
           code: 'already_owned',
           itemId: err.itemId,
-          balance: getCoinBalance('default'),
+          balance: getCoinBalance(userId),
         },
         { status: 409 },
       )
@@ -87,7 +89,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     throw err
   }
-  const newBalance = getCoinBalance('default')
+  const newBalance = getCoinBalance(userId)
 
   return Response.json({
     ok: true,

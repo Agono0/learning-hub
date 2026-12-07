@@ -8,15 +8,17 @@ import { z } from 'zod'
 import { claimDailyStudyGoal, getCoinBalance } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const claimSchema = z.object({
   dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const userId = worldUserId(principal)
   const body = await readJson(req, claimSchema)
-  const result = claimDailyStudyGoal(body.dateKey, 'default')
+  const result = claimDailyStudyGoal(body.dateKey, userId)
   return Response.json({
     ok: true,
     dateKey: result.dateKey,
@@ -24,6 +26,6 @@ export const POST = withRoute(async (req: Request) => {
     met: !('unmet' in result),
     applied: result.applied,
     alreadyApplied: result.alreadyApplied,
-    balance: getCoinBalance('default'),
+    balance: getCoinBalance(userId),
   })
 })

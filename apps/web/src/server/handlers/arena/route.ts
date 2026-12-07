@@ -10,10 +10,9 @@
  *   changes what is due or when.
  *
  * POST (arenaSettlementSchema) → settle a finished run. Settlement integrity:
- *   - The runId must reference a server-issued run owned by the caller's
- *     owner context (single-tenant local app: 'default'; the column binding
- *     is structural, ready for real auth — UUID possession alone is not
- *     authorization).
+ *   - The runId must reference a server-issued run owned by the caller's own
+ *     economy actor (`worldUserId`; the column binding is structural, so UUID
+ *     possession alone is not authorization).
  *   - Every graded card must belong to the run's server-side queue snapshot,
  *     at most once: invented or repeated cards are rejected (400).
  *   - Settlement is claimed atomically (open → settling with a fencing
@@ -94,6 +93,7 @@ import { type Grade } from '@learning-hub/core/types'
 import { previewGrades } from '@learning-hub/core/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const DAY_MS = 86_400_000
 
@@ -101,14 +101,11 @@ const ARENA_MIN_LIMIT = 5
 const ARENA_MAX_LIMIT = 20
 const ARENA_DEFAULT_LIMIT = 10
 
-/**
- * The app's owner context. This is a single-tenant local-first app: every
- * surface (coins, XP, arena history) resolves to the 'default' owner today.
- * The arena session row is still bound to this owner at issue time and the
- * claim re-checks it, so when real multi-user auth lands the binding is
- * already structural rather than implicit.
+/*
+ * The arena's economy actor is the caller's, not a fixed one: the run row is bound to it at issue time
+ * and the claim re-checks that same binding, so a session cannot settle against another actor's
+ * ledger. `worldUserId` is the single place that decides which ledger a caller owns (#4855 sibling).
  */
-const ARENA_OWNER_ID = 'default'
 
 /**
  * Fixed-key-order projection of a grade log: two logs that differ only in
@@ -142,7 +139,8 @@ function toIntervalRecord(
 
 export const GET = withRoute(async function GET(req: Request) {
   // The queue is built from this person's due cards and the run is issued under their owner id.
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const ownerId = worldUserId(principal)
   const url = new URL(req.url)
   const deckIdsParam = url.searchParams.get('deckIds')
   const rematchParam = url.searchParams.get('rematch')
@@ -175,7 +173,7 @@ export const GET = withRoute(async function GET(req: Request) {
   let drillCardIds: number[] | null = null
   let nemesisDrill = false
   if (rematchParam) {
-    const weak = getWeakCardIdsForRun(rematchParam, { userId: ARENA_OWNER_ID })
+    const weak = getWeakCardIdsForRun(rematchParam, { userId: ownerId })
     if (!weak) throw new ApiError(404, 'arena run not found')
     drillCardIds = weak
   } else if (url.searchParams.get('nemesis') === '1') {
@@ -185,7 +183,7 @@ export const GET = withRoute(async function GET(req: Request) {
     // still runs the canonical review engine. No source run, so no lineage.
     nemesisDrill = true
     drillCardIds = rankNemeses(
-      analyzeCardPerformance(listSettledGradeLogs({ userId: ARENA_OWNER_ID, limit: 100 })),
+      analyzeCardPerformance(listSettledGradeLogs({ userId: ownerId, limit: 100 })),
       NEMESIS_DRILL_SIZE,
     ).map((n) => n.cardId)
   }
@@ -309,7 +307,7 @@ export const GET = withRoute(async function GET(req: Request) {
   // settlement will be validated against. The client gets the runId; it can
   // never choose or alter these itself.
   const run = createArenaSession({
-    userId: ARENA_OWNER_ID,
+    userId: ownerId,
     deckIds,
     cardIds: cardsWithPreviews.map((c) => c.id),
     archetype,
@@ -339,14 +337,15 @@ export const GET = withRoute(async function GET(req: Request) {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const ownerId = worldUserId(principal)
   const body = await readJson(req, arenaSettlementSchema)
   const runId = body.runId
 
   // 1) Claim the run. The flip to 'settling' is atomic (IMMEDIATE tx), so
   //    concurrent duplicates serialize: exactly one claimant wins; the rest
   //    see in_progress (409) or settled (replay path below).
-  const claim = claimArenaSettlement(runId, { userId: ARENA_OWNER_ID })
+  const claim = claimArenaSettlement(runId, { userId: ownerId })
 
   if (claim.kind === 'missing') {
     // Unknown run — or a run owned by a different owner context. Either way
@@ -441,7 +440,7 @@ export const POST = withRoute(async (req: Request) => {
       let coinBalance = 0
       if (summary.coins > 0) {
         const coinRow = recordCoinTransactionInTx(tx, {
-          userId: ARENA_OWNER_ID,
+          userId: ownerId,
           amount: summary.coins,
           reason: 'arena_session',
           referenceId,
@@ -452,7 +451,7 @@ export const POST = withRoute(async (req: Request) => {
         const latest = tx
           .select({ balanceAfter: studyCoinLedger.balanceAfter })
           .from(studyCoinLedger)
-          .where(eq(studyCoinLedger.userId, ARENA_OWNER_ID))
+          .where(eq(studyCoinLedger.userId, ownerId))
           .orderBy(desc(studyCoinLedger.id))
           .limit(1)
           .all()

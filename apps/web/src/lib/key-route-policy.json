@@ -2068,20 +2068,20 @@
       "POST": "capability:members.read"
     },
     "/api/admin/members/reactivate": {
-      "POST": "capability:members.invite"
+      "POST": "capability:members.role"
     },
     "/api/admin/members/remove": {
       "POST": "capability:members.invite"
     },
     "/api/admin/members/role": {
-      "POST": "capability:members.invite"
+      "POST": "capability:members.role"
     },
     "/api/admin/members": {
       "GET": "capability:members.read",
       "PATCH": "capability:members.invite"
     },
     "/api/admin/ownership/transfer": {
-      "POST": "capability:members.invite"
+      "POST": "capability:members.role"
     },
     "/api/admin/restore-points": {
       "GET": "capability:audit.read",

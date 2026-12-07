@@ -12,6 +12,7 @@ import { getCoinTransactions } from '@learning-hub/db/repos/world'
 import { verifyLedgerChain } from '@learning-hub/core/world/ledger'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 // getCoinTransactions caps its limit at the repository's MAX_ROW_LIMIT (10 000).
 const EXPORT_LIMIT = 10_000
@@ -23,14 +24,15 @@ const ledgerQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const userId = worldUserId(principal)
   const { limit, offset } = readQuery(req, ledgerQuerySchema)
 
   if (limit !== undefined || offset !== undefined) {
     const pageSize = limit ?? 20
     const pageOffset = offset ?? 0
     // One extra row decides whether a further page exists (no COUNT needed).
-    const rows = getCoinTransactions('default', pageSize + 1, pageOffset)
+    const rows = getCoinTransactions(userId, pageSize + 1, pageOffset)
     const hasMore = rows.length > pageSize
     return Response.json({
       ok: true,
@@ -43,7 +45,7 @@ export const GET = withRoute(async (req: Request) => {
 
   // The repository returns newest first; the export and the chain check want
   // chronological order, since each row signs the previous row.
-  const transactions = getCoinTransactions('default', EXPORT_LIMIT).reverse()
+  const transactions = getCoinTransactions(userId, EXPORT_LIMIT).reverse()
   const chain = verifyLedgerChain(transactions)
   return Response.json({
     ok: true,

@@ -6,6 +6,7 @@ import { normalizeTreeTint } from '@learning-hub/core/world'
 import { getWorldSettings, updateWorldSettings } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const settingsPatchSchema = z.object({
   viewMode: z.enum(['diorama', 'third_person', 'hybrid']).optional(),
@@ -21,8 +22,8 @@ const settingsPatchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const settings = getWorldSettings('default')
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const settings = getWorldSettings(worldUserId(principal))
   return Response.json({
     ok: true,
     settings,
@@ -30,9 +31,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, settingsPatchSchema)
-  const updated = updateWorldSettings('default', body)
+  const updated = updateWorldSettings(worldUserId(principal), body)
 
   return Response.json({
     ok: true,

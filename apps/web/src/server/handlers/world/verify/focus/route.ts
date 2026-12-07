@@ -6,6 +6,7 @@ import { verifyFocusSessionForCoins } from '@learning-hub/core/world'
 import { getCoinBalance, recordCoinTransactionOnce } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 const verifyFocusSchema = z.object({
   // The session id is the ledger reference (spec 30/ECO-407): replaying the same
@@ -18,7 +19,8 @@ const verifyFocusSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const userId = worldUserId(principal)
   const body = await readJson(req, verifyFocusSchema)
 
   const check = verifyFocusSessionForCoins({
@@ -28,13 +30,13 @@ export const POST = withRoute(async (req: Request) => {
     completedWithoutExit: body.completedWithoutExit,
   })
 
-  let newBalance = getCoinBalance('default')
+  let newBalance = getCoinBalance(userId)
   let credited = 0
   let alreadyCredited = false
 
   if (check.valid && check.coinsAwarded > 0) {
     const once = recordCoinTransactionOnce({
-      userId: 'default',
+      userId,
       amount: check.coinsAwarded,
       reason: 'verified_focus_block',
       referenceId: `focus_${body.sessionId}`,

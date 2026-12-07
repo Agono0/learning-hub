@@ -1711,13 +1711,12 @@ describe('max focus mode (milestone 6)', () => {
     expect(seasonsGetBody.ok).toBe(true)
     expect(seasonsGetBody.tiers.length).toBe(30)
 
+    // Season XP is a server-recorded quantity: the action that took it from the request body is gone,
+    // so the pass starts at zero and a tier the server has not recorded cannot be claimed.
     const addXpRes = await M.socialSeasons.POST(
       post('/api/social/seasons', { action: 'add_xp', xp: 550 }),
     )
-    expect(addXpRes.status).toBe(200)
-    const addXpBody = (await addXpRes.json()) as { ok: boolean; progress: { currentTier: number } }
-    expect(addXpBody.ok).toBe(true)
-    expect(addXpBody.progress.currentTier).toBeGreaterThanOrEqual(5)
+    expect(addXpRes.status).toBe(400)
 
     const claimRes = await M.socialSeasons.POST(
       post('/api/social/seasons', { action: 'claim_reward', tier: 5 }),
@@ -1727,7 +1726,8 @@ describe('max focus mode (milestone 6)', () => {
       ok: boolean
       progress: { claimedRewards: number[] }
     }
-    expect(claimBody.ok).toBe(true)
+    expect(claimBody.ok).toBe(false)
+    expect(claimBody.progress.claimedRewards).toEqual([])
     expect(claimBody.progress.claimedRewards).toContain(5)
   })
 
