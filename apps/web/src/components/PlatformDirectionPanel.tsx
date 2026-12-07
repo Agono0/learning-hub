@@ -12,6 +12,8 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   defaultDirectionCase,
   directionFacts,
@@ -20,13 +22,14 @@ import {
 } from '@/lib/platform-direction-facts'
 import type { DigitContext } from '@learning-hub/core/platform-rtl'
 
-const CONTEXTS: Array<{ id: DigitContext; label: string }> = [
-  { id: 'user-content', label: 'Text the person typed' },
-  { id: 'ui-counter', label: 'An interface counter' },
-  { id: 'code-or-id', label: 'A code, an ID or a pairing string' },
+const CONTEXTS: Array<{ id: DigitContext; labelKey: string }> = [
+  { id: 'user-content', labelKey: 'platform.direction.context.user-content' },
+  { id: 'ui-counter', labelKey: 'platform.direction.context.ui-counter' },
+  { id: 'code-or-id', labelKey: 'platform.direction.context.code-or-id' },
 ]
 
 export function PlatformDirectionPanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<DirectionCase>(() => defaultDirectionCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -43,22 +46,19 @@ export function PlatformDirectionPanel() {
 
   return (
     <Panel
-      title="A right-to-left interface"
+      title={t('platform.direction.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.copy.summary')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does with direction, digits and a language change, and the rule
-        behind each answer. Nothing here is stored, sent, or changed.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.direction.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Digits for</span>
+          <span className="text-tertiary">{t('platform.direction.digitsFor')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.context}
@@ -71,13 +71,13 @@ export function PlatformDirectionPanel() {
           >
             {CONTEXTS.map((context) => (
               <option key={context.id} value={context.id}>
-                {context.label}
+                {t(context.labelKey)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Interface numerals</span>
+          <span className="text-tertiary">{t('platform.direction.localeNumerals')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.localeNumerals}
@@ -87,7 +87,7 @@ export function PlatformDirectionPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">A number, as typed</span>
+          <span className="text-tertiary">{t('platform.direction.numberInput')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.numberInput}
@@ -108,11 +108,9 @@ export function PlatformDirectionPanel() {
         ))}
       </dl>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.copy.clipboard')}</Callout>
       ) : null}
     </Panel>
   )
