@@ -58,5 +58,10 @@
     "file": "apps/web/src/components/community/SharedCoursePanel.tsx",
     "text": "preview.language ? languageName(preview.language, t.locale) : null,",
     "reason": "A ternary expression passed as a prop value, not copy: both arms are code - a call into languageName and a null - and the heuristic reads the spaced question mark and colon as a sentence. Nothing on this line is a string a person reads."
+  },
+  {
+    "file": "apps/web/src/components/capture/CaptureSettingsPanel.tsx",
+    "text": "...row(key, value, consequence, undefined, labelText),",
+    "reason": "Not a sentence: the scanner matched a spread of the row(...) helper call inside the base() arrow in #5785. The visible strings in that call are parameters, not copy. Delete this entry when the line stops matching."
   }
 ]
