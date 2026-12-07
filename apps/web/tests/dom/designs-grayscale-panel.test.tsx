@@ -77,9 +77,12 @@ describe('GrayscalePanel', () => {
   })
 
   it('says the check failed instead of staying silent about a check nobody answered', () => {
-    render(<GrayscalePanel t={en} facts={null} on error={new Error('offline')} onToggle={() => {}} />)
+    render(
+      <GrayscalePanel t={en} facts={null} on error={new Error('offline')} onToggle={() => {}} />,
+    )
     const failure = screen.getByTestId('localized-load-failure')
     expect(failure.textContent).toMatch(/couldn't load the colour check/i)
-    expect(screen.queryByText('No two status colours collide once colour is removed.')).toBeNull()
+    // The panel's own translator, so the sentence is read from the catalog rather than typed here.
+    expect(screen.queryByText(en('design.grayscale.none'))).toBeNull()
   })
 })
