@@ -94,6 +94,8 @@ registerLaneCatalogs({
     "l9.preview.enrol": "Enrol",
     "l9.preview.enrol.hint": "You need an account to enrol. You will come back to this course.",
     "l9.preview.error": "Could not load this preview. Try again in a moment.",
+    "l9.preview.facts": "{level} · {language} · {hours} hours",
+    "l9.preview.facts.noHours": "{level} · {language} · {hours}",
     "l9.preview.hours.none": "no time estimate",
     "l9.preview.language.none": "Language not stated",
     "l9.preview.level.none": "Level not stated",

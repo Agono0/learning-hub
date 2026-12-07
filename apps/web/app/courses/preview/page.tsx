@@ -85,11 +85,17 @@ function Preview() {
             </h1>
             {preview.subtitle ? <p className="text-sm text-secondary">{preview.subtitle}</p> : null}
             <p className="text-xs text-tertiary" data-testid="preview-facts">
-              {t.t(preview.estHours == null ? 'l9.preview.facts.noHours' : 'l9.preview.facts', {
-                level: preview.level ?? t.t('l9.preview.level.none'),
-                language: preview.language ?? t.t('l9.preview.language.none'),
-                hours: preview.estHours == null ? t.t('l9.preview.hours.none') : preview.estHours,
-              })}
+              {preview.estHours == null
+                ? t.t('l9.preview.facts.noHours', {
+                    level: preview.level ?? t.t('l9.preview.level.none'),
+                    language: preview.language ?? t.t('l9.preview.language.none'),
+                    hours: t.t('l9.preview.hours.none'),
+                  })
+                : t.t('l9.preview.facts', {
+                    level: preview.level ?? t.t('l9.preview.level.none'),
+                    language: preview.language ?? t.t('l9.preview.language.none'),
+                    hours: preview.estHours ?? 0,
+                  })}
             </p>
           </header>
 
