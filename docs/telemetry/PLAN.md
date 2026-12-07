@@ -332,6 +332,7 @@ the owner has to make rather than one this PR takes.
 | CLI | source map inject/upload | Phase B | — | none |
 | Grafana data source | GlitchTip as a Grafana source | **not used**: it needs Grafana, which is another 200 MB service on a box that has none to give (section 10) | — | no |
 | GitLab error tracking | GlitchTip as GitLab's error backend | **out**: the repo is on GitHub | — | no |
+| Session tracking / release health | GlitchTip's own SDK guidance says to set `auto_session_tracking = false` because GlitchTip does not support session tracking | **not used**, and the crash-free rate is computed from our own counts (section 10) rather than asked of the tool. GlitchTip is Sentry-protocol compatible, not Sentry feature-compatible; nothing in this plan assumes parity | — | none |
 | Event quota / retention controls | per-org event limits and retention | set retention to 30 days, and a per-project event cap as the brake (arithmetic in section 8) | owner | none |
 
 ### 3.5 The worker's GitHub sink is removed (C5)
@@ -445,23 +446,53 @@ he deploys.
 | Segments | saved filters over any report | "mobile", "ar", "beta" | owner, in UI | none |
 | Cohorts | grouped visitors, v3.0+ | signup-week cohorts | owner, in UI | none |
 | Boards | dashboards of report widgets, v3.1+ | three boards: acquisition, learning loop, reliability | owner, in UI | none |
-| Share links | public read-only dashboard URL | one link for `bro`'s lane, one for him | owner, in UI | none |
+| Share links | public read-only dashboard URL | **off by default.** A share link publishes aggregate numbers to anyone holding it, which is a decision the owner makes when he wants one, not a default this plan turns on | owner, in UI | none |
 | UTM / campaigns | source/medium/campaign from the URL | only if he runs a campaign; the app has no marketing site yet | owner | none |
 | Referrers | where visits came from | inbound links to public pages (`/share/*`, `/embed/*`) | nobody | none |
 | Revenue + attribution | attach a value to an event, attribute it | `subscription.changed` with plan + amount bucket; attribution only if a campaign exists | code + owner | none |
-| Session replays | recorded DOM sessions, self-hosted v3.1+ | **not in Phase A.** It is a recorder in the client bundle (size), a storage bill on his Postgres, and a PII surface (input masking) that deserves its own review | owner | needs disk |
-| Heatmaps | click/scroll maps, v3.2+ | **not in Phase A**, same reason as replays | owner | needs disk |
+| Session replays | recorded DOM sessions, **included in self-hosted v3.1+** | **off by default** and not in Phase A: it is a recorder in the client bundle (size), a storage bill on his Postgres, and the one feature here that captures content. Enabled only after the exclusion test in 5.4 passes and he says yes | owner | needs disk |
+| Heatmaps | click/scroll maps, **included in self-hosted v3.2+** | **off by default**, same gate as replays: a heatmap is aggregate, but the recorder that feeds it is not | owner | needs disk |
 | Links | short links + click tracking | **not used**: no outbound campaign links exist | — | none |
 | Pixels | 1x1 tracking pixel | **not used**: same | — | none |
 | Email reports | scheduled report emails | **out**: Cloud only, and cloud is excluded by the owner's rule | — | — |
 | API | read data programmatically | used by nothing in this PR; the owner's escape hatch for a question the UI cannot answer | owner | none |
-| MCP | query Umami from an AI client | **out of scope** (a reader; v3.4+, disabled by default) | — | none |
+| MCP | query Umami from an AI client | **out of scope** for now. Included in self-hosted v3.4+ and off by default; it is a reader, and turning it on is his call | — | none |
 | Teams | members and roles | one member | owner | none |
 | Distinct IDs | identify a visitor | **not used in Phase A** (section 5.2) | — | none |
 | Tags | group events by a label, v2.11+ | **not used**: one deployment, nothing to A/B | — | none |
 | Performance | Core Web Vitals per page | section 4 | code | none |
 | Error tracking | JS errors into Umami, v3.5+ | **off on purpose**: errors go to GlitchTip. Two error sinks is two places to look and one of them will be wrong | — | none |
 | Filters + compare | date ranges, comparison | day-over-day on the boards | nobody | none |
+
+### 5.4 Wired is not the same as allowed to collect
+
+Two different questions, and this plan keeps them apart on purpose. "Wired" means the code path
+exists and can be proven with synthetic data on a machine that has no real person on it. "Allowed"
+means real people's data may flow through it. Every surface below has both, and the second one is
+the owner's switch, not a default.
+
+| Surface | Wired and verifiable with synthetic data | Allowed to collect real data |
+| --- | --- | --- |
+| Pageviews | yes, this PR | yes |
+| The eight business events (section 6) | yes, this PR | yes: counts, enums and bucketed durations only |
+| Web vitals | yes, this PR | yes |
+| GlitchTip errors | yes, this PR (synthetic errors only) | yes, behind `crashMode` |
+| Transactions | yes, at 1% | yes |
+| Session replay | no | **no, off by default** |
+| Heatmaps | no | **no, off by default** |
+| Analytics share links | n/a | **no, off by default** |
+| Anything that captures private content | no | **no** |
+
+**The gate for anything in the second group turning on.** Before a content-capturing surface is
+enabled, there has to be a test that shows the payload does not contain the things this app is
+most careful about: the vault, notes, credentials, message text, card text, and the workspace id.
+A sentence in a document saying "we exclude them" is not the gate; a test that builds a payload
+from a page containing a vault item, a note and a token, and asserts none of their contents appear
+anywhere in the serialized payload, is. Until that test exists, replay and heatmaps stay off, and
+the setting that would turn them on does not ship.
+
+This is also why the Umami feature table above marks replay, heatmaps and share links as included
+in the self-hosted platform but off here: the capability is not the permission.
 
 ---
 
@@ -604,6 +635,11 @@ of the four "cannot do" items are not gaps. What is genuinely missing:
 - **PostHog, self-hosted**: product analytics with SQL, funnels, replay and flags in one — excluded
   because its self-hosted stack is ~37 containers and tens of GB of RAM, which is more than the
   entire Heroku account he has, by an order of magnitude.
+- **Sentry feature parity**: GlitchTip speaks the Sentry protocol, not the Sentry feature set.
+  Its SDK guidance says to switch off automatic session tracking because it is unsupported, so
+  release health, session counts and crash-free sessions are not asked of it; they come from our
+  own counts (this section). Anywhere this plan needs a number GlitchTip does not have, it says so
+  rather than assuming the protocol implies the feature.
 - **Sentry, self-hosted**: the reference error tracker — excluded because its self-hosted stack
   (Kafka, ClickHouse, Redis, ~16+ containers) does not fit either; GlitchTip is the small
   reimplementation of the same protocol, which is why it was chosen.
@@ -707,8 +743,9 @@ directions.
 worker forwarding to GlitchTip instead of GitHub (or both); `user.id` / distinct id once the owner
 decides; the `privacy.analytics.mode` setting with its switch; native crash reporting.
 
-**Phase C — only if he asks.** Session replays and heatmaps (disk + masking review); the
-`telemetry_events` table and psql dashboards; uptime monitor on a real health route.
+**Phase C — only if he asks.** Session replays and heatmaps, and only after the exclusion test in
+5.4 exists and passes (disk + masking review + that test); the `telemetry_events` table and psql
+dashboards; uptime monitor on a real health route; a share link, if he wants one.
 
 ---
 
