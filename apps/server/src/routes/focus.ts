@@ -10,23 +10,23 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createDistractionApp, listDistractionApps } from '@learning-hub/db/repos/focus-extras'
 import {
   abandonFocusSession,
   cancelMaxFocusEarlyExit,
   confirmMaxFocusEarlyExit,
-  createDistractionApp,
   finishFocusSession,
   frictionByTrigger,
   getActiveFocusLock,
   getOpenFocusSession,
-  listDistractionApps,
   listRecentFocusSessions,
   requestMaxFocusEarlyExit,
   startFocusSession,
   startMaxFocusSession,
   sumFocusMinutes,
-} from '@learning-hub/db'
-import { dayKey, focusExitActionSchema, maxFocusStartSchema } from '@learning-hub/core'
+} from '@learning-hub/db/repos/focus-lock'
+import { focusExitActionSchema, maxFocusStartSchema } from '@learning-hub/core/focus-lock/index'
+import { dayKey } from '@learning-hub/core/streaks'
 import { ApiError, jsonError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 

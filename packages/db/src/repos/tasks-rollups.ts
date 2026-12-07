@@ -2,7 +2,7 @@
  * Read-side task rollups shared by the CLI and MCP (the web handlers /api/tasks-worklog and
  * /api/tasks-finish-day compute the same shapes inline).
  */
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { getTaskItem, listTaskItems, listTimeLogs, runArchivePass, sumTimeLogs } from './tasks'
 
 export interface WorklogRollup {

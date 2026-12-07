@@ -13,7 +13,7 @@
  * (410 Gone) subscriptions are removed.
  */
 import { sendNotification, setVapidDetails } from 'web-push'
-import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db'
+import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db/repos/reminders'
 import {
   deliverPush,
   isPushConfigured as pushConfigured,

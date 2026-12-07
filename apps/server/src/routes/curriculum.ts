@@ -7,17 +7,11 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import {
-  LOCAL_LEARNER,
-  courseRecords,
-  deleteCourse,
-  exportCurriculum,
-  getCourseOverview,
-  importCurriculum,
-  listCourses,
-  lifecycleOf,
-  listCoursePrerequisites,
-} from '@learning-hub/db'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
+import { listCoursePrerequisites } from '@learning-hub/db/repos/course-dependencies'
+import { deleteCourse, exportCurriculum, importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { getCourseOverview, listCourses } from '@learning-hub/db/repos/learning'
+import { courseRecords, lifecycleOf } from '@learning-hub/db/repos/lifecycle'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { lhcfCourseSchema, lhcfStats } from '@learning-hub/core/curriculum'
 import { ApiError, sendJson, readJson, readQuery } from '../http'

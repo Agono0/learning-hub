@@ -66,7 +66,7 @@ function base64ToBytes(base64: string): Uint8Array {
 /** DB-backed implementation: base64 bytes in the images.data column. */
 export class DbImageStore implements ImageStore {
   async put(bytes: Uint8Array, ext: string, mime: string): Promise<{ id: string; rowId: number }> {
-    const { createImage } = await import('@learning-hub/db')
+    const { createImage } = await import('@learning-hub/db/repos/images')
     const cleanExt = ext.replace(/[^a-z0-9]/gi, '').toLowerCase() || 'png'
     const id = `${globalThis.crypto.randomUUID()}.${cleanExt}`
     const row = createImage({
@@ -78,7 +78,7 @@ export class DbImageStore implements ImageStore {
   }
 
   async get(id: string): Promise<StoredImage | null> {
-    const { getImageByFilename } = await import('@learning-hub/db')
+    const { getImageByFilename } = await import('@learning-hub/db/repos/images')
     const row = getImageByFilename(id)
     if (!row) return null
     if (row.data) return { bytes: base64ToBytes(row.data), contentType: row.mime }
@@ -95,7 +95,8 @@ export class NodeFsImageStore implements ImageStore {
   async put(bytes: Uint8Array, ext: string, mime: string): Promise<{ id: string; rowId: number }> {
     const { mkdir, writeFile } = await import('node:fs/promises')
     const path = await import('node:path')
-    const { createImage, resolveImagesDir } = await import('@learning-hub/db')
+    const { createImage } = await import('@learning-hub/db/repos/images')
+    const { resolveImagesDir } = await import('@learning-hub/db/paths')
     const id = `${globalThis.crypto.randomUUID()}.${ext}`
     const dir = resolveImagesDir()
     await mkdir(dir, { recursive: true })
@@ -112,7 +113,8 @@ export class NodeFsImageStore implements ImageStore {
   async get(id: string): Promise<StoredImage | null> {
     const { readFile } = await import('node:fs/promises')
     const path = await import('node:path')
-    const { getImageByFilename, resolveImagesDir } = await import('@learning-hub/db')
+    const { getImageByFilename } = await import('@learning-hub/db/repos/images')
+    const { resolveImagesDir } = await import('@learning-hub/db/paths')
     // The registry row is authoritative for the content type (row.mime).
     const row = getImageByFilename(id)
     if (!row) return null

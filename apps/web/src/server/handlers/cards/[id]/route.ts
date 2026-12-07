@@ -139,7 +139,8 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
     tx.delete(cards).where(eq(cards.id, cardId)).run()
   })
   if (existing) {
-    const { computeRecordNaturalKey, recordDeletionTombstone } = await import('@learning-hub/db')
+    const { computeRecordNaturalKey } = await import('@learning-hub/db/sync')
+    const { recordDeletionTombstone } = await import('@learning-hub/db/repos/sync-meta')
     const nk = computeRecordNaturalKey('cards', {
       deck_id: existing.deckId,
       source_key: existing.sourceKey,
