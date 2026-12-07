@@ -19,6 +19,12 @@ describe('studios routes refuse an unknown id', () => {
     ['/cognitive/anchored/deck', 'caseId', {}],
     ['/cognitive/contrasting/evaluate', 'setId', {}],
     ['/cognitive/contrasting/deck', 'setId', {}],
+    ['/cognitive/collaborative/partner', 'scenarioId', {}],
+    ['/cognitive/collaborative/evaluate', 'scenarioId', {}],
+    ['/cognitive/collaborative/deck', 'scenarioId', {}],
+    ['/cognitive/system-dynamics/simulate', 'scenarioId', {}],
+    ['/cognitive/system-dynamics/evaluate', 'scenarioId', {}],
+    ['/cognitive/system-dynamics/deck', 'scenarioId', {}],
   ]
 
   it.each(cases)('%s answers 404 for an unknown %s', async (path, field, rest) => {

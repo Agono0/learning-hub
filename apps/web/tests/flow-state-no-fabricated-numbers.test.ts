@@ -31,7 +31,14 @@ describe('#5083 the flow card and its endpoints use only what was stated', () =>
     expect(src).not.toContain('averageLatencyMs')
     expect(src).not.toContain('cardsAnswered')
     expect(src).toContain('latencyKnown')
-    expect(src).toContain('not on measured review data')
+    // The line is the catalog's now, not a literal in the panel (#6012): the card is translated
+    // whole, so the sentence a reader sees lives in s54-hud-keys. The requirement is unchanged -
+    // the card says the values are hand set - so this checks both halves: the panel asks for the
+    // key, and the key still says it.
+    expect(src).toContain("t('s54.flowstate.handSet')")
+    expect(read('../../packages/core/src/i18n/catalogs/lanes/s54-hud-keys.ts')).toContain(
+      'not on measured review data',
+    )
   })
 
   it('neither handler builds telemetry the caller did not send', () => {

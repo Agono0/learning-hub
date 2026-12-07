@@ -661,6 +661,7 @@ export const ar: Record<string, string> = {
     'حُذف نص الحمولة المخزّن بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
+  'l7.wmg.retry': 'حاول مرة أخرى',
   'l7.forms.publish.action': 'نشر النموذج',
   'l7.forms.publish.close.action': 'إغلاق النموذج',
   'l7.forms.publish.reopen.action': 'إعادة فتح النموذج',

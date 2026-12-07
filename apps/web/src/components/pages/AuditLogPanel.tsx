@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { Button } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { AUDIT_ACTIONS, type AuditAction } from '@learning-hub/core/pages/audit'
 import type { Translate } from './SuggestionPanel'
@@ -20,6 +21,7 @@ const FALLBACK: Record<string, string> = {
   'audit.by': 'by {actor}',
   'audit.detail': 'Detail: {detail}',
   'audit.failed': 'The activity could not be read.',
+  'audit.retry': 'Try again',
   'audit.filter': 'Show only',
   'audit.all': 'Everything',
 }
@@ -149,9 +151,14 @@ export function AuditLogPanel({
 
   if (failed)
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
-        {translate('audit.failed')}
-      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+          {translate('audit.failed')}
+        </p>
+        <Button variant="secondary" onClick={() => void load()}>
+          {translate('audit.retry')}
+        </Button>
+      </div>
     )
   return <AuditLogView entries={entries} filter={filter} onFilterChange={setFilter} t={translate} />
 }

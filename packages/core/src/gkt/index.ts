@@ -7,26 +7,28 @@
  *    to pinpoint prerequisite bottlenecks.
  * 3. Topological sorting and cycle prevention.
  */
-import { z } from 'zod'
+/** One knowledge-graph node with its Bayesian Knowledge Tracing parameters. */
+export interface GktNode {
+  id: string
+  title: string
+  courseId?: number
+  /** Mastery, 0.001-0.999. */
+  masteryProb: number
+  /** Slip, 0.01-0.4. */
+  slipProb: number
+  /** Guess, 0.01-0.5. */
+  guessProb: number
+  /** Transit, 0.01-0.5. */
+  transitProb: number
+  lastAssessedAt?: string
+}
 
-export const gktNodeSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  courseId: z.number().int().positive().optional(),
-  masteryProb: z.number().min(0.001).max(0.999).default(0.1),
-  slipProb: z.number().min(0.01).max(0.4).default(0.1),
-  guessProb: z.number().min(0.01).max(0.5).default(0.2),
-  transitProb: z.number().min(0.01).max(0.5).default(0.15),
-  lastAssessedAt: z.string().optional(),
-})
-export type GktNode = z.infer<typeof gktNodeSchema>
-
-export const gktEdgeSchema = z.object({
-  prerequisiteId: z.string().min(1),
-  dependentId: z.string().min(1),
-  weight: z.number().min(0.1).max(1.0).default(1.0),
-})
-export type GktEdge = z.infer<typeof gktEdgeSchema>
+/** A prerequisite edge, weighted 0.1-1. */
+export interface GktEdge {
+  prerequisiteId: string
+  dependentId: string
+  weight: number
+}
 
 export interface GktUpdateEvent {
   nodeId: string
