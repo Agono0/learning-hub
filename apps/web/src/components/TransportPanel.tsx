@@ -151,7 +151,18 @@ export function TransportPanel({
   if (info.isError || !info.data?.ok) {
     return (
       <div role="status" className="text-xs text-status-warning-text">
-        {info.data?.error ?? t('transport.loadFailed')}
+        <span>{info.data?.error ?? t('transport.loadFailed')}</span>
+        {/* A server that answered `ok: false` gave its own reason, which is an answer and not a
+            failed read; only a read that never answered gets the retry. */}
+        {info.isError ? (
+          <button
+            type="button"
+            className="ms-2 min-h-9 rounded-lg border border-current/30 px-2"
+            onClick={() => void info.refetch()}
+          >
+            {t('transport.retry')}
+          </button>
+        ) : null}
       </div>
     )
   }

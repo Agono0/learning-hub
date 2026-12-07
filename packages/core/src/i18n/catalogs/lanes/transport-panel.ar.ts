@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'transport.loading': 'جارٍ تحميل الموجّه…',
   'transport.loadFailed': 'تعذّر تحميل حزمة الموجّه.',
+  'transport.retry': 'حاول مرة أخرى',
   'transport.title': 'نقل الموجّه — {title}',
   'transport.copy': 'نسخ الحزمة',
   'transport.copyHint': 'انسخ حزمة JSON والصقها في أي روبوت محادثة',
