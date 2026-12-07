@@ -5,7 +5,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'security.title': 'Security',
   'security.intro':
     'Who can reach this workspace and what they must prove to get in. Changes apply to members at their next sign-in.',
   'security.adminOnly':

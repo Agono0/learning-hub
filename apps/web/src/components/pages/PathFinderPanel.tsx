@@ -134,7 +134,7 @@ export function PathFinderView({
           </select>
         </label>
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           className="size-5"

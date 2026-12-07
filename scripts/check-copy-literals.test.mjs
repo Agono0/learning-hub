@@ -9,11 +9,13 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   catalogStrings,
+  isCopyShaped,
   literalsIn,
   motionCopyFindings,
   newFindings,
   siteKey,
   staleEntries,
+  uncomparableRange,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
@@ -181,7 +183,7 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
-import { GateError, changedTestLines } from './check-copy-literals.mjs'
+import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
 
 const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
 
@@ -254,6 +256,82 @@ test('--base HEAD sees the working tree, and an unreachable base fails loudly', 
   assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
 })
 
+test('a base that resolves to HEAD on a clean tree is refused, because the range would be empty', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-clean-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  assert.match(
+    uncomparableRange(diffRange('HEAD', dir), dir),
+    /cannot verify against HEAD: it resolves to HEAD and the working tree is clean/,
+  )
+})
+
+test('a base that resolves to HEAD is still compared when the working tree has a change', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-dirty-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'added'\n")
+  assert.equal(uncomparableRange(diffRange('HEAD', dir), dir), null)
+  assert.deepEqual([...changedTestLines('HEAD', dir).get('packages/core/tests/a.test.ts')], [2])
+})
+
+test('a base that is a real commit is never refused, however clean the tree', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-first-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const first = git('rev-parse', 'HEAD').toString().trim()
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('commit', '-q', '-am', 'two')
+  assert.equal(uncomparableRange(diffRange(first, dir), dir), null)
+})
+
+test('the range a run compares is named: base, merge base and HEAD (#3944)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-range-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const first = git('rev-parse', 'HEAD').toString().trim()
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('commit', '-q', '-am', 'two')
+  const head = git('rev-parse', 'HEAD').toString().trim()
+
+  assert.deepEqual(diffRange(first, dir), {
+    base: first,
+    baseSha: first,
+    mergeBase: first,
+    head,
+    worktree: false,
+  })
+  assert.deepEqual(diffRange('HEAD', dir), {
+    base: 'HEAD',
+    baseSha: head,
+    mergeBase: head,
+    head,
+    worktree: true,
+  })
+  assert.throws(() => diffRange('no-such-ref', dir), GateError)
+})
+
 test('the baseline can only shrink: every entry counts against the ceiling', async () => {
   const { BASELINE_CEILING, BASELINE_PATH } = await import('./check-copy-literals.mjs')
   const { readFileSync } = await import('node:fs')
@@ -277,4 +355,150 @@ test('--seed-rendered refuses to run on a baseline that has entries', async () =
     out = String(error.stdout)
   }
   assert.match(out, /taken once/)
+})
+
+// --migrate-keys reports how many baseline entries it had to drop, and used to exit 0 while doing
+// it, so a migration that lost 50 entries read as a clean one (#3941). The baseline is a path so
+// this runs the real CLI against a fixture instead of the tree's own file.
+const runMigrate = (baselinePath) => {
+  try {
+    return {
+      code: 0,
+      out: execFileSync(
+        'node',
+        ['scripts/check-copy-literals.mjs', '--migrate-keys', '--baseline', baselinePath],
+        { encoding: 'utf8', cwd: join(import.meta.dirname, '..') },
+      ),
+    }
+  } catch (error) {
+    return { code: error.status, out: String(error.stdout) }
+  }
+}
+
+test('--migrate-keys exits non-zero when an entry cannot be mapped', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-migrate-'))
+  const baseline = join(dir, 'baseline.json')
+  writeFileSync(
+    baseline,
+    JSON.stringify({ 'tests/a.test.ts:1|a literal no catalog carries': 'some.key' }),
+  )
+  const { code, out } = runMigrate(baseline)
+  assert.equal(code, 1)
+  assert.match(out, /1 could not be mapped/)
+  assert.match(out, /unmapped: tests\/a\.test\.ts:1\|a literal no catalog carries/)
+})
+
+test('--migrate-keys exits 0 when every entry maps to a catalog key', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-migrate-ok-'))
+  const baseline = join(dir, 'baseline.json')
+  const [text] = [...catalogs.keys()]
+  writeFileSync(
+    baseline,
+    JSON.stringify({ [`packages/core/tests/a.test.ts:1|${text}`]: 'some.key' }),
+  )
+  const { code, out } = runMigrate(baseline)
+  assert.equal(code, 0)
+  assert.match(out, /migrated 1 entries to catalog keys/)
+})
+
+// A piece of a rendering, and a regex over one, are copy literals too (#3941).
+test('a fragment of a rendering is found, and one that is mostly argument is not', async () => {
+  const { fragmentHit, MIN_FIXED } = await import('./lib/copy-templates.mjs')
+  const idx = buildRenderedIndex([
+    { pair: 'cat.ts:overdue', value: 'Overdue by {days} days. Pay now to keep the course.' },
+  ])
+  assert.equal(fragmentHit(idx, 'Overdue by 3 days').pair, 'cat.ts:overdue')
+  // The argument is more than 40% of the literal: a sentence the test invented around one value.
+  assert.equal(fragmentHit(idx, '3 days'), undefined)
+  // Under MIN_FIXED fixed characters, the same floor a whole rendering has to clear.
+  const thin = buildRenderedIndex([{ pair: 'cat.ts:thin', value: '{n} items' }])
+  assert.equal(fragmentHit(thin, '3 items'), undefined)
+  assert.ok(MIN_FIXED >= 12)
+})
+
+test('a regex literal over catalog copy is read as a fragment', async () => {
+  const { fragmentHit, regexText } = await import('./lib/copy-templates.mjs')
+  const idx = buildRenderedIndex([
+    { pair: 'cat.ts:overdue', value: 'Overdue by {days} days. Pay now to keep the course.' },
+  ])
+  const text = regexText('^Overdue by \\d+ days\\.$')
+  assert.equal(fragmentHit(idx, text).pair, 'cat.ts:overdue')
+  assert.ok(!text.includes('^') && !text.includes('$'))
+})
+
+test('literalsIn returns a regex literal next to the string literals', () => {
+  const found = literalsIn('expect(screen.getByText(/Overdue by \\d+ days/)).toBeTruthy()\n')
+  const regex = found.find((f) => f.regex)
+  assert.ok(regex)
+  assert.equal(regex.raw, '/Overdue by \\d+ days/')
+})
+
+test('newFindings reports a fragment assertion, keyed on the catalog pair', () => {
+  const rendered = tpl('Overdue by {days} days. Pay now to keep the course.')
+  const src = "expect(row).toContain('Overdue by 3 days')\n"
+  const found = newFindings('tests/x.test.ts', src, new Map(), {}, undefined, rendered)
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'some.key')
+  assert.equal(
+    newFindings(
+      'tests/x.test.ts',
+      src,
+      new Map(),
+      { 'cat.ts:some.key|tests/x.test.ts': 'some.key' },
+      undefined,
+      rendered,
+    ).length,
+    0,
+  )
+})
+
+test('a surface string module is indexed beside the shared catalogs', async () => {
+  const { englishTemplates } = await import('./check-copy-literals.mjs')
+  const root = mkdtempSync(join(tmpdir(), 'cl-surface-'))
+  mkdirSync(join(root, 'packages/core/src/i18n/catalogs'), { recursive: true })
+  mkdirSync(join(root, 'apps/web/src/components/pages'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/components/pages/aliases-strings.ts'),
+    "export const ALIAS_STRINGS = {\n  en: {\n    title: 'Other names for this page',\n    limit: 'Up to {n} other names for one page.',\n  },\n  ar: {\n    title: 'أسماء أخرى لهذه الصفحة',\n  },\n}\n",
+  )
+  const values = englishTemplates(root).map((e) => e.value)
+  assert.ok(values.includes('Up to {n} other names for one page.'))
+  assert.ok(values.includes('Other names for this page'))
+  assert.ok(!values.some((v) => /[\u0600-\u06FF]/.test(v)))
+})
+
+// A literal has to look like copy before it is compared with anything (#3941).
+test('the shape floor drops a punctuation-only literal', () => {
+  assert.equal(isCopyShaped('*'), false)
+  assert.equal(isCopyShaped('%'), false)
+  assert.equal(isCopyShaped(', '), false)
+})
+
+test('the shape floor drops a single short word', () => {
+  assert.equal(isCopyShaped('Continue'), false)
+  assert.equal(isCopyShaped('Settings'), false)
+  assert.equal(isCopyShaped('Continue?'), false)
+})
+
+test('the shape floor keeps a single long token with a letter in it', () => {
+  assert.equal(isCopyShaped('Notifications'), true)
+  assert.equal(isCopyShaped('Notifications!'), true)
+})
+
+test('the shape floor keeps a two-word phrase', () => {
+  assert.equal(isCopyShaped('Overdue by'), true)
+  assert.equal(isCopyShaped('No backup yet'), true)
+})
+
+test('the shape floor keeps a fragment assertion', () => {
+  const rendered = tpl('Overdue by {days} days. Pay now to keep the course.')
+  const found = newFindings(
+    'tests/x.test.ts',
+    "expect(row).toContain('Overdue by 3 days')\n",
+    new Map(),
+    {},
+    undefined,
+    rendered,
+  )
+  assert.equal(found.length, 1)
 })

@@ -79,7 +79,7 @@ export function ArabicFontPicker() {
 
       <div className="rounded-lg border border-line p-4" data-testid="arabic-font-preview">
         <p className="mb-2 text-xs text-tertiary">
-          {t('settings.appearance.arabicFace.previewLabel')}
+          {t('settings.appearance.arabicFace.previewLabel', { percent: 150 })}
         </p>
         <p
           dir="rtl"

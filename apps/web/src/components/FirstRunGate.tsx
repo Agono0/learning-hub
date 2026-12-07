@@ -13,13 +13,16 @@
  *   from the CLI or from a paired device is presented. Nothing here creates an owner for a
  *   network client.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from '@/lib/transport'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { useReadResult } from '@/lib/read-state'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { trackEvent } from '@/lib/analytics'
+import '@/ui/lane-catalogs/subsets/src-components--l5-owner-auth'
 
 interface SetupStatus {
   ownerInitialized: boolean
@@ -48,6 +51,9 @@ export function FirstRunScreen({
       await apiSend('/api/auth/setup', 'POST', {
         adoptActorId: status.hasExistingData && keep ? status.preAuthActorId : null,
       })
+      // The device now has an owner. The route offers no password or passkey, so the event says
+      // what actually happened rather than naming a method this screen does not have.
+      void trackEvent('signup.completed', '/setup', { method: 'device' })
       onDone()
     } catch (err) {
       setError(
@@ -112,16 +118,15 @@ export function FirstRunScreen({
 
 export function FirstRunGate() {
   const locale = useStoredSetting<string>('language.locale')
-  const [status, setStatus] = useState<SetupStatus | null>(null)
-
-  const check = useCallback(async () => {
-    try {
-      const s = await apiGet<SetupStatus>('/api/auth/setup')
-      setStatus(s.ownerInitialized ? null : s)
-    } catch {
-      setStatus(null)
-    }
-  }, [])
+  const { t } = useAppTranslator()
+  // A setup check that failed is not a set-up install. `null` means "render nothing", which is how
+  // the app shows itself, so a rejected read used to hand the front door to an install that may
+  // have no owner yet (#2995). Unknown stays unknown: the failure is drawn with a retry, and
+  // neither the app nor the set-up screen is shown until the read answers.
+  const setup = useReadResult(() => apiGet<SetupStatus>('/api/auth/setup'), 'setup', {
+    enabled: usesHubWorker,
+  })
+  const check = setup.reload
 
   useEffect(() => {
     if (usesHubWorker) void check()
@@ -136,6 +141,22 @@ export function FirstRunGate() {
     return () => window.removeEventListener(AUTH_REQUIRED_EVENT, onAuthRequired)
   }, [check])
 
-  if (!status) return null
-  return <FirstRunScreen status={status} locale={locale} onDone={() => window.location.reload()} />
+  if (setup.state.status === 'failed') {
+    return (
+      <LocalizedLoadFailure
+        error={setup.state.error}
+        what={t('l5auth.firstRun.title')}
+        onRetry={setup.reload}
+      />
+    )
+  }
+  // Loading, or an install with an owner: nothing to draw here.
+  if (setup.state.status !== 'ready' || setup.state.data.ownerInitialized) return null
+  return (
+    <FirstRunScreen
+      status={setup.state.data}
+      locale={locale}
+      onDone={() => window.location.reload()}
+    />
+  )
 }

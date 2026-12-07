@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l5c-permissions-audit": {
+    "auditTrail.actor.job": "scheduled job",
+    "auditTrail.actor.principal": "person",
+    "auditTrail.actor.system": "system",
+    "auditTrail.actor.token": "access key",
     "auditTrail.denials.banner": "{n, plural, zero {no refused attempts} one {# refused attempt} two {# refused attempts} few {# refused attempts} many {# refused attempts} other {# refused attempts}} to use {what} were recorded recently. Check who is asking.",
     "auditTrail.filters.apply": "Use {name}",
     "auditTrail.filters.delete": "Delete {name}",

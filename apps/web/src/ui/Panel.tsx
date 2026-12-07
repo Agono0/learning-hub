@@ -1,4 +1,5 @@
 import React, { type HTMLAttributes, type ReactNode } from 'react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { cx } from './cx'
 
 export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -14,7 +15,14 @@ export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   as?: 'section' | 'div'
 }
 
-/** A card surface (the global `.panel` style) with an optional title row. */
+/**
+ * A card surface with an optional title row, painted by the app's glass material.
+ *
+ * It used to carry the `.panel` class, which is the CSS pane: translucent, blurred, the same
+ * `--glass-*` tokens, but no refraction. The material is LiquidGlass through the `GlassPanel`
+ * adapter, so a pane built here now bends the field behind it like the /access reference page does.
+ * Radius 18 is what `.panel` gave (`--glass-radius`), so no call site's shape changes.
+ */
 export function Panel({
   title,
   description,
@@ -27,7 +35,7 @@ export function Panel({
 }: PanelProps) {
   const Tag = as
   return (
-    <Tag className={cx('panel space-y-3', className)} {...rest}>
+    <GlassPanel as={Tag} radius={18} className={cx('space-y-3 p-4', className)} {...rest}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {title && (
@@ -41,6 +49,6 @@ export function Panel({
       )}
       {description && <p className="text-sm text-secondary">{description}</p>}
       {children}
-    </Tag>
+    </GlassPanel>
   )
 }

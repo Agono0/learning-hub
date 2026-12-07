@@ -15,6 +15,7 @@ export const ar: Record<string, string> = {
   's6e.rules.suspend.hint':
     'الإيقاف يمنع العمل الجديد فقط. يستطيع الجميع القراءة والتصدير. لا يُرفع هنا إلا إيقاف طلبته أنت.',
   's6e.rules.refused': 'تم رفض الطلب.',
+  's6e.rules.wrongWorkspace': 'هذا الطلب يخص مساحة عمل أخرى. أعد تحميل الصفحة وحاول مرة أخرى.',
 
   's6e.rules.deletion.title': 'الحذف',
   's6e.rules.deletion.none': 'لا يوجد حذف مجدول.',
@@ -94,5 +95,8 @@ export const ar: Record<string, string> = {
   's6e.mail.resend': 'أرسله مرة أخرى',
   's6e.mail.resendLater': 'يمكن إعادة الإرسال من {at}.',
   's6e.mail.resendFailed': 'لم تُرسل الرسالة مرة أخرى.',
+  's6e.mail.newLink': 'أرسل رابطًا جديدًا',
+  's6e.mail.extend': 'أضف سبعة أيام',
+  's6e.mail.actionFailed': 'لم ينجح ذلك.',
   's6e.mail.expiry': 'حالة البريد لا تمدّد صلاحية الدعوة ولا تقصّرها.',
 }

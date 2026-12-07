@@ -59,7 +59,7 @@ async function readFacts(): Promise<FirstRunFacts | null> {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   let facts: FirstRunFacts | null = null
   try {
     facts = await readFacts()

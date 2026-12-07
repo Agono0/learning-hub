@@ -1,17 +1,19 @@
-// Run: tsx --test scripts/check-touch-targets.test.mjs (the rules it imports are TypeScript)
+// Run: node --test scripts/check-touch-targets.test.mjs (node strips the types in the rules it imports)
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { scan, slack } from './check-touch-targets.mjs'
 import {
   findSmallNativeInputs,
   findSmallTouchTargets,
   findTouchTargets,
 } from './touch-targets-rules.ts'
+
+const GATE = join(dirname(fileURLToPath(import.meta.url)), 'check-touch-targets.mjs')
 
 test('a file below its baseline is slack and a file at it is not', () => {
   assert.deepEqual(slack({ 'a.tsx': 2, 'b.tsx': 1 }, { 'a.tsx': 2, 'b.tsx': 3 }), [
@@ -58,9 +60,14 @@ test('a box made of padding around an icon is a finding', () => {
   assert.equal(found[0].kind, 'below-wcag-minimum')
 })
 
-test('a padded icon control that reaches the minimum is not a finding', () => {
+test('a padded icon control that reaches the WCAG minimum is still short of the coarse floor', () => {
   const src = '<button className="rounded-full p-1"><svg className="size-4" /></button>\n'
-  assert.deepEqual(findTouchTargets(src), [])
+  const found = findTouchTargets(src)
+  // 24px clears the WCAG minimum but not the 44px coarse floor, which is the same verdict main gives
+  // a fixed h-6 w-6 control. The padded box is measured; the kind is the coarse one.
+  assert.equal(found.length, 1)
+  assert.equal(found[0].px, 24)
+  assert.equal(found[0].kind, 'below-coarse-target')
 })
 
 // The gate's hint used to name `[@media(pointer:coarse)]:min-h-11` as the fix. The
@@ -158,4 +165,44 @@ test('--update lowers an entry without --allow-increase', () => {
   const result = run(dir, ['--update'])
   assert.equal(result.status, 0)
   assert.deepEqual(read(dir), { 'apps/web/x.tsx': 2 })
+})
+
+test('the gate runs under plain node, not only under tsx (#5185)', () => {
+  // The rules module imports a TypeScript file by path. A directory import with no extension made
+  // the process die before it read a single component, so the gate reported nothing, its suite died
+  // the same way, and the `node scripts/check-touch-targets.mjs --update` it tells people to run
+  // was the one command that could not run. A verdict line is the proof it reached the tree.
+  const run = spawnSync(process.execPath, [GATE], { encoding: 'utf8' })
+  const out = run.stdout + run.stderr
+  assert.doesNotMatch(out, /ERR_MODULE_NOT_FOUND/, out)
+  // A red gate prints its findings and a hint, a green one prints the verdict line. Either proves
+  // the process read the tree; an import failure would print neither.
+  assert.match(out, /touch targets|below-wcag-minimum|below-coarse-target/)
+})
+
+test('IconButton is credited for its own coarse sizing only when the call site leaves it alone', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-iconbutton-'))
+  // Padding only: the primitive's own [@media(pointer:coarse)]:h-11 w-11 is what makes this 44px,
+  // so a finding here would put a permanent baseline row on a control that is already compliant.
+  writeFileSync(
+    join(dir, 'bare.tsx'),
+    'export const A = () => <IconButton label="x" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A size prop: the primitive emits no coarse classes for lg, so the call site has to prove itself.
+  writeFileSync(
+    join(dir, 'lg.tsx'),
+    'export const B = () => <IconButton label="x" size="lg" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A box pinned at the call site: the primitive's coarse classes cannot be credited either.
+  writeFileSync(
+    join(dir, 'pinned.tsx'),
+    'export const C = () => <IconButton label="x" className="h-6 w-6">x</IconButton>\n',
+  )
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found)
+      .map((path) => path.split('/').pop())
+      .sort(),
+    ['lg.tsx', 'pinned.tsx'],
+  )
 })

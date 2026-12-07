@@ -33,7 +33,7 @@ export function WorldModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div className="dark fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
       <div className="relative w-full max-w-4xl h-[600px] bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/80 bg-slate-900/90 z-10">
@@ -50,7 +50,7 @@ export function WorldModal({
 
             <button
               onClick={() => setViewMode(viewMode === 'diorama' ? 'third_person' : 'diorama')}
-              className="btn-ghost border border-neutral-700 text-xs px-2.5 py-1.5 flex items-center gap-1 rounded-lg"
+              className="btn-ghost border border-neutral-700 text-xs px-2.5 py-1.5 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
             >
               <Maximize2 className="w-3.5 h-3.5 me-1" />
               {viewMode === 'diorama' ? 'Walk (WASD)' : 'Diorama'}

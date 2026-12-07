@@ -18,11 +18,11 @@ import {
   type PlaybackMemoryMap,
 } from '@learning-hub/core/blocks/playback'
 
-export const PLAYBACK_MEMORY_STORAGE_KEY = 'lh.editor.playback-positions'
+const PLAYBACK_MEMORY_STORAGE_KEY = 'lh.editor.playback-positions'
 /** How often a playing video writes its position. A pause always writes. */
 export const PLAYBACK_SAVE_INTERVAL_MS = 5000
 
-export function readPlaybackMemory(): PlaybackMemoryMap {
+function readPlaybackMemory(): PlaybackMemoryMap {
   try {
     return parsePlaybackMemory(window.localStorage.getItem(PLAYBACK_MEMORY_STORAGE_KEY))
   } catch {

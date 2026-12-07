@@ -23,7 +23,7 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface Snooze {
   id: number
@@ -80,7 +80,7 @@ export function SnoozeButtons({
           disabled={snooze.isPending}
           onClick={() => snooze.mutate(p)}
         >
-          {t(`notifications.snooze.${p}`, p === '3h' ? { hours: 3 } : undefined)}
+          {t(`notifications.snooze.${p}`, { hours: p === '3h' ? 3 : 1 })}
         </Button>
       ))}
       {msg ? (

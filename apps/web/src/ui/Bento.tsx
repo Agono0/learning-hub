@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { AuraSvg, type AuraShape } from '@/components/ui/card-aura'
 import { cx } from './cx'
 
@@ -40,8 +41,12 @@ export interface BentoTileProps extends Omit<HTMLAttributes<HTMLElement>, 'title
 }
 
 /**
- * A bento tile: a `.panel` surface with a pointer spotlight. The spotlight is hover feedback
+ * A bento tile: the app's glass material with a pointer spotlight. The spotlight is hover feedback
  * only (fine pointer, no reduced motion), so it carries no information and never moves layout.
+ *
+ * The material is LiquidGlass through `GlassPanel`, not the `.panel` class: the dashboard's tiles
+ * are the first thing the owner sees, and `.panel` blurs the field behind it without bending it.
+ * Radius 18 is what `.panel` gave, and `p-4` is the padding it carried, so a tile keeps its shape.
  */
 export function BentoTile({
   size = 'sm',
@@ -68,9 +73,11 @@ export function BentoTile({
     [onPointerMove],
   )
   return (
-    <Tag
+    <GlassPanel
+      as={Tag}
+      radius={18}
       className={cx(
-        'panel bento-tile',
+        'bento-tile p-4',
         `bento-${size}`,
         tall && 'bento-tall',
         hero && 'bento-hero',
@@ -89,6 +96,6 @@ export function BentoTile({
         <p className="mb-2 text-xs font-medium uppercase tracking-wider text-tertiary">{eyebrow}</p>
       )}
       {children}
-    </Tag>
+    </GlassPanel>
   )
 }

@@ -30,7 +30,7 @@ const schema = z.object({
 
 /** POST /api/marketplace/sound-packs/updates */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const listings = listAudioPackListings().map((l) => ({
     packId: l.packId,

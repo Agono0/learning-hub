@@ -147,7 +147,7 @@ function JournalPageInner() {
     queryFn: () => apiGet<ReflectionsResponse>(`/api/journal/reflections?weekStart=${weekStart}`),
   })
 
-  const entryForFormDate = entryQ.data?.entries.find((e) => e.date === formDate)
+  const entryForFormDate = entryQ.data?.entries?.find((e) => e.date === formDate)
 
   const clearForm = useCallback(() => {
     setMood(null)
@@ -161,7 +161,7 @@ function JournalPageInner() {
   // Prefill the stored entry of the day the form belongs to, while it holds nothing of its own.
   useEffect(() => {
     if (dirty || !entryQ.data) return
-    const stored = entryQ.data.entries.find((e) => e.date === formDate)
+    const stored = entryQ.data.entries?.find((e) => e.date === formDate)
     setMood(stored?.mood ?? null)
     setSmallWins(stored?.smallWins ?? '')
     setGratitude(stored?.gratitude ?? '')
@@ -385,9 +385,9 @@ function JournalPageInner() {
       ) : viewMode === 'metacognitive' ? (
         <MetacognitiveJournalStudio
           weeklyStats={{
-            totalReviews: weekly.data?.totals.reviews ?? 0,
-            totalFocusMinutes: weekly.data?.totals.focusMinutes ?? 0,
-            habitsDone: weekly.data?.totals.habitsDone ?? 0,
+            totalReviews: weekly.data?.totals?.reviews ?? 0,
+            totalFocusMinutes: weekly.data?.totals?.focusMinutes ?? 0,
+            habitsDone: weekly.data?.totals?.habitsDone ?? 0,
             moodAvg: weekly.data?.moodAvg ?? null,
           }}
           onSaveToJournal={async (text) => {
@@ -605,7 +605,7 @@ function JournalPageInner() {
           <div className="panel space-y-2">
             <p className="label">This week</p>
             <div className="grid grid-cols-7 gap-1 text-center">
-              {weekly.data?.days.map((d) => (
+              {(weekly.data?.days ?? []).map((d) => (
                 <div
                   key={d.date}
                   className={`rounded-lg p-2 ${d.date === today ? 'bg-indigo-600/15' : ''}`}
@@ -626,10 +626,10 @@ function JournalPageInner() {
             <KeyMetricRow
               columns={3}
               metrics={[
-                { label: 'Reviews', value: String(weekly.data?.totals.reviews ?? 0) },
-                { label: 'XP', value: String(weekly.data?.totals.xp ?? 0) },
-                { label: 'Focus min', value: String(weekly.data?.totals.focusMinutes ?? 0) },
-                { label: 'Habits', value: String(weekly.data?.totals.habitsDone ?? 0) },
+                { label: 'Reviews', value: String(weekly.data?.totals?.reviews ?? 0) },
+                { label: 'XP', value: String(weekly.data?.totals?.xp ?? 0) },
+                { label: 'Focus min', value: String(weekly.data?.totals?.focusMinutes ?? 0) },
+                { label: 'Habits', value: String(weekly.data?.totals?.habitsDone ?? 0) },
                 {
                   label: 'Mood avg',
                   value: weekly.data?.moodAvg != null ? String(weekly.data.moodAvg) : '—',

@@ -11,8 +11,9 @@
  */
 import { HtmlTooLargeError } from '../html-scan'
 
-/** A well-formed request that is too large is a 422, not a 400 and not a 500 (rule 5). */
-export const HTML_LIMIT_STATUS = 422
+/** A well-formed request that is too large is a 422, not a 400 and not a 500 (rule 5). Not exported:
+ * it is this module's own value, and the only reader was a test of the constant itself. */
+const HTML_LIMIT_STATUS = 422
 
 /** The two product-copy variants; wording changes go through UI copy review (rule 2). */
 export const HTML_LIMIT_MESSAGES = {

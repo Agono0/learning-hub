@@ -12,6 +12,7 @@ import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repo
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -28,7 +29,19 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceMember(principal, workspaceId)
-  return Response.json({ registry: WORKSPACE_SETTINGS, values: getWorkspaceSettings(workspaceId) })
+  // The registry and the workspace's current values are a settings read, so it asks the PRINCIPAL for
+  // `settings.workspace` (#4881). Membership alone was the only check here, and a key minted by the
+  // owner is a member.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
+  // A fixed setting has one value (#3811). A row a workspace stored before the value was fixed would
+  // otherwise show a number that no run reads, so the payload reports the effective value instead.
+  const fixed = new Map(
+    WORKSPACE_SETTINGS.filter((def) => def.fixedByPolicy).map((def) => [def.key, def.default]),
+  )
+  const values = getWorkspaceSettings(workspaceId).map((row) =>
+    fixed.has(row.key) ? { ...row, value: fixed.get(row.key) } : row,
+  )
+  return Response.json({ registry: WORKSPACE_SETTINGS, values })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
@@ -37,5 +50,11 @@ export const PATCH = withRoute(async (req: Request) => {
   // A body that names an actor must name the caller; one that does not gets the caller's own id,
   // so a screen never has to guess who it is.
   if (body.actorId) assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // `setWorkspaceSetting` asks the member row for `settings.workspace`, and a key minted by the owner
+  // carries the owner's role whatever scopes it was issued with, so that check always passes for a
+  // key (#4881). The principal is what the key was actually issued for.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // A settings write changes the workspace itself (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(setWorkspaceSetting({ ...body, actorId: body.actorId ?? principal.actorId }))
 })

@@ -19,7 +19,7 @@ import { requirePrincipal } from '@/lib/auth'
 let cached: UsageReport | null = null
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = Date.now()
 
   if (cached === null || shouldRefresh(cached.updatedAt, now)) {
@@ -43,7 +43,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** Rebuild now, for an admin who does not want to wait for the daily refresh. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   cached = null
   return Response.json({ ok: true, cleared: true })
 })

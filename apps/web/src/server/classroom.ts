@@ -16,8 +16,9 @@ import { markView } from '@learning-hub/db/repos/marks'
 import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
+import { requireKeyHolds } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
-import { courseActor, type CourseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
 
 const ROLE_OF_ROSTER = {
   owner: 'owner',
@@ -31,7 +32,7 @@ const ROLE_OF_ROSTER = {
  * refusal has to be an authorization decision, not a validation one.
  */
 export async function classroomCaller(req: Request): Promise<CourseActor> {
-  return courseActor(req)
+  return courseActor(req, 'content.read')
 }
 
 export function readCourseId(req: Request): number {
@@ -54,21 +55,19 @@ export async function classroomStaff(
   courseId: number,
   power: Power,
 ): Promise<ClassroomStaff> {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
+  // A roster row decides a person's role; a key is not a person on the roster, and a key minted by
+  // a rostered teacher would otherwise inherit that role without holding the staff capability.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  const role: Role | null = rostered
-    ? ROLE_OF_ROSTER[rostered]
-    : actor.role === 'publisher'
-      ? 'owner'
-      : null
-  if (role === null) {
-    throw new ApiError(
-      403,
-      'Only the teachers of this course can open this',
-      undefined,
-      'not_staff',
-    )
-  }
+  // Below a roster row there is only one caller left, and it is the owner: `courseActor` asks
+  // `requirePrincipal` for a capability and passes no `allowMember`, so no non-owner session ever
+  // arrives here, and a principal that arrives without a roster row is an unrostered publisher,
+  // which is the owner of every course. That is why there is no "not staff" refusal: it was a
+  // branch no credential could reach. If `courseActor` ever grows `allowMember: true`, a learner
+  // reaches this line, and the refusal has to come back in the same change that lets them in -
+  // mapping them to `owner` here would hand a learner the gradebook.
+  const role: Role = rostered ? ROLE_OF_ROSTER[rostered] : 'owner'
   if (!can(role, power)) {
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
   }

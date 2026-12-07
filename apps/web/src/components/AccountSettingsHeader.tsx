@@ -11,7 +11,7 @@
 import { PageHeader } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5e-principals'
 
 export function AccountSettingsHeader() {
   const locale = useStoredSetting<string>('language.locale')

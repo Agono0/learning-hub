@@ -12,6 +12,7 @@ import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { validateExamDate, withCountdown } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { examDatesWorkspace } from './_workspace'
 import { reconcileRemindersForDate } from './_shared'
 import { upsertExamDateSchema } from './schema'
 
@@ -22,11 +23,12 @@ function countdownZone(dateZone: string | null, callerZone: string | null): stri
 
 /** GET /api/exam-dates?archived=1&zone=Africa/Cairo. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const includeArchived = url.searchParams.get('archived') === '1'
   const callerZone = url.searchParams.get('zone')
-  const dates = examDatesRepo.listExamDates({ includeArchived })
+  const workspaceId = examDatesWorkspace(principal)
+  const dates = examDatesRepo.listExamDates({ includeArchived, workspaceId })
   return Response.json({
     dates: dates.map((date) => {
       const zone = countdownZone(date.zoneId, callerZone)
@@ -38,15 +40,21 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-dates { draft }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { draft } = await readJson(req, upsertExamDateSchema)
   const violations = validateExamDate(draft)
   if (violations.length > 0) {
     return Response.json({ error: 'Invalid exam date', violations }, { status: 400 })
   }
-  const date = examDatesRepo.createExamDate(draft)
+  const workspaceId = examDatesWorkspace(principal)
+  const date = examDatesRepo.createExamDate(draft, { workspaceId })
   // A date with no cadence row plans the default cadence's reminders (ARE-426 rules 1, 5).
   const callerZone = new URL(req.url).searchParams.get('zone')
-  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC')
+  reconcileRemindersForDate(
+    date,
+    Date.now(),
+    callerZone ?? date.zoneId ?? 'UTC',
+    workspaceId,
+  )
   return Response.json({ date }, { status: 201 })
 })

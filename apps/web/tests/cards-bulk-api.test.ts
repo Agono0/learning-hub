@@ -29,7 +29,7 @@ beforeAll(async () => {
 
 let deckSeq = 0
 function deckWithCards(count: number, suspended = false): number {
-  const deck = db.findOrCreateDeck(`Bulk deck ${++deckSeq}`)
+  const deck = db.findOrCreateDeck({ workspaceId: null }, `Bulk deck ${++deckSeq}`)
   for (let i = 0; i < count; i++) {
     db.db
       .insert(db.cards)

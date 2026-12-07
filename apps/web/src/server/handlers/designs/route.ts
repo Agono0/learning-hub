@@ -90,7 +90,7 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
  * and says so in `note`, so the screen never shows a checked set it does not have.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const active = getActiveDesign()
   const resolved = resolvePrintSet(active ?? undefined)
   return Response.json({
@@ -292,7 +292,8 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
-  const principal = requirePrincipal(request)
+  // Creating a design is content creation, so a key needs the scope for it (#5718).
+  const principal = requirePrincipal(request, { capability: 'content.create' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

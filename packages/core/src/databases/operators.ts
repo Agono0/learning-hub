@@ -23,10 +23,12 @@ import {
   type CellValue,
   type DateValue,
   type DatabaseProperty,
+  type DateRangeMode,
   type FilterCondition,
   type FilterOperator,
   type PropertyType,
 } from './types'
+import { contactMatches, type ContactKind } from './filter-contact'
 
 /** Everything an operator may read. The clock, zone and week start are injected (DBS-061 style). */
 export interface FilterContext {
@@ -306,6 +308,20 @@ function dayWindow(clause: FilterCondition): [string, string] {
 }
 
 /**
+ * How a row's own range relates to the operand window (DBS-115 rule 1). Omitted reads as
+ * `overlaps`, so every clause written before the modes existed keeps matching as it did; an unknown
+ * mode is a filter error rather than a clause that silently matches nothing.
+ */
+function dateRangeMode(clause: FilterCondition): DateRangeMode {
+  const mode = clause.mode
+  if (mode === undefined) return 'overlaps'
+  const known: readonly DateRangeMode[] = ['overlaps', 'starts_within', 'ends_within', 'contains']
+  if (!known.includes(mode))
+    throw new DatabaseError('invalid_filter', 'Choose how the range relates to the window')
+  return mode
+}
+
+/**
  * A row's own day range for overlap (DBS-115 rules 2 and 3): a value with an end is a range, a
  * value with a start only is that single day, and a range whose end is before its start is a data
  * issue that matches nothing rather than a filter error.
@@ -357,6 +373,24 @@ function windowMatch(
   if (day === null) return false
   const [from, to] = range(day)
   return day >= from && day <= to
+}
+
+const CONTACT_TYPES = ['url', 'email'] as const
+
+/** The normalization family a contact property compares under (DBS-117). */
+function contactKindOf(property: DatabaseProperty): ContactKind {
+  return property.type === 'email' ? 'email' : 'url'
+}
+
+function contactMatch(
+  property: DatabaseProperty,
+  value: CellValue,
+  clause: FilterCondition,
+  mode: 'equals' | 'contains' | 'starts_with' | 'ends_with',
+): boolean {
+  const stored = textOf(value)
+  if (stored === null) return false
+  return contactMatches(stored, textOf(clause.value) ?? '', contactKindOf(property), mode)
 }
 
 const specs: FilterOperatorSpec[] = [
@@ -412,6 +446,62 @@ const specs: FilterOperatorSpec[] = [
   {
     id: 'text.is_not_empty',
     types: TEXT_TYPES,
+    operand: 'none',
+    kind: 'empty',
+    match: (p, v) => !isEmptyValue(p, v),
+  },
+  {
+    id: 'contact.is',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'positive',
+    match: (p, v, c) => contactMatch(p, v, c, 'equals'),
+  },
+  {
+    id: 'contact.is_not',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'negative',
+    match: (p, v, c) => !contactMatch(p, v, c, 'equals'),
+  },
+  {
+    id: 'contact.contains',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'positive',
+    match: (p, v, c) => contactMatch(p, v, c, 'contains'),
+  },
+  {
+    id: 'contact.does_not_contain',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'negative',
+    match: (p, v, c) => !contactMatch(p, v, c, 'contains'),
+  },
+  {
+    id: 'contact.starts_with',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'positive',
+    match: (p, v, c) => contactMatch(p, v, c, 'starts_with'),
+  },
+  {
+    id: 'contact.ends_with',
+    types: CONTACT_TYPES,
+    operand: 'text',
+    kind: 'positive',
+    match: (p, v, c) => contactMatch(p, v, c, 'ends_with'),
+  },
+  {
+    id: 'contact.is_empty',
+    types: CONTACT_TYPES,
+    operand: 'none',
+    kind: 'empty',
+    match: (p, v) => isEmptyValue(p, v),
+  },
+  {
+    id: 'contact.is_not_empty',
+    types: CONTACT_TYPES,
     operand: 'none',
     kind: 'empty',
     match: (p, v) => !isEmptyValue(p, v),
@@ -662,7 +752,19 @@ const specs: FilterOperatorSpec[] = [
       const row = rowDayRange(v, ctx.timeZone)
       if (row === null) return false
       const [from, to] = dayWindow(c)
-      return row[0] <= to && from <= row[1]
+      switch (dateRangeMode(c)) {
+        // Both ends of the window are inclusive, which is the reading DBS-113 rule 2 gives a day
+        // comparison: a range that starts on the window's last day starts within it, and one that
+        // ends on the window's first day ends within it. Pinned in the mode matrix test.
+        case 'starts_within':
+          return from <= row[0] && row[0] <= to
+        case 'ends_within':
+          return from <= row[1] && row[1] <= to
+        case 'contains':
+          return row[0] <= from && to <= row[1]
+        case 'overlaps':
+          return row[0] <= to && from <= row[1]
+      }
     },
   },
   {

@@ -24,6 +24,11 @@
  *    edges. Both sentences already live in the catalog; the panel's job is to stop dropping them.
  *    Neither control is disabled without a reason: a person who cannot pin is told, at the control
  *    they pressed, why and what the number is.
+ * 9. The pin control says what pressing it does (`vaultitems.history.pinAction`), and the sentence
+ *    that explains a pin (`vaultitems.history.pinned`) is only ever a badge on a row that is pinned.
+ *    The control used to wear that sentence, which made an unpinned row read as a pinned one and,
+ *    once the row was too wide for the column, left the sentence on a line of its own under the
+ *    list where it looked like a summary of nothing.
  */
 import React, { useEffect, useState } from 'react'
 import {
@@ -47,7 +52,7 @@ import {
 } from '@learning-hub/core/private-vault/versions'
 import { Badge, Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 export interface VaultHistoryPanelProps {
   itemId: string
@@ -67,6 +72,11 @@ export interface VaultHistoryPanelProps {
   formatSize: (bytes: number) => string
   onRestore?: (version: number) => void
   onPin?: (version: number) => void
+  /**
+   * Writes the count in force back, so the range sentence stops applying. Without it the sentence is
+   * only a report, and a device that once asked for a number outside the range carries it for ever.
+   */
+  onAcceptLimit?: (limit: number) => void
   comparison?: Comparison | null
   comparisonBytes?: { previousBytes: number; nextBytes: number }
   previousOpens?: boolean
@@ -101,6 +111,7 @@ export function VaultHistoryPanel({
   formatSize,
   onRestore,
   onPin,
+  onAcceptLimit,
   comparison = null,
   comparisonBytes,
   previousOpens = true,
@@ -131,6 +142,9 @@ export function VaultHistoryPanel({
   const header = versionCountHeader(versions)
   const list = versionListPage({ versions, page })
   const limitState = normalizeVersionLimit(limit)
+  // Bound to a name so the plural block is handed a number rather than a member the check cannot
+  // prove finite (check-plural-args).
+  const acceptLimit = limitState.limit
   const restoreTarget =
     confirmRestore === null ? null : versions.find((v) => v.version === confirmRestore)
   const restorePlan = restoreTarget
@@ -175,6 +189,18 @@ export function VaultHistoryPanel({
         <div role="status">
           <Callout tone="warning">
             {t('vaultitems.history.limitRange', limitState.params)}
+            {onAcceptLimit ? (
+              <div className="mt-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-testid="vault-history-accept-limit"
+                  onClick={() => onAcceptLimit(acceptLimit)}
+                >
+                  {t('vaultitems.history.limitAccept', { n: acceptLimit })}
+                </Button>
+              </div>
+            ) : null}
           </Callout>
         </div>
       ) : null}
@@ -204,24 +230,26 @@ export function VaultHistoryPanel({
                 {record?.pinned ? <Badge>{t('vaultitems.history.pinned')}</Badge> : null}
               </span>
               <span className="flex items-center gap-1">
-                {onPin && record && !record.pinned ? (
+                {onPin && record && !record.pinned && !record.inForce ? (
                   <Button
                     size="sm"
                     variant="ghost"
                     data-testid="vault-history-pin"
                     onClick={() => pin(entry.version)}
                   >
-                    {t('vaultitems.history.pinned')}
+                    {t('vaultitems.history.pinAction')}
                   </Button>
                 ) : null}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={!canWrite}
-                  onClick={() => setConfirmRestore(entry.version)}
-                >
-                  {t('vaultitems.history.restoreAction')}
-                </Button>
+                {onRestore ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canWrite}
+                    onClick={() => setConfirmRestore(entry.version)}
+                  >
+                    {t('vaultitems.history.restoreAction')}
+                  </Button>
+                ) : null}
               </span>
             </li>
           )

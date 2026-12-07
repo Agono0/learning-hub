@@ -21,7 +21,7 @@ const refundSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, refundSchema)
   try {
     const result = refundMarketPurchase(body.itemId, {

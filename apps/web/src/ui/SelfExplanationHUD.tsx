@@ -91,9 +91,7 @@ export function SelfExplanationHUD({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-strong">{t('s57.selfexplanationhud.09')}</h3>
-            <p className="text-xs text-tertiary">
-              Chi et al. (1989) Justification Depth • Aleven &amp; Koedinger (2002) Rule Naming
-            </p>
+            <p className="text-xs text-tertiary">{t('s57.selfexplanationhud.25')}</p>
           </div>
         </div>
 
@@ -141,7 +139,7 @@ export function SelfExplanationHUD({
               <Award className="h-4 w-4 text-status-success-text" /> Cognitive Dual-Check
               {t('s57.selfexplanationhud.14')}
             </span>
-            <span className="text-10 text-tertiary">Aleven (2002) • Renkl (2002)</span>
+            <span className="text-10 text-tertiary">{t('s57.selfexplanationhud.26')}</span>
           </div>
 
           {/* Dual Check Cards: Rule Naming & Schema Inversion */}

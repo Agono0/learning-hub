@@ -15,6 +15,7 @@ import type { ListableInvoice } from '@learning-hub/core/billing/invoice-list'
 import type { SummaryInvoice } from '@learning-hub/core/billing/annual-summary'
 import { getDb, type LearningHubDB } from '../client'
 import { invoiceLines, invoices, workspaces } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface InvoiceLineInput {
   description: string
@@ -54,7 +55,7 @@ export function recordInvoice(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   const id = opts.id ?? `inv_${randomUUID()}`
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     tx.insert(invoices)
       .values({
         id,
@@ -92,7 +93,7 @@ export function recordInvoice(
         .run()
     }
     return { id, number: input.number }
-  })
+  }, db)
 }
 
 /** Every stored invoice for a workspace, oldest first; the list's own order is the core's job. */
@@ -182,13 +183,20 @@ export function asSummaryInvoice(row: InvoiceRow): SummaryInvoice {
  * `decideVoid` in `packages/core/src/billing/void-invoice.ts`, which the route calls first; this
  * function refuses a row that is already void or that belongs to another workspace rather than
  * trusting its caller.
+ *
+ * `opts.db` lets a caller that has to write beside this change - the audit rows that say who voided
+ * it and which proof let it through - hand its transaction over, so the status and those rows
+ * commit or roll back together.
  */
-export function markInvoiceVoided(input: {
-  workspaceId: string
-  invoiceId: string
-  now?: string
-}): { ok: true; id: string; number: string } | { ok: false; reason: string } {
-  const db = getDb()
+export function markInvoiceVoided(
+  input: {
+    workspaceId: string
+    invoiceId: string
+    now?: string
+  },
+  opts: { db?: LearningHubDB } = {},
+): { ok: true; id: string; number: string } | { ok: false; reason: string } {
+  const db = opts.db ?? getDb()
   const row = db
     .select()
     .from(invoices)

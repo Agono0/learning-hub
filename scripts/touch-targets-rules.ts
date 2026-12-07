@@ -1,7 +1,9 @@
 /**
  * Touch-target rules for hand-written controls, as a source-text analyzer.
  *
- * The kit primitives (Button, IconButton, Toggle) already grow to 44px on a coarse pointer. Raw
+ * The kit primitives (Button, IconButton, Toggle) already grow to 44px on a coarse pointer; an
+ * IconButton call site that leaves the primitive's own sizing alone is credited for that (see
+ * creditsPrimitive), and one that pins a box still has to prove itself. Raw
  * `<button>`, `<a>` and `<summary>` elements with a fixed small box do not. This module reads a
  * source file and reports those.
  *
@@ -51,6 +53,7 @@ interface Dim {
 export function classTargetSize(classes: string[]): {
   fine: { h?: Dim; w?: Dim }
   coarse: { h?: Dim; w?: Dim }
+  min: { h?: Dim; w?: Dim }
 } {
   const fine: { h?: Dim; w?: Dim } = {}
   const coarse: { h?: Dim; w?: Dim } = {}
@@ -82,13 +85,141 @@ export function classTargetSize(classes: string[]): {
       else fine[a] = { px, token: raw }
     }
   }
-  // A fine-pointer min-h lifts a smaller fixed h.
+  // A fine-pointer min-h lifts a smaller fixed h, and a floor beats a box derived from padding:
+  // `min-h-11` says the control is at least 44px tall whatever its content measures.
+  const min: { h?: Dim; w?: Dim } = {}
   for (const a of ['h', 'w'] as const) {
     const lift = minFine[a]
-    if (lift !== undefined && fine[a] && fine[a]!.px < lift)
-      fine[a] = { px: lift, token: fine[a]!.token }
+    if (lift === undefined) continue
+    min[a] = { px: lift, token: `min-${a}-${lift / 4}` }
+    if (fine[a] && fine[a]!.px < lift) fine[a] = { px: lift, token: fine[a]!.token }
   }
-  return { fine, coarse }
+  return { fine, coarse, min }
+}
+
+const PADDING = /^(p|px|py|pt|pb|pl|pr|ps|pe)-(.+)$/
+
+/**
+ * The padding a class list gives on a fine pointer, per axis, in px.
+ *
+ * A control with no `h-`/`w-`/`size-` token still has a box when it has padding: the box is the
+ * padding plus what it wraps. Without this the analyzer measured such a control as nothing at all,
+ * and an icon-only button - `p-2` around a `size-3.5` glyph, 30x30 - read as no box, so
+ * `findSmallTouchTargets` returned no finding for it and the ratchet reported zero (#3997's seven
+ * controls left the baseline that way: the scanner stopped seeing them, so their entries looked
+ * like slack and were dropped).
+ */
+export function classPadding(classes: string[]): { x?: Dim; y?: Dim } {
+  const side = { l: 0, r: 0, t: 0, b: 0 }
+  const token: Record<'l' | 'r' | 't' | 'b', string | undefined> = {
+    l: undefined,
+    r: undefined,
+    t: undefined,
+    b: undefined,
+  }
+  const add = (s: 'l' | 'r' | 't' | 'b', px: number, raw: string) => {
+    if (px > side[s]) {
+      side[s] = px
+      token[s] = raw
+    }
+  }
+  for (const raw of classes) {
+    // A variant (hover:, md:, pointer-coarse:) does not set the base box.
+    if (raw.includes(':')) continue
+    const m = PADDING.exec(raw)
+    if (!m) continue
+    const px = sizeTokenPx(m[2])
+    if (px === null) continue
+    const edges = m[1]
+    if (edges === 'p') for (const s of ['l', 'r', 't', 'b'] as const) add(s, px, raw)
+    else if (edges === 'px') for (const s of ['l', 'r'] as const) add(s, px, raw)
+    else if (edges === 'py') for (const s of ['t', 'b'] as const) add(s, px, raw)
+    else if (edges === 'pl' || edges === 'ps') add('l', px, raw)
+    else if (edges === 'pr' || edges === 'pe') add('r', px, raw)
+    else if (edges === 'pt') add('t', px, raw)
+    else add('b', px, raw)
+  }
+  const out: { x?: Dim; y?: Dim } = {}
+  const x = side.l + side.r
+  const y = side.t + side.b
+  const join = (a: string | undefined, b: string | undefined) =>
+    a === b ? (a ?? '') : [a, b].filter(Boolean).join('+')
+  if (x) out.x = { px: x, token: join(token.l, token.r) }
+  if (y) out.y = { px: y, token: join(token.t, token.b) }
+  return out
+}
+
+/**
+ * Same-file `const NAME = 'literal'` declarations, so a class that is interpolated can be read.
+ *
+ * A control that takes its coarse override from a constant - ``className={`h-8 ${COARSE}`}`` - used
+ * to read as a small control: the class scan stopped at the interpolation and never saw the token
+ * that grows it, so a control that reaches 44px was reported as if it did not. Reading the constant
+ * is reading the same text the page renders. Only a plain string-literal initialiser is resolved;
+ * an expression is left alone, because guessing it would invent a box.
+ */
+export function constStrings(source: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const re = /\bconst\s+([A-Za-z_$][\w$]*)\s*(?::\s*[^=\n]+)?=\s*(['"])((?:\\.|[^\\'"\n])*)\2/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(source))) out.set(m[1], m[3])
+  return out
+}
+
+/** Substitute `${NAME}` for a same-file constant, inside a longer class string too. */
+function expandConsts(text: string, consts: Map<string, string>): string {
+  if (consts.size === 0) return text
+  let out = text
+  // A constant may itself name another one; four passes is more than any real file needs.
+  for (let pass = 0; pass < 4; pass++) {
+    const next = out.replace(
+      /\$\{\s*([A-Za-z_$][\w$]*)\s*\}/g,
+      (all, name: string) => consts.get(name) ?? all,
+    )
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+
+/** The children of the element whose opening tag ends at `from`, or null when it has none. */
+function innerOf(source: string, from: number, tag: string): string | null {
+  const re = new RegExp(`<${tag}(?=[\\s>/])|</${tag}\\s*>`, 'g')
+  re.lastIndex = from
+  let depth = 1
+  let m: RegExpExecArray | null
+  while ((m = re.exec(source))) {
+    if (m[0].startsWith('</')) {
+      depth--
+      if (depth === 0) return source.slice(from, m.index)
+    } else depth++
+  }
+  return null
+}
+
+/**
+ * The fixed box of a control's single element child, when that is all it wraps.
+ *
+ * An icon-only control's size lives on the glyph (`size-3.5`, `h-4 w-4`), never on the button, so
+ * the button's own class list says nothing about its box. Only a single element child counts: with
+ * more than one the content, not the icon, sets the height.
+ */
+function singleChildSize(
+  inner: string | null,
+  consts: Map<string, string> = new Map(),
+): { h?: Dim; w?: Dim } | null {
+  if (!inner) return null
+  const opens = [...inner.matchAll(/<([A-Za-z][\w.]*)(?=[\s>/])/g)]
+  if (opens.length !== 1) return null
+  const at = opens[0].index!
+  const close = tagEnd(inner, at + opens[0][0].length)
+  if (close < 0) return null
+  const classes = stringLiterals(inner.slice(at, close + 1))
+    .flatMap((s) => expandConsts(s, consts).split(/\s+/))
+    .filter(Boolean)
+  const { fine } = classTargetSize(classes)
+  if (!fine.h && !fine.w) return null
+  return { h: fine.h, w: fine.w }
 }
 
 /** Does this class list reach 44px on a coarse pointer on both axes it fixes? */
@@ -101,6 +232,18 @@ export function reachesCoarseTarget(classes: string[]): boolean {
     if (grown < COARSE_TARGET_PX) return false
   }
   return true
+}
+
+/**
+ * Does an IconButton call site leave the primitive's own coarse sizing in charge?
+ *
+ * True only when the call site passes no `size` prop and no class that fixes a box (`h-*`, `w-*`,
+ * `min-h-*`, `min-w-*`, `size-*`). Anything else falls through to the ordinary check, so a call site
+ * that pins a box - or that asks for a size the primitive does not grow - still has to prove itself.
+ */
+export function creditsPrimitive(tag: string, classes: string[]): boolean {
+  if (/(?:^|\s)size\s*=/.test(tag)) return false
+  return !classes.some((c) => /^(?:min-)?[hw]-/.test(c) || /^size-/.test(c))
 }
 
 /** Block comments inside an opening tag, blanked so their prose is not read as markup. */
@@ -161,6 +304,7 @@ function tagEnd(src: string, start: number): number {
 /** Find controls with a fixed box below the touch target and no coarse-pointer growth. */
 export function findSmallTouchTargets(source: string): TouchFinding[] {
   const findings: TouchFinding[] = []
+  const consts = constStrings(source)
   const open = new RegExp(`<(${CONTROL_TAGS.join('|')})(?=[\\s>/])`, 'g')
   let m: RegExpExecArray | null
   while ((m = open.exec(source))) {
@@ -170,10 +314,37 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     // Elements that are not interactive on their own (no href, no onClick) are skipped for <a>.
     if (m[1] === 'a' && !/\bhref\b/.test(tag)) continue
     const classes = stringLiterals(tag)
-      .flatMap((s) => s.split(/\s+/))
+      .flatMap((s) => expandConsts(s, consts).split(/\s+/))
       .filter(Boolean)
-    const { fine } = classTargetSize(classes)
-    const dims = [fine.h, fine.w].filter((d): d is Dim => !!d)
+    // The kit primitive grows itself: IconButton emits [@media(pointer:coarse)]:h-11 and w-11 for
+    // every size but lg, so a call site that passes no size prop and no box class already reaches
+    // the coarse floor. Those classes are written inside the primitive, never at the call site, so
+    // reading the call site alone reported controls that had been 44px all along - and a baseline
+    // row for a control that can never be fixed is a lie in a ratchet.
+    if (m[1] === 'IconButton' && creditsPrimitive(tag, classes)) continue
+    const { fine, coarse, min } = classTargetSize(classes)
+    // A box that is not fixed on both axes is padding plus what it wraps: `p-2` around a single
+    // `size-3.5` glyph is 30x30, not nothing.
+    let h = fine.h
+    let w = fine.w
+    if (!h || !w) {
+      const pad = classPadding(classes)
+      const child = /\/\s*>$/.test(tag)
+        ? null
+        : singleChildSize(innerOf(source, end + 1, m[1]), consts)
+      if (child && (pad.x || pad.y)) {
+        if (!h && child.h && pad.y)
+          h = { px: child.h.px + pad.y.px, token: `${pad.y.token}+${child.h.token}` }
+        if (!w && child.w && pad.x)
+          w = { px: child.w.px + pad.x.px, token: `${pad.x.token}+${child.w.token}` }
+      }
+    }
+    // A floor beats a derived box on either axis.
+    if (h && min.h && min.h.px > h.px) h = min.h
+    if (w && min.w && min.w.px > w.px) w = min.w
+    const dims: Array<Dim & { axis: 'h' | 'w' }> = []
+    if (h) dims.push({ ...h, axis: 'h' })
+    if (w) dims.push({ ...w, axis: 'w' })
     if (dims.length === 0) continue
     // Inline links in running text are exempt under WCAG 2.5.8; only boxed controls count.
     const smallest = dims.reduce((a, b) => (b.px < a.px ? b : a))
@@ -186,7 +357,10 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
         px: smallest.px,
         token: smallest.token,
       })
-    } else if (!reachesCoarseTarget(classes)) {
+    } else if (
+      Math.max(smallest.px, coarse[smallest.axis]?.px ?? 0) < COARSE_TARGET_PX ||
+      !reachesCoarseTarget(classes)
+    ) {
       findings.push({
         line,
         tag: m[1],

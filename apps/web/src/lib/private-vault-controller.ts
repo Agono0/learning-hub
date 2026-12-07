@@ -47,6 +47,12 @@ import {
   recordWrong,
 } from '@learning-hub/core/private-vault/unlock-attempts'
 import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import {
+  lockReasonFor,
+  sharedSettings,
+  type SharedSettings,
+} from '@learning-hub/core/private-vault/shared-device'
+import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
 import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
 import {
   createVaultKey,
@@ -86,11 +92,51 @@ interface StoredItem {
   sealed: SealedItem
   updatedAt: number
   /**
+   * Who last wrote what the item holds now, as the shell named them. Absent on items written before
+   * the store recorded an actor. The version in force reads this, because it is the current body
+   * rather than a kept revision and has no revision row of its own.
+   */
+  author?: string | null
+  /**
    * The workspace vault epoch this item was sealed under (ENC-294). Absent on items written before the
    * column existed, which read as the first epoch: the model already states that content a person
    * could already read stays readable to them.
    */
   epoch?: number
+  /** The revisions this item replaced, oldest first. Capped at `MAX_VERSIONS_PER_ITEM`. */
+  history?: StoredRevision[]
+}
+
+/**
+ * One earlier sealed revision of an item, kept on this device beside the item it belongs to.
+ *
+ * Why here and not on the server: the vault key never leaves the device, so a server that held
+ * revisions would hold ciphertext it can never open and a wrapped key it could never rewrap. The
+ * history is as local as the item is.
+ */
+export interface StoredRevision {
+  sealed: SealedItem
+  savedAt: number
+  pinned: boolean
+  /**
+   * Who saved it, as the shell named them at the time. Absent on rows written before the store
+   * recorded an actor, which is honest: nothing on this device can name the person who wrote them.
+   */
+  author?: string | null
+}
+
+/** The stored size of a seal: the ciphertext is base64, so its byte count is the decoded length. */
+function sealedBytes(sealed: SealedItem): number {
+  const b64 = sealed.ciphertext.replace(/=+$/, '')
+  return Math.floor((b64.length * 3) / 4)
+}
+
+/**
+ * A short, stable label for a revision. It identifies which blob a row is; it is not a hash of the
+ * plaintext and the panel never presents it as one.
+ */
+function sealedFingerprint(sealed: SealedItem): string {
+  return `${sealed.v}-${sealed.iv.slice(0, 12)}`
 }
 
 interface StoredVault {
@@ -180,6 +226,9 @@ export interface ControllerDeps {
   epoch?: WorkspaceEpochReporter
 }
 
+/** The shared-device rules, resolved once: every field of them is fixed for a shared session. */
+const SHARED_SESSION: SharedSettings = sharedSettings({ chosen: true })
+
 export class PrivateVaultController {
   private key: CryptoKey | null = null
   private lastInputMono = 0
@@ -188,6 +237,8 @@ export class PrivateVaultController {
   private listeners = new Set<() => void>()
   /** The key's vault id and the notice are kept for the screen. */
   lastLockReason: LockReason | null = null
+  /** True while the tab is a guest or kiosk session, which is a shared device (spec 27.14). */
+  private sharedSession = false
 
   constructor(private deps: ControllerDeps) {}
 
@@ -224,6 +275,15 @@ export class PrivateVaultController {
   status(): VaultStatus {
     if (this.key) return 'unlocked'
     return this.read() ? 'locked' : 'none'
+  }
+
+  /**
+   * The stored envelope, byte for byte, so the person can keep a copy of it (#2383). Nothing is
+   * decrypted: this is the same sealed value that sits on the device, and the file is useless
+   * without the passphrase. Null when there is no vault here.
+   */
+  exportEnvelope(): string | null {
+    return this.deps.storage.getItem(VAULT_STORAGE_KEY)
   }
 
   /** True when a stored value exists but cannot be read (corrupt), so the screen can say so. */
@@ -423,7 +483,11 @@ export class PrivateVaultController {
     return this.read()?.vaultEpoch
   }
 
-  /** How many stored items this device's wrap cannot open, because they were written under a newer epoch. */
+  /**
+   * How many stored items this device's wrap cannot open, because they were written under a newer
+   * epoch. Always zero today, for the reason at `reveal`: an item is stamped from this device's own
+   * epoch, so it is never newer than the wrap.
+   */
   epochBlockedCount(): number {
     const v = this.read()
     if (!v) return 0
@@ -458,9 +522,20 @@ export class PrivateVaultController {
     this.pickerOpenSinceMono = open ? this.deps.mono() : null
   }
 
+  /**
+   * The tab's session kind (`sessionKind()` in `capture-session.ts`). A guest or kiosk tab is a
+   * shared device, and the shared rules replace the stored relock settings rather than adding to
+   * them: a hidden tab locks in 30 s and an idle one in five minutes (ENC-880 rule 2, ENC-882
+   * rule 2), whatever this device's account settings say.
+   */
+  setSharedSession(shared: boolean) {
+    this.sharedSession = shared
+  }
+
   /** Call on a timer; locks when the policy says so and reports the reason. */
   tick(): LockReason | null {
     if (!this.key) return null
+    if (this.sharedSession) return this.tickShared()
     const v = this.read()
     const reason = relockReason({
       settings: v?.relock ?? DEFAULT_RELOCK,
@@ -471,6 +546,30 @@ export class PrivateVaultController {
     })
     if (reason) this.lock(reason)
     return reason
+  }
+
+  /**
+   * The shared-device lock times. A picker does not hold the vault open here: on a shared device the
+   * person who walked away is the case these rules are written for.
+   */
+  private tickShared(): LockReason | null {
+    const nowMono = this.deps.mono()
+    const reason = lockReasonFor(
+      {
+        idleMs: nowMono - this.lastInputMono,
+        hiddenMs: this.backgroundSinceMono === null ? null : nowMono - this.backgroundSinceMono,
+      },
+      SHARED_SESSION,
+    )
+    if (reason === 'hidden') {
+      this.lock('background')
+      return 'background'
+    }
+    if (reason === 'idle') {
+      this.lock('idle')
+      return 'idle'
+    }
+    return null
   }
 
   /**
@@ -489,8 +588,11 @@ export class PrivateVaultController {
     if (!key || !v) return { ok: false, error: 'locked' }
     const stored = v.items[id]
     if (!stored) return { ok: false, error: 'not_found' }
-    // ENC-294: content written under a newer epoch than this device's wrap cannot be opened here. The
-    // refusal has its own code, so a screen can say "unlock again while online" instead of "locked".
+    // ENC-294: this refuses an item whose epoch is newer than this device's wrap. It cannot fire
+    // today: `save` stamps an item from this same device's reported epoch, and items exist only on
+    // the device that wrote them, so the wrap is never older than the item. The rule is the one a
+    // synced item would need, and removing it is a separate change; read it as the rule, not as a
+    // protection that is doing work here.
     const decision: EpochReadDecision = readableAtEpoch(
       v.vaultEpoch ?? FIRST_EPOCH,
       stored.epoch ?? FIRST_EPOCH,
@@ -564,6 +666,8 @@ export class PrivateVaultController {
     title: string
     body: string
     expiry?: Expiry | null
+    /** Who saved it, as the shell names them. Null when nothing on this device can name them. */
+    author?: string | null
   }): Promise<ItemResult> {
     const v = this.read()
     if (!this.key || !v) return { ok: false, error: 'locked' }
@@ -604,14 +708,148 @@ export class PrivateVaultController {
       JSON.stringify({ title, body: input.body, expiry }),
     )
     const updatedAt = this.deps.now()
+    const previous = v.items[id]
+    // The blob this save replaces becomes a revision. The list is capped at the count a workspace
+    // may keep (`MAX_VERSIONS_PER_ITEM`), and a pinned revision is kept past the cap, because the
+    // pin is the person saying this one is worth more than the count.
+    const kept = previous
+      ? [
+          ...(previous.history ?? []),
+          {
+            sealed: previous.sealed,
+            savedAt: previous.updatedAt,
+            pinned: false,
+            author: input.author ?? null,
+          },
+        ]
+      : []
+    const pinnedKept = kept.filter((r) => r.pinned)
+    const unpinnedKept = kept.filter((r) => !r.pinned)
+    const room = Math.max(0, MAX_VERSIONS_PER_ITEM - 1 - pinnedKept.length)
+    const history = [...pinnedKept, ...unpinnedKept.slice(Math.max(0, unpinnedKept.length - room))].sort(
+      (a, b) => a.savedAt - b.savedAt,
+    )
     this.write({
       ...v,
-      items: { ...v.items, [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH } },
+      items: {
+        ...v.items,
+        [id]: {
+          sealed,
+          updatedAt,
+          epoch: v.vaultEpoch ?? FIRST_EPOCH,
+          author: input.author ?? null,
+          history,
+        },
+      },
     })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
     return { ok: true, item: { id, title, body: input.body, updatedAt, expiry } }
+  }
+
+  /**
+   * Put an earlier revision back in force. The chosen blob becomes the item, and the blob it
+   * replaced takes its place in the list, so the history stays a record of what this item has been.
+   * Returns the restored body, opened, so the editor can show what came back.
+   */
+  async restoreVersion(id: string, version: number): Promise<ItemResult> {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!this.key || !v || !item) return { ok: false, error: 'locked' }
+    const history = item.history ?? []
+    const index = version - 1
+    if (index < 0 || index >= history.length) return { ok: false, error: 'not_found' }
+    const chosen = history[index]
+    const key = this.key
+    let plain: { title: string; body: string; expiry?: Expiry | null }
+    try {
+      plain = JSON.parse(await openItem(key, v.vaultId, id, chosen.sealed)) as {
+        title: string
+        body: string
+        expiry?: Expiry | null
+      }
+    } catch {
+      return { ok: false, error: 'not_found' }
+    }
+    // A lock during the await drops the restore instead of writing under a key that is gone.
+    if (this.key !== key) return { ok: false, error: 'locked' }
+    const updatedAt = this.deps.now()
+    const nextHistory = history.map((revision, i) =>
+      i === index
+        ? {
+            sealed: item.sealed,
+            savedAt: item.updatedAt,
+            pinned: revision.pinned,
+            author: revision.author ?? null,
+          }
+        : revision,
+    )
+    this.write({
+      ...v,
+      items: {
+        ...v.items,
+        [id]: { ...item, sealed: chosen.sealed, updatedAt, history: nextHistory },
+      },
+    })
+    this.log('item_updated', { itemId: id })
+    this.touch()
+    this.emit()
+    return {
+      ok: true,
+      item: { id, title: plain.title, body: plain.body, updatedAt, expiry: plain.expiry ?? null },
+    }
+  }
+
+  /**
+   * The revisions kept beside one item, newest first, with the version in force last. The history
+   * panel renders this list; nothing here opens a revision, so nothing here needs the key.
+   */
+  versions(id: string): VersionRecord[] {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!item) return []
+    const kept = item.history ?? []
+    const rows: VersionRecord[] = kept.map((revision, index) => ({
+      itemId: id,
+      version: index + 1,
+      savedAt: revision.savedAt,
+      author: revision.author ?? null,
+      authorUnverified: false,
+      pinned: revision.pinned,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(revision.sealed),
+      bytes: sealedBytes(revision.sealed),
+    }))
+    rows.push({
+      itemId: id,
+      version: kept.length + 1,
+      savedAt: item.updatedAt,
+      author: item.author ?? null,
+      authorUnverified: false,
+      pinned: false,
+      // The version in force is what the item holds now, not a revision: the store cannot pin it
+      // (`pinVersion` addresses kept revisions only), so the panel must not offer the control.
+      inForce: true,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(item.sealed),
+      bytes: sealedBytes(item.sealed),
+    })
+    return rows.reverse()
+  }
+
+  /** Pin or unpin a kept revision. The version in force is not a revision, so it cannot be pinned. */
+  pinVersion(id: string, version: number, pinned: boolean): boolean {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!v || !item) return false
+    const history = item.history ?? []
+    const index = version - 1
+    if (index < 0 || index >= history.length) return false
+    const next = history.map((revision, i) => (i === index ? { ...revision, pinned } : revision))
+    this.write({ ...v, items: { ...v.items, [id]: { ...item, history: next } } })
+    this.emit()
+    return true
   }
 
   /** Items opened in this unlocked session, with the expiry each carried when it was opened. */

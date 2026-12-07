@@ -40,6 +40,12 @@ import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
+// Two lanes the shell surface paints but its manifest names without a whole-lane import:
+// the card-report actions and the share-recipient pages. Generated subsets, so the shell ships
+// the keys it paints and not the two lanes entire.
+import '@/ui/lane-catalogs/subsets/app--l11b-card-reports'
+import '@/ui/lane-catalogs/subsets/app--share-recipient-pages-S52'
+
 registerLaneCatalogs({
   'a11-weakness-radar': en_a11_weakness_radar,
   'a15-route-focus': en_a15_route_focus,

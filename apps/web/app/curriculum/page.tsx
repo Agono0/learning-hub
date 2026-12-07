@@ -209,7 +209,7 @@ export default function CurriculumPage() {
   }, [startedAt])
 
   const course = useMemo(
-    () => tree?.tracks.flatMap((t) => t.courses).find((c) => c.id === courseId) ?? null,
+    () => (Array.isArray(tree?.tracks) ? tree.tracks : []).flatMap((t) => t.courses).find((c) => c.id === courseId) ?? null,
     [tree, courseId],
   )
   const skills = skillData?.skills ?? []
@@ -622,7 +622,7 @@ export default function CurriculumPage() {
       >
         <aside className="space-y-2">
           <div className="label px-1">{t.t('cls.mock.tracks')}</div>
-          {(tree?.tracks ?? []).map((t) => (
+          {(Array.isArray(tree?.tracks) ? tree.tracks : []).map((t) => (
             <div key={t.id} className="panel">
               <div className="text-sm font-semibold">
                 {t.emoji} {t.title}
@@ -714,7 +714,11 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <WeaknessRadarPanel radar={skillData.radar} t={t} />
+              <WeaknessRadarPanel
+                radar={skillData.radar}
+                t={t}
+                formatPercent={fmt.percent}
+              />
             )}
 
           {/* Skill tree */}

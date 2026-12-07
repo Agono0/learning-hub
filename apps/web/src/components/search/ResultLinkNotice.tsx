@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button, ButtonLink, Panel } from '@/ui'
 import './search-lane-catalogs'
 
 /**
@@ -38,27 +39,31 @@ export function ResultLinkNotice({ outcome, title, t, onRequestAccess }: ResultL
   const searchHref = `/search?q=${encodeURIComponent(outcome.prefilledQuery)}`
 
   return (
-    <div className="result-link-notice" dir="auto" role="status">
-      <p className="result-link-notice__message" dir="auto">
-        {message}
-      </p>
-      {outcome.state === 'gone' ? (
-        <a className="result-link-notice__action" href={searchHref} dir="auto">
-          {t('collab.search.link.gone.search')}
-        </a>
-      ) : null}
-      {outcome.state === 'revoked' && outcome.requestAccess && onRequestAccess ? (
-        <button type="button" className="result-link-notice__action" onClick={onRequestAccess}>
-          {t('collab.search.link.revoked.request')}
-        </button>
-      ) : null}
-      {outcome.openPath ? (
-        <a className="result-link-notice__open" href={outcome.openPath} dir="auto">
-          {t(
-            outcome.state === 'open-block' ? 'collab.search.link.block' : 'collab.search.link.page',
-          )}
-        </a>
-      ) : null}
+    <div className="mx-auto max-w-xl p-4">
+      <Panel as="div" role="status" dir="auto">
+        <p dir="auto">{message}</p>
+        <div className="flex flex-wrap gap-2">
+          {outcome.state === 'gone' ? (
+            <ButtonLink href={searchHref} variant="secondary" dir="auto">
+              {t('collab.search.link.gone.search')}
+            </ButtonLink>
+          ) : null}
+          {outcome.state === 'revoked' && outcome.requestAccess && onRequestAccess ? (
+            <Button variant="secondary" onClick={onRequestAccess}>
+              {t('collab.search.link.revoked.request')}
+            </Button>
+          ) : null}
+          {outcome.openPath ? (
+            <ButtonLink href={outcome.openPath} dir="auto">
+              {t(
+                outcome.state === 'open-block'
+                  ? 'collab.search.link.block'
+                  : 'collab.search.link.page',
+              )}
+            </ButtonLink>
+          ) : null}
+        </div>
+      </Panel>
     </div>
   )
 }

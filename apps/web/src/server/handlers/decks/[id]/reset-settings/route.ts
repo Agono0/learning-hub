@@ -57,6 +57,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     tx.insert(deckSettingsUndos)
       .values({
         deckId,
+        workspaceId: deck.workspaceId,
         previous: current as unknown as Record<string, unknown>,
         presetIdBefore: deck.presetId ?? null,
         createdAt: new Date().toISOString(),

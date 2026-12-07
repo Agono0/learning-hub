@@ -24,7 +24,9 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import {
   SCOPE_KINDS,
+  SEARCH_GROUPS,
   SEARCH_SCOPES,
+  UNGROUPED_KINDS,
   defaultScopeForArea,
   shouldOfferSeeAll,
 } from '@learning-hub/core/capture/global-search'
@@ -99,9 +101,6 @@ interface ManualEnvelope {
 }
 
 const KIND_LABELS = SEARCH_KIND_LABELS
-
-/** The groups the overview lists, in the order the page shows them (QRY-006 rule 5). */
-const GROUP_ORDER = ['captures', 'notes', 'reading', 'cards'] as const
 
 /**
  * Search tips (F-09, rule 9): the nl-search manual mode's guided steps,
@@ -215,6 +214,13 @@ function SearchPageInner() {
   const { data, isFetching, error: searchError } = search
 
   const shown = data?.hits ?? []
+  // #5074: the kinds no named scope covers (project, mindmap, canvas, palace). The grouped
+  // sections below can only show a scope's kinds, so without this list the overview holds these
+  // hits and renders none of them.
+  const ungroupedHits = shown.filter((hit) =>
+    (UNGROUPED_KINDS as readonly string[]).includes(hit.kind),
+  )
+  const ungroupedCount = data?.counts?.ungrouped ?? null
   const nlRequest = useRef(0)
 
   async function runNlSearch() {
@@ -503,7 +509,7 @@ function SearchPageInner() {
                 )}
                 {activeScope === 'all' && (
                   <div className="space-y-4">
-                    {GROUP_ORDER.map((group) => {
+                    {SEARCH_GROUPS.map((group) => {
                       const groupHits = shown.filter((hit) =>
                         (SCOPE_KINDS[group] as readonly string[]).includes(hit.kind),
                       )
@@ -543,6 +549,18 @@ function SearchPageInner() {
                           hits={shown.filter((hit) => hit.kind === 'task')}
                           query={debounced}
                         />
+                      </section>
+                    )}
+                    {/* The kinds no scope covers, last (#5074): they are in no group above, and
+                        leaving them out made a project, mindmap, canvas or palace hit
+                        unreachable from this page. */}
+                    {ungroupedHits.length > 0 && (
+                      <section className="space-y-2">
+                        <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                          {t('search.scope.ungrouped')}
+                          {ungroupedCount && ungroupedCount !== '0' ? ` · ${ungroupedCount}` : ''}
+                        </h3>
+                        <ResultList hits={ungroupedHits} query={debounced} />
                       </section>
                     )}
                   </div>

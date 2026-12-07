@@ -10,6 +10,7 @@ import {
 import { channelProposals } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
 import { getHostedChannel, publishHostedChannelVersion } from './share-channel-host'
+import { withTransaction } from '../transaction'
 
 type Db = LearningHubDB
 
@@ -129,7 +130,7 @@ export function decideChannelProposal(
   decision: 'accept' | 'decline',
   db: Db = getDb(),
 ): { ok: boolean; error?: string; proposal?: ChannelProposal; version?: number } {
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx.select().from(channelProposals).where(eq(channelProposals.id, proposalId)).get()
     if (!row) return { ok: false, error: 'proposal not found' }
     if (row.status !== 'open') return { ok: false, error: `proposal already ${row.status}` }
@@ -165,5 +166,5 @@ export function decideChannelProposal(
       proposal: rowToProposal({ ...row, status: 'accepted', acceptedVersion, decidedAt: now }),
       version: acceptedVersion,
     }
-  })
+  }, db)
 }

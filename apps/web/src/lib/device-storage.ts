@@ -87,6 +87,17 @@ export function readDeviceStorage(key: string): string | null {
   }
 }
 
+/** Removes one key from `localStorage`. Returns false when the device refused; never throws. */
+export function removeDeviceStorage(key: string): boolean {
+  try {
+    window.localStorage.removeItem(key)
+    return true
+  } catch (error) {
+    record(key, 'write', reasonOf(error))
+    return false
+  }
+}
+
 /**
  * Writes one value to `sessionStorage`. Same contract as `writeDeviceStorage`: false on refusal,
  * never a throw. Session storage fails for the same reasons (blocked in private mode, a full disk).

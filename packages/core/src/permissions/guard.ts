@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/v1/telemetry/crash':
+    'PUBLIC_BY_DESIGN: a crash report is sent by the app that just crashed, before or without any session - the page may never have had one, and the report is the only thing that outlives it. The route reads no session, answers 204 to every request, forwards nothing but the payload the client already redacted, and is rate-limited per address. It answers no workspace or learner data.',
   'api/platform/manifest':
     'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
@@ -57,7 +59,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a shared course link is readable by whoever holds the token, before they have an account; the token is the only credential, and a withdrawn and an unknown link answer the same 404',
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/capture/mail/inbound':
-    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the per-address token plus the provider shared secret, both compared in constant time, and a refusal is a code with no content',
+    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the provider shared secret, compared in constant time (the per-address header only repeats the local part of the recipient and adds no credential), and a refusal is a code with no content',
   'capture/share-target':
     'PUBLIC_BY_DESIGN: the installed app shares into this route from the operating system, which posts multipart and cannot attach an Authorization header, and the app may be signed out at the moment of the share. It reads no session and answers no workspace or learner data: it writes only into a bounded temp handoff store and returns a redirect. The handoff id it mints is bound to a random owner cookie the response sets, and GET and DELETE refuse an id presented without it, so an id alone is not a capability',
   'api/f/[publicId]/submit':
@@ -135,6 +137,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/preferences':
+    'own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person\'s preferences',
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':

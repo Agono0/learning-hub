@@ -24,7 +24,6 @@ export const APP_SETTINGS_LANES = [
   'l11b-calendar-feed',
   'l12-asset-credits',
   'l12-device-discovery',
-  'l15-security-settings',
   'l15b-admin-console',
   'l22-account-deletion',
   'l3-designer-settings',

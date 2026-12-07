@@ -25,6 +25,9 @@ import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { AdaptiveExamSession, SuccessiveRelearningBuffer } from '@learning-hub/core/practice/cat-engine.schema'
 
+/** The coarse-pointer floor for a control whose fine-pointer box is already 24px. */
+const coarseTarget = '[@media(pointer:coarse)]:min-h-11'
+
 
 export interface AdaptiveExamStudioProps {
   initialDomain?: string
@@ -452,7 +455,7 @@ export function AdaptiveExamStudio({
                     hapticLight()
                   }}
                   className={cx(
-                    'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                    `flex items-center gap-1.5 rounded-lg border px-2.5 py-1 h-6 text-xs font-semibold ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                     flaggedQuestions.has(currentItem.id)
                       ? 'border-amber-500/40 bg-amber-500/20 text-status-warning-text'
                       : 'border-white/10 bg-white/5 text-faint hover:text-white',

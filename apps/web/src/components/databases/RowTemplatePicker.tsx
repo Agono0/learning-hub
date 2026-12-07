@@ -38,7 +38,7 @@ export function RowTemplatePicker({
         >
           <span className="truncate">{template.name}</span>
           {template.isDefault && (
-            <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] dark:bg-neutral-700">
+            <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-11 dark:bg-neutral-700">
               {t('database.row.templateDefault')}
             </span>
           )}

@@ -50,7 +50,7 @@ async function listCatalog(_req: IncomingMessage, res: ServerResponse): Promise<
  */
 async function postImport(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const course = await readJson(req, lhcfCourseSchema)
-  const report = importCurriculum(course)
+  const report = importCurriculum({ workspaceId: null }, course)
   sendJson(res, 200, {
     ok: true,
     slug: course.slug,

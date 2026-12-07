@@ -4,7 +4,6 @@
  * nowhere else. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'l6c.title': 'Share and scan',
   'l6c.subtitle':
     'Save a shared link or text to your inbox, check a scanned code before you open it, and see what waits to send.',
   'l6c.share.save': 'Save to inbox',
@@ -35,6 +34,7 @@ export const en: Record<string, string> = {
   'l6c.scan.w.non_default_port': 'The link uses an unusual port.',
   'l6c.scan.copy': 'Copy',
   'l6c.scan.copied': 'Copied',
+  'l6c.scan.copyFailed': 'Could not copy. Allow clipboard access and try again.',
   'l6c.scan.open': 'Open link',
   'l6c.scan.wifiNote': 'Only the network name is kept. The password is never saved.',
   'l6c.scan.title.label': 'Title (optional)',

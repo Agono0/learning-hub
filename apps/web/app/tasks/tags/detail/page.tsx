@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -148,6 +148,7 @@ function TagDetailPageInner() {
 
   const deleteM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-tags/${tagId}`, 'DELETE'),
+    onMutate: () => setPageError(null),
     onSuccess: () => {
       invalidate()
       router.push('/tasks/tags')
@@ -285,7 +286,7 @@ function TagDetailPageInner() {
           </div>
 
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
-            {t('s4n.tasks.openTasks', { n: tasks.filter((task) => !task.isDone).length })}
+            {t('s4n.tasks.tasksN', { n: tasks.length })}
           </h2>
           {tasks.length === 0 ? (
             <p className="text-sm text-tertiary">

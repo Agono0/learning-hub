@@ -66,14 +66,17 @@ describe('Habits repository (B2)', () => {
   it('checks in habit idempotently, awarding XP on first checkin of day only', () => {
     const habit = createHabit({ name: 'Meditation' }, { db })
     const date = '2026-11-09'
+    // The check-in names a day and the repo compares it to the caller's own day (#5657), so the
+    // clock this test runs on has to be the day it checks in.
+    const now = new Date(`${date}T12:00:00Z`)
 
     // First checkin
-    const res1 = checkinHabit({ habitId: habit.id, date, db })
+    const res1 = checkinHabit({ habitId: habit.id, date, now, db })
     expect(res1.alreadyDone).toBe(false)
     expect(res1.xpAwarded).toBe(10)
 
     // Repeat checkin on same day
-    const res2 = checkinHabit({ habitId: habit.id, date, db })
+    const res2 = checkinHabit({ habitId: habit.id, date, now, db })
     expect(res2.alreadyDone).toBe(true)
     expect(res2.xpAwarded).toBe(0)
 
@@ -89,7 +92,12 @@ describe('Habits repository (B2)', () => {
     expect(updated?.reward).toBe('Feeling energetic')
 
     // Add log
-    checkinHabit({ habitId: habit.id, date: '2026-11-09', db })
+    checkinHabit({
+      habitId: habit.id,
+      date: '2026-11-09',
+      now: new Date('2026-11-09T12:00:00Z'),
+      db,
+    })
 
     // Delete should archive because habit_logs references this habit
     const delRes = deleteHabit(habit.id, { db })

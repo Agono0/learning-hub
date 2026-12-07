@@ -16,7 +16,7 @@ export const ar: Record<string, string> = {
   'capture.mail.emptyBody': 'لم يكن للرسالة نص.',
   'capture.mail.forwardFlattened': 'اختُصرت سلسلة التحويل إلى خمسة مستويات.',
   'capture.mail.usage':
-    '{used} من {limit} رسالة وصلت اليوم. المساحة المستخدمة: {mb} من {mbLimit} ميغابايت.',
+    '{used, plural, zero {صفر رسالة} one {رسالة واحدة} two {رسالتان} few {# رسائل} many {# رسالة} other {# رسالة}} من {limit, plural, zero {صفر رسالة} one {رسالة واحدة} two {رسالتين} few {# رسائل} many {# رسالة} other {# رسالة}} وصلت اليوم. المساحة المستخدمة: {mb} من {mbLimit} ميغابايت.',
   'capture.mail.allowListLimit': 'بلغ مرسل مسموح به الحد اليومي.',
   'capture.mail.held':
     '{count, plural, zero {لا رسائل محتجزة.} one {رسالة واحدة محتجزة.} two {رسالتان محتجزتان.} few {# رسائل محتجزة.} many {# رسالة محتجزة.} other {# رسالة محتجزة.}}',

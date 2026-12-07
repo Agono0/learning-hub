@@ -24,7 +24,7 @@ export function DatabaseCheckbox({
   const on = Boolean(checked) || mixed
   return (
     <label
-      className={`inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${className}`}
+      className={`inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${className} py-0.5 [@media(pointer:coarse)]:min-h-11`}
     >
       <input
         type="checkbox"

@@ -21,7 +21,7 @@ const verifyReviewSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, verifyReviewSchema)
 
   const review = resolvePayableReview(body.revlogId, body.cardId, 'default')

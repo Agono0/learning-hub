@@ -2,8 +2,8 @@
  * The subscription panel on the billing screen (SUB-1).
  *
  * The route tests prove the payload; this proves the panel reads it: the one date line, the days
- * left, and a cancel button that posts the action - plus the proof form when the server refuses the
- * write, instead of a button that silently does nothing.
+ * left, and a cancel button that posts the action - plus the server's own reason when a write is
+ * refused, instead of a button that silently does nothing.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,17 +24,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 // The panel's own lane is not aggregated into the app catalogs yet (that is a shared-file edit),
 // so the mock resolves the merged English plus this slice's lane, keyed the way the screen asks.
-// The step-up lane rides along because the panel's proof block now says why no proof can be taken.
 vi.mock('@/lib/use-app-translator', async () => {
   const merged = await import('@learning-hub/core/i18n/catalogs/en')
   const lane = await import('@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot')
   const pauseLane = await import('@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes')
-  const stepUpLane = await import('@learning-hub/core/i18n/catalogs/lanes/l5-security-vault')
   const table: Record<string, string> = {
     ...(merged.en as Record<string, string>),
     ...lane.en,
     ...pauseLane.en,
-    ...stepUpLane.en,
   }
   // The real translator, so plural messages read the way the screen states them.
   const { createTranslator } = await import('@learning-hub/core/i18n')
@@ -48,8 +45,6 @@ import { SubscriptionSection } from '../../src/components/billing/SubscriptionSe
 // what scripts/check-copy-literals.mjs exists to stop.
 import { en as billingLane } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as pauseLane } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
-import { en as stepUpLane } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
-import { en as billingLane20 } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 
 /** A plural message's `other` branch, braces and `{slots}` intact. */
 const otherBranch = (message: string): string | undefined => {
@@ -103,13 +98,6 @@ const view = {
   paidFeaturesActive: true,
   renewalPaused: false,
   pause: { periods: [1, 2, 3], providerSupportsPause: false, note: null },
-  stepUp: {
-    action: 'billing.subscription',
-    required: true,
-    allowed: true,
-    reason: null,
-    sessionId: 's-1',
-  },
   statement: null,
 }
 
@@ -159,10 +147,10 @@ describe('the subscription panel', () => {
     )
   })
 
-  it('opens the proof gate and says why nothing can be sent', async () => {
+  it('reports a refused write with the rule module reason, and offers no proof form', async () => {
     apiSend.mockRejectedValueOnce(
-      Object.assign(new Error('Prove it is you'), {
-        code: 'billing.subscription.step_up_required',
+      Object.assign(new Error('Only the owner may change this subscription'), {
+        code: 'billing.subscription.refused',
       }),
     )
     mount(<SubscriptionSection />)
@@ -171,13 +159,11 @@ describe('the subscription panel', () => {
     )
     fireEvent.click(screen.getByText(copy(billingLane, 's6l.billing.cancel')))
     await waitFor(() =>
-      expect(screen.getAllByText(copy(billingLane, 's6l.billing.stepUp')).length).toBeGreaterThan(
-        0,
-      ),
+      expect(screen.getByText('Only the owner may change this subscription')).toBeTruthy(),
     )
-    // `stepup.unavailable` is the billing lane's sentence, not the step-up lane's: the panel reads
-    // it from `l20-billing`, and the test was reading the lane that stopped carrying it.
-    expect(screen.getByText(copy(billingLane20, 'stepup.unavailable'))).toBeTruthy()
+    // Step-up is out of 0.1 (#3127): the screen has no proof block to open, and never calls the
+    // proof route.
+    expect(screen.queryByText(copy(billingLane, 's6l.billing.stepUp'))).toBeNull()
     expect(apiSend.mock.calls.some(([path]) => path === '/api/auth/step-up')).toBe(false)
   })
 

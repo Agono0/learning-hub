@@ -16,6 +16,7 @@ describe('copyToClipboard (spec 25/12 PLAT-173)', () => {
       value: '',
       setAttribute: vi.fn(),
       select: vi.fn(),
+      remove: vi.fn(),
       style: {} as Record<string, string>,
     }
     const body = { appendChild: vi.fn(), removeChild: vi.fn() }
@@ -29,7 +30,7 @@ describe('copyToClipboard (spec 25/12 PLAT-173)', () => {
     })
     expect(await copyToClipboard('xyz')).toBe(true)
     expect(area.value).toBe('xyz')
-    expect(body.removeChild).toHaveBeenCalled()
+    expect(area.remove).toHaveBeenCalled()
   })
 
   it('reports false when both paths fail', async () => {

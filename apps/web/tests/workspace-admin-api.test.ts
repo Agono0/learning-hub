@@ -390,14 +390,16 @@ describe('admin settings (ADX-005)', () => {
       ),
     )
     expect(bad.status).toBe(400)
-    const shortening = await H.settings.PATCH(
+    // The trash period is fixed by the deletion policy, so a write is refused by name rather than
+    // stored as a number no run reads (#3811).
+    const fixed = await H.settings.PATCH(
       Req(
         url('/api/admin/settings'),
         patch({ workspaceId, actorId: ownerId, key: 'retentionTrashDays', value: 10 }),
       ),
     )
-    expect(shortening.status).toBe(400)
-    expect((await readJson(shortening)).error).toMatch(/confirm/)
+    expect(fixed.status).toBe(400)
+    expect((await readJson(fixed)).error).toMatch(/fixed at 30 days/)
   })
 
   it('carries the three workspace policy switches, on by default and written as booleans (C8)', async () => {

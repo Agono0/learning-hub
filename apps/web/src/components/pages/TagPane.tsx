@@ -110,15 +110,18 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
     if (!from || !to || to === from) return
     try {
       const r = await noteTags.rename(workspaceId, from, to)
-      setStatus(
-        r.locked
-          ? `${t('notes.tags.renamed')} ${t('notes.tags.renameLocked')}`
-          : t('notes.tags.renamed'),
-      )
+      const renamed = r.locked
+        ? `${t('notes.tags.renamed')} ${t('notes.tags.renameLocked')}`
+        : t('notes.tags.renamed')
+      setStatus(renamed)
       setSelected(to)
       setRenameTo('')
-      const tr = await noteTags.tree(workspaceId)
-      setTree(tr.tree)
+      try {
+        const tr = await noteTags.tree(workspaceId)
+        setTree(tr.tree)
+      } catch {
+        setStatus(`${renamed} ${t('common.refresh-failed')}`)
+      }
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
     }
@@ -185,8 +188,12 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
             .rebuild(workspaceId)
             .then(async () => {
               setStatus(t('notes.tags.rebuilt'))
-              const r = await noteTags.tree(workspaceId)
-              setTree(r.tree)
+              try {
+                const r = await noteTags.tree(workspaceId)
+                setTree(r.tree)
+              } catch {
+                setStatus(`${t('notes.tags.rebuilt')} ${t('common.refresh-failed')}`)
+              }
             })
             .catch((e) => onError(e instanceof Error ? e.message : String(e)))
         }
@@ -203,7 +210,7 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
           <h3 className="text-sm font-medium">
             {t('notes.tags.pages')} <bdi>#{selected}</bdi>
           </h3>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input type="checkbox" checked={nested} onChange={(e) => setNested(e.target.checked)} />
             {t('notes.tags.nested')}
           </label>

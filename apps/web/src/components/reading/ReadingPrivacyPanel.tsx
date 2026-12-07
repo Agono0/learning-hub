@@ -19,6 +19,9 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
+import { useReadResult } from '@/lib/read-state'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { type LibrarySourceRow } from '@/lib/reading-library-query'
 import {
   SHARED_NUMBERS,
@@ -79,7 +82,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 function writeJson(key: string, value: unknown): void {
   if (typeof window === 'undefined') return
-  window.localStorage.setItem(key, JSON.stringify(value))
+  writeDeviceStorage(key, JSON.stringify(value))
 }
 
 export function ReadingPrivacyPanel({
@@ -98,32 +101,26 @@ export function ReadingPrivacyPanel({
   const { t } = useReadingTranslator()
   const [stats, setStats] = useState<StatsSettings>(() => defaultStats())
   const [retention, setRetention] = useState<RetentionPrefs>(() => defaultRetention())
-  const [sources, setSources] = useState<LibrarySourceRow[]>(handed ?? [])
+  // The panel's own read of the library, used only when the page has not handed one over. A failed
+  // read is drawn as a failure: it used to fall through to an empty source list, so the retention
+  // preview said a run would remove nothing on a request that never answered (#2995).
+  const sourcesRead = useReadResult(
+    () => apiGet<{ sources?: LibrarySourceRow[] }>('/api/reading'),
+    'own',
+    { enabled: handed === undefined },
+  )
+  const sources: LibrarySourceRow[] =
+    handed !== undefined
+      ? (handed ?? [])
+      : sourcesRead.state.status === 'ready'
+        ? (sourcesRead.state.data.sources ?? [])
+        : []
   const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     setStats(readJson(STATS_KEY, defaultStats()))
     setRetention(readJson(RETENTION_KEY, defaultRetention()))
   }, [])
-
-  useEffect(() => {
-    if (handed !== undefined) {
-      setSources(handed ?? [])
-      return
-    }
-    let alive = true
-    void (async () => {
-      try {
-        const library = await apiGet<{ sources?: LibrarySourceRow[] }>('/api/reading')
-        if (alive) setSources(library.sources ?? [])
-      } catch {
-        if (alive) setSources([])
-      }
-    })()
-    return () => {
-      alive = false
-    }
-  }, [handed])
 
   const saveStats = useCallback((next: StatsSettings) => {
     setStats(next)
@@ -160,7 +157,7 @@ export function ReadingPrivacyPanel({
 
       <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
         <h3 className="text-sm font-medium">{t('l6b.stats.reading')}</h3>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-2 flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={stats.syncOwnDevices}
@@ -168,7 +165,7 @@ export function ReadingPrivacyPanel({
           />
           {t('l6b.stats.syncDevices')}
         </label>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-2 flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={stats.socialSurfaces}
@@ -190,7 +187,7 @@ export function ReadingPrivacyPanel({
           <legend className="text-xs text-secondary">{t('l6b.stats.legend')}</legend>
           <div className="mt-1 flex flex-wrap gap-3">
             {SHARED_NUMBERS.map((number) => (
-              <label key={number} className="flex items-center gap-1 text-xs">
+              <label key={number} className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   disabled={!stats.socialSurfaces}
@@ -256,9 +253,17 @@ export function ReadingPrivacyPanel({
           </label>
         ))}
 
-        <p className="mt-2 text-sm" role="status">
-          {t(run.summaryKey, { value: run.counts.removed })}
-        </p>
+        {handed === undefined && sourcesRead.state.status === 'failed' ? (
+          <LocalizedLoadFailure
+            error={sourcesRead.state.error}
+            what={t('l6b.retention.title')}
+            onRetry={sourcesRead.reload}
+          />
+        ) : (
+          <p className="mt-2 text-sm" role="status">
+            {t(run.summaryKey, { value: run.counts.removed })}
+          </p>
+        )}
         {run.counts.skipped > 0 ? (
           <p className="text-xs text-tertiary">
             {t('l6b.retention.skipped', { n: run.counts.skipped })}

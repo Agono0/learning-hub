@@ -12,7 +12,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface Counter {
   action: string
@@ -41,7 +41,7 @@ export function usedLine(counter: Counter, t: Translator): string {
 export function LimitRow({ counter, t }: { counter: Counter; t: Translator }) {
   return (
     <li
-      className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
+      className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
       data-testid="limit-row"
     >
       <span className="text-sm">{t.t(`l9.limits.action.${counter.action}`)}</span>
@@ -149,7 +149,7 @@ export function SocialLimitsPanel({
                   <input
                     value={target}
                     onChange={(e) => setTarget(e.target.value)}
-                    className="w-36 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-36 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>
@@ -158,7 +158,7 @@ export function SocialLimitsPanel({
                   <input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>

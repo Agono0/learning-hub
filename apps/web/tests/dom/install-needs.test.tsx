@@ -121,6 +121,24 @@ describe('InstallSheet needs', () => {
     expect(screen.getByRole('button', { name: word('template.install.confirm') })).toBeTruthy()
   })
 
+  it('draws what is being applied before the install button (#2584)', () => {
+    render(
+      <InstallSheet
+        {...base}
+        needs={needs()}
+        decks={decks}
+        mapping={{}}
+        onMappingChange={() => {}}
+        preview={<div data-testid="install-preview">the template</div>}
+      />,
+    )
+    const preview = screen.getByTestId('install-preview')
+    const confirm = screen.getByRole('button', { name: word('template.install.confirm') })
+    // The point of the preview is that it is read before the write, so it comes before the button
+    // in the document and not merely somewhere inside the sheet.
+    expect(preview.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
   it('shows update-the-app and no install button when the release needs a newer app', () => {
     render(
       <InstallSheet

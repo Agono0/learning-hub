@@ -28,6 +28,7 @@ registerLaneCatalogs({
     "links.mentions.linkAllLabel": "Link all {count, plural, zero {no mentions} one {# mention} two {# mentions} few {# mentions} many {# mentions} other {# mentions}} to {title}",
     "links.mentions.linkIt": "Link it",
     "links.mentions.linkItLabel": "Link {match} in {page}",
+    "links.mentions.picker": "People you can mention",
     "links.mentions.resultWithIgnored": "{linked} linked, {skipped} skipped, {ignored} ignored",
     "links.outgoing": "Outgoing links ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})",
     "links.outgoing.empty": "This page links nowhere yet.",

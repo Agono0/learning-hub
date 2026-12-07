@@ -20,7 +20,7 @@
  * pages whose row is gone, exports and vault archives on disk, published or shared copies, and any
  * reference that names a file by name rather than by id.
  */
-import { and, eq, inArray, isNotNull } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 import {
   BLOB_SCAN_ROW_LIMIT,
   ORPHAN_BLOB_LIMIT,
@@ -227,4 +227,46 @@ export function reclaimOrphanBlobs(
     deletedFileRows,
     bytes,
   }
+}
+
+/**
+ * Reclaim the bytes of hashes the caller already knows it retired, scoped to those hashes: a page
+ * purge takes its assets with it (PGS-004 rule 5) and does not pay for a whole-database scan every
+ * time the trash is listed. The rule is the one above, unchanged: only a live file row protects a
+ * hash, and a soft-deleted row goes with the blob because the hash foreign key is NO ACTION.
+ */
+export function reclaimBlobsForHashes(
+  hashes: readonly string[],
+  database: LearningHubDB = getDb(),
+): { deletedFileRows: number; deletedBlobs: number; bytes: number } {
+  const wanted = [...new Set(hashes)]
+  let deletedFileRows = 0
+  let deletedBlobs = 0
+  let bytes = 0
+  if (wanted.length === 0) return { deletedFileRows, deletedBlobs, bytes }
+  withTransaction((tx) => {
+    const live = tx
+      .select({ hash: workspaceFiles.hash })
+      .from(workspaceFiles)
+      .where(and(inArray(workspaceFiles.hash, wanted), isNull(workspaceFiles.deletedAt)))
+      .all()
+    const protectedHashes = new Set(live.map((row) => row.hash))
+    const reclaimable = wanted.filter((hash) => !protectedHashes.has(hash))
+    if (reclaimable.length === 0) return
+    bytes = tx
+      .select({ bytes: workspaceFileBlobs.bytes })
+      .from(workspaceFileBlobs)
+      .where(inArray(workspaceFileBlobs.hash, reclaimable))
+      .all()
+      .reduce((sum, row) => sum + row.bytes, 0)
+    deletedFileRows = tx
+      .delete(workspaceFiles)
+      .where(and(inArray(workspaceFiles.hash, reclaimable), isNotNull(workspaceFiles.deletedAt)))
+      .run().changes
+    deletedBlobs = tx
+      .delete(workspaceFileBlobs)
+      .where(inArray(workspaceFileBlobs.hash, reclaimable))
+      .run().changes
+  }, database)
+  return { deletedFileRows, deletedBlobs, bytes }
 }

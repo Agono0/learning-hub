@@ -9,6 +9,7 @@ import {
   expiredPageTrash,
   listPageTrash,
   PAGE_TRASH_RETENTION_DAYS,
+  pageTrashVisibleTo,
   trashedPageNotice,
   trashPage,
   type Page,
@@ -182,5 +183,34 @@ describe('checkEmptyPageTrash', () => {
       reason: 'nothing-to-empty',
       count: 0,
     })
+  })
+})
+
+describe('pageTrashVisibleTo', () => {
+  const twoDeletions = () => {
+    let t = map(page(A, null), page(B, null))
+    t = trash(t, A, NOW - 2 * DAY, op('1'))
+    t = trash(t, B, NOW - DAY, op('2'))
+    return listPageTrash(t, W, NOW)
+  }
+
+  it('shows an admin every deletion', () => {
+    const visible = pageTrashVisibleTo(twoDeletions(), { actorId: 'me', isAdmin: true }, new Map())
+    expect(visible.map((e) => e.rootId)).toEqual([B, A])
+  })
+
+  it('shows a member only the deletions the log attributes to them', () => {
+    const by = new Map([
+      [A, 'me'],
+      [B, 'someone-else'],
+    ])
+    const who = { actorId: 'me', isAdmin: false }
+    const visible = pageTrashVisibleTo(twoDeletions(), who, by)
+    expect(visible.map((e) => e.rootId)).toEqual([A])
+  })
+
+  it('keeps an unattributed deletion visible to a member', () => {
+    const visible = pageTrashVisibleTo(twoDeletions(), { actorId: 'me', isAdmin: false }, new Map())
+    expect(visible.map((e) => e.rootId)).toEqual([B, A])
   })
 })

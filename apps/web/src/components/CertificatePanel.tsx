@@ -10,9 +10,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { useReadResult } from '@/lib/read-state'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface CertificateRow {
   courseTitle: string
@@ -171,7 +173,6 @@ export function CertificatePanel({
   const [revokeNote, setRevokeNote] = useState('')
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<CheckRow | null>(null)
-  const [learners, setLearners] = useState<string[]>([])
   const [learner, setLearner] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
@@ -197,24 +198,19 @@ export function CertificatePanel({
   }, [refresh])
 
   // Who the course has, so staff can read and act for one learner at a time. Only staff ask: a
-  // learner sees their own certificate and no list of anyone else.
-  useEffect(() => {
-    if (!staff) return
-    let live = true
-    void (async () => {
-      try {
-        const res = await apiGet<{ learners?: { userId: string }[] }>(
-          `/api/curriculum/enrolments?courseId=${courseId}&roster=1`,
-        )
-        if (live) setLearners((res.learners ?? []).map((row) => row.userId))
-      } catch {
-        if (live) setLearners([])
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [staff, courseId])
+  // learner sees their own certificate and no list of anyone else. The read is `useReadResult`,
+  // not a `catch` that writes `[]`: a rejection used to leave the picker simply absent, which
+  // reads as a course with nobody enrolled when nobody ever answered (#5662 census).
+  const roster = useReadResult(
+    async () => {
+      const res = await apiGet<{ learners?: { userId: string }[] }>(
+        `/api/curriculum/enrolments?courseId=${courseId}&roster=1`,
+      )
+      return (res.learners ?? []).map((row) => row.userId)
+    },
+    `${courseId}`,
+    { enabled: staff },
+  )
 
   const errText = (e: unknown) => {
     const code = e instanceof Error ? e.message : ''
@@ -257,7 +253,7 @@ export function CertificatePanel({
   }
 
   const field =
-    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="certificate-panel">
@@ -265,23 +261,29 @@ export function CertificatePanel({
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
-      {staff && learners.length > 0 ? (
-        <label className="flex flex-wrap items-center gap-2 text-xs text-faint">
-          {t.t('l9.cert.learner')}
-          <select
-            data-testid="cert-learner"
-            className={field}
-            value={learner ?? ''}
-            onChange={(e) => setLearner(e.target.value === '' ? null : e.target.value)}
-          >
-            <option value="">{t.t('l9.cert.learnerYou')}</option>
-            {learners.map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-        </label>
+      {staff ? (
+        <ReadOutcome state={roster.state} what={t.t('l9.cert.roster')} onRetry={roster.reload}>
+          {(ids) =>
+            ids.length === 0 ? null : (
+              <label className="flex flex-wrap items-center gap-2 text-xs text-faint">
+                {t.t('l9.cert.learner')}
+                <select
+                  data-testid="cert-learner"
+                  className={field}
+                  value={learner ?? ''}
+                  onChange={(e) => setLearner(e.target.value === '' ? null : e.target.value)}
+                >
+                  <option value="">{t.t('l9.cert.learnerYou')}</option>
+                  {ids.map((id) => (
+                    <option key={id} value={id}>
+                      {id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
+          }
+        </ReadOutcome>
       ) : null}
       {load === 'loading' ? (
         <p role="status" className="text-sm text-faint">

@@ -69,9 +69,7 @@ export function InterleavingHUD({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-strong">{t('s57.interleavinghud.01')}</h3>
-            <p className="text-xs text-tertiary">
-              Rohrer &amp; Taylor (2007) • Kornell &amp; Bjork (2008) • Gick &amp; Holyoak (1983)
-            </p>
+            <p className="text-xs text-tertiary">{t('s57.interleavinghud.32')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

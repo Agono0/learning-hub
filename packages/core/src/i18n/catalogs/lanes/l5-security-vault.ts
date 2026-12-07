@@ -21,13 +21,16 @@ export const en: Record<string, string> = {
   'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
-    'privatevault.field.passphraseHint':
+  'privatevault.field.passphraseHint':
     'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
   'privatevault.create.action': 'Create vault',
-    'privatevault.error.short':
+  'privatevault.error.short':
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
+  'settings.vault.historyLimit.label': 'Versions kept per note',
+  'settings.vault.historyLimit.description':
+    'How many earlier versions of a vault note this device keeps. The vault keeps between {min} and {max}, and pins are counted separately.',
   'privatevault.unlock.heading': 'Vault is locked',
   'privatevault.unlock.action': 'Unlock',
   'privatevault.unlock.wrong': 'That passphrase did not open the vault.',
@@ -37,7 +40,7 @@ export const en: Record<string, string> = {
     'The vault was erased from this device after too many wrong tries, as you chose.',
   'privatevault.unlock.unreadable':
     'The stored vault could not be read. Nothing was changed. Export a backup before you try anything else.',
-    'privatevault.unlock.notice':
+  'privatevault.unlock.notice':
     '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
   'privatevault.lock.idle': 'Locked after a while with no input.',
   'privatevault.lock.background': 'Locked when you left the app.',
@@ -49,7 +52,7 @@ export const en: Record<string, string> = {
   'privatevault.list.emptyTitle': 'Nothing in the vault yet',
   'privatevault.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
-    'privatevault.list.damaged':
+  'privatevault.list.damaged':
     '{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.',
   'privatevault.list.untitled': 'Untitled',
   'privatevault.editor.heading.new': 'New note',
@@ -76,9 +79,9 @@ export const en: Record<string, string> = {
   'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
     'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
-    'privatevault.settings.seconds':
+  'privatevault.settings.seconds':
     '{n, plural, zero {0 seconds} one {# second} two {# seconds} few {# seconds} many {# seconds} other {# seconds}}',
-    'privatevault.settings.minutes':
+  'privatevault.settings.minutes':
     '{n, plural, zero {0 minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
   'privatevault.settings.immediately': 'Right away',
   'privatevault.settings.change': 'Change passphrase',
@@ -102,6 +105,9 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
+  'privatevault.limits.6':
+    "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
+  'privatevault.export.action': 'Download an encrypted copy',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
@@ -316,7 +322,7 @@ export const en: Record<string, string> = {
   'stepup.empty.body':
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
-    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.',
+    'As built: the window, the lock and the per-action rule are live, and a proof would be recorded here, but nothing in this build can verify a credential, so no proof can be taken. Step-up is out of 0.1 (#3127): the billing routes that settle, reverse, void, correct or change a subscription act on the workspace seat, the owner role and the confirmed yes, and they come back to this gate when a verifier exists. Any other route that needs a proof must call it.',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
     'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
@@ -602,6 +608,9 @@ export const en: Record<string, string> = {
   'residency.jurisdiction.eu-central': 'European Union',
   'residency.jurisdiction.us-east': 'United States',
   'residency.jurisdiction.uk-south': 'United Kingdom',
+  'residency.jurisdiction.eu': 'European Union',
+  'residency.jurisdiction.us': 'United States',
+  'residency.jurisdiction.mena': 'Middle East and North Africa',
   'residency.covered.title': 'What stays in the region',
   'residency.covered.rows': 'database rows',
   'residency.covered.files': 'uploaded files and images',
@@ -640,6 +649,7 @@ export const en: Record<string, string> = {
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
   'compliance.error.retry': 'Try again',
-  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.workspace.missing':
+    'Open a page first. The checklist reads the controls of a workspace.',
   'compliance.action.label': 'Next step:',
 }

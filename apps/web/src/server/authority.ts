@@ -8,11 +8,6 @@ import { hasCapability } from '@learning-hub/core/auth/index'
 import { resolvePrincipal } from '@/lib/auth'
 import { COURSE_STAFF_CAPABILITY } from '@/server/curriculum-identity'
 
-export function callerVerified(req: Request): boolean {
-  const r = resolvePrincipal(req)
-  return r.ok && hasCapability(r.principal, COURSE_STAFF_CAPABILITY)
-}
-
 /**
  * The refusal for a privileged route, or null when the caller may go ahead. A caller with no
  * credential at all is told to sign in (401); a signed-in caller who is not course staff is

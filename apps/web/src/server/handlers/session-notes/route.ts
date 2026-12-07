@@ -30,7 +30,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = Number(url.searchParams.get('limit') ?? 200)
   const notes = listSessionNotes({
@@ -42,7 +42,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   const note = createSessionNote(body)
   if (!note) return new Response(null, { status: 204 })

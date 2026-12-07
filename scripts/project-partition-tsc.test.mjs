@@ -12,6 +12,8 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
@@ -93,4 +95,45 @@ test('a killed partition is named killed, with did-not-fit, and no file is count
   )
   assert.match(out, /union: .*completed=0 .*did_not_fit=1 .*files_checked=0 of/, out)
   assert.match(out, /union: 1 of 1 partition\(s\) were killed before they checked anything/, out)
+})
+
+test('the generated partition config is written outside the package, so a killed run leaves nothing to commit', () => {
+  // #5019: the config used to be "$dir/tsconfig.gate-<name>-<epoch>.json", removed at the end of the
+  // partition - so a run killed before that line left a committable file inside packages/db or
+  // apps/web, and one was committed. The assertion is on the path the compiler is handed, not on a
+  // cleanup afterwards, because the cleanup is exactly what does not run in the case that matters.
+  const probeDir = mkdtempSync(join(tmpdir(), 'partition-tsc-probe-'))
+  const probe = join(probeDir, 'probe-tsc.sh')
+  const recorded = join(probeDir, 'recorded-cfg')
+  writeFileSync(
+    probe,
+    `#!/bin/bash
+# A stand-in compiler that records the partition config it is handed. It writes beside itself:
+# the runner starts it with a narrowed environment, so a path passed in from the test would not
+# arrive.
+case " $* " in
+  *" --showConfig "*) printf '{"files":["%s/clean.ts","%s/typed.ts"]}\\n' "$PWD" "$PWD"; exit 0 ;;
+esac
+prev=""
+for a in "$@"; do
+  if [ "$prev" = "-p" ]; then printf '%s\\n' "$a" > "$(dirname "$0")/recorded-cfg"; fi
+  prev="$a"
+done
+exit 1
+`,
+    { mode: 0o755 },
+  )
+
+  const result = spawnSync('bash', [script, project, 'clean=clean\\.ts$'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PARTITION_TSC_BIN: probe },
+  })
+  const out = result.stdout + result.stderr
+  const cfg = readFileSync(recorded, 'utf8').trim()
+  assert.ok(cfg.endsWith('.json'), `the compiler was handed no partition config:\n${out}`)
+  assert.ok(
+    !cfg.startsWith(`${project}/`),
+    `the partition config was written inside the package (${cfg}), so a run killed before the end of the partition leaves it to be committed`,
+  )
 })

@@ -12,6 +12,7 @@ import {
 import { closeChannel, isChannelClosed } from '@learning-hub/core/share-channels/close'
 import { getDb, type LearningHubDB } from '../client'
 import { shareChannelManifests } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Db = LearningHubDB
 
@@ -111,7 +112,7 @@ export function publishHostedChannelVersion(
   },
   db: Db = getDb(),
 ): { ok: boolean; error?: string; manifest?: ChannelManifest } {
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx
       .select()
       .from(shareChannelManifests)
@@ -135,7 +136,7 @@ export function publishHostedChannelVersion(
       .where(eq(shareChannelManifests.channelId, input.channelId))
       .run()
     return { ok: true, manifest: next }
-  })
+  }, db)
 }
 
 export function unhostChannel(
@@ -159,7 +160,7 @@ export function closeHostedChannel(
   now: string = new Date().toISOString(),
   db: Db = getDb(),
 ): { ok: boolean; error?: string; manifest?: ChannelManifest } {
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx
       .select()
       .from(shareChannelManifests)
@@ -179,7 +180,7 @@ export function closeHostedChannel(
         .run()
     }
     return { ok: true, manifest: closed }
-  })
+  }, db)
 }
 
 /** The close mark for one hosted channel, or null when it is still open. */

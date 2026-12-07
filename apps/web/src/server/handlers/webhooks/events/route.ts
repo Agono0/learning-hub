@@ -15,7 +15,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const q = readQuery(req, querySchema)
   requireSeat(principal, q.workspaceId)
   const res = webhooksRepo.readEvents(q.workspaceId, {

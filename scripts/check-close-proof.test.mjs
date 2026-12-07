@@ -1,0 +1,106 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+/**
+ * The six closes that motivated #5454, audited offline.
+ *
+ * These are the comment bodies that closed the issues on 6 December 2026 while the work sat on
+ * branches that were never merged, plus #2370's second close at 23:42Z. The point of the test is
+ * that the verdict is reachable without the GitHub API: the claims go in as data and the answer
+ * comes from the local objects, so the gate's logic stays testable after the six issues are fixed.
+ */
+
+const CLAIMS = [
+  {
+    number: 2370,
+    expect: 'commit-does-not-name-issue',
+    body: 'Landed in `f6f6c82ae`. The fix is at `apps/web/app/resurface/page.tsx:143`: strength prints only when the row records a review, otherwise null',
+  },
+  {
+    number: 2815,
+    expect: 'not-on-main',
+    body: 'The fix is on branch fix/card-schedule-refusal-copy, commit 6ef01e6e7. It is not merged to main, so this issue stays open. PR #3152 was closed without merging.',
+  },
+  {
+    number: 2813,
+    expect: 'not-on-main',
+    body: 'The fix is on branch fix/ingest-studio-keys, commit 72ee3c6b7. It is not merged to main, so this issue stays open.',
+  },
+  {
+    number: 2796,
+    expect: 'not-on-main',
+    body: 'The fix is on branch fix/cards-pager-size, commit 5edec3e7f. It is not merged to main, so this issue stays open.',
+  },
+  {
+    number: 2794,
+    expect: 'not-on-main',
+    body: 'The fix is on branch fix/account-current-values-r2, commit 30f188fd1. It is not merged to main, so this issue stays open.',
+  },
+  {
+    number: 3344,
+    expect: 'commit-does-not-name-issue',
+    body: 'Landed in `b3ad4e66e`, which is on main. The gate now names the registration.',
+  },
+]
+
+function resolvable(sha) {
+  try {
+    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+test('the six closes that motivated the gate are all refused, offline', (t) => {
+  // The two claims that rest on a commit being present need those commits in this clone. A shallow
+  // or partial clone cannot answer, and skipping is honest where guessing is not.
+  for (const sha of ['f6f6c82ae', 'b3ad4e66e']) {
+    if (!resolvable(sha)) {
+      t.skip(`commit ${sha} is not in this clone`)
+      return
+    }
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), 'close-proof-'))
+  const fixture = join(dir, 'claims.json')
+  writeFileSync(fixture, JSON.stringify(CLAIMS.map(({ number, body }) => ({ number, body }))))
+
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout ?? '')
+    code = error.status ?? 1
+  }
+
+  assert.equal(code, 1, 'a run over six unproved closes exits 1')
+  for (const claim of CLAIMS) {
+    const line = out.split('\n').find((l) => l.startsWith(`#${claim.number}`))
+    assert.ok(line, `#${claim.number} appears in the table`)
+    assert.match(line, new RegExp(claim.expect), `#${claim.number} is ${claim.expect}`)
+  }
+  assert.match(out, /0 proved, 6 not proved/)
+})
+
+test('a close that names no commit is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'close-proof-'))
+  const fixture = join(dir, 'claims.json')
+  writeFileSync(fixture, JSON.stringify([{ number: 9999, body: 'Done, thanks.' }]))
+
+  let out = ''
+  let code = 0
+  try {
+    out = execFileSync('node', ['scripts/check-close-proof.mjs', '--from', fixture], { encoding: 'utf8' })
+  } catch (error) {
+    out = String(error.stdout ?? '')
+    code = error.status ?? 1
+  }
+  assert.equal(code, 1)
+  assert.match(out, /#9999\s+no-commit-named/)
+})

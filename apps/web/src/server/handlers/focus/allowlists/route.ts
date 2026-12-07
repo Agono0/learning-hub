@@ -7,13 +7,13 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const allowlists = listFocusAllowlists()
   return Response.json({ ok: true, allowlists })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, focusAllowlistInputSchema)
   try {
     const created = createFocusAllowlist(body)

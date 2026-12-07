@@ -159,11 +159,13 @@ export function createShareHandoffStore(
   /** Legacy bodies move into IndexedDB, and the legacy key is deleted only after that completed. */
   async function migrateLegacy(db: IDBDatabase): Promise<void> {
     const legacy = readLegacyPayloads()
-    if (
-      typeof window === 'undefined' ||
-      window.localStorage.getItem(HANDOFF_LEGACY_PAYLOADS_KEY) === null
-    )
+    if (typeof window === 'undefined') return
+    try {
+      if (window.localStorage.getItem(HANDOFF_LEGACY_PAYLOADS_KEY) === null) return
+    } catch {
+      // A blocked profile holds no legacy payloads we can read, so there is nothing to move.
       return
+    }
     const queue = readPointer()
     const have = new Set(
       (

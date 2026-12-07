@@ -88,6 +88,7 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
+import { settingsSubmitBlock, themeControlBlock } from './settings-submit-guard'
 import {
   Badge,
   Button,
@@ -164,6 +165,7 @@ import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './settings-lane-catalogs'
 
 const PROVIDERS: {
@@ -344,6 +346,13 @@ const ADVANCED_SECTION_IDS = [
  * `motionOK()` — reduced-motion and e-ink users get an instant jump. Chips
  * use the ChipPicker inactive recipe so the index never competes with the
  * page's one primary action (Save).
+ *
+ * The offset it sticks at is the shell's measured header height
+ * (`--shell-header-h`, written by `ShellChromeMetrics` in AppShell), not a
+ * constant: the row used to assume 3.5rem plus the top safe area, which is
+ * only true while the header is the default height, and a header that grows - a
+ * wrapped title, a back button, a taller inset - left the chips tucked under it.
+ * The fallback is the old constant, so a document without the shell is unchanged.
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
   const { t } = useAppTranslator()
@@ -353,7 +362,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
   return (
     <nav
       aria-label={t('settings.jump.aria')}
-      className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-neutral-50 dark:bg-(--hub-bg) pb-1.5 pt-1 md:top-3"
+      className="sticky top-[calc(var(--shell-header-h,3.5rem)+0.25rem)] z-20 bg-neutral-50 dark:bg-(--hub-bg) pb-1.5 pt-1 md:top-3"
     >
       <div
         ref={chipsRef}
@@ -434,10 +443,11 @@ export default function SettingsPage() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
-  const { data } = useQuery<{ settings: SettingsRow }>({
+  const settingsRead = useQuery<{ settings: SettingsRow }>({
     queryKey: queryKeys.settings,
     queryFn: () => apiGet<{ settings: SettingsRow }>('/api/settings'),
   })
+  const data = settingsRead.data
   const fsrsQuery = useQuery<FsrsStatusResponse>({
     queryKey: ['fsrs-status', 'global'],
     queryFn: () => apiGet<FsrsStatusResponse>('/api/fsrs/optimize'),
@@ -454,6 +464,13 @@ export default function SettingsPage() {
     maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max',
   )
   const s = data?.settings
+  // The form below starts at defaults and is filled from `s`. Until `s` exists nothing may be
+  // written: Save and the theme picker send the whole form.
+  const submitBlock = settingsSubmitBlock({
+    status: settingsRead.status,
+    hasStored: Boolean(s),
+    locked: settingsLocked,
+  })
   const [provider, setProvider] = useState<AIProvider>('none')
   const [model, setModel] = useState('')
   const [baseUrl, setBaseUrl] = useState('')
@@ -626,8 +643,9 @@ export default function SettingsPage() {
   })
 
   const save = useMutation({
-    mutationFn: (overrideTheme?: ThemePreference) =>
-      apiSend('/api/settings', 'PUT', {
+    mutationFn: (overrideTheme?: ThemePreference) => {
+      if (!s) throw new Error(t('settings.read.blocked.loading'))
+      return apiSend('/api/settings', 'PUT', {
         aiProvider: provider,
         aiModel: model,
         aiBaseUrl: baseUrl,
@@ -643,7 +661,8 @@ export default function SettingsPage() {
         remindersQuietEnd,
         remindersDailyCap,
         remindersKinds,
-      }),
+      })
+    },
     onSuccess: () => {
       setApiKey('')
       setHeaders('')
@@ -690,6 +709,7 @@ export default function SettingsPage() {
   })
 
   const selectTheme = (next: ThemePreference) => {
+    if (themeControlBlock(submitBlock)) return
     setTheme(next)
     applyThemePreference(next)
     save.mutate(next)
@@ -729,6 +749,20 @@ export default function SettingsPage() {
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>
 
+      {submitBlock === 'failed' && (
+        <Callout tone="danger" title={t('settings.read.failed.title')}>
+          <p>{t('settings.read.failed.body')}</p>
+          <Button onClick={() => void settingsRead.refetch()} loading={settingsRead.isFetching}>
+            {t('settings.read.failed.retry')}
+          </Button>
+        </Callout>
+      )}
+      {submitBlock === 'loading' && (
+        <Callout tone="neutral" title={t('settings.read.loading.title')}>
+          {t('settings.read.loading.body')}
+        </Callout>
+      )}
+
       <SettingsStateShell />
       <SectionJumpNav onJump={jumpToSection} />
       <SettingsSearchBar
@@ -741,7 +775,12 @@ export default function SettingsPage() {
       <SubScreensSection />
 
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-ai"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SectionHeader title={t('settings.ai.heading')} />
 
           {/* Choose-one via ChipPicker (audit C6): active = accent tint + ring. */}
@@ -853,7 +892,7 @@ export default function SettingsPage() {
               </span>
             )}
           </div>
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
@@ -879,7 +918,12 @@ export default function SettingsPage() {
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-scheduler" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-scheduler"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SectionHeader title={t('settings.scheduler.heading')} />
           <Slider
             label={t('settings.scheduler.retention')}
@@ -915,7 +959,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-xs text-tertiary">
             {t('settings.scheduler.reviewTargetHint', { target: 20 })}
           </p>
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
@@ -934,7 +978,12 @@ export default function SettingsPage() {
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-appearance" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-appearance"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SectionHeader title={t('settings.appearance.heading')} />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -963,12 +1012,13 @@ export default function SettingsPage() {
                     key={opt.key}
                     type="button"
                     onClick={() => selectTheme(opt.key)}
+                    disabled={themeControlBlock(submitBlock)}
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       active
                         ? 'bg-white text-ac-text shadow-xs dark:bg-(--hub-panel-2) dark:text-indigo-300'
                         : 'text-neutral-600 hover:text-neutral-900 dark:text-faint dark:hover:text-neutral-200'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                     {opt.label}
@@ -1010,7 +1060,7 @@ export default function SettingsPage() {
             />
             <PaletteContrastMarks />
           </div>
-        </section>
+        </GlassPanel>
 
         <MotionSection />
       </MotionSurface>
@@ -1026,15 +1076,22 @@ export default function SettingsPage() {
         <KeyboardSection />
         <BackupSection />
         <PrivacySection />
-        <section
+        <GlassPanel
+          as="section"
+          radius={18}
           id="settings-shared-space"
-          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
         >
           <SharedSpace />
-        </section>
-        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        </GlassPanel>
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-sounds"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SoundControls />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
@@ -1044,9 +1101,9 @@ export default function SettingsPage() {
 
       {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
       <MotionSurface id="settings.page" when="view">
-        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel as="section" radius={18} className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24">
           <HistoryRetentionSection t={t} />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
@@ -1057,21 +1114,31 @@ export default function SettingsPage() {
       {/* What is waiting to sync: the offline queue as rows, with why a row is stuck and the one
           action that clears it (spec 12.22 HIS-280 to HIS-282). */}
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-sync-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-sync-queue"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SyncQueue />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* Diagnostics: local log and the support bundle (spec 22/01). */}
       <MotionSurface id="settings.page" when="view">
-        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel as="section" radius={18} className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24">
           <DiagnosticsSection />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-haptics" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-haptics"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           {/* Kit Toggle (audit C4) — 44px ARIA switch; state mapping unchanged. */}
           <Toggle
             checked={hapticsOn}
@@ -1084,11 +1151,16 @@ export default function SettingsPage() {
             }
             description={t('settings.haptics.description')}
           />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-fsrs" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-fsrs"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           <SectionHeader
             title={t('settings.fsrs.heading')}
             action={
@@ -1213,11 +1285,16 @@ export default function SettingsPage() {
               {fsrsMessage.text}
             </p>
           )}
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-reminders" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-reminders"
+          className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
           {/* Audit: the long action used to clip at the right viewport edge on
               390px and fought the sentence-case law (it inherited the header's
               CSS uppercase). Short visible label; the full wording lives on
@@ -1290,7 +1367,7 @@ export default function SettingsPage() {
                     },
                     {
                       id: 'curriculum_nudge',
-                      label: t('settings.reminders.kind.curriculum_nudge'),
+                      label: t('settings.reminders.kind.curriculum_nudge', { days: 2 }),
                     },
                   ].map((kind) => (
                     <Toggle
@@ -1335,7 +1412,7 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* ── While the app is open (SET-006 follow-up): the in-app notice channel,
@@ -1346,7 +1423,12 @@ export default function SettingsPage() {
 
       {/* ── Device Permissions (summary → Permission Center) ── */}
       <MotionSurface id="settings.page" when="view">
-        <section id="settings-permissions" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
+        <GlassPanel
+          as="section"
+          radius={18}
+          id="settings-permissions"
+          className="p-4 scroll-mt-32 space-y-3 md:scroll-mt-24"
+        >
           <SectionHeader
             icon={LockKeyhole}
             title={t('settings.permissions.heading')}
@@ -1361,7 +1443,7 @@ export default function SettingsPage() {
           />
           <p className="text-xs text-tertiary">{t('settings.permissions.intro')}</p>
           <PermissionSummaryLine />
-        </section>
+        </GlassPanel>
       </MotionSurface>
 
       {/* ── Updates (O1-14): channel + cadence, device-local (audit L7a) ── */}
@@ -1402,10 +1484,17 @@ export default function SettingsPage() {
           <Button
             onClick={() => save.mutate(undefined)}
             loading={save.isPending}
-            disabled={settingsLocked}
+            disabled={submitBlock !== null}
           >
             {t('settings.save.button')}
           </Button>
+          {submitBlock === 'loading' || submitBlock === 'failed' ? (
+            <p className="text-xs text-tertiary" role="status">
+              {submitBlock === 'failed'
+                ? t('settings.read.blocked.failed')
+                : t('settings.read.blocked.loading')}
+            </p>
+          ) : null}
           <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
         <UnsavedChanges dirty={unsavedKeys} onReset={hydrate} />
@@ -1576,7 +1665,12 @@ function LearnerProfileSection() {
   )
 
   return (
-    <section id="settings-profile" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      radius={18}
+      id="settings-profile"
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader
         icon={User}
         title={t('settings.profile.heading')}
@@ -1670,7 +1764,7 @@ function LearnerProfileSection() {
       )}
       {presetSheet}
       {confirmDialog}
-    </section>
+    </GlassPanel>
   )
 }
 

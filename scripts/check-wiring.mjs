@@ -19,10 +19,12 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 import { routeReport, renderRouteReport } from './route-callers.mjs'
 import { cruiseRootJson } from './depcruise-shared.mjs'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTROLS = join(ROOT, 'tests', 'wiring-controls')
 const args = process.argv.slice(2)

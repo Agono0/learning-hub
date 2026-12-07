@@ -25,7 +25,7 @@ const deleteSchema = z.object({ id: z.string().min(1).max(120) })
 const bodySchema = z.object({ doc: z.unknown() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = readQuery(req, querySchema)
   if (id !== undefined) {
     const draft = getTemplateDraft(id)
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   try {
     const draft = saveTemplateDraft(body.doc as TemplateDocument)
@@ -47,7 +47,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = readQuery(req, deleteSchema)
   if (!deleteTemplateDraft(id)) throw new ApiError(404, 'draft not found')
   return Response.json({ ok: true })
