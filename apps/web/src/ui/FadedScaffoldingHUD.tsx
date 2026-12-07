@@ -208,7 +208,7 @@ export function FadedScaffoldingHUD({
                 className={cx(
                   'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs',
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                    ? 'bg-ac-fill text-white shadow-md shadow-indigo-600/30'
                     : 'bg-neutral-900/5 dark:bg-white/5 text-secondary hover:bg-neutral-900/10 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white',
                 )}
                 title={s.desc}
@@ -238,7 +238,7 @@ export function FadedScaffoldingHUD({
                 className={cx(
                   'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'backward'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
@@ -249,7 +249,7 @@ export function FadedScaffoldingHUD({
                 className={cx(
                   'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'forward'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >

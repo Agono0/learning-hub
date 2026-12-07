@@ -170,7 +170,7 @@ export function ExercisePractice({
                 className={cx(
                   'rounded-full px-3 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-4',
                   confidence === c
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2)',
                 )}
               >

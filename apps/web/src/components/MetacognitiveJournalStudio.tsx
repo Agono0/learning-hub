@@ -142,7 +142,7 @@ export function MetacognitiveJournalStudio({
           onClick={() => setActiveTab('gibbs')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'gibbs'
-              ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+              ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
               : 'bg-neutral-900/5 text-faint hover:bg-neutral-900/10 hover:text-body dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-white'
           }`}
         >
@@ -155,7 +155,7 @@ export function MetacognitiveJournalStudio({
           onClick={() => setActiveTab('friction_audit')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'friction_audit'
-              ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+              ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
               : 'bg-neutral-900/5 text-faint hover:bg-neutral-900/10 hover:text-body dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-white'
           }`}
         >
@@ -168,7 +168,7 @@ export function MetacognitiveJournalStudio({
           onClick={() => setActiveTab('calibration')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'calibration'
-              ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+              ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
               : 'bg-neutral-900/5 text-faint hover:bg-neutral-900/10 hover:text-body dark:bg-white/5 dark:hover:bg-white/10 dark:hover:text-white'
           }`}
         >

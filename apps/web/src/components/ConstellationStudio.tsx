@@ -665,7 +665,7 @@ export function ConstellationStudio({
                 className={cx(
                   `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '2d'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'text-faint hover:text-white',
                 )}
               >
@@ -681,7 +681,7 @@ export function ConstellationStudio({
                 className={cx(
                   `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '3d'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'text-faint hover:text-white',
                 )}
               >

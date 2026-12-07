@@ -33,13 +33,14 @@
  * fill was read by hand and is correct. That makes this gate a floor on the count, not a claim that
  * the count is zero.
  *
- * The accent is the one standing exception, and it is the biggest one. `indigo-500` is `--ac-mid`,
- * which `data-theme` re-values per palette: white on it is 4.47:1 on the default and 2.54:1 to
- * 4.23:1 on the six alternates, so every accent fill carrying white ink is under AA somewhere.
- * Moving the accent repaints every accent surface in the product, which is a palette decision with
- * its own blast radius, so the token is named in ALLOWED_UNDER_AA with its measurements rather than
- * silently tolerated — and the table below covers light and dark, not the per-theme palettes, which
- * is the same one-axis-measured gap in a third dimension.
+ * The accent has a fill role of its own. `--ac-mid` is the identity colour - text, icons, rings and
+ * washes - and `data-theme` re-values it per palette, so white on it measured 4.47:1 on the default
+ * and 2.54:1 to 4.23:1 on the six alternates. Fills paint `--ac-fill` instead, which is the
+ * per-palette step one darker; the two table entries carry the WORST palette rather than light and
+ * dark, because these two tokens are palette-scoped and mode-invariant: 4.60:1 for the fill
+ * (blossom, clearing by 0.10) and 5.85:1 for its hover. The washes (`bg-indigo-500/20` and friends)
+ * stay in ALLOWED_UNDER_AA: a wash has no measured surface, and those call sites sit on designed-dark
+ * backdrops where the wash is not the page.
  *
  *   node scripts/check-ink-on-fill.mjs            check (exit 1 on any finding)
  *   node scripts/check-ink-on-fill.mjs --list     print every finding (the default prints them too;
@@ -60,6 +61,8 @@ const AA_LARGE = 3.0
 
 /** White ink on each fill, measured in both palettes: `{ light, dark }`, higher is more legible. */
 export const WHITE_ON_FILL = {
+  'ac-fill': { light: 4.6, dark: 4.6 },
+  'ac-fill-hover': { light: 5.85, dark: 5.85 },
   'amber-500': { light: 5.02, dark: 5.02 },
   'amber-600': { light: 3.2, dark: 3.2 },
   'amber-700': { light: 5.03, dark: 5.03 },
@@ -100,10 +103,6 @@ export const WHITE_ON_FILL = {
  * the accent washes are one lane (`--ac-mid`), and they move together or not at all.
  */
 export const ALLOWED_UNDER_AA = {
-  'indigo-500':
-    'the accent fill (--ac-mid), 29 call sites: 4.47:1 on the default palette and 2.54:1 / 2.77:1 / ' +
-    '2.80:1 / 3.53:1 / 4.23:1 / 3.28:1 on the six alternates, so this is a palette-wide problem ' +
-    'deferred to its own measurement, not a rounding miss',
   'indigo-500/20': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/20': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/30': 'an accent wash; white on it is a wash over the page, not a fill',

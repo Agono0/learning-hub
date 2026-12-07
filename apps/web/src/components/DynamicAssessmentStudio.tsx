@@ -320,7 +320,7 @@ export function DynamicAssessmentStudio() {
                 onClick={() => setActiveStep('pre_test')}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'pre_test'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
@@ -340,7 +340,7 @@ export function DynamicAssessmentStudio() {
                 onClick={() => setActiveStep('mediated')}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'mediated'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
@@ -360,7 +360,7 @@ export function DynamicAssessmentStudio() {
                 onClick={() => setActiveStep('post_test')}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'post_test'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
@@ -593,7 +593,7 @@ export function DynamicAssessmentStudio() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
-                              <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-10 flex items-center justify-center font-mono">
+                              <span className="w-4 h-4 rounded-full bg-ac-fill text-white text-10 flex items-center justify-center font-mono">
                                 {prompt.tierLevel}
                               </span>
                               {prompt.title}

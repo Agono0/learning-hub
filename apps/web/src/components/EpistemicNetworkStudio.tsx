@@ -534,7 +534,7 @@ export function EpistemicNetworkStudio() {
                             onClick={() => handleToggleCodeOnUtterance(utt.id, code.id)}
                             className={`px-2 py-0.5 rounded text-10 transition-colors ${
                               isTagged
-                                ? 'bg-indigo-600 text-white font-semibold'
+                                ? 'bg-ac-fill text-white font-semibold'
                                 : 'bg-neutral-200 dark:bg-(--hub-surface) text-secondary hover:text-strong'
                             }`}
                           >

@@ -281,7 +281,7 @@ export function MetacognitionStudio({
             onClick={() => setActiveTab('crucible')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'crucible'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-ac-fill text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
             }`}
           >
@@ -299,7 +299,7 @@ export function MetacognitionStudio({
             onClick={() => setActiveTab('calibration_curve')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'calibration_curve'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-ac-fill text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
             }`}
           >
@@ -312,7 +312,7 @@ export function MetacognitionStudio({
             onClick={() => setActiveTab('hypercorrection_lab')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'hypercorrection_lab'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-ac-fill text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
             }`}
           >
@@ -330,7 +330,7 @@ export function MetacognitionStudio({
             onClick={() => setActiveTab('fsrs_cards')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'fsrs_cards'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-ac-fill text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
             }`}
           >
@@ -348,7 +348,7 @@ export function MetacognitionStudio({
             onClick={() => setActiveTab('real_data')}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'real_data'
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-ac-fill text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
             }`}
           >

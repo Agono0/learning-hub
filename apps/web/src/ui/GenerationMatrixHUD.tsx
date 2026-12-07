@@ -239,7 +239,7 @@ export function GenerationMatrixHUD({
             <button
               type="submit"
               disabled={!attempt.trim() || submitting || Boolean(evaluationResult?.isCorrect)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-ac-fill px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
             >
               <Zap className="h-3.5 w-3.5" />
               <span>{submitting ? 'Verifying...' : 'Submit Generation'}</span>

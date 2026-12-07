@@ -422,7 +422,7 @@ export function BreathingCoherenceStudio({
                 className={cx(
                   'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   isSelected
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                    ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
                     : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50',
                 )}
               >
@@ -662,7 +662,7 @@ export function BreathingCoherenceStudio({
                 'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
                 isRunning
                   ? 'bg-amber-700 text-white shadow-amber-600/30 hover:bg-amber-800'
-                  : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
+                  : 'bg-ac-fill text-white shadow-indigo-600/30 hover:bg-ac-fill-hover',
               )}
             >
               {isRunning ? (

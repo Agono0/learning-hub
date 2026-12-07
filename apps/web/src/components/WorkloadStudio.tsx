@@ -310,7 +310,7 @@ export function WorkloadStudio() {
                     onClick={() => setForecastDays(days)}
                     className={`px-2 py-0.5 text-11 font-semibold rounded-md transition ${
                       forecastDays === days
-                        ? 'bg-indigo-600 text-white shadow-sm'
+                        ? 'bg-ac-fill text-white shadow-sm'
                         : 'text-faint hover:text-strong'
                     }`}
                   >
@@ -451,7 +451,7 @@ export function WorkloadStudio() {
                       onClick={() => toggleEasyDay(i)}
                       className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
-                          ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
+                          ? 'bg-ac-fill text-white shadow-sm ring-1 ring-indigo-400'
                           : 'bg-white text-faint border border-neutral-200 hover:bg-neutral-100 hover:text-strong dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 dark:hover:text-white'
                       }`}
                     >

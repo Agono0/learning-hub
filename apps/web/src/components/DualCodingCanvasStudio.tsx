@@ -899,7 +899,7 @@ export function DualCodingCanvasStudio({
             type="button"
             onClick={handleSaveCard}
             disabled={isSaving || decksError || !concept.trim() || elements.length === 0}
-            className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
+            className="px-4 py-2 text-xs font-semibold text-white bg-ac-fill hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <Save className="h-3.5 w-3.5" />
             <span dir="auto">{t('s4m.dualcodingcanvas.35')}</span>

@@ -251,7 +251,7 @@ export function DeckOptionsSheet({
                   className={cx(
                     'min-w-12 rounded-xl px-3 py-1.5 text-sm transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                     on
-                      ? 'bg-indigo-500 text-white'
+                      ? 'bg-ac-fill text-white'
                       : 'bg-black/5 text-secondary hover:text-strong dark:bg-white/10',
                   )}
                 >

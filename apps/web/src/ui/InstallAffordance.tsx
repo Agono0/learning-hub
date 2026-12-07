@@ -89,7 +89,7 @@ export function InstallAffordance() {
       <button
         type="button"
         onClick={() => answer(true)}
-        className="inline-flex min-h-11 items-center rounded-lg bg-indigo-600 px-3 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
+        className="inline-flex min-h-11 items-center rounded-lg bg-ac-fill px-3 text-sm font-medium text-white focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
       >
         {t('install.action')}
       </button>

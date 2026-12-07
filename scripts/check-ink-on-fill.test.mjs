@@ -58,9 +58,16 @@ test('a dark scrim is the glass idiom, not a brand fill', () => {
   assert.deepEqual(kinds('bg-black/60 text-white'), [])
 })
 
-test('the accent fill is named with its measurement rather than tolerated', () => {
-  assert.equal(WHITE_ON_FILL['indigo-500'].light, 4.47)
-  assert.deepEqual(kinds('bg-indigo-500 text-white'), [])
+test('the accent paints fills with its fill role and identity with --ac-mid', () => {
+  // `--ac-mid` is the identity colour and `data-theme` re-values it per palette: white on it is
+  // 4.47:1 on the default and 2.54:1 on forest, so it is not a fill.
+  assert.deepEqual(kinds('bg-indigo-500 text-white'), ['ink-under-aa'])
+  assert.deepEqual(kinds('bg-ac-fill text-white'), [])
+  assert.deepEqual(kinds('bg-ac-fill-hover text-white'), [])
+  // The table carries the worst palette for these two, not light and dark: they are palette-scoped
+  // and mode-invariant, and blossom is the margin that matters (4.60:1, clearing by 0.10).
+  assert.equal(WHITE_ON_FILL['ac-fill'].light, 4.6)
+  assert.equal(WHITE_ON_FILL['ac-fill'].dark, 4.6)
   assert.deepEqual(kinds('bg-indigo-600/90 text-white'), [])
 })
 
