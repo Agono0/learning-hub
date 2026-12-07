@@ -3,12 +3,12 @@
   "counts": {
     "routes": 1096,
     "methods": 1748,
-    "refuse": 1,
-    "public": 1,
-    "scopes": 301,
-    "seat": 85,
-    "capability": 1223,
-    "none": 137
+    "refuse": 0,
+    "public": 2,
+    "scopes": 307,
+    "seat": 81,
+    "capability": 1227,
+    "none": 131
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -2138,7 +2138,7 @@
       "POST": "capability:content.edit"
     },
     "/api/ai/generate": {
-      "POST": "capability:content.edit"
+      "POST": "capability:ai:invoke"
     },
     "/api/ai/rubric": {
       "POST": "capability:content.edit"
@@ -2237,7 +2237,7 @@
       "GET": "scopes:pageScope"
     },
     "/api/auth/pair-device": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/pair": {
       "GET": "none",
@@ -3473,7 +3473,7 @@
       "POST": "none"
     },
     "/api/f/[publicId]/submit": {
-      "POST": "refuse"
+      "POST": "public"
     },
     "/api/f/[publicId]/upload": {
       "POST": "none"
@@ -3998,14 +3998,14 @@
     },
     "/api/nearby/history": {
       "GET": "scopes:requireOwnerPrincipal",
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/nearby/history/search": {
       "GET": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/pairing": {
       "GET": "scopes:requireOwnerPrincipal",
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/nearby/peers": {
       "GET": "scopes:requireOwnerPrincipal",
@@ -4018,7 +4018,7 @@
     },
     "/api/nearby/session": {
       "GET": "scopes:requireOwnerPrincipal",
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/note-properties/[id]": {
       "GET": "scopes:pageScope",
@@ -5603,8 +5603,8 @@
       "GET": "capability:content.read"
     },
     "/api/tutor/voice-session": {
-      "GET": "capability",
-      "POST": "capability"
+      "GET": "capability:ai:invoke",
+      "POST": "capability:ai:invoke"
     },
     "/api/update/notes": {
       "GET": "capability:content.read"
@@ -5662,22 +5662,22 @@
       "POST": "seat:requireSeat"
     },
     "/api/vault/history/body": {
-      "GET": "none"
+      "GET": "capability:vault.read"
     },
     "/api/vault/history/delete": {
-      "POST": "none"
+      "POST": "capability:vault.write"
     },
     "/api/vault/history/limit": {
-      "POST": "none"
+      "POST": "capability:vault.write"
     },
     "/api/vault/history/pin": {
-      "POST": "none"
+      "POST": "capability:vault.write"
     },
     "/api/vault/history": {
-      "GET": "none"
+      "GET": "capability:vault.read"
     },
     "/api/vault/history/sync": {
-      "POST": "none"
+      "POST": "capability:vault.write"
     },
     "/api/vault/import": {
       "POST": "scopes:pageScope"
@@ -5722,7 +5722,7 @@
     "/api/webhooks/[id]": {
       "GET": "capability:webhooks.read",
       "PATCH": "capability:webhooks.write",
-      "DELETE": "capability:webhooks.write"
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/webhooks/catalog": {
       "GET": "capability:webhooks.read"
@@ -5735,7 +5735,7 @@
     },
     "/api/webhooks/inbound/[id]": {
       "PATCH": "capability:webhooks.write",
-      "DELETE": "capability:webhooks.write"
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/webhooks/inbound/[id]/test": {
       "POST": "capability:webhooks.deliver"
