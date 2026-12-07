@@ -429,7 +429,7 @@
   "packages/core/src/i18n/catalogs/lanes/l10b-inbox-insights.ts:agenda.card.greeting.evening|apps/web/tests/next-up-card.test.ts": "agenda.card.greeting.evening",
   "packages/core/src/i18n/catalogs/lanes/l4c-page-find.ts:collab.find.loading|apps/web/tests/page-find-bar.test.ts": "collab.find.loading",
   "packages/core/src/i18n/catalogs/lanes/l4c-page-find.ts:collab.find.none|apps/web/tests/page-find-bar.test.ts": "collab.find.none",
-  "packages/core/src/i18n/catalogs/lanes/l11b-publish.ts:publish.error.save|apps/web/tests/page-inheritance-refusal.test.ts": "publish.error.save",
+  "packages/core/src/i18n/catalogs/lanes/m1-state-messages.ts:m1.share.changeNotSaved|apps/web/tests/page-inheritance-refusal.test.ts": "publish.error.save",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:slug.redirects|apps/web/tests/page-slug-ui.test.ts": "slug.redirects",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:slug.set|apps/web/tests/page-slug-ui.test.ts": "slug.set",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:slug.use-title|apps/web/tests/page-slug-ui.test.ts": "slug.use-title",
