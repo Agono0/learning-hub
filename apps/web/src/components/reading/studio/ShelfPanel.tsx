@@ -138,7 +138,7 @@ const STATUS_OF: Record<ReadingState, string> = {
 
 export function ShelfPanel({ className }: { className?: string }) {
   const { t } = useReadingTranslator()
-  const { sources, loading, error, reload, patch } = useStudioSources()
+  const { sources, loading, patch } = useStudioSources()
   const [choice, setChoice] = useState<SortChoice>(DEFAULT_SORT)
   const [filter, setFilter] = useState<ShelfFilter>(EMPTY_FILTER)
   const [droppedTags, setDroppedTags] = useState<string[]>([])
@@ -335,17 +335,6 @@ export function ShelfPanel({ className }: { className?: string }) {
   return (
     <Panel className={className} title={t('l6d.shelf.title')} data-testid="shelf-panel">
       <p className="text-xs text-tertiary">{t('l6d.shelf.note')}</p>
-
-      {error ? (
-        <div className="space-y-2">
-          <p className="text-sm text-status-danger-text" role="alert">
-            {t('l6d.shelf.loadError')}
-          </p>
-          <Button variant="ghost" onClick={reload}>
-            {t('l6b.progress.retry')}
-          </Button>
-        </div>
-      ) : null}
 
       <div className="flex flex-wrap items-end gap-3">
         <SelectField
