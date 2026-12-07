@@ -563,6 +563,7 @@ export const en: Record<string, string> = {
   'shell.sync.complete': 'Cloud sync complete',
   'shell.sync.merged': 'Merged cleanly with {provider}.',
   'shell.settings': 'Settings',
+  'shell.settings.all': 'All settings',
   'shell.aria.main': 'Main',
   'shell.aria.allSections': 'All sections',
   'shell.aria.primary': 'Primary',

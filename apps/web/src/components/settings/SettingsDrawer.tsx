@@ -23,10 +23,10 @@
  *
  * Where it sits: the panel covers the shell's phone header and tab bar rather than sitting under
  * them, so it reads none of the measured chrome heights - the content it has to clear is its own
- * header and footer, which the column above handles. What it does share with `main` is the side
- * the rail and sidebar occupy (`md:start-16 lg:start-60`, the same two steps as `main`'s
- * `md:ps-16 lg:ps-60`), so at tablet and desktop the drawer opens beside the navigation instead of
- * on top of it.
+ * header and footer, which the column above handles. It is a phone surface and mounts at no other
+ * width: the dialog carries `md:hidden`, the same rule the "More" sheet uses. Its trigger is the
+ * phone header's, so from `md` up a drawer would be a surface with no control that opens it, and
+ * `/settings` is the settings destination there, through the sidebar's own link.
  *
  * Copy: every word comes from a key that already exists in both interface languages. The rows are
  * `navItemLabel` over the same `NAV` list every navigation surface renders, so a label can never
@@ -98,7 +98,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50"
+      className="fixed inset-0 z-50 md:hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -111,7 +111,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
       <FocusTrap
         active
         onEscape={onClose}
-        className="absolute inset-y-0 start-0 flex w-[min(24rem,100%)] flex-col border-e border-neutral-200 bg-white shadow-2xl md:start-16 lg:start-60 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+        className="absolute inset-y-0 start-0 flex w-[min(24rem,100%)] flex-col border-e border-neutral-200 bg-white shadow-2xl dark:border-(--hub-border) dark:bg-(--hub-panel)"
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))] dark:border-(--hub-border)">
           <h2 id={titleId} className="text-base font-semibold">
@@ -165,7 +165,7 @@ export function SettingsDrawer({ open, onClose }: { open: boolean; onClose: () =
             onClick={onClose}
             className="flex min-h-11 items-center justify-center rounded-xl bg-hub-accent/10 px-3 text-sm font-medium text-ac-text transition-colors hover:bg-hub-accent/15"
           >
-            {rowLabel('/settings')}
+            {say('shell.settings.all', 'All settings')}
           </Link>
         </div>
       </FocusTrap>

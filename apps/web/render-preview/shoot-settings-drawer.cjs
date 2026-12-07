@@ -2,9 +2,8 @@
  * Frames of the settings drawer inside the real shell (PR #5261).
  *
  * The drawer is opened the way a person opens it on a phone: the Settings control in the shell's
- * header. At 1280 that control is `md:hidden`, so the click is dispatched programmatically - the
- * frame shows the panel's composition at desktop width, and the run says so, because on desktop the
- * app's settings control is the sidebar's link to /settings.
+ * header. The drawer is a phone surface (`md:hidden`), so the 1280 frame dispatches the same click
+ * and asserts that no dialog appears: that frame is the evidence for the rule, not a layout shot.
  *
  * Every frame prints the numbers that decide whether the two clipping defects are possible: the
  * header's bottom against the first card's top at scroll 0, and the last row's bottom against the
@@ -28,11 +27,10 @@ const FRAMES = [
   { name: 'drawer-390-light-end', width: 390, height: 844, theme: 'light', lang: 'en', scroll: 'end' },
   { name: 'drawer-390-dark-top', width: 390, height: 844, theme: 'dark', lang: 'en', scroll: 'top' },
   { name: 'drawer-390-dark-end', width: 390, height: 844, theme: 'dark', lang: 'en', scroll: 'end' },
-  { name: 'drawer-1280-light-top', width: 1280, height: 900, theme: 'light', lang: 'en', scroll: 'top' },
-  { name: 'drawer-1280-dark-top', width: 1280, height: 900, theme: 'dark', lang: 'en', scroll: 'top' },
+  { name: 'no-drawer-1280', width: 1280, height: 900, theme: 'light', lang: 'en', scroll: 'top', expectNoDialog: true },
   { name: 'drawer-390-ar-top', width: 390, height: 844, theme: 'dark', lang: 'ar', scroll: 'top' },
-  { name: 'drawer-844x390-landscape-light-end', width: 844, height: 390, theme: 'light', lang: 'en', scroll: 'end' },
-  { name: 'drawer-844x390-landscape-dark-end', width: 844, height: 390, theme: 'dark', lang: 'en', scroll: 'end' },
+  { name: 'drawer-667x375-landscape-light-end', width: 667, height: 375, theme: 'light', lang: 'en', scroll: 'end' },
+  { name: 'drawer-667x375-landscape-dark-end', width: 667, height: 375, theme: 'dark', lang: 'en', scroll: 'end' },
 ]
 
 const MEASURE = () => {
@@ -77,6 +75,8 @@ const MEASURE = () => {
     dir: document.documentElement.dir,
     panelLeft: box(panel).left,
     panelRight: box(panel).right,
+    panelWidth: +(r(panel).width || 0).toFixed(1),
+    hidden: (r(panel).width || 0) === 0,
   }
 }
 
@@ -158,8 +158,12 @@ const MEASURE = () => {
   await browser.close()
   fs.writeFileSync(path.join(OUT, 'drawer-frames.json'), JSON.stringify(report, null, 2))
   for (const row of report) {
-    const top = row.dialog ? `header.bottom=${row.headerBottom} firstCard.top=${row.firstCardTop} clear=${(row.firstCardTop - row.headerBottom).toFixed(1)}` : 'NO DIALOG'
-    const end = row.dialog
+    const top = !row.dialog
+      ? 'no dialog at all'
+      : row.hidden
+        ? 'dialog mounted but painted zero width (md:hidden, as intended at this width)'
+        : `header.bottom=${row.headerBottom} firstCard.top=${row.firstCardTop} clear=${(row.firstCardTop - row.headerBottom).toFixed(1)}`
+    const end = row.dialog && !row.hidden
       ? `lastRow.bottom=${row.lastRowBottom} footer.top=${row.footerTop} clear=${(row.footerTop - row.lastRowBottom).toFixed(1)} scrolled=${row.scroller.scrollTop}/${row.scroller.maxScroll} panelX=${row.panelLeft}..${row.panelRight}`
       : ''
     console.log(`${row.frame}: ${top} | ${end} | rows=${row.rows} locked=${row.pageScrollLocked} dir=${row.dir} errors=${row.errors.length}`)
