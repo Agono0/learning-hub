@@ -13,12 +13,13 @@ import {
   pickLanguage,
   resolveString,
   runDirection,
+  validateTextRuns,
   runsToPlainText,
   sanitizeSvg,
   sha256Hex,
   stripJpegMetadata,
   stripPngMetadata,
-  textRunsSchema,
+  parseTextRuns,
   type TemplateDocument,
 } from '../src/template-doc'
 
@@ -56,17 +57,17 @@ describe('text runs', () => {
     }
   })
   it('flags unsafe links and over-long runs', () => {
-    const runs = textRunsSchema.parse([
+    const runs = parseTextRuns([
       { text: 'hi', marks: [{ type: 'link', href: 'javascript:1' }] },
       { text: 'ok', marks: [] },
     ])
     expect(checkRuns(runs)).toEqual([{ index: 0, message: expect.stringContaining('unsafe link') }])
     expect(
-      textRunsSchema.safeParse([{ text: 'x'.repeat(TEXT_LIMITS.maxRunChars + 1) }]).success,
-    ).toBe(false)
+      'issues' in validateTextRuns([{ text: 'x'.repeat(TEXT_LIMITS.maxRunChars + 1) }]),
+    ).toBe(true)
     expect(
-      textRunsSchema.safeParse(Array.from({ length: 101 }, () => ({ text: 'a' }))).success,
-    ).toBe(false)
+      'issues' in validateTextRuns(Array.from({ length: 101 }, () => ({ text: 'a' }))),
+    ).toBe(true)
   })
   it('detects direction for mixed text by first strong character', () => {
     expect(detectDirection('مرحبا hello')).toBe('rtl')
