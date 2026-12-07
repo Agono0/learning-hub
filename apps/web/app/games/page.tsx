@@ -598,6 +598,7 @@ function BossBattleSection() {
 /* ========================================================================= */
 
 function SocialLeaderboardSection() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [alias, setAlias] = useState('')
   const [gistUrl, setGistUrl] = useState('')
@@ -889,6 +890,7 @@ interface DuelRecord {
 
 function DuelsArenaSection() {
   const { t } = useAppTranslator()
+  const qc = useQueryClient()
   const [inMatch, setInMatch] = useState(false)
   const [round, setRound] = useState(1)
   const [playerScore, setPlayerScore] = useState(0)
