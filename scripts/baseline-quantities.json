@@ -168,7 +168,7 @@
       "quantity": "plural calls that pass no count argument",
       "unit": "calls",
       "shape": "entries",
-      "count": 0,
+      "count": 762,
       "measuredBy": "scripts/check-plural-args.mjs",
       "command": "npx tsx scripts/check-plural-args.mjs",
       "measured": "2026-12-06"
