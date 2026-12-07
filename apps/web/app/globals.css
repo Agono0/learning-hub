@@ -817,6 +817,12 @@ html.theme-e-ink .panel-solid {
   outline-offset: var(--focus-ring-offset);
 }
 
+/* This rule is UNLAYERED, and unlayered CSS wins over every @layer - including Tailwind's utility
+   layer. So `outline-none` / `focus-visible:outline-none` on an element does nothing against it, and a
+   `ring-*` utility that changes the same control's colour will sit invisibly underneath this outline.
+   If a control needs a different focus treatment, override it with a selector at least as specific as
+   this one, not with a utility class. */
+
 /* celebration animation (tiny habits / streak milestones) */
 @keyframes pop-in {
   0% {
