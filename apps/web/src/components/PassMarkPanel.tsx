@@ -154,7 +154,7 @@ export function PassMarkPanel({ courseId, locale }: { courseId: number; locale?:
                   dir="ltr"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  className="[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current"
+                  className="[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current"
                 />
               </label>
               <Button

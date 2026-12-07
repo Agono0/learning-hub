@@ -100,7 +100,7 @@ export function TutorLifecycle({
           {t.t('l9.lifecycle.stop')}
         </Button>
       )}
-      <div className="space-y-2 border-t border-white/10 pt-2">
+      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-2">
         <h3 className="text-sm font-medium">{t.t('l9.lifecycle.blockTitle')}</h3>
         <p className="text-xs text-faint">{t.t('l9.lifecycle.blockHint')}</p>
         <div className="flex flex-wrap items-end gap-2">
@@ -109,7 +109,7 @@ export function TutorLifecycle({
             <input
               value={handle}
               onChange={(e) => onHandle(e.target.value)}
-              className="block rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="block rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <Button type="button" variant="secondary" disabled={busy} onClick={onBlock}>

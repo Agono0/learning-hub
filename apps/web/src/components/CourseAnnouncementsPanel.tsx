@@ -133,7 +133,7 @@ export function AnnouncementList({
         const withdrawn = a.withdrawnAt !== null && a.withdrawnAt !== undefined
         const counts = delivery?.[String(a.id)]
         return (
-          <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3">
+          <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold" dir="auto">
                 {a.title}
@@ -294,7 +294,7 @@ export function CourseAnnouncementsPanel({
               value={title}
               maxLength={ANNOUNCEMENT_TITLE_MAX}
               onChange={(e) => setTitle(e.target.value)}
-              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="block space-y-1 text-xs text-faint">
@@ -304,7 +304,7 @@ export function CourseAnnouncementsPanel({
               maxLength={ANNOUNCEMENT_BODY_MAX}
               rows={3}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">

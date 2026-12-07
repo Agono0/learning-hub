@@ -40,7 +40,7 @@ export function MyCertificatesList({
           <Link
             prefetch={false}
             href={`/courses/certificate?id=${r.courseId}`}
-            className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 p-3 text-sm"
+            className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm"
           >
             <span dir="auto" className="font-semibold">
               {r.courseTitle}

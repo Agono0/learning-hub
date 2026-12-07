@@ -106,7 +106,7 @@ export function CounterRow({
   const open = openCounter(counters, side)
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="counter-row"
     >
       <p className="text-sm font-medium">{request.course}</p>
@@ -125,7 +125,7 @@ export function CounterRow({
             type="datetime-local"
             value={start}
             onChange={(e) => onStart(e.target.value)}
-            className="block rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            className="block rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
           />
         </label>
         <label className="space-y-1 text-xs text-faint">
@@ -133,7 +133,7 @@ export function CounterRow({
           <select
             value={minutes}
             onChange={(e) => onMinutes(Number(e.target.value))}
-            className="block rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            className="block rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
           >
             {SESSION_MINUTES.map((m) => (
               <option key={m} value={m}>

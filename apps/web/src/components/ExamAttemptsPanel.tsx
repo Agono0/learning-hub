@@ -96,7 +96,7 @@ export function AttemptList({
   return (
     <ul className="space-y-2">
       {attempts.map((a) => (
-        <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3 text-sm">
+        <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-semibold">{percent(a.score, t.locale)}</span>
             <time className="text-xs text-faint" dateTime={a.takenAt}>
@@ -296,7 +296,7 @@ export function ExamAttemptsPanel({
 
   if (load === 'ok' && data && !data.hasExam) return null
   const field =
-    '[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="exam-attempts">
@@ -344,7 +344,7 @@ export function ExamAttemptsPanel({
           ) : null}
           {confirming ? (
             <div
-              className="space-y-2 rounded-2xl border border-white/10 p-3 text-sm"
+              className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm"
               data-testid="exam-delete-confirm"
             >
               <p className="font-semibold">
