@@ -315,6 +315,7 @@ Grouped by the first path segment, with the handler file for each route.
 | ---------------------- | --------- | ------------------------------------------------------------ |
 | `dual-coding/cards`    | POST      | `apps/web/src/server/handlers/dual-coding/cards/route.ts`    |
 | `dual-coding/sketches` | GET, POST | `apps/web/src/server/handlers/dual-coding/sketches/route.ts` |
+| `self-explanation/cards` | POST | `apps/web/src/server/handlers/self-explanation/cards/route.ts` |
 
 ### dual-process (1)
 
