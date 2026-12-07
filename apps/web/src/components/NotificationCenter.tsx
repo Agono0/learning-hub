@@ -16,6 +16,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BellOff, Moon, SendHorizontal, Timer } from 'lucide-react'
+import { Reveal } from '@/components/ui/reveal'
+import { useArrivals } from '@/motion/use-arrivals'
 import {
   DND_PRESETS,
   NOTIFICATION_CATEGORIES,
@@ -69,6 +71,8 @@ interface LogPayload {
   /** The words for each decision, in both app languages, from the one source the server reads. */
   reasons?: { en: Record<string, string>; ar: Record<string, string> }
   entries: Array<{
+    /** The ledger row id, so a row keeps its identity across a refetch. */
+    id?: number
     channel: NotificationChannelId
     title: string
     body: string
@@ -111,6 +115,25 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+
+  // The history rows, keyed by the ledger row's own id. That is the identity the database already
+  // gives each entry (`notification_log.id`), so a refetch that re-renders the list finds every row
+  // it already had, and a row that appears while the panel is open is the only new key. The
+  // composite fallback is for an entry that arrives without an id - older payloads, or a caller
+  // building one client-side - and it is a guess: two entries can share a second, a channel and a
+  // title, and then one of them would not animate.
+  const rows = useMemo(
+    () =>
+      (logQ.data?.entries ?? []).slice(0, 20).map((entry) => ({
+        entry,
+        key:
+          entry.id !== undefined
+            ? `log:${entry.id}`
+            : `${entry.createdAt}|${entry.channel}|${entry.title}`,
+      })),
+    [logQ.data],
+  )
+  const arrived = useArrivals(rows.map((row) => row.key))
 
   /**
    * How the delivery promise stands over the rows this feed just read. Below the stated sample
@@ -425,31 +448,34 @@ export function NotificationCenter() {
           <p className="text-sm text-tertiary">{t('notif.history.empty')}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
-            {logQ.data!.entries.slice(0, 20).map((entry, i) => (
-              <li
-                key={`${entry.createdAt}-${i}`}
-                className="flex flex-wrap items-center gap-2 py-2 text-sm"
-              >
-                <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
-                  {formatDecision(entry.decision)}
-                </Badge>
-                <span className="min-w-0 flex-1 truncate">{entry.title}</span>
-                <time className="text-xs text-tertiary" dateTime={entry.createdAt}>
-                  {new Date(entry.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-                {entry.decision === 'deliver' ? (
-                  <div className="basis-full">
-                    <SnoozeButtons
-                      channel={entry.channel}
-                      title={entry.title}
-                      body={entry.body ?? ''}
-                      actionUrl={null}
-                    />
-                  </div>
-                ) : null}
+            {rows.map(({ entry, key }) => (
+              <li key={key}>
+                {/* The row's own classes moved onto the wrapper so the markup is unchanged: the li
+                    is a bare block and the flex row is the Reveal. A row that was already there when
+                    the panel first painted renders plain; only a row that arrived while it was open
+                    gets the entrance. */}
+                <Reveal animate={arrived(key)} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                  <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
+                    {formatDecision(entry.decision)}
+                  </Badge>
+                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+                  <time className="text-xs text-tertiary" dateTime={entry.createdAt}>
+                    {new Date(entry.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </time>
+                  {entry.decision === 'deliver' ? (
+                    <div className="basis-full">
+                      <SnoozeButtons
+                        channel={entry.channel}
+                        title={entry.title}
+                        body={entry.body ?? ''}
+                        actionUrl={null}
+                      />
+                    </div>
+                  ) : null}
+                </Reveal>
               </li>
             ))}
           </ul>
