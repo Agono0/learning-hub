@@ -49,6 +49,5 @@ registerLaneCatalogs({
     "settings.online.badge.magicLink": "Magic Link",
     "settings.online.defaultAlias": "Learner",
     "settings.online.mode.offline.title": "Offline Mode",
-    "shell.nav.online": "Online Hub",
   },
 })

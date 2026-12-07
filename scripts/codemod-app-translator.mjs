@@ -11,8 +11,10 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WRITE = process.argv.includes('--write')
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])

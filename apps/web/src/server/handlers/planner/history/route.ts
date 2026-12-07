@@ -19,7 +19,7 @@ const querySchema = z.object({
 
 /** GET /api/planner/history */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const page = planHistoryPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
   return Response.json({ ok: true, ...page })

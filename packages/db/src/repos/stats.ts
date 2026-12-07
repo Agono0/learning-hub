@@ -249,6 +249,8 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
   const rows = db
     .select({
       id: decks.id,
+      // The owning workspace (MIG-002 expand, #2421); DeckSummary is the full row type.
+      workspaceId: decks.workspaceId,
       name: decks.name,
       description: decks.description,
       emoji: decks.emoji,

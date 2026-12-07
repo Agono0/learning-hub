@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/react-query'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import { apiGet } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -71,7 +72,7 @@ export function readWeeklyReviewState(): WeeklyReviewState {
 }
 
 function writeWeeklyReviewState(state: WeeklyReviewState): void {
-  window.localStorage.setItem(WEEKLY_REVIEW_STORAGE_KEY, JSON.stringify(state))
+  writeDeviceStorage(WEEKLY_REVIEW_STORAGE_KEY, JSON.stringify(state))
 }
 
 /** Rule 3: a skip is its own record, one per week. */

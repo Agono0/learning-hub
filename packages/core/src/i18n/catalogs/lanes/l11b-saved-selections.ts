@@ -15,6 +15,8 @@ export const en: Record<string, string> = {
   'l11b.selection.none': 'Nothing saved yet.',
   'l11b.selection.run': 'Open',
   'l11b.selection.delete': 'Delete',
+  'l11b.selection.deleteTitle': 'Delete "{name}"?',
+  'l11b.selection.cancel': 'Cancel',
   'l11b.selection.empty':
     '"{name}" matches no cards now. Edit its filters or delete it; nothing was opened.',
   'l11b.selection.runErr': 'That selection could not be opened.',

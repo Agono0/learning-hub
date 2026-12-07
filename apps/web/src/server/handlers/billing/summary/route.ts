@@ -17,10 +17,14 @@ import { buildSummary, correctionLines } from '@learning-hub/core/billing/annual
 import { mayReadInvoiceList } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
-import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
-import { asSummaryInvoice, listInvoicesForWorkspace } from '@learning-hub/db/repos/invoices'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
-import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
+import {
+  asSummaryInvoice,
+  getWorkspaceSettings,
+  handSettledDays,
+  listInvoicesForWorkspace,
+  listMembers,
+  resolveWorkspaceEntitlements,
+} from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'

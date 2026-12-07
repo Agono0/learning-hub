@@ -10,8 +10,13 @@
  * ratios back through `setSource` and is absent on read-only pages.
  */
 import React, { useRef } from 'react'
-import { COLUMN_MIN_RATIO, resizeColumns, setColumnRatios } from '@learning-hub/core/blocks/columns'
-import { splitSegments } from '@learning-hub/core/blocks/live-preview'
+import {
+  COLUMN_MIN_RATIO,
+  resizeColumns,
+  setColumnBody,
+  setColumnRatios,
+} from '@learning-hub/core/blocks/columns'
+import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
 import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -88,7 +93,15 @@ export function ColumnsBlock({
                     placeholder=""
                     taskLabel={t('editor.core.task.toggle')}
                     activate={activate}
-                    setText={() => {}}
+                    // The column body is drawn inactive, so nothing in it edits in place, but a task
+                    // checkbox writes: it rewrites that one segment of the column body and that
+                    // column's lines in the block source, and leaves every other byte alone.
+                    taskCheckboxEditable={!readOnly && setSource !== undefined}
+                    setText={(next) =>
+                      setSource?.(
+                        setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
+                      )
+                    }
                   />
                   ))
                 )}

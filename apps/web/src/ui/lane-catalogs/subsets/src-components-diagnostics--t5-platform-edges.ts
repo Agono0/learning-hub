@@ -25,5 +25,8 @@ registerLaneCatalogs({
     "t5.edges.loading": "Reading this device…",
     "t5.edges.subtitle": "What this device is, and which platform rule the app is applying to it right now.",
     "t5.edges.title": "Platform edges",
+    "t5.edges.tone.limit": "at a limit",
+    "t5.edges.tone.note": "worth noting",
+    "t5.edges.tone.ok": "fine",
   },
 })

@@ -2,14 +2,20 @@
  * The workspace vault epoch and its key wraps (spec 27 ENC-294, migrations 616 and 622).
  *
  * The rules live in `@learning-hub/core/private-vault/vault-epoch`: an epoch only moves forward, a
- * wrap opens content from its own epoch or an older one, and a removal deletes one person's wraps.
- * This file owns the rows and nothing else. Every write takes the transaction it is given, because the
- * epoch bump, the wrap deletion and the removal itself have to land together or not at all: an epoch
- * that moved without the removal, or a removal whose wraps survived, is exactly the state this exists
- * to prevent.
+ * wrap made under an older epoch is behind content written after it, and a removal deletes one
+ * person's wraps. This file owns the rows and nothing else. Every write takes the transaction it is
+ * given, because the epoch bump, the wrap deletion and the removal itself have to land together or
+ * not at all: an epoch that moved without the removal, or a removal whose wraps survived, is exactly
+ * the state this exists to prevent.
  *
  * The service never holds a usable key. A wrap is bytes it cannot open, so it can delete one and
  * cannot read one, and nothing here touches content.
+ *
+ * What a wrap is today: the private vault's wrapped key for the device that reported it, not a
+ * workspace key. No workspace key is ever created in this tree, workspace content is plain text, and
+ * nothing reads a wrap to open anything. The epoch is a record of what was written after a removal
+ * and of which devices have reported since; the revocation itself is the removal's own session
+ * revocation and grant deletion.
  *
  * ## Who a wrap belongs to
  *
@@ -229,8 +235,9 @@ export function saveWrap(
  * bytes it holds at the epoch in force, so a later removal has something to delete and something to
  * move, and the audit row it writes counts real rows instead of zeros.
  *
- * The bytes are whatever the device serialized. The service stores them and never parses them: it
- * cannot open a wrap, and nothing here tries.
+ * The bytes are whatever the device serialized, which today is the private vault's wrapped key from
+ * `apps/web/src/lib/vault-epoch-reporter.ts`, not a workspace key. The service stores them and never
+ * parses them: it cannot open a wrap, and nothing here tries.
  */
 export function recordUnlockWrap(
   input: {

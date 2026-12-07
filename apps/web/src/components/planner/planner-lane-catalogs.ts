@@ -27,8 +27,12 @@ import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-we
 import { en as en_foc_writeback } from '@learning-hub/core/i18n/catalogs/lanes/foc-writeback'
 import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes/foc-block-start'
 import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/lanes/axs-planner-keyboard'
+// NightGuardSheet reports a failed save through reportWriteFailure(err, 'failure.what.plannedBlock'),
+// which resolves the key at runtime: without this import that failure reads as the key itself.
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'foc-block-start': en_foc_block_start,
   'pln-export': en_pln_export,

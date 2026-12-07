@@ -19,7 +19,7 @@ const querySchema = z.object({
 
 /** GET /api/planner/month */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
   const blocks = listPlannedBlocks({ from, to })

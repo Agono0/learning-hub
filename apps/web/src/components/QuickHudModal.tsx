@@ -24,7 +24,8 @@ import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/s
 import { IconButton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-capture-quick'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
 
@@ -331,7 +332,7 @@ export function QuickHudModal() {
                 )
               }
               title={`Switch presentation style (Current: ${hudStyle})`}
-              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2)"
+              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11"
             >
               <Layout className="h-3 w-3" />
               <span className="capitalize text-11">{hudStyle}</span>
@@ -350,7 +351,7 @@ export function QuickHudModal() {
         <div className="flex border-b border-neutral-200/80 bg-neutral-50 px-4 text-xs font-medium dark:border-(--hub-border) dark:bg-(--hub-panel-2)/50">
           <button
             onClick={() => setActiveTab('review')}
-            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors ${
+            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors  [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'review'
                 ? 'border-(--ac-strong) text-ac-text'
                 : 'border-transparent text-faint hover:text-secondary'
@@ -361,7 +362,7 @@ export function QuickHudModal() {
           </button>
           <button
             onClick={() => setActiveTab('capture')}
-            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors ${
+            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors  [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'capture'
                 ? 'border-(--ac-strong) text-ac-text'
                 : 'border-transparent text-faint hover:text-secondary'
@@ -372,7 +373,7 @@ export function QuickHudModal() {
           </button>
           <button
             onClick={() => setActiveTab('search')}
-            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors ${
+            className={`flex items-center gap-1.5 border-b-2 py-2.5 px-3 transition-colors  [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'search'
                 ? 'border-(--ac-strong) text-ac-text'
                 : 'border-transparent text-faint hover:text-secondary'
@@ -450,7 +451,7 @@ export function QuickHudModal() {
                       </span>
                       <button
                         onClick={() => setRevealed(true)}
-                        className="flex items-center gap-1.5 rounded-lg bg-indigo-600/15 px-3 py-1.5 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-600/25"
+                        className="flex items-center gap-1.5 rounded-lg bg-indigo-600/15 px-3 py-1.5 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-600/25 [@media(pointer:coarse)]:min-h-11"
                       >
                         <Eye className="h-3.5 w-3.5" /> Reveal Answer
                       </button>
@@ -497,7 +498,7 @@ export function QuickHudModal() {
                       dictating
                         ? 'border-neutral-300 bg-neutral-100 text-strong dark:border-(--hub-border) dark:bg-(--hub-panel-2)'
                         : 'border-neutral-300 text-secondary hover:text-strong dark:border-(--hub-border)'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     {dictating ? (
                       <span
@@ -551,7 +552,7 @@ export function QuickHudModal() {
                 <button
                   type="submit"
                   disabled={!captureText.trim()}
-                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Inbox className="h-3.5 w-3.5" /> Capture
                 </button>
@@ -580,7 +581,7 @@ export function QuickHudModal() {
                 <button
                   type="submit"
                   disabled={searchLoading || !searchQuery.trim()}
-                  className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Search className="h-3.5 w-3.5" /> {searchLoading ? 'Searching…' : 'Search'}
                 </button>

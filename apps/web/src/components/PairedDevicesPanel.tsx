@@ -12,7 +12,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PairingFlow } from '@/components/PairingFlow'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
 
 interface PairedDevice {
   deviceId: string

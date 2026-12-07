@@ -26,7 +26,8 @@ import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { importFailureKey } from '@/lib/failure-reason-keys'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15b-admin-console'
+import '@/ui/lane-catalogs/subsets/src-components--l15c-c8-workspace-admin'
 import { writeFailureText } from '@/lib/write-failure'
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
@@ -310,7 +311,7 @@ export function AdminAgreementsPanel({ locale }: { locale?: string }) {
         <div className="space-y-1">
           <p className="text-sm font-medium text-start">{t('admin.agreements.history')}</p>
           <ul className="list-disc space-y-1 ps-5 text-sm">
-            {row.history.map((v) => (
+            {(Array.isArray(row.history) ? row.history : []).map((v) => (
               <li key={v.version}>
                 {v.version} — {v.date}
                 {v.isCurrent ? ` (${t('admin.agreements.current')})` : ''}

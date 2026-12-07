@@ -15,5 +15,6 @@ registerLaneCatalogs({
     "s4.failure.what.goals": "your goals",
     "s4.failure.what.levelStreak": "your level and streak",
     "s4.failure.what.quests": "your daily quests",
+    "s4.failure.what.season": "your season progress",
   },
 })

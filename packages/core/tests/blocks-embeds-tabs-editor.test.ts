@@ -10,6 +10,7 @@ import {
   removeTab,
   renameTab,
   serializeTabs,
+  setTabBody,
 } from '../src/blocks/tabs'
 
 const DOC = [
@@ -80,5 +81,61 @@ describe('tab editing', () => {
       { label: 'B', body: '' },
     ])
     expect(removeTab(two, 0)).toBe(two)
+  })
+})
+
+/**
+ * A realistic tabs block: a nested callout and a task list in the first tab, a nested toggle with
+ * props on its carrier line and two paragraphs in the second (#4733).
+ */
+const TABS_BODY = [
+  '<!--lh:block {"type":"tabs","props":{}}-->',
+  '  <!--lh:block {"type":"tab","props":{"label":"One"}}-->',
+  '    > [!tip] Tip',
+  '    > body',
+  '',
+  '    - [ ] first task',
+  '  <!--lh:block {"type":"tab","props":{"label":"Two"}}-->',
+  '    <!--lh:block {"type":"toggle","props":{"open":true}}-->Details',
+  '      child line inside the toggle',
+  '',
+  '    First paragraph',
+  '',
+  '    Second paragraph',
+].join('\n')
+
+describe('setTabBody', () => {
+  it('returns the source byte-identical for every tab whose body is unchanged', () => {
+    const parsed = parseTabs(TABS_BODY)!
+    expect(parsed.tabs).toHaveLength(2)
+    parsed.tabs.forEach((t, i) => {
+      expect(setTabBody(TABS_BODY, i, t.body)).toBe(TABS_BODY)
+    })
+  })
+
+  it('changes one character in one tab and nothing else', () => {
+    const parsed = parseTabs(TABS_BODY)!
+    const next = setTabBody(TABS_BODY, 0, parsed.tabs[0]!.body.replace('[ ]', '[x]'))
+    expect(next).toBe(TABS_BODY.replace('- [ ] first task', '- [x] first task'))
+    expect(next.length).toBe(TABS_BODY.length)
+    expect(next.split('\n').length).toBe(TABS_BODY.split('\n').length)
+  })
+
+  it('keeps the tabs carrier, every tab carrier and every other tab', () => {
+    const parsed = parseTabs(TABS_BODY)!
+    const next = setTabBody(
+      TABS_BODY,
+      1,
+      parsed.tabs[1]!.body.replace('First paragraph', 'Changed'),
+    )
+    const carriers = (s: string) => s.split('\n').filter((l) => l.includes('"type":"tab"'))
+    expect(carriers(next)).toEqual(carriers(TABS_BODY))
+    expect(parseTabs(next)!.tabs[1]!.body).toContain('Changed')
+    expect(parseTabs(next)!.tabs[0]!.body).toBe(parsed.tabs[0]!.body)
+  })
+
+  it('ignores an index the block does not have', () => {
+    expect(setTabBody(TABS_BODY, 2, 'x')).toBe(TABS_BODY)
+    expect(setTabBody(TABS_BODY, -1, 'x')).toBe(TABS_BODY)
   })
 })

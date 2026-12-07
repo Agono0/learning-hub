@@ -14,4 +14,9 @@ export const ar: Record<string, string> = {
   'api.scope.usage.read': 'قراءة استخدام الخطة وحدودها',
   'api.scope.exam.read': 'قراءة ملفات الاختبارات وجلساتها ونتائجها',
   'api.scope.exam.write': 'بدء جلسات الاختبار والإجابة عنها وتسليمها',
+  'api.scope.ai.invoke': 'تشغيل ميزات الذكاء الاصطناعي واستخدام رصيدك لها',
+  'api.scope.webhooks.read': 'قراءة نقاط نهاية خطافات الويب والأحداث وعمليات التسليم',
+  'api.scope.webhooks.write': 'إنشاء نقاط نهاية خطافات الويب وتحديثها',
+  'api.scope.webhooks.secrets': 'تدوير أسرار خطافات الويب',
+  'api.scope.webhooks.deliver': 'إعادة إرسال عمليات التسليم واختبار خطافات الويب الواردة',
 }

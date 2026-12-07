@@ -22,6 +22,7 @@ import type { NoticeRow } from '@learning-hub/core/assets/licences'
 import { Info } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import './settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export interface CreditsData {
   assets: BundledAsset[]
@@ -103,7 +104,11 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
         </div>
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
         {groups.map((group) => (
-          <div key={group.licence} className="panel space-y-3 p-4" data-licence={group.licence}>
+          <GlassPanel
+            key={group.licence} data-licence={group.licence}
+            radius={18}
+            className="space-y-3 p-4"
+          >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h3 className="text-sm">
                 <span className="text-tertiary">{t('about.licence.label')}: </span>
@@ -152,7 +157,7 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
                 </li>
               ))}
             </ul>
-          </div>
+          </GlassPanel>
         ))}
       </section>
 
@@ -166,7 +171,11 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
         {data.notices.length === 0 && (
           <p className="text-sm text-tertiary">{t('about.notices.empty')}</p>
         )}
-        <ul className="panel divide-y divide-neutral-200 dark:divide-neutral-800">
+        <GlassPanel
+          as="ul"
+          radius={18}
+          className="p-4 divide-y divide-neutral-200 dark:divide-neutral-800"
+        >
           {data.notices.map((row) => (
             <li key={`${row.name}@${row.version}`} className="min-w-0 space-y-1 p-3 text-sm">
               <p className="font-mono text-xs">
@@ -186,7 +195,7 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
               </p>
             </li>
           ))}
-        </ul>
+        </GlassPanel>
       </section>
     </div>
   )

@@ -41,6 +41,7 @@ export const ar: Record<string, string> = {
   's6l.snapshot.switchOff': 'متوقف: لا يُحفظ شيء.',
   's6l.snapshot.retentionLine': 'تُحذف تلقائيًا بعد ثلاثين يومًا من حفظها.',
   's6l.snapshot.none': 'لا توجد نسخة نظيفة محفوظة على هذا الجهاز.',
+  's6l.snapshot.state': 'النسخة المحفوظة',
   's6l.snapshot.count':
     '{count, plural, zero {لا نسخة نظيفة محفوظة} one {نسخة نظيفة واحدة محفوظة} two {نسختان نظيفتان محفوظتان} few {# نسخ نظيفة محفوظة} many {# نسخة نظيفة محفوظة} other {# نسخة نظيفة محفوظة}}',
   's6l.snapshot.daysLeft':
@@ -55,4 +56,5 @@ export const ar: Record<string, string> = {
   's6l.snapshot.deleteNow': 'احذفها الآن',
   's6l.snapshot.deleteFailed': 'تعذّر حذف النسخة النظيفة.',
   's6l.snapshot.totalBytes': 'المحفوظ على هذا الجهاز: {size}',
+  'notifications.channel.billing_renewal.title': 'مواعيد الاشتراك',
 }

@@ -37,6 +37,7 @@ import { en as en_c4c_focus_wiring } from '@learning-hub/core/i18n/catalogs/lane
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 registerLaneCatalogs({
   'a15-route-focus': en_a15_route_focus,
@@ -57,5 +58,6 @@ registerLaneCatalogs({
   'foc-strip': en_foc_strip,
   'foc-week': en_foc_week,
   'l10c-studios': en_l10c_studios,
+  's4-english-leftovers': en_s4_english_leftovers,
   't5-platform-edges': en_t5_platform_edges,
 })

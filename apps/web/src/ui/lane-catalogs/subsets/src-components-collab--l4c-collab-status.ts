@@ -10,6 +10,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-collab-status": {
+    "collab.status.action.export-and-free-space": "Export and free space",
+    "collab.status.action.join-read-only": "Join read-only",
+    "collab.status.action.leave": "Leave this page",
+    "collab.status.action.open-read-only-copy": "Open a read-only copy",
+    "collab.status.action.retry": "Try again",
+    "collab.status.action.sign-in-again": "Sign in again",
+    "collab.status.action.update-app": "Update the app",
+    "collab.status.action.wait": "Wait a moment",
     "collab.status.dismiss": "Dismiss",
     "collab.status.divergence": "{count, plural, one {Reconnected after a divergence; this page now shows the server version} other {Reconnected after # divergences; this page now shows the server version}}",
     "collab.status.merge.info": "{count, plural, one {1 change from another device was merged} other {# changes from another device were merged}}",

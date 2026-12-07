@@ -77,7 +77,7 @@ export function CatalogPanel({
         key={id}
         type="button"
         onClick={() => onAdd(id)}
-        className="inline-flex items-center gap-1 rounded-xl bg-neutral-900/5 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/10 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-white/5"
+        className="inline-flex items-center gap-1 rounded-xl bg-neutral-900/5 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/10 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-white/5 h-6 [@media(pointer:coarse)]:min-h-11"
       >
         <Plus aria-hidden className="h-3 w-3" />
         {entry.title}

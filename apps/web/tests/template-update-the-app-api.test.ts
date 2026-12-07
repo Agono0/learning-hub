@@ -14,7 +14,10 @@ const store = vi.hoisted(
   () => new Map<string, { id: string; installedAt: number; updatedAt: number; install: unknown }>(),
 )
 
-vi.mock('@learning-hub/db', () => ({
+// The route imports these three from `@learning-hub/db/repos/template-builder` (#4814), not from the
+// package index, so the mock has to name that module. The literal is deliberate: replacing the leaf
+// whole is what keeps the SQLite driver out of this suite, and the route takes nothing else from it.
+vi.mock('@learning-hub/db/repos/template-builder', () => ({
   listTemplateInstalls: () => [...store.values()],
   saveTemplateInstall: (id: string, install: unknown) => {
     const record = { id, installedAt: 1, updatedAt: 1, install }

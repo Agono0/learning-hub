@@ -11,7 +11,11 @@ export interface CapabilityRow {
   feature: string
   works: boolean
   needsAllSites: boolean
-  template: string
+  /**
+   * The sentence for this state, or null when no sentence the catalogs carry is true for it. A row
+   * that says a feature is off must not print the sentence that says it works.
+   */
+  template: string | null
 }
 
 /** Rules 6 and 7: one row per feature with a state word, and blocking named as the only loss. */
@@ -21,9 +25,7 @@ export function capabilityRows(state: PermissionState): CapabilityRow[] {
       feature: 'capture',
       works: true,
       needsAllSites: false,
-      template: state.allSites
-        ? 'capture.a11y.access.captureWorks'
-        : 'capture.a11y.access.captureWorks',
+      template: 'capture.a11y.access.captureWorks',
     },
     {
       feature: 'blocking',
@@ -34,10 +36,13 @@ export function capabilityRows(state: PermissionState): CapabilityRow[] {
         : 'capture.a11y.access.blockingOff',
     },
     {
+      // Pairing needs the loopback host permission the install grants. The catalogs carry one
+      // pairing sentence and it says pairing works, so when loopback is missing the row says so in
+      // its state word and carries no sentence: the sentence that exists would contradict it.
       feature: 'pairing',
       works: state.loopback,
       needsAllSites: false,
-      template: 'capture.a11y.access.pairingWorks',
+      template: state.loopback ? 'capture.a11y.access.pairingWorks' : null,
     },
   ]
 }

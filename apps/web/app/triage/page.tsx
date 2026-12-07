@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, SkipForward, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import {
@@ -36,6 +37,7 @@ interface HighlightRow {
 }
 
 export default function HighlightTriagePage() {
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const [queue, setQueue] = useState<TriageQueueItem[]>([])
   const [index, setIndex] = useState(0)
@@ -94,7 +96,7 @@ export default function HighlightTriagePage() {
       } catch (e) {
         // The highlight stays in front of the person, because the server did not take the decision.
         toast({
-          title: 'That decision did not save',
+          title: t('s4.el.triage.toastFailed'),
           tone: 'danger',
         })
       } finally {
@@ -102,7 +104,7 @@ export default function HighlightTriagePage() {
         setSettled((n) => n + 1)
       }
     },
-    [decided, index, queue, toast],
+    [decided, index, queue, t, toast],
   )
 
   // Drain the held decision once the save in flight has settled and the index has moved.
@@ -141,12 +143,12 @@ export default function HighlightTriagePage() {
     <div className="mx-auto max-w-2xl px-4 pt-8 pb-28 sm:px-6">
       <p className="mb-2 text-sm">
         <Link href="/reading/highlights" className="underline">
-          Highlights
+          {t('s4.el.triage.highlights')}
         </Link>
       </p>
       <PageHeader
-        title="Triage"
-        subtitle="One highlight at a time: keep it, let it go, or skip it for now."
+        title={t('s4.page.triage.title')}
+        subtitle={t('s4.page.triage.subtitle')}
       />
 
       {loading ? (
@@ -160,19 +162,24 @@ export default function HighlightTriagePage() {
           />
         </div>
       ) : isFinished(queue, index) || !item ? (
-        <EmptyState icon={<Check className="h-6 w-6" aria-hidden />} title="Nothing left to triage">
+        <EmptyState
+          icon={<Check className="h-6 w-6" aria-hidden />}
+          title={t('s4.el.triage.emptyTitle')}
+        >
           {decided > 0
-            ? `${decided} decided. New highlights show up here as you read.`
-            : 'New highlights show up here as you read.'}
+            ? t('s4.el.triage.emptyDecided', { count: decided })
+            : t('s4.el.triage.empty')}
         </EmptyState>
       ) : (
         <div className="mt-4 space-y-4">
           <div className="flex items-center justify-between text-xs text-tertiary">
             <span>
-              {progress.position} of {progress.total}
-              {progress.remaining > 0 ? ` · ${progress.remaining} left` : ''}
+              {t('s4.el.triage.position', { current: progress.position, total: progress.total })}
+              {progress.remaining > 0
+                ? t('s4.el.triage.remaining', { count: progress.remaining })
+                : ''}
             </span>
-            <span>{progress.percent}% decided</span>
+            <span>{t('s4.el.triage.percentDecided', { percent: progress.percent })}</span>
           </div>
           <div
             className="h-1 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
@@ -196,24 +203,25 @@ export default function HighlightTriagePage() {
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void decide('keep')}>
-              <Check className="h-4 w-4" /> Keep <span className="text-xs opacity-70">(k)</span>
+              <Check className="h-4 w-4" /> {t('s4.el.triage.action.keep')}{' '}
+              <span className="text-xs opacity-70">(k)</span>
             </Button>
             <Button variant="secondary" onClick={() => void decide('skip')}>
-              <SkipForward className="h-4 w-4" /> Skip{' '}
+              <SkipForward className="h-4 w-4" /> {t('s4.el.triage.action.skip')}{' '}
               <span className="text-xs opacity-70">(s)</span>
             </Button>
             <Button variant="ghost" onClick={() => void decide('discard')}>
-              <Trash2 className="h-4 w-4" /> Discard <span className="text-xs opacity-70">(d)</span>
+              <Trash2 className="h-4 w-4" /> {t('s4.el.triage.action.discard')}{' '}
+              <span className="text-xs opacity-70">(d)</span>
             </Button>
             {index > 0 && (
               <Button variant="ghost" onClick={() => setIndex((i) => stepBack(queue, i))}>
-                Back <span className="text-xs opacity-70">(backspace)</span>
+                {t('s4.el.triage.action.back')}{' '}
+                <span className="text-xs opacity-70">(backspace)</span>
               </Button>
             )}
           </div>
-          <p className="text-xs text-tertiary">
-            A discard is restorable from the Discarded filter on the highlights page.
-          </p>
+          <p className="text-xs text-tertiary">{t('s4.el.triage.discardNote')}</p>
         </div>
       )}
     </div>

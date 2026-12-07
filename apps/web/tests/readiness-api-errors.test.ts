@@ -13,7 +13,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { listReadinessExams, runReadiness } from '@learning-hub/db'
+import { listReadinessExams, runReadiness } from '@learning-hub/db/repos/readiness'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-readiness-bounds-')), 'r.db')
 
@@ -27,8 +27,14 @@ vi.mock('@/lib/auth', () => ({
 // runner, which is stubbed.
 vi.mock('@/lib/db', () => ({ db: { stub: 'readiness bounds' } }))
 
-vi.mock('@learning-hub/db', async () => {
-  const actual = await vi.importActual<typeof import('@learning-hub/db')>('@learning-hub/db')
+// The handler imports both of these from `@learning-hub/db/repos/readiness` (#4814), not from the
+// package index, so the mock names that module and the import above reads the spies from it too. The
+// leaf keeps its real exports; only the two the handler takes are replaced.
+vi.mock('@learning-hub/db/repos/readiness', async () => {
+  const actual =
+    await vi.importActual<typeof import('@learning-hub/db/repos/readiness')>(
+      '@learning-hub/db/repos/readiness',
+    )
   return { ...actual, listReadinessExams: vi.fn(() => []), runReadiness: vi.fn() }
 })
 

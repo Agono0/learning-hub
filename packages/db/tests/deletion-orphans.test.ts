@@ -62,10 +62,10 @@ describe('the tables the registry cannot reach', () => {
     expect(orphanTablesNeedingRevocation()).toContain('workspace_members')
   })
 
-  it('says how many are undecided instead of implying all of them are safe', () => {
-    expect(orphanTablesUnreviewed().length).toBeGreaterThan(0)
-    for (const table of orphanTablesUnreviewed()) {
-      expect(orphanTablesNeedingRevocation()).not.toContain(table)
-    }
+  it('leaves nothing undecided, so a new table fails here instead of joining a tolerated list', () => {
+    // Every table in the schema is decided. A table added as `unreviewed` - the default a new entry
+    // starts from - fails this assertion, which is the gate: a list that tolerates undecided entries
+    // reports the problem as a pass.
+    expect(orphanTablesUnreviewed()).toEqual([])
   })
 })

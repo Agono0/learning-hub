@@ -22,7 +22,7 @@
  *
  * `NotesTransferApi` is injected so a test drives this screen instead of the handler.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -34,6 +34,8 @@ import {
   Upload,
 } from 'lucide-react'
 import type { DryRunReport } from '@learning-hub/core/import'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { useReadResult, type ReadResult } from '@/lib/read-state'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -138,8 +140,12 @@ export interface NotesTransferViewProps {
   error: string | null
   outcome: ImportOutcome | null
   undo: UndoOutcome | null
-  jobs: TransferJobRow[]
-  jobsLoading: boolean
+  /**
+   * The jobs list's own read. It carries the outcome, so a read that failed draws the failure
+   * notice with a retry instead of the "nothing imported yet" sentence a real empty list draws.
+   */
+  jobs: ReadResult<TransferJobRow[]>
+  onRetryJobs: () => void
   /** The job this screen just imported, so the undo acts on it and not on whatever is newest. */
   undoJobId: number | null
   onPick: (format: TransferFormat, files: File[]) => void
@@ -165,7 +171,7 @@ export function NotesTransferView({
   outcome,
   undo,
   jobs,
-  jobsLoading,
+  onRetryJobs,
   undoJobId,
   onPick,
   onChoice,
@@ -297,7 +303,10 @@ export function NotesTransferView({
               </legend>
               <div className="flex flex-wrap gap-3">
                 {(['skip', 'update', 'copy'] as const).map((option) => (
-                  <label key={option} className="flex items-center gap-2 text-sm">
+                  <label
+                    key={option}
+                    className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+                  >
                     <input
                       type="radio"
                       name="notes-transfer-repeat"
@@ -374,43 +383,50 @@ export function NotesTransferView({
         <h2 id="notes-transfer-jobs" className="text-base font-semibold text-strong">
           {t('notes.transfer.jobs.heading')}
         </h2>
-        {jobsLoading && <Skeleton className="h-10 w-full" />}
-        {!jobsLoading && jobs.length === 0 && <EmptyState title={t('notes.transfer.jobs.empty')} />}
-        {jobs.length > 0 && (
-          <ul className="space-y-2">
-            {jobs.map((job) => {
-              const undone = Boolean(job.rolledBackAt)
-              const imported = job.status === 'completed'
-              return (
-                <li
-                  key={job.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-hairline px-3 py-2 text-sm"
-                >
-                  <span className="min-w-0 truncate">
-                    {job.fileName ?? job.source}
-                    <span className="ms-2 text-tertiary">
-                      {undone
-                        ? t('notes.transfer.jobs.rolledback')
-                        : imported
-                          ? t('notes.transfer.jobs.completed')
-                          : t('notes.transfer.jobs.pending')}
+        <ReadOutcome
+          state={jobs}
+          what={t('notes.transfer.jobs.heading')}
+          onRetry={onRetryJobs}
+          loading={<Skeleton className="h-10 w-full" />}
+          empty={<EmptyState title={t('notes.transfer.jobs.empty')} />}
+          isEmpty={(rows) => rows.length === 0}
+        >
+          {(rows) => (
+            <ul className="space-y-2">
+              {rows.map((job) => {
+                const undone = Boolean(job.rolledBackAt)
+                const imported = job.status === 'completed'
+                return (
+                  <li
+                    key={job.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-hairline px-3 py-2 text-sm"
+                  >
+                    <span className="min-w-0 truncate">
+                      {job.fileName ?? job.source}
+                      <span className="ms-2 text-tertiary">
+                        {undone
+                          ? t('notes.transfer.jobs.rolledback')
+                          : imported
+                            ? t('notes.transfer.jobs.completed')
+                            : t('notes.transfer.jobs.pending')}
+                      </span>
                     </span>
-                  </span>
-                  {imported && !undone && (
-                    <Button
-                      variant="ghost"
-                      icon={<RotateCcw className="h-4 w-4" />}
-                      onClick={() => onUndo(job.id)}
-                      disabled={busy}
-                    >
-                      {t('notes.transfer.jobs.undo')}
-                    </Button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
+                    {imported && !undone && (
+                      <Button
+                        variant="ghost"
+                        icon={<RotateCcw className="h-4 w-4" />}
+                        onClick={() => onUndo(job.id)}
+                        disabled={busy}
+                      >
+                        {t('notes.transfer.jobs.undo')}
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </ReadOutcome>
       </section>
 
       {phase === 'done' && outcome && (
@@ -462,24 +478,11 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
   const [error, setError] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null)
   const [undo, setUndo] = useState<UndoOutcome | null>(null)
-  const [jobs, setJobs] = useState<TransferJobRow[]>([])
-  const [jobsLoading, setJobsLoading] = useState(true)
-
-  const loadJobs = useCallback(async () => {
-    setJobsLoading(true)
-    try {
-      setJobs(await api.jobs())
-    } catch {
-      // A failed list is not a failed import: the screen still works without it.
-      setJobs([])
-    } finally {
-      setJobsLoading(false)
-    }
-  }, [api])
-
-  useEffect(() => {
-    void loadJobs()
-  }, [loadJobs])
+  // The jobs list keeps its own outcome. It used to catch the rejection and set the list to empty,
+  // so a read that failed drew the same "you have not imported any notes yet" sentence a real empty
+  // list draws (#2854).
+  const jobsRead = useReadResult<TransferJobRow[]>(() => api.jobs(), 'notes-transfer-jobs')
+  const reloadJobs = jobsRead.reload
 
   const onPick = useCallback(
     async (format: TransferFormat, files: File[]) => {
@@ -512,12 +515,12 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
       const result = await api.confirm(jobId, report.fingerprint, choice)
       setOutcome(result)
       setPhase('done')
-      await loadJobs()
+      reloadJobs()
     } catch (cause) {
       setError(messageOf(cause))
       setPhase('failed')
     }
-  }, [api, choice, jobId, loadJobs, report])
+  }, [api, choice, jobId, reloadJobs, report])
 
   const onUndo = useCallback(
     async (id: number) => {
@@ -528,13 +531,13 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
         const result = await api.undo(id)
         setUndo(result)
         setPhase('undone')
-        await loadJobs()
+        reloadJobs()
       } catch (cause) {
         setError(messageOf(cause))
         setPhase('failed')
       }
     },
-    [api, loadJobs],
+    [api, reloadJobs],
   )
 
   const onCancel = useCallback(() => {
@@ -562,8 +565,8 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
       error,
       outcome,
       undo,
-      jobs,
-      jobsLoading,
+      jobs: jobsRead.state,
+      onRetryJobs: reloadJobs,
       undoJobId: jobId,
       onPick: (format, files) => void onPick(format, files),
       onChoice: setChoice,
@@ -576,8 +579,7 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
       choice,
       error,
       fileName,
-      jobs,
-      jobsLoading,
+      jobsRead.state,
       jobId,
       onCancel,
       onConfirm,
@@ -586,6 +588,7 @@ export function NotesTransferPanel({ api = transportApi }: { api?: NotesTransfer
       onUndo,
       outcome,
       phase,
+      reloadJobs,
       report,
       undo,
     ],

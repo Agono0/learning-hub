@@ -36,7 +36,8 @@ import { useAccess } from '@/lib/use-access'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l11-access-notice'
+import '@/ui/lane-catalogs/subsets/src-components--l5e-principals'
 
 interface WorkspaceRow {
   id: string

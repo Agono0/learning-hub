@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "foc-week": {
     "focWeek.subtitle": "Three numbers from the week that just ended, and one optional question.",
-    "focWeek.title": "Weekly review",
   },
 })

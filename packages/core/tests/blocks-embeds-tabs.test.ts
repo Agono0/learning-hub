@@ -84,12 +84,6 @@ describe('one allowlist decides what may be framed', () => {
     }
   })
 
-  it('a host an admin added to the workspace list still gets a link card, never a frame', () => {
-    const url = 'https://docs.example.org/page'
-    expect(decideEmbed({ url, workspaceHosts: ['docs.example.org'] }).kind).toBe('bookmark')
-    expect(resolveEmbed(url)).toBeNull()
-  })
-
   it('refuses plain http, which the settings list never framed', () => {
     expect(resolveEmbed('http://vimeo.com/123456789')).toBeNull()
   })

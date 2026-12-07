@@ -13,5 +13,10 @@ registerLaneCatalogs({
     "l11.access.downgrade": "Your role changed to {role}",
     "l11.access.read-only": "This page is read-only now",
     "l11.access.removed": "You no longer have access to this workspace",
+    "l11.access.role.admin": "admin",
+    "l11.access.role.commenter": "commenter",
+    "l11.access.role.editor": "editor",
+    "l11.access.role.owner": "owner",
+    "l11.access.role.viewer": "viewer",
   },
 })

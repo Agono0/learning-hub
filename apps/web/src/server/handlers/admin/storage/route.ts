@@ -20,7 +20,7 @@ import {
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
-import { requireWorkspaceOwner } from '../../pages/route'
+import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -50,13 +50,20 @@ export const GET = withRoute(async (req: Request) => {
   requireWorkspaceOwner(req, workspaceId)
 
   const now = Date.now()
-  const pages = listStoredPages(workspaceId)
+  // A workspace with no page-workspace row (a tenant created by `create-tenant` holds none until it
+  // has pages) makes the page read throw a PageError. Unmapped, that answered 500 for the owner too;
+  // the page routes answer it as the 404 it is, and this one now does the same.
+  const pages = await pageAction(() => listStoredPages(workspaceId))
   const items: StoredItem[] = pages.map((page) => ({
     id: page.id,
     kind: 'pages',
     bytes:
       Buffer.byteLength(page.title, 'utf8') +
-      Buffer.byteLength(getStoredPage(page.id, workspaceId).markdown ?? '', 'utf8'),
+      // A page row whose stored document cannot be resolved counts its title only, rather than
+      // throwing a TypeError on `.markdown` that `withRoute` would turn into a 500. This is the one
+      // crash path in the handler that a read can see (#4978); whether it is the 500 that issue
+      // records needs the thrown error from a run.
+      Buffer.byteLength(getStoredPage(page.id, workspaceId)?.markdown ?? '', 'utf8'),
     owningArea: `page: ${page.title}`,
     ageDays: Math.max(0, Math.floor((now - page.createdAt) / DAY_MS)),
     vault: false,

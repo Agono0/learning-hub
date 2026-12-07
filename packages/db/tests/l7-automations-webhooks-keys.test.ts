@@ -211,6 +211,23 @@ describe('webhooks', () => {
     expect(hooks.backlogPreview('w', ['goal.completed'], now - 2000, db).count).toBe(2)
     expect(hooks.pruneEvents(now, db)).toBe(1)
   })
+
+  /**
+   * Install-wide by design (#5173): retention is a time rule over `hub_events` and every workspace's
+   * events age out the same way, so one call prunes them all. A session-facing caller would delete
+   * another workspace's events, which is why this shape is pinned here.
+   */
+  it('prunes every workspace in one call, which is why a route cannot use it as it stands', async () => {
+    const db = await setup()
+    const now = 10 * 24 * 3_600_000
+    hooks.appendEvent({ workspaceId: 'w-one', type: 'goal.completed', data: {}, now: 1 }, db)
+    hooks.appendEvent({ workspaceId: 'w-two', type: 'goal.completed', data: {}, now: 1 }, db)
+    hooks.appendEvent({ workspaceId: 'w-two', type: 'goal.completed', data: {}, now }, db)
+    expect(hooks.pruneEvents(now, db)).toBe(2)
+    const left = hooks.readEvents('w-two', { now }, db)
+    if ('error' in left) throw new Error('cursor')
+    expect(left.events).toHaveLength(1)
+  })
 })
 
 describe('API keys', () => {

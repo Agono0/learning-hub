@@ -43,7 +43,7 @@ beforeEach(() => {
   g = createGuild({ name: `S${n++}`, tag: 'ss', leaderAlias: 'lea' }).id
   joinGuild(g, 'ann')
   joinGuild(g, 'bob')
-  deckId = findOrCreateDeck(`Deck${n}`).id
+  deckId = findOrCreateDeck({ workspaceId: null }, `Deck${n}`).id
   createBasicCards(deckId, 'Q: one\nA: uno\nQ: two\nA: dos')
 })
 
@@ -72,8 +72,8 @@ describe('sharing', () => {
 describe('studying and aggregate', () => {
   it('creates the members own deck once and shows counts only', () => {
     share()
-    const a = studySharedDeck('s1', 'bob', 20)!
-    const again = studySharedDeck('s1', 'bob', 21)!
+    const a = studySharedDeck({ workspaceId: null }, 's1', 'bob', 20)!
+    const again = studySharedDeck({ workspaceId: null }, 's1', 'bob', 21)!
     expect(a.created).toBe(true)
     expect(again).toEqual({ deckId: a.deckId, created: false })
     expect(
@@ -106,9 +106,9 @@ describe('studying and aggregate', () => {
   })
   it('keeps a removed shares copy', () => {
     share()
-    const a = studySharedDeck('s1', 'bob', 20)!
+    const a = studySharedDeck({ workspaceId: null }, 's1', 'bob', 20)!
     removeShare('s1', 'ann', 30)
-    expect(studySharedDeck('s1', 'bob', 31)).toBeNull()
+    expect(studySharedDeck({ workspaceId: null }, 's1', 'bob', 31)).toBeNull()
     expect(
       db
         .select()

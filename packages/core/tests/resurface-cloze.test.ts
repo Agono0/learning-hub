@@ -60,7 +60,7 @@ describe('cloze cards from a reading excerpt (18.68 HLX-004)', () => {
     ])
     expect(countText(check)).toEqual({
       key: 'l7d.resurface.clozeCount',
-      params: { n: '2', m: '1' },
+      params: { n: 2, m: 1 },
     })
   })
 

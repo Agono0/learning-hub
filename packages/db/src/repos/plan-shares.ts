@@ -425,6 +425,46 @@ export function acceptPlanInvite(
   return { ok: true, invite: i }
 }
 
+/**
+ * Who owns the share an invite belongs to, which handle the invite names, and whether it is still
+ * open.
+ *
+ * A plan-share invite carries no workspace of its own: the share names an owner and the invite names
+ * a handle. Acceptance needs both to know whose seat the new member joins, so this is the one read
+ * that answers them. The state and expiry come back with it because accepting now writes a member
+ * row first: a member must not be created for an invite that is already spent, and the caller cannot
+ * see that from the handle alone. `acceptInvite` still makes the decision; this only lets a caller
+ * refuse before it writes.
+ */
+export function planShareInviteContext(
+  inviteId: string,
+  opts: { db?: LearningHubDB } = {},
+): {
+  // `plan_shares.id` is text (`planShareInvites.share_id` references it as text), so the share id
+  // travels as a string. It was declared `number`, which no row could ever satisfy: every caller
+  // would have read a text id through a number type.
+  shareId: string
+  ownerId: string
+  recipientHandle: string
+  state: 'pending' | 'accepted' | 'revoked' | 'expired'
+  expiresAt: number
+  shareRevokedAt: number | null
+} | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(planShareInvites).where(eq(planShareInvites.id, inviteId)).get()
+  if (!row) return null
+  const share = db.select().from(planShares).where(eq(planShares.id, row.shareId)).get()
+  if (!share) return null
+  return {
+    shareId: row.shareId,
+    ownerId: share.ownerId,
+    recipientHandle: row.recipientHandle,
+    state: row.state,
+    expiresAt: row.expiresAt,
+    shareRevokedAt: share.revokedAt,
+  }
+}
+
 /** Revoke exactly one invite; the share and the other invites are untouched (PLN-231 rule 4). */
 export function revokePlanInvite(
   input: { inviteId: string; actorId: string },
@@ -677,19 +717,48 @@ export function readSharedPlan(
 }
 
 /**
+ * The account that owns the share a presented token names, or null when the token names no share.
+ *
+ * A share link carries no workspace: the owner's seat is where a member row for this share lives, so
+ * a reader who is not the owner needs the owner before they can be answered as a member at all.
+ */
+export function planShareOwnerForToken(
+  token: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ ownerId: planShares.ownerId })
+    .from(planShares)
+    .where(eq(planShares.tokenHash, hashShareToken(token)))
+    .get()
+  return row?.ownerId ?? null
+}
+
+/**
  * The handle this install answers to: the online identity's alias, which is the name the person
  * chose for themselves, falling back to the actor id when no identity row exists yet. Invites are
  * addressed by a handle and accepted by the account that holds it (PLN-231 rule 5), so this is the
  * one place that says which handle "this account" means.
+ *
+ * `null` is the one state it reports instead of throwing: an install with no owner at all has no
+ * handle to compare against. Every other failure - a database that cannot be read - surfaces, so a
+ * caller that has something to tell the person cannot turn "could not check" into "nothing to
+ * check" (#3791 review).
  */
-export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
+export function ownerHandleOrNull(opts: { db?: LearningHubDB } = {}): string | null {
   const db = opts.db ?? getDb()
   const row = db.select().from(onlineIdentity).orderBy(onlineIdentity.id).limit(1).get()
   const alias = row?.alias?.trim()
   if (alias && alias !== '') return alias
-  const owner = getOwnerActorId({ db })
-  if (!owner) throw new Error('no owner account to name as the sharer')
-  return owner
+  return getOwnerActorId({ db })
+}
+
+/** `ownerHandleOrNull`, for a caller that cannot go on without a handle. */
+export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
+  const handle = ownerHandleOrNull(opts)
+  if (handle === null) throw new Error('no owner account to name as the sharer')
+  return handle
 }
 
 /**

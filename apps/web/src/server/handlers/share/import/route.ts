@@ -33,7 +33,7 @@ const importPayloadSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importPayloadSchema, { maxBytes: MAX_SHARE_IMPORT_BODY_BYTES })
 
   let envelope: ShareEnvelope
@@ -162,7 +162,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const report = importCurriculum(parsed.course)
+  const report = importCurriculum({ workspaceId: null }, parsed.course)
   return Response.json({
     ok: true,
     type: 'course',

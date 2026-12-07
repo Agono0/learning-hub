@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { acceptCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -26,11 +27,12 @@ const bodySchema = z.discriminatedUnion('destination', [
 ])
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, bodySchema)
+  if (body.destination === 'card') requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const { today, ...input } = body
   const result = acceptCapture(id, input, { today })
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

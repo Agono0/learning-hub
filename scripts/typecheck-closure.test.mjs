@@ -12,11 +12,26 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { unresolvedWorkspaceImports } from './lib/tsc-diagnostics.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const script = join(root, 'scripts', 'typecheck-closure.mjs')
 const probe = join(root, 'packages', 'core', 'src', 'planted-closure-probe.ts')
 const workerProbe = join(root, 'apps', 'worker', 'src', 'planted-closure-probe.ts')
+const missingWorkspaceProbe = join(root, 'packages', 'core', 'src', 'planted-missing-workspace-probe.ts')
+
+/**
+ * The gate and the module it imports, so a temporary tree runs the same code. A copy of the script
+ * alone stopped being enough when it grew `./lib/tsc-diagnostics.mjs` (#5928).
+ */
+function copyGate(tree) {
+  cpSync(script, join(tree, 'scripts', 'typecheck-closure.mjs'))
+  mkdirSync(join(tree, 'scripts', 'lib'), { recursive: true })
+  cpSync(
+    join(root, 'scripts', 'lib', 'tsc-diagnostics.mjs'),
+    join(tree, 'scripts', 'lib', 'tsc-diagnostics.mjs'),
+  )
+}
 
 const run = (args) =>
   spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8' })
@@ -85,7 +100,7 @@ test('with no workspace map to inject, a program with no paths of its own refuse
     mkdirSync(join(tree, 'scripts'), { recursive: true })
     mkdirSync(join(tree, 'packages', 'db', 'src'), { recursive: true })
     mkdirSync(join(tree, 'node_modules', '@learning-hub'), { recursive: true })
-    cpSync(script, join(tree, 'scripts', 'typecheck-closure.mjs'))
+    copyGate(tree)
     // Comments and a trailing comma, as a real tsconfig has: the reader has to survive both.
     writeFileSync(
       join(tree, 'packages', 'db', 'tsconfig.json'),
@@ -135,7 +150,7 @@ test('a program with no workspace paths map is checked against this tree, with t
       mkdirSync(join(tree, dir), { recursive: true })
     }
     mkdirSync(join(elsewhere, 'packages', 'core', 'src'), { recursive: true })
-    cpSync(script, join(tree, 'scripts', 'typecheck-closure.mjs'))
+    copyGate(tree)
     cpSync(join(root, 'scripts', 'tsc-native.mjs'), join(tree, 'scripts', 'tsc-native.mjs'))
     writeFileSync(
       join(tree, 'tsconfig.base.json'),
@@ -217,4 +232,42 @@ test('a program with no workspace paths map is checked against this tree, with t
     rmSync(elsewhere, { recursive: true, force: true })
     rmSync(tree, { recursive: true, force: true })
   }
+})
+
+/**
+ * A run that cannot resolve the workspace is not a typecheck (#5928). On a tree with no workspace
+ * install, every `@learning-hub/*` import fails with TS2307 and those failures land in the files that
+ * were asked about, so the run reads as "your change is broken" while proving nothing. The gate has
+ * to say the tree is not installed and take the could-not-run code, not report them as findings.
+ */
+test('an unresolved workspace import refuses as not installed instead of reading as a type error', () => {
+  writeFileSync(
+    missingWorkspaceProbe,
+    "import { nothing } from '@learning-hub/core/no-such-module'\nexport const planted = nothing\n",
+  )
+  try {
+    const result = run(['--group', 'packages/core/src/planted-missing-workspace-probe.ts'])
+    assert.equal(
+      result.status,
+      2,
+      `expected exit 2 (could not run), got ${result.status}: ${result.stdout}${result.stderr}`,
+    )
+    assert.match(result.stderr, /the tree is not installed/)
+    assert.match(result.stderr, /@learning-hub\/core\/no-such-module/)
+  } finally {
+    rmSync(missingWorkspaceProbe, { force: true })
+  }
+})
+
+test('the workspace-import reader takes @learning-hub specifiers and leaves relative ones alone', () => {
+  const output = [
+    "a.ts(1,1): error TS2307: Cannot find module '@learning-hub/core/workspace' or its corresponding type declarations.",
+    "b.ts(2,1): error TS2307: Cannot find module './missing' or its corresponding type declarations.",
+    "c.ts(3,1): error TS2307: Cannot find module '@learning-hub/db/repos/pages' or its corresponding type declarations.",
+  ].join('\n')
+  assert.deepEqual(unresolvedWorkspaceImports(output), [
+    '@learning-hub/core/workspace',
+    '@learning-hub/db/repos/pages',
+  ])
+  assert.deepEqual(unresolvedWorkspaceImports(''), [])
 })

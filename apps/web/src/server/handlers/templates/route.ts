@@ -129,7 +129,12 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  // `pageScope` takes the need and has no default on purpose, so a bare call is a type error rather
+  // than a silent `content.read`. This call was bare: the type rule and
+  // tests/page-scope-needs-a-capability.test.ts were both red on it (#5220). The need here is the read
+  // one, because `fill` only renders a body and writes nothing; every other action is checked again
+  // below for `content.create`.
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, body)
   // `fill` only renders a body and writes nothing, so it stays a read. Every other action saves a
   // template or creates a page, which is a create rather than the read the default need allowed.
@@ -156,6 +161,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (input.action === 'save-from-page') {
+    // The page is named in the body, so `pageScope` only proved a seat in the workspace. The caller must
+    // be able to read THIS page (grants, deny rows, then the seat) before its text or its size is read.
+    requirePageAccess(principal, workspaceId, input.pageId, 'content.read', 'read')
     const stored = getStoredPage(input.pageId, workspaceId)
     const under = descendants(workspaceId, input.pageId)
     if (under > MAX_TEMPLATE_DESCENDANTS) {

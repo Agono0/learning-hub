@@ -115,6 +115,19 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub — only clean up the local clone, leaving
     `main` as the sole persistent local branch.
+20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
+    null or empty, the empty value matches every row and the check clears work it never looked at.
+    Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
+    --since=<verdict time> -- <paths>` with the paths taken from a JSON field that is null on many
+    commits matches every commit, so "a commit touched this file after the verdict" was true for
+    nearly every issue the check was run on, and the count it produced was worthless.
+
+21. **A folded close lands once, not twice.** Re-applying a close onto a
+    `main` that has since gained the same change produces a duplicate rather
+    than a conflict, and a duplicate of a returning block is silent: the first
+    return wins and the second never runs, so it compiles and passes every
+    gate while its contents are dead. Check that there is exactly one of the
+    thing, not that your change is present.
 
 ### Rule enforcement table
 
@@ -139,6 +152,8 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
 | 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
+| 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
+| 21   | A folded close lands once           | Read the file, not the diff: exactly one of each returning block. A parse check proves it compiles, not that it runs                            |
 
 ## 4. Workflow
 
@@ -229,6 +244,14 @@ and `docs/curriculum/`. New exercise type = schema + `grade()` in
   `/courses/exam`, `/courses/lesson`, `/courses/certificate` — they must be link-reachable,
   never orphaned).
 - Calm by default: one primary action per screen, honest empty states, no dark patterns.
+
+### Change failure, empty-state or retry copy
+
+After any change to failure, empty-state or retry words, run the failure-state DOM suites, not just
+the test for the component you touched: the test is often the last place the old contract is
+written down. When one fails, establish first whether the page or the test is the last holder of
+that contract — a page that moved to better words is not a bug, and a test that pins the old shape
+is not an assertion to relax — and say in the PR body which of the two it was.
 
 ### Add an interface language
 

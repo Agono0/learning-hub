@@ -25,6 +25,19 @@
  * What it does not cover: anything outside the closure. A type error in a file none of the given
  * files import will not appear here and still waits for CI. It answers "did I break the types I
  * touched", not "is the tree type-clean".
+ *
+ * A run that cannot resolve the workspace is not a typecheck (#5928). On a tree with no workspace
+ * install - an ad-hoc `node_modules` outside the repo, a clone that was never installed - every
+ * `@learning-hub/*` import fails with TS2307, the failures land in the files that were asked about,
+ * and the run reads as "your change is broken" while proving nothing about the types. One TS2307 for
+ * an `@learning-hub/` specifier now stops the run with the sentence that says so and exit 2, which
+ * the runner reports as COULD-NOT-RUN: a genuine type error and a missing install must not look
+ * alike.
+ *
+ * Whole-package `tsc -p packages/db/tsconfig.json` is not a lane command on a 2 GB box: the native
+ * compiler is killed near 1.7 GB on it, at any heap setting, and the JavaScript one is worse. A
+ * closure of a few changed files fits in about 70 s; `--group` keeps one program per file when the
+ * set mixes surfaces.
  */
 import { spawnSync } from 'node:child_process'
 import {
@@ -38,6 +51,8 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { unresolvedWorkspaceImports } from './lib/tsc-diagnostics.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const argv = process.argv.slice(2)
@@ -305,6 +320,7 @@ if (group) {
 }
 let failed = 0
 let killed = false
+let notInstalled = false
 
 for (const { project, files: groupFiles } of programs) {
   const pinned = pinProgramToThisTree(project, groupFiles)
@@ -351,8 +367,11 @@ for (const { project, files: groupFiles } of programs) {
   const run = spawnSync(process.execPath, [join(root, 'scripts/tsc-native.mjs'), '-p', config], {
     cwd: root,
     encoding: 'utf8',
-    stdio: 'inherit',
   })
+  // Captured rather than inherited: the output is read for the one failure that is about the tree
+  // and not about the code (#5928), and then printed unchanged.
+  const output = `${run.stdout ?? ''}${run.stderr ?? ''}`
+  process.stdout.write(output)
   if (run.status === 137 || run.signal === 'SIGKILL') {
     console.error(
       'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
@@ -362,7 +381,18 @@ for (const { project, files: groupFiles } of programs) {
     // reports it as COULD-NOT-RUN, which is neither a pass nor a finding.
     killed = true
   }
-  if (run.status !== 0) failed = run.status ?? 137
+  if (run.status !== 0) {
+    const unresolved = unresolvedWorkspaceImports(output)
+    if (unresolved.length) {
+      console.error(
+        `typecheck-closure: the tree is not installed - ${unresolved.length} @learning-hub import(s) did not resolve (first: ${unresolved[0]}). Run the workspace install (npm install at the repo root), then run this again. Nothing was typechecked.`,
+      )
+      // 2, the repo's could-not-run: this run says nothing about the types it was given.
+      notInstalled = true
+      break
+    }
+    failed = run.status ?? 137
+  }
 }
 
-process.exit(killed ? 2 : failed)
+process.exit(killed || notInstalled ? 2 : failed)

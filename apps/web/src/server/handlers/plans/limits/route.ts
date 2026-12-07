@@ -18,7 +18,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     version: LIMIT_TABLE_VERSION,
     limits: LIMITS.map((limit) => ({

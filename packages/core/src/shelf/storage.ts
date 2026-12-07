@@ -93,7 +93,7 @@ export function deleteWarning(
   ids: readonly string[],
 ): {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
 } {
   const target = new Set(ids)
   const selected = rows.filter((r) => target.has(r.id))
@@ -102,9 +102,9 @@ export function deleteWarning(
   return {
     key: 'l6y.shelf.deleteWarning',
     params: {
-      count: String(selected.length),
+      count: selected.length,
       bytes: String(bytes),
-      annotations: String(annotations),
+      annotations,
     },
   }
 }

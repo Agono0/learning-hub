@@ -9,10 +9,12 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--l9b-tutor-attendance'
 
 export const ATTEND_ERROR_KEYS: Record<string, string> = {
   not_party: 'l9.attend.err.notParty',
@@ -77,7 +79,7 @@ export function AttendanceRow({
 }) {
   return (
     <li
-      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="attendance-row"
     >
       <div className="min-w-0">
@@ -112,6 +114,8 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
   const [busy, setBusy] = useState(false)
   const [capText, setCapText] = useState('')
   const [capLine, setCapLine] = useState<string | null>(null)
+  // A cap line that never arrived used to look like a tutor with no limit set (#5662 census).
+  const [capError, setCapError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
@@ -134,8 +138,10 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
           ? t.t('l9.cap.none')
           : t.t('l9.cap.current', { cap: res.cap, left: res.slotsLeft ?? 0 }),
       )
-    } catch {
+      setCapError(null)
+    } catch (err) {
       setCapLine(null)
+      setCapError(err)
     }
   }, [alias, loc])
 
@@ -230,7 +236,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
           ))}
         </ul>
       )}
-      <div className="space-y-2 border-t border-white/10 pt-3">
+      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-3">
         <h3 className="text-sm font-semibold">{t.t('l9.cap.title')}</h3>
         <p className="text-xs text-faint">{t.t('l9.cap.intro')}</p>
         <div className="flex flex-wrap items-end gap-2">
@@ -240,16 +246,26 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
               inputMode="numeric"
               value={capText}
               onChange={(e) => setCapText(e.target.value)}
-              className="block w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="block w-24 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveCap()}>
             {t.t('l9.cap.save')}
           </Button>
         </div>
-        <p role="status" aria-live="polite" className="min-h-5 text-xs text-faint">
-          {capLine}
-        </p>
+        {capError ? (
+          <div className="mt-1">
+            <LocalizedLoadFailure
+              error={capError}
+              what={t.t('l9.cap.state')}
+              onRetry={() => void loadCap()}
+            />
+          </div>
+        ) : (
+          <p role="status" aria-live="polite" className="min-h-5 text-xs text-faint">
+            {capLine}
+          </p>
+        )}
       </div>
     </Panel>
   )

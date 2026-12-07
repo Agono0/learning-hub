@@ -216,10 +216,7 @@ Three traps, all recorded in `docs/working-on-this-repo.md` and `docs/verifying-
 
 ## What is not done
 
-- The product spec (`docs/product-spec/`) is being implemented in slices. `docs/IMPLEMENTATION-STATUS.md`
-  is the tracker: bundles 6 (collaboration, history and sync), 7 (permissions, security and the private
-  vault) and 8 (learning integration, capture, reading, planning) are listed as open, and entries marked
-  `[~]` are partly built. Read it before assuming a page is finished.
+- The former product-spec tree was removed. `docs/spec-inventory.md` records the removed paths and where they were referenced.
 - Native releases are manual: `native.yml` runs on a version tag or dispatch, `nightly.yml` on dispatch.
   There is no automatic app release.
 - There is no hosting config in this repo (no Dockerfile, no Vercel or Fly config). The web app is meant
@@ -262,5 +259,7 @@ Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
 
 This repository is proprietary: no copying, modification, redistribution, derivative works, commercial
 use or use to train models. The full terms are in `LICENSE`, and third-party components keep their own
-licences in `THIRD-PARTY-NOTICES.md`. GitHub lets anyone fork a public repository regardless of its
+licences in `THIRD-PARTY-NOTICES.md`. Components copied in from component libraries - the motion
+primitives under `apps/web/src/components/` - carry their own notices and full licence texts in
+[`docs/motion/vendored/NOTICES.md`](./docs/motion/vendored/NOTICES.md). GitHub lets anyone fork a public repository regardless of its
 licence; that fork is what the licence governs, not a right it grants.

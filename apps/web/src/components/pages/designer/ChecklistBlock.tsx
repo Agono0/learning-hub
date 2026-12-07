@@ -120,7 +120,7 @@ export function ChecklistBlock({
         <button
           type="button"
           onClick={onAdd}
-          className="mt-1 flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-secondary transition-colors duration-200 hover:bg-neutral-900/5 hover:text-body focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+          className="mt-1 flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-secondary transition-colors duration-200 hover:bg-neutral-900/5 hover:text-body focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5 [@media(pointer:coarse)]:min-h-11"
         >
           <Plus className="h-4 w-4" aria-hidden />
           {t('designer.checklist.addItem')}

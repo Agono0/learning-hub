@@ -20,9 +20,11 @@ import {
   type ParsedOutline,
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--s6an-placement'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -45,6 +47,9 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
   const [copied, setCopied] = useState(false)
+  // A refused copy used to leave the button reading "Copy", indistinguishable from a copy nobody
+  // asked for (#5661).
+  const [copyFailed, setCopyFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [weeklyMinutes, setWeeklyMinutes] = useState(120)
   const [markdown, setMarkdown] = useState('')
@@ -85,13 +90,10 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
   )
 
   const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(exported)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+    const written = await writeClipboardText(exported)
+    setCopied(written)
+    setCopyFailed(!written)
+    if (written) window.setTimeout(() => setCopied(false), 2000)
   }, [exported])
 
   const runPreview = useCallback(async () => {
@@ -164,6 +166,11 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
           <div className="flex gap-2">
             <Button variant="ghost" onClick={copy} data-testid="outline-copy">
               {copied ? t.t('l9.outline.copied') : t.t('l9.outline.copy')}
+              {copyFailed ? (
+                <span role="alert" className="ms-2 text-xs text-danger">
+                  {t.t('l9.outline.copy-failed')}
+                </span>
+              ) : null}
             </Button>
             <Button variant="ghost" onClick={download} data-testid="outline-download">
               {t.t('l9.outline.download')}

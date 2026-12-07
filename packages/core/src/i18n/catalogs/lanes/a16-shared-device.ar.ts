@@ -50,7 +50,6 @@ export const ar: Record<string, string> = {
   'capacity.featureFlags.storeUnreachable':
     'تعذّرت قراءة مخزن المفاتيح، فهذه ليست قائمة مفاتيح متوقفة - بل قائمة لم يستطع أحد قراءتها. ولم يُحكم بشيء منها.',
 
-  'outbound.title': 'الطلبات الصادرة',
   'outbound.intro':
     'ما يُفحص عنده كل طلب يخرج من التطبيق قبل أن يخرج: أي العناوين يُرفض، وأي الروابط لا يُتبع، ولماذا.',
   'outbound.rules': 'القواعد',
@@ -104,7 +103,6 @@ export const ar: Record<string, string> = {
   'shell.nav.workspace-admin': 'إدارة مساحة العمل',
   'shell.nav.settings-platform-runtime': 'بيئة تشغيل المنصة',
 
-  'subprocessors.title': 'المعالجون الفرعيون',
   'subprocessors.intro':
     'من يمسّ بياناتك غيرنا، وما يمسّه وأين. يقرأ هذه القائمة كل عضو في مساحة العمل، لا المالكون فقط.',
   'subprocessors.notPublished':

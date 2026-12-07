@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { placementHistory } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES } from '@learning-hub/core/courses'
 
@@ -15,6 +15,7 @@ const querySchema = z.object({ courseId: z.coerce.number().int().positive() })
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { courseId } = readQuery(req, querySchema)
   const history = placementHistory(principal.actorId, courseId)
   return Response.json({ result: history[0] ?? null, history, notes: PLACEMENT_RESULT_NOTES })

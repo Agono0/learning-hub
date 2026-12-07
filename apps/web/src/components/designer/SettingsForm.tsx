@@ -92,7 +92,7 @@ export function SettingsForm({
                 type="button"
                 aria-expanded={openAdvanced}
                 onClick={() => setOpenAdvanced((open) => !open)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm font-medium text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm font-medium text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5 [@media(pointer:coarse)]:min-h-11"
               >
                 {t('designer.settings.advanced')}
                 <ChevronDown

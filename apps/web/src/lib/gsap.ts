@@ -13,6 +13,33 @@
  * JS animations bypass the CSS `prefers-reduced-motion` and e-ink kill-switches.
  */
 
+import { ease as easeTokens } from '@/motion/tokens'
+
+/**
+ * The token curves, as GSAP eases.
+ *
+ * GSAP cannot read a CSS `cubic-bezier()` string: its own ease vocabulary is names, so a call site
+ * that wants the token curve has to either type a name of its own or register one. `CustomEase`
+ * reads the four control points directly (`setData` treats a four-number list as a cubic-bezier),
+ * so these are the tokens themselves, registered once in {@link loadGsap} under `lh-<name>`.
+ * Call sites pass `tokenEase('settle')` and never a curve or a name.
+ */
+const TOKEN_CURVES = {
+  settle: easeTokens.settle,
+  enter: easeTokens.enter,
+  move: easeTokens.move,
+  drawer: easeTokens.drawer,
+  exit: easeTokens.exit,
+} as const
+
+/** The name of a token curve in the motion system. */
+export type TokenEase = keyof typeof TOKEN_CURVES
+
+/** The GSAP ease name for a token curve. Pass this to `ease:`; never type a curve or a name. */
+export function tokenEase(name: TokenEase): string {
+  return `lh-${name}`
+}
+
 /** What `loadGsap()` resolves with: the gsap core instance plus the registered ScrollTrigger class. */
 export interface LoadedGsap {
   gsap: (typeof import('gsap'))['gsap']
@@ -27,12 +54,19 @@ let cached: Promise<LoadedGsap> | null = null
  * client effect, after a `motionOK()` check.
  */
 export function loadGsap(): Promise<LoadedGsap> {
-  cached ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
-    ([gsapModule, scrollTriggerModule]) => {
-      gsapModule.gsap.registerPlugin(scrollTriggerModule.ScrollTrigger)
-      return { gsap: gsapModule.gsap, ScrollTrigger: scrollTriggerModule.ScrollTrigger }
-    },
-  )
+  cached ??= Promise.all([
+    import('gsap'),
+    import('gsap/ScrollTrigger'),
+    import('gsap/CustomEase'),
+  ]).then(([gsapModule, scrollTriggerModule, customEaseModule]) => {
+    const { gsap } = gsapModule
+    gsap.registerPlugin(scrollTriggerModule.ScrollTrigger, customEaseModule.CustomEase)
+    // The token curves become named eases here, once, on the same lazy load.
+    for (const [name, curve] of Object.entries(TOKEN_CURVES)) {
+      customEaseModule.CustomEase.create(tokenEase(name as TokenEase), curve.join(','))
+    }
+    return { gsap, ScrollTrigger: scrollTriggerModule.ScrollTrigger }
+  })
   return cached
 }
 

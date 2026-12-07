@@ -25,7 +25,11 @@ import { SelectField, TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useReadResult } from '@/lib/read-state'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { writeFailureText } from '@/lib/write-failure'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
 import './capture-lane-catalogs'
 
 interface Card {
@@ -45,22 +49,22 @@ export function ScanToCards() {
   const [deckId, setDeckId] = useState('')
   const [status, setStatus] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [decks, setDecks] = useState<{ id: number; name: string }[]>([])
+  // A deck list that failed to read is not an empty deck list: the picker says the read failed
+  // instead of offering a dropdown with nothing in it (#2995). `deckAttempt` is the read's key, so
+  // the button both starts the read and retries it.
+  const [deckAttempt, setDeckAttempt] = useState(0)
+  const decksRead = useReadResult(
+    () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
+    String(deckAttempt),
+    { enabled: deckAttempt > 0 },
+  )
+  const decks = decksRead.state.status === 'ready' ? (decksRead.state.data.decks ?? []) : []
 
   const all = useMemo(
     () => (text.trim() === '' ? [] : scanCandidates(text, pageId)),
     [text, pageId],
   )
   const visible: ScanCandidate[] = all.filter((candidate) => !rejected.includes(candidate.id))
-
-  const loadDecks = async () => {
-    try {
-      const reply = await apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
-      setDecks(reply.decks ?? [])
-    } catch {
-      setDecks([])
-    }
-  }
 
   const accept = (candidate: ScanCandidate) => {
     const built = acceptCandidate(candidate, { x: 0, y: 0, width: 1, height: 1 })
@@ -117,6 +121,10 @@ export function ScanToCards() {
         title: t('capture.scan.cards.saved', { n: cards.length }),
         tone: 'success',
       })
+      void trackEvent('ingest.completed', '/capture/scan', {
+        kind: 'scan',
+        cards: bucketCount(cards.length),
+      })
       setCards([])
       setStatus(t('capture.scan.cards.savedStatus'))
     } catch (e) {
@@ -155,9 +163,16 @@ export function ScanToCards() {
             value={pageId}
             onChange={(e) => setPageId(e.target.value)}
           />
-          <Button variant="secondary" onClick={() => void loadDecks()}>
+          <Button variant="secondary" onClick={() => setDeckAttempt((n) => n + 1)}>
             {t('capture.scan.cards.loadDecks')}
           </Button>
+          {decksRead.state.status === 'failed' ? (
+            <LocalizedLoadFailure
+              error={decksRead.state.error}
+              what={t('capture.scan.cards.deck')}
+              onRetry={() => setDeckAttempt((n) => n + 1)}
+            />
+          ) : null}
           <SelectField
             label={t('capture.scan.cards.deck')}
             value={deckId}
@@ -173,14 +188,20 @@ export function ScanToCards() {
         </div>
         {visible.length === 0 ? (
           <p className="text-sm text-tertiary">
-            {text.trim() === '' ? t('capture.scan.cards.empty') : t('capture.scan.cards.emptyAll')}
+            {text.trim() === ''
+              ? t('capture.scan.cards.empty')
+              : all.length === 0
+                ? // Nothing was extracted, so nothing was rejected or accepted. Saying the person
+                  // turned every candidate down describes a decision they never made (#5757).
+                  t('capture.scan.cards.noneFound')
+                : t('capture.scan.cards.emptyAll')}
           </p>
         ) : (
           <ul className="space-y-2">
             {visible.map((candidate) => (
               <li
                 key={candidate.id}
-                className="space-y-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                className="space-y-2 rounded-[12px] border border-neutral-200 dark:border-white/10 p-2 text-sm"
               >
                 <p dir="auto">{candidate.sentence}</p>
                 <div className="flex flex-wrap gap-2">

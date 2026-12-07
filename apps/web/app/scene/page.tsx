@@ -178,18 +178,40 @@ export default function ScenePage() {
             {t('ambient.state.retry')}
           </button>
         )}
-        {/* Otherwise the one action: open the switcher. */}
-        {!list.isError && !listShown && (
+        {/* The retry is capped on purpose (AMB-7203 rules 1 and 3, AMB-8101 rules 1 and 3), but its
+            end state used to be a sentence with nothing to click, so a persistent failure could only
+            be escaped by reloading the app from outside it (#2775). The cap still holds; the last
+            step is now the reload the reader would have performed by hand, under the same word. */}
+        {list.isError && retryOffer(failures) !== 'retry' && (
           <button
             type="button"
-            onClick={() => setListShown(true)}
-            aria-expanded={false}
+            onClick={() => window.location.reload()}
+            className="mb-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+          >
+            {t('ambient.state.retry')}
+          </button>
+        )}
+        {/* Otherwise the one action: the switcher, as a control that says whether it is open.
+            `aria-expanded` was hardcoded to `false` on a button that unmounted as soon as the list
+            opened, so a screen reader was told "collapsed" while the list was on screen and there
+            was no way to close it again (#2775). The button now stays, announces its state, and
+            toggles; the label is the one the catalog already carries. */}
+        {!list.isError && (
+          <button
+            type="button"
+            onClick={() => setListShown((open) => !open)}
+            aria-expanded={listShown}
+            aria-controls="scene-switcher"
             className="mb-4 min-h-11 rounded-full bg-neutral-900 px-5 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
           >
             {t('ambient.prefs.sceneOpenList')}
           </button>
         )}
-        {!list.isError && listShown && <SceneSwitcher onSelect={select} />}
+        {!list.isError && listShown && (
+          <div id="scene-switcher">
+            <SceneSwitcher onSelect={select} />
+          </div>
+        )}
         <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} />
       </div>
     )
@@ -223,6 +245,7 @@ export default function ScenePage() {
         <button
           type="button"
           onClick={() => setSwitching((s) => !s)}
+          aria-expanded={switching}
           className="min-h-11 shrink-0 rounded-full bg-black/50 px-3 py-2 text-xs sm:px-4 font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
         >
           {t('ambient.scenes.label')}
@@ -246,6 +269,7 @@ export default function ScenePage() {
         <button
           type="button"
           onClick={() => setPreferencesOpen((open) => !open)}
+          aria-expanded={preferencesOpen}
           className="min-h-11 shrink-0 rounded-full bg-black/50 px-3 py-2 text-xs sm:px-4 font-medium text-white/90 backdrop-blur transition-colors hover:bg-black/70"
         >
           {t('ambient.prefs.open')}

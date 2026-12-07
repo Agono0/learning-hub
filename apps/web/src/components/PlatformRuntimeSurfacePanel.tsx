@@ -23,6 +23,8 @@ import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 
 const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
@@ -151,6 +153,7 @@ function Rows({ section }: { section: RuntimeSection }) {
 }
 
 export function PlatformRuntimeSurfacePanel() {
+  const { t } = useAppTranslator()
   const battery = useBattery()
   const online = useOnline()
   const [report, setReport] = useState<RuntimeEnvelope | null>(null)
@@ -185,7 +188,7 @@ export function PlatformRuntimeSurfacePanel() {
   }, [loadReport])
 
   return (
-    <section className="space-y-4" aria-label="Platform runtime">
+    <section className="space-y-4" aria-label={t('c6.platform.runtime')}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">

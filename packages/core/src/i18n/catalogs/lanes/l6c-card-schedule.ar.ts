@@ -7,6 +7,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.noDecks': 'لا توجد مجموعات بعد. أنشئ مجموعة وأضف إليها بطاقات أولاً.',
   'l6c.cs.loading': 'جارٍ تحميل البطاقات',
   'l6c.cs.loadError': 'تعذّر تحميل البطاقات. لم يتغيّر شيء.',
+  'l6c.cs.retry': 'إعادة المحاولة',
   'l6c.cs.state.0': 'جديدة',
   'l6c.cs.state.1': 'قيد التعلّم',
   'l6c.cs.state.2': 'مراجعة',
@@ -46,5 +47,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.err.date_too_far': 'هذا التاريخ بعيد أكثر من عشر سنوات.',
   'l6c.cs.err.same_day': 'البطاقة تستحق في هذا اليوم بالفعل.',
   'l6c.cs.err.card_changed_since': 'تغيّرت البطاقة منذ ذلك الحين، لذلك لم يتغيّر شيء ولم يحدث تراجع.',
+  'l6c.cs.err.bad_snapshot': 'لم يتم التراجع. البطاقة كما كانت.',
+  'l6c.cs.err.card_not_found': 'هذه البطاقة لم تعد موجودة. لم يتغيّر شيء.',
   'l6c.cs.err.generic': 'لم يتم التنفيذ. لم يتغيّر شيء.',
 }

@@ -41,9 +41,14 @@ function seedLocal(db: Database.Database) {
 describe('restoreAll keeps device-local tables', () => {
   it('lists the device-local tables', () => {
     expect([...DEVICE_LOCAL_TABLES].sort()).toEqual([
+      'api_keys',
       'discovered_peers',
       'focus_bridge',
+      'install_secrets',
       'online_identity',
+      'owner_identity',
+      'owner_pairing_failures',
+      'owner_pairings',
       'page_reports',
       'paired_devices',
       'peer_identity',
@@ -57,6 +62,7 @@ describe('restoreAll keeps device-local tables', () => {
       'sync_listener_cursors',
       'sync_sessions',
       'trusted_peers',
+      'user_sessions',
       'vault_at_rest_log',
       'vault_key_records',
       'vault_security_settings',

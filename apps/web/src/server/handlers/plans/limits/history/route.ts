@@ -12,7 +12,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const key = new URL(req.url).searchParams.get('key')
   const keys = key ? [key] : listVersionedLimitKeys()
   const history = keys.map((limitKey) => ({

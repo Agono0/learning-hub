@@ -125,5 +125,5 @@ export function acknowledgeReminders(
     }
     raw.prepare(`DELETE FROM reminder_catchup_acks WHERE due_at < ?`).run(pruneBefore)
     return written
-  })()
+  }).immediate()
 }

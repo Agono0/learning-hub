@@ -11,11 +11,19 @@ import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 
 const apiGet = vi.fn()
 const apiSend = vi.fn()
-vi.mock('@/lib/transport', () => ({
-  apiGet: (...a: unknown[]) => apiGet(...a),
-  apiSend: (...a: unknown[]) => apiSend(...a),
-}))
+// Spread the real module and override only the two calls: the panel imports `HubApiError` to pick
+// its sentence by the refusal's code (5814), and a factory that lists exports by hand leaves that
+// class undefined on the mock, so the refusal path throws before it can render anything.
+vi.mock('@/lib/transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/transport')>()
+  return {
+    ...actual,
+    apiGet: (...a: unknown[]) => apiGet(...a),
+    apiSend: (...a: unknown[]) => apiSend(...a),
+  }
+})
 
+import { HubApiError } from '@/lib/transport'
 import { SourceTrashPanel } from '../../src/components/reading/SourceTrashPanel'
 
 const lanes = Object.values(LANE_FILES)
@@ -74,14 +82,17 @@ const rowOf = (title: string) => screen.getByText(new RegExp(title)).closest('li
 const note = () => document.querySelector('[data-source-trash-note]')
 
 describe('SourceTrashPanel', () => {
-  it('shows the empty state when nothing is deleted, and when the list cannot load', async () => {
+  it('shows the empty state when nothing is deleted, and says so when the list cannot load', async () => {
     apiGet.mockResolvedValue({ sources: [] })
     render(<SourceTrashPanel />)
     expect(await screen.findByText(EN['l6.sourceTrash.empty']!)).toBeTruthy()
     cleanup()
+    // A read that failed is not an empty trash: the panel says the read failed and does not
+    // answer "no deleted sources" from a request that never came back.
     apiGet.mockRejectedValue(new Error('offline'))
     render(<SourceTrashPanel />)
-    expect(await screen.findByText(EN['l6.sourceTrash.empty']!)).toBeTruthy()
+    expect(await screen.findByText(EN['l18.inbox.error']!)).toBeTruthy()
+    expect(screen.queryByText(EN['l6.sourceTrash.empty']!)).toBeNull()
   })
 
   it('lists rows with and without dates, with the plural count', async () => {
@@ -116,12 +127,17 @@ describe('SourceTrashPanel', () => {
     await screen.findByText(/Dated source/)
     const press = () =>
       fireEvent.click(screen.getByRole('button', { name: EN['l6.sourceTrash.restore']! }))
-    for (const [message, key] of [
+    // The panel reads the route's refusal code, not its wording (5814), so a refusal is a
+    // HubApiError carrying `code`. The third entry is not one at all, and still gets the generic
+    // sentence: that branch has to keep working for a network failure.
+    for (const [code, key] of [
       ['duplicate', 'l6.sourceTrash.restoreDuplicate'],
-      ['window closed', 'l6.sourceTrash.restoreExpired'],
-      ['boom', 'l6.sourceTrash.restoreFail'],
+      ['restore_window_closed', 'l6.sourceTrash.restoreExpired'],
+      [null, 'l6.sourceTrash.restoreFail'],
     ] as const) {
-      apiSend.mockRejectedValueOnce(new Error(message))
+      apiSend.mockRejectedValueOnce(
+        code === null ? new Error('boom') : new HubApiError(409, 'refused', undefined, code),
+      )
       press()
       await waitFor(() => expect(note()?.textContent).toBe(EN[key]))
     }
@@ -149,7 +165,7 @@ describe('SourceTrashPanel', () => {
     cleanup()
 
     apiGet.mockResolvedValue({ sources: [dated, undated, none] })
-    apiSend.mockRejectedValueOnce(new Error('duplicate'))
+    apiSend.mockRejectedValueOnce(new HubApiError(409, 'refused', undefined, 'duplicate'))
     render(<SourceTrashPanel />)
     await screen.findByText(AR['l6.sourceTrash.title']!)
     await waitFor(() => expect(screen.getAllByRole('button').length).toBe(6))

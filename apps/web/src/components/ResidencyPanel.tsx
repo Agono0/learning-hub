@@ -16,7 +16,8 @@ import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/
 import { apiGet } from '@/lib/transport'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import '@/ui/lane-catalogs/subsets/src-components--s4-s50'
 
 interface RegionRow {
   code: string

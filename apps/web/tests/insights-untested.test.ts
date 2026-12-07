@@ -36,7 +36,7 @@ beforeAll(async () => {
   }
 })
 
-async function getJson(): Promise<{ items: UntestedWireItem[] }> {
+async function getJson(): Promise<{ items: UntestedWireItem[]; notesExcluded?: boolean }> {
   const res = await M.route.GET(new Request('http://localhost/api/insights/untested', ownerInit()))
   expect(res.status).toBe(200)
   return res.json()
@@ -46,6 +46,8 @@ describe('GET /api/insights/untested', () => {
   it('returns the zod-validated { items } envelope (empty on a fresh DB)', async () => {
     const body = await getJson()
     expect(Array.isArray(body.items)).toBe(true)
+    // The install's own workspace sees the notes half, so nothing is excluded.
+    expect(body.notesExcluded).toBe(false)
   })
 
   it('lists a reading source with content and no cards, with excerpt and deep link', async () => {

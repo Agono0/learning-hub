@@ -118,10 +118,27 @@ if (state !== 'setup' && !params.get('cardIds')) {
   window.history.replaceState(null, '', next.toString())
 }
 
+/**
+ * The rows this session answers from, and the writes that move them. A grade merges into the row the
+ * request names - reps, due - so a later read returns the card as graded, two cards graded
+ * differently are two different rows, and an undo puts the row back. Answering from a canned body
+ * over a static array is what made a grade of card 11 and a grade of card 12 indistinguishable
+ * (#3276, docs/browser-render.md "What a mutation proof must assert").
+ */
 const cards =
   state === 'long' ? [longCard, secondCard, thirdCard] : [shortCard, secondCard, thirdCard]
+const store: typeof cards = state === 'empty' ? [] : cards
 
-const sessionBody = { cards: state === 'empty' ? [] : cards, course: null, corrections: [] }
+/** The row a grade moved, with what it looked like before, so `/api/review/undo` can restore it. */
+const undoRows: { index: number; row: (typeof cards)[number] }[] = []
+
+/** Every /api call the page made, so a probe can assert which id a write named. */
+const calls: { method: string; path: string; body: unknown }[] = []
+
+;(window as unknown as { __review: unknown }).__review = {
+  cards: () => store,
+  calls: () => calls,
+}
 
 const preReview = {
   id: 11,
@@ -148,6 +165,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const path = url.replace(/^https?:\/\/[^/]+/, '')
   const method = (init?.method ?? 'GET').toUpperCase()
+  calls.push({ method, path, body: init?.body ? JSON.parse(String(init.body)) : undefined })
 
   if (path.startsWith('/api/decks')) return json({ decks })
   if (path.startsWith('/api/settings'))
@@ -155,10 +173,18 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   if (path.startsWith('/api/review?') || path === '/api/review') {
     if (method === 'POST') {
       const body = init?.body ? JSON.parse(String(init.body)) : {}
-      const graded = cards.find((card) => card.id === body.cardId) ?? shortCard
+      const at = store.findIndex((card) => card.id === body.cardId)
+      if (at < 0) return json({ error: `harness: no card ${body.cardId}` })
+      const graded = store[at]!
+      // The row the request named is the row that moves: nothing else in the store is touched.
+      undoRows.push({ index: at, row: { ...graded } })
+      graded.reps += 1
+      graded.due = new Date(
+        Date.now() + (typeof body.grade === 'number' && body.grade >= 3 ? 3 : 0) * 86_400_000,
+      ).toISOString()
       return json({
         ok: true,
-        card: { ...graded, reps: graded.reps + 1 },
+        card: graded,
         preReview,
         revlogId: 900 + graded.id,
         nextPreviews: previews,
@@ -179,10 +205,14 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
             : { isEligible: false },
       })
     }
-    return json(sessionBody)
+    return json({ cards: store, course: null, corrections: [] })
   }
   if (path.startsWith('/api/world/verify/review')) return json({ valid: true, coinsAwarded: 3 })
-  if (path.startsWith('/api/review/undo')) return json({ ok: true })
+  if (path.startsWith('/api/review/undo')) {
+    const held = undoRows.pop()
+    if (held) store[held.index] = held.row
+    return json({ ok: true })
+  }
   if (path.startsWith('/api/audio/digest'))
     return json({ ok: true, script: { cues: [{ text: 'harness', pauseMs: 0 }] } })
 

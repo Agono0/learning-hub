@@ -24,6 +24,7 @@ import {
   readingOffsets,
   readingPrefs,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 export type ReadingBookRow = typeof readingBooks.$inferSelect
 export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
@@ -291,7 +292,7 @@ export function storeBookPages(
 ): { pages: number; bytes: number } {
   const db = opts.db ?? getDb()
   let total = 0
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(readingBookPages).where(eq(readingBookPages.sourceId, input.sourceId)).run()
     input.pages.forEach((page, ordinal) => {
       total += page.bytes.byteLength
@@ -307,7 +308,7 @@ export function storeBookPages(
         })
         .run()
     })
-  })
+  }, db)
   return { pages: input.pages.length, bytes: total }
 }
 

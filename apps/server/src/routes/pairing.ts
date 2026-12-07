@@ -13,23 +13,29 @@
  *
  * Records live in memory only, for minutes. A restart drops open pairings, which is the safe direction.
  * A completed exchange yields a device record for the pairing store and nothing else: this server never
- * issues a session, token or owner right from it. Limits are per remote address because the device id in a
- * body is client supplied and cannot key a rate limit.
+ * issues a session, token or owner right from it. Failed claims are limited on two keys (#5865): the code
+ * being guessed, and the caller's remote address as a flood backstop. The device id in a body cannot key a
+ * limit, because it is client supplied.
  */
 import { randomBytes } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { z } from 'zod'
 import {
   cancelExchange,
+  checkRate,
   claimExchange,
   confirmExchange,
   createExchange,
+  DEFAULT_CLAIM_FAILURE_LIMIT,
+  DEFAULT_CLAIM_WINDOW_MS,
   deviceDescriptorSchema,
   deviceIdSchema,
   emptyRateState,
   generatePairingCode,
   isExchangeLive,
+  pairingLookupKey,
   peerViewOf,
+  recordRateEvent,
   type ExchangeRecord,
   type RateState,
 } from '@learning-hub/core/device-discovery'
@@ -37,6 +43,19 @@ import { ApiError, readJson, sendJson } from '../http'
 import type { Route } from './shared'
 
 const MAX_OPEN_RECORDS = 1000
+
+/**
+ * The address ceiling for failed claims. The code being guessed keeps the core default
+ * (`DEFAULT_CLAIM_FAILURE_LIMIT`), so a storm on one code cannot spend another code's budget; the address
+ * keeps a much higher ceiling, as a flood backstop rather than the guard. Keying only on the address made
+ * the limiter a shared switch: behind a proxy every client shares one address, and in the shipped local
+ * setup every request is 127.0.0.1, so one device guessing codes locked every other device out of pairing.
+ */
+const CLAIM_ADDRESS_FAILURE_LIMIT = 40
+
+/** Past this many tracked codes the swept entries are pruned, so a storm cannot grow the map forever. */
+const MAX_TRACKED_CLAIM_CODES = 1024
+
 const fingerprintSchema = z.string().min(8).max(128)
 const sessionIdSchema = z.string().min(16).max(64)
 
@@ -52,13 +71,15 @@ export interface PairingMediatorOptions {
   newCode?: () => string
 }
 
-export function createPairingMediator(options: PairingMediatorOptions = {}) {
+function createPairingMediator(options: PairingMediatorOptions = {}) {
   const now = options.now ?? (() => Date.now())
   const newSessionId = options.newSessionId ?? (() => randomBytes(16).toString('base64url'))
   const newCode = options.newCode ?? (() => generatePairingCode())
   const entries = new Map<string, Entry>()
   const createRates = new Map<string, RateState>()
   const claimRates = new Map<string, RateState>()
+  /** Failed claims per code being guessed, keyed by the same hash the records are keyed by (#5865). */
+  const claimCodeRates = new Map<string, RateState>()
 
   function sweep(): void {
     // A completed pairing stays readable until it expires, so the device that confirmed first can still
@@ -66,6 +87,15 @@ export function createPairingMediator(options: PairingMediatorOptions = {}) {
     const t = now()
     for (const [id, entry] of entries) {
       if (entry.record.state === 'cancelled' || t >= entry.record.expiresAtMs) entries.delete(id)
+    }
+    if (claimCodeRates.size > MAX_TRACKED_CLAIM_CODES) {
+      for (const [key, state] of claimCodeRates) {
+        const live = checkRate(state, { nowMs: t, limit: 1, windowMs: DEFAULT_CLAIM_WINDOW_MS })
+        if (live.state.events.length === 0) claimCodeRates.delete(key)
+      }
+      // A storm of fresh codes leaves nothing to prune. Dropping the buckets is the safe direction: the
+      // next claim on any of them is checked against an empty window rather than a stale one.
+      if (claimCodeRates.size > MAX_TRACKED_CLAIM_CODES) claimCodeRates.clear()
     }
   }
 
@@ -110,15 +140,37 @@ export function createPairingMediator(options: PairingMediatorOptions = {}) {
 
     async claim(actor: string, input: { code: string; device: unknown; fingerprint: string }) {
       sweep()
+      const nowMs = now()
+      // The code's own budget is checked first: it is the guess this caller is making, and a storm on one
+      // code must not spend another code's budget (#5865). A malformed code has no key to count against,
+      // so the address bucket is the only one that sees it.
+      const codeKey = await pairingLookupKey(input.code)
+      const codeDecision = checkRate(
+        codeKey === null ? emptyRateState() : (claimCodeRates.get(codeKey) ?? emptyRateState()),
+        { nowMs, limit: DEFAULT_CLAIM_FAILURE_LIMIT, windowMs: DEFAULT_CLAIM_WINDOW_MS },
+      )
+      if (!codeDecision.allowed) {
+        throw new ApiError(429, 'Too many wrong codes', {
+          retryAfterSeconds: retry(codeDecision.retryAfterMs),
+        })
+      }
       const result = await claimExchange({
         code: input.code,
         peer: input.device,
-        nowMs: now(),
+        nowMs,
         records: [...entries.values()].map((e) => e.record),
         claimRate: claimRates.get(actor) ?? emptyRateState(),
+        failureLimit: CLAIM_ADDRESS_FAILURE_LIMIT,
+        windowMs: DEFAULT_CLAIM_WINDOW_MS,
       })
       claimRates.set(actor, result.claimRate)
       if (!result.ok) {
+        if (codeKey !== null && result.reason !== 'rate_limited') {
+          claimCodeRates.set(
+            codeKey,
+            recordRateEvent(codeDecision.state, { nowMs, windowMs: DEFAULT_CLAIM_WINDOW_MS }),
+          )
+        }
         if (result.reason === 'rate_limited') {
           throw new ApiError(429, 'Too many wrong codes', {
             retryAfterSeconds: retry(result.retryAfterMs),

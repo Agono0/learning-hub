@@ -13,6 +13,9 @@ registerLaneCatalogs({
     "l6.search.action.insideDocument": "Search inside one document",
     "l6.search.action.titlesOnly": "Search titles only",
     "l6.search.ink.handwriting": "From handwriting",
+    "l6.search.matched.author": "matched in the author",
+    "l6.search.matched.body": "matched in the text",
+    "l6.search.matched.title": "matched in the title",
     "l6.search.state.no-match": "Nothing matched. Try titles only, or search inside one document.",
   },
 })

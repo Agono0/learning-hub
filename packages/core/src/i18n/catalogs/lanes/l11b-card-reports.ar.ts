@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
   'l11b.report.title': 'أبلِغ عن مشكلة في هذه البطاقة',
+  'l11b.report.action': 'أبلِغ',
   'l11b.report.purpose':
     'يصل هذا إلى ناشر المجموعة، ولأخطاء هذه البطاقة فقط. ليس محادثة ولا يوجد رد.',
   'l11b.report.kind.typo': 'خطأ إملائي',

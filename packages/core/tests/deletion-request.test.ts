@@ -56,6 +56,16 @@ const COUNTS = {
   certificates: 1,
 }
 
+/** A registry with one line that anonymises: the shape of an account whose only content is a page. */
+const ANONYMISE_ONLY: readonly RegistryEntry[] = [
+  {
+    table: 'comment_reactions',
+    key: 'user_id',
+    action: 'anonymise',
+    reason: 'Kept without your name, because other people replied to it.',
+  },
+]
+
 function open(over: Record<string, unknown> = {}) {
   return openRequest({
     id: 'dr1',
@@ -120,6 +130,14 @@ describe('REL-1901 a deletion request with a scope and a date', () => {
   it('refuses a scope with nothing in it', () => {
     const result = open({ scope: 'reflection-text', counts: { journal_entries: 4 } })
     expect(result).toMatchObject({ ok: false, reason: 'scope-not-deletable' })
+  })
+
+  it('files a request from an account whose only rows are anonymised (#3811)', () => {
+    const result = open({ counts: { comment_reactions: 3 }, registry: ANONYMISE_ONLY })
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.plan.anonymises.map((line) => line.table)).toEqual(['comment_reactions'])
+    }
   })
 })
 

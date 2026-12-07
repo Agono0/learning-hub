@@ -9,6 +9,7 @@
  * (rule 10) — the caller writes only on `ok`.
  */
 import { checkLinkValue, linkWarningMessage } from '../databases/link-values'
+import { assertSafePattern } from '../databases/formula/functions'
 import { validateCell } from '../databases/properties'
 import type { DatabaseProperty } from '../databases/types'
 import { evaluateCondition, visibleFieldIds } from './conditions'
@@ -36,6 +37,46 @@ export interface SubmissionResult {
 
 const charLength = (s: string): number => [...s].length
 
+/** The longest pattern a field may carry. It matches the cap inside `assertSafePattern` (FN-010)
+ * rather than the database rule path's stricter 200, so this guard refuses nothing a formula pattern
+ * may already hold. Length is the cheap guard, and a field pattern is compiled on every submission
+ * a respondent sends. */
+const MAX_PATTERN_LENGTH = 500
+
+/** A pattern the server will not compile: the owner's rule is unusable, so the answer is refused
+ * with a code of its own rather than judged against a pattern that was never applied. */
+const PATTERN_UNUSABLE: FieldError = {
+  code: 'pattern_unsafe',
+  message: 'This field cannot check the answer format. Ask the form owner to fix it.',
+}
+
+/**
+ * Check one answer against a field's pattern. The pattern is owner-authored and compiled here, on
+ * the public submit path, so it gets the guard a formula pattern gets: `assertSafePattern` refuses
+ * a backreference, lookbehind and a repeated group that already repeats. That is a narrowing and
+ * not a proof - nested quantifiers elsewhere and alternation blowups pass it - so the length cap
+ * above is doing real work. A refused pattern, or one that will not compile at all (a version
+ * restored from before the builder's check, or a row written straight to the database), is a field
+ * error, never a throw: the owner's pattern must not turn a respondent's submit into a 500.
+ */
+function patternError(pattern: string, value: string): FieldError | null {
+  if (pattern.length > MAX_PATTERN_LENGTH) return PATTERN_UNUSABLE
+  try {
+    assertSafePattern(pattern)
+  } catch {
+    return PATTERN_UNUSABLE
+  }
+  let compiled: RegExp
+  try {
+    compiled = new RegExp(pattern)
+  } catch {
+    return PATTERN_UNUSABLE
+  }
+  return compiled.test(value)
+    ? null
+    : { code: 'pattern', message: 'The value does not match the required format' }
+}
+
 export function validateValue(
   field: Pick<FormField, 'propertyType' | 'rules'>,
   value: unknown,
@@ -48,8 +89,10 @@ export function validateValue(
       // FRM-021: character limits count characters, tested with Arabic text.
       if (rules.maxChars !== undefined && charLength(value) > rules.maxChars)
         return { code: 'too_long', message: `At most ${rules.maxChars} characters` }
-      if (rules.pattern && !new RegExp(rules.pattern).test(value))
-        return { code: 'pattern', message: 'The value does not match the required format' }
+      if (rules.pattern) {
+        const pattern = patternError(rules.pattern, value)
+        if (pattern) return pattern
+      }
       return null
     }
     case 'url':

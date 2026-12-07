@@ -18,8 +18,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Callout, Skeleton } from '@/ui'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this card's lane in the route's own module graph. The lines below arrive from core
+// with a sentence attached, and `lineText` prints that sentence when the translator does not have
+// the key, which is what the served HTML did while nothing imported this subset (#5084).
+import '../../ui/lane-catalogs/subsets/src-components--t1-schedule-sitting'
 
 /** One sentence core chose: its words, its key, and the numbers it names. */
 interface SchedLine {
@@ -112,6 +116,12 @@ export function NextSessionCard() {
   })
   const tr = useAppTranslator()
 
+  // An unshaped 200 is an error, not an empty day: the card cannot say what the next sitting is,
+  // which is exactly what the callout below is for. It is a read that did not land, so it takes the
+  // load wording rather than the save wording.
+  const unshaped = !isPending && data !== undefined && !(data.next && data.report)
+  const failed = isError || unshaped
+
   return (
     <section className="panel mb-4 rounded-xl p-3" aria-labelledby="next-session-title">
       <h2
@@ -124,17 +134,22 @@ export function NextSessionCard() {
 
       {isPending && <Skeleton className="mt-2 h-10 w-full" />}
 
-      {isError && (
+      {failed && (
         <Callout tone="danger" className="mt-2">
           Could not work out the next session:{' '}
-          <bdi dir="auto">{writeFailureText(error, 'failure.what.change')}</bdi>.{' '}
+          <bdi dir="auto">
+            {unshaped
+              ? loadFailureText(null, 'failure.what.change')
+              : writeFailureText(error, 'failure.what.change')}
+          </bdi>
+          .{' '}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Try again
           </button>
         </Callout>
       )}
 
-      {data && (
+      {data?.next && data?.report && (
         <>
           <p className="mt-1 text-sm text-strong">{data.next.headline}</p>
           <p className="mt-1 text-xs text-secondary">

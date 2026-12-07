@@ -90,6 +90,8 @@ export const en: Record<string, string> = {
   's57.interleavinghud.29': '· utility',
   's57.interleavinghud.30': 'Contrast utility',
   's57.interleavinghud.31': 'No contrast data.',
+  's57.interleavinghud.32':
+    'Rohrer & Taylor (2007) • Kornell & Bjork (2008) • Gick & Holyoak (1983)',
   's57.knowledgespacehud.01': 'KST Adaptive Assessment Engine',
   's57.knowledgespacehud.02': 'Assessment Complete ({reason})',
   's57.knowledgespacehud.03': 'in progress',
@@ -341,6 +343,9 @@ export const en: Record<string, string> = {
   's57.selfexplanationhud.22': 'Diagnosed failure consequence',
   's57.selfexplanationhud.23': 'Test boundary conditions',
   's57.selfexplanationhud.24': 'Mechanistic Keyword Alignment:',
+  's57.selfexplanationhud.25':
+    'Chi et al. (1989) Justification Depth • Aleven & Koedinger (2002) Rule Naming',
+  's57.selfexplanationhud.26': 'Aleven (2002) • Renkl (2002)',
   's57.skillshud.01': 'Engineering',
   's57.skillshud.02': 'Pedagogy',
   's57.skillshud.03': 'Metacognition',

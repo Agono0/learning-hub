@@ -145,7 +145,7 @@ export function DatabaseForm({
         )}
       </label>
       {fields.map((p) => (
-        <label key={p.id} className="grid min-w-0 gap-1">
+        <label key={p.id} className="grid min-w-0 gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <span dir="auto">
             {label(p)}
             {required(p) && <span aria-hidden> *</span>}

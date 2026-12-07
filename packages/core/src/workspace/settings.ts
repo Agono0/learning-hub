@@ -32,6 +32,7 @@ import { POLICY_RULES } from '../admin/password-policy'
 import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
 import { parseCidr } from '../admin/ip-allowlist'
 import { normalizeWorkspaceRetention } from '../retention/settings'
+import { TRASH_RETENTION_DAYS } from '../history-rules/trash'
 import { publishAnnouncement, type Announcement } from './announcements'
 import { HANDOVER_ACTIONS } from './handover'
 import { TWO_FACTOR_GRACE_DAYS } from './two-factor-requirement'
@@ -61,6 +62,12 @@ export interface WorkspaceSettingDef {
    * a setting the plan gates is shown disabled with the reason, not hidden).
    */
   minPlan: 'free' | 'pro' | null
+  /**
+   * True when a policy fixes the value and reads its own constant, so no workspace may write it
+   * (#3811). The write path refuses it with the reason, and the screens state the value as a fact
+   * instead of offering a number that no run reads.
+   */
+  fixedByPolicy?: boolean
   /**
    * For a `json` setting: the one check the value must pass, returning the refusal text or null.
    * It lives on the definition so the write path and the screen validate the same shape (rule 9),
@@ -234,10 +241,12 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
   {
     key: 'retentionTrashDays',
     type: 'retention-days',
-    default: 90,
-    effect:
-      'Days trashed content is kept before the retention job deletes it; shortening deletes at the next run.',
+    // The purge reads TRASH_RETENTION_DAYS and the restore window is the same number, so this is a
+    // fact about the install rather than a preference a workspace sets (#3811).
+    default: TRASH_RETENTION_DAYS,
+    effect: `Trashed content is deleted ${TRASH_RETENTION_DAYS} days after it was deleted, and a restore is possible only inside that window; the period is fixed and no workspace setting changes it.`,
     minPlan: null,
+    fixedByPolicy: true,
   },
   {
     key: 'retentionExportArchivesDays',
@@ -719,6 +728,13 @@ export function decideSettingWrite(input: {
       reason: `unknown workspace setting "${input.key}"`,
       needsConfirmation: false,
     }
+  if (def.fixedByPolicy) {
+    return {
+      allowed: false,
+      reason: `"${input.key}" is fixed at ${String(def.default)} days by the deletion policy: the purge and the restore window read that constant, so a workspace value would change nothing`,
+      needsConfirmation: false,
+    }
+  }
   const invalid = validateSettingValue(input.key, input.value)
   if (invalid) return { allowed: false, reason: invalid, needsConfirmation: false }
   if (def.minPlan === 'pro' && input.planId === 'free') {

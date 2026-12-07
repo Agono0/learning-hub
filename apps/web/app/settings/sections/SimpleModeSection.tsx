@@ -11,13 +11,19 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { setSimpleMode, useSimpleMode } from '@/lib/simple-mode'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function SimpleModeSection() {
   const { t } = useAppTranslator()
   const simple = useSimpleMode()
   const help = helpForSetting('simple-mode')
   return (
-    <section id="settings-simple-mode" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-simple-mode"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-3 md:scroll-mt-24"
+    >
       <SectionHeader title={t('cognitive.simple.settingLabel')} />
       <Toggle
         checked={simple}
@@ -30,6 +36,6 @@ export function SimpleModeSection() {
           {t(help.lineKey)}
         </p>
       ) : null}
-    </section>
+    </GlassPanel>
   )
 }

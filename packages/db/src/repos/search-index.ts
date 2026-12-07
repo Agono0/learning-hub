@@ -146,7 +146,16 @@ export function removePageFromIndex(input: { pageId: string }, db: LearningHubDB
   db.delete(pageSearchIndex).where(eq(pageSearchIndex.pageId, input.pageId)).run()
 }
 
-/** The index as it stands, in a stable order, so two rebuilds can be compared. */
+/**
+ * The index as it stands, in a stable order, so two rebuilds can be compared.
+ *
+ * It takes no caller and filters on nothing: every workspace's indexed page text comes back, and
+ * `page_search_index.workspace_id` is NOT NULL precisely so a reader can scope to one. A rebuild
+ * comparison is an admin job and may be install-wide; a route that called this would answer with
+ * other workspaces' page text, so a caller that is not the rebuild needs a workspace filter.
+ *
+ * NO CALL SITE YET. Only the tests call it; the rebuild comparison it is written for is not on main.
+ */
 export function dumpIndex(db: LearningHubDB = getDb()): IndexDumpRow[] {
   return db
     .select()

@@ -21,8 +21,10 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
 import { join, relative, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const REGISTRY = 'apps/web/src/hub/handlers-registry.ts'
 const CLIENT_DIRS = ['apps/web/src', 'apps/web/app']
 const SKIP =

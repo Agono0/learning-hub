@@ -58,12 +58,16 @@ import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { LANE_LOADERS } from '../packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs'
 import { execFileSync } from 'node:child_process'
-import ts from 'typescript'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
+import { resolveSurfaceRegistrations } from './lib/surface-lane-registrations.mjs'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
 const wantsMap = args.some(
@@ -225,6 +229,12 @@ for (const file of files) {
       problems.push(`${relative('.', file)}: lane "${lane}" has no catalog file`)
     else if (EAGER_LANE_TAGS.includes(lane))
       problems.push(`${relative('.', file)}: lane "${lane}" is eager, drop it from the manifest`)
+    // A lane the manifest names but the loader table cannot fetch is a key that never resolves:
+    // `ensureLanes` rejects with "unknown catalog lane" and the surface prints the key. The table
+    // is generated from the lane files, so the two can disagree whenever one moves without the
+    // other, and nothing asserted that they do not until this line.
+    else if (!LANE_LOADERS[lane])
+      problems.push(`${relative('.', file)}: lane "${lane}" has no entry in lanes/lane-loaders.mjs`)
   }
 }
 
@@ -261,6 +271,22 @@ const add = (kind, file, key, lane) => {
   violations.set(`${kind}|${relative('.', file)}|${key}`, { kind, file, key, lane })
 }
 
+const registrationRoots = new Map(
+  [...surfaces].map(([dir]) => [
+    dir,
+    files.filter((file) => owner(file) === dir && !MANIFEST.test(basename(file))),
+  ]),
+)
+const registrationCoverage = resolveSurfaceRegistrations({
+  surfaces: registrationRoots,
+  readFile: (file) => readFileSync(file, 'utf8'),
+  isFile: (file) => Boolean(statSync(file, { throwIfNoEntry: false })?.isFile()),
+  aliases: [resolve('apps/web/src')],
+})
+const registrationFallbacks = [...registrationCoverage].flatMap(([surface, result]) =>
+  result.fallbacks.map((fallback) => `${relative('.', surface)}: ${fallback}`),
+)
+
 for (const file of files) {
   const dir = owner(file)
   const text = readFileSync(file, 'utf8')
@@ -285,7 +311,11 @@ for (const file of files) {
     const own = new Set(
       surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
     )
-    if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+    const reachable = registrationCoverage.get(dir)?.byRoot.get(resolve(file))?.lanes ?? new Set()
+    const reachableKeys = new Set(
+      [...reachable].flatMap((lane) => Object.keys(LANE_FILES[lane]?.en ?? {})),
+    )
+    if (own.has(key) || reachableKeys.has(key) || eager.has(key) || legacy.has(key)) continue
     add('uncovered', file, key, keyToLanes(key).join(','))
   }
   if (mapped) {
@@ -303,6 +333,7 @@ const sorted = [...violations.keys()].sort()
 const writeBaseline = process.argv.includes('--write-baseline')
 
 if (writeBaseline) {
+  for (const fallback of registrationFallbacks) console.log(`  FALLBACK ${fallback}`)
   // Keep every section this script does not own: `literalOnlyLanes` is written by the manifest test,
   // which is the only place that scans literal mentions as well as `t()` calls.
   let existing = {}
@@ -424,6 +455,7 @@ if (checkMapArg) checkMap(checkMapArg.slice('--check-map='.length))
 console.log(
   `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${sorted.length} violation(s) (${known.size} baselined, ${fresh.length} new)`,
 )
+for (const fallback of registrationFallbacks) console.log(`  FALLBACK ${fallback}`)
 for (const entry of fresh) {
   const v = violations.get(entry)
   console.log(

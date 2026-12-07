@@ -57,7 +57,7 @@ type HistoryBody = {
 
 describe('a deck’s history', () => {
   it('reads newest first, in plain words, with the retention stated', async () => {
-    const deckId = dbpkg.findOrCreateDeck('History Deck').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'History Deck').id
     dbpkg.recordDeckChange({
       deckId,
       kind: 'import',
@@ -86,7 +86,7 @@ describe('a deck’s history', () => {
   })
 
   it('pages with an opaque cursor and refuses a tampered one', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Paged Deck').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Paged Deck').id
     for (let i = 0; i < 3; i++) {
       dbpkg.recordDeckChange({
         deckId,
@@ -113,7 +113,7 @@ describe('a deck’s history', () => {
   })
 
   it('writes a line for a rename and for a scheduling change, none for a colour', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Renamed Deck').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Renamed Deck').id
     await patchDeck(deckId, { name: 'Renamed Deck II' })
     await patchDeck(deckId, { color: 'sky' })
 
@@ -124,7 +124,7 @@ describe('a deck’s history', () => {
   })
 
   it('never writes a line for a review, however it is asked', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Studied Deck').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Studied Deck').id
     expect(() =>
       dbpkg.recordDeckChange({ deckId, kind: 'review' as never, facts: { count: 4 } }),
     ).toThrow(/never records review/)

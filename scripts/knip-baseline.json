@@ -1,15 +1,22 @@
 {
-  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features.",
-  "measured": "2026-12-06, origin/main 83700b12",
+  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features. The ceiling is the tree's count at the sha in `measured` - 1504 unused exports and 79 unused files at `db4948bae` - and not a historical number: `0877a0011` had raised it to 1518 and 560, above the tree it recorded, and that slack is what let a regression pass without moving. The known removals land in their own PRs - FlowStatePanel.tsx (#4982), the generated catalog subset, and the five programs in scripts/pr-checks that .github/workflows/pr-checks.yml runs by path - and the ratchet tightens with them. One more number belongs beside that rule, because this ceiling was itself recorded below the tree that carried it: at c6e01ced74, the commit that introduced this file, its own tooling called the tree green while the finder as it exists today measures 561 unused files against the 553 this file allowed (+8). The rule tightened after the ceiling was written, which is stale rather than invented, and the lesson is the same either way: a ceiling is only comparable to the tree and the rule that measured it.",
+  "measured": "2026-12-07, origin/main db4948bae",
+  "testFacing": {
+    "apps/web/src/components/NotificationDigest.tsx::isWorkspaceId": "apps/web/tests/notification-digest-date.test.ts"
+  },
+  "testFacingWhat": "Exports whose only reader is a test, one entry per symbol, keyed \"file::symbol\" with the one test file that imports it. check-unused-ratchet.mjs subtracts them from the count and fails when the named test stops importing the symbol. A directory or a glob is not an entry. Past five entries the list itself is the finding.",
+  "acceptedFiles": {},
+  "acceptedFilesWhat": "Known orphans: one unused file against the issue that tracks it. check-unused-ratchet.mjs subtracts them from the unused file count, prints them on every run, and fails when the named file is gone. The ceiling is not raised for these; an entry says the file is known, tracked and still wrong.",
   "ceiling": {
-    "Duplicate exports": 51,
+    "Duplicate exports": 46,
     "Referenced optional peerDependencies": 1,
     "Unlisted dependencies": 1,
     "Unused dependencies": 9,
     "Unused exported types": 442,
-    "Unused exports": 1514,
-    "Unused files": 553
+    "Unused exports": 1504,
+    "Unused files": 79
   },
+  "ceilingRule": "A ceiling only ever moves down, and it sits at what the tree counts: if it is above the count it is not a ceiling. Raising one needs the reason recorded in the same commit.",
   "what": {
     "Unused files": "Mostly the wiring backlog: modules written for a feature whose reader has not landed yet (docs/wiring-backlog.md, #1946). Burn it down with the features that reach them; do not delete a module to move this number.",
     "Unused exports": "Exports of live modules that nothing imports yet, the same backlog one level down.",

@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { BellRing } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { formatAppTime } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel } from '@/ui'
@@ -72,7 +73,7 @@ export function ReminderReconcileCard() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
     try {
       const raw = window.localStorage.getItem(QUEUED_REMINDERS_KEY)
       const list = raw ? (JSON.parse(raw) as unknown[]) : []

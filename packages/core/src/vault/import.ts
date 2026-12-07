@@ -436,9 +436,15 @@ export function planVaultImport(bytes: Uint8Array, opts: VaultImportOptions = {}
       f.path.toLowerCase().endsWith(clean.toLowerCase()),
     )
     if (hits.length >= 1) {
+      // Same folder first, then the shortest path: the tiebreak `findPage` above documents as
+      // Obsidian's, and the one a file link has to share with a page link. `hits[0]` was archive
+      // order, so the same vault could point one link at `b/Note.png` and another at
+      // `a/deep/Note.png` depending on which entry the zip listed first.
       const folder = splitPath(from)[0].toLowerCase()
       return (
-        hits.find((f) => splitPath(f.path)[0].toLowerCase() === folder) ?? (hits[0] as PlannedFile)
+        hits.find((f) => splitPath(f.path)[0].toLowerCase() === folder) ??
+        [...hits].sort((a, b) => a.path.length - b.path.length)[0] ??
+        null
       )
     }
     return null

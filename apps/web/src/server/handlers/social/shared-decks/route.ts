@@ -94,7 +94,9 @@ export const POST = withRoute(async (req: Request) => {
       : fail({ code: 'forbidden' }, 403)
   }
   if (body.action === 'study') {
-    const res = studySharedDeck(body.shareId, body.alias, now)
+    // The social layer identifies the caller by alias, not by a workspace seat, so the copy this
+    // creates is install-level until that layer carries a workspace (#2421).
+    const res = studySharedDeck({ workspaceId: null }, body.shareId, body.alias, now)
     return res ? Response.json({ ok: true, ...res }) : fail({ code: 'not_found' }, 404)
   }
   const res = pushShareUpdate(body.shareId, body.alias, body.confirmLargeRemoval === true, now)

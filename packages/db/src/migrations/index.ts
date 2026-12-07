@@ -236,6 +236,8 @@ import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
+import { actorPreferencesMigration } from './749-actor-preferences'
+import { intakeOwnerMigration } from './750-intake-owner'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -463,6 +465,12 @@ import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { readingInboxMigration } from './720-reading-inbox'
+import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
+import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
+import { pageAssignmentsMigration } from './753-page-assignments'
+import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { primingSessionsMigration } from './755-priming-sessions'
+import { captureAddressFormatMigration } from './756-capture-address-format'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1101,6 +1109,36 @@ export const MIGRATIONS: readonly Migration[] = [
   // JSON column on `focus_sessions`, so the five toggles on /focus record instead of storing
   // nothing. Nothing gates on it and no earlier row is backfilled.
   focusSessionProtocolMigration,
+  // Per-actor preferences: theme, haptics and the collapsed sidebar groups in their own table, so a
+  // member session can carry them without touching the install-wide `user_settings` row that holds
+  // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
+  // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
+  actorPreferencesMigration,
+  // Intake ownership: one owner column on the intake log and on the import manifests, backfilled
+  // from `owner_identity`, so a batch id or a clear can no longer reach another principal's rows.
+  // Number 750, the ledger's next free number above 749.
+  intakeOwnerMigration,
+  // Make duplicate URL keys unique within, not across, workspace inboxes.
+  readingQueueWorkspaceUrlKeyMigration,
+  // The workspace that published a marketplace listing, so only it can unpublish (#5751). Number
+  // 752, the ledger's next free number. Nullable with no backfill: no earlier row knows its
+  // publisher, and the install owner keeps the rows that say nothing.
+  marketplaceListingOwnerMigration,
+  // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
+  // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
+  pageAssignmentsMigration,
+  // One nullable `workspace_id` on the thirteen content tables of `schema/01-content.ts`, backfilled
+  // only where a single workspace makes the answer knowable (#2421, MIG-002 expand step). Number 754,
+  // the ledger's next free number above 753.
+  contentTenancyExpandMigration,
+  // Finished paced-breathing sessions (the Coherence Priming write path). Number 755, the ledger's
+  // next free number. One table plus one index, additive and idempotent; no backfill, because the
+  // studio stored nothing before it and there is no session to invent.
+  primingSessionsMigration,
+  // A check and not a change: every stored capture address has the format the app issues. Number
+  // 756: 727 collided with main's xp-dedupe and 755 with its priming-sessions while this was open, so
+  // it takes the ledger's next free number. Writes nothing; a failure names the rows to revoke and re-issue.
+  captureAddressFormatMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'focusGoal.title': 'هدف التركيز اليومي',
   'focusGoal.subtitle':
     'عدد دقائق التركيز التي تختارها لنفسك. الهدف هدفك أنت: تفويته لا يكسر شيئًا.',
   'focusGoal.todayHeading': 'اليوم',
