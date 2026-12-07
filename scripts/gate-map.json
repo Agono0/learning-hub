@@ -621,8 +621,10 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "efe504157b39f85373b57acb646bf18e64787d829a315ab94ee837d28d5025cc",
-      "directScriptReferences": []
+      "sha256": "640eab3773148bb04ce08b1546753e01c184153cb89932545453b059b054d0b7",
+      "directScriptReferences": [
+        "check:land-ready"
+      ]
     },
     {
       "path": "scripts/check-lane-registrations.mjs",
@@ -1488,6 +1490,13 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:land-ready",
+      "command": "node scripts/check-land-ready.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:lane-registrations",
