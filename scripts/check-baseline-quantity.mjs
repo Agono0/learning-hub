@@ -17,25 +17,28 @@
  *   3. `count` equals the number of units actually in the file, so an edited baseline that did not
  *      update its registry entry fails here rather than quietly moving a gate
  *   4. `measuredBy` is a path that exists
- *   5. `recordedAt` is the commit that last changed the baseline file, so the distance from HEAD is
- *      the age of the number. A baseline recorded 2,000 commits ago is not wrong, it is unverified,
- *      and that is a different and much faster diagnosis than "this baseline is wrong" (#5213).
- *      When the clone is shallow and the commit is not present, the age is printed as unknown and
- *      this rule does not fire: a shallow clone cannot tell staleness from absent history.
+ *   5. `measured` is the date the number was measured and `command` is the exact invocation that
+ *      measured it, so a reader can re-run the command and a rebase cannot invalidate the record.
+ *      A commit sha cannot do this job: it stops existing the moment a branch is rebased, which made
+ *      a correct baseline unlandable (#5859) and, from the other side, let an unverifiable one
+ *      through when the sha existed only in a working copy. A date and a command outlive both.
+ *      The age in days is printed, because a number nobody re-measured is not wrong, it is
+ *      unverified, and that is a different and faster diagnosis than "this baseline is wrong"
+ *      (#5213).
  *
  * It is deliberately not a style check: it cannot judge whether a quantity is the right one. It can
  * only refuse a baseline that will not say.
  *
  *   node scripts/check-baseline-quantity.mjs           # report and exit 1 on a finding
  *   node scripts/check-baseline-quantity.mjs --list    # every entry, for a reader
- *   node scripts/check-baseline-quantity.mjs --write   # refresh count and recordedAt from the tree
+ *   node scripts/check-baseline-quantity.mjs --write   # confirm count and measured date against the tree
  *
- * `--write` is the mechanical refresh: it takes the count from each baseline file and the sha from the
- * commit that last changed it, so no human edits a number. It refuses to run when a baseline file has
- * no entry or an entry's `measuredBy` is missing, so it can never be used to paper over a baseline
- * nobody measures, and it prints every entry it changed so the diff is reviewable.
+ * `--write` is the mechanical refresh: it takes the count from each baseline file and stamps the
+ * date it confirmed it against the tree, so no human edits a number. It refuses to run when a
+ * baseline file has no entry, an entry's `measuredBy` is missing, or an entry has no `command` -
+ * refreshing a number nobody can re-measure would record a measurement that cannot be repeated -
+ * and it prints every entry it changed so the diff is reviewable.
  */
-import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -83,6 +86,7 @@ const units = (data, shape) => {
     case 'files':
     case 'keys':
     case 'missing':
+    case 'mutating':
       if (Array.isArray(data)) return data.length
       if (!data || typeof data[shape] !== 'object' || data[shape] === null) return null
       return Array.isArray(data[shape])
@@ -97,21 +101,15 @@ const units = (data, shape) => {
   }
 }
 
-/** The commit that last changed a file, or null when this clone cannot see it. */
-const lastCommit = (file) => {
-  const r = spawnSync('git', ['log', '-1', '--format=%H', '--', file], {
-    cwd: root,
-    encoding: 'utf8',
-  })
-  return r.status === 0 ? r.stdout.trim() || null : null
-}
-/** How many commits HEAD is ahead of a commit, or null when it is not in this clone. */
-const distance = (sha) => {
-  const r = spawnSync('git', ['rev-list', '--count', `${sha}..HEAD`], {
-    cwd: root,
-    encoding: 'utf8',
-  })
-  return r.status === 0 ? Number(r.stdout.trim()) : null
+/** The day a number was measured, and today, both as `YYYY-MM-DD` in the same clock. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+const today = new Date().toISOString().slice(0, 10)
+/** How many days ago a date was, or null when it is not a date. */
+const daysSince = (day) => {
+  if (!ISO_DAY.test(day ?? '')) return null
+  const then = Date.parse(`${day}T00:00:00Z`)
+  if (Number.isNaN(then)) return null
+  return Math.floor((Date.parse(`${today}T00:00:00Z`) - then) / 86_400_000)
 }
 
 const doc = JSON.parse(readFileSync(REGISTRY, 'utf8'))
@@ -124,6 +122,8 @@ const onDisk = readdirSync(join(root, 'scripts'))
   .map((name) => `scripts/${name}`)
 
 const findings = []
+/** Rules that could not look: named, counted, and never a pass. */
+const unrunnable = []
 for (const file of onDisk) {
   if (!registry[file])
     findings.push(
@@ -138,17 +138,16 @@ for (const [file, entry] of Object.entries(registry)) {
   }
   if (!entry.quantity || typeof entry.quantity !== 'string') findings.push(`${file}: no quantity`)
   if (!entry.unit || typeof entry.unit !== 'string') findings.push(`${file}: no unit`)
-  if (!/^[0-9a-f]{40}$/.test(entry.recordedAt ?? ''))
+  if (!ISO_DAY.test(entry.measured ?? ''))
     findings.push(
-      `${file}: recordedAt must be the full 40-character commit the count was recorded at`,
+      `${file}: measured must be the date the number was measured, as YYYY-MM-DD - a commit sha cannot outlive a rebase`,
     )
-  else {
-    const last = lastCommit(file)
-    if (last && last !== entry.recordedAt)
-      findings.push(
-        `${file}: recordedAt says ${entry.recordedAt.slice(0, 9)}, the file was last changed at ${last.slice(0, 9)} - record the sha you measured at`,
-      )
-  }
+  else if (daysSince(entry.measured) < 0)
+    findings.push(`${file}: measured ${entry.measured} is in the future`)
+  if (!entry.command || typeof entry.command !== 'string' || entry.command.trim() === '')
+    findings.push(
+      `${file}: no command - a number nobody can re-run cannot be re-measured, and a baseline that cannot be re-measured is a number someone typed`,
+    )
   if (!entry.measuredBy) findings.push(`${file}: no measuredBy`)
   else if (!existsSync(join(root, entry.measuredBy)))
     findings.push(`${file}: measuredBy ${entry.measuredBy} does not exist`)
@@ -185,6 +184,7 @@ if (process.argv.includes('--write')) {
     process.exit(1)
   }
   const changed = []
+  const couldNotRunBeforeWrite = unrunnable.length
   for (const [file, entry] of Object.entries(registry)) {
     const path = join(root, file)
     if (!existsSync(path)) continue
@@ -196,22 +196,31 @@ if (process.argv.includes('--write')) {
       continue
     }
     const actual = units(data, entry.shape)
-    const last = lastCommit(file)
     if (actual === null) {
       console.log(`${file}: shape "${entry.shape}" does not read this file, left alone`)
       continue
     }
-    if (!last) {
-      console.log(`${file}: this clone cannot see the commit that last changed it, left alone`)
+    if (!entry.command || typeof entry.command !== 'string' || entry.command.trim() === '') {
+      unrunnable.push(
+        `${file}: COULD-NOT-RUN - no command, so refreshing the number here would record a measurement nobody can re-run`,
+      )
       continue
     }
-    if (actual !== entry.count || last !== entry.recordedAt) {
+    if (actual !== entry.count || entry.measured !== today) {
       changed.push(
-        `${file}: ${entry.count} -> ${actual} ${entry.unit}, recordedAt ${(entry.recordedAt ?? 'none').slice(0, 9)} -> ${last.slice(0, 9)}`,
+        `${file}: ${entry.count} -> ${actual} ${entry.unit}, measured ${entry.measured ?? 'none'} -> ${today}`,
       )
       entry.count = actual
-      entry.recordedAt = last
+      entry.measured = today
     }
+  }
+  // The check pass above already named every entry it could not compare; the write pass adds its
+  // own reason for the ones it refused to refresh, so only those are printed here.
+  const refused = unrunnable.slice(couldNotRunBeforeWrite)
+  if (refused.length) {
+    for (const u of refused) console.log(u)
+    console.log(`baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written`)
+    process.exit(1)
   }
   if (!changed.length) {
     console.log('baseline quantities: every entry already matches the tree')
@@ -224,27 +233,28 @@ if (process.argv.includes('--write')) {
 }
 
 const ages = Object.entries(registry)
-  .map(([file, entry]) => ({ file, age: distance(entry.recordedAt ?? '') }))
+  .map(([file, entry]) => ({ file, age: daysSince(entry.measured ?? '') }))
   .filter((a) => a.age !== null)
   .sort((a, b) => b.age - a.age)
 if (process.argv.includes('--list')) {
   const byFile = new Map(ages.map((a) => [a.file, a.age]))
   for (const [file, entry] of Object.entries(registry)) {
     const age = byFile.get(file)
-    const behind = age === undefined ? 'age unknown' : `${String(age).padStart(5)} commits behind`
+    const behind = age === undefined ? 'age unknown' : `${String(age).padStart(5)} days old`
     console.log(
       `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  ${behind}  <- ${entry.measuredBy}`,
     )
   }
 }
 for (const f of findings) console.log(f)
+for (const u of unrunnable) console.log(u)
 if (ages.length) {
   const oldest = ages[0]
   console.log(
-    `baseline age: oldest ${oldest.age} commits behind HEAD (${oldest.file}), median ${ages[Math.floor(ages.length / 2)].age} of ${ages.length} known`,
+    `baseline age: oldest ${oldest.age} day(s) since measurement (${oldest.file}), median ${ages[Math.floor(ages.length / 2)].age} of ${ages.length} known`,
   )
 }
 console.log(
-  `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s)`,
+  `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
 )
-process.exit(findings.length ? 1 : 0)
+process.exit(findings.length || unrunnable.length ? 1 : 0)

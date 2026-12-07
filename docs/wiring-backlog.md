@@ -1485,7 +1485,7 @@ What is left in that module is not a duplicate: the interrupted/complete wording
 
 ## Motion legacy removal (2026-12-04)
 
-`ClayIn`, `Reveal`, `Stagger`, `StaggerItem` and `clayPopVariants` in `apps/web/src/lib/motion.tsx` have one consumer left: `app/review/page.tsx` (its own local `ClayPop` too). It is held by open PR #1977. When #1977 merges, migrate review onto `MotionSurface` and delete those five exports in one PR. Every other consumer is already on the registry.
+**Done, 2026-12-04 (#2056).** `apps/web/src/lib/motion.tsx` no longer exports `ClayIn`, `Reveal`, `Stagger`, `StaggerItem`, `clayPopVariants`, `clayRiseVariants` or `staggerContainer`; `/review` was the last consumer and now renders through `MotionSurface` (`review.panel` entrance, `review.grades` list-stagger). The page-local `ClayPop` in `app/review/page.tsx` stays on purpose: no registered archetype is a scale pop and replacing it with a rise would change the look. The blocker named here (#1977) was closed rather than merged, and #2056 did not depend on it. Held list was stale until 2026-12-07.
 
 ## Section 6 follow-up: copy into account and grants (S6-AD)
 

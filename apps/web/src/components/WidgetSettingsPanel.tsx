@@ -416,16 +416,17 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
             </span>
             <span className="text-11 text-neutral-500">{syncedLine}</span>
           </div>
-          {previewRows.length === 0 ? (
-            dashboard.error && !dashboard.data ? (
-              <LocalizedLoadFailure
-                error={dashboard.error}
-                what={t('widgets.preview.title')}
-                onRetry={() => void dashboard.refetch()}
-              />
-            ) : (
-              <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
-            )
+          {/* A read that failed is not a preview full of zeros. `widgetPreviewRows` builds a row
+              per configured item whatever the snapshot holds, so keying this on an empty list
+              meant a failed dashboard read drew `0`, `0`, `-`, `0` as if it had answered. */}
+          {dashboard.error && !dashboard.data ? (
+            <LocalizedLoadFailure
+              error={dashboard.error}
+              what={t('widgets.preview.title')}
+              onRetry={() => void dashboard.refetch()}
+            />
+          ) : previewRows.length === 0 ? (
+            <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
           ) : (
             previewRows.map((row) => (
               <div key={row.id} className="flex items-baseline gap-2">

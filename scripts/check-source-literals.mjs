@@ -342,6 +342,10 @@ export function isProseLine(line) {
   // expression and a bracketed list of identifiers are the two shapes that did; both are constructs
   // rather than lines, and both keep their copy a finding.
   if (isCallExpression(text) || isIdentifierList(text) || isVoidStatement(text)) return false
+  // An optional-chained call, `onSelectBlock?.(pressed ? pressed.id : null)`, is a callee whose last
+  // step is `?.` and then its arguments. The call shape above reads a callee ending in a name, so it
+  // does not cover this one, and the line was reported as a sentence.
+  if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*\??\.\s*\(/.test(text)) return false
   if (isTypeExpression(text)) return false
   return isHardcodedCopy(text)
 }
@@ -720,10 +724,28 @@ export function literalsOnLine(line, options = {}) {
     // or another `>`, and nothing else.
     const before = match.index > 0 ? code[match.index - 1] : ''
     if (before && '=)|(,:.?'.includes(before)) continue
+    // A comparison is not a tag at either end. `min >= b.startMin && min < b.endMin` is a `>` and a
+    // `<` with code between them, and it was reported as the copy `= b.startMin && min`. A tag's `>`
+    // is never followed by `=`, and a `<` that closes a text node opens a tag: it is followed by a
+    // name, `/`, `>` or `!`, never by a space, a digit or another operator.
+    if (code[match.index + 1] === '=') continue
+    const closeAt = match.index + match[0].length - 1
+    if (!/[/A-Za-z>!]/.test(code[closeAt + 1] ?? '')) continue
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
   if (found.length === 0 && !options.inConstruct && errorAt < 0) {
+    // A ternary arm on a line of its own is code, not a text node. `? 'optimal_flow'` is an operator
+    // and a value: read together, the operator's `?` supplied the sentence punctuation and the
+    // snake_case value supplied the words, so a union-typed prop in review/page.tsx was reported as
+    // the copy `? 'optimal_flow'`. Read apart, the operator is dropped and the value is judged by
+    // isHardcodedCopy, which is the rule that was always meant to decide.
+    const arm = line.trim().match(/^[?:]\s*(['"`])([\s\S]*)\1,?$/)
+    if (arm) {
+      const value = unescape(arm[2]).trim()
+      if (isHardcodedCopy(value)) found.push({ text: value })
+      return found
+    }
     // A line that is one quoted string, with or without a trailing comma, is read as the string it
     // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
     // in isHardcodedCopy from seeing it.

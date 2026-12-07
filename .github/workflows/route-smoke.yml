@@ -69,6 +69,11 @@ jobs:
           path: |
             apps/web/.next
             apps/web/public
+          # Without this the artifact is public/ alone: upload-artifact v7 leaves hidden files out,
+          # and `.next` is a dot directory, so the sweep job downloads no build at all and
+          # `next start --skip-build` fails with "Could not find a production build" on every shard.
+          # The workflow would then fail on a missing build rather than on a route.
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 2
 

@@ -12,6 +12,7 @@
  * CLI run, and nothing is fetched during an import (RWF-011 rule 5).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { BookMarked, Check, ExternalLink, FolderDown, Trash2, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -52,8 +53,8 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
   const { t } = useReadingTranslator()
   const [items, setItems] = useState<ReadingQueueItem[]>([])
   const [counts, setCounts] = useState<ReasonCounts | null>(null)
-  const [state, setState] = useState<'empty' | 'read' | 'waiting'>('empty')
-  const [failed, setFailed] = useState(false)
+  const [state, setState] = useState<'empty' | 'read' | 'waiting' | 'failed'>('empty')
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [filter, setFilter] = useState<Filter>('all')
   const [note, setNote] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -66,14 +67,14 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
       setItems(sortReadingQueue(res.items))
       setCounts(res.counts)
       setState(res.state)
-      setFailed(false)
-    } catch {
-      // An empty inbox answers "you have nothing to read". A read that failed cannot answer it, so
-      // the card that says so is replaced by the line this panel already uses for a failure.
+      setLoadError(null)
+    } catch (error) {
+      // A request that failed is not a queue with nothing in it: saying "nothing saved yet" here
+      // would claim something about the person's reading that the failed read never established.
       setItems([])
       setCounts(null)
-      setState('empty')
-      setFailed(true)
+      setLoadError(error)
+      setState('failed')
     }
   }, [])
 
@@ -193,10 +194,14 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
         </p>
       ) : null}
 
-      {failed ? (
-        <p className="mt-4 text-sm text-danger-text" role="alert">
-          {t('l18.inbox.error')}
-        </p>
+      {state === 'failed' ? (
+        <div className="mt-4">
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('l18.inbox.title')}
+            onRetry={() => void load()}
+          />
+        </div>
       ) : state === 'empty' ? (
         <div className="mt-4 rounded-2xl border border-dashed border-neutral-200 dark:border-(--hub-border) p-4">
           <p className="text-sm font-medium">{t('l18.inbox.empty.title')}</p>

@@ -42,9 +42,17 @@ describe('the generated key-route policy is current', () => {
     }
   })
 
-  it('classifies every app route, and names the two that re-export no handler', () => {
+  it('classifies every app route, and names the three that re-export no handler', () => {
     const fresh = buildKeyRoutePolicy(root)
-    expect(fresh.unresolved.sort()).toEqual(['/capture/share-target', '/offline'])
+    // `/share/channels/[channelId]/manifest` joined the list after this test was written: it is a
+    // route file whose methods the generator cannot trace to a handler body, so the table does not
+    // guess a policy for it. Naming it here keeps the exception visible instead of silently
+    // widening the table.
+    expect(fresh.unresolved.sort()).toEqual([
+      '/capture/share-target',
+      '/offline',
+      '/share/channels/[channelId]/manifest',
+    ])
     for (const [path, methods] of Object.entries(fresh.routes)) {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
@@ -84,10 +92,11 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
     // The control: a route that names no capability and calls no capability-taking helper still
     // reads `refuse`, so recognising these calls does not turn a route into a capability check it
-    // never made. `discussion/moderate` is refused by a role comparison, which the generator does
-    // not read as a capability, and it stays `refuse` until it names one.
-    expect(verdict('/api/achievements', 'GET')).toBe('refuse')
-    expect(verdict('/api/curriculum/discussion/moderate', 'POST')).toBe('refuse')
+    // never made. `/api/achievements` and `curriculum/discussion/moderate` were these two controls
+    // until their handlers named `content.read` and `courses.staff` at the identity call, and the
+    // `/api/settings/*` routes took the place of those two until they named `settings.read`; the
+    // control moves with them, because a control that stops being `refuse` is the change working.
+    expect(verdict('/api/share/plan/view', 'GET')).toBe('refuse')
   })
 
   it('a route that names its capability through a helper is `capability`, and names which', () => {
@@ -123,11 +132,14 @@ describe('the classification matches what the handlers do', () => {
   })
 
   it('a bare requirePrincipal is `refuse`: the key is admitted on identity alone', () => {
-    // `/api/focus` was this control until its handler named `content.read` and `study.state` at the
-    // identity call. The committed table already said so while these two assertions still expected
-    // `refuse`, which made this file red on main; they point at routes that still name nothing.
-    expect(verdict('/api/ambient/presets', 'GET')).toBe('refuse')
-    expect(verdict('/api/ambient/presets', 'POST')).toBe('refuse')
+    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest` were this control
+    // until their handlers named a capability at the identity call. The committed table already
+    // said so while these assertions still expected `refuse`, which made this file red on main;
+    // they point at a route that still names nothing. The reader's page-order route calls
+    // `requirePrincipal(req)` with no capability and no helper, so a narrowed key reaches it on
+    // identity alone - the defect this classification exists to count, not a property to be proud of.
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe('refuse')
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe('refuse')
   })
 })
 

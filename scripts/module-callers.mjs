@@ -679,7 +679,11 @@ if (ratchet) {
       console.log(
         'this gate fails if that number rises or the baseline is not pruned; it does not pass when it reaches zero',
       )
-    } else if (strict) process.exit(1)
+    } else {
+      console.log(
+        'this gate exits non-zero on the findings above: a printed FAIL that exits 0 is a gate that approves.',
+      )
+    }
     if (pruneBaseline) {
       const keep = baseline.modules.filter((m) => unreachable.includes(m))
       writeFileSync(
@@ -688,6 +692,12 @@ if (ratchet) {
       )
       console.log(`baseline pruned: ${baseline.modules.length} -> ${keep.length}`)
     }
+    // The verdict is the exit code, not the word FAIL (#5883). `--strict` used to be the only way
+    // to get a non-zero exit here, so every other caller - a sweep reading a baseline's recorded
+    // command, a hook, a person - was told the gate was green while it named findings. Stale lines
+    // are the one finding `--prune-baseline` exists to clear, so the code is taken after pruning:
+    // a line it just removed must not fail the run that removed it.
+    if (v.offenders.length || v.unexplained.length) process.exit(1)
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
   }

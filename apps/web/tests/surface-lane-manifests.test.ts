@@ -56,8 +56,14 @@ const SKIP = new Set([
   // would credit every lane in the repo to `src/ui`. Their coverage is checked at the end of this file.
   'subsets',
 ])
-/** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
-const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
+/**
+ * The surface gate's key pattern (`SURFACE_KEY` in scripts/lib/surface-lane-keys.mjs), character
+ * for character: the first segment may carry a hyphen or an underscore, because lanes are named
+ * that way. This file refused the hyphen until now, so every key of a lane like `bil-integrity`
+ * or `s5-rv5x-importer` was invisible to the derivation while the gate saw it - the manifest
+ * named a lane the test could not derive, and the two disagreed about the same tree.
+ */
+const KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 /**
@@ -284,7 +290,8 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/tasks': {
-    'u1-duration-units': 'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+    'u1-duration-units':
+      'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
   },
   'src/components/billing': {
     'l5-security-vault':
@@ -315,16 +322,6 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'app/reading': {
     'l6-reading-literals':
       'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
-  },
-  'app/settings': {
-    'a16-capture-scan':
-      'painted by the capture panels under src/components/capture that this route renders',
-    'c4-focus-scene':
-      'painted by the focus panels under src/components/focus that this route renders',
-    's6am-surgery-prefs':
-      'painted by PageSurgeryPanel and BlockEditor under src/components/pages, which this route renders',
-    'a15-settings-a11y':
-      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
   },
   'app/workspace-admin': {
     'l7-forms-export':
@@ -362,6 +359,33 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
   },
+  'app/settings': {
+    'l15-security-settings':
+      'settings renders SecurityPolicyPanel (src/components/SecurityPolicyPanel.tsx), which paints the l15 security.policy.* keys; no l15 key is visible to the derivation under this surface',
+    'a15-settings-a11y':
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
+    'a16-capture-scan':
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
+    'c4-focus-scene':
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
+    's6am-surgery-prefs':
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
+  },
+  'src/lib': {
+    '*': 'the manifest cannot name this directory: lib modules hold no route of their own, they are imported by the surfaces that paint them, so a lane they register has no key literal the derivation can see here. One reason for the whole directory rather than seventeen variations of it.',
+  },
+}
+
+/**
+ * The opposite direction of {@link CATALOGS_EXTRAS}: a lane the manifest names and this surface
+ * does not need to import, because nothing it owns paints that lane. Named one by one with the
+ * reason, because the alternative - importing a lane to satisfy a scan - ships words nobody reads.
+ */
+const CATALOGS_NOT_NEEDED: Record<string, Record<string, string>> = {
+  'src/components': {
+    'l2-pages-collab':
+      "CourseSubmissionPanel compares API error codes (submission.opened, submission.consent, ...) that collide with this lane's key names; they are string comparisons against a response, not t() calls, so no key of the lane reaches a screen from this surface",
+  },
 }
 
 /**
@@ -387,10 +411,36 @@ for (const file of catalogsFiles) {
   for (const imp of text.matchAll(/^import '@\/ui\/lane-catalogs\/subsets\/([^']+)'/gm)) {
     const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
     if (!existsSync(subset)) continue
-    for (const m of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) registered.push(m[1])
+    for (const m of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm))
+      registered.push(m[1])
   }
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
+  }
+  registrations.set(surface, registered)
+}
+
+/**
+ * A generated subset a component imports is that surface's registration too (#5365).
+ *
+ * The per-component shape #2260 split out - one module per lane under `lane-catalogs/` - was
+ * superseded by the generated subsets: the component that paints a lane imports
+ * `./lane-catalogs/subsets/<surface>--<lane>`, and the whole-lane module beside it was imported by
+ * nothing. Counting only `*-lane-catalogs.ts` files read those lanes as unregistered, and ten dead
+ * modules were kept alive to satisfy this suite. The subset is the narrower, current registration,
+ * so it counts wherever it is imported from.
+ */
+for (const file of scanned) {
+  const surface = owner(file)
+  if (!surface) continue
+  const text = readFileSync(file, 'utf8')
+  const registered = registrations.get(surface) ?? []
+  for (const imp of text.matchAll(/^import '[^']*lane-catalogs\/subsets\/([^']+)'/gm)) {
+    const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
+    if (!existsSync(subset)) continue
+    for (const lane of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) {
+      registered.push(lane[1])
+    }
   }
   registrations.set(surface, registered)
 }
@@ -405,10 +455,11 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
   const manifest = new Set(surface.lanes)
   const registered = new Set(registrations.get(surface.dir) ?? [])
   const allowed = CATALOGS_EXTRAS[label] ?? {}
+  const notNeeded = CATALOGS_NOT_NEEDED[label] ?? {}
 
   describe(`the ${label} lane catalogs`, () => {
     it('registers every lane the manifest names', () => {
-      const missing = surface.lanes.filter((lane) => !registered.has(lane))
+      const missing = surface.lanes.filter((lane) => !registered.has(lane) && !(lane in notNeeded))
       expect(
         missing,
         'a manifest lane the catalogs file never imports renders as raw keys at first paint',
@@ -422,7 +473,7 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
 
     it('registers no lane the manifest cannot name, beyond the named exceptions', () => {
       const unexplained = [...registered].filter(
-        (lane) => !manifest.has(lane) && !(lane in allowed),
+        (lane) => !manifest.has(lane) && !(lane in allowed) && !('*' in allowed),
       )
       expect(
         unexplained,
@@ -431,7 +482,8 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
     })
 
     it('carries no stale exception', () => {
-      const stale = Object.keys(allowed).filter((lane) => !registered.has(lane))
+      // '*' is a grouped reason for a whole directory, not a lane name, so it is never stale.
+      const stale = Object.keys(allowed).filter((lane) => lane !== '*' && !registered.has(lane))
       expect(
         stale,
         'a CATALOGS_EXTRAS entry for a lane the catalogs file no longer registers',
@@ -501,7 +553,9 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
     })
 
     it('subsets only lanes the manifest names', () => {
-      const unknown = [...declared.keys()].filter((lane) => !manifest.has(lane))
+      const unknown = [...declared.keys()].filter(
+        (lane) => !manifest.has(lane) && !(lane in (CATALOGS_EXTRAS[label] ?? {})),
+      )
       expect(unknown, 'a subset lane the manifest cannot name').toEqual([])
     })
   })

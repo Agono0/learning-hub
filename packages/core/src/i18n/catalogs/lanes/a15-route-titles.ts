@@ -236,6 +236,7 @@ export const en: Record<string, string> = {
   'shell.nav.notes': 'Notes',
   'shell.nav.notifications': 'Notifications',
   'shell.nav.online': 'Online Hub',
+  'shell.nav.pages-trash': 'Trash',
   'shell.nav.palace': 'Palace',
   'shell.nav.palace-3d': '3D Palace',
   'shell.nav.peer-instruction': 'Peer Instruction',

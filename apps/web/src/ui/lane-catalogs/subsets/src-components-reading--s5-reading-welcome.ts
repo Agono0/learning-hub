@@ -59,6 +59,8 @@ registerLaneCatalogs({
     "wlc.open.title": "Add your first file",
     "wlc.open.types": "Works with: {types}",
     "wlc.sample.keep": "Keep a copy in my library",
+    "wlc.sample.keepFailed": "The sample could not be added. Nothing was saved.",
+    "wlc.sample.keepRetry": "Try again",
     "wlc.sample.note": "Our own short text, kept in the app. It works offline.",
     "wlc.sample.title": "Try it on a sample",
     "wlc.title": "Start reading",
