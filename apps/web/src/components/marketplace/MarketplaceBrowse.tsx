@@ -243,14 +243,14 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
         )}
       </div>
 
-      <p className="text-xs text-secondary" aria-live="polite">
-        {data
-          ? t('marketplace.results.count', {
-              count: data.total,
-              sort: t(`marketplace.sort.${data.sort}`),
-            })
-          : ''}
-      </p>
+      {data && data.total > 0 ? (
+        <p className="text-xs text-secondary" aria-live="polite">
+          {t('marketplace.results.count', {
+            count: data.total,
+            sort: t(`marketplace.sort.${data.sort}`),
+          })}
+        </p>
+      ) : null}
 
       {loading && !data ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
