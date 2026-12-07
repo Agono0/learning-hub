@@ -445,7 +445,7 @@ export default function MindmapPage() {
                       viewMode === 'visual'
                         ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <Network className="h-3.5 w-3.5" />
                     Visual Graph
@@ -457,7 +457,7 @@ export default function MindmapPage() {
                       viewMode === 'outline'
                         ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong) font-medium'
                         : 'text-faint hover:text-body'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     <FileText className="h-3.5 w-3.5" />
                     Outline Markdown

@@ -346,7 +346,7 @@ export default function GraphPage() {
                     filters[k]
                       ? 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) text-strong'
                       : 'border-transparent opacity-40 text-faint'
-                  }`}
+                  } h-6 [@media(pointer:coarse)]:min-h-11`}
                   onClick={() => setFilters((f) => ({ ...f, [k]: !f[k] }))}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: KIND_COLOR[k] }} />
