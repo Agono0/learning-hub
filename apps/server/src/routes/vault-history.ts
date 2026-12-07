@@ -105,6 +105,9 @@ function getHistory(_req: IncomingMessage, res: ServerResponse, url: URL): void 
   const rows = listItemVersions(ref)
   const records: VersionRecord[] = rows.map(toVersionRecord)
   const page = versionListPage({ versions: records, page: q.page ?? 1 })
+  // The pin flag comes from the row: the core's list entry is policy, not a row, and the panel draws
+  // a pinned badge from it.
+  const pinnedByVersion = new Map(rows.map((row) => [row.version, row.pinned === 1]))
   // Clamped here, never echoed as asked: a caller that asks for 500 keeps 200 and is told the range
   // (ENC-1079 rule 1). This server has no person to store a count for, so the number travels with
   // the request and the answer says which edge of the range it used.
@@ -120,7 +123,10 @@ function getHistory(_req: IncomingMessage, res: ServerResponse, url: URL): void 
     page: page.page,
     pages: page.pages,
     pageSize: page.pageSize,
-    entries: page.entries,
+    entries: page.entries.map((entry) => ({
+      ...entry,
+      pinned: pinnedByVersion.get(entry.version) === true,
+    })),
     carriesContent: false,
   })
 }

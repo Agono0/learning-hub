@@ -34,6 +34,9 @@ export const GET = withRoute(async (req: Request) => {
   const history = itemHistory(ref, scope.actorId)
   const records: VersionRecord[] = history.rows.map(toVersionRecord)
   const page = versionListPage({ versions: records, page: query.page ?? 1 })
+  // The pin flag is not part of the list entry the core draws (it is a policy type, not a row), and
+  // the panel draws a pinned badge from it, so it is added here from the row itself.
+  const pinnedByVersion = new Map(history.rows.map((row) => [row.version, row.pinned === 1]))
   return Response.json({
     itemId: ref.itemId,
     count: versionCountHeader(records).count,
@@ -46,7 +49,10 @@ export const GET = withRoute(async (req: Request) => {
     page: page.page,
     pages: page.pages,
     pageSize: page.pageSize,
-    entries: page.entries,
+    entries: page.entries.map((entry) => ({
+      ...entry,
+      pinned: pinnedByVersion.get(entry.version) === true,
+    })),
     /** Stated in the payload so a caller cannot mistake the list for a body fetch. */
     carriesContent: false as const,
   })
