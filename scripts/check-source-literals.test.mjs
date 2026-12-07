@@ -771,3 +771,43 @@ test('an app error class keeps its message as a finding', () => {
     "  throw new ApiError(\n    403,\n    'A key cannot export or restore the database.',\n  )\n"
   assert.equal(findingsFor('apps/web/src/server/handlers/backup/route.ts', multi, null).length, 1)
 })
+
+// A comparison is not a tag, and an optional-chained call is not a sentence.
+test('a comparison inside an expression is not JSX text', () => {
+  const src = [
+    'export function X({ blocks, min }: Props) {',
+    '  const inBlock = blocks.find((b) => min >= b.startMin && min < b.endMin)',
+    '  const hit = valueMin >= b.startMin && valueMin < b.endMin',
+    '  return <p>Hello there</p>',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.text),
+    ['Hello there'],
+  )
+})
+
+// The same false positive with a ternary between two comparisons, which is where it was reported:
+// the `>` of one comparison and the `<` of the next are not a tag pair, and the value between them is
+// not copy.
+test('a comparison on both sides of a ternary is not a tag pair', () => {
+  const src = [
+    'export function Band({ stats }: Props) {',
+    "  const band = stats.accuracy > 80 ? 'optimal_flow' : stats.accuracy < 55 ? 'needs_work' : 'steady'",
+    '  return <span>{band}</span>',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text), [])
+  // The control: the same shape with copy in the branches is still read from a tag.
+  assert.deepEqual(
+    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map((f) => f.text),
+    ['Accuracy is low today'],
+  )
+})
+
+test('an optional-chained call is a call, not a line of prose', () => {
+  assert.deepEqual(literalsOnLine('  onSelectBlock?.(pressed ? pressed.id : null)', {}), [])
+  assert.deepEqual(literalsOnLine("  battery.addEventListener?.('levelchange', read)", {}), [])
+  // The control: a line that is one quoted sentence is still read.
+  assert.equal(literalsOnLine("  'Nothing was saved. Try again.'", {}).length, 1)
+})
