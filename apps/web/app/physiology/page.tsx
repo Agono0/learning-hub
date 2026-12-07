@@ -13,6 +13,11 @@ import { CardiacCoherenceHUD } from '@/ui/CardiacCoherenceHUD'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import {
+  PrimingHistoryPanel,
+  type PrimingSessionView,
+  type PrimingSummaryView,
+} from '@/components/PrimingHistoryPanel'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -21,6 +26,7 @@ import { writeFailureText } from '@/lib/write-failure'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { formatAppDate } from '@/lib/format'
 import { motionOK } from '@/lib/motion'
+import { usePrimingRecord } from '@/lib/use-priming-record'
 
 interface PhysioLog {
   id: number
@@ -55,6 +61,11 @@ interface PhysioResponse {
 /** History rows shown at first, and how many each "Show older" adds. */
 const PAGE_ROWS = 14
 
+interface PrimingResponse {
+  sessions: PrimingSessionView[]
+  summary: PrimingSummaryView
+}
+
 const numOrEmpty = (v: string): number | null => (v.trim() === '' ? null : Number(v))
 
 /** The person's own calendar day, from the device clock (not the UTC day). */
@@ -85,6 +96,19 @@ export default function PhysiologyPage() {
   // Whether the pacer is actually running. The studio reports it, and the HUD's "pacer active"
   // state and its "adjust pacer" action follow the session rather than the tab being open.
   const [breathingActive, setBreathingActive] = useState(false)
+
+  // The studio's completion handler writes a finished session through this hook, and the banner
+  // inside the studio says whether the write landed.
+  const primingRecord = usePrimingRecord('physiology')
+  // The sessions it wrote, read back. This panel is what makes a priming session visible after it is
+  // over: without it the studio could record and nobody would ever see the result.
+  const priming = useQuery({
+    queryKey: ['priming'],
+    queryFn: () =>
+      apiGet<PrimingResponse>(
+        `/api/physio/priming?limit=20&tzOffset=${new Date().getTimezoneOffset()}`,
+      ),
+  })
 
   /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
   const focusStudio = useCallback(() => {
@@ -250,8 +274,17 @@ export default function PhysiologyPage() {
             <BreathingCoherenceStudio
               onNavigateToReview={() => router.push('/review')}
               onRunningChange={setBreathingActive}
+              onSessionComplete={primingRecord.record}
+              recordState={primingRecord.state}
             />
           </div>
+
+          <PrimingHistoryPanel
+            className="panel"
+            state={priming.isError ? 'failed' : priming.data ? 'ready' : 'loading'}
+            sessions={priming.data?.sessions}
+            summary={priming.data?.summary}
+          />
         </div>
       ) : (
         <>

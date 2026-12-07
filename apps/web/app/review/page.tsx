@@ -118,6 +118,7 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { usePrimingRecord } from '@/lib/use-priming-record'
 import { teachingCopy } from '@/components/teaching-copy'
 import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
@@ -508,8 +509,12 @@ function ReviewPageInner() {
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
-  /** Open the priming studio. The studio runs the pacer; nothing is stored from it. */
+  /** Open the priming studio. The studio runs the pacer; a finished session is written by the
+   *  completion handler below, and the history it joins is read on /physiology. */
   const openPriming = useCallback(() => setCoherenceModalOpen(true), [])
+  // The dialog's studio records through the same hook the /physiology studio uses, so a priming
+  // session started before review lands in the same history instead of nowhere.
+  const primingRecord = usePrimingRecord('review')
 
   useEffect(() => {
     try {
@@ -2312,7 +2317,11 @@ function ReviewPageInner() {
           description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
-          <BreathingCoherenceStudio onNavigateToReview={() => setCoherenceModalOpen(false)} />
+          <BreathingCoherenceStudio
+            onNavigateToReview={() => setCoherenceModalOpen(false)}
+            onSessionComplete={primingRecord.record}
+            recordState={primingRecord.state}
+          />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
