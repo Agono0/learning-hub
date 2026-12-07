@@ -257,11 +257,11 @@ export function CounterfactualStudio() {
                   <div className="font-semibold text-strong">Abduced Exogenous States (U):</div>
                   <div>
                     • U_Aptitude:{' '}
-                    {counterfactualResult?.exogenousStates.Aptitude?.toFixed(1) ?? '—'}
+                    {counterfactualResult?.exogenousStates?.Aptitude?.toFixed(1) ?? '—'}
                   </div>
                   <div>
                     • U_ExamShock:{' '}
-                    {counterfactualResult?.exogenousStates.ExamScore?.toFixed(1) ?? '—'} (latent
+                    {counterfactualResult?.exogenousStates?.ExamScore?.toFixed(1) ?? '—'} (latent
                     exam variance)
                   </div>
                 </div>
