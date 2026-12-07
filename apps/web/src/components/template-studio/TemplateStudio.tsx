@@ -17,7 +17,16 @@ import {
 } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { getWidget, sampleSource } from '@learning-hub/core/template-runtime'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import {
+  Button,
+  Callout,
+  EmptyState,
+  IconButton,
+  PageHeader,
+  Panel,
+  Scroller,
+  Skeleton,
+} from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
 import { InstalledPanel } from './InstalledPanel'
@@ -323,7 +332,7 @@ export function TemplateStudio() {
    */
   const installPreview = pendingInstall ? (
     <Panel title={t('template.canvas.title')}>
-      <div className="overflow-x-auto rounded-2xl bg-neutral-50 p-3 dark:bg-(--hub-sunken)">
+      <Scroller className="rounded-2xl bg-neutral-50 p-3 dark:bg-(--hub-sunken)">
         <div className="mx-auto" style={{ width: INSTALL_PREVIEW_WIDTH, maxWidth: '100%' }}>
           <TemplateRender
             doc={pendingInstall.release.doc}
@@ -334,7 +343,7 @@ export function TemplateStudio() {
             data={{ source: sampleSource('new') }}
           />
         </div>
-      </div>
+      </Scroller>
     </Panel>
   ) : null
 

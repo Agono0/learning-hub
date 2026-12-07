@@ -518,7 +518,7 @@
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "2575fe97cd5d0f6f2491760bc726b6386a89d53de43f82ce9326da8c1a1a04d2",
+      "sha256": "e0f4d92df63fe652a17f1d204743665a9b374799c9cc468cf93ba8e5958a2cd7",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -942,7 +942,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "3add46c9aa19606d315b9fbe85fd63b2e6a9ad7134f19bed0c4cfb4a4c90ea31",
+      "sha256": "3d9b2b7edee4427fc95b5b76e04a57c381ce1c7ceb21ee79374aaab577e3d7d7",
       "directScriptReferences": [
         "check:source-literals"
       ]
