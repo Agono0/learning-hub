@@ -20,6 +20,7 @@ import {
 import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 const bodySchema = z
   .object({
@@ -86,8 +87,10 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PATCH = withRoute(async (req: Request) => {
   // A person editing their own principal row is a member write: without it the owner has to set
-  // every member's handle and address by hand on a screen built to manage members.
-  const principal = requirePrincipal(req, { allowMember: true })
+  // every member's handle and address by hand on a screen built to manage members. It is the
+  // caller's own row, so a key is refused: a page:read key could otherwise change the owner's
+  // handle and address (#5718).
+  const principal = requireSessionOnly(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
   // The workspace id is what the caller names, not proof they belong to it. `requireWorkspaceMember`
   // is that proof for a session, and it also refuses a key pointed outside its pinned workspace.

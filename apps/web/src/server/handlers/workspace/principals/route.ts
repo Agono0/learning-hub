@@ -21,8 +21,10 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  // The pin is read before the capability: a key pointed at another workspace is told so, rather
+  // than learning which capability it would have needed.
   const query = readQuery(req, querySchema)
+  requireKeyHolds(principal, 'settings.workspace')
   const principals = listPrincipals(query.workspaceId, {
     includeRemoved: query.includeRemoved === '1',
   })
