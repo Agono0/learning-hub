@@ -47,6 +47,7 @@ export function AmbientFace({
   empty = false,
   paused = false,
   elapsedMs = 0,
+  contentBottom = 'bottom-0',
 }: {
   /** The session timer text, or null with no session. */
   timerText: string | null
@@ -56,6 +57,12 @@ export function AmbientFace({
   empty?: boolean
   paused?: boolean
   elapsedMs?: number
+  /**
+   * Where the face's tap surface stops. The scene screen puts its transport row along the bottom,
+   * so the surface has to stop above it: a tap-taking layer over those controls takes every tap
+   * before a button sees one (#6864).
+   */
+  contentBottom?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
   // The clock's digits follow the app-wide numeral setting (spec 13.11: numerals follow the user's
@@ -169,7 +176,7 @@ export function AmbientFace({
         />
       ) : null}
       <div
-        className={`absolute inset-x-0 ${empty ? 'top-4' : 'top-1/3'} bottom-0 z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center ${''}`}
+        className={`absolute inset-x-0 ${empty ? 'top-4' : 'top-1/3'} ${contentBottom} z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center ${''}`}
         data-fallback={face.fallback ?? 'none'}
       >
         {/* Only what the scene shows is dimmed: the dismiss and settings controls stay full strength. */}
