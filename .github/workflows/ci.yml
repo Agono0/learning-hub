@@ -187,8 +187,10 @@ jobs:
       # replaces the individual check:api / callers / direction / barrel-imports / arabic steps that
       # used to be listed here by hand while seventeen other members ran nowhere. Every member is
       # source-reading and takes seconds, none needs a build. check:arabic used to run on manual
-      # runs only and now runs on every push; it is red on main, so it is one of the inherited set
-      # below rather than a pass - the earlier version of this comment claimed otherwise (#4728).
+      # runs only and now runs on every push. It was red at c5fc54279 - the earlier version of this
+      # comment called it a pass, which was wrong there - and it is green at 48dddc6b5 and at
+      # 83588120fe, so it is not in the ledger below (#4728). A comment about a check's state ages
+      # as fast as the check does; the ledger is measured, not remembered.
       # The whole-program typecheck above
       # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
       # place `check` and CI differ in method.
