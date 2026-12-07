@@ -101,10 +101,25 @@ interface DiscussionPayload {
  * Only the fields the panel reads unconditionally are modelled. The row shapes inside the arrays
  * are not: the defect this closes is the top-level dereference, and a row contract that drifts is a
  * different failure with a different fix.
+ *
+ * The annotation names the shape it checks. While it said `Record<string, unknown>` the parsed
+ * `viewer` reached the state setter as `unknown` - the check ran, and the compiler could not see
+ * that it had, so the panel's own payload type was the only thing asserting it.
  */
-let payloadSchemaPromise: Promise<ZodType<Record<string, unknown>>> | null = null
+/** What the schema checks: the fields the panel reads unconditionally, with the viewer's own shape. */
+interface DiscussionPayloadShape {
+  ok: true
+  viewer: { actorId: string; teacher: boolean; enrolled: boolean }
+  questions: unknown[]
+  count: number
+  showsSearch: boolean
+  unanswered: unknown[] | null
+  reports: unknown[] | null
+  appeals: unknown[] | null
+}
+let payloadSchemaPromise: Promise<ZodType<DiscussionPayloadShape>> | null = null
 /** Built on first use: `zod` is heavy and this panel renders before a payload comes back. */
-function discussionPayloadSchema(): Promise<ZodType<Record<string, unknown>>> {
+function discussionPayloadSchema(): Promise<ZodType<DiscussionPayloadShape>> {
   payloadSchemaPromise ??= import('zod').then(({ z }) =>
     z.object({
       ok: z.literal(true),
@@ -461,7 +476,13 @@ function Composer({
   )
 }
 
-export function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; courseId: number }) {
+export function SearchBox({
+  t,
+  courseId,
+}: {
+  t: ReturnType<typeof useAppTranslator>
+  courseId: number
+}) {
   const [query, setQuery] = useState('')
   // A search that failed is not a search that found nothing: the catch used to write `[]`, so a
   // rejected request drew "no results" for a query that never ran (#2995). `submitted` is the
@@ -517,7 +538,10 @@ export function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslat
         ) : (
           <ul className="space-y-2">
             {hits.map((h) => (
-              <li key={h.questionId} className="rounded-xl border border-neutral-200 dark:border-white/10 p-2">
+              <li
+                key={h.questionId}
+                className="rounded-xl border border-neutral-200 dark:border-white/10 p-2"
+              >
                 <p dir="auto" className="text-sm">
                   {h.question}
                 </p>
