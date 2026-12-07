@@ -1311,4 +1311,38 @@ export const ar: Record<string, string> = {
     'رسم المنهج بيحقّق مسارات تعلّم جوردان-هولدر من غير أي طريق مسدود دائري. كل درس تقدر توصل له بخطوات تدريجية أحادية المهارة.',
   's4m.knownspace.48': 'صح! اتطبّق احتمال بايز للاستجابة. معامل الانزلاق β = {slip}.',
   's4m.knownspace.49': 'مش صح. معامل التخمين η = {guess}. توزيع الحالات بيتحدّث.',
+  's4m.ontologicalshift.63':
+    'مواد أو سوائل أو أجسام مادية موضعية (مثل سائل الحرارة الكالوري، ووقود الكهرباء، وجزيئات الحبر الزاحفة لتحفيز التنفس).',
+  's4m.ontologicalshift.64':
+    'تحفّز عدم الرضا (+25%)',
+  's4m.ontologicalshift.65':
+    'انقر لفحص الدحض',
+  's4m.ontologicalshift.66':
+    'البعد: {name}',
+  's4m.ontologicalshift.67':
+    'الخطر: {n}%',
+  's4m.ontologicalshift.68':
+    'محاكاة النشوء اللامركزي (الخطوة {step}/100)',
+  's4m.ontologicalshift.69':
+    'إيقاف المحاكاة مؤقتًا',
+  's4m.ontologicalshift.70':
+    'تشغيل المحاكاة المصغّرة',
+  's4m.ontologicalshift.71':
+    'الجاهزية: {n}%',
+  's4m.ontologicalshift.72':
+    'إعادة تأطير الأوليات الفينومينولوجية عند دي سيسا: {name}',
+  's4m.ontologicalshift.73':
+    'تم نسخ المجموعة!',
+  's4m.ontologicalshift.74':
+    'نسخ البطاقات',
+  's4m.ontologicalshift.75':
+    'الانتقاء الطبيعي',
+  's4m.ontologicalshift.76':
+    'التوصيل الحراري',
+  's4m.ontologicalshift.77':
+    'التيار الكهربائي المستمر',
+  's4m.ontologicalshift.78':
+    'الانتشار والتناضح',
+  's4m.ontologicalshift.79':
+    'اكتشاف السعر السوقي',
 }

@@ -50,7 +50,9 @@ describe('Ontological Shift studio copy', () => {
 
   it('has an Arabic value for every English one, with no empty or Latin-only entries', () => {
     const keys = Object.keys(en).filter((key) => key.startsWith('s4m.ontologicalshift.'))
-    expect(keys.length).toBe(47)
+    // 79 keys live under this prefix, not the 47 the lane's body counted: 47 was the number of
+    // strings that tranche keyed. The assertion went up to the measured count, not down to the claim.
+    expect(keys.length).toBe(79)
     for (const key of keys) {
       const text = ar[key as keyof typeof ar]
       expect(text, key).toBeTruthy()
