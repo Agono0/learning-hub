@@ -100,7 +100,7 @@ describe('previewImportUndo', () => {
 describe('undoImport', () => {
   it('removes the deck and every card when nothing was reviewed', () => {
     const { deckId } = seedImport(4, 0)
-    const r = importUndoRepo.undoImport(deckId, 'delete-all', { db, now })
+    const r = importUndoRepo.undoImport({ workspaceId: null }, deckId, 'delete-all', { db, now })
     expect(r).toMatchObject({ ok: true, removed: 4, kept: 0, keptDeckId: null })
     expect(db.select().from(decks).where(eq(decks.id, deckId)).all()).toHaveLength(0)
     expect(cardCount()).toBe(0)
@@ -108,7 +108,7 @@ describe('undoImport', () => {
 
   it('keeps reviewed cards in "Kept from import" and removes the rest', () => {
     const { deckId, ids } = seedImport(5, 2)
-    const r = importUndoRepo.undoImport(deckId, 'keep-reviewed', { db, now })
+    const r = importUndoRepo.undoImport({ workspaceId: null }, deckId, 'keep-reviewed', { db, now })
     expect(r).toMatchObject({ ok: true, removed: 3, kept: 2 })
     const kept = db.select().from(decks).where(eq(decks.name, 'Kept from import')).all()
     expect(kept).toHaveLength(1)
@@ -123,7 +123,7 @@ describe('undoImport', () => {
     const { deckId } = seedImport(3, 3)
     const before = db.select().from(revlog).all()
     expect(before.length).toBeGreaterThan(0)
-    const r = importUndoRepo.undoImport(deckId, 'delete-all', { db, now })
+    const r = importUndoRepo.undoImport({ workspaceId: null }, deckId, 'delete-all', { db, now })
     expect(r).toMatchObject({ ok: true, removed: 3, kept: 0 })
     expect(cardCount()).toBe(0)
     expect(db.select().from(revlog).all()).toEqual(before)
@@ -131,15 +131,15 @@ describe('undoImport', () => {
 
   it('reuses an existing "Kept from import" deck on a second undo', () => {
     const a = seedImport(2, 1)
-    importUndoRepo.undoImport(a.deckId, 'keep-reviewed', { db, now })
+    importUndoRepo.undoImport({ workspaceId: null }, a.deckId, 'keep-reviewed', { db, now })
     const b = seedImport(2, 1)
-    importUndoRepo.undoImport(b.deckId, 'keep-reviewed', { db, now })
+    importUndoRepo.undoImport({ workspaceId: null }, b.deckId, 'keep-reviewed', { db, now })
     expect(db.select().from(decks).where(eq(decks.name, 'Kept from import')).all()).toHaveLength(1)
   })
 
   it('writes a sync tombstone for the deleted deck', () => {
     const { deckId } = seedImport(1, 0)
-    importUndoRepo.undoImport(deckId, 'delete-all', { db, now })
+    importUndoRepo.undoImport({ workspaceId: null }, deckId, 'delete-all', { db, now })
     const keys = listTombstones({ tableName: 'decks' }).map((t) => t.recordKey)
     expect(keys).toContain('name:Biology (import 2)')
   })
@@ -147,21 +147,29 @@ describe('undoImport', () => {
   it('finds a renamed deck by id and says so when the window has closed or it is not an import', () => {
     const renamed = seedImport(1, 0)
     db.update(decks).set({ name: 'Renamed' }).where(eq(decks.id, renamed.deckId)).run()
-    expect(importUndoRepo.undoImport(renamed.deckId, 'delete-all', { db, now })).toMatchObject({
+    expect(
+      importUndoRepo.undoImport({ workspaceId: null }, renamed.deckId, 'delete-all', { db, now }),
+    ).toMatchObject({
       ok: true,
       deckName: 'Renamed',
     })
     const old = seedImport(1, 0, 'Imported (json) on 2026-11-01')
-    expect(importUndoRepo.undoImport(old.deckId, 'delete-all', { db, now })).toEqual({
+    expect(
+      importUndoRepo.undoImport({ workspaceId: null }, old.deckId, 'delete-all', { db, now }),
+    ).toEqual({
       ok: false,
       reason: 'window-closed',
     })
     const mine = seedImport(1, 0, 'Mine')
-    expect(importUndoRepo.undoImport(mine.deckId, 'delete-all', { db, now })).toEqual({
+    expect(
+      importUndoRepo.undoImport({ workspaceId: null }, mine.deckId, 'delete-all', { db, now }),
+    ).toEqual({
       ok: false,
       reason: 'not-an-import',
     })
-    expect(importUndoRepo.undoImport(98765, 'delete-all', { db, now })).toEqual({
+    expect(
+      importUndoRepo.undoImport({ workspaceId: null }, 98765, 'delete-all', { db, now }),
+    ).toEqual({
       ok: false,
       reason: 'not-found',
     })
