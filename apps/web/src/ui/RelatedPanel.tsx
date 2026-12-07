@@ -52,11 +52,16 @@ export function RelatedPanel({
   const { t } = useAppTranslator()
   const [hits, setHits] = React.useState<RelatedHit[] | null>(null)
   const [notFound, setNotFound] = React.useState(false)
+  // A read that never answered is not the same fact as an index that has not seen this item, and the
+  // panel used to render both as the second one: advice to go and build an index that may already be
+  // built (#5053). The two states are kept apart so the sentence matches what happened.
+  const [failed, setFailed] = React.useState(false)
 
   React.useEffect(() => {
     let cancelled = false
     setHits(null)
     setNotFound(false)
+    setFailed(false)
     apiSend<{ ok: boolean; found: boolean; hits: RelatedHit[] }>('/api/embeddings/index', 'POST', {
       action: 'related',
       kind,
@@ -68,7 +73,7 @@ export function RelatedPanel({
         else setHits(res.hits)
       })
       .catch(() => {
-        if (!cancelled) setNotFound(true)
+        if (!cancelled) setFailed(true)
       })
     return () => {
       cancelled = true
@@ -80,7 +85,11 @@ export function RelatedPanel({
       <div className="label mb-2 flex items-center gap-1.5">
         <Link2 className="h-3 w-3" /> {title ?? t('l6.related.title')}
       </div>
-      {hits === null && !notFound && <div className="text-xs text-faint">…</div>}
+      {hits === null && !notFound && !failed && <div className="text-xs text-faint">…</div>}
+      {/* A request that never answered. It reuses the lane's "the search did not finish"
+          sentence rather than adding a key: the panel's words live in `l6-learning-capture`, and a
+          new key would need its Arabic value in the same change. */}
+      {failed && <p className="text-xs text-faint leading-relaxed">{t('l6.reader.search.error')}</p>}
       {notFound && (
         <p className="text-xs text-faint leading-relaxed">{t('l6.related.notFound')}</p>
       )}
