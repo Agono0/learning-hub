@@ -42,6 +42,9 @@ const BADGE_TONE = {
   accent: 'bg-indigo-600/15 text-ac-text dark:text-indigo-300',
   success: 'bg-emerald-600/15 text-status-success-text dark:text-status-success-text',
   warning: 'bg-amber-500/15 text-status-warning-text dark:text-status-warning-text',
+  /* Measured as painted: the danger pair is 4.86:1 in light (text #be123c on the composited
+     fill rgb(249,219,224)) and 5.63:1 in dark. Both clear AA for normal text, and the light
+     margin is thin: any change to this fill or to --danger-text needs a re-measure, not a look. */
   danger: 'bg-rose-600/15 text-danger-text dark:text-danger-text',
   violet: 'bg-indigo-600/15 text-ac-text dark:text-indigo-300',
   cyan: 'bg-sky-600/15 text-sky-800 dark:text-status-info-text',

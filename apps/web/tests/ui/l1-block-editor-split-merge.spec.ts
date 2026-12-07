@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 /**
  * Enter splits a block and Backspace at the start of a block merges it into the one above. Both send
@@ -212,7 +213,7 @@ test('a refused split keeps everything that was typed', async ({ page }) => {
   release()
 
   await expect(surface.locator('p[role="alert"]')).toContainText(
-    "Couldn't save that change. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    `Couldn't save that change. ${s4En['s4.el.failure.recovery.server']!}`,
   )
   await expect(surface.locator('textarea')).toHaveCount(1)
   await expect(surface.locator('textarea')).toHaveValue('Kickoff notes and more')

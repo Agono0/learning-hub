@@ -62,6 +62,7 @@ registerLaneCatalogs({
     "vaultitems.history.limit": "Keeping the last {n} versions",
     "vaultitems.history.limitAccept": "Keep {n, plural, one {# version} other {# versions}}",
     "vaultitems.history.limitRange": "Choose between {min} and {max} versions",
+    "vaultitems.history.localOnly": "The server did not answer, so this is the copy kept on this device",
     "vaultitems.history.noAccess": "You cannot see this item",
     "vaultitems.history.noWrite": "You can read this item but not change it, so a version cannot be restored",
     "vaultitems.history.pinAction": "Pin this version",

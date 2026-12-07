@@ -6798,7 +6798,7 @@ CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`,
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `deck_change_log_deck_idx` ON `deck_change_log` (`deck_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `deck_settings_undos_deck_idx` ON `deck_settings_undos` (`deck_id`, `created_at`);
-CREATE UNIQUE INDEX IF NOT EXISTS `decks_name_idx` ON `decks` (`name`);
+CREATE UNIQUE INDEX IF NOT EXISTS `decks_workspace_name_idx` ON `decks` (`workspace_id`, `name`);
 CREATE INDEX IF NOT EXISTS `deletion_audit_ref_idx` ON `deletion_audit` (`account_ref`);
 CREATE INDEX IF NOT EXISTS `deletion_pauses_request_idx` ON `deletion_pauses` (`request_id`);
 CREATE INDEX IF NOT EXISTS `deletion_requests_account_idx` ON `deletion_requests` (`account_id`);

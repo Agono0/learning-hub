@@ -129,7 +129,7 @@ export const URGENT_WINDOW_DAYS = 7
  * `today + days` as a `YYYY-MM-DD` day-key (UTC arithmetic on the key —
  * no clock reads; `today` is already a normalized day-key).
  */
-function addDays(today: string, days: number): string {
+export function addDays(today: string, days: number): string {
   const parsed = dayKeySchema.parse(today)
   const [y, m, d] = parsed.split('-').map(Number)
   const next = new Date(Date.UTC(y, m - 1, d + days))

@@ -35,4 +35,6 @@ export const ar: Record<string, string> = {
   'worklog.source.focus': 'تركيز',
   'worklog.source.idle': 'خمول',
   'worklog.delete.retry': 'حاول مرة أخرى',
+  'worklog.sessions.empty': 'لا توجد جلسات تركيز بعد. ابدأ جلسة من مشهد، أو سجّل واحدة أعلاه.',
+  'worklog.sessions.editedAfterWindow': 'عُدّلت بعد نافذة السبعة أيام',
 }

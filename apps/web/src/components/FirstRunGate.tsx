@@ -39,7 +39,7 @@ export function FirstRunScreen({
   onDone: () => void
   locale?: string
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const [keep, setKeep] = useState(status.hasExistingData)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

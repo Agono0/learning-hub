@@ -18,10 +18,12 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_s3_worklog } from '@learning-hub/core/i18n/catalogs/lanes/s3-worklog'
 
 registerLaneCatalogs({
+  'a16-destructive': en_a16_destructive,
   'failure-what': en_failure_what,
   's3-worklog': en_s3_worklog,
 })

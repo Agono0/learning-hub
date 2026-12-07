@@ -20,6 +20,7 @@ import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
+import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
 export interface PreReviewSnapshot {
@@ -101,7 +102,7 @@ export function getFsrsStatus(opts: { deckId?: number; db?: LearningHubDB } = {}
 } {
   const database = opts.db ?? getDb()
   const settings = database.select().from(userSettings).limit(1).get()
-  let desiredRetention = settings?.desiredRetention ?? 0.9
+  let desiredRetention = settings?.desiredRetention ?? FSRS_DEFAULT_RETENTION
   let customWeights: number[] | null = settings?.fsrsWeights ?? null
 
   if (opts.deckId !== undefined) {
@@ -171,7 +172,7 @@ export async function optimizeAndPersistFsrs(
     .from(userSettings)
     .where(eq(userSettings.id, 'default'))
     .get()
-  const globalRetention = settingsRow?.desiredRetention ?? 0.9
+  const globalRetention = settingsRow?.desiredRetention ?? FSRS_DEFAULT_RETENTION
   const clampedRetention =
     opts.desiredRetention !== undefined && opts.desiredRetention !== null
       ? Math.max(0.5, Math.min(0.97, opts.desiredRetention))

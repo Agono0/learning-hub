@@ -3,6 +3,8 @@
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, Plus, Trash2, X } from 'lucide-react'
+import { ReadGate } from '@/components/ReadGate'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, TextField, Toggle } from '@/ui'
 
@@ -29,6 +31,7 @@ export interface AllowlistPreset {
  * button. SSR renders the empty frame honestly — data arrives via useQuery.
  */
 export function MaxFocusAllowlistEditor() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [editingId, setEditingId] = useState<number | null>(null)
   const [draft, setDraft] = useState<{
@@ -133,46 +136,50 @@ export function MaxFocusAllowlistEditor() {
         </p>
       )}
 
-      {presets.isLoading ? (
-        <p className="text-xs text-tertiary">Loading presets…</p>
-      ) : rows.length === 0 ? (
-        <p className="text-xs text-tertiary">No presets yet — create one below.</p>
-      ) : (
-        <ul className="space-y-1">
-          {rows.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                {p.name}
-                {p.isDefault && (
-                  <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
-                    default
+      <ReadGate
+        query={presets}
+        what={t('failure.what.allowlistPresets')}
+        skeleton={<p className="text-xs text-tertiary">{t('focus.allowlist.loading')}</p>}
+        isEmpty={(answer) => answer.allowlists.length === 0}
+        empty={<p className="text-xs text-tertiary">{t('focus.allowlist.empty')}</p>}
+      >
+        {(answer) => (
+          <ul className="space-y-1">
+            {answer.allowlists.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
+                  {p.name}
+                  {p.isDefault && (
+                    <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
+                      default
+                    </span>
+                  )}
+                  <span className="ms-2 text-xs text-tertiary">
+                    {p.domains.length} domains · {p.apps.length} apps
                   </span>
-                )}
-                <span className="ms-2 text-xs text-tertiary">
-                  {p.domains.length} domains · {p.apps.length} apps
                 </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-1">
-                <Button
-                  variant="ghost"
-                  className="px-2 py-1 text-xs"
-                  onClick={() => beginEdit(p)}
-                  aria-label={`Edit preset ${p.name}`}
-                >
-                  Edit
-                </Button>
-                <IconButton
-                  label={`Delete preset ${p.name}`}
-                  className="text-tertiary hover:text-danger-text"
-                  onClick={() => remove.mutate(p.id)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </IconButton>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+                <span className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    className="px-2 py-1 text-xs"
+                    onClick={() => beginEdit(p)}
+                    aria-label={`Edit preset ${p.name}`}
+                  >
+                    Edit
+                  </Button>
+                  <IconButton
+                    label={`Delete preset ${p.name}`}
+                    className="text-tertiary hover:text-danger-text"
+                    onClick={() => remove.mutate(p.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </IconButton>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ReadGate>
 
       {/* Create flow — one input + one primary action. */}
       <div className="flex gap-2">
@@ -181,7 +188,8 @@ export function MaxFocusAllowlistEditor() {
           placeholder="New preset name…"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          lang="en" aria-label="New allowlist preset name"
+          lang="en"
+          aria-label={t('focus.allowlist.nameLabel')}
         />
         <Button
           variant="primary"
@@ -211,7 +219,8 @@ export function MaxFocusAllowlistEditor() {
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
-                lang="en" aria-label="Add an allowed domain"
+                lang="en"
+                aria-label={t('focus.allowlist.addDomainLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addDomain}>
                 <Plus className="h-3.5 w-3.5" /> Add
@@ -250,7 +259,8 @@ export function MaxFocusAllowlistEditor() {
                 value={appInput}
                 onChange={(e) => setAppInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
-                lang="en" aria-label="Add an allowed desktop app"
+                lang="en"
+                aria-label={t('focus.allowlist.addAppLabel')}
               />
               <Button variant="ghost" className="text-xs" onClick={addApp}>
                 <Plus className="h-3.5 w-3.5" /> Add

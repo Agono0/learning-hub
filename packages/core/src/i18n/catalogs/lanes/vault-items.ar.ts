@@ -67,6 +67,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.history.noAccess': 'لا يمكنك رؤية هذا العنصر',
   'vaultitems.history.unavailable': 'ليست على هذا الجهاز بعد',
   'vaultitems.history.queued': 'ستُنزَّل عند عودتك إلى الاتصال',
+  'vaultitems.history.localOnly': 'لم يجب الخادم، فهذه النسخة المحفوظة على هذا الجهاز',
   'vaultitems.history.badSignature': 'توقيع هذه النسخة لا يطابق، فمؤلفها غير موثّق',
   'vaultitems.history.formerMember': 'عضو سابق',
   'vaultitems.history.limit.dropped': 'النسخة التي حذفها العدّ ذهبت ولا سبيل إلى إرجاعها.',

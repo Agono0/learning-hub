@@ -10,7 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "c4-focus-scene": {
+    "c4.failure.retry": "Try again",
     "c4.immersive.idle": "The scene starts when a block runs. Nothing plays now.",
+    "c4.immersive.loadFailed": "The scene could not be loaded.",
     "c4.immersive.noScene": "No scene is chosen on this device yet. Choose one on the scene page.",
     "c4.immersive.off": "The scene is off on this page. Turn it on to play it during a block.",
     "c4.immersive.open": "Open the full scene",
@@ -76,6 +78,7 @@ registerLaneCatalogs({
     "c4.scene.window.now": "Now: {window}",
     "c4.scene.window.variantNone": "This scene has one face, so it looks the same at any hour.",
     "focScene.handoff.current": "Scene: {name}",
+    "focScene.handoff.failed": "The scene could not be loaded.",
     "focScene.handoff.none": "No scene chosen on this device yet.",
   },
 })

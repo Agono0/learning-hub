@@ -27,6 +27,7 @@ import { Button, Callout, EmptyState, PageHeader, TextField, Toggle } from '@/ui
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
 import '../inbox-lane-catalogs'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =
@@ -50,6 +51,7 @@ const fillClass = (level: string) =>
   level === 'limit' ? 'bg-rose-500' : level === 'warning' ? 'bg-amber-500' : 'bg-emerald-500'
 
 export default function InboxAutomationPage() {
+  const { ask, confirmDialog } = useConfirm()
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const qc = useQueryClient()
@@ -164,7 +166,16 @@ export default function InboxAutomationPage() {
                     variant="ghost"
                     className="text-rose-500"
                     aria-label={t('l6.automation.deletePattern')}
-                    onClick={() => remove.mutate(p.id)}
+                    onClick={() => {
+                      void ask({
+                        title: t('destructive.capture.autoTag.title'),
+                        confirmLabel: t('destructive.confirm.delete'),
+                        cancelLabel: t('destructive.confirm.cancel'),
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) remove.mutate(p.id)
+                      })
+                    }}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
@@ -308,6 +319,7 @@ export default function InboxAutomationPage() {
           )}
         </section>
       </div>
+      {confirmDialog}
     </MotionSurface>
   )
 }

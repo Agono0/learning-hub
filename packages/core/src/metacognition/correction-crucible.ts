@@ -1,6 +1,7 @@
 import type { TrialMetacognitiveRecord } from './hypercorrection-engine'
 
 import type { CorrectionTrial, RelearnCandidate, RelearnPriorityItem } from './correction-crucible.schema'
+import { isCorrectGrade } from '../grades'
 export type { CorrectionTrial, RelearnCandidate, RelearnPriorityItem } from './correction-crucible.schema'
 
 /**
@@ -51,7 +52,7 @@ export interface RevlogTrialRow {
 export function toTrialMetacognitiveRecords(rows: RevlogTrialRow[]): TrialMetacognitiveRecord[] {
   return rows.map((r) => {
     const confidence = confidenceToForecast(r.confidence)
-    const isCorrect = r.rating >= 3
+    const isCorrect = isCorrectGrade(r.rating)
     return {
       itemId: `card_${r.cardId}`,
       selectedOptionId: 'recall_attempt',
@@ -79,7 +80,7 @@ export function correctionTrialsFromRows(rows: RevlogTrialRow[]): {
   const armed = new Map<number, StoredConfidence>()
 
   for (const r of chronological) {
-    const correct = r.rating >= 3
+    const correct = isCorrectGrade(r.rating)
     const pending = armed.get(r.cardId)
     if (pending !== undefined && correct) {
       corrections.push({

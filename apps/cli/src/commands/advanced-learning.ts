@@ -27,6 +27,7 @@ import {
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
+  RELEARNING_DECAY_LAMBDA,
   calibrateFSRSDifficulty,
 } from '@learning-hub/core/successive-relearning/successive-relearning-engine'
 import {
@@ -230,8 +231,8 @@ export function relearningCommand(args: string[]): void {
   const trials = numFlag(parseFlag(args, '--trials'), '--trials', 3)
 
   const savings = calculateEbbinghausSavings(initial, relearn)
-  const retention = predictRetentionAtDays(0.08, days)
-  const fsrsStability = calibrateFSRSStability(0.08)
+  const retention = predictRetentionAtDays(RELEARNING_DECAY_LAMBDA, days)
+  const fsrsStability = calibrateFSRSStability(RELEARNING_DECAY_LAMBDA)
   const fsrsDifficulty = calibrateFSRSDifficulty(trials, 1)
 
   console.log('\n📈 Successive Relearning & Ebbinghaus Savings Diagnostic')

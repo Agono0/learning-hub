@@ -15,7 +15,18 @@ import { actorPreferences } from '../schema'
 import { withTransaction } from '../transaction'
 
 /** The setting ids this table holds. Anything else is refused before it reaches storage. */
-export const ACTOR_PREFERENCE_KEYS = ['theme', 'hapticsEnabled', 'sidebarCollapsedGroups'] as const
+export const ACTOR_PREFERENCE_KEYS = [
+  'theme',
+  'hapticsEnabled',
+  'sidebarCollapsedGroups',
+  /**
+   * How many versions one vault item keeps (ENC-1079 rule 7). It lives here, beside the other
+   * per-actor settings, because the count is enforced where the versions are stored: a route that
+   * read the count from a request body would let a client keep any number it liked by asking.
+   * `packages/db/src/repos/vault-versions.ts` owns the clamp and the refusal that says why.
+   */
+  'vault.history.limit',
+] as const
 
 export type ActorPreferenceKey = (typeof ACTOR_PREFERENCE_KEYS)[number]
 

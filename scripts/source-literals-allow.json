@@ -1,10 +1,5 @@
 [
   {
-    "file": "apps/web/app/focus/page.tsx",
-    "text": "console.warn('Native focus watchdog apply note:', err)",
-    "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
-  },
-  {
     "file": "apps/web/src/lib/api.ts",
     "text": "This route does not accept keys",
     "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. It moved here from `auth.ts` when the refusal moved to the end of the request (#5718): a route that names no capability is refused by `withRoute` after the handler returns."
