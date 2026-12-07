@@ -27,6 +27,5 @@
   "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts:s4.el.analytics.heatmap.label": "hardcoded-quantity: \"30\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/s5-reading-callers.ts:s5.reading-callers.error.code.file_too_large": "hardcoded-quantity: \"50\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/s5-reading-callers.ts:s5.reading-callers.error.code.invalid_snooze": "hardcoded-quantity: \"7\" written into the sentence",
-  "packages/core/src/i18n/catalogs/lanes/s5-rv5y-reading.ts:s5rv5y.tools.regionPage": "hardcoded-quantity: \"4\" written into the sentence",
-  "packages/core/src/i18n/catalogs/lanes/s6d-page-shell.ts:s6d.split.refused.too-many-sections": "hardcoded-quantity: \"50\" written into the sentence"
+  "packages/core/src/i18n/catalogs/lanes/s5-rv5y-reading.ts:s5rv5y.tools.regionPage": "hardcoded-quantity: \"4\" written into the sentence"
 }

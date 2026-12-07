@@ -73,7 +73,7 @@ export const en: Record<string, string> = {
   's6d.split.commit': 'Split',
   's6d.split.done': '{count, plural, one {Created # page} other {Created # pages}}',
   's6d.split.refused.no-sections': 'There is no heading at that level.',
-  's6d.split.refused.too-many-sections': 'That would create more than 50 pages.',
+  's6d.split.refused.too-many-sections': 'That would create more than {max} pages.',
   's6d.extract.title': 'Extract selection',
   's6d.extract.mode.link': 'Replace it with a link',
   's6d.extract.mode.embed': 'Replace it with an embed',
