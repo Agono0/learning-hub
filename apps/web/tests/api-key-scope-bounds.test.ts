@@ -222,3 +222,20 @@ describe('a page:read key cannot read a workspace log through its owner seat', (
     expect(res.status).toBe(200)
   })
 })
+
+describe('a page:read key on a family with no local wrapper', () => {
+  // The control for the nearby seam: this family passes its capability straight to `lib/auth`, so the
+  // read is granted and the write refused by the same scope map. If this pair ever answers alike, the
+  // scope map changed, not the nearby wrapper.
+  it('reads notes and is refused creating one', async () => {
+    const notes = await import('@/server/handlers/notes/route')
+    const read = await notes.GET(asKey(pageKey, '/api/notes'))
+    expect(read.status, 'GET /api/notes').toBe(200)
+
+    const write = await notes.POST(
+      asKey(pageKey, '/api/notes', { method: 'POST', body: { title: 'draft' } }),
+    )
+    expect(write.status, 'POST /api/notes').toBe(403)
+    expect(await code(write)).toBe('capability_missing')
+  })
+})

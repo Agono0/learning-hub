@@ -88,6 +88,16 @@ export const PATCH = withRoute(async (req: Request) => {
   // A person editing their own principal row is a member write: without it the owner has to set
   // every member's handle and address by hand on a screen built to manage members.
   const principal = requirePrincipal(req, { allowMember: true })
+  // A key authenticates reads within its scopes; it does not change the identity behind it. The
+  // handle and address written below are the account's own name, so a key answers `session_required`
+  // here, the same rule the api-keys routes hold.
+  if (principal.via === 'api_key')
+    throw new ApiError(
+      403,
+      'A key cannot change the account it belongs to. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
   const body = await readJson(req, bodySchema)
   // The workspace id is what the caller names, not proof they belong to it. `requireWorkspaceMember`
   // is that proof for a session, and it also refuses a key pointed outside its pinned workspace.
