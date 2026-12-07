@@ -535,9 +535,11 @@ async function getCollaborativeScenarios(
 /** POST /cognitive/collaborative/partner — generate automated Socratic peer response turn */
 async function postCollaborativePartner(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, collaborativePartnerBodySchema)
-  const scenario =
-    CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_COLLABORATIVE_SCENARIOS,
+    body.scenarioId,
+    'collaborative scenario',
+  )
   const peerTurn = generateCollaborativePeerTurn(scenario, body.learnerTurnText, body.turnIndex)
   sendJson(res, 200, {
     ok: true,
@@ -550,9 +552,11 @@ async function postCollaborativePartner(req: IncomingMessage, res: ServerRespons
 /** POST /cognitive/collaborative/evaluate — evaluate collaborative discourse (TDI, EED, SCR, CEI) */
 async function postCollaborativeEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, collaborativeEvaluateBodySchema)
-  const scenario =
-    CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_COLLABORATIVE_SCENARIOS,
+    body.scenarioId,
+    'collaborative scenario',
+  )
   const evaluation = evaluateCollaborativeDiscourse(scenario, body as DiscourseSubmission)
   sendJson(res, 200, {
     ok: true,
@@ -565,9 +569,11 @@ async function postCollaborativeEvaluate(req: IncomingMessage, res: ServerRespon
 /** POST /cognitive/collaborative/deck — generate calibrated FSRS-6 review deck */
 async function postCollaborativeDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, collaborativeDeckBodySchema)
-  const scenario =
-    CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_COLLABORATIVE_SCENARIOS,
+    body.scenarioId,
+    'collaborative scenario',
+  )
   const dummySubmission: DiscourseSubmission = {
     scenarioId: scenario.id,
     learnerInitialPosition: 'Optimal initial positioning.',
@@ -627,9 +633,11 @@ async function postSystemDynamicsSimulate(
   res: ServerResponse,
 ): Promise<void> {
   const body = await readJson(req, systemDynamicsSimulateBodySchema)
-  const scenario =
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+    body.scenarioId,
+    'system dynamics scenario',
+  )
   const simulationRun = runEulerSimulation(scenario, body.stepsCount, body.dt, {
     flowRateMultipliers: body.policyMultipliers,
   })
@@ -648,9 +656,11 @@ async function postSystemDynamicsEvaluate(
   res: ServerResponse,
 ): Promise<void> {
   const body = await readJson(req, systemDynamicsEvaluateBodySchema)
-  const scenario =
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+    body.scenarioId,
+    'system dynamics scenario',
+  )
   const evaluation = evaluateLearnerModel(scenario, body as LearnerModelHypothesis)
   sendJson(res, 200, {
     ok: true,
@@ -663,9 +673,11 @@ async function postSystemDynamicsEvaluate(
 /** POST /cognitive/system-dynamics/deck — generate calibrated FSRS-6 review deck */
 async function postSystemDynamicsDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, systemDynamicsDeckBodySchema)
-  const scenario =
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+    body.scenarioId,
+    'system dynamics scenario',
+  )
   const mockEvaluation = {
     sfdr: body.sdiBaseline,
     flia: body.sdiBaseline,

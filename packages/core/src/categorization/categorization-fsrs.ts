@@ -21,52 +21,58 @@
  * 6. Dual-System Arbitration (explicit verbal rule vs procedural intuition)
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing in the tree ever parsed them - every
+// consumer takes the type, and the builders below return values that already satisfy it -
+// so they are plain types now and this module no longer pulls the validator into the
+// graph of anything that imports it. The bounds the schemas carried are kept as comments.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** The six cognitive dimensions a categorization flashcard drills. */
+export type CategorizationCardType =
+  | 'prototype_abstraction'
+  | 'exemplar_exception'
+  | 'typicality_gradient'
+  | 'attention_strategy'
+  | 'boundary_fuzziness'
+  | 'dual_system_arbitration'
 
-export const categorizationCardTypeSchema = z.enum([
-  'prototype_abstraction',
-  'exemplar_exception',
-  'typicality_gradient',
-  'attention_strategy',
-  'boundary_fuzziness',
-  'dual_system_arbitration',
-])
-export type CategorizationCardType = z.infer<typeof categorizationCardTypeSchema>
+/** One calibration flashcard: a stimulus question, its answer, and the FSRS-6 parameters it starts from. */
+export interface CategorizationFlashcard {
+  id: string
+  cardType: CategorizationCardType
+  front: string
+  back: string
+  explanation: string
+  stimulusId?: string
+  targetCategory?: string
+  fsrsParameters: {
+    /** Initial stability in days; positive. */
+    stability: number
+    /** FSRS difficulty, 1-10. */
+    difficulty: number
+    /** Retrievability target, 0.7-0.99. Builders set 0.9. */
+    retrievabilityTarget: number
+  }
+  tags: string[]
+}
 
-export const categorizationFlashcardSchema = z.object({
-  id: z.string(),
-  cardType: categorizationCardTypeSchema,
-  front: z.string(),
-  back: z.string(),
-  explanation: z.string(),
-  stimulusId: z.string().optional(),
-  targetCategory: z.string().optional(),
-  fsrsParameters: z.object({
-    stability: z.number().positive(), // in days
-    difficulty: z.number().min(1).max(10), // FSRS difficulty 1-10
-    retrievabilityTarget: z.number().min(0.7).max(0.99).default(0.9),
-  }),
-  tags: z.array(z.string()),
-})
-export type CategorizationFlashcard = z.infer<typeof categorizationFlashcardSchema>
-
-export const enhancedCategorizationDeckSchema = z.object({
-  deckId: z.string(),
-  setId: z.string(),
-  setTitle: z.string(),
-  generatedAt: z.string(),
-  criBaseline: z.number().min(0).max(100),
-  cardCount: z.number().int(),
-  cards: z.array(categorizationFlashcardSchema),
-  fsrsSummary: z.object({
-    meanStabilityDays: z.number(),
-    meanDifficulty: z.number(),
-    hardestCardId: z.string(),
-  }),
-})
-export type EnhancedCategorizationDeck = z.infer<typeof enhancedCategorizationDeckSchema>
+/** A generated deck: the flashcards plus the FSRS-6 summary a study session reads. */
+export interface EnhancedCategorizationDeck {
+  deckId: string
+  setId: string
+  setTitle: string
+  generatedAt: string
+  /** Calibration-ratio index baseline, 0-100. */
+  criBaseline: number
+  cardCount: number
+  cards: CategorizationFlashcard[]
+  fsrsSummary: {
+    meanStabilityDays: number
+    meanDifficulty: number
+    hardestCardId: string
+  }
+}
 
 // ── FSRS-6 Parameter Calibration ──────────────────────────────────────────────
 

@@ -1,18 +1,15 @@
 /**
- * Schemas and validators for `index` — split out so importing the
- * logic does not pull zod into every route that reaches it.
+ * Validators and types for `index` — split out so importing the logic does not pull zod
+ * into every route that reaches it. The one schema this file held became the
+ * `BreathingProtocol` union in #2089; the validators below are the behaviour and stay.
  */
-import { z } from 'zod'
 import type { BreathCycleState, BreathingPhaseConfig } from './index'
 
-export const breathingProtocolSchema = z.enum([
-  'resonance_0_1hz', // 6.0 breaths/min (0.1 Hz) - maximum baroreflex resonance
-  'calm_parasympathetic', // 4.8 breaths/min (4s in, 7s out, 1s rest) - vagal nerve activation
-  'box_focus', // 4-4-4-4 (4s in, 4s hold, 4s out, 4s hold) - tactical focus
-  'energizing_gamma', // 8.0 breaths/min (3.5s in, 4.0s out) - alerting & attention reset
-])
-
-export type BreathingProtocol = z.infer<typeof breathingProtocolSchema>
+export type BreathingProtocol =
+  | 'resonance_0_1hz' // 6.0 breaths/min (0.1 Hz) - maximum baroreflex resonance
+  | 'calm_parasympathetic' // 4.8 breaths/min (4s in, 7s out, 1s rest) - vagal nerve activation
+  | 'box_focus' // 4-4-4-4 (4s in, 4s hold, 4s out, 4s hold) - tactical focus
+  | 'energizing_gamma' // 8.0 breaths/min (3.5s in, 4.0s out) - alerting and attention reset
 
 export const BREATHING_PROTOCOLS: Record<BreathingProtocol, BreathingPhaseConfig> = {
   resonance_0_1hz: {

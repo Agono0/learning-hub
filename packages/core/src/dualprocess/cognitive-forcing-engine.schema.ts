@@ -2,104 +2,89 @@
  * Schemas and validators for `cognitive-forcing-engine` — split out so importing the
  * logic does not pull zod into every route that reaches it.
  */
-import { z } from 'zod'
 import { CANONICAL_COGNITIVE_BIAS_CATALOG } from './content'
 import type { FSRSDebiasingCard } from './cognitive-forcing-engine'
 
-export const MindSystemSchema = z.enum([
-  'autonomous_mind', // System 1: heuristic, associative, effortless, rapid
-  'algorithmic_mind', // System 2: cognitive decoupling, hypothetical simulation, rule application
-  'reflective_mind', // System 2: epistemic vigilance, cognitive override, rationality dispositions
-])
+export type MindSystem =
+  | 'autonomous_mind' // System 1: heuristic, associative, effortless, rapid
+  | 'algorithmic_mind' // System 2: cognitive decoupling, hypothetical simulation, rule application
+  | 'reflective_mind' // System 2: epistemic vigilance, cognitive override, rationality dispositions
 
-export type MindSystem = z.infer<typeof MindSystemSchema>
+export type CognitiveBiasType =
+  | 'premature_closure' // Ceasing diagnostic enquiry once a plausible answer is reached
+  | 'anchoring_adjustment' // Disproportionate reliance on initial presentation data
+  | 'search_satisficing' // Settling on the first acceptable solution found, ignoring superior ones
+  | 'confirmation_bias' // Seeking confirmatory cues while ignoring contradictory anomalies
+  | 'availability_heuristic' // Overestimating diagnoses recently seen or emotionally vivid
+  | 'base_rate_neglect' // Ignoring prior frequency in favour of salient descriptive traits
+  | 'framing_effect' // Divergent conclusions from how the same data is presented
 
-export const CognitiveBiasTypeSchema = z.enum([
-  'premature_closure', // Ceasing diagnostic enquiry once a plausible answer is reached
-  'anchoring_adjustment', // Disproportionate reliance on initial presentation data
-  'search_satisficing', // Settling on the first acceptable solution found, ignoring superior ones
-  'confirmation_bias', // Actively seeking confirmatory cues while ignoring contradictory anomalies
-  'availability_heuristic', // Overestimating probability of diagnoses recently seen or emotionally vivid
-  'base_rate_neglect', // Ignoring prior statistical frequency in favor of salient descriptive traits
-  'framing_effect', // Reaching divergent conclusions based on how data is semantically presented
-])
+export type CognitiveForcingFunctionType =
+  | 'universal_pause' // Mandatory 5-second metacognitive timeout: "What else could this be?"
+  | 'differential_divergence' // At least 3 distinct competing causes
+  | 'disconfirmation_crucible' // Deliberate search for anomalies that falsify the working hypothesis
+  | 'base_rate_recalibration' // Explicit Bayes prior against likelihood ratio
+  | 'devils_advocate_inversion' // Arguing why the leading diagnosis is fatal or invalid
 
-export type CognitiveBiasType = z.infer<typeof CognitiveBiasTypeSchema>
+export interface DiagnosticHypothesis {
+  id: string
+  name: string
+  systemicMechanism: string
+  /** Base rate P(H), 0-1. */
+  priorProbability: number
+  confirmatoryFeatures: string[]
+  contradictoryAnomalies: string[]
+  lethalityOrRiskTier: 'catastrophic' | 'critical' | 'moderate' | 'benign'
+  /** Builders set false. */
+  isTargetOptimalSolution: boolean
+}
 
-export const CognitiveForcingFunctionTypeSchema = z.enum([
-  'universal_pause', // Mandatory 5-second metacognitive timeout: "What else could this be?"
-  'differential_divergence', // Generation of at least 3 distinct competing pathophysiological/systemic causes
-  'disconfirmation_crucible', // Deliberate search for anomalies that falsify the preferred working hypothesis
-  'base_rate_recalibration', // Explicit calculation of Bayes prior vs likelihood ratio
-  'devils_advocate_inversion', // Arguing why the leading diagnosis is completely fatal or invalid
-])
+export interface CognitiveForcingStep {
+  id: string
+  type: CognitiveForcingFunctionType
+  title: string
+  instruction: string
+  forcingQuestion: string
+  targetBiasMitigated: CognitiveBiasType
+  /** Builders set 4. */
+  minimumExecutionSeconds: number
+}
 
-export type CognitiveForcingFunctionType = z.infer<typeof CognitiveForcingFunctionTypeSchema>
+export interface DiagnosticScenario {
+  id: string
+  domain: 'emergency_medicine' | 'distributed_systems' | 'macro_finance' | 'gpu_architecture'
+  title: string
+  leadPresenterNarrative: string
+  initialSalientData: string[]
+  vividHeuristicTrapDescription: string
+  defaultSystem1DiagnosisId: string
+  subtleAnomalies: string[]
+  hypotheses: DiagnosticHypothesis[]
+  cognitiveForcingSteps: CognitiveForcingStep[]
+  authoritativeResolution: string
+  epistemicTakeaway: string
+}
 
-export const DiagnosticHypothesisSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  systemicMechanism: z.string(),
-  priorProbability: z.number().min(0).max(1), // Base rate P(H)
-  confirmatoryFeatures: z.array(z.string()),
-  contradictoryAnomalies: z.array(z.string()),
-  lethalityOrRiskTier: z.enum(['catastrophic', 'critical', 'moderate', 'benign']),
-  isTargetOptimalSolution: z.boolean().default(false),
-})
-
-export type DiagnosticHypothesis = z.infer<typeof DiagnosticHypothesisSchema>
-
-export const CognitiveForcingStepSchema = z.object({
-  id: z.string(),
-  type: CognitiveForcingFunctionTypeSchema,
-  title: z.string(),
-  instruction: z.string(),
-  forcingQuestion: z.string(),
-  targetBiasMitigated: CognitiveBiasTypeSchema,
-  minimumExecutionSeconds: z.number().default(4),
-})
-
-export type CognitiveForcingStep = z.infer<typeof CognitiveForcingStepSchema>
-
-export const DiagnosticScenarioSchema = z.object({
-  id: z.string(),
-  domain: z.enum([
-    'emergency_medicine',
-    'distributed_systems',
-    'macro_finance',
-    'gpu_architecture',
-  ]),
-  title: z.string(),
-  leadPresenterNarrative: z.string(),
-  initialSalientData: z.array(z.string()),
-  vividHeuristicTrapDescription: z.string(),
-  defaultSystem1DiagnosisId: z.string(),
-  subtleAnomalies: z.array(z.string()),
-  hypotheses: z.array(DiagnosticHypothesisSchema),
-  cognitiveForcingSteps: z.array(CognitiveForcingStepSchema),
-  authoritativeResolution: z.string(),
-  epistemicTakeaway: z.string(),
-})
-
-export type DiagnosticScenario = z.infer<typeof DiagnosticScenarioSchema>
-
-export const DualProcessSessionMetricsSchema = z.object({
-  scenarioId: z.string(),
-  system1InitialDiagnosisId: z.string(),
-  system1DecisionLatencyMs: z.number(),
-  system1InitialConfidence: z.number().min(0).max(1),
-  completedForcingStepIds: z.array(z.string()),
-  discoveredAnomalies: z.array(z.string()),
-  system2FinalDiagnosisId: z.string(),
-  system2FinalConfidence: z.number().min(0).max(1),
-  reflectiveOverrideOccurred: z.boolean(),
-  cognitiveDecouplingScore: z.number().min(0).max(1),
-  biasVulnerabilityScore: z.number().min(0).max(1),
-  reflectiveMindIndex: z.number().min(0).max(1),
-  diagnosticAccuracyAchieved: z.boolean(),
-})
-
-export type DualProcessSessionMetrics = z.infer<typeof DualProcessSessionMetricsSchema>
+export interface DualProcessSessionMetrics {
+  scenarioId: string
+  system1InitialDiagnosisId: string
+  system1DecisionLatencyMs: number
+  /** 0-1. */
+  system1InitialConfidence: number
+  completedForcingStepIds: string[]
+  discoveredAnomalies: string[]
+  system2FinalDiagnosisId: string
+  /** 0-1. */
+  system2FinalConfidence: number
+  reflectiveOverrideOccurred: boolean
+  /** 0-1. */
+  cognitiveDecouplingScore: number
+  /** 0-1. */
+  biasVulnerabilityScore: number
+  /** 0-1. */
+  reflectiveMindIndex: number
+  diagnosticAccuracyAchieved: boolean
+}
 
 export function generateFSRSDebiasingDeck(scenario: DiagnosticScenario): FSRSDebiasingCard[] {
   const cards: FSRSDebiasingCard[] = []
