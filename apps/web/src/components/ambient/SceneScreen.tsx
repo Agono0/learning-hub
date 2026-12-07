@@ -78,6 +78,8 @@ const PRESET_FOCUS_MINUTES: Record<string, number | undefined> = {
 const CONTROLS_HIDE_MS = 5000
 /** The scene length used when the scene is open-ended (`flow`) or has no length of its own. */
 const DEFAULT_SESSION_MINUTES = 25
+/** The master volume the unmute control restores when the scene itself stores none. */
+const UNMUTED_MASTER_VOLUME = 0.5
 /** How long the end control stays armed before it goes back to "End session". */
 const END_ARM_MS = 5000
 
@@ -135,6 +137,9 @@ export function SceneScreen({
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
+  // Whether this browser can go fullscreen at all. Read after mount, never assumed: a webview
+  // without the API must not draw a control that cannot act.
+  const [canFullscreen, setCanFullscreen] = useState(false)
   const [muted, setMuted] = useState(scene.mixer.masterVolume === 0)
   const [announcement, setAnnouncement] = useState('')
   const [extendOpen, setExtendOpen] = useState(false)
@@ -203,14 +208,42 @@ export function SceneScreen({
 
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
+  /**
+   * The mixer the scene's sounds start with: the scene's own, at the volume this screen's mute
+   * control set. Handing the audio control the scene's stored mixer instead lost the tap - a fresh
+   * scene stores 0, so unmuting and then starting the sounds came back silent while the button
+   * said "Mute". Memoised because the audio control restarts on a new object.
+   */
+  const audioMixer = useMemo(
+    () => ({
+      ...scene.mixer,
+      masterVolume: muted ? 0 : scene.mixer.masterVolume || UNMUTED_MASTER_VOLUME,
+    }),
+    [scene.mixer, muted],
+  )
+
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
       void document.exitFullscreen()
-      setFullscreen(false)
-    } else {
-      void document.documentElement.requestFullscreen()
-      setFullscreen(true)
+      return
     }
+    // The button's state follows the browser (`fullscreenchange` below), never the tap, so a
+    // request the platform refuses cannot leave a control claiming the screen is full.
+    const request = document.documentElement.requestFullscreen?.()
+    if (request !== undefined) void request.catch(() => setFullscreen(false))
+  }, [])
+
+  // Fullscreen is the browser's to give. Some Android webviews answer neither way, so the control
+  // is drawn only where the API exists, and its state is re-read from the document instead of
+  // being remembered from the last tap.
+  useEffect(() => {
+    setCanFullscreen(
+      document.fullscreenEnabled !== false &&
+        typeof document.documentElement.requestFullscreen === 'function',
+    )
+    const sync = () => setFullscreen(document.fullscreenElement !== null)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
   }, [])
 
   const toggleMute = useCallback(() => {
@@ -218,7 +251,7 @@ export function SceneScreen({
       const next = !m
       void ambientEngine.applyMixer({
         ...scene.mixer,
-        masterVolume: next ? 0 : scene.mixer.masterVolume || 0.5,
+        masterVolume: next ? 0 : scene.mixer.masterVolume || UNMUTED_MASTER_VOLUME,
       })
       announce(next ? t('ambient.screen.mixerMuted') : t('ambient.screen.mixerUnmuted'))
       return next
@@ -477,13 +510,17 @@ export function SceneScreen({
         </p>
       )}
 
-      {/* Controls: fade out after 5 s idle, return on any activity. */}
+      {/* Controls: fade out after 5 s idle, return on any activity. The row is the screen's only
+          way to act, so it paints above every scene layer (the face box sits at z-10, the quality
+          notice at z-80 is pointer-events-none). A layer over this row made all five controls look
+          live and do nothing. */}
       <div
-        className={`absolute inset-x-0 bottom-6 flex justify-center gap-2 transition-opacity duration-500 ${
+        data-scene-controls
+        className={`absolute inset-x-0 bottom-6 z-[55] flex justify-center gap-2 transition-opacity duration-500 ${
           controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        {(layout === 'full' || moreOpen) && <SceneAudioControl mixer={scene.mixer} />}
+        {(layout === 'full' || moreOpen) && <SceneAudioControl mixer={audioMixer} />}
         {(
           [
             {
@@ -509,6 +546,7 @@ export function SceneScreen({
               icon: fullscreen ? Minimize : Maximize,
               onClick: toggleFullscreen,
               extra: true,
+              needsFullscreen: true,
             },
             {
               label: t('ambient.screen.session.extend'),
@@ -531,6 +569,9 @@ export function SceneScreen({
           ] as const
         )
           .filter((item) => !('extra' in item) || !item.extra || layout === 'full' || moreOpen)
+          // A control the platform cannot honour is not drawn at all (no fullscreen API in this
+          // webview), rather than drawn live and doing nothing.
+          .filter((item) => !('needsFullscreen' in item) || !item.needsFullscreen || canFullscreen)
           .filter(
             (item) =>
               !('onlyWithSession' in item) ||
