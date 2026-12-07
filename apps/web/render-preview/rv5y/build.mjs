@@ -29,11 +29,11 @@ const args = Object.fromEntries(
   }),
 )
 
-/** The four surfaces this slice owns, each mounted from the file the route itself renders. */
+/** The three surfaces this slice still owns, each mounted from the file the route itself renders.
+ * `/reading/tools` is gone from the app, so its harness entry went with it. */
 const SURFACES = {
   reading: { file: 'app/reading/page.tsx', name: 'Page', kind: 'default' },
   highlights: { file: 'app/reading/highlights/page.tsx', name: 'Page', kind: 'default' },
-  tools: { file: 'app/reading/tools/page.tsx', name: 'Page', kind: 'default' },
   book: {
     file: 'app/reading/book/[id]/ReaderBookRoute.tsx',
     name: 'ReaderBookRoute',
