@@ -63,6 +63,51 @@ const HANDLER = /^export (?:const|async function) (GET|POST|PATCH|PUT|DELETE)\b/
 /** Where a workspace id comes from the request. */
 const READS_REQUEST = /readQuery\(|readJson\(|searchParams\.get\(|query\.parse\(|ctx\.params/
 
+/** Local names bound to the parsed body or query in one handler block. */
+function requestBindings(block: string): string[] {
+  const names: string[] = []
+  for (const m of block.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:await\s+)?(?:read(?:Json|Query)|query\.parse)\(/g))
+    names.push(m[1] as string)
+  return names
+}
+
+/**
+ * Whether this block takes a workspace id from the request, which is the only thing the rule is
+ * about.
+ *
+ * The id has to be one the caller named: a field of the parsed body or query, a search parameter, or
+ * a route parameter. A workspace id that arrives from a row the route resolved is not the caller
+ * naming a workspace - `resolveShareLink(token)` answers with the link's own workspace, a public
+ * form's row with the form's - and flagging those teaches the wrong shape: the fix for a false
+ * positive is to name where the id came from, and the fix for a real finding is the same, so the
+ * scanner asks the question and answers it from the block.
+ *
+ * A block whose id has no recognisable source keeps the old behaviour and is flagged: unknown
+ * provenance is not proof of innocence, and the shape this replaces was a bare mention of the token.
+ */
+function workspaceIdFromRequest(block: string): boolean {
+  const bindings = requestBindings(block)
+  // Named from the parsed body or query: `const { workspaceId } = readQuery(...)`, `body.workspaceId`.
+  if (/\{[^}]*\bworkspaceId\b[^}]*\}\s*=\s*(?:await\s+)?(?:read(?:Json|Query)|query\.parse)\(/s.test(block)) return true
+  for (const name of bindings)
+    if (new RegExp(`\\b${name}\\.workspaceId\\b`).test(block)) return true
+  // `(await readJson(req, schema)).workspaceId` and `searchParams.get('workspaceId')`: the id is
+  // taken from the parsed request without a local name for the whole body.
+  if (/read(?:Json|Query)\([^;]{0,200}?\)\s*\.workspaceId\b/s.test(block)) return true
+  if (/searchParams\.get\(\s*['"`]workspaceId['"`]/.test(block)) return true
+  if (/\bparams\.workspaceId\b/.test(block)) return true
+  // An id the block derives from the principal itself: `const workspaceId = examDatesWorkspace(principal)`.
+  if (/\bworkspaceId\s*=\s*[A-Za-z_$][\w$]*\(\s*principal\b/.test(block)) return false
+  // Everything else the id is used for has to be a row the route resolved or a value it chose. The
+  // uses this removes name their own source; a bare `workspaceId` that reaches a call, an object or
+  // an argument with no source in the block is still a finding, because an id nobody can point at is
+  // the shape the rule exists to catch.
+  const fromARow =
+    /workspaceId\s*:\s*(?:null|'[^']*'|"[^"]*"|[A-Za-z_$][\w$]*\.workspaceId)(?![\w$])/g
+  const rest = block.replace(fromARow, '')
+  return /(?<![.\w$])workspaceId\s*[:,)]/.test(rest)
+}
+
 export interface Violation {
   file: string
   method: string
@@ -92,8 +137,9 @@ export function scanSeatViolations(files: Record<string, string>): Violation[] {
       const from = starts[s] as number
       const block = lines.slice(from, starts[s + 1]).join('\n')
       if (!READS_REQUEST.test(block)) continue
-      // The id has to reach something: a bare mention in a comment or a schema is not a use.
-      if (!/workspaceId\s*[:,)]/.test(block)) continue
+      // The id has to reach something, and it has to be the caller's: a bare mention in a comment
+      // or a schema is not a use, and an id the route resolved from a row is not a request field.
+      if (!workspaceIdFromRequest(block)) continue
       // Per handler, not per file: `src.includes(c)` let one seat check anywhere in a file
       // discharge every handler in it, which is how a file with one guarded route hid the rest.
       const discharged =

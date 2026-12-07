@@ -412,15 +412,15 @@
       "note": "The file carries its own measurement: measuredAt names the sha and measuredOn the branch. It states where it was measured but not what it counts, which is what this entry adds. The writer is the one baseline in the tree with a --write-baseline command of its own."
     },
     "apps/web/tests/fixtures/workspace-seat-baseline.json": {
-      "quantity": "handler route-methods that read a workspace seat without taking one, one entry per handler and method",
+      "quantity": "handler route-methods that read a workspace id from the request and ask for no seat in it, one entry per handler and method",
       "unit": "entries",
-      "shape": "array",
-      "count": 30,
+      "shape": "entries",
+      "count": 20,
       "compared": "per-entry",
       "measuredBy": "apps/web/tests/workspace-seat-ratchet.test.ts",
-      "command": "bun run --filter @learning-hub/web test:dom",
-      "measured": "2026-12-06",
-      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a new violation and on an entry whose handler is gone, so the list only shrinks."
+      "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts",
+      "measured": "2026-12-07",
+      "note": "20 after the scanner asks where the workspace id came from: it was 54, and 34 of those were the scanner matching the principal's own workspace inside a guard call, a row the route resolved, a literal, or a value derived from the principal. The record is a wrapper, { measuredAt, entries }, not a bare list, so \"array\" did not read it. The file's own measuredAt records the same command with the entries emptied, so the failure diff prints the whole list rather than only the new rows."
     },
     "apps/web/tests/rtl/physical-direction-baseline.json": {
       "quantity": "files holding a physical-direction CSS property, with the count per file",
