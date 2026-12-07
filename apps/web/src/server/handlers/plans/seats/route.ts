@@ -15,7 +15,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const subjects: SeatSubject[] = [
     {
       id: 'local-user',

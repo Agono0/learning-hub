@@ -39,6 +39,5 @@ registerLaneCatalogs({
     "l6c.share.save": "Save to inbox",
     "l6c.share.saved": "Saved. It is in your inbox.",
     "l6c.subtitle": "Save a shared link or text to your inbox, check a scanned code before you open it, and see what waits to send.",
-    "l6c.title": "Share and scan",
   },
 })

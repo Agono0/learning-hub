@@ -73,7 +73,7 @@ describe('Telemetry: Sanitization Helper', () => {
     expect(clean).not.toContain('ghp_1234567890abcdef1234567890abcdef1234')
     expect(clean).toContain('[REDACTED_GH_TOKEN]')
     expect(clean).not.toContain('eyJhbGciOiJIUzI1Ni')
-    expect(clean).toContain('Bearer [REDACTED]')
+    expect(clean).toContain('Bearer [REDACTED_TOKEN]')
   })
 
   it('strips passwords, secrets, and URL auth', () => {
@@ -86,7 +86,10 @@ describe('Telemetry: Sanitization Helper', () => {
     expect(clean).toContain('https://admin:[REDACTED]@db.internal:5432')
   })
 
-  it('normalizes Windows and Unix paths', () => {
+  it('normalizes Windows and Unix paths to the form core writes', () => {
+    // The scrubber moved into core, so the label is core's: `C:\Users\[USER]\` and
+    // `/home/[USER]/`. The proxy used to write `<home>`; one label beats two, and core's is the
+    // one the web seam and the crash contract already assert.
     const winPath = 'at foo (C:\\Users\\alice\\Desktop\\learning-hub\\apps\\web\\main.ts:25:10)'
     const unixPath = 'at bar (/home/bob/work/learning-hub/packages/core/src/index.ts:15:3)'
 
@@ -94,10 +97,10 @@ describe('Telemetry: Sanitization Helper', () => {
     const cleanUnix = sanitizeText(unixPath)
 
     expect(cleanWin).not.toContain('alice')
-    expect(cleanWin).toContain('<home>/Desktop/learning-hub/apps/web/main.ts:25:10')
+    expect(cleanWin).toContain('C:\\Users\\[USER]\\Desktop\\learning-hub\\apps\\web\\main.ts:25:10')
 
     expect(cleanUnix).not.toContain('bob')
-    expect(cleanUnix).toContain('<home>/work/learning-hub/packages/core/src/index.ts:15:3')
+    expect(cleanUnix).toContain('/home/[USER]/work/learning-hub/packages/core/src/index.ts:15:3')
   })
 
   it('deeply sanitizes crash reports', () => {
@@ -117,9 +120,9 @@ describe('Telemetry: Sanitization Helper', () => {
 
     const sanitized = sanitizeCrashReport(report)
     expect(sanitized.errorMessage).toContain('[REDACTED_GH_TOKEN]')
-    expect(sanitized.stack).toContain('<home>/app.ts:1:1')
+    expect(sanitized.stack).toContain('C:\\Users\\[USER]\\app.ts:1:1')
     expect(sanitized.component).toContain('[REDACTED]')
-    expect(sanitized.breadcrumbs[0]).toContain('Bearer [REDACTED]')
+    expect(sanitized.breadcrumbs[0]).toContain('Bearer [REDACTED_TOKEN]')
     expect(JSON.stringify(sanitized.breadcrumbs[1])).toContain('[REDACTED_GH_TOKEN]')
   })
 })
@@ -182,7 +185,7 @@ describe('Telemetry: handleCrashTelemetry', () => {
   })
 
   it('returns 429 when rate limit is exceeded', async () => {
-    const env: TelemetryEnv = { GITHUB_ISSUE_TOKEN: 'fake-token' }
+    const env: TelemetryEnv = {}
 
     // Exhaust 10 tokens
     for (let i = 0; i < 10; i++) {
@@ -208,7 +211,7 @@ describe('Telemetry: handleCrashTelemetry', () => {
   })
 
   it('returns 400 on invalid payload', async () => {
-    const env: TelemetryEnv = { GITHUB_ISSUE_TOKEN: 'fake-token' }
+    const env: TelemetryEnv = {}
     const req = new Request('http://worker.local/api/v1/telemetry/crash', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -219,8 +222,7 @@ describe('Telemetry: handleCrashTelemetry', () => {
     expect(res.status).toBe(400)
   })
 
-  it('returns 503 when GITHUB_ISSUE_TOKEN is missing', async () => {
-    const env: TelemetryEnv = {}
+  it('accepts the report and forwards nothing when GLITCHTIP_DSN is unset', async () => {
     const req = new Request('http://worker.local/api/v1/telemetry/crash', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -232,36 +234,25 @@ describe('Telemetry: handleCrashTelemetry', () => {
       }),
     })
 
-    const res = await handleCrashTelemetry(req, env)
-    expect(res.status).toBe(503)
-    const data = (await res.json()) as { ok: boolean; error: string; fingerprint: string }
-    expect(data.ok).toBe(false)
+    const res = await handleCrashTelemetry(req, {})
+    expect(res.status).toBe(202)
+    const data = (await res.json()) as {
+      ok: boolean
+      forwarded: boolean
+      reason: string
+      fingerprint: string
+    }
+    expect(data.ok).toBe(true)
+    expect(data.forwarded).toBe(false)
+    expect(data.reason).toContain('GLITCHTIP_DSN')
     expect(data.fingerprint).toMatch(/^[0-9a-f]{64}$/)
   })
 
-  it('creates a new GitHub issue when no matching issue exists', async () => {
-    const env: TelemetryEnv = {
-      GITHUB_ISSUE_TOKEN: 'mock-gh-token',
-      GITHUB_REPO: 'Agono0/learning-hub',
-    }
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-      const urlStr = String(url)
-      if (urlStr.includes('/issues?labels=crash-report') && init?.method === 'GET') {
-        return new Response(JSON.stringify([]), { status: 200 })
-      }
-      if (urlStr.endsWith('/issues') && init?.method === 'POST') {
-        const body = JSON.parse(String(init?.body))
-        return new Response(
-          JSON.stringify({
-            number: 142,
-            title: body.title,
-            html_url: 'https://github.com/Agono0/learning-hub/issues/142',
-          }),
-          { status: 201 },
-        )
-      }
-      return new Response('Not Found', { status: 404 })
+  it('forwards one event to the GlitchTip store endpoint and nowhere else', async () => {
+    const calls: string[] = []
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      calls.push(String(url))
+      return new Response('{"id":"abc"}', { status: 200 })
     })
 
     const req = new Request('http://worker.local/api/v1/telemetry/crash', {
@@ -270,55 +261,26 @@ describe('Telemetry: handleCrashTelemetry', () => {
       body: JSON.stringify({
         errorName: 'ReferenceError',
         errorMessage: 'foo is not defined',
-        stack: 'at Object.eval (eval at <anonymous>)',
+        stack: 'ReferenceError: foo is not defined\n    at run (/app/src/a.ts:1:2)',
         appVersion: '2.0.0',
         platform: 'web',
       }),
     })
 
-    const res = await handleCrashTelemetry(req, env)
+    const res = await handleCrashTelemetry(req, {
+      GLITCHTIP_DSN: 'https://public@glitch.example.com/7',
+    })
     expect(res.status).toBe(200)
-    const json = (await res.json()) as { ok: boolean; action: string; issueNumber: number }
-    expect(json.ok).toBe(true)
-    expect(json.action).toBe('created')
-    expect(json.issueNumber).toBe(142)
-
-    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    const json = (await res.json()) as { forwarded: boolean }
+    expect(json.forwarded).toBe(true)
+    expect(calls).toEqual(['https://glitch.example.com/api/7/store/'])
+    fetchSpy.mockRestore()
   })
 
-  it('comments on existing issue when fingerprint matches', async () => {
-    const env: TelemetryEnv = {
-      GITHUB_ISSUE_TOKEN: 'mock-gh-token',
-      GITHUB_REPO: 'Agono0/learning-hub',
-    }
-
-    const fingerprint = await computeCrashFingerprint('NullPointer', 'element is null')
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
-      const urlStr = String(url)
-      if (urlStr.includes('/issues?labels=crash-report') && init?.method === 'GET') {
-        return new Response(
-          JSON.stringify([
-            {
-              number: 88,
-              title: '[Crash] NullPointer: element is null',
-              body: `## Automated Crash Report\n<!-- fingerprint: ${fingerprint} -->`,
-              html_url: 'https://github.com/Agono0/learning-hub/issues/88',
-            },
-          ]),
-          { status: 200 },
-        )
-      }
-      if (urlStr.includes('/issues/88/comments') && init?.method === 'POST') {
-        return new Response(
-          JSON.stringify({
-            html_url: 'https://github.com/Agono0/learning-hub/issues/88#issuecomment-12345',
-          }),
-          { status: 201 },
-        )
-      }
-      return new Response('Not Found', { status: 404 })
-    })
+  it('answers 502 and does not echo the collector error to the caller', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => new Response('SECRET-INTERNAL-DETAIL', { status: 500 }))
 
     const req = new Request('http://worker.local/api/v1/telemetry/crash', {
       method: 'POST',
@@ -331,13 +293,11 @@ describe('Telemetry: handleCrashTelemetry', () => {
       }),
     })
 
-    const res = await handleCrashTelemetry(req, env)
-    expect(res.status).toBe(200)
-    const json = (await res.json()) as { ok: boolean; action: string; issueNumber: number }
-    expect(json.ok).toBe(true)
-    expect(json.action).toBe('commented')
-    expect(json.issueNumber).toBe(88)
-
-    expect(fetchSpy).toHaveBeenCalledTimes(2)
+    const res = await handleCrashTelemetry(req, {
+      GLITCHTIP_DSN: 'https://public@glitch.example.com/7',
+    })
+    expect(res.status).toBe(502)
+    expect(await res.text()).not.toContain('SECRET-INTERNAL-DETAIL')
+    fetchSpy.mockRestore()
   })
 })

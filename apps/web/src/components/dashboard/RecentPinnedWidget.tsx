@@ -16,6 +16,7 @@ import {
   unpinItem,
 } from '@/lib/nav-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -85,7 +86,12 @@ export function RecentPinnedWidget() {
   const empty = recent.length === 0 && pinned.length === 0
 
   return (
-    <section className="panel h-full" aria-labelledby="recent-pinned-title">
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="p-4 h-full"
+      aria-labelledby="recent-pinned-title"
+    >
       <h2 id="recent-pinned-title" className="text-sm font-semibold">
         {t('nav.recent.title')}
       </h2>
@@ -119,6 +125,6 @@ export function RecentPinnedWidget() {
       <p role="status" className="mt-1 min-h-4 text-xs text-tertiary">
         {note}
       </p>
-    </section>
+    </GlassPanel>
   )
 }

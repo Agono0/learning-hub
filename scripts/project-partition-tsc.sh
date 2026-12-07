@@ -24,7 +24,13 @@
 # `incremental: false`. It sets no `typeRoots`: with typeRoots set, every `types` entry is resolved
 # under it only, so a project that names a non-@types package (`packages/core` names
 # `vitest/globals`) failed every partition with TS2688. Without it, `types` resolves by walking up
-# from the config, which is written inside the project, exactly as the project's own run resolves it.
+# from the config's own directory. The config is written outside the project, so that walk has
+# nothing to find and every partition fails TS2688 for `node` (measured at this branch's first head,
+# 5471fc334: scripts/project-partition-tsc.test.mjs 2 failed / 1 passed, and one clean partition
+# reporting `error TS2688: Cannot find type definition file for 'node'`). The temp directory
+# therefore gets a symlink to the repo's `node_modules`, which is the same tree the project's own
+# run walks into, so resolution follows the project without a config inside the package and without
+# typeRoots.
 #
 # It also prints `program=` next to `files=`, from --listFiles on the same run. `files` is what the
 # partition asked for; `program` is the closure the compiler actually read. A one-component run
@@ -197,7 +203,18 @@ run_partition() {
     printf 'const gateProbe: number = "not a number"\nexport default gateProbe\n' > "$probe_file"
     printf '%s\n' "$probe_file" >> "$list"
   fi
-  cfg="$dir/tsconfig.gate-$name-$(date +%s).json"
+  # The config is written to a temp directory, not into the package. It used to be
+  # "$dir/tsconfig.gate-$name-$(date +%s).json", removed at the end of the partition - so a run
+  # that was killed before that line left a committable file in packages/db or apps/web, and one
+  # was committed (packages/db/tsconfig.gate-db_src_repos-*.json, caught by check:scripts). The
+  # `files` list and `paths` this writes are absolute, so the config does not have to sit beside
+  # the project.
+  cfgdir=$(mktemp -d)
+  # `types` is resolved by walking up from the config file's own directory, and this config lives in
+  # /tmp: with nothing above it, every partition fails TS2688 for `node`. The symlink gives that walk
+  # the repo's tree instead, which is what typeRoots used to break (see the header).
+  ln -s "$repo_root/node_modules" "$cfgdir/node_modules"
+  cfg="$cfgdir/tsconfig.gate-$name.json"
   python3 - "$showconfig" "$cfg" "$list" "$type_roots" "$dir" <<'PY'
 import json, sys
 showconfig, cfg, listfile, type_roots, proj = sys.argv[1:6]
@@ -258,7 +275,8 @@ PY
   code=$(printf '%s' "$stats" | sed -n 's/.*exit=\([0-9]*\).*/\1/p')
   peak=$(printf '%s' "$stats" | sed -n 's/.*peakRSS=\([0-9]*\)MB.*/\1/p')
   program=$(grep -cE '\.(ts|tsx)$' "$out" || true)
-  rm -f "$cfg" "$list"
+  rm -rf "$cfgdir"
+  rm -f "$list"
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi

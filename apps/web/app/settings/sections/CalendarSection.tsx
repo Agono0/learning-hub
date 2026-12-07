@@ -16,19 +16,11 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  SETTINGS_REGISTRY,
-  detectDeviceZone,
-  formatDatePref,
-  formatTimePref,
-  listZones,
-  optionKey,
-  resolveCalendarPrefs,
-  settingDescription,
-  settingOptionParams,
-  zoneChangePrompt,
-  type SettingDef,
-} from '@learning-hub/core'
+import { formatDatePref, formatTimePref, resolveCalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY, settingDescription, settingOptionParams } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
+import { detectDeviceZone, listZones, zoneChangePrompt } from '@learning-hub/core/time-prefs/zone'
 import { Button, Callout, SelectField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
@@ -169,7 +161,7 @@ export function CalendarSection() {
             {WEEKDAYS.map((d) => (
               <label
                 key={d}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="checkbox"

@@ -12,7 +12,8 @@ import { ArrowDownRight, ArrowUpRight, Minus, Telescope } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--insights-method'
+import '@/ui/lane-catalogs/subsets/src-components--s4-english-leftovers'
 
 interface Insight {
   id: string

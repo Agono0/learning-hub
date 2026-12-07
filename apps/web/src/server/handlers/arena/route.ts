@@ -149,7 +149,7 @@ function toIntervalRecord(
 
 export const GET = withRoute(async function GET(req: Request) {
   // The queue is built from this person's due cards and the run is issued under their owner id.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckIdsParam = url.searchParams.get('deckIds')
   const rematchParam = url.searchParams.get('rematch')
@@ -358,7 +358,7 @@ export const GET = withRoute(async function GET(req: Request) {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, arenaSettlementSchema)
   const runId = body.runId
 

@@ -30,7 +30,7 @@ const commuteQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, commuteQuerySchema)
   const cards = getDueCardsForAudio(query.limit, query.deckId)
 
@@ -52,7 +52,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, circadianAudioSessionPayloadSchema)
 
   // 1. Grade each hands-free input through the single grading path. One bad card

@@ -22,12 +22,12 @@ const createSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, feeds: listFeedTokens() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   const token = newFeedToken()
   const feed = createFeedToken({ label: body.label, scopes: body.scopes, token })

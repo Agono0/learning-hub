@@ -23,6 +23,7 @@ import {
   changedSourceLines,
   findingsFor,
   isHardcodedCopy,
+  isSourcePath,
   literalsOnLine,
 } from './check-source-literals.mjs'
 
@@ -94,6 +95,17 @@ test('a sentence is copy and a class list is not', () => {
   assert.equal(isHardcodedCopy('Save your changes before you leave.'), true)
   assert.equal(isHardcodedCopy('Card 1 of 9'), true)
   assert.equal(isHardcodedCopy('text-sm font-medium text-secondary'), false)
+  // A Tailwind variant can carry an at-rule, and the class list is still not copy (#5246).
+  assert.equal(
+    isHardcodedCopy(
+      'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11',
+    ),
+    false,
+  )
+  assert.equal(
+    isHardcodedCopy('transition-[color,background-color,outline-color,text-decoration-color]'),
+    false,
+  )
   assert.equal(isHardcodedCopy('Save'), false)
   assert.equal(isHardcodedCopy('{n} due'), false)
   assert.equal(isHardcodedCopy("t('ok.title')"), false)
@@ -309,9 +321,6 @@ const SILENT_COPY = [
   ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
-  // settings/PermissionSummaryLine.tsx used to carry "Permission status unavailable on this device - open
-  // the Permission Center for details." as a literal. fe0ce0168 (#4837) moved it into the i18n catalog
-  // behind t('permission.center.readiness.*'), so the file no longer holds copy for the scanner to read.
   ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
   ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
   ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
@@ -367,6 +376,63 @@ test('a JSX text node is still copy after the narrowing', () => {
     literalsOnLine('<p className="text-sm">Card 1 of 9</p>').map((f) => f.text),
     ['Card 1 of 9'],
   )
+})
+
+test('a .ts handler is read, because a handler has no JSX for the other shapes to see', () => {
+  const src = [
+    "import { NextResponse } from 'next/server'",
+    'export async function POST() {',
+    "  return NextResponse.json({ error: 'Please try again later' }, { status: 503 })",
+    '}',
+  ].join('\n')
+  const found = findingsFor('apps/web/src/server/handlers/x/route.ts', src, null)
+  assert.deepEqual(
+    found.map((hit) => hit.text),
+    ['Please try again later'],
+    `a handler sentence was not read: ${JSON.stringify(found)}`,
+  )
+})
+
+test('a quoted registration key in a .ts file is a name, not copy', () => {
+  const src = [
+    'registerLaneCatalogs({',
+    "  'l23-original-ideas': en_l23_original_ideas,",
+    '})',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/app/ideas/ideas-lane-catalogs.ts', src, null), [])
+})
+
+test('the generated surface subsets are out of scope, because they hold catalog values', () => {
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/src-components--x.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.ts'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.tsx'), true)
+  assert.equal(isSourcePath('apps/web/src/components/x.d.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.test.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/components/x.js'), false)
+})
+
+test('the run names the base and what it read, split by extension', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-git-'))
+  const git = (...args) =>
+    spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+  git('init', '-q')
+  writeFileSync(join(root, 'README.md'), 'x\n')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  mkdirSync(join(root, 'apps/web/src'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/thing.ts'),
+    "export const message = 'Please try again later'\n",
+  )
+  git('add', '-A')
+  git('commit', '-qm', 'a handler line')
+  const { status, out } = run(root, {}, ['--base', 'HEAD~1'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /1 changed source file\(s\) against HEAD~1 \(0 \.tsx, 1 \.ts\)/)
+  assert.notEqual(status, 0, `a .ts sentence was read and the gate exited 0:\n${out}`)
 })
 
 test('--all reads the whole tree and finds a planted sentence without any diff', () => {

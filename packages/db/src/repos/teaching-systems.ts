@@ -35,6 +35,22 @@ export interface TeachingAdaptationRecord {
   label: string | null
 }
 
+/**
+ * The course whose exercise cards live in this deck, when one does (`courses.deckId`). A studio that
+ * knows only the deck it is working on asks this before writing anything, so a deck that belongs to
+ * no course can be left alone instead of guessing a course for it.
+ */
+export function courseForDeck(deckId: number): number | null {
+  const db = getDb()
+  const [row] = db
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.deckId, deckId))
+    .limit(1)
+    .all()
+  return row?.id ?? null
+}
+
 /** Read the teaching config a course chose. Null when the course does not exist. */
 export function courseTeaching(courseId: number): CourseTeachingRecord | null {
   const db = getDb()

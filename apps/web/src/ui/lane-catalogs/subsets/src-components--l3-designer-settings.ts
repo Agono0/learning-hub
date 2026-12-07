@@ -151,7 +151,6 @@ registerLaneCatalogs({
     "shell.brand.tagline": "research-backed learning",
     "shell.close": "Close",
     "shell.more": "More",
-    "shell.nav.backup": "Backup",
     "shell.search.label": "Search",
     "shell.search.placeholder": "Search…",
     "shell.search.title": "Search (⌘K)",

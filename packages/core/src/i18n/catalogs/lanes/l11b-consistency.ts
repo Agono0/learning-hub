@@ -5,7 +5,6 @@
  * whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'consistency.title': 'Consistency',
   'consistency.subtitle': 'Every day your streak counted, and every day something covered it.',
   'consistency.current': '{n, plural, one {day streak} other {days streak}}',
   'consistency.best': 'best',

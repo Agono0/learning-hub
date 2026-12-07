@@ -39,18 +39,3 @@ export function paletteMode(id: string | null | undefined): PaletteMode {
   return known ?? PALETTE_MODES[DEFAULT_PALETTE_ID] ?? 'dark'
 }
 
-/**
- * The preference to apply before first paint.
- *
- * Nothing stored means the palette decides. Anything stored goes through core's own normalizer, so a
- * chosen `light`, `dark`, `system`, `e-ink` or `schedule` passes through untouched and junk still
- * falls back to the shipped default (dark) exactly as it did before.
- */
-export function initialThemeChoice(
-  storedTheme: string | null | undefined,
-  storedPalette: string | null | undefined,
-): ThemePreference {
-  if (storedTheme === null || storedTheme === undefined || storedTheme === '')
-    return paletteMode(storedPalette)
-  return normalizeThemePreference(storedTheme)
-}

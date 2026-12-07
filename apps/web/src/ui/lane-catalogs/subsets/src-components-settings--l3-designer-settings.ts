@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l3-designer-settings": {
+    "dash.widget.analytics-glimpse": "Momentum",
     "permission.center.readiness.all": "All permissions granted",
     "permission.center.readiness.none": "No permissions needed on this platform",
     "permission.center.readiness.partial": "{granted} of {total} granted",
@@ -72,5 +73,11 @@ registerLaneCatalogs({
     "settings.shortcuts.singleKey.hint": "A bare letter acts only with a selection or a list focused, never while typing.",
     "settings.shortcuts.singleKey.title": "Single key shortcuts",
     "settings.shortcuts.turnOff": "Turn off {action}",
+    "settings.study.readingPreview.eyebrow": "Live preview",
+    "settings.study.readingPreview.heading": "Reading is a rhythm",
+    "settings.study.readingPreview.hint": "These six choices set every page of reading text in the app.",
+    "shell.close": "Close",
+    "shell.nav.billing-tax": "Billing and tax",
+    "shell.settings": "Settings",
   },
 })

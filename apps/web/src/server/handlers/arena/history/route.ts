@@ -133,7 +133,7 @@ function accuracyInsight(recent: ArenaRunRow[]): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 10, 50)
   const perDeck = getArenaStatsByDeck()

@@ -450,7 +450,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                   {issues.length === 0 ? t('l6.report.ok') : t('l6.report.needsWork')}
                 </Badge>
                 {kindOf(source) === 'pdf' ? (
-                  <label className="flex min-w-0 items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={fact.taggedPdf === true}
@@ -460,7 +460,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                   </label>
                 ) : null}
                 {kindOf(source) === 'video' ? (
-                  <label className="flex min-w-0 items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={fact.captions === true}
@@ -470,7 +470,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                   </label>
                 ) : null}
                 {kindOf(source) === 'article' || kindOf(source) === 'epub' ? (
-                  <label className="flex min-w-0 items-center gap-1">
+                  <label className="flex min-w-0 items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={fact.altText === true}

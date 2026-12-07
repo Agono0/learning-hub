@@ -10,9 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l9-courses-social": {
-    "l9.bank.listTitle": "Question banks",
     "l9.bank.pin.manage": "Manage banks",
-    "l9.bank.title": "Question bank",
     "l9.catalogue.any": "Any",
     "l9.catalogue.count": "{count} courses",
     "l9.catalogue.empty": "No course matches these filters.",
@@ -41,7 +39,6 @@ registerLaneCatalogs({
     "l9.outline.health.lead": "Every course checked by the same rules a single course is checked by, worst first.",
     "l9.outline.health.loading": "Checking the catalog…",
     "l9.outline.health.retry": "Try again",
-    "l9.outline.health.title": "Syllabus health",
     "l9.outline.health.totals": "{courses} courses checked: {blocking} blocking, {warnings} warnings, {notes} notes",
     "l9.outline.import.check": "Check it",
     "l9.outline.import.diff": "Against the course now",
@@ -59,7 +56,6 @@ registerLaneCatalogs({
     "l9.outline.import.parsed.counts": "{modules} modules, {lessons} lessons",
     "l9.outline.import.placeholder": "# Course title\n## Module\n1. Lesson (12 cards, 15 min)",
     "l9.outline.import.running": "Checking…",
-    "l9.outline.import.title": "Check a pasted syllabus",
     "l9.outline.print.back": "Back to the course",
     "l9.outline.print.button": "Print",
     "l9.outline.print.counts": "{modules} modules, {lessons} lessons, about {minutes} minutes",
@@ -71,7 +67,6 @@ registerLaneCatalogs({
     "l9.outline.progresspage.lead": "Where you stand across the course, module by module.",
     "l9.outline.progresspage.loading": "Reading your progress…",
     "l9.outline.progresspage.missing": "Open this page from a course to see your progress in it.",
-    "l9.outline.progresspage.title": "Your progress",
     "l9.preview.bodies": "Lessons are listed by title; no lesson is open to read before you enrol.",
     "l9.preview.certificate.no": "No certificate is issued for this course.",
     "l9.preview.certificate.yes": "A certificate is issued: {rule}",
@@ -89,7 +84,6 @@ registerLaneCatalogs({
     "l9.preview.units": "What the course contains",
     "l9.preview.updated": "Last updated {date}",
     "l9.sheet.allCourses": "All courses",
-    "l9.sheet.listTitle": "My certificates",
     "l9.sheet.print": "Print or save as a file",
     "l9.staff.assign.intro": "Set the work, see every submission for it, and grade the one a learner opens.",
     "l9.staff.assign.title": "Assignments",

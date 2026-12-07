@@ -152,6 +152,29 @@ export const MOTION_SURFACES = {
   'settings.form': {
     archetype: 'static',
   },
+  'settings.readingTypography': {
+    archetype: 'shared-layout',
+  },
+  'reading.sample': {
+    archetype: 'static',
+  },
+  'access.header': {
+    archetype: 'entrance',
+    reduced: 'fade',
+  },
+  'access.overview': {
+    archetype: 'list-stagger',
+  },
+  'access.powers': {
+    archetype: 'entrance',
+    reduced: 'fade',
+  },
+  'settings.readingSegmentStar': {
+    archetype: 'static',
+  },
+  'settings.resetMagnet': {
+    archetype: 'static',
+  },
   'settings.shortcuts': {
     archetype: 'static',
   },
@@ -932,6 +955,17 @@ export const MOTION_SURFACES = {
   },
   'journal.page': {
     archetype: 'entrance',
+  },
+  'ui.reveal.section': {
+    archetype: 'entrance',
+    reduced: 'instant',
+  },
+  'settings.unsaved-mark': {
+    archetype: 'static',
+  },
+  'notifications.arriving-row': {
+    archetype: 'entrance',
+    reduced: 'instant',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

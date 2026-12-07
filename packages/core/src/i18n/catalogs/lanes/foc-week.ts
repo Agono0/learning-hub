@@ -6,7 +6,6 @@
  * Nothing here grades the week: no percentage, no score, no "behind".
  */
 export const en: Record<string, string> = {
-  'focWeek.title': 'Weekly review',
   'focWeek.subtitle': 'Three numbers from the week that just ended, and one optional question.',
   'focWeek.weekOf': 'Week of {from} to {to}',
   'focWeek.due': 'This review is open now.',

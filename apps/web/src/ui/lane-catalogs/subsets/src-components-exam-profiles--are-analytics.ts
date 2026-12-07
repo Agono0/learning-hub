@@ -29,7 +29,6 @@ registerLaneCatalogs({
     "exam.statistics.running": "{count, plural, one {# sitting is still open, so it is not in these numbers yet.} other {# sittings are still open, so they are not in these numbers yet.}}",
     "exam.statistics.sources.line": "{count, plural, one {Read from # closed sitting, oldest first.} other {Read from # closed sittings, oldest first.}}",
     "exam.statistics.subtitle": "What your sittings say about your weak topics",
-    "exam.statistics.title": "Exam statistics",
     "exam.statistics.topics.accuracy": "Accuracy",
     "exam.statistics.topics.asked": "Asked",
     "exam.statistics.topics.correct": "Right",

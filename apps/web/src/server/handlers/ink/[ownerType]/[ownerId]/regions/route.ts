@@ -16,7 +16,9 @@
  *        alt text, file name and pixel size of every region on the page in reading order, or of one region.
  *        The screen turns each picture into a PNG.
  *
- * Owner-only like the strokes route: reading needs `ink.read`, writing needs `ink.write`.
+ * Owner-only like the strokes route: reading needs `ink.read`, writing needs `ink.write`. An owner that names
+ * a reader source (`source`, `document`, `pdf-page`) is then scoped to that row's workspace by the reader's
+ * own guard, so a page of a document the caller cannot open is a 404 (#5116).
  */
 import { z } from 'zod'
 import * as inkRepo from '@learning-hub/db/repos/ink'
@@ -26,6 +28,7 @@ import { MAX_OWNER_ID, isInkOwnerType } from '@learning-hub/core/ink/page'
 import { MAX_REGION_ID_LENGTH, isNoteId, regionImages } from '@learning-hub/core/zones/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertInkOwnerScope } from '@/server/handlers/ink/_scope'
 
 type Ctx = { params: Promise<{ ownerType: string; ownerId: string }> }
 
@@ -80,8 +83,9 @@ function pageParam(req: Request): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'ink.read' })
+  const principal = requirePrincipal(req, { capability: 'ink.read' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.read')
   const params = new URL(req.url).searchParams
   const note = params.get('note')
   if (note !== null) {
@@ -116,6 +120,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.write')
   const body = await readJson(req, putSchema)
   const result = inkRegionsRepo.saveRegionChecked({
     ownerType,
@@ -134,8 +139,9 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'ink.write' })
+  const principal = requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.write')
   const id = new URL(req.url).searchParams.get('id') ?? ''
   if (!id || id.length > MAX_REGION_ID_LENGTH)
     throw new ApiError(400, 'Invalid region id', undefined, 'bad_id')
@@ -145,8 +151,9 @@ export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'ink.write' })
+  const principal = requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
+  assertInkOwnerScope(principal, ownerType, ownerId, 'ink.write')
   const body = await readJson(req, postSchema)
   if (body.action !== 'restore') {
     const input = {

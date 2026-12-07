@@ -13,6 +13,8 @@ import {
   type PrepDeck,
 } from './types'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-prep-lane-catalogs'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const STEPS = ['Exam', 'Materials', 'Pace', 'Preview']
@@ -23,6 +25,7 @@ export function ExamPrepWizard({
 }: {
   renderPreview: (result: ExamPrepResponse) => ReactNode
 }) {
+  const { t } = useAppTranslator()
   const [step, setStep] = useState(0)
   const [input, setInput] = useState<GuidedPrepInput>({
     examId: '',
@@ -88,7 +91,7 @@ export function ExamPrepWizard({
     try {
       const query = guidedPrepQuery(input)
       // Validate the current choices again, not a stale preview request.
-      if (input.deckIds.some((id) => !decks.data?.decks.some((deck) => deck.id === id)))
+      if (input.deckIds.some((id) => !decks.data?.decks?.some((deck) => deck.id === id)))
         throw new Error('A selected deck is no longer available. Choose your materials again.')
       setBusy(true)
       const response = await apiGet<ExamPrepResponse>('/api/exam-prep', query)
@@ -109,7 +112,7 @@ export function ExamPrepWizard({
           Choose a deadline, choose the cards, then test a realistic pace. Previewing does not save
           anything. Switching planning modes resets this form.
         </p>
-        <ol className="mb-4 flex flex-wrap gap-2 text-sm" lang="en" aria-label="Plan progress">
+        <ol className="mb-4 flex flex-wrap gap-2 text-sm" aria-label={t('exam.profiles.planProgress')}>
           {STEPS.map((label, i) => (
             <li
               key={label}
@@ -277,7 +280,7 @@ export function ExamPrepWizard({
                 {DAYS.map((day, i) => (
                   <label
                     key={day}
-                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3"
+                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
                   >
                     <input
                       type="checkbox"
@@ -308,7 +311,7 @@ export function ExamPrepWizard({
             </p>
             <p>
               {input.deckIds
-                .map((id) => decks.data?.decks.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
+                .map((id) => decks.data?.decks?.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
                 .join(', ')}
             </p>
             <p>

@@ -55,10 +55,24 @@
  *
  * Two modes, and the second one is a fallback, not a feature:
  * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
- *   read, against `--base` (default `origin/main`, or `CI_BASE`);
+ *   read, against `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an
+ *   edit that is not committed yet is part of the change someone is looking at, and a gate that
+ *   reads only commits prints zero files on a tree that has one;
  * - when git cannot answer (no such ref, a shallow clone, a tree that is not a repository), the gate
  *   says so on stdout and reads every source file instead. That is what lets the gate be exercised
  *   against a scratch tree in its own test; in a checkout with history it never runs.
+ *
+ * What a file is read as depends on its extension, and the difference is not cosmetic:
+ * - a `.tsx` file is read for JSX text, the copy attributes, and a line that is one quoted string,
+ *   which are the shapes copy takes in a component;
+ * - a `.ts` file is read for any quoted string that is copy by shape. A server handler has no JSX,
+ *   so before this rule every sentence in one was invisible: `'Please try again later'` inside a
+ *   `NextResponse.json` body is the commonest hardcoded string in this repository and it was never
+ *   scanned. Test files and `.d.ts` are out of scope in both, and so is every other extension.
+ *
+ * The run prints the base it resolved and what it examined, split by extension, on every run and
+ * not only on failure. `0 changed source file(s)` reads as coverage, and the one thing a reader
+ * has to be able to tell from that line is whether the gate looked at nothing or found nothing.
  *
  * Usage:
  *   node scripts/check-source-literals.mjs [--base origin/main] [--quiet]
@@ -79,6 +93,14 @@ export const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT)
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
 const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
 
+/**
+ * Generated trees this gate does not read. The surface subsets are one module per surface per lane,
+ * written by `scripts/gen-surface-catalogs.mjs`, and their content is catalog values: English copy in
+ * the place copy belongs. Reading them reports the catalog as hardcoded copy, which is the one thing
+ * it is not. `knip.json` ignores the same path for the same reason.
+ */
+const GENERATED_DIRS = ['apps/web/src/ui/lane-catalogs/subsets/']
+
 /** The attributes whose literal is rendered to a reader. */
 export const COPY_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'label']
 
@@ -89,6 +111,14 @@ const ATTR_LITERAL = new RegExp(
 
 /** The text between `>` and `<` on one line, which is a JSX text node when it carries no braces. */
 const TEXT_NODE = />([^<>{}]+)</g
+
+/**
+ * A quoted string on the line. This is the shape copy takes in a `.ts` file, where there is no JSX
+ * for the two rules above to read: a handler's `'Please try again later'`, an error body, a label in
+ * a config object. A backtick template is not read here, because a `{` in it makes it a template
+ * with an interpolation, and `isHardcodedCopy` refuses those.
+ */
+const STRING_LITERAL = /(['"])((?:\\.|(?!\1)[^\\\n])*)\1/g
 
 function unescape(text) {
   return text.replace(/\\(['"\\`])/g, '$1').replace(/\\n/g, '\n')
@@ -118,7 +148,10 @@ export function isHardcodedCopy(raw) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []
   if (words.length < 2) return false
   if (!/[A-Z]/.test(text) && !/[.,!?;:]/.test(text)) return false
-  if (/^[a-z0-9:\-.[\]/%(,)]+(?:\s+[a-z0-9:\-.[\]/%(,)]+)+$/.test(text)) return false
+  // `@` belongs here because a Tailwind variant can carry an at-rule: `[@media(pointer:coarse)]:min-h-11`
+  // is a class, and without `@` in the token shape the whole list reads as prose. Measured on the
+  // touch-target work, which adds that class to every coarse-pointer control (#5246).
+  if (/^[a-z0-9:@\-.[\]/%(,)]+(?:\s+[a-z0-9:@\-.[\]/%(,)]+)+$/.test(text)) return false
   return true
 }
 
@@ -341,6 +374,23 @@ function isJsxTextLine(lines, index) {
 export function literalsOnLine(line, options = {}) {
   const found = []
   const code = line.replace(/\/\/.*$/, '')
+  // A `.ts` file has no JSX, so the shapes below are not shapes it can have. Reading them there
+  // turns every call with a dot in it (`requireKeyHolds(principal, 'content.read')`) into a sentence
+  // and every quoted registration key into copy - 1131 findings that are not copy, measured. Only
+  // the string rule runs for `.ts`.
+  if (options.stringsOnly) {
+    // A module specifier is not copy: `import x from 'y'` and `export { x } from 'y'` both name a
+    // module. Everything else on an `export` line is ordinary code, `export const message = '...'`
+    // included, and that is exactly the line this rule exists to read.
+    if (!/^\s*import\b/.test(code) && !/\bfrom\s+['"]/.test(code)) {
+      for (const match of code.matchAll(STRING_LITERAL)) {
+        if (code[match.index + match[0].length] === ':') continue
+        const text = unescape(match[2])
+        if (isHardcodedCopy(text) && !found.some((hit) => hit.text === text)) found.push({ text })
+      }
+    }
+    return found
+  }
   for (const match of code.matchAll(ATTR_LITERAL)) {
     const text = unescape(match[2])
     if (isHardcodedCopy(text)) found.push({ text })
@@ -359,9 +409,19 @@ export function literalsOnLine(line, options = {}) {
   return found
 }
 
-/** Whether a path is a source file this gate reads: `.tsx`, not a test. */
+/**
+ * Whether a path is a source file this gate reads: `.ts` or `.tsx`, not a test and not a `.d.ts`.
+ *
+ * `.ts` was outside this gate until it was measured: the strings that matter most are the ones a
+ * server handler answers with, and a handler has no JSX, so the gate's three `.tsx` shapes could
+ * never see them. `check:source-literals` reported `0 changed source file(s)` on a branch whose
+ * only change was a handler, which reads as coverage and was the opposite of it.
+ */
 export function isSourcePath(path) {
-  return path.endsWith('.tsx') && !TEST_FILE.test(path)
+  if (path.endsWith('.d.ts')) return false
+  if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return false
+  if (!/\.(?:ts|tsx)$/.test(path)) return false
+  return !TEST_FILE.test(path)
 }
 
 /**
@@ -372,17 +432,28 @@ export function isSourcePath(path) {
  * than "nothing changed": a gate that reads a failed diff as an empty one is a report, not a gate.
  */
 export function changedSourceLines(base, root = ROOT) {
-  let diff
-  try {
-    diff = execFileSync(
-      'git',
-      ['diff', '--unified=0', '--diff-filter=AM', `${base}...HEAD`, '--', ...SOURCE_DIRS],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    )
-  } catch {
-    return null
-  }
   const out = new Map()
+  const git = (args) => {
+    try {
+      return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    } catch {
+      return null
+    }
+  }
+  const committed = git(['diff', '--unified=0', '--diff-filter=AM', `${base}...HEAD`, '--', ...SOURCE_DIRS])
+  if (committed === null) return null
+  parseDiff(committed, out)
+  // The working tree is part of the change, and leaving it out is how a gate reports `0 changed
+  // source file(s)` on a tree that has an uncommitted edit in it. `git diff HEAD` carries staged
+  // and unstaged together. Untracked files are still not read: they have no HEAD side to diff
+  // against, and inventing line numbers for them would be worse than saying what this reads.
+  const working = git(['diff', '--unified=0', '--diff-filter=AM', 'HEAD', '--', ...SOURCE_DIRS])
+  if (working !== null) parseDiff(working, out)
+  return out
+}
+
+/** Merge one `git diff --unified=0` into `out`, keeping only the files this gate reads. */
+function parseDiff(diff, out) {
   let file = null
   for (const line of diff.split('\n')) {
     if (line.startsWith('+++ b/')) {
@@ -398,7 +469,32 @@ export function changedSourceLines(base, root = ROOT) {
     const count = hunk[2] === undefined ? 1 : Number(hunk[2])
     for (let i = 0; i < count; i += 1) out.get(file).add(start + i)
   }
-  return out
+}
+
+/**
+ * Every file the diff touches, in scope or not, or `null` when git cannot answer. This is what lets
+ * a run say `0 changed source file(s)` without implying it looked at nothing: the number beside it
+ * is how much of the diff was outside the gate's scope.
+ */
+export function changedFileCount(base, root = ROOT) {
+  try {
+    const committed = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const working = execFileSync('git', ['diff', '--name-only', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const names = new Set(
+      [...committed.split('\n'), ...working.split('\n')].map((line) => line.trim()).filter(Boolean),
+    )
+    return names.size
+  } catch {
+    return null
+  }
 }
 
 /** Every source file under the two source roots, relative to the tree. */
@@ -410,7 +506,7 @@ export function sourceFiles(root = ROOT) {
       if (name === 'node_modules' || name === '.next' || name === 'out') continue
       const path = join(dir, name)
       if (statSync(path).isDirectory()) walk(path)
-      else if (isSourcePath(path)) out.push(path.slice(root.length + 1))
+      else if (isSourcePath(path.slice(root.length + 1))) out.push(path.slice(root.length + 1))
     }
   }
   for (const dir of SOURCE_DIRS) walk(join(root, dir))
@@ -419,6 +515,9 @@ export function sourceFiles(root = ROOT) {
 
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
+  // A `.ts` file is read for its quoted strings and nothing else; `.tsx` keeps the three shapes it
+  // has always had. See literalsOnLine for why the two extensions are not read the same way.
+  const stringsOnly = !file.endsWith('.tsx')
   const found = []
   const source = src.split('\n')
   const map = constructMap(src)
@@ -436,7 +535,7 @@ export function findingsFor(file, src, lines) {
         isPropertyShape(line) &&
         !isJsxTextLine(source, index))
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line, { inConstruct })) {
+    for (const hit of literalsOnLine(line, { inConstruct, stringsOnly })) {
       found.push({ file, line: lineNumber, text: hit.text })
     }
   })
@@ -452,14 +551,24 @@ function main(argv) {
   const changed = all ? null : changedSourceLines(base)
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
+  const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
+  const tsCount = files.length - tsxCount
+  const diffFiles = wholeTree ? null : changedFileCount(base)
 
-  if (!quiet) {
+  // Printed on every run, and `--quiet` silences only the closing line: the base the gate resolved
+  // and what it read is the answer to "did this check look at anything", and a reader should not
+  // have to run it twice to find out.
+  console.log(
+    all
+      ? 'source-literals: --all, so every source file is read (no diff scope)'
+      : wholeTree
+      ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
+      : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
+          (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
+  )
+  if (!wholeTree && files.length === 0 && diffFiles) {
     console.log(
-      all
-        ? 'source-literals: --all, so every source file is read (no diff scope)'
-        : wholeTree
-        ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
-        : `source-literals: ${files.length} changed source file(s) against ${base}`,
+      `source-literals: nothing in scope - the diff touches ${diffFiles} file(s) and none of them is a .ts or .tsx file under ${SOURCE_DIRS.join(' or ')}`,
     )
   }
 
@@ -493,6 +602,7 @@ function main(argv) {
     console.log(`\nsource-literals: ${unclosed.length} file(s) end inside an import list.`)
     return 1
   }
+
   if (files.length === 0) {
     // Nothing was compared, so there is no verdict to give about the tree. On main the diff
     // against origin/main is always empty; say so rather than let it read as a clean tree.

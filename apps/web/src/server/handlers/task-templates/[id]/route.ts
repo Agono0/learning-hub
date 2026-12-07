@@ -24,7 +24,7 @@ import {
 
 /** GET /api/task-templates/[id]. */
 export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   const template = getTaskTemplate(id)
@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request, ctx: TemplateIdContext) => {
 
 /** PATCH /api/task-templates/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   try {
@@ -49,7 +49,7 @@ export const PATCH = withRoute(async (req: Request, ctx: TemplateIdContext) => {
 
 /** DELETE /api/task-templates/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   if (!deleteTaskTemplate(id)) return templateNotFound()

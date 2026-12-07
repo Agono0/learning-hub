@@ -312,7 +312,7 @@ export default function QuotesPage() {
               showFavorites
                 ? 'bg-amber-500/20 text-status-warning-text ring-2 ring-(--ac-strong)'
                 : 'text-tertiary hover:text-body'
-            }`}
+            } h-6 [@media(pointer:coarse)]:min-h-11`}
             onClick={() => setShowFavorites((v) => !v)}
           >
             <Star className="me-1 inline h-3.5 w-3.5" /> {t('quotes.filter.favorites')}

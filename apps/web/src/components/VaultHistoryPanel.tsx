@@ -47,7 +47,7 @@ import {
 } from '@learning-hub/core/private-vault/versions'
 import { Badge, Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 export interface VaultHistoryPanelProps {
   itemId: string

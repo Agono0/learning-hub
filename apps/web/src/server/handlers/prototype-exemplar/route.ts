@@ -106,7 +106,7 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // History is best-effort: devices without an initialized database still get
   // the full scenario catalog (the studio must never depend on persistence).
   let history: {
@@ -133,7 +133,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postPrototypeExemplarBodySchema)
 
   if (body.action === 'evaluate') {

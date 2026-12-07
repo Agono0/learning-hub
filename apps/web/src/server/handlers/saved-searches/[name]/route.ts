@@ -28,7 +28,7 @@ const patchSchema = z
   })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const current = decodeURIComponent((await ctx.params).name)
   const body = await readJson(req, patchSchema)
   const result = savedSearchesRepo.updateSavedSearch(current, body)
@@ -40,7 +40,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const current = decodeURIComponent((await ctx.params).name)
   savedSearchesRepo.removeSavedSearch(current)
   return Response.json({ ok: true })

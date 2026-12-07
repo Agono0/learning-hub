@@ -45,6 +45,9 @@ export interface InstallSheetProps {
   needs?: ReleaseNeeds
   /** The learner's own decks, offered when mapping the content the template names. */
   decks?: readonly DeckOption[]
+  /** The deck read failed. The mapping field says so instead of offering an empty list. */
+  decksError?: unknown
+  onRetryDecks?: () => void
   mapping?: ContentMapping
   onMappingChange?: (next: ContentMapping) => void
   onConfirm: () => void
@@ -61,6 +64,8 @@ export function InstallSheet({
   existingId = null,
   needs,
   decks = [],
+  decksError,
+  onRetryDecks,
   mapping = {},
   onMappingChange,
   onConfirm,
@@ -150,6 +155,8 @@ export function InstallSheet({
         <NeedsMapping
           content={needs.content}
           decks={decks}
+          decksError={decksError}
+          onRetryDecks={onRetryDecks}
           mapping={mapping}
           onChange={onMappingChange}
           t={t}
