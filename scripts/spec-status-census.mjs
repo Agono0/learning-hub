@@ -15,7 +15,7 @@
  *
  * Usage: node scripts/spec-status-census.mjs [--details out.json]
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -112,6 +112,23 @@ function fixpath(p) {
 const excluded = (rp) =>
   rp.startsWith('research/') || rp.includes('-as-built/') || !rp.includes('/')
 const stem = (p) => basename(p.replace(/\.(tsx|jsx|ts|js)$/, ''))
+
+if (!existsSync(SPEC)) {
+  // docs/product-spec is removed in phase 4 of the 0.1 alpha; docs/spec-inventory.md is the record
+  // of what it asked for, so there is nothing left to classify.
+  console.log(
+    JSON.stringify(
+      {
+        counts: { done: 0, unproven: 0, unwired: 0, absent: 0, unspecified: 0 },
+        promise: 0,
+        note: 'docs/product-spec is gone; docs/spec-inventory.md is the record of what it asked for',
+      },
+      null,
+      1,
+    ),
+  )
+  process.exit(0)
+}
 
 const pages = walk(SPEC)
   .filter((f) => f.endsWith('.md'))

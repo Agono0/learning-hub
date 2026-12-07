@@ -22,10 +22,11 @@ export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
  * `-v2` neighbour still fails.
  */
 /**
- * `scripts/spec-13-manifest.py` is the second tool of the same shape: it reads the settings spec
- * folder and writes its countable form (`docs/product-spec/13-settings-i18n/`), it touches no app
- * code, and `check:spec-13-manifest` runs it. Exact path again, so a `.pyc`, a `-v2` neighbour or a
- * second script dropped beside it still fails.
+ * `scripts/spec-13-manifest.py` was the second tool of the same shape: it read the settings spec
+ * folder and wrote its countable form (`docs/product-spec/13-settings-i18n/`) and touched no app
+ * code. It went with the folder in phase 4 of the 0.1 alpha. Its path stays listed as history and
+ * the rule stays one exact path, so a `.pyc`, a `-v2` neighbour or a second script dropped beside it
+ * still fails.
  */
 export const PYTHON_ALLOWED_FILES = [
   'scripts/spec-status-census.py',
