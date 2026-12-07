@@ -274,9 +274,26 @@ function ensureSchema(sqlite: RawSqliteHandle) {
   const before = schemaShapeStamp(appliedMigrationIds(sqlite), VIEWS_VERSION)
   if (readSchemaStamp(sqlite) === before) return
 
-  ensureSchemaTables(sqlite)
-  migrationRegistry().apply(sqlite)
-  ensureSchemaIndexes(sqlite)
+  // One transaction for the whole create pass.
+  //
+  // Each statement below used to commit on its own: 622 `CREATE TABLE`, 458 migrations (the runner
+  // wraps every step in its own BEGIN IMMEDIATE, see runMigrations) and 636 `CREATE INDEX`. On a
+  // shared-nothing VFS — the opfs-sahpool the native apps open on, where `journal_mode = WAL`
+  // degrades to DELETE — each of those commits is a durable journal write, a sync and a journal
+  // delete, so a fresh install paid that cost ~1,700 times before the worker could answer its
+  // first request. Batched, the same work commits once. Nothing is lost on failure: both drivers
+  // turn a nested transaction into a SAVEPOINT, so a step that throws still rolls back on its own
+  // and the pass leaves no half-built schema behind (the stamp below is not written either, so the
+  // next open retries).
+  //
+  // The cascade rebuild stays OUTSIDE this transaction on purpose: it toggles
+  // `PRAGMA foreign_keys`, which SQLite ignores inside a transaction.
+  const createPass = () => {
+    ensureSchemaTables(sqlite)
+    migrationRegistry().apply(sqlite)
+    ensureSchemaIndexes(sqlite)
+  }
+  sqlite.transaction(createPass).immediate()
   const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {
     name: string
   }[]
