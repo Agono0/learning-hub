@@ -184,6 +184,7 @@ export const MEMBERS = [
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
   'check:source-literals',
   'check:transactions-immediate',
   'check:ui-strings',
