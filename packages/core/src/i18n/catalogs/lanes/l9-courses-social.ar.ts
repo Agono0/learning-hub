@@ -1610,6 +1610,7 @@ export const ar: Record<string, string> = {
   'l9.cert.holderHint': 'اتركه فارغًا لإخفاء اسمك.',
   'l9.cert.holderSave': 'حفظ الاسم',
   'l9.cert.learner': 'المتعلم',
+  'l9.cert.roster': 'قائمة المتعلمين',
   'l9.cert.learnerYou': 'أنت',
   'l9.cert.holderSaved': 'تم الحفظ.',
   'l9.cert.revokeTitle': 'إلغاء هذه الشهادة',

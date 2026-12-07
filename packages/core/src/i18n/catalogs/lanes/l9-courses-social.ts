@@ -1619,6 +1619,7 @@ export const en: Record<string, string> = {
   'l9.cert.holderHint': 'Leave empty to hide your name.',
   'l9.cert.holderSave': 'Save name',
   'l9.cert.learner': 'Learner',
+  'l9.cert.roster': 'the learner list',
   'l9.cert.learnerYou': 'You',
   'l9.cert.holderSaved': 'Saved.',
   'l9.cert.revokeTitle': 'Revoke this certificate',

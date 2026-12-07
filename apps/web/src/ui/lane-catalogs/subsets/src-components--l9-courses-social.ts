@@ -268,6 +268,7 @@ registerLaneCatalogs({
     "l9.cert.revokeTitle": "Revoke this certificate",
     "l9.cert.revokeWarn": "This cannot be undone. A code check will show only that it is revoked.",
     "l9.cert.revokedInternal": "Reason, staff only",
+    "l9.cert.roster": "the learner list",
     "l9.cert.state.expired": "Expired",
     "l9.cert.state.issued": "Valid",
     "l9.cert.state.revoked": "Revoked. Contact the course owner.",
