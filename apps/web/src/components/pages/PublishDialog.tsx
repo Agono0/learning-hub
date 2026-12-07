@@ -97,7 +97,10 @@ export function PublishedBadge({
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
       <span aria-hidden>●</span>
-      {t(status === 'live' ? 'publish.badge.live' : 'publish.badge.gone')}
+      {/* Both branches are literals, so each is written as its own call: a key chosen inside a
+          ternary is invisible to the subset generator, which then drops it and paints the raw
+          dotted key on the badge. */}
+      {status === 'live' ? t('publish.badge.live') : t('publish.badge.gone')}
     </span>
   )
 }
@@ -162,7 +165,7 @@ export function PublishControl({
         {badge ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
             <span aria-hidden>●</span>
-            {badge === 'publish.badge.live' ? t('publish.badge.live') : t('publish.badge.gone')}
+            {t(badge)}
           </span>
         ) : null}
       </button>
