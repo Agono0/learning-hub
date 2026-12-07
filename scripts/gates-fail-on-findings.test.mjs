@@ -95,6 +95,23 @@ const GATES = [
     stale: 'apps/web/src/components/does-not-exist.tsx',
   },
 
+  {
+    name: 'check-load-failure-adoption',
+    script: 'check-load-failure-adoption.mjs',
+    baseline: [
+      'scripts/load-failure-adoption-baseline.json',
+      (entries) => JSON.stringify({ generatedAt: '2026-12-07', files: entries }),
+    ],
+    clean: {
+      'apps/web/src/Ok.tsx':
+        'import { LoadFailure } from \'@/ui/LoadFailure\'\nexport const a = () => <LoadFailure error={null} what="failure.what.this" />\n',
+    },
+    planted: {
+      'apps/web/src/Bad.tsx':
+        "import { loadFailureText } from '@/lib/load-failure'\nexport const a = () => loadFailureText(new Error('x'), 'failure.what.this')\n",
+    },
+    stale: 'apps/web/src/lib/does-not-exist.tsx',
+  },
 ]
 
 for (const gate of GATES) {
@@ -129,6 +146,18 @@ test('check-motion-adoption: a baseline entry whose file has no finding exits no
   assert.ok(gate, 'the motion gate is in GATES')
   const [baselinePath, encode] = gate.baseline
   // Ok.tsx is clean, so baselining it is an entry with nothing left to excuse.
+  const root = scratch({ ...gate.clean, [baselinePath]: encode(['apps/web/src/Ok.tsx']) })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
+  assert.match(out, /Ok\.tsx/)
+})
+
+test('check-load-failure-adoption: a baseline entry whose file renders the component exits non-zero', () => {
+  const gate = GATES.find((g) => g.name === 'check-load-failure-adoption')
+  assert.ok(gate, 'the load-failure gate is in GATES')
+  const [baselinePath, encode] = gate.baseline
+  // Ok.tsx renders <LoadFailure>, so baselining it is an entry with nothing left to excuse.
   const root = scratch({ ...gate.clean, [baselinePath]: encode(['apps/web/src/Ok.tsx']) })
   const { status, out } = run(gate.script, root)
   rmSync(root, { recursive: true })

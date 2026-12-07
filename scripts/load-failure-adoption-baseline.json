@@ -1,0 +1,7 @@
+{
+  "generatedAt": "2026-12-07",
+  "files": [
+    "apps/web/src/components/MaxFocusSessionHistory.tsx",
+    "apps/web/src/components/schedule/NextSessionCard.tsx"
+  ]
+}
