@@ -538,6 +538,30 @@
       "command": "node scripts/check-hardcoded-white.mjs",
       "measured": "2026-12-07",
       "compared": "per-entry"
+    },
+    "scripts/typecheck-coverage-baseline.json": {
+      "quantity": "source modules the bounded typecheck could not reach, with the roots it could not fit",
+      "unit": "modules",
+      "shape": "missing",
+      "path": "uncovered",
+      "count": 3282,
+      "measuredBy": "scripts/typecheck-bounded.mjs",
+      "command": "node scripts/typecheck-bounded.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "May not grow: the uncovered list, the over-cap roots and the killed roots are all ceilings. Regenerate deliberately with --write-baseline; a baseline measured under different knobs is not comparable and the run says so rather than ratcheting against it."
+    },
+    "scripts/typecheck-errors-baseline.json": {
+      "quantity": "known type errors the bounded run sees, by file and TS code",
+      "unit": "errors",
+      "shape": "number",
+      "path": "errorCount",
+      "count": 18,
+      "measuredBy": "scripts/typecheck-bounded.mjs",
+      "command": "node scripts/typecheck-bounded.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "A pair not listed here fails the gate, so a new error cannot hide behind the known ones. Regenerate deliberately, never to make a run green."
     }
   },
   "unstated": {

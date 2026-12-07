@@ -1,0 +1,19 @@
+{
+  "note": "Known type errors the bounded run sees. The gate stays quiet on these and fails on any pair not listed here. Regenerate deliberately, never to make a run green.",
+  "head": "e0a0ed60ff74691ddeeb952152a97985dc04c871",
+  "recordedAt": "2026-12-07",
+  "command": "node scripts/typecheck-bounded.mjs",
+  "entryPoints": 1419,
+  "errorCount": 18,
+  "errors": [
+    "apps/web/app/courses/exam/page.tsx\tTS18047",
+    "apps/web/app/courses/lesson/LessonDiscussion.tsx\tTS2322",
+    "apps/web/src/components/ui/stale-data-notice.tsx\tTS2322",
+    "apps/web/src/components/ui/stale-data-notice.tsx\tTS2349",
+    "apps/web/src/server/handlers/deletion-requests/route.ts\tTS2741",
+    "apps/web/src/server/handlers/exam-attempts/disputes/[id]/route.ts\tTS2339",
+    "apps/web/src/server/handlers/exam-attempts/disputes/route.ts\tTS2339",
+    "apps/web/src/server/handlers/forms/[id]/fields/route.ts\tTS2304",
+    "apps/web/src/server/handlers/share/plan/invite/accept/route.ts\tTS2367"
+  ]
+}
