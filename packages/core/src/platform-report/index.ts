@@ -282,6 +282,12 @@ export interface ConnectionSnapshot {
  */
 export interface DeviceSnapshot {
   shell: ShellKind
+  /**
+   * The OS major version (or build number) the shell reports for this device, or null when it
+   * reports none. The support row compares it against the floor; a device with no reported version
+   * reads `unknown`, because the report cannot vouch for a version it was never told.
+   */
+  osVersion: number | null
   /** Logical viewport width in CSS pixels. */
   viewportWidthPx: number
   /** Whether the layout is currently right-to-left (Arabic). */
@@ -334,6 +340,7 @@ export interface DeviceSnapshot {
 export function defaultDeviceSnapshot(): DeviceSnapshot {
   return {
     shell: 'web',
+    osVersion: null,
     viewportWidthPx: 390,
     rtl: false,
     locale: 'en',
@@ -567,6 +574,7 @@ function inputSection(s: DeviceSnapshot): DeviceSection {
 /** Update and install rows: channel, verification, prompt rules and size budgets. */
 function updatesSection(s: DeviceSnapshot): DeviceSection {
   const prompt = installPromptAllowed(s.visits, s.installPromptDismissedDaysAgo, s.installed)
+  const support = supportVerdict(s)
   const budget = SIZE_BUDGETS.webShellCompressedBytes
   return {
     id: 'updates',
@@ -658,7 +666,12 @@ function updatesSection(s: DeviceSnapshot): DeviceSection {
         'platform.device.row.versionCode',
         versionCodeValid(42, 41) ? 'valid' : 'rejected',
       ),
-      row('updates.support', 'platform.device.row.support', supportVerdict(s)),
+      row(
+        'updates.support',
+        'platform.device.row.support',
+        support,
+        SUPPORT_TONE[support] ?? 'limit',
+      ),
       row(
         'updates.capability',
         'platform.device.row.capability',
@@ -673,7 +686,11 @@ function updatesSection(s: DeviceSnapshot): DeviceSection {
   }
 }
 
-/** The support verdict for this shell, from the version floors the module declares. */
+/**
+ * The support verdict for this shell, from the version floors the module declares. A device whose
+ * version the shell did not report reads `unknown`: there is nothing to compare it against, and a
+ * row that says `supported` on no evidence is worse than one that says it does not know.
+ */
 function supportVerdict(s: DeviceSnapshot): string {
   const floor =
     s.shell === 'android'
@@ -681,9 +698,13 @@ function supportVerdict(s: DeviceSnapshot): string {
       : s.shell === 'ios'
         ? VERSION_FLOORS.iosMajor
         : VERSION_FLOORS.macosMajor
-  const verdict = versionSupport(floor, floor, '2027-01-01')
+  if (s.osVersion === null || !Number.isFinite(s.osVersion)) return 'unknown'
+  const verdict = versionSupport(s.osVersion, floor, '2027-01-01')
   return verdict.kind === 'supported' ? 'supported' : verdict.kind
 }
+
+/** Row tone for a support verdict: a pass is quiet, a version we were never told is a note. */
+const SUPPORT_TONE: Record<string, DeviceRowTone> = { supported: 'ok', unknown: 'note' }
 
 /** Storage and recovery rows: where data lives, what happens when space runs out, safe mode. */
 function storageSection(s: DeviceSnapshot): DeviceSection {

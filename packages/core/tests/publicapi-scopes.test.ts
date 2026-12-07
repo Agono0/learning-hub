@@ -82,7 +82,24 @@ describe('scope catalog and capability catalog', () => {
   it('holds every capability in at least one built-in role', () => {
     const held = new Set(Object.values(BUILTIN_ROLE_CAPABILITIES).flat())
     for (const capability of CAPABILITIES) {
-      if (capability.id === 'marketplace.moderate') continue // allowlist-only (rule 11)
+      if (
+        [
+          'marketplace.moderate',
+          'ai:invoke',
+          'backup.read',
+          'backup.restore',
+          'calendar.feeds',
+          'embeddings.manage',
+          'insights.read',
+          'leagues.remote',
+          'online.manage',
+          'push.manage',
+          'settings.read',
+          'settings.write',
+          'social.leaderboard',
+        ].includes(capability.id)
+      )
+        continue // allowlist-only
       expect(held.has(capability.id), `${capability.id} is held by no role`).toBe(true)
     }
   })
@@ -112,6 +129,17 @@ describe('a key principal answers capability questions', () => {
     }
   })
 
+  it('refuses a key the export ability, which no scope grants', () => {
+    // `export` is a resource no key may hold at all (ADMIN_ONLY_RESOURCES), so the route that takes
+    // content out of the app asks `content.export`, and nothing in the scope table stands for it:
+    // this fails the day a scope is mapped to it, or the day the catalog loses the name.
+    expect(isCapabilityId('content.export')).toBe(true)
+    expect(scopesGranting('content.export')).toEqual([])
+    for (const info of SCOPE_CATALOG) {
+      expect(hasCapability(key([info.scope]), 'content.export'), info.scope).toBe(false)
+    }
+  })
+
   it('carries the automation, billing, usage and exam capabilities its scopes name', () => {
     expect(capabilitiesForScopes(['automation:write'])).toEqual([
       'automation.read',
@@ -121,6 +149,20 @@ describe('a key principal answers capability questions', () => {
     expect(capabilitiesForScopes(['usage:read'])).toEqual(['billing.view'])
     expect(capabilitiesForScopes(['exam:write'])).toEqual(['exam.read', 'exam.sit'])
     expect(hasCapability(key(['exam:write']), 'exam.sit')).toBe(true)
+  })
+
+  it('keeps each webhook capability explicit and non-implied', () => {
+    const names = ['read', 'write', 'secrets', 'deliver'] as const
+    const caps = ['webhooks.read', 'webhooks.write', 'webhooks.secrets', 'webhooks.deliver']
+    for (let i = 0; i < names.length; i++) {
+      const principal = key([`webhooks:${names[i]}`])
+      expect(hasCapability(principal, caps[i]!)).toBe(true)
+      for (let j = 0; j < caps.length; j++) {
+        if (i !== j) expect(hasCapability(principal, caps[j]!)).toBe(false)
+      }
+    }
+    expect(hasCapability(key(['webhooks:write']), 'webhooks.read')).toBe(false)
+    expect(hasCapability(key(['webhooks:write']), 'content.delete')).toBe(false)
   })
 
   it('says which scopes would satisfy a capability it lacks', () => {

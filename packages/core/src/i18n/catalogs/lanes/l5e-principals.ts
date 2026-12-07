@@ -35,6 +35,7 @@ export const en: Record<string, string> = {
   // Members table (PRM-104, PRM-106, PRM-107).
   'principals.title': 'Members',
   'principals.failed': 'The member list could not be loaded. Try again in a moment.',
+  'principals.retry': 'Try again',
   'principals.usage': '{used} of {cap}',
   'principals.usage.label': 'Seats used',
   'principals.showRemoved': 'Show removed',

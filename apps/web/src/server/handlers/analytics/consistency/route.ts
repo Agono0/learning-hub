@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/goals/streak-rules'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 /** Days the ledger covers by default: a quarter, long enough to show a run. */
 export const CONSISTENCY_WINDOW_DAYS = 91
@@ -51,7 +52,7 @@ function reviewDays(from: string, localMod: string): string[] {
     sql`SELECT DISTINCT date(reviewed_at, ${localMod}) AS day
         FROM revlog
         WHERE reviewed_at >= ${from}
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)`,
+          AND ${notUndoneReview(sql`revlog.id`)}`,
   )
   return rows.map((r) => r.day).filter((d): d is string => typeof d === 'string')
 }

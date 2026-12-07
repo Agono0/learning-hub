@@ -29,7 +29,7 @@ import {
 } from '@learning-hub/core/reading/note-review'
 import type { CiteFormat } from '@learning-hub/core/reading/cite'
 import { getDb, type LearningHubDB } from '../client'
-import { cards, highlights, notes, sources } from '../schema'
+import { cards, decks, highlights, notes, sources } from '../schema'
 import { createNote, getNoteDetail, updateNote } from './notes'
 
 type Opts = { db?: LearningHubDB; now?: Date; workspaceId?: string }
@@ -109,7 +109,11 @@ export function createLiteratureNoteForSource(
     inserted = merged.inserted
     skipped = merged.skipped
   }
-  const created = createNote({ title: draft.title, content, fields, status: 'resource' }, { db })
+  const created = createNote(
+    { workspaceId: opts.workspaceId ?? null },
+    { title: draft.title, content, fields, status: 'resource' },
+    { db },
+  )
   return {
     noteId: created.note.id,
     title: created.note.title,
@@ -209,15 +213,11 @@ export function insertKeptQuotesIntoNote(
     db,
     ...(opts.workspaceId ? { workspaceId: opts.workspaceId } : {}),
   }).filter((quote) => (opts.highlightIds ? opts.highlightIds.includes(quote.highlightId) : true))
-  const merged = insertQuotes(
-    detail.note.content,
-    quotes,
-    source.title,
-  )
+  const merged = insertQuotes(detail.note.content, quotes, source.title)
   if (merged.inserted === 0) {
     return { inserted: 0, skipped: merged.skipped, content: detail.note.content }
   }
-  updateNote(noteId, { content: merged.content }, { db })
+  updateNote({ workspaceId: opts.workspaceId ?? null }, noteId, { content: merged.content }, { db })
   return { inserted: merged.inserted, skipped: merged.skipped, content: merged.content }
 }
 
@@ -279,10 +279,17 @@ export function createCardFromNote(
     .all()[0]
   if (existing) return { cardId: existing.id, draft: built.draft, refusal: null }
 
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+
   const card = db
     .insert(cards)
     .values({
       deckId,
+      workspaceId: deck?.workspaceId ?? null,
       noteId,
       bulletId: built.draft.bulletId,
       type: 'basic',

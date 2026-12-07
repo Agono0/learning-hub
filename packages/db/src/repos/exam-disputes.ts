@@ -43,6 +43,7 @@ import {
   type ExamAttemptRow,
   type ExamDisputeRow,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface ExamDisputeOptions {
   db?: LearningHubDB
@@ -354,7 +355,7 @@ export function actOnDispute(
   if (!applied.ok) return applied
   const next = applied.dispute
   let resultVersion: number | null = null
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(examDisputes)
       .set({ state: next.state, updatedAt: at })
       .where(eq(examDisputes.id, disputeId))
@@ -395,7 +396,7 @@ export function actOnDispute(
         at,
       )
     }
-  })
+  }, db)
   // Read back what was written: the decision row carries the version the regrade produced, which the
   // in-memory decision cannot know before the transaction ran.
   const saved = getDispute(disputeId, workspaceId, opts)

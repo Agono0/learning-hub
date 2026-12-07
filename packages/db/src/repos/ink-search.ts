@@ -9,11 +9,24 @@
 import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import { applyRecognition, emptyInkIndex } from '@learning-hub/core/search/ink'
 import { getDb, type LearningHubDB } from '../client'
-import { inkPages, inkRecognizedPages, inkSearchOptin } from '../schema'
+import { inkPages, inkRecognizedPages, inkSearchOptin, sources, workspacePages } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageKeyOf } from './ink'
 
 type Opts = { db?: LearningHubDB; now?: Date }
+
+/**
+ * Whose handwriting a read wants (#3413). Required, so no caller can read ink without saying whose
+ * it is: `install` is the whole install, which only a surface that manages the opt-in itself may
+ * ask for, and `workspaceId` is one workspace's ink.
+ *
+ * A workspace scope can only reach owners that carry a workspace: `page` rows through
+ * `workspace_pages.workspace_id` and `source` rows through `sources.workspace_id`. Ink owned by a
+ * note, a document or a review has no workspace column, so a workspace scope does not return it at
+ * all. That is the decision, not an oversight: falling back to the install scope for the three
+ * would keep the leak alive for exactly the rows nobody can attribute.
+ */
+export type InkScope = { install: true } | { workspaceId: string }
 
 export interface SearchableInkPage {
   pageId: string
@@ -153,10 +166,33 @@ export function purgeStaleRecognition(opts: Opts = {}): number {
   return Number(removed.changes ?? 0)
 }
 
-/** Recognized pages of opted-in notebooks whose page still exists. */
-export function listSearchableInk(opts: Opts = {}): SearchableInkPage[] {
+/**
+ * The owner keys a workspace scope may reach: `page:<id>` and `source:<id>` for rows whose owner is
+ * in that workspace. Null for the install scope, which filters nothing.
+ */
+function scopedOwners(db: LearningHubDB, scope: InkScope): Set<string> | null {
+  if ('install' in scope) return null
+  const pages = db
+    .select({ id: workspacePages.id })
+    .from(workspacePages)
+    .where(eq(workspacePages.workspaceId, scope.workspaceId))
+    .all()
+  const sourcesInWorkspace = db
+    .select({ id: sources.id })
+    .from(sources)
+    .where(eq(sources.workspaceId, scope.workspaceId))
+    .all()
+  return new Set([
+    ...pages.map((r) => `page:${r.id}`),
+    ...sourcesInWorkspace.map((r) => `source:${r.id}`),
+  ])
+}
+
+/** Recognized pages of opted-in notebooks whose page still exists, in the scope asked for. */
+export function listSearchableInk(scope: InkScope, opts: Opts = {}): SearchableInkPage[] {
   const db = opts.db ?? getDb()
   purgeStaleRecognition({ db })
+  const owners = scopedOwners(db, scope)
   return db
     .select({
       pageId: inkRecognizedPages.pageKey,
@@ -175,6 +211,7 @@ export function listSearchableInk(opts: Opts = {}): SearchableInkPage[] {
       ),
     )
     .all()
+    .filter((page) => owners === null || owners.has(`${page.ownerType}:${page.ownerId}`))
 }
 
 /** Every notebook with ink, with how many pages it has, how many are recognized and whether it is opted in. */
@@ -218,15 +255,17 @@ export function listInkOwners(opts: Opts = {}): InkOwnerSummary[] {
 }
 
 /** Pages of opted-in notebooks with no recognized text, which the count line under ink results names. */
-export function inkPagesUnrecognized(opts: Opts = {}): number {
+export function inkPagesUnrecognized(scope: InkScope, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
+  const owners = scopedOwners(db, scope)
   const optedIn = new Set(
     listInkOwners({ db })
       .filter((o) => o.optedIn)
+      .filter((o) => owners === null || owners.has(`${o.ownerType}:${o.ownerId}`))
       .map((o) => `${o.ownerType}:${o.ownerId}`),
   )
   if (optedIn.size === 0) return 0
-  const recognized = new Set(listSearchableInk({ db }).map((p) => p.pageId))
+  const recognized = new Set(listSearchableInk(scope, { db }).map((p) => p.pageId))
   return db
     .select({ key: inkPages.pageKey, ownerType: inkPages.ownerType, ownerId: inkPages.ownerId })
     .from(inkPages)

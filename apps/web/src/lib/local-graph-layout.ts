@@ -42,7 +42,6 @@ function runOnMainThread(input: LayoutInput): Map<string, LayoutPoint> {
 }
 
 const WORKER_SOURCE = `
-import { layoutForceGraph } from '@learning-hub/core/pages/index'
 self.onmessage = (ev) => {
   const { nodes, edges, steps } = ev.data
   const out = layoutForceGraph(nodes, edges, steps)
@@ -174,10 +173,6 @@ export function storeLayout(key: string, points: Map<string, LayoutPoint>, now =
 }
 
 /** Test hook: drops every cached layout. */
-export function clearLayoutCache(): void {
-  cache.clear()
-}
-
 export interface LayoutRequest {
   cacheKey: string
   workspaceId: string

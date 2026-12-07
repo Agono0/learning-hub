@@ -219,6 +219,9 @@ function ProjectDetailPageInner() {
   const totals = useMemo(() => workContextTotals(tasks, today), [tasks, today])
   const todayMs = totals.perProject.get(projectId) ?? 0
   const openCount = tasks.filter((task) => !task.isDone && !task.wonthado).length
+  // A failed tasks read is not a project with no tasks. The count in the header, the empty state
+  // and the number the delete question quotes are all made from data that never arrived.
+  const tasksFailed = tasksQ.isError
 
   const loading = projectQ.isLoading
   const failed =
@@ -276,7 +279,7 @@ function ProjectDetailPageInner() {
                 {t('s4n.tasks.today', { n: Math.round(todayMs / 60_000) })}
               </Badge>
             )}
-            <Badge tone="neutral">{t('s4n.tasks.openN', { n: openCount })}</Badge>
+            {!tasksFailed && <Badge tone="neutral">{t('s4n.tasks.openN', { n: openCount })}</Badge>}
           </div>
 
           <TextField
@@ -481,7 +484,9 @@ function ProjectDetailPageInner() {
               onClick={() => {
                 void ask({
                   title: t('s4l.tasks-detail.projectDeleteTitle'),
-                  description: t('s4l.tasks-detail.projectDeleteBody', { n: tasks.length }),
+                  description: tasksFailed
+                    ? t('s4l.tasks-detail.projectDeleteBodyNoCount')
+                    : t('s4l.tasks-detail.projectDeleteBody', { n: tasks.length }),
                   confirmLabel: t('s4r.projects.22'),
                   cancelLabel: t('s4l.tasks-detail.cancel'),
                   destructive: true,
@@ -497,42 +502,52 @@ function ProjectDetailPageInner() {
             </Button>
           </div>
 
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
-            {t('s4n.tasks.tasksN', { n: tasks.length })}
-          </h2>
-          {tasks.length === 0 ? (
-            <p className="text-sm text-tertiary">
-              {t('s4l.tasks-detail.projectEmptyLead')}{' '}
-              <Link href="/tasks" className="underline">
-                {t('s4r.projects.23')}
-              </Link>{' '}
-              {t('s4l.tasks-detail.projectEmptyTail')} <code dir="auto">+{draft.title}</code>.
-            </p>
+          {tasksFailed ? (
+            <LocalizedLoadFailure
+              error={tasksQ.error}
+              what={t('failure.what.projectTasks')}
+              onRetry={() => void tasksQ.refetch()}
+            />
           ) : (
-            <ul className="flex flex-col gap-1">
-              {tasks.map((task) => (
-                <li key={task.id} className="flex items-center gap-2 text-sm">
-                  <Badge tone={task.isDone ? 'success' : task.wonthado ? 'danger' : 'neutral'}>
-                    {task.isDone
-                      ? t('s4n.tasks.done')
-                      : task.wonthado
-                        ? t('s4n.tasks.wont')
-                        : t('s4n.tasks.open')}
-                  </Badge>
-                  <span
-                    className={cx(
-                      'min-w-0 flex-1 truncate',
-                      task.isDone ? 'text-tertiary line-through' : 'text-body',
-                    )}
-                  >
-                    {task.title}
-                  </span>
-                  {task.due !== null && (
-                    <span className="text-tertiary">{task.due.slice(0, 10)}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
+                {t('s4n.tasks.tasksN', { n: tasks.length })}
+              </h2>
+              {tasks.length === 0 ? (
+                <p className="text-sm text-tertiary">
+                  {t('s4l.tasks-detail.projectEmptyLead')}{' '}
+                  <Link href="/tasks" className="underline">
+                    {t('s4r.projects.23')}
+                  </Link>{' '}
+                  {t('s4l.tasks-detail.projectEmptyTail')} <code dir="auto">+{draft.title}</code>.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {tasks.map((task) => (
+                    <li key={task.id} className="flex items-center gap-2 text-sm">
+                      <Badge tone={task.isDone ? 'success' : task.wonthado ? 'danger' : 'neutral'}>
+                        {task.isDone
+                          ? t('s4n.tasks.done')
+                          : task.wonthado
+                            ? t('s4n.tasks.wont')
+                            : t('s4n.tasks.open')}
+                      </Badge>
+                      <span
+                        className={cx(
+                          'min-w-0 flex-1 truncate',
+                          task.isDone ? 'text-tertiary line-through' : 'text-body',
+                        )}
+                      >
+                        {task.title}
+                      </span>
+                      {task.due !== null && (
+                        <span className="text-tertiary">{task.due.slice(0, 10)}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
 
           {statusMsg !== null && pageError === null && (

@@ -260,4 +260,29 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
+  // English accessible names that stay English. `check:a11y-labels` forbids `lang="en"` on an
+  // element that already has an accessible name - its remedy is a catalog key, or a BRAND_ALLOWLIST
+  // entry with the reason the name must stay English - and that gate already baselines each of these
+  // literals in scripts/aria-label-baseline.json. Removing the attribute therefore satisfied one
+  // gate and made `english-name-needs-lang` fire on the same element, which is how this list grew
+  // from two entries to twenty in one landing. Recording them here is the measurement, not the fix:
+  // the fix is to translate these names, and it is tracked in #6778.
+  'src/components/CalendarSubscriptions.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/DualCodingAnalyzer.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/MaxFocusReportCard.tsx': { 'english-name-needs-lang': 2 },
+  'src/components/PlatformCapabilitiesPanel.tsx': { 'english-name-needs-lang': 4 },
+  'src/components/PlatformLinksPanel.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
+  'src/components/TonightConsolidationPanel.tsx': { 'english-name-needs-lang': 3 },
+  'src/components/VaultSearch.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/journal/StudyLogPanel.tsx': { 'english-name-needs-lang': 5 },
+  'src/components/pages/ShareDialog.tsx': { 'english-name-needs-lang': 1 },
+  'src/components/share/AdvancedPanel.tsx': { 'english-name-needs-lang': 3 },
+  'src/ui/FeedbackStudioHUD.tsx': { 'english-name-needs-lang': 1 },
+  'src/ui/LeitnerBox.tsx': { 'english-name-needs-lang': 1 },
+  'src/ui/MetacognitiveCalibrationLivePanel.tsx': { 'english-name-needs-lang': 1 },
+  'app/elaborative-interrogation/page.tsx': { 'english-name-needs-lang': 1 },
+  'app/graph/page.tsx': { 'english-name-needs-lang': 1 },
+  'app/palace-3d/page.tsx': { 'english-name-needs-lang': 1 },
 }

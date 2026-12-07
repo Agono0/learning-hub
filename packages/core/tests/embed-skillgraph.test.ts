@@ -40,7 +40,7 @@ describe('embed hosts (KNW-350)', () => {
       kind: 'frame',
       providerId: 'youtube',
       src: 'https://www.youtube-nocookie.com/embed/abc123',
-      sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
+      sandbox: ['allow-scripts', 'allow-presentation'],
     })
     expect(decideEmbed({ url: 'https://example.com/x' })).toEqual({
       kind: 'bookmark',
@@ -62,7 +62,7 @@ describe('embed hosts (KNW-350)', () => {
       kind: 'frame',
       providerId: 'youtube',
       src: 'https://www.youtube-nocookie.com/embed/abc123',
-      sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
+      sandbox: ['allow-scripts', 'allow-presentation'],
     })
   })
 })

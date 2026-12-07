@@ -153,12 +153,17 @@ export function DatabaseCalendar({
       setBusy(false)
     }
   }
+  // A month cell is 40-50px wide at 360, so an event chip that grows with its title turns one day
+  // into a column of single characters and pushes every later week down the page. The chip keeps
+  // two lines and clips the rest; the day panel and the row page carry the whole title.
   const eventLink = (event: CalendarEvent) => (
     <a
-      className="block min-h-8 break-words rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
+      className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi>{event.row.title || t('database.calendar.untitled')}</bdi>
+      <bdi className="line-clamp-2 break-words">
+        {event.row.title || t('database.calendar.untitled')}
+      </bdi>
     </a>
   )
   return (
@@ -311,11 +316,15 @@ export function DatabaseCalendar({
             </ul>
           ) : (
             <div className="max-w-full overflow-x-auto" aria-label={t('database.calendar.grid')}>
-              <div className="min-w-[630px]">
+              <div className="w-full">
                 <div className="grid grid-cols-7">
                   {days.slice(0, 7).map((date) => (
-                    <div key={date} className="p-2 text-center text-xs font-semibold">
-                      {label(date, { weekday: 'short' })}
+                    <div key={date} className="p-1 text-center font-semibold sm:p-2 sm:text-xs">
+                      {/* Seven columns at 360 leaves 50px per day, too narrow for "الجمعة", and a
+                          clipped weekday is worse than a short one: Arabic narrow weekdays are the
+                          distinct letters ح ن ث ر خ ج س, which is how Arabic calendars print them. */}
+                      <span className="sm:hidden">{label(date, { weekday: 'narrow' })}</span>
+                      <span className="hidden sm:inline">{label(date, { weekday: 'short' })}</span>
                     </div>
                   ))}
                 </div>
@@ -365,23 +374,38 @@ export function DatabaseCalendar({
                             aria-label={`${t('database.calendar.day')} ${date}`}
                           >
                             {label(date, { day: 'numeric' })}
+                            {/* Under 640 the seven columns are 40-50px wide, too narrow for a title
+                                chip, so the day carries dots and the day panel carries the titles.
+                                The cell itself is the target, which keeps the grid free of 12px
+                                links on a phone. */}
+                            <span aria-hidden="true" className="mt-1 flex gap-0.5 sm:hidden">
+                              {lanes
+                                .filter((lane) => lane.event.startDay === date)
+                                .slice(0, 3)
+                                .map((lane) => (
+                                  <span
+                                    key={lane.event.row.id}
+                                    className="block h-1.5 w-1.5 rounded-full bg-current"
+                                  />
+                                ))}
+                            </span>
                           </button>
                         ))}
                       </div>
-                      <div className="grid grid-cols-7 gap-y-1 pb-1">
+                      <div className="hidden grid-cols-7 gap-y-1 pb-1 sm:grid">
                         {lanes
                           .filter((e) => e.lane < 4)
                           .map(({ event, start, end, lane }) => (
                             <div
                               key={event.row.id}
-                              className="min-w-0 px-1"
+                              className="min-w-0 overflow-hidden px-1"
                               style={{ gridColumn: `${start + 1} / ${end + 2}`, gridRow: lane + 1 }}
                             >
                               {eventLink(event)}
                             </div>
                           ))}
                       </div>
-                      <div className="grid grid-cols-7">
+                      <div className="hidden grid-cols-7 sm:grid">
                         {weekDays.map((date, index) => {
                           const hidden = lanes.filter(
                             (e) => e.lane >= 4 && e.start <= index && e.end >= index,

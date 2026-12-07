@@ -3,8 +3,8 @@
   "appDir": "apps/web/app",
   "counts": {
     "page": 294,
-    "api": 1087,
-    "total": 1381,
+    "api": 1090,
+    "total": 1384,
     "dynamicPages": 6
   },
   "routes": [
@@ -1917,6 +1917,11 @@
     {
       "path": "/api/deletion-requests/run",
       "file": "apps/web/app/api/deletion-requests/run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-restore",
+      "file": "apps/web/app/api/deletion-restore/route.ts",
       "kind": "api"
     },
     {
@@ -3845,6 +3850,11 @@
       "kind": "api"
     },
     {
+      "path": "/api/physio/priming",
+      "file": "apps/web/app/api/physio/priming/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/planner/blocks",
       "file": "apps/web/app/api/planner/blocks/route.ts",
       "kind": "api"
@@ -4522,6 +4532,11 @@
       "file": "apps/web/app/api/selections/[id]/run/route.ts",
       "kind": "api",
       "probe": "/api/selections/1/run"
+    },
+    {
+      "path": "/api/self-explanation/cards",
+      "file": "apps/web/app/api/self-explanation/cards/route.ts",
+      "kind": "api"
     },
     {
       "path": "/api/session-notes",
@@ -6721,11 +6736,6 @@
       "kind": "page"
     },
     {
-      "path": "/reading/tools",
-      "file": "apps/web/app/reading/tools/page.tsx",
-      "kind": "page"
-    },
-    {
       "path": "/reading/welcome",
       "file": "apps/web/app/reading/welcome/page.tsx",
       "kind": "page"
@@ -6964,6 +6974,11 @@
     {
       "path": "/settings/telemetry",
       "file": "apps/web/app/settings/telemetry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/text-display",
+      "file": "apps/web/app/settings/text-display/page.tsx",
       "kind": "page"
     },
     {

@@ -14,6 +14,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Battery, Sparkles } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, TextArea } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import './tasks-lane-catalogs'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -87,6 +88,19 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
       }),
     onSuccess: () => onSaved?.(),
   })
+
+  // A failed read is not a blank day. The form would open empty over a row that already exists, and
+  // the save would write those empty answers over it: a reflection typed here would replace the
+  // impact and energy already recorded for the day.
+  if (existing.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={existing.error}
+        what={t('failure.what.dayEvaluation')}
+        onRetry={() => void existing.refetch()}
+      />
+    )
+  }
 
   return (
     <GlassPanel radius={18} className="space-y-4 p-4">

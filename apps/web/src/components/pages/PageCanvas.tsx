@@ -18,6 +18,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion'
+import { readDeviceStorage } from '@/lib/device-storage'
 import * as pageRules from '@learning-hub/core/pages/index'
 import * as shareSurface from '@learning-hub/core/pages/share-surface'
 import { toPlainText } from '@learning-hub/core/blocks/text'
@@ -133,9 +134,7 @@ export function PageCanvas() {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search)
-    setWorkspaceId(
-      fromUrl.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '',
-    )
+    setWorkspaceId(fromUrl.get('workspaceId') || readDeviceStorage('pages-active-workspace') || '')
     setPageId(fromUrl.get('pageId') ?? '')
     setWindowWidth(window.innerWidth)
     const onResize = () => setWindowWidth(window.innerWidth)
@@ -507,10 +506,10 @@ export function PageCanvas() {
         )}
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+          <label className="flex min-w-0 basis-full items-center gap-2 text-sm sm:basis-0 sm:flex-1">
             {t('pageCanvas.pages')}
             <select
-              className={field}
+              className={`${field} min-w-0 flex-1`}
               value={pageId}
               onChange={(e) => setPageId(e.target.value)}
               aria-label={t('pageCanvas.pickPage')}
@@ -523,10 +522,10 @@ export function PageCanvas() {
               ))}
             </select>
           </label>
-          <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+          <label className="flex min-w-0 basis-full items-center gap-2 text-sm sm:basis-0 sm:flex-1">
             {t('pageCanvas.switch')}
             <input
-              className={field}
+              className={`${field} min-w-0 flex-1`}
               value={switchQuery}
               placeholder={t('pageCanvas.switchPlaceholder')}
               onChange={(e) => setSwitchQuery(e.target.value)}

@@ -30,8 +30,18 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { ar: arabicCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/ar.ts',
+  'check:plural-args',
+  import.meta.url,
+)
+const { en: englishCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:plural-args',
+  import.meta.url,
+)
 import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { pluralArguments, scanText } from './plural-args-rules.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
@@ -42,7 +52,7 @@ const EXTS = /\.(ts|tsx)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'dist', '.git', 'tests', 'coverage'])
 const ROOTS = ['apps/web', 'packages']
 const BASELINE_NOTE =
-  'A t() call that hands a plural message something other than a number, named file|key|arg. One-way ratchet: entries may only be removed. `npm run check:plural-args -- --write-baseline` records the current set; a run fails only on a name that is not here.'
+  'Debt, not a pass. Two rules: `file|key|arg` is a t() call that hands a plural message something other than a number; `plural-arg-may-be-undefined|file|key|arg` is a selector written as a member access (`p.total`), which nothing static proves finite. One-way ratchet: entries may only be removed. `npm run check:plural-args -- --write-baseline` records the current set; a run fails only on a name that is not here.'
 
 function sources(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -107,7 +117,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
   if (fresh.length > 0) {
     console.error(
-      `\n${fresh.length} plural argument(s) are not a number; a plural message throws on those at render`,
+      `\n${fresh.length} plural argument(s) cannot select a category: hand the block a number, or make a member access finite at the call site (\`total: p.total ?? 0\`). A plural message throws on those at render.`,
     )
   }
   if (fresh.length > 0 || stale.length > 0 || slackFound) process.exit(1)

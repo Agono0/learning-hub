@@ -39,7 +39,7 @@ export const ar: Record<string, string> = {
   'exam.dispute.code.illegal_transition': 'لا يمكن نقل هذا الاعتراض بهذه الطريقة من حالته الحالية.',
   'exam.dispute.code.already_decided': 'هذا الاعتراض محسوم. استأنفه بدلًا من ذلك.',
   'exam.dispute.code.same_decider': 'المراجعة الثانية تحتاج شخصًا آخر.',
-  'exam.dispute.code.bad_credit': 'الدرجة يجب أن تكون بين 0 و1.',
+  'exam.dispute.code.bad_credit': 'الدرجة يجب أن تكون بين {min} و{max}.',
   'exam.dispute.code.bad_flag_kind': 'هذا ليس نوعًا من أنواع التعليم.',
   'exam.dispute.code.actor_required': 'يجب تسجيل الدخول لفعل ذلك.',
   'exam.disputeQueue.failed': 'لم تُحمّل القائمة.',

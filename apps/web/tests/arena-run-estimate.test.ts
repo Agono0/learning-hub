@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy'
 import { runEstimateText } from '../src/components/arena/RunEstimateLine'
 import { createAppTranslator } from '../src/lib/app-translator'
+import { plainText } from './helpers/plain-text'
 
 /** The English translator: the assertions below read the catalog's English text. */
 const t = createAppTranslator('en', 'latn').t
@@ -10,7 +11,7 @@ const t = createAppTranslator('en', 'latn').t
  * The expected lines are rendered from the lane's own templates, so the test proves the call site
  * feeds the right params into the right key without keeping a second copy of the words.
  */
-const strip = (s: string) => s.replace(/[\u2068\u2069]/g, '')
+const strip = plainText
 const render = (template: string, params: Record<string, string | number>) =>
   strip(template.replace(/\{(\w+)\}/g, (_, key: string) => String(params[key] ?? '')))
 

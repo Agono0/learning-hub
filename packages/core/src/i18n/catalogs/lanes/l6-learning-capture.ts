@@ -37,6 +37,7 @@ export const en: Record<string, string> = {
   'l6.cardHistory.note':
     'A history is a record, not a control: an undo happens in the session, not here.',
   'l6.cardHistory.err': 'Could not load the history.',
+  'l6.cardHistory.retry': 'Try again',
   'l6.closeOut.once': 'Once a day is closed or skipped it stays that way on all your devices.',
   'l6.closeOut.error': 'Could not save this. Try again in a moment.',
   'l6.catchUp.title': 'Catch up on missed days',
@@ -183,6 +184,8 @@ export const en: Record<string, string> = {
     'Write or sketch with a pen. Strokes stay editable, and everything saves on this device.',
   'l6.ink.download': 'Download SVG',
   'l6.ink.clear': 'Clear page',
+  'l6.ink.cleared': 'Page cleared',
+  'l6.ink.undoClear': 'Undo',
   'l6.ink.pen': 'Pen',
   'l6.ink.highlighter': 'Highlighter',
   'l6.ink.strokeEraser': 'Erase whole stroke',
@@ -234,9 +237,10 @@ export const en: Record<string, string> = {
   'l6.rules.errLimit': 'You have reached the {limit}-rule limit.',
   'l6.rules.errGeneric': 'Could not save this. Try again in a moment.',
   'l6.idle.sessionTitle': 'this reading session',
-  'l6.idle.summary': 'Counted {counted} min, removed {removed} min',
-  'l6.idle.summaryNoRemoved': 'Counted {counted} min',
-  'l6.idle.autoEnded': 'This session ended itself after {minutes} minutes without an answer.',
+  'l6.idle.summary': 'Counted {counted, number} min, removed {removed, number} min',
+  'l6.idle.summaryNoRemoved': 'Counted {counted, number} min',
+  'l6.idle.autoEnded':
+    '{minutes, plural, one {This session ended itself after # minute without an answer.} other {This session ended itself after # minutes without an answer.}}',
   'l6.ink.subtitleSynced':
     'Write or sketch with a pen. Strokes stay editable and are saved to your database, so every device you sync sees them.',
   'l6.ink.presets': 'Pen presets',
@@ -732,7 +736,8 @@ export const en: Record<string, string> = {
   'l6.reader.keepAwake.off': 'Off',
   'l6.reader.keepAwake.held': 'Screen stays on while you read',
   'l6.reader.keepAwake.released-low-power': 'Paused by low power mode',
-  'l6.reader.keepAwake.released-idle': 'Paused after {minutes} idle minutes',
+  'l6.reader.keepAwake.released-idle':
+    '{minutes, plural, one {Paused after # idle minute} other {Paused after # idle minutes}}',
   'l6.reader.keepAwake.released-away': 'Paused while you are elsewhere',
   'l6.reader.keepAwake.battery': 'Keeping the screen on uses more battery.',
   'l6.reader.cockpit.toolbar': 'Reading controls',
@@ -886,9 +891,6 @@ export const en: Record<string, string> = {
     'Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.',
   'l6.rpage.youtubeHint':
     'Imports caption tracks grouped into timestamped {minutes}-minute sections ready for SQ3R.',
-  'l6.rtools.back': 'Back to Reading',
-  'l6.rtools.seeEmpty': 'See the empty state',
-  'l6.rtools.seeContent': 'See it with content',
   'l6.rlib.searchTitles': 'Search titles only',
   'l6.rlib.sourceKindLabel': 'Source kind',
   'l6.rlib.statusLabel': 'Reading status',
@@ -910,9 +912,6 @@ export const en: Record<string, string> = {
   'l6.rpage.ambientNote':
     "Grounded in Krashen's comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across {encounters}+ spaced sessions over ≥{days} distinct days acquire deep conceptual anchoring.",
   'l6.rpage.threshold': 'Threshold: ≥{encounters} encounters across ≥{days} days',
-  'l6.rtools.inkTitle': 'Ink regions, in reading order',
-  'l6.rtools.inkCaption':
-    'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
 
   // RV-5b: copy that was built inside expressions.
   'l6.rcopy.libAllKinds': 'All kinds',
@@ -1015,4 +1014,20 @@ export const en: Record<string, string> = {
   'l6.rcopy.err.rateLimited': 'Too many requests. Wait a moment and try again.',
   'l6.rcopy.err.server': 'The server had a problem. Try again in a moment.',
   'l6.ink.penSize': 'Pen size',
+  'l6.related.title': 'Related',
+  'l6.related.notFound':
+    'The semantic index has not seen this item yet. Build it in Settings, under Semantic search index.',
+  'l6.related.empty': 'No close neighbours yet.',
+  'l6.related.kind.note': 'Note',
+  'l6.related.kind.card': 'Card',
+  'l6.related.kind.lesson': 'Lesson',
+  'l6.related.kind.highlight': 'Highlight',
+  'l6.related.kind.journal': 'Journal',
+  'l6.related.kind.source': 'Reading',
+  'l6.related.kind.idea': 'Idea',
+  'l6.related.kind.mindmap': 'Mind map',
+  'l6.related.kind.canvas': 'Canvas',
+  'l6.related.kind.palace': 'Palace',
+  'l6.related.kind.goal': 'Goal',
+  'l6.related.kind.capture': 'Capture',
 }

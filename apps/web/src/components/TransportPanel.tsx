@@ -25,6 +25,7 @@ import {
   type CopyState,
 } from '@/lib/transport-feedback'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--transport-panel'
 
 interface AiStatus {
@@ -75,15 +76,13 @@ export function useAiStatus() {
  * now says so instead of doing nothing at all.
  */
 async function copyEnvelope(text: string, setState: (state: CopyState) => void): Promise<void> {
-  try {
-    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard
-    if (!clipboard?.writeText) throw new Error('no clipboard API')
-    await clipboard.writeText(text)
-    setState('copied')
-    setTimeout(() => setState(null), COPIED_TEXT_MS)
-  } catch {
+  const ok = await writeClipboardText(text)
+  if (!ok) {
     setState('failed')
+    return
   }
+  setState('copied')
+  setTimeout(() => setState(null), COPIED_TEXT_MS)
 }
 
 export function TransportPanel({
@@ -152,7 +151,18 @@ export function TransportPanel({
   if (info.isError || !info.data?.ok) {
     return (
       <div role="status" className="text-xs text-status-warning-text">
-        {info.data?.error ?? t('transport.loadFailed')}
+        <span>{info.data?.error ?? t('transport.loadFailed')}</span>
+        {/* A server that answered `ok: false` gave its own reason, which is an answer and not a
+            failed read; only a read that never answered gets the retry. */}
+        {info.isError ? (
+          <button
+            type="button"
+            className="ms-2 min-h-9 rounded-lg border border-current/30 px-2"
+            onClick={() => void info.refetch()}
+          >
+            {t('transport.retry')}
+          </button>
+        ) : null}
       </div>
     )
   }

@@ -89,6 +89,7 @@ export function WorkspaceAuditStudio() {
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [exportFailed, setExportFailed] = useState(false)
 
   const pager = useRef(new AuditPager()).current
   const generation = useRef(0)
@@ -233,6 +234,18 @@ export function WorkspaceAuditStudio() {
       format,
     )
 
+  const runExport = async (format: 'csv' | 'json') => {
+    setExportFailed(false)
+    try {
+      // `audit.` + the format, built without a template: `audit.` is also a catalog family, and a
+      // template that starts with it reads as a key family to check:i18n-key-families.
+      await apiDownload(exportHref(format), 'audit.' + format)
+    } catch {
+      // A download that never arrived is not an export that happened.
+      setExportFailed(true)
+    }
+  }
+
   if (workspacesFailed) {
     return (
       <div className="space-y-6">
@@ -270,19 +283,11 @@ export function WorkspaceAuditStudio() {
           <div className="flex flex-wrap items-center gap-2">
             {canReadAll === null || !viewerId ? null : canReadAll ? (
               <>
-                <Button
-                  variant="ghost"
-                  className="gap-2"
-                  onClick={() => void apiDownload(exportHref('csv'), 'audit.csv')}
-                >
+                <Button variant="ghost" className="gap-2" onClick={() => void runExport('csv')}>
                   <Download aria-hidden className="size-4" />
                   {t('audit.export.csv')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  className="gap-2"
-                  onClick={() => void apiDownload(exportHref('json'), 'audit.json')}
-                >
+                <Button variant="ghost" className="gap-2" onClick={() => void runExport('json')}>
                   <Download aria-hidden className="size-4" />
                   {t('audit.export.json')}
                 </Button>
@@ -294,7 +299,18 @@ export function WorkspaceAuditStudio() {
         }
       />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('audit.pick.workspace')}>
+      {exportFailed ? (
+        <Callout tone="danger">
+          <p role="alert">{t('audit.export.failed')}</p>
+        </Callout>
+      ) : null}
+
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('audit.pick.workspace')}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('audit.pick.workspace')}</span>
@@ -374,7 +390,7 @@ export function WorkspaceAuditStudio() {
         </div>
 
         {showFilters && (
-          <div id="audit-filters" className="mt-4 space-y-4 border-t border-white/10 pt-4">
+          <div id="audit-filters" className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label={t('audit.filter.from')}
@@ -411,7 +427,7 @@ export function WorkspaceAuditStudio() {
                       className={
                         on
                           ? 'rounded-full bg-hub-accent px-3 py-1 text-xs text-ac-text'
-                          : 'rounded-full border border-white/15 px-3 py-1 text-xs text-faint hover:text-body'
+                          : 'rounded-full border border-neutral-200 dark:border-white/15 px-3 py-1 text-xs text-faint hover:text-body'
                       }
                     >
                       {action}

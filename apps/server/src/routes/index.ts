@@ -28,6 +28,7 @@ import { tasksRoutes } from './tasks'
 import { planningRoutes } from './planning'
 import { goalsRoutes } from './goals'
 import { pairingRoutes } from './pairing'
+import { vaultHistoryRoutes } from './vault-history'
 import { describeRoutes, platformRoutes } from './platform'
 import { type Route } from './shared'
 
@@ -61,6 +62,7 @@ const areaRoutes: Route[] = [
   ...planningRoutes,
   ...goalsRoutes,
   ...pairingRoutes,
+  ...vaultHistoryRoutes,
 ]
 
 /**
@@ -73,6 +75,16 @@ export const routes: Route[] = [...areaRoutes, ...platformRoutes]
 // The manifest describes the finished table, itself included.
 describeRoutes(routes)
 
+/**
+ * Call one route of the headless server from a test or a parity check, and answer the status the
+ * route really sent with the body it really wrote.
+ *
+ * It goes through `dispatch`, so it matches routes exactly as the server does — including a route
+ * whose `match` is a pattern rather than a path — and a handler that throws is mapped to the same
+ * 400/404/500 envelope a real request gets. It used to call the handler directly and read
+ * `res.statusCode` off a fake response that only ever set a local variable, so every answer,
+ * including a refusal, was reported as 200 (#5658).
+ */
 export async function prototypeExemplarRouteJson(
   method: 'GET' | 'POST',
   path: string,
@@ -83,27 +95,23 @@ export async function prototypeExemplarRouteJson(
   req.method = method
   req.url = path
   req.headers = { 'content-type': 'application/json' }
-  let status = 200
   let responseData = ''
   const res = {
     statusCode: 200,
     setHeader: () => {},
+    // The real response records the code on the object `dispatch` reads back below; keeping it in a
+    // local made the recorded status invisible to the caller.
     writeHead: (code: number) => {
-      status = code
+      res.statusCode = code
       return res
     },
     end: (chunk?: string | Buffer) => {
       if (chunk) responseData += chunk.toString()
     },
   } as unknown as ServerResponse
-  const route = routes.find((r) => r.method === method && r.path === path)
-  if (!route) {
-    jsonError(res, 404, `Not found: ${method} ${path}`)
-  } else {
-    await route.handler(req, res, new URL(path, 'http://localhost'))
-  }
+  await dispatch(req, res)
   return {
-    status: (res as unknown as { statusCode: number }).statusCode ?? status,
+    status: res.statusCode,
     data: responseData ? (JSON.parse(responseData) as Record<string, unknown>) : {},
   }
 }

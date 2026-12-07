@@ -59,13 +59,70 @@ const KNOWN_CODES: ReadonlySet<string> = new Set([
 
 const CODE_PREFIX = 's5.reading-callers.error.'
 
+/**
+ * Every catalog key this module can ask for, written out as literals.
+ *
+ * The sentences are picked by machine code and HTTP status, so the key is built at the call site
+ * (`${CODE_PREFIX}code.${code}`) and no `t('...')` call in the tree ever names it. The surface
+ * catalog generator only sees literal keys, so the reading surface's subset carried none of these:
+ * every failure painted its own dotted key, in English too, because the fallback chain ends at the
+ * key. The map is the shape the generator reads (a binding whose name says KEY), and the lookups
+ * below go through it so the two cannot drift.
+ */
+const READING_ERROR_KEY = {
+  default: 's5.reading-callers.error.default',
+  s400: 's5.reading-callers.error.status.400',
+  s404: 's5.reading-callers.error.status.404',
+  s409: 's5.reading-callers.error.status.409',
+  s410: 's5.reading-callers.error.status.410',
+  s413: 's5.reading-callers.error.status.413',
+  s422: 's5.reading-callers.error.status.422',
+  s502: 's5.reading-callers.error.status.502',
+  not_found: 's5.reading-callers.error.code.not_found',
+  source_not_found: 's5.reading-callers.error.code.source_not_found',
+  source_or_card_not_found: 's5.reading-callers.error.code.source_or_card_not_found',
+  card_not_found: 's5.reading-callers.error.code.card_not_found',
+  deck_not_found: 's5.reading-callers.error.code.deck_not_found',
+  not_a_book: 's5.reading-callers.error.code.not_a_book',
+  page_not_found: 's5.reading-callers.error.code.page_not_found',
+  invalid_id: 's5.reading-callers.error.code.invalid_id',
+  invalid_page: 's5.reading-callers.error.code.invalid_page',
+  invalid_query: 's5.reading-callers.error.code.invalid_query',
+  invalid_snooze: 's5.reading-callers.error.code.invalid_snooze',
+  id_required: 's5.reading-callers.error.code.id_required',
+  source_id_required: 's5.reading-callers.error.code.source_id_required',
+  file_required: 's5.reading-callers.error.code.file_required',
+  unsupported_file_type: 's5.reading-callers.error.code.unsupported_file_type',
+  malformed_form: 's5.reading-callers.error.code.malformed_form',
+  empty_text_file: 's5.reading-callers.error.code.empty_text_file',
+  invalid_epub: 's5.reading-callers.error.code.invalid_epub',
+  invalid_youtube_url: 's5.reading-callers.error.code.invalid_youtube_url',
+  file_too_large: 's5.reading-callers.error.code.file_too_large',
+  page_too_large: 's5.reading-callers.error.code.page_too_large',
+  chapter_too_large: 's5.reading-callers.error.code.chapter_too_large',
+  fetch_too_large: 's5.reading-callers.error.code.fetch_too_large',
+  fetch_blocked: 's5.reading-callers.error.code.fetch_blocked',
+  fetch_failed: 's5.reading-callers.error.code.fetch_failed',
+  no_readable_text: 's5.reading-callers.error.code.no_readable_text',
+  captions_unavailable: 's5.reading-callers.error.code.captions_unavailable',
+  captions_empty: 's5.reading-callers.error.code.captions_empty',
+  token_empty: 's5.reading-callers.error.code.token_empty',
+  card_exists: 's5.reading-callers.error.code.card_exists',
+  no_sq3r_session: 's5.reading-callers.error.code.no_sq3r_session',
+  restore_window_closed: 's5.reading-callers.error.code.restore_window_closed',
+  restore_not_found: 's5.reading-callers.error.code.restore_not_found',
+  restore_source_gone: 's5.reading-callers.error.code.restore_source_gone',
+  restore_duplicate: 's5.reading-callers.error.code.restore_duplicate',
+} as const
+
 export const READING_ERROR_KNOWN_CODES = KNOWN_CODES
 
-export const READING_ERROR_DEFAULT_KEY = `${CODE_PREFIX}default`
+export const READING_ERROR_DEFAULT_KEY: string = READING_ERROR_KEY.default
 
 /** The key for a machine code, or null when this client has no sentence for it. */
 export function readingCodeKey(code: string): string {
-  return `${CODE_PREFIX}code.${code}`
+  const named = (READING_ERROR_KEY as Readonly<Record<string, string>>)[code]
+  return named ?? `${CODE_PREFIX}code.${code}`
 }
 
 /** A failure read off a response, or built from a caught error. */
@@ -73,6 +130,8 @@ export type ReadingFailure = {
   status?: number
   code?: unknown
   message?: string | null
+  /** The numbers the sentence names, when the server sent them (#3946). */
+  params?: Readonly<Record<string, string | number>>
 }
 
 /**
@@ -97,13 +156,13 @@ function statusKey(status: number): string | null {
  * so the two 422s (a chapter and a page) differ by code and a status with no code still reads.
  */
 const RESPONSE_STATUS_KEYS: Readonly<Record<number, string>> = {
-  400: `${CODE_PREFIX}status.400`,
-  404: `${CODE_PREFIX}status.404`,
-  409: `${CODE_PREFIX}status.409`,
-  410: `${CODE_PREFIX}status.410`,
-  413: `${CODE_PREFIX}status.413`,
-  422: `${CODE_PREFIX}status.422`,
-  502: `${CODE_PREFIX}status.502`,
+  400: READING_ERROR_KEY.s400,
+  404: READING_ERROR_KEY.s404,
+  409: READING_ERROR_KEY.s409,
+  410: READING_ERROR_KEY.s410,
+  413: READING_ERROR_KEY.s413,
+  422: READING_ERROR_KEY.s422,
+  502: READING_ERROR_KEY.s502,
 }
 
 /** The catalog key for a failure, or null when only the server's own text is left to show. */
@@ -126,12 +185,36 @@ export function readingErrorKey(input: unknown): string | null {
 }
 
 /**
+ * The values a sentence names, read off whichever layer carried them: the error detail on a caught
+ * `HubApiError`, or the params on a failure already read off a response.
+ */
+function failureParams(input: unknown): Readonly<Record<string, string | number>> | undefined {
+  const raw =
+    input instanceof HubApiError
+      ? (input.detail as { params?: unknown } | undefined)?.params
+      : (input as { params?: unknown } | null)?.params
+  if (!raw || typeof raw !== 'object') return undefined
+  return raw as Readonly<Record<string, string | number>>
+}
+
+/**
+ * A sentence with a placeholder and no value behind it would print `{mb}` at the reader, so a
+ * translation that still holds one is treated as no sentence at all and the next fallback answers.
+ */
+function filled(text: string): boolean {
+  return !/\{[a-zA-Z][a-zA-Z0-9]*\}/.test(text)
+}
+
+/**
  * The sentence to show: the code's or status's key, else the server's text, else the caller's own
  * fallback key (the specific "could not finish" sentence), so the box is never empty.
  */
 export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: string): string {
   const key = readingErrorKey(error)
-  if (key !== null) return t(key)
+  if (key !== null) {
+    const text = t(key, failureParams(error))
+    if (filled(text)) return text
+  }
   const raw = error instanceof Error ? error.message.trim() : ''
   return raw !== '' ? raw : t(fallbackKey)
 }
@@ -139,7 +222,10 @@ export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: s
 /** The same sentence for a failure read off a response, with a generic line as the last resort. */
 export function readingErrorText(t: Translate, failure: ReadingFailure): string {
   const key = readingErrorKey(failure)
-  if (key !== null) return t(key)
+  if (key !== null) {
+    const text = t(key, failureParams(failure))
+    if (filled(text)) return text
+  }
   const message = failure.message?.trim()
   return message ? message : t(READING_ERROR_DEFAULT_KEY)
 }
@@ -153,10 +239,19 @@ export async function readReadingFailure(response: Response): Promise<ReadingFai
     body = null
   }
   const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+  const detail =
+    record.detail && typeof record.detail === 'object'
+      ? (record.detail as Record<string, unknown>)
+      : null
+  const params =
+    detail?.params && typeof detail.params === 'object'
+      ? (detail.params as Record<string, string | number>)
+      : undefined
   return {
     status: response.status,
     code: record.code,
     message: typeof record.error === 'string' ? record.error : null,
+    ...(params ? { params } : {}),
   }
 }
 

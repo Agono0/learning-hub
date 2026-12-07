@@ -161,7 +161,9 @@ export function PathFinderView({
         </p>
       ) : result.kind === 'too-far' ? (
         <div role="status" className="text-sm" data-testid="path-finder-far">
-          <p>{t('graph.path.too-far', { from: names.from, to: names.to, limit: result.limit })}</p>
+          <p>
+            {t('graph.path.too-far', { from: names.from, to: names.to, limit: result.limit ?? 0 })}
+          </p>
           {result.nearestCommonTitle ? (
             <p>{t('graph.path.nearest-common', { title: result.nearestCommonTitle })}</p>
           ) : null}

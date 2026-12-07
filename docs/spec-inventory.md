@@ -2,6 +2,8 @@
 
 Every path `docs/product-spec` names that the code at `e33ab75f` does not contain: 6,778 paths, with the pages that name them, what each page is for, and the nearest same-name file in the tree. Part 2 lists the 22 paths that moved rather than went missing.
 
+Entry-level verdicts are in `docs/spec-placement-verdicts.md`: every entry whose baseline was ticked `[x]` while naming a path the tree does not contain, each resolved to the file that holds the rule today or to the cleanup that removed the module. 51 entries fit that rule at main `090aa9e11`: 29 were built and then deleted, 12 moved as the tree moved, and none came out absent or cannot tell; none of them turned out to be a rule nobody ever wrote. The page records the 41 read at `30be5d06` first and the 10 whose file was deleted since.
+
 This file exists because the spec folder is being removed before the 0.1 alpha (phase 4 of the release plan). The folder's text stays in git history; this table is what stays in the tree, so a later reader can tell a feature that was never built from one that was built under another name, and can answer "did we plan this and not build it" without reading 6,143 pages. Part 3 goes the other way: it names every file in the folder that Part 1 does not, so the record covers all 6,144 files and not only the ones that name a missing path.
 
 Read at main `e33ab75f` on 7 December 2026. Nothing was run, built or rendered to produce it. Every row comes from reading the tree and the pages: a path is here when a page names it and no file exists at that path. The tables are machine-generated: they are an inventory, not prose.

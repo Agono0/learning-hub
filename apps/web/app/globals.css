@@ -24,9 +24,13 @@
   --color-hub-accent: var(--ac-strong);
   --color-hub-accent-soft: var(--ac-soft);
 
-  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: about 35 call sites
-     name the subtle border and nothing defined the utility, so they drew the default colour. These
-     alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour. */
+  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: 61 call sites in 35
+     files name the subtle border and nothing defined the utility, so they drew the default colour.
+     These alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour, and
+     a border is the only thing this name is for: `text-subtle` would paint the hairline as ink
+     (1.20:1 on white) and `bg-subtle` as a fill, so design-laws.test.ts fails on either. A fill has
+     its own token, --bg-subtle. */
+
   --color-subtle: var(--border-subtle);
   --color-border-subtle: var(--border-subtle);
 
@@ -78,6 +82,11 @@
   --color-tertiary: var(--text-tertiary);
   --color-faint: var(--text-faint);
   --color-ac-text: var(--ac-text);
+  /* Ink on a filled chip. White is the correct ink on a saturated colour in both palettes, and five
+     chips in this app carry a colour chosen at runtime (a code's, a cursor's, a group's, a region's,
+     a gradient swatch), so it is a role rather than a raw step: a palette that ever needs different
+     ink on a fill changes it here once. */
+  --color-on-fill: var(--on-fill);
 
   /* Danger = rose, one hue (docs/ui-design-signature.md §3.2). */
   --color-danger-strong: var(--danger-strong);
@@ -222,8 +231,13 @@
   --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
-  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
-     raw 500 steps in dark (no dark-mode visual change). */
+  /* 500-level equivalents: one step darker than the raw 500, and the SAME value in
+     both modes. `-strong` is a fill role - `bg-emerald-500` paints it - and white
+     ink on the raw 500 steps measured 2.15:1 (amber), 2.54:1 (emerald) and 2.77:1
+     (sky) in dark, so a fill cannot be brighter there than it is here. The same
+     value still clears 3:1 as an icon on the dark page (3.30-3.89:1), which is
+     what the `text-emerald-500` call sites are. Danger already works this way:
+     `--danger-strong` is rose-600 in both modes. */
   --status-success-strong: #047857; /* emerald-700 */
   --status-warning-strong: #b45309; /* amber-700 */
   --status-info-strong: #0369a1; /* sky-700 */
@@ -233,6 +247,7 @@
      page background (rose-600 only manages 4.17:1 there). */
   --danger-strong: #e11d48; /* rose-600 */
   --danger-text: #be123c; /* rose-700 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
 
   /* ── Claymorphism layer (ui-ux-pro-max style recipe) ──
@@ -358,8 +373,13 @@
   --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
-  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
-     raw 500 steps in dark (no dark-mode visual change). */
+  /* 500-level equivalents: one step darker than the raw 500, and the SAME value in
+     both modes. `-strong` is a fill role - `bg-emerald-500` paints it - and white
+     ink on the raw 500 steps measured 2.15:1 (amber), 2.54:1 (emerald) and 2.77:1
+     (sky) in dark, so a fill cannot be brighter there than it is here. The same
+     value still clears 3:1 as an icon on the dark page (3.30-3.89:1), which is
+     what the `text-emerald-500` call sites are. Danger already works this way:
+     `--danger-strong` is rose-600 in both modes. */
   --status-success-strong: #047857; /* emerald-700 */
   --status-warning-strong: #b45309; /* amber-700 */
   --status-info-strong: #0369a1; /* sky-700 */
@@ -369,6 +389,7 @@
      page background (rose-600 only manages 4.17:1 there). */
   --danger-strong: #e11d48; /* rose-600 */
   --danger-text: #be123c; /* rose-700 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
 
   /* Clay/bento tokens (radius, border, shadows) are defined once, in the first :root block above.
@@ -471,10 +492,13 @@
   --status-success-text: #34d399; /* emerald-400 */
   --status-warning-text: #fbbf24; /* amber-400 */
   --status-info-text: #38bdf8; /* sky-400 */
-  --status-success-strong: #10b981; /* emerald-500 (raw step, unchanged) */
-  --status-warning-strong: #f59e0b; /* amber-500 */
-  --status-info-strong: #0ea5e9; /* sky-500 */
+  /* The fill steps are the light ones, on purpose: white on the raw 500 measured
+     2.54:1 / 2.15:1 / 2.77:1 here (see the light block). */
+  --status-success-strong: #047857; /* emerald-700, same as light */
+  --status-warning-strong: #b45309; /* amber-700 */
+  --status-info-strong: #0369a1; /* sky-700 */
   --danger-text: #fb7185; /* rose-400 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
      track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
   --hub-primary: var(--ac-text);
@@ -1304,6 +1328,7 @@ html.theme-e-ink {
   --status-info-strong: #000000;
   --danger-text: #000000;
   --danger-strong: #000000;
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #000000 8%, transparent);
   --n-50: #ffffff;
   --n-100: #f4f4f4;

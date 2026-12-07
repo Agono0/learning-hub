@@ -16,7 +16,15 @@ export interface CaptureAddress {
   createdAt: number
 }
 
-const ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'
+export const ADDRESS_ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'
+const ALPHABET = ADDRESS_ALPHABET
+
+/** True when a local part has the shape `newAddress` issues: the issued length, the issued alphabet. */
+export function isIssuedLocalPart(localPart: string): boolean {
+  if (localPart.length !== ADDRESS_LOCAL_PART_LENGTH) return false
+  for (const ch of localPart) if (!ADDRESS_ALPHABET.includes(ch)) return false
+  return true
+}
 
 /** Rules 1 and 2: random, never name derived, and an alias can carry its own filing. */
 export function newAddress(input: {

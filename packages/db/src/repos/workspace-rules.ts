@@ -11,10 +11,11 @@ import {
   recordAcceptance,
   type WorkspaceTerms,
 } from '@learning-hub/core/workspace/terms-acceptance'
-import type {
-  LegalHold,
-  Suspension,
-  SuspensionReason,
+import {
+  retentionPaused,
+  type LegalHold,
+  type Suspension,
+  type SuspensionReason,
 } from '@learning-hub/core/workspace/suspension'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../client'
@@ -28,6 +29,7 @@ import {
   workspaceTermsAcceptances,
 } from '../schema'
 import { requireCapability, writeAudit } from './workspace-admin'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -66,6 +68,30 @@ export function readLegalHold(workspaceId: string, opts: Opts = {}): LegalHold |
         sinceMs: row.sinceMs,
       }
     : null
+}
+
+/**
+ * The workspaces whose retention is paused right now, which is what a legal hold does and the only
+ * thing it does (SUS-002 rule 2: a hold freezes deletion and retention, and leaves reading, writing
+ * and export alone). A sweep asks this before it deletes on a clock; nothing else asks it.
+ *
+ * A hold with an end date stops pausing once that date has passed, and an open-ended hold pauses
+ * until someone lifts it. Both are `retentionPaused`'s answer, not this file's.
+ */
+export function workspacesWithRetentionPaused(nowMs: number, opts: Opts = {}): Set<string> {
+  const db = opts.db ?? getDb()
+  const rows = db.select().from(workspaceLegalHolds).all()
+  const paused = new Set<string>()
+  for (const row of rows) {
+    const hold: LegalHold = {
+      authorityRef: row.authorityRef,
+      endsAtMs: row.endsAtMs,
+      openEnded: row.openEnded,
+      sinceMs: row.sinceMs,
+    }
+    if (retentionPaused(hold, nowMs)) paused.add(row.workspaceId)
+  }
+  return paused
 }
 
 export function readCurrentTerms(workspaceId: string, opts: Opts = {}): WorkspaceTerms | null {
@@ -129,7 +155,7 @@ export function setWorkspaceTerms(
 ): WorkspaceTerms {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const actor = requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     const current = readCurrentTerms(input.workspaceId, { db: t })
@@ -152,7 +178,7 @@ export function setWorkspaceTerms(
       newValue: { version: decision.terms.version },
     })
     return decision.terms
-  })
+  }, db)
 }
 
 /** The owner pauses their own workspace's hosted work; reads, exports and downloads stay. */
@@ -162,7 +188,7 @@ export function suspendByOwnerRequest(
 ): Suspension {
   const db = opts.db ?? getDb()
   const now = Date.parse(opts.now ?? new Date().toISOString())
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     if (readSuspension(input.workspaceId, { db: t }))
@@ -185,7 +211,7 @@ export function suspendByOwnerRequest(
       newValue: { reason: suspension.reason },
     })
     return suspension
-  })
+  }, db)
 }
 
 /**
@@ -197,7 +223,7 @@ export function liftOwnerSuspension(
   opts: Opts = {},
 ): void {
   const db = opts.db ?? getDb()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     requireCapability(t, input.workspaceId, input.actorId, 'settings.workspace')
     const current = readSuspension(input.workspaceId, { db: t })
@@ -214,7 +240,7 @@ export function liftOwnerSuspension(
       target: 'workspace.suspension',
       oldValue: { reason: current.reason },
     })
-  })
+  }, db)
 }
 
 /** The workspace an invite token belongs to and its terms, before the invite is accepted. */

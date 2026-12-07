@@ -635,6 +635,9 @@ export default function BackupPage() {
         }
       />
 
+      {/* #2383: the vault is not in this file and the page never said so. */}
+      <p className="text-sm text-tertiary">{t('s4.el.backup.vault.note')}</p>
+
       {/* Free Serverless Cloud Sync */}
       <div className="panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1153,8 +1156,11 @@ export default function BackupPage() {
           action={
             decks.isError || decks.isLoading ? undefined : (
               <span className="text-xs text-tertiary">
+                {/* The number is drawn once, by the count-up span; the message after it is the
+                    word only. Using the counted message here printed the number twice ("3 3 decks"),
+                    and the count-up animation is not this fix's business. */}
                 <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
-                {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
+                {t('s4.el.backup.export.decks', { count: decks.data?.decks.length ?? 0 })}
               </span>
             )
           }

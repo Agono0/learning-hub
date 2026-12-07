@@ -74,6 +74,9 @@ export function FormsWorkspace() {
   // replacing the named form with whichever one it happens to list first.
   const target = useRef<{ workspaceId: string; databaseId: string } | null>(null)
   const [pinnedForm, setPinnedForm] = useState<string | null>(null)
+  // The title the lookup answered with, so the picker can name the pinned form even when the
+  // database's list does not return it.
+  const [pinnedTitle, setPinnedTitle] = useState<string | null>(null)
   const [formMissing, setFormMissing] = useState<string | null>(null)
   // Before the first answer there is no form yet, and "No forms on this database yet" is a
   // different fact from "still asking". The empty sentence waits for the load to finish, so a
@@ -95,11 +98,12 @@ export function FormsWorkspace() {
       setPinnedForm(wantedForm)
       // Ask where the named form is, and let the pickers below load that place instead of the
       // first workspace and database they happen to list.
-      apiGet<{ form: { workspaceId: string; databaseId: string } }>(
+      apiGet<{ form: { workspaceId: string; databaseId: string; title?: string } }>(
         `/api/forms/${encodeURIComponent(wantedForm)}`,
       )
         .then(({ form }) => {
           target.current = { workspaceId: form.workspaceId, databaseId: form.databaseId }
+          setPinnedTitle(form.title ?? null)
           setScope(form.workspaceId)
           setDatabaseId(form.databaseId)
         })
@@ -241,6 +245,13 @@ export function FormsWorkspace() {
             setFormId(e.target.value)
           }}
         >
+          {/* A link names a form the current database's list may not return (RLK-001 rule 5).
+              Without an option for it the select falls back to its first option, so the control
+              names one form while the panel below shows another - or none. The open form is an
+              option whether or not the list holds it. */}
+          {formId && !formMissing && !forms.some((f) => f.id === formId) ? (
+            <option value={formId}>{form?.title ?? pinnedTitle ?? formId}</option>
+          ) : null}
           {forms.map((f) => (
             <option key={f.id} value={f.id}>
               {f.title}

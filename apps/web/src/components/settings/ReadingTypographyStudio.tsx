@@ -3,34 +3,49 @@
 /**
  * Settings > Study: the reading-typography studio (spec 13, settings > study).
  *
- * Why this shape: six rows of label + select + hint filled a screen and said the same thing six
- * times, and nothing on the page showed what the choices do to text. So the sample comes first and
- * the six controls are compact segmented rows under it.
+ * Why this shape. Six rows of label + select + hint filled a screen and said the same thing twice,
+ * and nothing on the page showed what the choices do to text. So the sample comes first, set in the
+ * app's own reading text, and the six choices are compact segmented rows under it. The text-size
+ * stepper sits on the sample itself: size is the one number a reader adjusts while looking at text,
+ * and it is the same setting Appearance writes, so the preview cannot disagree with the reader.
  *
  * One source of truth per setting. Every control writes the stored id (`writeStoredSetting`), and
  * `AppearanceApplier` turns the stored value into the `--lh-reading-*` custom properties on
  * `<html>`; `globals.css` paints `.lh-reading-text` from those. The preview is the same
  * `ReadingTextSample` the reader's own panel draws, so there is no second styling path to drift.
+ * The size stepper writes `appearance.font-scale`, the same setting Appearance > Text size writes.
  *
- * Motion, and where each library is used:
- * - Magic UI `BlurFade` — the preview card's one-time entrance.
- * - React Bits `SplitText` (GSAP under the hood) — the sample heading rises word by word once.
+ * Where each library component is used, and the job it does:
+ * - Magic UI `BlurFade` — the sample card's one-time entrance, so it arrives rather than appears.
+ * - React Bits `SplitText` (GSAP under it) — the sample heading rises word by word once, marking
+ *   where the sample starts.
  * - Motion Primitives `TextEffect` — the "Live preview" eyebrow fades in word by word once.
- * - Motion (framer) — the selected pill morphs between choices (`layoutId`), the hint line
- *   crossfades, and the preview settles once per change instead of animating on every render.
+ * - Motion Primitives `SlidingNumber` — the text-size percentage rolls from one step to the next, so
+ *   a value that changed is read as a change rather than as a different string.
+ * - React Bits `StarBorder` (the masked ring in `globals.css`) — one light travels round the chosen
+ *   segment, so the choice in a row is visible without a second label.
+ * - Motion — the chosen pill morphs between choices (`layoutId`), the hint line crossfades, and the
+ *   sample settles once per change instead of animating on every render.
  *
- * Registered as `settings.readingTypography` in the motion registry.
+ * Not here, on purpose: a pointer-following spotlight. The sample is the thing being read, and the
+ * motion catalog's second rule is that nothing moves or dims the text a person is reading.
+ *
+ * Registered as `settings.readingTypography` and `settings.readingSizeStepper` in the motion
+ * registry.
  */
 
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import type { SettingDef } from '@learning-hub/core/settings/registry'
+import { FONT_SCALE_PERCENT, FONT_SCALES } from '@learning-hub/core/settings/appearance'
+import type { FontScale } from '@learning-hub/core/settings/appearance'
 import { AnimatePresence, duration, ease, motion, useAnimationControls } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { SegmentedControl, SegmentedItem, SegmentedPill } from '@/components/ui/toggle-group'
 import { BlurFade } from '@/components/magicui/blur-fade'
 import { TextEffect } from '@/components/motion-primitives/text-effect'
+import { SlidingNumber } from '@/components/motion-primitives/sliding-number'
 import SplitText from '@/components/reactbits/SplitText/SplitText'
 import { ReadingTextSample } from '@/components/reading/ReadingTextSample'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -59,14 +74,78 @@ function useReadingSignature(): string {
   return [leading, measure, align, tracking, paragraph, hyphenation].join('|')
 }
 
+/**
+ * The text size, on the app's own scale (`appearance.font-scale`): the same four steps Appearance
+ * writes, reachable where the text they change is on screen. It is a stepper rather than a row
+ * because the useful gesture is "a bit bigger" while reading, not choosing among four names.
+ */
+function SizeStepper() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const scale = useStoredSetting<string>('appearance.font-scale')
+  const index = Math.max(
+    0,
+    FONT_SCALES.indexOf((FONT_SCALES as readonly string[]).includes(scale) ? (scale as FontScale) : 'default'),
+  )
+  const percent = FONT_SCALE_PERCENT[FONT_SCALES[index]] ?? 100
+  const step = (delta: number) => {
+    const next = FONT_SCALES[Math.min(FONT_SCALES.length - 1, Math.max(0, index + delta))]
+    if (next && next !== scale) writeStoredSetting('appearance.font-scale', next)
+  }
+  const button =
+    'inline-flex h-6 w-6 items-center justify-center rounded-md text-secondary transition-colors duration-(--duration-fast) hover:text-ac-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong) disabled:opacity-40 [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9'
+  return (
+    <div
+      data-setting="appearance.font-scale"
+      className="flex items-center gap-0.5"
+      role="group"
+      aria-label={t('settings.appearance.fontScale.label')}
+    >
+      <button
+        type="button"
+        className={button}
+        onClick={() => step(-1)}
+        disabled={index === 0}
+        aria-label={t('settings.study.readingPreview.smaller')}
+      >
+        <span aria-hidden="true" className="text-11">
+          A−
+        </span>
+      </button>
+      <span
+        className="flex w-10 items-center justify-center text-11 text-secondary"
+        data-testid="reading-size-percent"
+      >
+        <SlidingNumber value={percent} />
+        <span aria-hidden="true">%</span>
+      </span>
+      <button
+        type="button"
+        className={button}
+        onClick={() => step(1)}
+        disabled={index === FONT_SCALES.length - 1}
+        aria-label={t('settings.study.readingPreview.larger')}
+      >
+        <span aria-hidden="true" className="text-xs">
+          A+
+        </span>
+      </button>
+    </div>
+  )
+}
+
 function Control({
   id,
   hintId,
+  active,
   onActivate,
+  onLeave,
 }: {
   id: ControlId
   hintId: string
+  active: boolean
   onActivate: () => void
+  onLeave: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -74,8 +153,17 @@ function Control({
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const label = t(def.labelKey)
   return (
-    <div data-setting={id} onFocus={onActivate} onPointerDown={onActivate} className="min-w-0">
-      <p className="text-11 font-semibold uppercase tracking-wide text-tertiary">{label}</p>
+    <div
+      data-setting={id}
+      data-active={active ? 'true' : undefined}
+      onFocus={onActivate}
+      onPointerEnter={onActivate}
+      onPointerLeave={onLeave}
+      className="flex min-w-0 items-center gap-2.5"
+    >
+      <p className="w-18 shrink-0 text-11 font-medium text-secondary max-sm:text-10 sm:w-24">
+        {label}
+      </p>
       <SegmentedControl
         value={value}
         onValueChange={(next) => {
@@ -84,13 +172,21 @@ function Control({
         }}
         aria-label={label}
         aria-describedby={hintId}
-        className="mt-1.5"
+        // One row of four at every width. The kit's default is two columns below `sm` so a long
+        // option can wrap inside its own pill; here the captions are short and the options are one
+        // or two words, and two rows per control is what made the section a screen tall.
+        className="flex min-w-0 flex-1"
       >
         {(def.options ?? []).map((option) => {
           const selected = value === option
           const optionLabel = t(optionKey(def, option))
           return (
-            <SegmentedItem key={option} value={option} aria-label={optionLabel}>
+            <SegmentedItem
+              key={option}
+              value={option}
+              aria-label={optionLabel}
+              className="max-sm:w-auto max-sm:flex-1 max-sm:px-1 max-sm:text-10"
+            >
               {selected ? <SegmentedPill id={`reading-seg-${id}`} star /> : null}
               <span className="relative">{optionLabel}</span>
             </SegmentedItem>
@@ -108,17 +204,14 @@ export function ReadingTypographyStudio() {
   const hintId = useId()
   const signature = useReadingSignature()
   const preview = useAnimationControls()
-  const mounted = useRef(false)
+  const settled = useRef(signature)
 
-  // One settle per change: the preview acknowledges the new value and then holds still. The first
-  // render is not a change, so it does not play. `signature` is the change signal, not a value the
-  // body reads: the preview is driven by the controls, and the effect has to run when the reading
-  // settings change, so it stays in the list on purpose.
+  // One settle per change: the preview acknowledges the new value and then holds still. The last
+  // signature is held in a ref, so the first render is not a change and does not play, and a render
+  // that changed something else does not replay the settle.
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
-      return
-    }
+    if (settled.current === signature) return
+    settled.current = signature
     if (!motionOK()) return
     void preview.start({
       opacity: [0.55, 1],
@@ -127,25 +220,28 @@ export function ReadingTypographyStudio() {
   }, [signature, preview])
 
   const activeDef = active ? (SETTINGS_REGISTRY.get(active) as SettingDef) : null
-  const hint = activeDef
-    ? t(activeDef.descriptionKey)
-    : t('settings.study.readingPreview.hint')
 
   return (
-    <div className="space-y-4" data-testid="reading-typography-studio">
+    <div className="space-y-2.5" data-testid="reading-typography-studio">
       <BlurFade duration={0.4} offset={6} blur="4px">
-        <div className="relative overflow-hidden rounded-xl border border-(--glass-border) bg-(--glass-bg) px-4 py-4 sm:px-6 sm:py-5">
-          <TextEffect
-            as="span"
-            per="word"
-            preset="fade"
-            speedReveal={1.6}
-            className="text-11 font-semibold uppercase tracking-wide text-tertiary"
-          >
-            {t('settings.study.readingPreview.eyebrow')}
-          </TextEffect>
-          <motion.div animate={preview} initial={{ opacity: 1 }} className="mt-2">
+        <figure
+          className="relative overflow-hidden rounded-2xl border border-(--glass-border) bg-(--glass-bg-strong) shadow-[0_1px_0_0_rgba(255,255,255,0.5)_inset,0_18px_38px_-32px_rgba(0,0,0,0.5)]"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-(--glass-border) bg-black/[0.025] px-2.5 py-1.5 sm:px-4 dark:bg-white/[0.03]">
+            <TextEffect
+              as="span"
+              per="word"
+              preset="fade"
+              speedReveal={1.6}
+              className="text-11 font-semibold uppercase tracking-wide text-tertiary"
+            >
+              {t('settings.study.readingPreview.eyebrow')}
+            </TextEffect>
+            <SizeStepper />
+          </div>
+          <motion.div animate={preview} initial={{ opacity: 1 }} className="px-3.5 py-2.5 sm:px-6 sm:py-4">
             <ReadingTextSample
+              hideSecondOnNarrow
               heading={
                 <SplitText
                   text={t('settings.study.readingPreview.heading')}
@@ -162,31 +258,38 @@ export function ReadingTypographyStudio() {
               }
             />
           </motion.div>
-        </div>
+        </figure>
       </BlurFade>
 
       <div>
-        <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
           {CONTROLS.map((id) => (
-            <Control key={id} id={id} hintId={hintId} onActivate={() => setActive(id)} />
+            <Control
+              key={id}
+              id={id}
+              hintId={hintId}
+              active={active === id}
+              onActivate={() => setActive(id)}
+              onLeave={() => setActive((current) => (current === id ? null : current))}
+            />
           ))}
         </div>
-        {/* One hint line, and it is the description of whichever control the person is on. */}
-        <div
-          id={hintId}
-          data-testid="reading-typography-hint"
-          className="mt-3 min-h-4 text-xs text-secondary"
-        >
+        {/* One hint line, and only while a control is under the pointer or focused: it is the
+            description of that control, not a sentence repeated under all six. */}
+        <div id={hintId} data-testid="reading-typography-hint" className="text-xs text-secondary">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={active ?? 'default'}
-              initial={{ opacity: 0, y: 2 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -2 }}
-              transition={{ duration: duration.micro / 1000, ease: ease.move }}
-            >
-              {hint}
-            </motion.p>
+            {activeDef ? (
+              <motion.p
+                key={active}
+                initial={{ opacity: 0, y: 2 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -2 }}
+                transition={{ duration: duration.micro / 1000, ease: ease.move }}
+                className="pt-2"
+              >
+                {t(activeDef.descriptionKey)}
+              </motion.p>
+            ) : null}
           </AnimatePresence>
         </div>
       </div>

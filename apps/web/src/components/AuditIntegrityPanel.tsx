@@ -8,7 +8,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck, Trash2 } from 'lucide-react'
 import { Button, Callout, TextField } from '@/ui'
+import { ReadOutcome } from '@/components/ReadOutcome'
 import { apiGet, apiSend } from '@/lib/transport'
+import type { ReadResult } from '@/lib/read-state'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { AuditFilterState } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -35,8 +37,12 @@ export function AuditIntegrityPanel(props: {
   const { workspaceId, viewerId, filter, onApply } = props
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const [summary, setSummary] = useState<Summary | null>(null)
-  const [saved, setSaved] = useState<Saved[]>([])
+  // The panel drew nothing at all for a read that failed: `summary` stayed null and the whole
+  // section returned null, so "the audit summary could not be read" and "you are not allowed to
+  // see it" and "it is still loading" were the same blank space (#2854). One read, one state.
+  const [read, setRead] = useState<ReadResult<{ summary: Summary; saved: Saved[] }>>({
+    status: 'loading',
+  })
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<'verify' | 'filter' | null>(null)
@@ -49,10 +55,9 @@ export function AuditIntegrityPanel(props: {
         apiGet<Summary>('/api/admin/audit/summary', q),
         apiGet<{ filters: Saved[] }>('/api/admin/audit/filters', q),
       ])
-      setSummary(s)
-      setSaved(f.filters)
-    } catch {
-      setSummary(null)
+      setRead({ status: 'ready', data: { summary: s, saved: f.filters } })
+    } catch (error) {
+      setRead({ status: 'failed', error })
     }
   }, [workspaceId, viewerId])
 
@@ -107,94 +112,107 @@ export function AuditIntegrityPanel(props: {
     await refresh()
   }
 
-  if (!summary) return null
-  const v = summary.lastVerify
-  const verdict = !v
-    ? t('auditTrail.integrity.never')
-    : !v.ok
-      ? t('auditTrail.integrity.broken', { when: when(v.at) })
-      : t(v.capped ? 'auditTrail.integrity.okCapped' : 'auditTrail.integrity.ok', {
-          n: v.checked,
-          when: when(v.at),
-        })
+  const body = (data: { summary: Summary; saved: Saved[] }) => {
+    const v = data.summary.lastVerify
+    const verdict = !v
+      ? t('auditTrail.integrity.never')
+      : !v.ok
+        ? t('auditTrail.integrity.broken', { when: when(v.at) })
+        : t(v.capped ? 'auditTrail.integrity.okCapped' : 'auditTrail.integrity.ok', {
+            n: v.checked,
+            when: when(v.at),
+          })
 
-  return (
-    <GlassPanel as="section"
-      radius={24} className="space-y-4 p-4 sm:p-5"
-      aria-label={t('auditTrail.integrity.heading')}
-    >
-      {summary.denials.count > 0 && (
-        <Callout tone="warning">
-          {t('auditTrail.denials.banner', {
-            n: summary.denials.count,
-            what: summary.denials.capabilities.join(', '),
-          })}
-        </Callout>
-      )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 className="flex items-center gap-2 text-sm font-medium">
-            <ShieldCheck aria-hidden className="size-4" />
-            {t('auditTrail.integrity.heading')}
-          </h2>
-          <p className={v && !v.ok ? 'text-sm text-danger' : 'text-sm'}>{verdict}</p>
-          <p className="text-xs text-faint">{t('auditTrail.integrity.note')}</p>
-          <p className="text-xs text-faint">
-            {t('auditTrail.retention.line', { days: summary.retentionDays })}
-          </p>
-        </div>
-        <Button variant="ghost" onClick={() => void verify()} disabled={busy} aria-busy={busy}>
-          {busy ? t('auditTrail.integrity.verifying') : t('auditTrail.integrity.verify')}
-        </Button>
-      </div>
-      {error === 'verify' && <Callout tone="danger">{t('auditTrail.integrity.failed')}</Callout>}
-
-      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-4">
-        <h3 className="label">{t('auditTrail.filters.heading')}</h3>
-        {saved.length === 0 ? (
-          <p className="text-xs text-faint">{t('auditTrail.filters.empty')}</p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {saved.map((f) => (
-              <li
-                key={f.id}
-                className="flex items-center gap-1 rounded-full border border-neutral-200 dark:border-white/15 ps-3"
-              >
-                <button
-                  type="button"
-                  className="text-xs"
-                  aria-label={t('auditTrail.filters.apply', { name: f.name })}
-                  onClick={() => onApply(f.filter)}
-                >
-                  {f.name}
-                </button>
-                <button
-                  type="button"
-                  className="p-2 text-faint hover:text-body"
-                  aria-label={t('auditTrail.filters.delete', { name: f.name })}
-                  onClick={() => void remove(f.id)}
-                >
-                  <Trash2 aria-hidden className="size-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
+    return (
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="space-y-4 p-4 sm:p-5"
+        aria-label={t('auditTrail.integrity.heading')}
+      >
+        {data.summary.denials.count > 0 && (
+          <Callout tone="warning">
+            {t('auditTrail.denials.banner', {
+              n: data.summary.denials.count,
+              what: data.summary.denials.capabilities.join(', '),
+            })}
+          </Callout>
         )}
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-48 flex-1">
-            <TextField
-              label={t('auditTrail.filters.name')}
-              value={name}
-              maxLength={80}
-              onChange={(e) => setName(e.target.value)}
-            />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <h2 className="flex items-center gap-2 text-sm font-medium">
+              <ShieldCheck aria-hidden className="size-4" />
+              {t('auditTrail.integrity.heading')}
+            </h2>
+            <p className={v && !v.ok ? 'text-sm text-danger' : 'text-sm'}>{verdict}</p>
+            <p className="text-xs text-faint">{t('auditTrail.integrity.note')}</p>
+            <p className="text-xs text-faint">
+              {t('auditTrail.retention.line', { days: data.summary.retentionDays })}
+            </p>
           </div>
-          <Button variant="ghost" onClick={() => void save()} disabled={!name.trim()}>
-            {t('auditTrail.filters.save')}
+          <Button variant="ghost" onClick={() => void verify()} disabled={busy} aria-busy={busy}>
+            {busy ? t('auditTrail.integrity.verifying') : t('auditTrail.integrity.verify')}
           </Button>
         </div>
-        {error === 'filter' && <Callout tone="danger">{t('auditTrail.filters.failed')}</Callout>}
-      </div>
-    </GlassPanel>
+        {error === 'verify' && <Callout tone="danger">{t('auditTrail.integrity.failed')}</Callout>}
+
+        <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-4">
+          <h3 className="label">{t('auditTrail.filters.heading')}</h3>
+          {data.saved.length === 0 ? (
+            <p className="text-xs text-faint">{t('auditTrail.filters.empty')}</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {data.saved.map((f) => (
+                <li
+                  key={f.id}
+                  className="flex items-center gap-1 rounded-full border border-neutral-200 dark:border-white/15 ps-3"
+                >
+                  <button
+                    type="button"
+                    className="text-xs"
+                    aria-label={t('auditTrail.filters.apply', { name: f.name })}
+                    onClick={() => onApply(f.filter)}
+                  >
+                    {f.name}
+                  </button>
+                  <button
+                    type="button"
+                    className="p-2 text-faint hover:text-body [@media(pointer:coarse)]:min-h-11"
+                    aria-label={t('auditTrail.filters.delete', { name: f.name })}
+                    onClick={() => void remove(f.id)}
+                  >
+                    <Trash2 aria-hidden className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-48 flex-1">
+              <TextField
+                label={t('auditTrail.filters.name')}
+                value={name}
+                maxLength={80}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <Button variant="ghost" onClick={() => void save()} disabled={!name.trim()}>
+              {t('auditTrail.filters.save')}
+            </Button>
+          </div>
+          {error === 'filter' && <Callout tone="danger">{t('auditTrail.filters.failed')}</Callout>}
+        </div>
+      </GlassPanel>
+    )
+  }
+
+  return (
+    <ReadOutcome
+      state={read}
+      what={t('auditTrail.integrity.heading')}
+      onRetry={() => void refresh()}
+    >
+      {body}
+    </ReadOutcome>
   )
 }

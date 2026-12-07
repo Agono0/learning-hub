@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
+    "failure.what.calendarFeed": "your calendar feed",
+    "failure.what.calendarPauses": "your calendar pauses",
     "failure.what.encryptionSetting": "your encryption setting",
+    "failure.what.settings": "your settings",
   },
 })

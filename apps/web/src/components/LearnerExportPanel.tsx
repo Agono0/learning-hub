@@ -98,9 +98,14 @@ export function LearnerExportPanel({ locale }: { locale?: string }) {
           {t.t('l9.exp.loading')}
         </p>
       ) : load === 'error' || !info ? (
-        <p role="alert" className="text-sm text-faint">
-          {t.t('l9.exp.error')}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-faint">
+            {t.t('l9.exp.error')}
+          </p>
+          <Button variant="ghost" className="text-xs" onClick={() => void refresh()}>
+            {t.t('l9.exp.retry')}
+          </Button>
+        </div>
       ) : (
         <>
           <ExportInfoBody info={info} t={t} />

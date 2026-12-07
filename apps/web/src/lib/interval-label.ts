@@ -47,14 +47,40 @@ export function intervalRecord(
 }
 
 interface GradeMergeable {
+  /** The card row's id: what says a grade response is about this card and not another one. */
+  id?: number
   previews?: Record<Grade, string>
   intervals?: Partial<Record<Grade, IntervalParts>>
 }
+
+/** What a grade response did to the card it was merged into. */
+export type GradeMergeResult<T> =
+  | { refused: false; card: T }
+  | {
+      refused: true
+      /** The card the caller passed in, unchanged: nothing from the response was written to it. */
+      card: T
+      /** The id of the card the caller held. */
+      expectedCardId: number
+      /** The id of the card the response was about. */
+      responseCardId: number
+    }
 
 /**
  * What a card looks like after a grade: the response's card row, plus the next previews AND the next
  * intervals. Taking only `previews` leaves a requeued card showing the interval it had before the
  * grade, because the card row carries no intervals of its own (#3222).
+ *
+ * A response for a card other than the one it was called with is refused, not merged (#5677). The
+ * grade API answers for the card in its request, and the caller is holding whatever card is on
+ * screen by the time the answer lands: a hands-free voice loop spends seconds speaking before it
+ * posts, so the person can grade, advance or end the session in between. Spreading such a response
+ * over the current card writes the earlier card's schedule onto a card nobody graded, and the undo
+ * entry then holds the wrong card. Refusing is the last line of defence, so the refusal is reported
+ * in the result instead of being swallowed: the caller gets the card back unchanged and both ids.
+ *
+ * A response that carries no card id cannot be checked, so it merges as before; the caller's own
+ * check against the card it posted for is what covers that case.
  */
 export function mergeGradedCard<T extends GradeMergeable>(
   current: T,
@@ -63,11 +89,23 @@ export function mergeGradedCard<T extends GradeMergeable>(
     nextPreviews?: Record<Grade, string>
     nextIntervals?: Partial<Record<Grade, IntervalParts>>
   },
-): T {
+): GradeMergeResult<T> {
+  const expectedCardId = current.id
+  const responseCardId = data.card?.id
+  if (
+    expectedCardId !== undefined &&
+    responseCardId !== undefined &&
+    responseCardId !== expectedCardId
+  ) {
+    return { refused: true, card: current, expectedCardId, responseCardId }
+  }
   return {
-    ...current,
-    ...data.card,
-    previews: data.nextPreviews ?? current.previews,
-    intervals: data.nextIntervals ?? current.intervals,
+    refused: false,
+    card: {
+      ...current,
+      ...data.card,
+      previews: data.nextPreviews ?? current.previews,
+      intervals: data.nextIntervals ?? current.intervals,
+    },
   }
 }

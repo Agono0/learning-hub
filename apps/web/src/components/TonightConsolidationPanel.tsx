@@ -183,7 +183,7 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              lang="en" aria-label="Chronotype"
+              aria-label="Chronotype"
             />
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
@@ -197,7 +197,7 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              lang="en" aria-label="Sleep debt hours"
+              aria-label="Sleep debt hours"
             />
             <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>
@@ -214,7 +214,7 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              lang="en" aria-label="Maximum acoustic dBa"
+              aria-label="Maximum acoustic dBa"
             />
           </label>
         </div>

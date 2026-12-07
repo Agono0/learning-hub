@@ -16,7 +16,7 @@ import { decodeStroke, encodeStroke, type InkStroke } from '@learning-hub/core/i
 import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
-import { VectorInkPad, inkToSvg, type VectorInkPadHandle } from '@/ui/VectorInkPad'
+import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
 import { HandwritingSearch } from '@/components/ink/HandwritingSearch'
 import { InkPenSettings, useSeenPointers } from '@/components/ink/InkPenSettings'
 import { RegionLayer, RegionsPanel, useInkRegions } from '@/components/ink/InkRegions'
@@ -70,8 +70,10 @@ export default function InkPage() {
   const [reducedMotion, setReducedMotion] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
-  /** The mounted pad's own editor, for the one action that belongs to the whole document. */
-  const pad = useRef<VectorInkPadHandle | null>(null)
+  const [padKey, setPadKey] = useState(0)
+  /** What the last clear removed, so the person can take it back. */
+  const lastCleared = useRef<InkStroke[] | null>(null)
+  const [cleared, setCleared] = useState(false)
   const latest = useRef<InkStroke[]>([])
   /** id -> JSON of the payload the server has. */
   const server = useRef<Map<string, string>>(new Map())
@@ -152,10 +154,8 @@ export default function InkPage() {
     void (async () => {
       let loaded: InkStroke[] = []
       try {
-        const body = await apiGet<{ strokes?: { id: string; payload: unknown }[] }>(STROKES_URL)
-        // A reply without a list is read as no strokes. A partial or unexpected body used to throw
-        // "e is not iterable" here and take the whole page to the error boundary (#3358).
-        for (const item of Array.isArray(body.strokes) ? body.strokes : []) {
+        const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(STROKES_URL)
+        for (const item of body.strokes) {
           const s = decodeStroke(item.id, item.payload)
           if (s) {
             loaded.push(s)
@@ -190,10 +190,9 @@ export default function InkPage() {
     })()
     void (async () => {
       try {
-        const body = await apiGet<{ presets?: InkPreset[]; stored: boolean }>('/api/ink/presets')
+        const body = await apiGet<{ presets: InkPreset[]; stored: boolean }>('/api/ink/presets')
         presetsStored.current = body.stored
-        // Same guard as the strokes read: no list is an empty list, not a crash in the strip.
-        if (alive) setPresets(Array.isArray(body.presets) ? body.presets : [])
+        if (alive) setPresets(body.presets)
       } catch {
         if (alive) {
           setError((e) => e ?? t('l6.ink.presetLoadError'))
@@ -211,9 +210,6 @@ export default function InkPage() {
   const onChange = useCallback(
     (next: InkStroke[]) => {
       latest.current = next
-      // Mirror the pad so the header reflects what is on it: Clear all stays disabled on an empty
-      // page, and an undo puts the button back.
-      setStrokes(next)
       setSaveState('saving')
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS)
@@ -250,15 +246,32 @@ export default function InkPage() {
     URL.revokeObjectURL(url)
   }
 
-  /**
-   * Clear all asks the pad to remove its strokes, which is one step of the history the editor already
-   * keeps: the pad's Undo button and Ctrl/Cmd+Z bring the page back, and the save that follows is the
-   * ordinary diff, so the rows are re-appended by the same path that removed them. Clearing by
-   * handing the pad an empty list and remounting it would throw that history away instead, and the
-   * press would be a delete with no way back.
-   */
   const clearAll = () => {
-    pad.current?.clear()
+    lastCleared.current = latest.current
+    setCleared(latest.current.length > 0)
+    latest.current = []
+    setStrokes([])
+    setPadKey((k) => k + 1)
+    if (timer.current) clearTimeout(timer.current)
+    setSaveState('saving')
+    void flush()
+  }
+
+  /**
+   * Put the cleared strokes back. They merge with anything drawn since the clear rather than
+   * replacing it, and the save that already ran picks them up as appends on its next pass.
+   */
+  const undoClear = () => {
+    const back = lastCleared.current
+    if (!back) return
+    lastCleared.current = null
+    setCleared(false)
+    const merged = [...back, ...latest.current]
+    latest.current = merged
+    setStrokes(merged)
+    setPadKey((k) => k + 1)
+    setSaveState('saving')
+    void flush()
   }
 
   return (
@@ -286,9 +299,17 @@ export default function InkPage() {
         }
       />
       {error && <Callout tone="warning">{error}</Callout>}
+      {cleared && (
+        <Callout tone="info">
+          <span className="me-2">{t('l6.ink.cleared')}</span>
+          <Button variant="secondary" onClick={undoClear}>
+            {t('l6.ink.undoClear')}
+          </Button>
+        </Callout>
+      )}
       {strokes && presets ? (
         <VectorInkPad
-          apiRef={pad}
+          key={padKey}
           initialStrokes={strokes}
           onChange={onChange}
           presets={presets}

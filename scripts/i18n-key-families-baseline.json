@@ -1,0 +1,421 @@
+{
+  "entries": [
+    {
+      "id": "missing|apps/web/app/diagnostics/capacity/page.tsx|diagnostics.space.family.",
+      "kind": "missing",
+      "file": "apps/web/app/diagnostics/capacity/page.tsx",
+      "stem": "diagnostics.space.family.",
+      "detail": "8 of 9 w2-diagnostics-space key(s) under diagnostics.space.family. are not in the app-diagnostics--w2-diagnostics-space subset, e.g. diagnostics.space.family.review-events, diagnostics.space.family.cards-and-notes, diagnostics.space.family.sessions-and-focus"
+    },
+    {
+      "id": "missing|apps/web/app/page.tsx|dash.fresh.",
+      "kind": "missing",
+      "file": "apps/web/app/page.tsx",
+      "stem": "dash.fresh.",
+      "detail": "3 of 3 l3-designer-settings key(s) under dash.fresh. are not in the app--l3-designer-settings subset, e.g. dash.fresh.new-year, dash.fresh.new-month, dash.fresh.new-week"
+    },
+    {
+      "id": "missing|apps/web/app/page.tsx|dash.widget.",
+      "kind": "missing",
+      "file": "apps/web/app/page.tsx",
+      "stem": "dash.widget.",
+      "detail": "12 of 12 l3-designer-settings key(s) under dash.widget. are not in the app--l3-designer-settings subset, e.g. dash.widget.daily-loop, dash.widget.stats, dash.widget.timer"
+    },
+    {
+      "id": "missing|apps/web/app/page.tsx|s4.el.failure.recovery.",
+      "kind": "missing",
+      "file": "apps/web/app/page.tsx",
+      "stem": "s4.el.failure.recovery.",
+      "detail": "11 of 11 s4-english-leftovers key(s) under s4.el.failure.recovery. are not in the app--s4-english-leftovers subset, e.g. s4.el.failure.recovery.offline, s4.el.failure.recovery.server, s4.el.failure.recovery.not_found"
+    },
+    {
+      "id": "missing|apps/web/app/page.tsx|s4.el.failure.title.",
+      "kind": "missing",
+      "file": "apps/web/app/page.tsx",
+      "stem": "s4.el.failure.title.",
+      "detail": "11 of 11 s4-english-leftovers key(s) under s4.el.failure.title. are not in the app--s4-english-leftovers subset, e.g. s4.el.failure.title.offline, s4.el.failure.title.server, s4.el.failure.title.not_found"
+    },
+    {
+      "id": "missing|apps/web/app/settings/sections/PausesAndFeeds.tsx|settings.calendar.feeds.error.",
+      "kind": "missing",
+      "file": "apps/web/app/settings/sections/PausesAndFeeds.tsx",
+      "stem": "settings.calendar.feeds.error.",
+      "detail": "9 of 10 l3-designer-settings key(s) under settings.calendar.feeds.error. are not in the app-settings--l3-designer-settings subset, e.g. settings.calendar.feeds.error.generic, settings.calendar.feeds.error.timeout, settings.calendar.feeds.error.network"
+    },
+    {
+      "id": "missing|apps/web/app/settings/sub-processors/page.tsx|residency.region.",
+      "kind": "missing",
+      "file": "apps/web/app/settings/sub-processors/page.tsx",
+      "stem": "residency.region.",
+      "detail": "3 of 3 l5-security-vault key(s) under residency.region. are not in the app-settings--l5-security-vault subset, e.g. residency.region.eu, residency.region.us, residency.region.mena"
+    },
+    {
+      "id": "missing|apps/web/app/tasks/import/page.tsx|planShare.import.reason.",
+      "kind": "missing",
+      "file": "apps/web/app/tasks/import/page.tsx",
+      "stem": "planShare.import.reason.",
+      "detail": "10 of 10 t2-plan-sharing key(s) under planShare.import.reason. are not in the app--t2-plan-sharing subset, e.g. planShare.import.reason.missing-title, planShare.import.reason.missing-date, planShare.import.reason.bad-date"
+    },
+    {
+      "id": "missing|apps/web/src/components/arena/ArenaProgressPanel.tsx|arena.progress.tier.",
+      "kind": "missing",
+      "file": "apps/web/src/components/arena/ArenaProgressPanel.tsx",
+      "stem": "arena.progress.tier.",
+      "detail": "7 of 7 l10a-arena-economy key(s) under arena.progress.tier. are not in the src-components--l10a-arena-economy subset, e.g. arena.progress.tier.initiate, arena.progress.tier.squire, arena.progress.tier.knight"
+    },
+    {
+      "id": "missing|apps/web/src/components/audio-packs/refusals.ts|audioPacks.change.",
+      "kind": "missing",
+      "file": "apps/web/src/components/audio-packs/refusals.ts",
+      "stem": "audioPacks.change.",
+      "detail": "7 of 7 audio-packs-S6-AC key(s) under audioPacks.change. are not in the src-components--audio-packs-S6-AC subset, e.g. audioPacks.change.kind_changed, audioPacks.change.data_kinds_changed, audioPacks.change.license_changed"
+    },
+    {
+      "id": "missing|apps/web/src/components/billing/BillingUsageSection.tsx|billing.usage.meter.",
+      "kind": "missing",
+      "file": "apps/web/src/components/billing/BillingUsageSection.tsx",
+      "stem": "billing.usage.meter.",
+      "detail": "5 of 5 bil-documents key(s) under billing.usage.meter. are not in the src-components-billing--bil-documents subset, e.g. billing.usage.meter.ai_requests_monthly, billing.usage.meter.hosted_storage_bytes, billing.usage.meter.published_pages"
+    },
+    {
+      "id": "missing|apps/web/src/components/billing/PlanLimitNotice.tsx|billing.usage.meter.",
+      "kind": "missing",
+      "file": "apps/web/src/components/billing/PlanLimitNotice.tsx",
+      "stem": "billing.usage.meter.",
+      "detail": "5 of 5 bil-documents key(s) under billing.usage.meter. are not in the src-components-billing--bil-documents subset, e.g. billing.usage.meter.ai_requests_monthly, billing.usage.meter.hosted_storage_bytes, billing.usage.meter.published_pages"
+    },
+    {
+      "id": "missing|apps/web/src/components/cards/CardScheduleStudio.tsx|l6c.cs.err.",
+      "kind": "missing",
+      "file": "apps/web/src/components/cards/CardScheduleStudio.tsx",
+      "stem": "l6c.cs.err.",
+      "detail": "9 of 10 l6c-card-schedule key(s) under l6c.cs.err. are not in the src-components-cards--l6c-card-schedule subset, e.g. l6c.cs.err.nothing_to_forget, l6c.cs.err.card_is_new, l6c.cs.err.bad_date"
+    },
+    {
+      "id": "missing|apps/web/src/components/CertificatePanel.tsx|l9.cert.err.",
+      "kind": "missing",
+      "file": "apps/web/src/components/CertificatePanel.tsx",
+      "stem": "l9.cert.err.",
+      "detail": "6 of 8 l9-courses-social key(s) under l9.cert.err. are not in the src-components--l9-courses-social subset, e.g. l9.cert.err.audit_missing, l9.cert.err.audit_stale, l9.cert.err.audit_incomplete"
+    },
+    {
+      "id": "missing|apps/web/src/components/CognitiveLoadBannerCheck.tsx|studios.load.banner.",
+      "kind": "missing",
+      "file": "apps/web/src/components/CognitiveLoadBannerCheck.tsx",
+      "stem": "studios.load.banner.",
+      "detail": "3 of 9 l10c-studios key(s) under studios.load.banner. are not in the src-components--l10c-studios subset, e.g. studios.load.banner.worked_example, studios.load.banner.format_stepdown, studios.load.banner.scaffold_hint"
+    },
+    {
+      "id": "missing|apps/web/src/components/CourseTeachingSystemPanel.tsx|tch.",
+      "kind": "missing",
+      "file": "apps/web/src/components/CourseTeachingSystemPanel.tsx",
+      "stem": "tch.",
+      "detail": "47 of 73 tch-teaching key(s) under tch. are not in the src-components--tch-teaching subset, e.g. tch.profile.layer, tch.system.layer, tch.course.layer"
+    },
+    {
+      "id": "missing|apps/web/src/components/dashboard/systems/blocks.tsx|dash.widget.",
+      "kind": "missing",
+      "file": "apps/web/src/components/dashboard/systems/blocks.tsx",
+      "stem": "dash.widget.",
+      "detail": "12 of 12 l3-designer-settings key(s) under dash.widget. are not in the src-components-dashboard--l3-designer-settings subset, e.g. dash.widget.daily-loop, dash.widget.stats, dash.widget.timer"
+    },
+    {
+      "id": "missing|apps/web/src/components/dashboard/widgets.tsx|dash.cat.band.",
+      "kind": "missing",
+      "file": "apps/web/src/components/dashboard/widgets.tsx",
+      "stem": "dash.cat.band.",
+      "detail": "4 of 4 l3-designer-settings key(s) under dash.cat.band. are not in the src-components-dashboard--l3-designer-settings subset, e.g. dash.cat.band.featural_guesser, dash.cat.band.typicality_sensate, dash.cat.band.boundary_tracer"
+    },
+    {
+      "id": "missing|apps/web/src/components/exam-profiles/ExamDisputeQueue.tsx|exam.dispute.code.",
+      "kind": "missing",
+      "file": "apps/web/src/components/exam-profiles/ExamDisputeQueue.tsx",
+      "stem": "exam.dispute.code.",
+      "detail": "13 of 13 are-disputes key(s) under exam.dispute.code. are not in the src-components-exam-profiles--are-disputes subset, e.g. exam.dispute.code.sitting_open, exam.dispute.code.window_closed, exam.dispute.code.reason_required"
+    },
+    {
+      "id": "missing|apps/web/src/components/exam-profiles/ExamDisputeSection.tsx|exam.dispute.code.",
+      "kind": "missing",
+      "file": "apps/web/src/components/exam-profiles/ExamDisputeSection.tsx",
+      "stem": "exam.dispute.code.",
+      "detail": "13 of 13 are-disputes key(s) under exam.dispute.code. are not in the src-components-exam-profiles--are-disputes subset, e.g. exam.dispute.code.sitting_open, exam.dispute.code.window_closed, exam.dispute.code.reason_required"
+    },
+    {
+      "id": "missing|apps/web/src/components/exam-profiles/ExamResultView.tsx|exam.certificate.code.",
+      "kind": "missing",
+      "file": "apps/web/src/components/exam-profiles/ExamResultView.tsx",
+      "stem": "exam.certificate.code.",
+      "detail": "5 of 5 are-disputes key(s) under exam.certificate.code. are not in the src-components-exam-profiles--are-disputes subset, e.g. exam.certificate.code.sitting_open, exam.certificate.code.not_passed, exam.certificate.code.no_score"
+    },
+    {
+      "id": "missing|apps/web/src/components/MaxFocusSessionHistory.tsx|maxfocus.history.reason.",
+      "kind": "missing",
+      "file": "apps/web/src/components/MaxFocusSessionHistory.tsx",
+      "stem": "maxfocus.history.reason.",
+      "detail": "5 of 5 l3-designer-settings key(s) under maxfocus.history.reason. are not in the src-components--l3-designer-settings subset, e.g. maxfocus.history.reason.timer, maxfocus.history.reason.pin, maxfocus.history.reason.battery"
+    },
+    {
+      "id": "missing|apps/web/src/components/MetacognitionRealDataPanel.tsx|mtc.realData.status.",
+      "kind": "missing",
+      "file": "apps/web/src/components/MetacognitionRealDataPanel.tsx",
+      "stem": "mtc.realData.status.",
+      "detail": "6 of 6 a11-metacognition key(s) under mtc.realData.status. are not in the src-components--a11-metacognition subset, e.g. mtc.realData.status.expertly_calibrated, mtc.realData.status.mild_overconfidence, mtc.realData.status.underconfident_impostor"
+    },
+    {
+      "id": "missing|apps/web/src/components/nav.ts|shell.group.",
+      "kind": "missing",
+      "file": "apps/web/src/components/nav.ts",
+      "stem": "shell.group.",
+      "detail": "5 of 5 l3-designer-settings key(s) under shell.group. are not in the src-components--l3-designer-settings subset, e.g. shell.group.learn, shell.group.practiceStudios, shell.group.explore"
+    },
+    {
+      "id": "missing|apps/web/src/components/nav.ts|shell.nav.",
+      "kind": "missing",
+      "file": "apps/web/src/components/nav.ts",
+      "stem": "shell.nav.",
+      "detail": "66 of 66 l3-designer-settings key(s) under shell.nav. are not in the src-components--l3-designer-settings subset, e.g. shell.nav.course-path, shell.nav.courses-authoring-import, shell.nav.exam-sim-statistics"
+    },
+    {
+      "id": "missing|apps/web/src/components/nav.ts|shell.navShort.",
+      "kind": "missing",
+      "file": "apps/web/src/components/nav.ts",
+      "stem": "shell.navShort.",
+      "detail": "1 of 1 wgt-home-widgets key(s) under shell.navShort. are not in the src-components--wgt-home-widgets subset, e.g. shell.navShort.settings-widgets"
+    },
+    {
+      "id": "missing|apps/web/src/components/pages/ShortcutHelpOverlay.tsx|help.overlay.scope.",
+      "kind": "missing",
+      "file": "apps/web/src/components/pages/ShortcutHelpOverlay.tsx",
+      "stem": "help.overlay.scope.",
+      "detail": "6 of 6 l2-pages-collab key(s) under help.overlay.scope. are not in the src-components-pages--l2-pages-collab subset, e.g. help.overlay.scope.global, help.overlay.scope.note, help.overlay.scope.daily"
+    },
+    {
+      "id": "missing|apps/web/src/components/perf/PerfBudgetPanel.tsx|l8e.perf.budget.why.",
+      "kind": "missing",
+      "file": "apps/web/src/components/perf/PerfBudgetPanel.tsx",
+      "stem": "l8e.perf.budget.why.",
+      "detail": "8 of 8 l8e-perf key(s) under l8e.perf.budget.why. are not in the src-components-perf--l8e-perf subset, e.g. l8e.perf.budget.why.study, l8e.perf.budget.why.reader, l8e.perf.budget.why.studio"
+    },
+    {
+      "id": "missing|apps/web/src/components/PlatformDeliveryPanel.tsx|c6.delivery.decision.",
+      "kind": "missing",
+      "file": "apps/web/src/components/PlatformDeliveryPanel.tsx",
+      "stem": "c6.delivery.decision.",
+      "detail": "7 of 7 c6-platform-server key(s) under c6.delivery.decision. are not in the src-components--c6-platform-server subset, e.g. c6.delivery.decision.deliver, c6.delivery.decision.suppress_master, c6.delivery.decision.suppress_dnd"
+    },
+    {
+      "id": "missing|apps/web/src/components/PlatformIntakePanel.tsx|platform.intake.reason.",
+      "kind": "missing",
+      "file": "apps/web/src/components/PlatformIntakePanel.tsx",
+      "stem": "platform.intake.reason.",
+      "detail": "20 of 21 l8d-platform key(s) under platform.intake.reason. are not in the src-components--l8d-platform subset, e.g. platform.intake.reason.too_long, platform.intake.reason.not_a_string, platform.intake.reason.empty"
+    },
+    {
+      "id": "missing|apps/web/src/components/settings/PaletteContrastMarks.tsx|settings.appearance.contrastMarks.area.",
+      "kind": "missing",
+      "file": "apps/web/src/components/settings/PaletteContrastMarks.tsx",
+      "stem": "settings.appearance.contrastMarks.area.",
+      "detail": "6 of 6 l3-designer-settings key(s) under settings.appearance.contrastMarks.area. are not in the src-components-settings--l3-designer-settings subset, e.g. settings.appearance.contrastMarks.area.border-on-bg, settings.appearance.contrastMarks.area.border-strong-on-bg, settings.appearance.contrastMarks.area.border-strong-on-panel-2"
+    },
+    {
+      "id": "missing|apps/web/src/components/settings/ProfilesPanel.tsx|s6a.profiles.error.",
+      "kind": "missing",
+      "file": "apps/web/src/components/settings/ProfilesPanel.tsx",
+      "stem": "s6a.profiles.error.",
+      "detail": "3 of 4 s6a-settings key(s) under s6a.profiles.error. are not in the src-components-settings--s6a-settings subset, e.g. s6a.profiles.error.profile_name_required, s6a.profiles.error.profile_name_taken, s6a.profiles.error.profile_schema_mismatch"
+    },
+    {
+      "id": "missing|apps/web/src/components/SupportPanel.tsx|support.checklist.",
+      "kind": "missing",
+      "file": "apps/web/src/components/SupportPanel.tsx",
+      "stem": "support.checklist.",
+      "detail": "14 of 14 a16-support-surface key(s) under support.checklist. are not in the src-components--a16-support-surface subset, e.g. support.checklist.locked.0, support.checklist.locked.1, support.checklist.wrong_key.0"
+    },
+    {
+      "id": "missing|apps/web/src/components/tasks/TaskIndicators.tsx|taskspanels.",
+      "kind": "missing",
+      "file": "apps/web/src/components/tasks/TaskIndicators.tsx",
+      "stem": "taskspanels.",
+      "detail": "27 of 187 tasks-panels key(s) under taskspanels. are not in the src-components-tasks--tasks-panels subset, e.g. taskspanels.priority-badge-low, taskspanels.priority-badge-medium, taskspanels.priority-badge-high"
+    },
+    {
+      "id": "missing|apps/web/src/components/WeaknessHistoryPanel.tsx|a11.weaknessHistory.",
+      "kind": "missing",
+      "file": "apps/web/src/components/WeaknessHistoryPanel.tsx",
+      "stem": "a11.weaknessHistory.",
+      "detail": "6 of 16 a11-weakness-history key(s) under a11.weaknessHistory. are not in the src-components--a11-weakness-history subset, e.g. a11.weaknessHistory.improving, a11.weaknessHistory.worsening, a11.weaknessHistory.steady"
+    },
+    {
+      "id": "missing|apps/web/src/lib/file-quarantine-controller.ts|quarantine.state.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/file-quarantine-controller.ts",
+      "stem": "quarantine.state.",
+      "detail": "4 of 4 l5-security-vault key(s) under quarantine.state. are not in the src-lib--l5-security-vault subset, e.g. quarantine.state.pending, quarantine.state.clean, quarantine.state.blocked"
+    },
+    {
+      "id": "missing|apps/web/src/lib/interference-pair-copy.ts|interference.kind.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/interference-pair-copy.ts",
+      "stem": "interference.kind.",
+      "detail": "4 of 4 interference-page key(s) under interference.kind. are not in the src-lib--interference-page subset, e.g. interference.kind.same-cue-different-target, interference.kind.same-target-different-cue, interference.kind.lookalike"
+    },
+    {
+      "id": "missing|apps/web/src/lib/permission-copy.ts|permission.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/permission-copy.ts",
+      "stem": "permission.",
+      "detail": "63 of 63 l3-designer-settings key(s) under permission. are not in the src-lib--l3-designer-settings subset, e.g. permission.push.enable.0, permission.battery_optimization.denied.1, permission.status.granted"
+    },
+    {
+      "id": "missing|apps/web/src/lib/permission-copy.ts|permission.platform.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/permission-copy.ts",
+      "stem": "permission.platform.",
+      "detail": "4 of 4 l3-designer-settings key(s) under permission.platform. are not in the src-lib--l3-designer-settings subset, e.g. permission.platform.web, permission.platform.android, permission.platform.ios"
+    },
+    {
+      "id": "missing|apps/web/src/lib/permission-copy.ts|permission.status.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/permission-copy.ts",
+      "stem": "permission.status.",
+      "detail": "5 of 5 l3-designer-settings key(s) under permission.status. are not in the src-lib--l3-designer-settings subset, e.g. permission.status.granted, permission.status.denied, permission.status.undetermined"
+    },
+    {
+      "id": "missing|apps/web/src/lib/session-region-controller.ts|region.reason.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/session-region-controller.ts",
+      "stem": "region.reason.",
+      "detail": "2 of 2 l5-security-vault key(s) under region.reason. are not in the src-lib--l5-security-vault subset, e.g. region.reason.new_region, region.reason.impossible_travel"
+    },
+    {
+      "id": "missing|apps/web/src/lib/session-region-controller.ts|region.state.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/session-region-controller.ts",
+      "stem": "region.state.",
+      "detail": "4 of 4 l5-security-vault key(s) under region.state. are not in the src-lib--l5-security-vault subset, e.g. region.state.pending, region.state.confirmed, region.state.failed"
+    },
+    {
+      "id": "missing|apps/web/src/lib/step-up-controller.ts|stepup.action.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/step-up-controller.ts",
+      "stem": "stepup.action.",
+      "detail": "1 of 1 l5-security-vault key(s) under stepup.action. are not in the src-lib--l5-security-vault subset, e.g. stepup.action.data.export"
+    },
+    {
+      "id": "missing|apps/web/src/lib/step-up-controller.ts|stepup.method.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/step-up-controller.ts",
+      "stem": "stepup.method.",
+      "detail": "3 of 3 l5-security-vault key(s) under stepup.method. are not in the src-lib--l5-security-vault subset, e.g. stepup.method.passkey, stepup.method.password, stepup.method.second-factor"
+    },
+    {
+      "id": "missing|apps/web/src/lib/vault-health-controller.ts|health.reason.",
+      "kind": "missing",
+      "file": "apps/web/src/lib/vault-health-controller.ts",
+      "stem": "health.reason.",
+      "detail": "5 of 5 l5-security-vault key(s) under health.reason. are not in the src-lib--l5-security-vault subset, e.g. health.reason.reused, health.reason.short, health.reason.common"
+    },
+    {
+      "id": "missing|apps/web/src/ui/CardiacCoherenceHUD.tsx|s54.cardiac.recommend.",
+      "kind": "missing",
+      "file": "apps/web/src/ui/CardiacCoherenceHUD.tsx",
+      "stem": "s54.cardiac.recommend.",
+      "detail": "5 of 5 s54-hud-keys key(s) under s54.cardiac.recommend. are not in the src-ui--s54-hud-keys subset, e.g. s54.cardiac.recommend.no-signal, s54.cardiac.recommend.sympathetic-stress, s54.cardiac.recommend.deep-parasympathetic"
+    },
+    {
+      "id": "missing|apps/web/src/ui/PermissionGate.tsx|permission.",
+      "kind": "missing",
+      "file": "apps/web/src/ui/PermissionGate.tsx",
+      "stem": "permission.",
+      "detail": "58 of 63 l3-designer-settings key(s) under permission. are not in the src-ui--l3-designer-settings subset, e.g. permission.push.enable.0, permission.battery_optimization.denied.1, permission.status.granted"
+    },
+    {
+      "id": "undeclared|apps/web/app/focus/page.tsx|focPhone.protocol.",
+      "kind": "undeclared",
+      "file": "apps/web/app/focus/page.tsx",
+      "stem": "focPhone.protocol.",
+      "detail": "surface app does not name foc-phone"
+    },
+    {
+      "id": "undeclared|apps/web/src/components/nav.ts|shell.nav.",
+      "kind": "undeclared",
+      "file": "apps/web/src/components/nav.ts",
+      "stem": "shell.nav.",
+      "detail": "surface src/components does not name t2-plan-sharing"
+    },
+    {
+      "id": "undeclared|apps/web/src/components/nav.ts|shell.navShort.",
+      "kind": "undeclared",
+      "file": "apps/web/src/components/nav.ts",
+      "stem": "shell.navShort.",
+      "detail": "surface src/components does not name t2-plan-sharing"
+    },
+    {
+      "id": "undeclared|apps/web/src/components/pages/PageWorkspace.tsx|notes.",
+      "kind": "undeclared",
+      "file": "apps/web/src/components/pages/PageWorkspace.tsx",
+      "stem": "notes.",
+      "detail": "surface src/components/pages does not name l8-platform-a11y"
+    },
+    {
+      "id": "undeclared|apps/web/src/lib/contrasting-labels.ts|s4.contrasting.dim.",
+      "kind": "undeclared",
+      "file": "apps/web/src/lib/contrasting-labels.ts",
+      "stem": "s4.contrasting.dim.",
+      "detail": "surface src/lib does not name s4-studio-labels"
+    },
+    {
+      "id": "undeclared|apps/web/src/lib/contrasting-labels.ts|s4.contrasting.param.",
+      "kind": "undeclared",
+      "file": "apps/web/src/lib/contrasting-labels.ts",
+      "stem": "s4.contrasting.param.",
+      "detail": "surface src/lib does not name s4-studio-labels"
+    },
+    {
+      "id": "undeclared|apps/web/src/lib/databases-api.ts|database.",
+      "kind": "undeclared",
+      "file": "apps/web/src/lib/databases-api.ts",
+      "stem": "database.",
+      "detail": "surface src/lib does not name l13-a2-databases"
+    },
+    {
+      "id": "undeclared|apps/web/src/platform/update-errors.ts|update.fail.",
+      "kind": "undeclared",
+      "file": "apps/web/src/platform/update-errors.ts",
+      "stem": "update.fail.",
+      "detail": "surface src/platform does not name l8-platform-a11y"
+    },
+    {
+      "id": "undeclared|apps/web/src/server/handlers/cognitive-load/route.ts|telemetry.",
+      "kind": "undeclared",
+      "file": "apps/web/src/server/handlers/cognitive-load/route.ts",
+      "stem": "telemetry.",
+      "detail": "no surface manifest above the file, so no subset is generated for it"
+    },
+    {
+      "id": "undeclared|apps/web/src/server/handlers/contrasting/route.ts|submission.",
+      "kind": "undeclared",
+      "file": "apps/web/src/server/handlers/contrasting/route.ts",
+      "stem": "submission.",
+      "detail": "no surface manifest above the file, so no subset is generated for it"
+    },
+    {
+      "id": "undeclared|apps/web/src/server/handlers/journal/route.ts|journal.date.",
+      "kind": "undeclared",
+      "file": "apps/web/src/server/handlers/journal/route.ts",
+      "stem": "journal.date.",
+      "detail": "no surface manifest above the file, so no subset is generated for it"
+    },
+    {
+      "id": "undeclared|apps/web/src/server/handlers/share/import/route.ts|cards.",
+      "kind": "undeclared",
+      "file": "apps/web/src/server/handlers/share/import/route.ts",
+      "stem": "cards.",
+      "detail": "no surface manifest above the file, so no subset is generated for it"
+    }
+  ],
+  "measuredAt": "2026-12-07",
+  "command": "npx tsx scripts/check-i18n-key-families.mjs --write-baseline",
+  "scope": "apps/web/app, apps/web/src (node_modules, .next and the generated subsets excluded)",
+  "note": "A ratchet, not an allowlist: an entry here is a family a surface ships without. Fix it by writing the template inside the t() call and re-running gen-surface-catalogs, then re-run this with --write-baseline to lower the ratchet."
+}

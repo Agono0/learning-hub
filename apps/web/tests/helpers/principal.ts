@@ -9,8 +9,15 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file BEFORE importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { getDb, initDb, issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db'
-import { getOwnerActorId } from '@learning-hub/db'
+// Registers the migration list before anything here opens a database. This helper imports the
+// `client` subpath, which no longer carries the migrations itself, so a fresh database opened
+// through it throws the registry error (#6750). The side-effect import rather than the package
+// entry point on purpose: the barrel would put 462 modules back into the type closure of the 736
+// test files that import this helper.
+import '@learning-hub/db/migrations'
+import { getDb, initDb } from '@learning-hub/db/client'
+import { issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db/repos/owner-auth'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 
 export interface TestOwner {
   actorId: string
@@ -42,11 +49,24 @@ export async function makeTestOwner(
         )
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
-  const origin = opts.origin ?? 'http://localhost:3000'
+  return sessionOwner(r.actorId, r.token, opts.origin)
+}
+
+/**
+ * A person's credentials, from a session token already issued for them.
+ *
+ * `makeTestOwner` pairs and then builds this; `helpers/member-session` mints a member's session
+ * and builds the same thing, so a suite that swaps one for the other keeps the same calls.
+ */
+export function sessionOwner(
+  actorId: string,
+  token: string,
+  origin = 'http://localhost:3000',
+): TestOwner {
   const host = new URL(origin).host
-  const cookie = `lh_session=${encodeURIComponent(r.token)}`
+  const cookie = `lh_session=${encodeURIComponent(token)}`
   return {
-    actorId: r.actorId,
+    actorId,
     cookie,
     request(path, init = {}) {
       const { json, ...rest } = init
@@ -133,7 +153,9 @@ export function ownerActorId(): string {
  * seat against the auth `workspaces` table, which `POST /api/workspaces` does not fill.
  */
 export async function seatOwnerIn(workspaceId: string): Promise<void> {
-  const { getDb, workspaces } = await import('@learning-hub/db')
+  const { getDb } = await import('@learning-hub/db/client')
+  const { workspaces } =
+    await import('@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9')
   const db = getDb()
   const actorId = ownerActorId()
   if (

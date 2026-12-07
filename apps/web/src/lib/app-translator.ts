@@ -3,8 +3,9 @@
  * @description The one way apps/web builds a translator. Digits come from the stored
  * `language.numerals` preference, so a number written into a message uses the same numbering
  * system as every number the app formats on its own, and digits and separators always agree.
- * When the preference is unset (the 'auto' default) the output is byte-identical to a translator
- * built without the option.
+ * When the preference is unset (the 'auto' default) the digits are the reader's own, resolved the
+ * same way every other formatter in the app resolves them: Arabic-Indic for an Arabic reader, Latin
+ * for an English one.
  *
  * `createTranslator` is pure and store-free (core cannot read the settings store), so it takes the
  * preference as an input. Nothing in apps/web calls it directly: `scripts/check-translator-
@@ -19,7 +20,7 @@
  *    digits come from. A module-level default would be wrong on a server, where one process
  *    serves every browser.
  */
-import { createTranslator, type Translator } from '@learning-hub/core/i18n'
+import { createTranslator, resolveNumberingSystem, type Translator } from '@learning-hub/core/i18n'
 
 const cache = new Map<string, Translator>()
 
@@ -33,6 +34,9 @@ const cache = new Map<string, Translator>()
  * handed the reader's numerals in the request body, and answering that reader in digits they did
  * not choose is the same mistake as answering in the wrong language. One funnel, so the value a
  * translator can act on is decided in this file and not at the call site.
+ *
+ * `undefined` here means "no preference was given", not "Latin": `createAppTranslator` resolves it
+ * against the locale with `resolveNumberingSystem`, the same call every other formatter makes.
  */
 export function numeralsPreference(value: unknown): 'latn' | 'arab' | undefined {
   return value === 'latn' || value === 'arab' ? value : undefined
@@ -41,7 +45,13 @@ export function numeralsPreference(value: unknown): 'latn' | 'arab' | undefined 
 /** A translator for a locale and numeral preference. Translators are pure, so one is shared per pair. */
 export function createAppTranslator(
   locale: string,
-  numerals: string,
+  /**
+   * The reader's numerals, or nothing when the caller has none: `numeralsPreference` sanitizes both,
+   * and a call site that passes `undefined` gets the same "auto" as one that passes a value nobody
+   * chose. Typed to say so - the two server call sites that read a preference from a request hold
+   * `string | undefined`, and narrowing here is what made them untypeable (#5186 follow-up).
+   */
+  numerals: string | undefined,
   options: {
     /**
      * A surface's own keys over the shared catalogs, usually a `layerCatalogs` view. Not cached:
@@ -55,16 +65,17 @@ export function createAppTranslator(
   } = {},
 ): Translator {
   const grouping = options.grouping ?? false
-  // 'auto' is the registry default, the value a reader who never set the preference has. It leaves
-  // the option out, so createTranslator behaves exactly as it did before this factory existed
-  // (numbers written as String() does: Latin, ungrouped). Only an explicit 'latn' or 'arab' changes
-  // how a message writes a number. A new call site cannot forget the preference, and no screen
-  // changes its digits for a reader who has not chosen one.
-  const chosen = numeralsPreference(numerals)
+  // 'auto' is the registry default, the value a reader who never set the preference has, and it means
+  // the digits that suit that reader - the answer resolveNumberingSystem gives every other formatter
+  // in the app. Leaving the option out instead made createTranslator write the number with String(),
+  // which put Latin digits in an Arabic sentence beside Arabic-Indic dates on the same screen: one
+  // question, two answers, and the wrong one on the sentence. An explicit 'latn' or 'arab' still wins
+  // over the locale.
+  const chosen = resolveNumberingSystem(locale, numeralsPreference(numerals))
   if (options.catalogs) {
     return createTranslator(locale, options.catalogs, { numerals: chosen, grouping })
   }
-  const key = `${locale}\u0000${chosen ?? 'auto'}\u0000${grouping}`
+  const key = `${locale}\u0000${chosen}\u0000${grouping}`
   let hit = cache.get(key)
   if (!hit) {
     hit = createTranslator(locale, undefined, { numerals: chosen, grouping })

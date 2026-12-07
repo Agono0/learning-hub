@@ -11,13 +11,16 @@
  * reintroduces the default; it does not show a component renders in the right language. The two
  * renders above it do that.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { ComplianceChecklistPanel } from '../../src/components/ComplianceChecklistPanel'
 import { CopyrightPanel } from '../../src/components/CopyrightPanel'
+import { startHerePlan } from '@learning-hub/core/first-run/start-here'
+import { StartHerePanel } from '../../src/components/FirstRunChecklist'
+import { FirstRunScreen } from '../../src/components/FirstRunGate'
 
 function setLanguage(locale: string) {
   window.localStorage.setItem('language.locale', JSON.stringify(locale))
@@ -133,5 +136,86 @@ describe('the swept components carry no default', () => {
       /locale\s*=\s*'en'/.test(readFileSync(join(root, rel), 'utf8')),
     )
     expect(offenders).toEqual([])
+  })
+})
+
+/**
+ * The second syntax: `locale ?? 'en'` written in the body, where the parameter stays optional and
+ * the default is applied where the value is used. #2884's guard scans signature defaults, so it
+ * cannot see this shape; #5127 counts it at 28 sites in 25 files.
+ *
+ * These two renders are the behavioural half. Both components take an optional `locale` and neither
+ * reads the stored setting itself, so with the fallback in place an Arabic reader gets English from
+ * them and nothing in the tree notices.
+ */
+describe('a body fallback to English is the same defect as a parameter default', () => {
+  const plan = startHerePlan({ decks: 1, cards: 3, reviews: 0, focusSessions: 0, courses: 0 })
+
+  it('renders the start-here panel in the stored language when the caller passes no locale', () => {
+    setLanguage('ar')
+    const { container } = render(<StartHerePanel plan={plan} />)
+    const text = container.textContent ?? ''
+    expect(text).toContain('ابدأ من هنا')
+    expect(text).not.toContain('Start here')
+  })
+
+  it('renders the first-run screen in the stored language when the caller passes no locale', () => {
+    setLanguage('ar')
+    const { container } = render(
+      <FirstRunScreen status={{ hasExistingData: false, preAuthActorId: '' }} onDone={() => {}} />,
+    )
+    const text = container.textContent ?? ''
+    expect(text).toContain('إعداد هذا الجهاز')
+    expect(text).not.toContain('Set up this device')
+  })
+})
+
+/**
+ * The shrinking baseline for the second shape. Every entry still carries a `locale ?? 'en'` body
+ * fallback; #5127 fixes three files and this is the rest of the 25. The scan walks the whole
+ * `src`/`app` tree rather than the list, so a 29th site fails even in a file nobody named, and a
+ * baseline file that is fixed without being struck off fails too: the number can only go down.
+ */
+const BODY_FALLBACK_BASELINE = [
+  'app/focus/page.tsx',
+  'app/p/[token]/page.tsx',
+  'app/review/page.tsx',
+  'src/components/NotificationCenter.tsx',
+  'src/components/PrivateVaultStudio.tsx',
+  'src/components/TermsGlossary.tsx',
+  'src/components/VaultAtRestPanel.tsx',
+  'src/components/access/AccessGrantPanel.tsx',
+  'src/components/cards/CardBrowser.tsx',
+  'src/components/cards/CardExplanation.tsx',
+  'src/components/consistency/ConsistencyView.tsx',
+  'src/components/graph/GraphHistory.tsx',
+  'src/components/graph/TimeSlider.tsx',
+  'src/components/onboarding/OnboardingTipsPanel.tsx',
+  'src/components/share/CopiedPlansPanel.tsx',
+  'src/components/share/PlanSharePanel.tsx',
+  'src/components/share/ShareWizard.tsx',
+  'src/components/share/SharedPlanView.tsx',
+  'src/components/tasks/PlanTomorrow.tsx',
+  'src/components/tasks/use-tasks-text.ts',
+  'src/server/handlers/cards/bulk/route.ts',
+  'src/server/handlers/pages/[id]/changes/route.ts',
+]
+
+describe('a body fallback to English is not reintroduced', () => {
+  it('matches the baseline exactly: no new file carries the shape, and no fixed file stays on the list', () => {
+    const root = join(__dirname, '..', '..')
+    const shape = /locale\s*\?\?\s*'en'/
+    const files: string[] = []
+    const walk = (rel: string) => {
+      for (const entry of readdirSync(join(root, rel), { withFileTypes: true })) {
+        const child = `${rel}/${entry.name}`
+        if (entry.isDirectory()) walk(child)
+        else if (/\.tsx?$/.test(entry.name)) files.push(child)
+      }
+    }
+    walk('src')
+    walk('app')
+    const withShape = files.filter((rel) => shape.test(readFileSync(join(root, rel), 'utf8'))).sort()
+    expect(withShape).toEqual([...BODY_FALLBACK_BASELINE].sort())
   })
 })

@@ -38,7 +38,7 @@ export function DatabaseImportNew({
       if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
       const r = await importWholeDatabase(scope, kind, decoded.text)
       await created(r.databaseId)
-      const parts = [t('database.importNew.done', { rows: r.rows })]
+      const parts = [t('database.importNew.done', { rows: r.rows ?? 0 })]
       if (r.warnings.length)
         parts.push(t('database.importNew.warnings', { count: r.warnings.length }))
       setMessage({ text: parts.join(' ') })

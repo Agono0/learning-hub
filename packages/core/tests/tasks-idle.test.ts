@@ -4,7 +4,7 @@
  * cap, and the dialog action application (S3-78).
  */
 import { describe, expect, it } from 'vitest'
-import { applyIdleSubtraction, classifyIdle, idleThresholdsSchema } from '../src/tasks/idle'
+import { applyIdleSubtraction, classifyIdle, resolveIdleThresholds } from '../src/tasks/idle'
 
 describe('classifyIdle', () => {
   it('jitter under the ignore threshold stays active (never prompts)', () => {
@@ -44,7 +44,34 @@ describe('classifyIdle', () => {
   it('thresholds are configurable and validated', () => {
     const r = classifyIdle(3 * 60_000, { ignoreMs: 4 * 60_000 })
     expect(r.verdict).toBe('active') // under the raised ignore
-    expect(idleThresholdsSchema.safeParse({ ignoreMs: -1 }).success).toBe(false)
+    expect(() => resolveIdleThresholds({ ignoreMs: -1 })).toThrow(/ignoreMs/)
+  })
+})
+
+describe('resolveIdleThresholds (#2089)', () => {
+  it('fills the 2 min / 10 min defaults when nothing is passed', () => {
+    expect(resolveIdleThresholds()).toEqual({ ignoreMs: 2 * 60_000, discardMs: 10 * 60_000 })
+    expect(resolveIdleThresholds({})).toEqual({ ignoreMs: 2 * 60_000, discardMs: 10 * 60_000 })
+  })
+
+  it('fills only the half a caller left out', () => {
+    expect(resolveIdleThresholds({ ignoreMs: 60_000 })).toEqual({
+      ignoreMs: 60_000,
+      discardMs: 10 * 60_000,
+    })
+  })
+
+  it('falls back to both defaults when ignore is not 30 s below discard', () => {
+    expect(resolveIdleThresholds({ ignoreMs: 5 * 60_000, discardMs: 5 * 60_000 })).toEqual({
+      ignoreMs: 2 * 60_000,
+      discardMs: 10 * 60_000,
+    })
+  })
+
+  it('rejects a threshold the schema used to reject', () => {
+    expect(() => resolveIdleThresholds({ ignoreMs: -1 })).toThrow(/ignoreMs/)
+    expect(() => resolveIdleThresholds({ discardMs: 59_999 })).toThrow(/discardMs/)
+    expect(() => resolveIdleThresholds({ ignoreMs: 1.5 })).toThrow(/ignoreMs/)
   })
 })
 

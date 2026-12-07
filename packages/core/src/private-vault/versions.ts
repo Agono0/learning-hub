@@ -43,10 +43,13 @@
 import { hmacSha256, toHex, utf8 } from '../crypto-sync'
 import { MAX_ITEM_BYTES } from '../vault/padding'
 import { VaultCryptoError } from './vault-key'
+import { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM } from './version-limits'
 
-/** The count of versions an item keeps by default, and the range a workspace may set. */
-export const MAX_VERSIONS_PER_ITEM = 200
-export const MIN_VERSIONS_PER_ITEM = 10
+// The count of versions an item keeps by default, and the range a device may set, live in
+// `./version-limits`, which imports nothing, so the settings registry can read them without
+// pulling this module's sealing code and its crypto. Re-exported here because this is the file
+// that documents the rules they belong to.
+export { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM }
 /** ENC-381 rule 5 / ENC-1079 rule 4: how many versions one person may pin. */
 export const PINNED_VERSIONS_LIMIT = 10
 /** ENC-384 rule 5: the list is paginated at 50 versions a page. */
@@ -124,11 +127,22 @@ export interface VersionRecord {
   /** True when the signature did not verify. The version is kept and flagged (ENC-1081 rule 2). */
   authorUnverified: boolean
   pinned: boolean
+  /**
+   * True on the version in force, which is not a kept revision: it is what the item holds now, so
+   * it is not a pin target (ENC-381 rule 5). Absent means a kept revision.
+   */
+  inForce?: boolean
   /** The version this one was restored from, else null (ENC-383 rule 3). */
   restoredFrom: number | null
   fingerprint: string
   bytes: number
-  sealed: SealedVersion
+  /**
+   * The version's own seal, with the content key wrapped by the item key. Absent on a store that
+   * seals whole bodies under the item key instead of one content key per version: the device-local
+   * vault (`apps/web/src/lib/private-vault-controller.ts`) keeps its revisions that way. The list,
+   * the count and the pin rules need nothing from it; only opening a version does.
+   */
+  sealed?: SealedVersion
 }
 
 /**
@@ -971,29 +985,48 @@ export function comparisonWarning(): { key: 'vaultitems.compare.warning'; screen
   return { key: 'vaultitems.compare.warning', screenProtection: true }
 }
 
+/**
+ * ENC-1083: the limits, one sentence each, keyed so a surface-catalog generator can see them.
+ *
+ * The keys used to live only inside the function below, and a function that returns key literals is
+ * invisible to `scripts/gen-surface-catalogs.mjs`: it collects calls, template calls and KEY-named
+ * maps. The panel that paints these got a subset without them, the English catalog on that route is
+ * only its subsets, and the fallback chain ends at the key - so an English reader got six dotted key
+ * names under the compare panel. The map is the ordered source now: insertion order is display order.
+ */
+export const COMPARISON_LIMIT_KEYS = {
+  watcher: 'vaultitems.compare.limit.watcher',
+  seen: 'vaultitems.compare.limit.seen',
+  proof: 'vaultitems.compare.limit.proof',
+  dropped: 'vaultitems.compare.limit.dropped',
+  sync: 'vaultitems.compare.limit.sync',
+  copied: 'vaultitems.compare.limit.copied',
+} as const
+
 /** ENC-1083: the limits, one sentence each, in the order they are shown. */
 export function comparisonLimits(): readonly string[] {
-  return [
-    'vaultitems.compare.limit.watcher',
-    'vaultitems.compare.limit.seen',
-    'vaultitems.compare.limit.proof',
-    'vaultitems.compare.limit.dropped',
-    'vaultitems.compare.limit.sync',
-    'vaultitems.compare.limit.copied',
-  ]
+  return Object.values(COMPARISON_LIMIT_KEYS)
 }
+
+/**
+ * ENC-389: the limits of keeping history, keyed for the same reason as the compare list above.
+ *
+ * Same failure, same shape: `historyLimits()` returns literals, no subset carried them, and the
+ * version panel painted `vaultitems.history.limit.dropped` and six more under the list in English.
+ */
+export const HISTORY_LIMIT_KEYS = {
+  dropped: 'vaultitems.history.limit.dropped',
+  unopenable: 'vaultitems.history.limit.unopenable',
+  delete: 'vaultitems.history.limit.delete',
+  resync: 'vaultitems.history.limit.resync',
+  backup: 'vaultitems.history.limit.backup',
+  keyHolder: 'vaultitems.history.limit.keyHolder',
+  conflict: 'vaultitems.history.limit.conflict',
+} as const
 
 /** ENC-389: the limits of keeping history, one sentence each, in the order they are shown. */
 export function historyLimits(): readonly string[] {
-  return [
-    'vaultitems.history.limit.dropped',
-    'vaultitems.history.limit.unopenable',
-    'vaultitems.history.limit.delete',
-    'vaultitems.history.limit.resync',
-    'vaultitems.history.limit.backup',
-    'vaultitems.history.limit.keyHolder',
-    'vaultitems.history.limit.conflict',
-  ]
+  return Object.values(HISTORY_LIMIT_KEYS)
 }
 
 /** ENC-1076 rules 4, 5 and 6: the comparison is drawn, dropped on close, and needs an open vault. */

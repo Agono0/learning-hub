@@ -19,11 +19,23 @@
  * Resolution order, first hit wins:
  *   1. node_modules/typescript7/node_modules/@typescript/typescript-<platform>/lib/tsc
  *   2. node_modules/@typescript/typescript-<platform>/lib/tsc
- *   3. node_modules/.bin/tsc (the JavaScript compiler, reported on stderr so a fallback is
- *      never silent)
+ *   3. node_modules/typescript7/lib/tsc.js, run through node: the entry 7.x actually ships, because
+ *      its platform package carries the lib .d.ts files and no binary at all (files: ["lib"], no
+ *      bin) and `typescript7/bin/tsc` imports this file (#5927)
+ *   4. node_modules/.bin/tsc, the JavaScript compiler - only when TSC_NATIVE_ALLOW_JS=1 asks for
+ *      it, because falling back to it silently is how every typecheck came to run the 1.7 GB
+ *      compiler while this header said it ran the native one (#5927)
+ * When none of the first three exists the wrapper exits 2 and names the JavaScript compiler it did
+ * not use and the variable that would use it, rather than typechecking with a compiler it never
+ * said it chose.
  *
  * Flags: this is a pass-through. It adds nothing, so a caller that passes a flag the native
  * compiler does not accept gets the compiler's own error rather than a different one.
+ *
+ * Two variables exist for the tests and for nothing else, and both say so in their names:
+ * TSC_NATIVE_FORCE_BIN runs a stub compiler instead of resolving one, and TSC_NATIVE_REPO_ROOT
+ * resolves against a fake node_modules layout instead of this checkout. Neither is read in a real
+ * run, and a typecheck that sets one is testing this wrapper, not the tree.
  *
  * Exit codes: a compiler's own status is passed through unchanged. 2 is this wrapper's answer for
  * "no compiler ran": either there was none to run, or the compiler was killed by a signal (an OOM
@@ -34,10 +46,13 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readlinkSync, realpathSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)))
+// The tests point this at a fake node_modules layout; a real run reads this checkout.
+const repoRoot = process.env.TSC_NATIVE_REPO_ROOT
+  ? resolve(process.env.TSC_NATIVE_REPO_ROOT)
+  : dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** npm's platform package naming for the native compiler. */
 function platformPackage() {
@@ -73,7 +88,7 @@ function resolveCompiler() {
   // Tests only: a stub compiler lets the tests drive a killed child, an exit 1 and an exit 0
   // through this wrapper instead of testing a copy of its logic.
   const forced = process.env.TSC_NATIVE_FORCE_BIN
-  if (forced) return { bin: forced, how: 'forced by TSC_NATIVE_FORCE_BIN (tests only)' }
+  if (forced) return { bin: forced, args: [], how: 'forced by TSC_NATIVE_FORCE_BIN (tests only)' }
   const pkg = platformPackage()
   const dirs = pkg
     ? [
@@ -83,10 +98,26 @@ function resolveCompiler() {
     : []
   for (const dir of dirs) {
     const bin = join(dir, 'lib', 'tsc')
-    if (existsSync(bin)) return { bin, how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
+    if (existsSync(bin)) return { bin, args: [], how: `native ${pkg} (${dir.slice(repoRoot.length + 1)})` }
   }
+  // The entry 7.x ships. Its platform package has the lib .d.ts files and no binary, and
+  // `typescript7/bin/tsc` imports this file, so node runs the compiler the package means by `tsc`.
+  const entry7 = join(repoRoot, 'node_modules', 'typescript7', 'lib', 'tsc.js')
+  if (existsSync(entry7))
+    return {
+      bin: process.execPath,
+      args: [entry7],
+      how: `typescript7 lib/tsc.js (${relative(repoRoot, entry7)})`,
+    }
   const jsBin = join(repoRoot, 'node_modules', '.bin', 'tsc')
   if (existsSync(jsBin)) {
+    if (process.env.TSC_NATIVE_ALLOW_JS !== '1')
+      return {
+        bin: null,
+        args: [],
+        how: 'none',
+        why: `only the JavaScript compiler is installed (${relative(repoRoot, jsBin)}), and it is not used unless TSC_NATIVE_ALLOW_JS=1`,
+      }
     let target = jsBin
     try {
       target = realpathSync(jsBin)
@@ -97,22 +128,28 @@ function resolveCompiler() {
         /* keep the symlink path */
       }
     }
-    return { bin: target, how: 'javascript compiler (no native binary for this platform)' }
+    return { bin: target, args: [], how: 'javascript compiler (TSC_NATIVE_ALLOW_JS=1)' }
   }
-  return null
+  return {
+    bin: null,
+    args: [],
+    how: 'none',
+    why: 'looked for the native platform package, node_modules/typescript7/lib/tsc.js and node_modules/.bin/tsc, and found none',
+  }
 }
 
 const found = resolveCompiler()
-if (!found) {
-  console.error(
-    'tsc-native: no TypeScript compiler found (looked for the native platform package and node_modules/.bin/tsc)',
-  )
+if (!found.bin) {
+  console.error(`tsc-native: no TypeScript compiler to run: ${found.why}`)
   process.exit(2)
 }
 if (found.how.startsWith('javascript'))
   console.error(`tsc-native: falling back to the ${found.how}`)
 
-const result = spawnSync(found.bin, process.argv.slice(2), { stdio: 'inherit', cwd: process.cwd() })
+const result = spawnSync(found.bin, [...found.args, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+  cwd: process.cwd(),
+})
 if (result.error) {
   console.error(`tsc-native: could not run ${found.bin} (${found.how}): ${result.error.message}`)
   process.exit(2)

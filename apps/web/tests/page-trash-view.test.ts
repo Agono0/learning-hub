@@ -25,7 +25,7 @@ describe('page trash view', () => {
 
   it('has an Arabic value for every English key, with six plural forms on each count', () => {
     expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort())
-    for (const key of ['ptrash.pageCount', 'ptrash.daysLeft', 'ptrash.emptyAll.prompt']) {
+    for (const key of ['ptrash.pageCount', 'ptrash.daysLeft', 'ptrash.emptyAll.prompt', 'ptrash.restore.summary']) {
       for (const form of ['zero', 'one', 'two', 'few', 'many', 'other'])
         expect(ar[key], `${key} ${form}`).toContain(`${form} {`)
       expect(en[key]).toContain('one {')

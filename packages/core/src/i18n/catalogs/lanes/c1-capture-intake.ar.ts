@@ -83,7 +83,7 @@ export const ar: Record<string, string> = {
   'capture.files.done':
     '{count, plural, zero {لم يُستورد أي التقاط.} one {استُورد التقاط واحد.} two {استُورد التقاطان.} few {استُوردت # التقاطات.} many {استُورد # التقاطًا.} other {استُورد # التقاط.}}',
   'capture.drop.heading': 'أفلت أي شيء هنا',
-  'capture.drop.hint': 'نصًا أو رابطًا أو حتى {max} ملفًا في المرة.',
+  'capture.drop.hint': 'نصًا أو رابطًا أو حتى {max, plural, zero {صفر ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} في المرة.',
   'capture.drop.queued':
     '{count, plural, zero {لا شيء في الانتظار.} one {عنصر واحد في الانتظار؛ يُرسل عند انتهاء الحفظ الحالي.} two {عنصران في الانتظار؛ يُرسلان عند انتهاء الحفظ الحالي.} few {# عناصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} many {# عنصرًا في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.} other {# عنصر في الانتظار؛ تُرسل عند انتهاء الحفظ الحالي.}}',
   'capture.drop.expired': 'انتظر إفلات طويلًا فسقط. أفلته مرة أخرى.',
@@ -161,7 +161,7 @@ export const ar: Record<string, string> = {
   'capture.camera.deniedImport': 'ما زال بإمكانك استيراد الصور من ملف.',
   'capture.camera.unavailable': 'لا توجد كاميرا متاحة هنا. استورد الصور من ملف بدلًا من ذلك.',
   'capture.camera.cropHint': 'الصندوق المتقطع: اقتراح للقص. لا يتم قص شيء تلقائيًا.',
-  'capture.camera.batchSaved': 'تم حفظ {saved} صفحات.',
-  'capture.camera.batchQueued': 'تم حفظ {saved} صفحات، و{queued} في انتظار الإرسال.',
-  'capture.camera.batchFailed': 'تم حفظ {saved} صفحات، و{queued} في الانتظار، وفشلت {failed}.',
+  'capture.camera.batchSaved': 'تم حفظ {saved, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
+  'capture.camera.batchQueued': 'تم حفظ {saved, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}، و{queued, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} في انتظار الإرسال.',
+  'capture.camera.batchFailed': 'تم حفظ {saved, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}، و{queued, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} في الانتظار، وتعذّر حفظ {failed, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
 }

@@ -1,6 +1,8 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { ReadOutcome } from '@/components/ReadOutcome'
 import { apiGet, apiSend } from '@/lib/transport'
+import type { ReadResult } from '@/lib/read-state'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
 
@@ -140,24 +142,32 @@ export function SynthesisView({
 /** The panel as the app mounts it: one read, then accept or dismiss a pair. */
 export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; t?: Translate }) {
   const translate = t ?? t0
-  const [rows, setRows] = useState<SynthesisRow[]>([])
-  const [total, setTotal] = useState(0)
+  // The read is its own state. It used to set an error string and leave the rows empty, so the
+  // panel said "the suggestions could not be read" and, directly under it, "no pair shares
+  // neighbours right now" - a claim about the graph made from a request that never came back
+  // (#2854). A write failure is a different thing and keeps its own line.
+  const [read, setRead] = useState<ReadResult<{ rows: SynthesisRow[]; total: number }>>({
+    status: 'loading',
+  })
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    if (!workspaceId) return
-    try {
-      const body = await apiGet<{ rows: SynthesisRow[]; total: number }>(
-        `/api/pages/graph/syntheses?workspaceId=${encodeURIComponent(workspaceId)}`,
-      )
-      setRows(body.rows)
-      setTotal(body.total)
-      setError(null)
-    } catch {
-      setError(translate('synthesis.failed'))
-    }
-  }, [workspaceId, translate])
+  const load = useCallback(
+    async (options?: { quiet?: boolean }): Promise<boolean> => {
+      if (!workspaceId) return false
+      try {
+        const body = await apiGet<{ rows: SynthesisRow[]; total: number }>(
+          `/api/pages/graph/syntheses?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        setRead({ status: 'ready', data: { rows: body.rows, total: body.total } })
+        return true
+      } catch (error) {
+        if (!options?.quiet) setRead({ status: 'failed', error })
+        return false
+      }
+    },
+    [workspaceId],
+  )
 
   useEffect(() => {
     void load()
@@ -172,17 +182,20 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
         'POST',
         body,
       )
-      setDone(message)
-      await load()
+      setDone(
+        (await load({ quiet: true }))
+          ? message
+          : `${message} ${translate('common.refresh-failed')}`,
+      )
     } catch {
       setError(translate('synthesis.failed-write'))
     }
   }
 
-  return (
+  const view = (data: { rows: SynthesisRow[]; total: number }) => (
     <SynthesisView
-      rows={rows}
-      total={total}
+      rows={data.rows}
+      total={data.total}
       done={done}
       error={error}
       onAccept={(row, context) =>
@@ -199,5 +212,17 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
       }
       t={t}
     />
+  )
+
+  return (
+    <ReadOutcome
+      state={read}
+      what={translate('synthesis.title')}
+      onRetry={() => void load()}
+      isEmpty={(data) => data.rows.length === 0}
+      empty={view({ rows: [], total: 0 })}
+    >
+      {view}
+    </ReadOutcome>
   )
 }

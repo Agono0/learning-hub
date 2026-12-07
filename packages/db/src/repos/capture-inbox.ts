@@ -241,6 +241,7 @@ export function acceptCapture(
           ?.trim() ?? ''
       const title = (typed || firstLine || 'Untitled capture').slice(0, 120)
       const { note } = createNote(
+        { workspaceId: null },
         { title, content: row.text, status: 'inbox' },
         { db: tx as unknown as LearningHubDB },
       )
@@ -249,7 +250,11 @@ export function acceptCapture(
       const front = input.front.trim()
       const back = input.back.trim()
       if (!front || !back) return fail(400, 'Front and back are required.')
-      const deck = tx.select({ id: decks.id }).from(decks).where(eq(decks.id, input.deckId)).get()
+      const deck = tx
+        .select({ id: decks.id, workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, input.deckId))
+        .get()
       if (!deck) return fail(404, 'No deck with that id.')
       const sourceKey = `capture:${id}`
       const existing = tx
@@ -262,6 +267,7 @@ export function acceptCapture(
         .insert(cards)
         .values({
           deckId: input.deckId,
+          workspaceId: deck.workspaceId,
           type: 'basic',
           content: { basic: { front, back } },
           due: nowIso,

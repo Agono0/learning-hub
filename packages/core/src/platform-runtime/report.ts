@@ -151,7 +151,7 @@ import {
   offlineWriteOutcome,
   staleNotice,
   transitionEvent,
-} from '../platform/offline-notice'
+} from '../platform/offline-state'
 import { pendingWrites, staleWrites, writeCounts, type QueuedWrite } from '../offline/queue'
 import {
   canStartDrain,

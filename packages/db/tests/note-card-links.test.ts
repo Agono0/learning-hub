@@ -49,9 +49,12 @@ beforeEach(() => {
 /** A note with one bullet, and one card that came from that bullet, the way the card routes write it. */
 function noteWithCard() {
   n += 1
-  const { note } = createNote({ title: `Note ${n}`, content: '- the point worth keeping' })
+  const { note } = createNote(
+    { workspaceId: null },
+    { title: `Note ${n}`, content: '- the point worth keeping' },
+  )
   const bullet = db.select().from(noteBullets).where(eq(noteBullets.noteId, note.id)).all()[0]!
-  const deck = findOrCreateDeck(`Deck ${n}`)
+  const deck = findOrCreateDeck({ workspaceId: null }, `Deck ${n}`)
   const { cardIds } = createBasicCards(deck.id, 'Q: what is it\nA: a thing')
   const cardId = cardIds[0]!
   db.update(cards).set({ noteId: note.id, bulletId: bullet.id }).where(eq(cards.id, cardId)).run()

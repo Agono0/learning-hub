@@ -4,6 +4,7 @@
  * writes a review, a schedule or a card.
  */
 import { and, desc, inArray, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { parseExamDate } from '@learning-hub/core/readiness/report'
 import { planCramPrep, type CramTiming } from '@learning-hub/core/exam-prep/cram'
 import { planExamPrep } from '@learning-hub/core/exam-prep/plan'
@@ -186,7 +187,7 @@ export function loadCardTiming(
       .where(
         and(
           inArray(revlog.cardId, ids.slice(i, i + 500)),
-          sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+          notUndoneReview(revlog.id),
         ),
       )
       .orderBy(desc(revlog.id))

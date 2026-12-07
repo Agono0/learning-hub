@@ -14,6 +14,7 @@ import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const CARD_FORMATS = [
   'basic',
@@ -57,10 +58,11 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const cardId = parseId(id)
   const body = await readJson(req, patchCardSchema)
+  if (body.deckId !== undefined) requireDeckInWorkspace(body.deckId, principal.workspaceId)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
 
@@ -137,7 +139,8 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
     tx.delete(cards).where(eq(cards.id, cardId)).run()
   })
   if (existing) {
-    const { computeRecordNaturalKey, recordDeletionTombstone } = await import('@learning-hub/db')
+    const { computeRecordNaturalKey } = await import('@learning-hub/db/sync')
+    const { recordDeletionTombstone } = await import('@learning-hub/db/repos/sync-meta')
     const nk = computeRecordNaturalKey('cards', {
       deck_id: existing.deckId,
       source_key: existing.sourceKey,

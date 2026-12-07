@@ -16,6 +16,7 @@ import { markView } from '@learning-hub/db/repos/marks'
 import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
+import { hasCapability } from '@learning-hub/core/auth/index'
 import { requireKeyHolds } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
 import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
@@ -60,19 +61,22 @@ export async function classroomStaff(
   // a rostered teacher would otherwise inherit that role without holding the staff capability.
   requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  const role: Role | null = rostered
-    ? ROLE_OF_ROSTER[rostered]
-    : actor.role === 'publisher'
-      ? 'owner'
-      : null
-  if (role === null) {
+  // Below a roster row the caller acts as the owner of every course, because the staff capability
+  // is what lets anyone manage a course at all. That branch used to be unreachable by a member:
+  // `courseActor` passed no `allowMember`, so no non-owner session ever arrived here. It admits a
+  // member session now (#5163), so the capability has to carry the branch it was always meant to.
+  // A member without `courses.staff` who is not on this course's roster is refused here; mapping
+  // them to `owner` would hand a learner the gradebook. A key was already held to the same
+  // capability by `requireKeyHolds` above.
+  if (!rostered && !hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) {
     throw new ApiError(
       403,
-      'Only the teachers of this course can open this',
+      "You are not on this course's teaching roster",
       undefined,
-      'not_staff',
+      'not_on_roster',
     )
   }
+  const role: Role = rostered ? ROLE_OF_ROSTER[rostered] : 'owner'
   if (!can(role, power)) {
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
   }

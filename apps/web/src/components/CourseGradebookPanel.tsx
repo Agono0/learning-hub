@@ -149,9 +149,14 @@ export function CourseGradebookPanel({
           {t.t('l9.gb.loading')}
         </p>
       ) : load === 'error' ? (
-        <p role="alert" className="text-sm text-faint">
-          {t.t('l9.gb.error')}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-faint">
+            {t.t('l9.gb.error')}
+          </p>
+          <Button variant="ghost" className="text-xs" onClick={() => void refresh()}>
+            {t.t('l9.gb.retry')}
+          </Button>
+        </div>
       ) : view ? (
         <>
           <WeightsLine view={view} locale={t.locale} />

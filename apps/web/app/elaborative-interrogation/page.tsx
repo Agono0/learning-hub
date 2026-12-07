@@ -10,8 +10,10 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { FACT_MAX_WORDS, FACT_MIN_WORDS } from '@learning-hub/core/elaborative-interrogation'
 import type {
   CalibrationPoint,
   CalibrationReport,
@@ -45,6 +47,7 @@ function load(): Saved {
 }
 
 export default function ElaborativeInterrogationPage() {
+  const { t } = useAppTranslator()
   const [saved, setSaved] = useState<Saved>({ facts: [], states: [] })
   const [ready, setReady] = useState(false)
   const [text, setText] = useState('')
@@ -54,6 +57,10 @@ export default function ElaborativeInterrogationPage() {
   const [result, setResult] = useState<{ grade: EiGrade; nextPrompt: EiPrompt } | null>(null)
   const [predicted, setPredicted] = useState(60)
   const [calibration, setCalibration] = useState<CalibrationReport | null>(null)
+  // A failed calibration read is not "not enough points yet": the report is drawn from the same
+  // fact bank as the checks below, and a broken request used to look like a page with nothing to
+  // show. Keep the error so the panel says what did not load (#2854).
+  const [calibrationError, setCalibrationError] = useState<unknown>(null)
   const [issues, setIssues] = useState<FactIssue[]>([])
   const [issuesError, setIssuesError] = useState<unknown>(null)
   const [markdown, setMarkdown] = useState('')
@@ -81,6 +88,7 @@ export default function ElaborativeInterrogationPage() {
       setSummary(null)
       setIssues([])
       setIssuesError(null)
+      setCalibrationError(null)
       setLoadError(null)
       return
     }
@@ -98,8 +106,14 @@ export default function ElaborativeInterrogationPage() {
         action: 'calibration',
         points: saved.points,
       })
-        .then((r) => setCalibration(r.report))
-        .catch(() => setCalibration(null))
+        .then((r) => {
+          setCalibration(r.report)
+          setCalibrationError(null)
+        })
+        .catch((e: unknown) => {
+          setCalibration(null)
+          setCalibrationError(e)
+        })
     }
     apiSend<{ queue: EiQueueItem[]; summary: EiSummary }>(API, 'POST', {
       action: 'queue',
@@ -126,8 +140,7 @@ export default function ElaborativeInterrogationPage() {
     setError(null)
     try {
       const r = await apiSend<{ facts: EiFact[] }>(API, 'POST', { action: 'extract', text })
-      if (r.facts.length === 0)
-        setError('No sentence-length facts found. Use full sentences of 8 to 40 words.')
+      if (r.facts.length === 0) setError(t('s4.el.interrogation.noFacts', { min: FACT_MIN_WORDS, max: FACT_MAX_WORDS }))
       else
         setSaved((s) => ({
           facts: [
@@ -140,7 +153,7 @@ export default function ElaborativeInterrogationPage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      setError('Extraction failed. Try again.')
+      setError(t('s4.el.interrogation.extractionFailed'))
     } finally {
       setBusy(false)
     }
@@ -170,7 +183,7 @@ export default function ElaborativeInterrogationPage() {
       }))
     } catch (e) {
       // Fixed copy, never e.message: see the note at the extract catch above.
-      setError('Grading failed. Try again.')
+      setError(t('s4.el.interrogation.gradingFailed'))
     } finally {
       setBusy(false)
     }
@@ -234,6 +247,14 @@ export default function ElaborativeInterrogationPage() {
           </p>
           <p className="text-sm text-neutral-500">{calibration.advice}</p>
         </Panel>
+      ) : null}
+
+      {calibrationError ? (
+        <LoadFailure
+          error={calibrationError}
+          what="failure.what.metrics"
+          onRetry={() => setQueueAttempt((n) => n + 1)}
+        />
       ) : null}
 
       {issuesError ? (
@@ -360,7 +381,7 @@ export default function ElaborativeInterrogationPage() {
               })
                 .then((r) => setMarkdown(r.markdown))
                 // Fixed copy, never e.message: see the note at the extract catch above.
-                .catch(() => setError('Export failed. Try again.'))
+                .catch(() => setError(t('s4.el.interrogation.exportFailed')))
             }}
           >
             Export bank as Markdown
@@ -368,7 +389,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              lang="en" aria-label="Exported Markdown"
+              aria-label="Exported Markdown"
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

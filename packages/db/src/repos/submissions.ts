@@ -18,12 +18,14 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
 import { assignments, courses, extensions, submissionReopens, submissions } from '../schema'
+import { learnerEnrolledIn } from './assignments'
 
 const REFERENCE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 export type SubmissionFailure =
   | SubmissionError
   | { code: 'not_found' }
+  | { code: 'not_enrolled' }
   | { code: 'unknown_reference' }
   | { code: 'cutoff'; cutoffAt: number }
   | { code: 'not_allowed' }
@@ -267,6 +269,11 @@ export function createSubmission(
     .all()[0]
   if (!assignment || assignment.state !== 'published') {
     return { ok: false, error: { code: 'not_found' } }
+  }
+  // The work belongs to a course, and only its learners hand it in. Without this a published
+  // assignment id in a link is enough to file work against somebody else's course.
+  if (!learnerEnrolledIn(assignment.courseId, input.userId, db)) {
+    return { ok: false, error: { code: 'not_enrolled' } }
   }
   const versions = versionsOf(input.assignmentId, input.userId, db)
   const decision = canResubmit({

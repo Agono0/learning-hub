@@ -25,6 +25,19 @@
  * What it does not cover: anything outside the closure. A type error in a file none of the given
  * files import will not appear here and still waits for CI. It answers "did I break the types I
  * touched", not "is the tree type-clean".
+ *
+ * A run that cannot resolve the workspace is not a typecheck (#5928). On a tree with no workspace
+ * install - an ad-hoc `node_modules` outside the repo, a clone that was never installed - every
+ * `@learning-hub/*` import fails with TS2307, the failures land in the files that were asked about,
+ * and the run reads as "your change is broken" while proving nothing about the types. One TS2307 for
+ * an `@learning-hub/` specifier now stops the run with the sentence that says so and exit 2, which
+ * the runner reports as COULD-NOT-RUN: a genuine type error and a missing install must not look
+ * alike.
+ *
+ * Whole-package `tsc -p packages/db/tsconfig.json` is not a lane command on a 2 GB box: the native
+ * compiler is killed near 1.7 GB on it, at any heap setting, and the JavaScript one is worse. A
+ * closure of a few changed files fits in about 70 s; `--group` keeps one program per file when the
+ * set mixes surfaces.
  */
 import { spawnSync } from 'node:child_process'
 import {
@@ -39,7 +52,25 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { unresolvedWorkspaceImports } from './lib/tsc-diagnostics.mjs'
+
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
+
+/**
+ * Files whose own import closure does not fit a lane box, and the peak each one reached.
+ *
+ * A memory kill on one of these is not news, and it is not a pass either: the file's types are
+ * unverified until its closure comes down. Listing them here prints the gap as a gap, instead of
+ * scrolling past as a generic memory hint, and keeps the size of the problem visible: a route handler
+ * whose type closure needs 1.7 GB is importing far more than it uses. Remove an entry the moment its
+ * program fits - the script says so when that happens.
+ *
+ * Empty now, and the one entry it held is the reason this stays: `ai/feynman/grade/route.ts` was
+ * killed at 1756 MB because the db type graph reached every AI route through `@/lib/ai`; with that
+ * graph gone its closure is 1145 files and the program runs clean. Add a file here only with a peak
+ * measured on the box that could not run it, and an issue for bringing the closure down.
+ */
+const KNOWN_CLOSURE_GAPS = {}
 const argv = process.argv.slice(2)
 let group = false
 let changed = false
@@ -305,6 +336,7 @@ if (group) {
 }
 let failed = 0
 let killed = false
+let notInstalled = false
 
 for (const { project, files: groupFiles } of programs) {
   const pinned = pinProgramToThisTree(project, groupFiles)
@@ -345,24 +377,81 @@ for (const { project, files: groupFiles } of programs) {
     ),
   )
 
+  // This line used to read `closure: 1 file(s)`, and 1 was the number of inputs asked about, not the
+  // size of the program those inputs pull - a median route handler resolves about 773 files. Two
+  // readers took it for the closure, and it is the same failure as the census that read a comment as
+  // an import: an instrument answering a narrower question than its label. Print both numbers and
+  // name them.
+  let programFiles = null
+  const listed = spawnSync(
+    process.execPath,
+    [join(root, 'scripts/tsc-native.mjs'), '-p', config, '--listFilesOnly'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  if (listed.status === 0 && listed.stdout) {
+    programFiles = listed.stdout.split('\n').filter((line) => line.trim().startsWith('/')).length
+  }
   console.log(
-    `closure: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)}${injected ? ', workspace paths from apps/web' : ''})`,
+    `inputs: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)}${injected ? ', workspace paths from apps/web' : ''})`,
+  )
+  console.log(
+    programFiles
+      ? `program: ${programFiles} file(s) resolved from those inputs`
+      : 'program: not measured - this compiler did not answer --listFilesOnly',
   )
   const run = spawnSync(process.execPath, [join(root, 'scripts/tsc-native.mjs'), '-p', config], {
     cwd: root,
     encoding: 'utf8',
-    stdio: 'inherit',
   })
-  if (run.status === 137 || run.signal === 'SIGKILL') {
-    console.error(
-      'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
-        'handler or anything importing @learning-hub/db is its own program.',
-    )
+  // Captured rather than inherited: the output is read for the one failure that is about the tree
+  // and not about the code (#5928), and then printed unchanged.
+  const output = `${run.stdout ?? ''}${run.stderr ?? ''}`
+  process.stdout.write(output)
+  const knownGapFile = groupFiles
+    .map((file) => relative(root, file))
+    .find((file) => KNOWN_CLOSURE_GAPS[file])
+  const knownGap = knownGapFile ? KNOWN_CLOSURE_GAPS[knownGapFile] : null
+  // tsc-native.mjs reports a signal kill itself and exits non-zero without the signal on this
+  // process, so the exit status alone cannot tell a memory kill from a type error. Its own sentence
+  // is the reliable signal, and misreading a kill as a type error is how a gap gets called a failure
+  // of the code.
+  const killedForMemory =
+    run.status === 137 ||
+    run.signal === 'SIGKILL' ||
+    /was killed by (SIGKILL|a signal) while checking/.test(output)
+  if (killedForMemory) {
+    if (knownGapFile && knownGap) {
+      console.error(
+        `closure: KNOWN GAP - ${knownGapFile} is NOT verified. Its program reached ${knownGap.peakMb} MB\n` +
+          `on a ${knownGap.boxMb} MB box and the compiler was killed for memory. The work item to bring\n` +
+          `its closure down is ${knownGap.issue}. Unverified is not passing.`,
+      )
+    } else {
+      console.error(
+        'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
+          'handler or anything importing @learning-hub/db is its own program.',
+      )
+    }
     // 2 is this repo's "could not run": the compiler died, so nothing was verified. The runner
     // reports it as COULD-NOT-RUN, which is neither a pass nor a finding.
     killed = true
+  } else if (run.status === 0 && knownGapFile) {
+    console.log(
+      `closure: the known gap closed - ${knownGapFile} typechecks now; remove it from KNOWN_CLOSURE_GAPS.`,
+    )
   }
-  if (run.status !== 0) failed = run.status ?? 137
+  if (run.status !== 0) {
+    const unresolved = unresolvedWorkspaceImports(output)
+    if (unresolved.length) {
+      console.error(
+        `typecheck-closure: the tree is not installed - ${unresolved.length} @learning-hub import(s) did not resolve (first: ${unresolved[0]}). Run the workspace install (npm install at the repo root), then run this again. Nothing was typechecked.`,
+      )
+      // 2, the repo's could-not-run: this run says nothing about the types it was given.
+      notInstalled = true
+      break
+    }
+    failed = run.status ?? 137
+  }
 }
 
-process.exit(killed ? 2 : failed)
+process.exit(killed || notInstalled ? 2 : failed)

@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'l7-review-flow': en_l7_review_flow,
+  'failure-what': en_failure_what,
 })

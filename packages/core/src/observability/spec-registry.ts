@@ -1,9 +1,12 @@
 /**
- * Spec registry conformance: the product-spec tree read as a graph, not as prose (spec 22.22 neighbour).
+ * Spec registry conformance: the spec folder read as a graph, not as prose (spec 22.22 neighbour).
+ *
+ * The folder left main in `97ddee9` and `docs/spec-inventory.md` is its record; these rules are the
+ * ones its entries followed, and a caller can still point them at any tree it hands in.
  *
  * `spec-honesty.ts` answers "is a claim still tied to the code?" — pins, definitions, citations. This
  * module answers the other half: "does the backlog still hold together as a registry?" The
- * `docs/product-spec/00-README.md` states the rules itself: ids are `AREA-NNN` with `.k` sub-features,
+ * The folder's own 00-README.md stated the rules (recorded in docs/spec-inventory.md): ids are `AREA-NNN` with `.k` sub-features,
  * an area prefix belongs to one folder, a parent box is ticked only when every child is, a dependency
  * names an entry that exists, and ADRs are numbered in order and listed in their index. Nothing
  * checked any of that, and the tree has drifted far enough that the README's own claim ("Every feature
@@ -24,7 +27,7 @@ export interface RegistryDoc {
   readonly text: string
 }
 
-/** The shape an entry's body follows. Both are in use; see `docs/product-spec/00-README.md`. */
+/** The shape an entry's body follows. Both are in use; see 00-README.md, recorded in docs/spec-inventory.md. */
 export type EntryShape = 'template' | 'bullet' | 'unknown'
 
 /** The checkbox a heading carries, per the legend in 00-README. */
@@ -308,8 +311,8 @@ export function adrIndexNumbers(index: string): ReadonlySet<number> {
 
 /**
  * Relative links in a docs index that do not resolve against the paths the caller supplied.
- * `docs` carries the product-spec tree; `extra` carries every other file the index may point at,
- * as paths relative to `docs/`.
+ * `docs` carries the tree the caller read - the spec folder, while a checkout had one - and `extra`
+ * carries every other file the index may point at, as paths relative to `docs/`.
  */
 export function brokenIndexLinks(
   index: string,
@@ -368,7 +371,7 @@ function cycleNodes(edges: ReadonlyMap<string, readonly string[]>): readonly str
 }
 
 export interface RegistryInput {
-  /** The product-spec tree, paths relative to `docs/product-spec`. */
+  /** The spec pages as the caller read them, paths relative to the folder they came from. */
   readonly specFiles: readonly RegistryDoc[]
   /** `docs/adr/*.md`, paths relative to `docs`. */
   readonly adrFiles: readonly RegistryDoc[]

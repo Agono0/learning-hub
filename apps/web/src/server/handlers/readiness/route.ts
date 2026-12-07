@@ -15,6 +15,7 @@
  */
 import { z } from 'zod'
 import { listReadinessExams, runReadiness } from '@learning-hub/db/repos/readiness'
+import { PREP_DEFAULTS } from '@learning-hub/core/exam-prep'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -38,7 +39,7 @@ const querySchema = z.object({
   title: z.string().trim().min(1).max(120).optional(),
   plan: z.enum(['none', 'on-schedule', 'capacity']).default('on-schedule'),
   perDay: z.coerce.number().int().min(0).max(1000).default(20),
-  target: z.coerce.number().min(0.5).max(0.99).default(0.85),
+  target: z.coerce.number().min(0.5).max(0.99).default(PREP_DEFAULTS.targetRecall),
   deckIds: csvInts.optional(),
   budget: z.coerce.number().int().min(0).max(5000).default(20),
 })

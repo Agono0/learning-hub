@@ -284,10 +284,10 @@ export function DashboardCustomizer({
 
   return (
     <div ref={rootRef} className="space-y-4">
-      <div
-        className="panel flex flex-wrap items-center gap-2"
-        role="toolbar"
-        aria-label={t('designer.layout.toolbar')}
+      <GlassPanel
+        role="toolbar" aria-label={t('designer.layout.toolbar')}
+        radius={18}
+        className="p-4 flex flex-wrap items-center gap-2"
       >
         <Button
           variant="secondary"
@@ -319,7 +319,7 @@ export function DashboardCustomizer({
         <Button loading={saving} disabled={!isDirty(session)} onClick={() => void save()}>
           {t('designer.layout.save')}
         </Button>
-      </div>
+      </GlassPanel>
 
       {draft && (
         <Callout tone="neutral" title={t('designer.layout.draft.title')}>
@@ -450,9 +450,9 @@ export function DashboardCustomizer({
 
         <GlassPanel
           as="aside"
-          radius={18}
-          className="order-first space-y-3 p-4 lg:order-none"
           aria-label={t('designer.layout.catalog')}
+          radius={18}
+          className="p-4 order-first space-y-3 lg:order-none"
         >
           <button
             type="button"

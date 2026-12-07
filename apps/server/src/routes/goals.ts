@@ -6,8 +6,8 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
-import { createGoal, listGoals } from '@learning-hub/db'
+import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
+import { createGoal, listGoals } from '@learning-hub/db/repos/goals'
 import { readJson, sendJson } from '../http'
 import type { Route } from './shared'
 

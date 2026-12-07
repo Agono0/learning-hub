@@ -12,7 +12,7 @@
  * extension contract): unknown names are warned about and skipped, since they
  * could never fire.
  */
-import { eventBus, type HubEventMap } from '@learning-hub/core'
+import { eventBus, type HubEventMap } from '@learning-hub/core/events'
 import { parseWebhookSpec as parseCoreWebhookSpec } from '@learning-hub/core/platform-server/webhooks'
 import { WEBHOOK_TIMEOUT_MS, originOf } from '@learning-hub/core/platform-webhook-policy/index'
 

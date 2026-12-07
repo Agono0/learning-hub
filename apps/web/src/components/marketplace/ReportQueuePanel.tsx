@@ -22,6 +22,7 @@ import { Badge, Button, Callout, Panel, SelectField, Skeleton, TextArea, useToas
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import './marketplace-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -270,7 +271,8 @@ interface QueueResponse {
 
 export function ReportQueuePanel({ t }: { t: T }) {
   const [data, setData] = useState<QueueResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // The read's error, kept as it arrived: the queue only reads here (#3953).
+  const [error, setError] = useState<unknown>(null)
   /** The route refused because this person is not on the moderator allowlist. */
   const [refused, setRefused] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -324,7 +326,14 @@ export function ReportQueuePanel({ t }: { t: T }) {
   }
 
   if (refused) return null
-  if (error) return <Callout tone="danger">{error}</Callout>
+  if (error !== null)
+    return (
+      <LoadFailure
+        error={error}
+        what={t('marketplace.queue.title')}
+        onRetry={() => void load()}
+      />
+    )
   if (!data) return <Skeleton />
   return (
     <ReportQueueView

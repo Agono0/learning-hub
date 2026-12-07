@@ -23,12 +23,22 @@ export const en: Record<string, string> = {
   'editor.prefs.width.wide': 'Wide',
   'editor.prefs.width.full': 'Full',
   'editor.prefs.textSize': 'Text size',
+  'editor.prefs.textSize.hint':
+    'How large the text is drawn in the editor. It changes the view, never the text the page stores.',
+  'editor.prefs.textSize.small': 'Small',
+  'editor.prefs.textSize.default': 'Default',
+  'editor.prefs.textSize.large': 'Large',
   'editor.prefs.font': 'Font',
   'editor.prefs.font.hint': 'The typeface of the editor text.',
   'editor.prefs.font.system': 'System',
   'editor.prefs.font.serif': 'Serif',
   'editor.prefs.font.mono': 'Monospace',
   'editor.prefs.lineSpacing': 'Line spacing',
+  'editor.prefs.lineSpacing.hint':
+    'How much space sits between the lines of one paragraph. Paragraph spacing is set by the page.',
+  'editor.prefs.lineSpacing.compact': 'Compact',
+  'editor.prefs.lineSpacing.default': 'Default',
+  'editor.prefs.lineSpacing.relaxed': 'Relaxed',
   'editor.prefs.spellcheck': 'Spell check',
   'editor.prefs.spellcheck.hint': 'Underline misspelled words while you type.',
   'editor.prefs.autoformat.heading': 'Headings',
@@ -40,4 +50,21 @@ export const en: Record<string, string> = {
   'editor.prefs.autoformat.inline-marks': 'Inline marks',
   'editor.prefs.autoformat.equation': 'Equations',
   'editor.prefs.autoformat.smart-punctuation': 'Smart punctuation',
+  'editor.prefs.autoformat.heading.hint':
+    'Turns "## " at the start of a line into a heading as you type.',
+  'editor.prefs.autoformat.list.hint':
+    'Turns "- ", "* ", "+ ", "1. ", "1) " or "[ ] " at the start of a line into a list item as you type.',
+  'editor.prefs.autoformat.quote.hint': 'Turns "> " at the start of a line into a quote as you type.',
+  'editor.prefs.autoformat.callout.hint':
+    'Turns "> [!note]" into a callout box as you type.',
+  'editor.prefs.autoformat.code-fence.hint':
+    'Turns three backticks and Enter into a code block.',
+  'editor.prefs.autoformat.divider.hint':
+    'Turns three or more dashes, asterisks or underscores alone on a line into a divider.',
+  'editor.prefs.autoformat.inline-marks.hint':
+    'Turns **bold**, *italic*, ~~strike~~ and `code` into formatted text as you type.',
+  'editor.prefs.autoformat.equation.hint':
+    'Turns "$$ " at the start of a line into an equation block as you type.',
+  'editor.prefs.autoformat.smart-punctuation.hint':
+    'Turns straight quotes into typographic quotes and three dots into an ellipsis as you type.',
 }

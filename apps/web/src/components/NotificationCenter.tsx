@@ -36,7 +36,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   channelDescription as catalogChannelDescription,
   channelTitle as catalogChannelTitle,
-} from '@/lib/notification-channel-copy'
+} from '@/components/notification-channel-copy'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
@@ -80,19 +80,25 @@ interface LogPayload {
 export function NotificationCenter() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  /** Catalog copy when a key exists; the core English text otherwise. */
-  const copy = (key: string, fallback: string) => {
-    const v = t(key)
-    return v === key ? fallback : v
-  }
+  /**
+   * The catalog's words, or the core English text when the family did not resolve.
+   *
+   * The template goes inside the `t(` call at the call site, never into a variable first: the
+   * surface subset generator reads `t(`\`family.${x}\`)` and cannot see a key assembled before the
+   * call, so a variable here drops `notif.cat.` from the subset and this fallback then paints the
+   * English category id on a screen that is otherwise translated. An unresolved key comes back as
+   * itself, which is how this tells the two apart without rebuilding the key a second time.
+   */
+  const copy = (value: string, namespace: string, fallback: string) =>
+    value.startsWith(namespace) ? fallback : value
   const channelTitle = (id: NotificationChannelId) => catalogChannelTitle(t, id)
   const channelDescription = (id: NotificationChannelId) => catalogChannelDescription(t, id)
   const formatDecision = (decision: string): string => {
     const fromServer = reasonWords(decision)
     if (fromServer) return fromServer
-    const key = `notif.decision.${decision}`
-    const v = t(key)
-    if (v !== key) return v
+    // Written inside the `t(` call so the subset generator sees the family (see `copy` above).
+    const value = t(`notif.decision.${decision}`)
+    if (!value.startsWith('notif.decision.')) return value
     return decision.replace(/^suppress_/, 'suppressed: ').replaceAll('_', ' ')
   }
   const formatRemaining = (ms: number): string => {
@@ -307,7 +313,7 @@ export function NotificationCenter() {
                 onClick={() => silence(preset)}
                 loading={save.isPending}
               >
-                {t(`notif.dnd.${preset}`, preset === '3h' ? { hours: 3 } : undefined)}
+                {t(`notif.dnd.${preset}`, { hours: preset === '3h' ? 3 : 1 })}
               </Button>
             ))}
           </div>
@@ -359,7 +365,7 @@ export function NotificationCenter() {
         )
         if (channels.length === 0) return null
         return (
-          <Panel key={category} title={copy(`notif.cat.${category}`, category)}>
+          <Panel key={category} title={copy(t(`notif.cat.${category}`), 'notif.cat.', category)}>
             {channels.map((id) => {
               const def = NOTIFICATION_CHANNELS[id]
               const cp = prefs.channels[id] ?? {
@@ -458,7 +464,10 @@ export function NotificationCenter() {
                     is a bare block and the flex row is the Reveal. A row that was already there when
                     the panel first painted renders plain; only a row that arrived while it was open
                     gets the entrance. */}
-                <Reveal animate={arrived(key)} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                <Reveal
+                  animate={arrived(key)}
+                  className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                >
                   <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
                     {formatDecision(entry.decision)}
                   </Badge>

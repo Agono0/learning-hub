@@ -59,7 +59,13 @@ async function fetchPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday:
 
 /** One poll. Exported so a test can drive it without timers. */
 export async function pollFormNotices(now = new Date()): Promise<number> {
-  const since = localStorage.getItem(SINCE_KEY)
+  let since: string | null
+  try {
+    since = localStorage.getItem(SINCE_KEY)
+  } catch {
+    // A blocked profile cannot hold the checkpoint, so nothing can be announced safely.
+    return 0
+  }
   if (!since) {
     // First run: start from now so old responses are never announced.
     writeDeviceStorage(SINCE_KEY, now.toISOString())

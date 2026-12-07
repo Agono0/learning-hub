@@ -177,6 +177,7 @@ export function mergeCaptures(ids: number[], opts: Opts = {}): OrganizeResult<Me
     const plan = planMerge(mergeInputs(rows), now)
     if (!plan.ok) return fail(400, MERGE_ERRORS[plan.error] ?? plan.error)
     const { note } = createNote(
+      { workspaceId: null },
       { title: plan.plan.title.slice(0, 120), content: plan.plan.body, status: 'inbox' },
       { db: tx as unknown as LearningHubDB },
     )

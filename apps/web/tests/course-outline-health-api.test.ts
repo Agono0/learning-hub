@@ -34,8 +34,11 @@ let courses = [
 ]
 let overviews: Record<number, unknown> = { 1: courseA, 2: courseB }
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+// The route reads both helpers from the repo module, not the barrel, so the mock sits on the module it
+// actually imports: mocking `@learning-hub/db` left the real lookups in place, the report checked no
+// courses at all, and the counts came back 0.
+vi.mock('@learning-hub/db/repos/learning', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/learning')>()
   return {
     ...actual,
     listCourses: () => courses,

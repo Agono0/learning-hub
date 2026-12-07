@@ -15,12 +15,14 @@ import { Mail } from 'lucide-react'
 import { formatDate } from '@learning-hub/core/i18n'
 import { type NotificationPrefs } from '@learning-hub/core/notification-center'
 import { Badge, Button, SelectField } from '@/ui'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '@/ui/lane-catalogs/subsets/src-components--l4c-collab'
 
 /**
@@ -80,7 +82,7 @@ export const isWorkspaceId = (id: string | null | undefined): id is string =>
   typeof id === 'string' && /^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)
 
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (isWorkspaceId(stored)) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   const first = r.workspaces[0]?.id
@@ -133,6 +135,13 @@ export function DigestPanel({
         {on && status?.held ? <Badge tone="warning">{t('notif.digest.held')}</Badge> : null}
       </div>
       <p className="text-sm text-tertiary">{t('notif.digest.description')}</p>
+      {statusQ.isError ? (
+        <LocalizedLoadFailure
+          error={statusQ.error}
+          what={t('failure.what.digestStatus')}
+          onRetry={() => void statusQ.refetch()}
+        />
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <SelectField
@@ -173,7 +182,7 @@ export function DigestPanel({
           </Button>
         ) : null}
       </div>
-      {on ? (
+      {on && !statusQ.isError ? (
         <div className="space-y-1" role="status" aria-live="polite">
           <p className="text-xs text-tertiary">
             {status?.nextAt
@@ -191,7 +200,7 @@ export function DigestPanel({
           ) : null}
         </div>
       ) : null}
-      {on ? (
+      {on && !statusQ.isError ? (
         status?.preview ? (
           <div className="rounded-xl bg-surface-sunken p-3">
             <p className="mb-1 text-xs font-medium text-secondary">

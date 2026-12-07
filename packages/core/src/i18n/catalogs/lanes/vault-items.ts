@@ -51,8 +51,10 @@ const EN = {
   'vaultitems.history.count': '{n, plural, one {# version} other {# versions}}',
   'vaultitems.history.limit': 'Keeping the last {n} versions',
   'vaultitems.history.limitRange': 'Choose between {min} and {max} versions',
+  'vaultitems.history.limitAccept': 'Keep {n, plural, one {# version} other {# versions}}',
   'vaultitems.history.dropped': 'An old version was removed so the newest ones fit',
   'vaultitems.history.pinned': 'Pinned, so the count never removes it',
+  'vaultitems.history.pinAction': 'Pin this version',
   'vaultitems.history.pinLimit': 'You can pin up to {max} versions',
   'vaultitems.history.quota':
     'History is using {percent}% of its space. Lower the number kept, or pin fewer versions.',
@@ -64,6 +66,8 @@ const EN = {
   'vaultitems.history.noAccess': 'You cannot see this item',
   'vaultitems.history.unavailable': 'Not on this device yet',
   'vaultitems.history.queued': 'Will download when you are back online',
+  'vaultitems.history.localOnly':
+    'The server did not answer, so this is the copy kept on this device',
   'vaultitems.history.badSignature':
     'The signature on this version does not match, so its author is unverified',
   'vaultitems.history.formerMember': 'Former member',

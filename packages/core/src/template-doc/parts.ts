@@ -6,22 +6,135 @@
  * subtree) and the props an instance may override; an instance fills slots with page-side child
  * nodes and stores only declared overrides.
  */
-import { z } from 'zod'
 import type { TemplateDocument, TemplateNode, TemplatePart } from './schema'
 
 export const PART_KIND = 'part'
 
-const nodeId = z.string().regex(/^[A-Za-z0-9_-]{21}$/)
+const NODE_ID_RE = /^[A-Za-z0-9_-]{21}$/
+const PART_REF_RE = /^[A-Za-z0-9_-]{1,40}$/
 
-export const partInstancePropsSchema = z
-  .object({
-    ref: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
-    overrides: z.record(z.string(), z.record(z.string(), z.unknown())).default({}),
-    /** Slot name to the page-side child node ids that fill it. */
-    slotFill: z.record(z.string(), z.array(nodeId)).default({}),
-  })
-  .strict()
-export type PartInstanceProps = z.infer<typeof partInstancePropsSchema>
+/** Props of a node of kind `part`. Was `partInstancePropsSchema`. */
+export interface PartInstanceProps {
+  ref: string
+  overrides: Record<string, Record<string, unknown>>
+  /** Slot name to the page-side child node ids that fill it. */
+  slotFill: Record<string, string[]>
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const PART_PROPS_KEYS = ['ref', 'overrides', 'slotFill'] as const
+
+const describe = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+/** One validation problem, shaped like a zod issue so callers can keep rendering paths. */
+export interface PartPropsValidationIssue {
+  path: (string | number)[]
+  message: string
+}
+
+/**
+ * Validate instance props. The schema was `.strict()`, so an unknown key rejects the
+ * whole object rather than being dropped - that is preserved here.
+ */
+export function validatePartInstanceProps(
+  raw: unknown,
+): { data: PartInstanceProps } | { issues: PartPropsValidationIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: `Expected object, received ${describe(raw)}` }] }
+  }
+  const issues: PartPropsValidationIssue[] = []
+  const unknownKeys = Object.keys(raw).filter(
+    (key) => !(PART_PROPS_KEYS as readonly string[]).includes(key),
+  )
+  if (unknownKeys.length > 0) {
+    issues.push({
+      path: [],
+      message: `Unrecognized key(s) in object: ${unknownKeys.map((k) => `'${k}'`).join(', ')}`,
+    })
+  }
+  const ref = raw.ref
+  if (typeof ref !== 'string') {
+    issues.push({ path: ['ref'], message: `Expected string, received ${describe(ref)}` })
+  } else if (!PART_REF_RE.test(ref)) {
+    issues.push({ path: ['ref'], message: 'Invalid' })
+  }
+  const overrides: Record<string, Record<string, unknown>> = {}
+  if (raw.overrides !== undefined) {
+    if (!isPlainObject(raw.overrides)) {
+      issues.push({
+        path: ['overrides'],
+        message: `Expected object, received ${describe(raw.overrides)}`,
+      })
+    } else {
+      for (const [target, patch] of Object.entries(raw.overrides)) {
+        if (!isPlainObject(patch)) {
+          issues.push({
+            path: ['overrides', target],
+            message: `Expected object, received ${describe(patch)}`,
+          })
+          continue
+        }
+        overrides[target] = { ...patch }
+      }
+    }
+  }
+  const slotFill: Record<string, string[]> = {}
+  if (raw.slotFill !== undefined) {
+    if (!isPlainObject(raw.slotFill)) {
+      issues.push({
+        path: ['slotFill'],
+        message: `Expected object, received ${describe(raw.slotFill)}`,
+      })
+    } else {
+      for (const [slot, ids] of Object.entries(raw.slotFill)) {
+        if (!Array.isArray(ids)) {
+          issues.push({
+            path: ['slotFill', slot],
+            message: `Expected array, received ${describe(ids)}`,
+          })
+          continue
+        }
+        const clean: string[] = []
+        ids.forEach((id, index) => {
+          if (typeof id !== 'string' || !NODE_ID_RE.test(id)) {
+            issues.push({ path: ['slotFill', slot, index], message: 'Invalid' })
+            return
+          }
+          clean.push(id)
+        })
+        slotFill[slot] = clean
+      }
+    }
+  }
+  if (issues.length > 0) return { issues }
+  return { data: { ref: ref as string, overrides, slotFill } }
+}
+
+export function parsePartInstancePropsValue(raw: unknown): PartInstanceProps | null {
+  const result = validatePartInstanceProps(raw)
+  return 'data' in result ? result.data : null
+}
+
+/** Compatibility shim for `readPartInstanceProps` and the tests that drove the schema. */
+export const partInstancePropsSchema = {
+  parse(raw: unknown): PartInstanceProps {
+    const value = parsePartInstancePropsValue(raw)
+    if (!value) throw new Error('invalid part instance props')
+    return value
+  },
+  safeParse(raw: unknown) {
+    const value = parsePartInstancePropsValue(raw)
+    return value
+      ? { success: true as const, data: value }
+      : {
+          success: false as const,
+          error: { issues: [{ path: [] as string[], message: 'invalid part instance props' }] },
+        }
+  },
+}
 
 export const isPartInstance = (node: TemplateNode): boolean => node.kind === PART_KIND
 

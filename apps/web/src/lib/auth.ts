@@ -3,7 +3,8 @@
  *
  * A handler never reads who is asking from its payload. It calls `requirePrincipal(req)` and gets
  * `{ actorId, workspaceId, capabilities }` built from, in order: the hub worker's in-process mark,
- * the session cookie, an `Authorization: Bearer` key. The pure decisions live in
+ * the session cookie, an `Authorization: Bearer` key. A key is never the owner: its own scopes
+ * intersected with its holder's seat are its authority. The pure decisions live in
  * `@learning-hub/core/auth`; this file collects the evidence from the Request and turns a refusal
  * into a tagged HTTP error.
  *
@@ -23,7 +24,8 @@ import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import { actorAddresses, memberActorId } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
-import { rememberPrincipal } from './request-principal'
+import { markCapabilityChecked } from './key-scope-mark'
+import { principalOf, rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -129,6 +131,10 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
     csrf: { status: 403, code: 'cross_site_write', text: 'Cross-site request refused' },
   }
 
+// A capability refusal carries its own code and reuses the sentence the owner refusal already
+// answers with: the code is what a caller acts on, and this body is developer-facing.
+const DENIED_TEXT = STATUS.actor_not_owner.text
+
 /**
  * The one call a protected route makes. Throws a tagged 401/403 `withRoute` turns into JSON.
  * Pass `capability` to also require a named capability (owner sessions hold `*`, keys only what
@@ -143,18 +149,28 @@ export function requirePrincipal(
     const s = STATUS[r.refusal]
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  const p = r.principal
-  // A member may hold a session, but only a route that checks a seat for itself may act on one.
-  // Every other route was safe because nobody but the owner could hold a session at all, and it
-  // stays that way until it grows a check of its own.
-  if (!p.isOwner && opts.allowMember !== true) {
+  // One principal object per request: helpers resolve again from inside themselves
+  // (`pageScope`, `requirePageAccess`, `requireKeyHolds`), and a mark one of them puts on the
+  // principal has to be visible to the request's end. Resolution is the same evidence either way.
+  const first = principalOf(req)
+  const p =
+    first !== null && first.actorId === r.principal.actorId && first.via === r.principal.via
+      ? first
+      : r.principal
+  // A member session may use a route that checks a seat for itself. API keys are never the owner,
+  // so a key that names no capability is refused when the request ends (`withRoute`), not here: at
+  // this point no route has had the chance to say what it needs (#5718).
+  if (p.via === 'session' && !p.isOwner && opts.allowMember !== true) {
     const s = STATUS.actor_not_owner
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  if (opts.capability && !hasCapability(p, opts.capability)) {
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  if (opts.capability) {
+    if (!hasCapability(p, opts.capability)) {
+      throw new ApiError(403, DENIED_TEXT, undefined, 'capability_missing')
+    }
+    // A key that named a capability is bounded by its scopes, whatever the route does next.
+    markCapabilityChecked(p)
   }
-  // A key is pinned to its workspace: it may not act on another one.
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
@@ -177,6 +193,9 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
   if (principal.via !== 'api_key') return
   if (!hasCapability(principal, capability))
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  // This route reads the key's authority for itself, so the key is bounded here and not by the
+  // end-of-request refusal in `withRoute`.
+  markCapabilityChecked(principal)
 }
 
 /**

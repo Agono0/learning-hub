@@ -19,6 +19,8 @@ export interface RaidView {
   joined: number
   placesLeft: number
   open: boolean
+  /** Whether the person looking is one of the party. Not derivable from `joined` or `open`. */
+  youJoined: boolean
   target: number
   total: number
   remaining: number
@@ -64,8 +66,8 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
       <h1 className="text-2xl font-semibold">{t.t('l9.raid.title')}</h1>
       <p className="mt-1 text-sm opacity-70">
         {t.t('l9.raid.places', {
-          joined: String(raid.joined),
-          limit: String(raid.limit),
+          joined: raid.joined ?? 0,
+          limit: raid.limit ?? 0,
           left: String(raid.placesLeft),
         })}
       </p>
@@ -124,7 +126,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         </p>
       ) : null}
 
-      {!ended && raid.open ? (
+      {!ended && raid.open && !raid.youJoined ? (
         <button
           type="button"
           className="mt-6 rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
@@ -139,7 +141,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
           {t.t('l9.raid.fullNote', { limit: String(raid.limit) })}
         </p>
       ) : null}
-      {!ended && raid.joined > 0 ? (
+      {!ended && raid.youJoined ? (
         <button
           type="button"
           className="mt-6 ms-2 rounded border px-4 py-2 disabled:opacity-50"

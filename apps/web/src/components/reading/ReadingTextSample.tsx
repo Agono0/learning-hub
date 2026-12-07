@@ -22,9 +22,19 @@ export interface ReadingTextSampleProps {
   /** The heading to draw above the paragraphs; a caller may pass its own animated one. */
   heading?: ReactNode
   className?: string
+  /**
+   * Drop the second paragraph below `sm`. The settings preview sets this: one paragraph is enough to
+   * judge a line, and at 390 the second one pushed the six controls below the fold, which is the
+   * one thing the preview exists to avoid.
+   */
+  hideSecondOnNarrow?: boolean
 }
 
-export function ReadingTextSample({ heading, className }: ReadingTextSampleProps) {
+export function ReadingTextSample({
+  heading,
+  className,
+  hideSecondOnNarrow = false,
+}: ReadingTextSampleProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
@@ -39,7 +49,9 @@ export function ReadingTextSample({ heading, className }: ReadingTextSampleProps
         <p className="text-lg font-semibold">{t('settings.study.readingPreview.heading')}</p>
       )}
       <p>{t('settings.study.readingPreview.body')}</p>
-      <p>{t('settings.study.readingPreview.body2')}</p>
+      <p className={hideSecondOnNarrow ? 'max-sm:hidden' : undefined}>
+        {t('settings.study.readingPreview.body2')}
+      </p>
     </MotionSurface>
   )
 }

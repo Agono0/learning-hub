@@ -4,6 +4,11 @@
  * Pages become `.md` files in folders (frontmatter, `[[wikilinks]]`, `![[embeds]]`),
  * attachments go to `attachments/`, canvases to `canvases/`. The file opens in Obsidian
  * as is, and importing it again (POST /api/vault/import) restores the same tree.
+ *
+ * This is the stored-pages vault and it is plaintext by design. It is NOT the encrypted private
+ * vault's export: that vault's notes are sealed at rest and nothing takes them off the device yet
+ * (#5936), and when it does it will be a sealed container, not a zip of Markdown. The two are
+ * unrelated despite the name - see docs/private-vault.md.
  */
 import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { exportStoredVault } from '@learning-hub/db/repos/vault'

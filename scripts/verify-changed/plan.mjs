@@ -367,9 +367,14 @@ export function testsForFile(file, testIndex, context = {}) {
  * One `partition=` line from `scripts/project-partition-tsc.sh`.
  *
  * Shapes it prints, all of them recorded from real runs on a 1993 MiB box:
- *   partition=core/src files=1489 program=2911 exit=137 wall=16.0s peakRSS=1689MB (kernel kill: ...)
- *   partition=web:src/components files=1 program=2911 exit=0 wall=12.3s peakRSS=1493MB
+ *   partition=core/src files=1489 program=2911 tsc_exit=137 wall=16.0s peakRSS=1689MB (kernel kill: ...)
+ *   partition=web:src/components files=1 program=2911 tsc_exit=0 wall=12.3s peakRSS=1493MB
  *   partition=x files=0 MATCHED-NOTHING pattern=...
+ *
+ * `tsc_exit` is the compiler's own code for that one partition. It is not the run's verdict: the
+ * script exits 3 when the partitions did not cover the project, and its `verdict:` line is the one
+ * to quote for "what did this check". `exit=` is still read, because logs from before the rename
+ * are in the record and a parser that stopped reading them would lose runs rather than misread them.
  */
 export function parsePartitionLine(line) {
   const trimmed = line.trim()
@@ -401,7 +406,7 @@ export function parsePartitionLine(line) {
     matchedNothing: false,
     files: number('files'),
     program: number('program'),
-    exit: field('exit') === '' ? null : number('exit'),
+    exit: field('tsc_exit') !== '' ? number('tsc_exit') : field('exit') === '' ? null : number('exit'),
     wall: number('wall'),
     peakRssMb: number('peakRSS'),
     note: noteMatch ? noteMatch[1] : '',

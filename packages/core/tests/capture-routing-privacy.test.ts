@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   CAPTURE_POLICY,
   DEDUPE_WINDOW_MS,
-  DIAGNOSTIC_HISTORY,
   FAILED_KEEP_MS,
   QUEUE_MAX_BYTES,
   QUEUE_MAX_ITEMS,
   QUEUE_POISON_ATTEMPTS,
-  SELF_TEST_DESTINATION,
   STATE_KEYS,
   TEMP_CLEANUP_MS,
   afterDenial,
@@ -19,10 +17,8 @@ import {
   contentHash,
   decodeQr,
   dedupe,
-  diagnosticRow,
   exportMetadata,
   failedItem,
-  failureLine,
   forgetPairing,
   guestDestinations,
   guestDraft,
@@ -43,17 +39,14 @@ import {
   queueAccept,
   queueCounts,
   queueStorage,
-  recentAttempts,
   recordDurableFailure,
   recordingAllowed,
   rejectionMessage,
   reportAbuse,
-  reportText,
   revokedOnUse,
   safeFileName,
   scanProvenance,
   shownIn,
-  selfTestPlan,
   sessionCapture,
   sharedDeviceNotice,
   sourceApp,
@@ -64,6 +57,17 @@ import {
   unpreviewableQr,
   type QueueItem,
 } from '../src/capture'
+// The diagnostics reader is imported by its own path, the way the capture settings panel reaches
+// it (`@learning-hub/core/capture/diagnostics`): the capture barrel does not re-export it.
+import {
+  DIAGNOSTIC_HISTORY,
+  SELF_TEST_DESTINATION,
+  diagnosticRow,
+  failureLine,
+  recentAttempts,
+  reportText,
+  selfTestPlan,
+} from '../src/capture/diagnostics'
 
 const T0 = 1_700_000_000_000
 

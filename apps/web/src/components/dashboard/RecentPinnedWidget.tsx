@@ -16,6 +16,7 @@ import {
   unpinItem,
 } from '@/lib/nav-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import { GlassPanel } from '@/components/ui/glass-panel'
 import './dashboard-lane-catalogs'
 
@@ -33,12 +34,8 @@ function Row({
   onNote: (s: string) => void
 }) {
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}${item.path}`)
-      onNote(t('nav.recent.copied'))
-    } catch {
-      onNote('')
-    }
+    const ok = await writeClipboardText(`${window.location.origin}${item.path}`)
+    onNote(ok ? t('nav.recent.copied') : t('common.copy.failed'))
   }
   const act = (key: string) => t(key, { title: item.title })
   return (

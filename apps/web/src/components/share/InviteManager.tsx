@@ -121,7 +121,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       )}
       {error && <Callout tone="warning">{error}</Callout>}
       {loadError !== null && (
-        <LoadFailure error={loadError} what="the invites" onRetry={() => void load()} />
+        <LoadFailure error={loadError} what="failure.what.invites" onRetry={() => void load()} />
       )}
       {invites === null ? (
         loadError === null ? (

@@ -187,7 +187,9 @@ export function useInkRegions(opts: {
     void (async () => {
       try {
         const body = await apiGet<{ regions: Region[] }>(url, { page: pageNo })
-        if (alive) apply(Array.isArray(body.regions) ? body.regions : [])
+        // A body that parses but carries no array (an error envelope, a redirect, an empty
+        // response) must not reach the panel: every consumer below iterates this value.
+        if (alive) apply(Array.isArray(body?.regions) ? body.regions : [])
       } catch {
         if (alive) setError(t('l6.ink.regions.loadError'))
       } finally {
@@ -660,7 +662,7 @@ function RegionBox({
         )}
       </svg>
       <span
-        className="pointer-events-none absolute -top-6 start-0 flex max-w-full items-center gap-1 truncate rounded px-1.5 py-0.5 text-xs font-medium text-white"
+        className="pointer-events-none absolute -top-6 start-0 flex max-w-full items-center gap-1 truncate rounded px-1.5 py-0.5 text-xs font-medium text-on-fill"
         style={{ backgroundColor: style.color }}
         dir="auto"
       >
@@ -806,13 +808,9 @@ function KindOptions({ t }: { t: Translate }) {
   )
 }
 
-const NO_REGIONS: Region[] = []
-
 export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translate }) {
   const [query, setQuery] = useState('')
-  const { mode, filter, draft, selectedId } = state
-  // A state without a list shows an empty panel instead of taking the whole page down.
-  const regions: Region[] = Array.isArray(state.regions) ? state.regions : NO_REGIONS
+  const { regions = [], mode, filter, draft, selectedId } = state
   const hits = useMemo(
     () => (query.trim() ? searchRegions(regions, query) : null),
     [regions, query],
@@ -1067,7 +1065,7 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
               data-testid="ink-region-suggestion-row"
             >
               <span className="flex-1">
-                {t('l6.ink.regions.suggestion', { strokes: s.strokeCount })}
+                {t('l6.ink.regions.suggestion', { strokes: s.strokeCount ?? 0 })}
               </span>
               <Button variant="secondary" onClick={() => state.acceptSuggestion(i)}>
                 {t('l6.ink.regions.accept')}

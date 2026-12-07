@@ -44,7 +44,7 @@ describe('a deck that was never paused', () => {
 
 describe('pausing', () => {
   it('stores the day and reports the deck it paused', () => {
-    const deck = findOrCreateDeck('Paused deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Paused deck', { db })
     const row = pauseDeck(deck.id, '2026-12-20', db)
     expect(row).toEqual({ deckId: deck.id, name: 'Paused deck', pausedUntil: '2026-12-20' })
     expect(pausedDeckIds('2026-12-10', db)).toEqual([deck.id])
@@ -59,7 +59,7 @@ describe('pausing', () => {
   })
 
   it('changes the day rather than adding a second pause', () => {
-    const deck = findOrCreateDeck('Extended deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Extended deck', { db })
     pauseDeck(deck.id, '2026-12-20', db)
     const moved = pauseDeck(deck.id, '2026-12-27', db)
     expect(moved?.pausedUntil).toBe('2026-12-27')
@@ -74,7 +74,7 @@ describe('pausing', () => {
 
 describe('unpausing', () => {
   it('clears the pause and says which day it had been due back', () => {
-    const deck = findOrCreateDeck('Unpaused deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Unpaused deck', { db })
     pauseDeck(deck.id, '2026-12-24', db)
     const out = unpauseDeck(deck.id, db)
     expect(out).toEqual({
@@ -85,7 +85,7 @@ describe('unpausing', () => {
   })
 
   it('answers a null previous day for a deck that was not paused', () => {
-    const deck = findOrCreateDeck('Never paused deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Never paused deck', { db })
     expect(unpauseDeck(deck.id, db)?.hadUntil).toBeNull()
   })
 })

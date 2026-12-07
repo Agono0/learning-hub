@@ -505,13 +505,13 @@ export function DualCodingCanvasStudio({
         sketchSaved = false
       }
       if (!sketchSaved) {
-        setSaveError('The card was saved, but the drawing could not be stored.')
+        setSaveError(t('s4m.dualcodingcanvas.36'))
       }
 
       if (onCardSaved) onCardSaved()
       if (sketchSaved && onClose) onClose()
     } catch {
-      setSaveError('Could not save the flashcard. Check the deck and try again.')
+      setSaveError(t('s4m.dualcodingcanvas.37'))
     } finally {
       setIsSaving(false)
     }

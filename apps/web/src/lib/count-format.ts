@@ -11,8 +11,7 @@
  * 2. A count assembled outside a catalog still gets the reader's numerals and the reader's
  *    plural category, instead of an English sentence with a number dropped into it.
  */
-
-import { currentLocale, currentNumerals, formatNumber } from './format'
+import { currentLocale, currentNumerals, formatNumber } from '@/lib/format'
 
 /** The numeric form of a count, for a catalog placeholder. */
 export function countParam(value: number | null | undefined): number {
@@ -23,15 +22,14 @@ export function countParam(value: number | null | undefined): number {
 /**
  * The count in the reader's numerals.
  *
- * The locale is the caller's — a count can be rendered for a reader other than the one whose
- * setting is loaded — while the numerals come from the reader's own preference, exactly as
- * `formatAppNumber` does. Core's `formatNumber` takes both, so this module keeps its locale
- * argument instead of reaching for the ambient one (`scripts/check-numbers` forbids a direct
- * `Intl.NumberFormat` here for that reason).
+ * This built its own `Intl.NumberFormat` from the locale, which cannot see the `language.numerals`
+ * preference: a reader who had chosen Arabic-Indic digits still got Western ones from every count
+ * that came through here. It goes through the app formatter now, so the preference wins over the
+ * locale exactly as it does everywhere else.
  */
 export function formatCount(locale: string | undefined, value: number): string {
   try {
-    return formatNumber(countParam(value), locale || currentLocale(), undefined, currentNumerals())
+    return formatNumber(countParam(value), locale ?? currentLocale(), undefined, currentNumerals())
   } catch {
     return String(countParam(value))
   }

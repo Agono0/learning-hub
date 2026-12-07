@@ -18,6 +18,12 @@
  * a client barrel can look heavier here than Turbopack will make it. An upper bound is the right
  * shape for a ratchet: it can over-report, it cannot miss a new eager import.
  *
+ * Read the ceiling with that in mind: if this instrument over-counts (zod's 64 locale tables, 258 KB,
+ * and the core barrel's namespace objects are suspected, see
+ * docs/perf/route-bytes-findings-and-catalog-split.md), the new-route ceiling and every baseline
+ * derived from it are in inflated units, so the gate may have passed things it should not have. A
+ * real `next build` on a bigger box is what settles it.
+ *
  * It is NOT a budget claim. Never quote a number from this file as "first-load JS in the browser";
  * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
  * `check-bundle-budget.mjs`, on a box where the build fits.
@@ -195,8 +201,31 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
  *  - coverage: a tree that measures MIN_ROWS or more routes needs a baseline that records at least
  *    half of them;
  *  - shrink: against the baseline on the base branch, no more than MAX_DROPPED routes that still exist
- *    in the tree may disappear from it in one change. A route deleted from the tree may.
+ *    in the tree may disappear from it in one change. A route deleted from the tree may;
+ *  - unrecorded: no more than MAX_DROPPED routes the tree measures may have no entry at all, whether
+ *    in `routes` or in `accepted`. This one needs no git and no base branch, which is what makes it
+ *    the guard that still works after the wipe has merged (issue #5161): the shrink guard compares
+ *    against `origin/main`, so once a wipe lands on main the base is the wiped file and nothing is
+ *    missing. Coverage alone left the same hole from the other side - it fires below half the routes,
+ *    so a 253-route baseline cut to 127 passed. An unrecorded route is a route with no budget, and
+ *    five of those in one change is the tolerance the shrink guard already uses.
  */
+/**
+ * Whether the shrink guard could run at all. It compares against the base branch's baseline, so a
+ * detached HEAD or a shallow clone without `origin/main` leaves it with nothing to compare, and the
+ * old code skipped it silently (#5161, hole 2). A guard that did not run is reported as not-run and
+ * the check exits 3: the unrecorded guard still covers the wipe case without a base branch, but a
+ * green line for a run where a third of the check was absent is the thing this repository keeps
+ * having to fix.
+ */
+export const shrinkGuardNotRun = (previousRoutes) => previousRoutes === null
+
+/**
+ * The exit code a strict run reports: 1 for a failure, 3 when the only thing wrong is that the shrink
+ * guard could not run, 0 otherwise. Exported so the rule is testable without a build.
+ */
+export const exitCodeFor = (failures, shrinkNotRun) => (failures.length ? 1 : shrinkNotRun ? 3 : 0)
+
 export const BASELINE_MIN_ROWS = 20
 export const BASELINE_MIN_COVERAGE = 0.5
 export const BASELINE_MAX_DROPPED = 5
@@ -283,7 +312,9 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   const failures = []
   const recorded = new Set(Object.keys(baseline.routes ?? {}))
   const measured = new Set(rows.map((row) => row.route))
-  if (rows.length >= BASELINE_MIN_ROWS && recorded.size < rows.length * BASELINE_MIN_COVERAGE) {
+  const coverageFailed =
+    rows.length >= BASELINE_MIN_ROWS && recorded.size < rows.length * BASELINE_MIN_COVERAGE
+  if (coverageFailed) {
     failures.push({
       route: 'scripts/route-bytes-baseline.json',
       kind: 'baseline-empty',
@@ -302,6 +333,21 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
         count: dropped.length,
       })
     }
+  }
+  // A route with no entry in `routes` and none in `accepted` has no budget at all. Reported only
+  // when neither guard above already failed, so one wipe is one failure with one cause.
+  const budgeted = new Set([...recorded, ...Object.keys(baseline.accepted ?? {})])
+  const unrecorded = rows.filter((row) => !budgeted.has(row.route))
+  const shrank = failures.some((failure) => failure.kind === 'baseline-shrank')
+  if (!coverageFailed && !shrank && unrecorded.length > BASELINE_MAX_DROPPED) {
+    failures.push({
+      route: 'scripts/route-bytes-baseline.json',
+      kind: 'baseline-unrecorded',
+      before: budgeted.size,
+      after: rows.length,
+      count: unrecorded.length,
+      routes: unrecorded.slice(0, 5).map((row) => row.route),
+    })
   }
   return failures
 }
@@ -453,6 +499,44 @@ export function regressions(
 }
 
 /**
+ * Recorded bytes above the tree's measurement: a ceiling nobody can spend.
+ *
+ * The growth rule above only bites where the recorded number is still below the measurement, so a
+ * row that sits *above* the tree is allowance a regression can spend without this check noticing,
+ * and nothing noticed it (#5213: the audit read a baseline recording 608 MB over 294 routes against
+ * a tree measuring 336 MB, which made the ratchet inert for 279 of them; the file was re-cut since,
+ * and two rows still carried 813 KB and 703 KB of it). The band is the growth band, symmetric: a
+ * route that shrinks by a rounding-level amount is not a finding, and one that loses a real import
+ * is, because the number it was given is then the number a regression gets for free.
+ *
+ * An accepted route is skipped: its entry is a stated debt with its own ceiling and its own removal
+ * rule, printed on every run.
+ */
+export function baselineSlack(
+  rows,
+  baseline,
+  { pct = 2, kb = 8, accepted = baseline.accepted ?? {} } = {},
+) {
+  const failures = []
+  for (const row of rows) {
+    if (accepted[row.route]) continue
+    const recorded = baseline.routes?.[row.route]
+    if (recorded === undefined) continue
+    const slack = recorded - row.bytes
+    if (slack > kb * 1024 && slack > recorded * (pct / 100)) {
+      failures.push({
+        route: row.route,
+        kind: 'baseline-slack',
+        bytes: row.bytes,
+        was: recorded,
+        slack,
+      })
+    }
+  }
+  return failures
+}
+
+/**
  * The esbuild configuration every route-byte instrument bundles with.
  *
  * Exported rather than copied: `route-bytes-domains.mjs` splits the same chunks by core domain, and
@@ -525,6 +609,35 @@ async function measure() {
   return { rows, esbuildVersion: esbuild.version }
 }
 
+/**
+ * How long an accepted entry may stand before it is a finding rather than an allowance.
+ *
+ * An accepted entry is a waiver with a removal rule. Nothing in the tree noticed when the rule was
+ * not paid, so an entry could outlive its plan indefinitely and every reader treated the number as
+ * the budget. This turns the age into a verdict: an entry whose reason was written more than
+ * `ACCEPTED_MAX_AGE_DAYS` ago, with its removal rule still unlanded, fails the strict run.
+ */
+const ACCEPTED_MAX_AGE_DAYS = 30
+
+export function staleAllowances(baseline, now = new Date()) {
+  const failures = []
+  for (const [route, waiver] of Object.entries(baseline.accepted ?? {})) {
+    if (!waiver.reasonDate) continue
+    const written = new Date(`${waiver.reasonDate}T00:00:00Z`)
+    if (Number.isNaN(written.getTime())) continue
+    const days = Math.floor((now.getTime() - written.getTime()) / 86400000)
+    if (days > ACCEPTED_MAX_AGE_DAYS) {
+      failures.push({
+        kind: 'accepted-stale',
+        route,
+        days,
+        removal: waiver.removal ?? 'no removal rule recorded',
+      })
+    }
+  }
+  return failures
+}
+
 function main(argv) {
   const strict = argv.includes('--strict')
   const writeBaseline = argv.includes('--write-baseline')
@@ -545,10 +658,14 @@ function main(argv) {
       ? JSON.parse(readFileSync(BASELINE, 'utf8'))
       : { esbuild: esbuildVersion, routes: {} }
     const drift = totalDrift(rows, baseline, { pct: totalPct, kb: totalKb })
+    const previousRoutes = strict ? previousBaselineRoutes() : null
+    const shrinkNotRun = strict && shrinkGuardNotRun(previousRoutes)
     const failures = strict
       ? [
-          ...baselineGuards(rows, baseline, previousBaselineRoutes()),
+          ...baselineGuards(rows, baseline, previousRoutes),
           ...regressions(rows, baseline, { pct, kb, newRouteKb, total: drift }),
+          ...baselineSlack(rows, baseline, { pct, kb }),
+          ...staleAllowances(baseline),
         ]
       : []
     const total = rows.reduce((sum, row) => sum + row.bytes, 0)
@@ -611,7 +728,7 @@ function main(argv) {
           2,
         ),
       )
-      return failures.length ? 1 : 0
+      return exitCodeFor(failures, shrinkNotRun)
     }
 
     const kbf = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
@@ -654,14 +771,22 @@ function main(argv) {
         before === undefined || bytes === undefined
           ? ''
           : `, ${bytes < before ? `${kbf(before - bytes)} under` : `${kbf(bytes - before)} over`} its pre-#3544 ${kbf(before)}`
+      const age = waiver.reasonDate
+        ? `, reason written ${Math.max(0, Math.floor((Date.now() - new Date(`${waiver.reasonDate}T00:00:00Z`).getTime()) / 86400000))} day(s) ago`
+        : ''
       console.log(
-        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus} (${waiver.reason})`,
+        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus}${age} (${waiver.reason})`,
       )
     }
     const paidDown = paidDownEntries(accepted, rows, pre3544)
     if (paidDown.length) {
       console.log(
         `paid down: ${paidDown.join(', ')} ${paidDown.length === 1 ? 'is' : 'are'} under the bytes ${paidDown.length === 1 ? 'it' : 'they'} cost before #3544 - each entry's own removal rule says to delete ${paidDown.length === 1 ? 'it' : 'them'}`,
+      )
+    }
+    if (shrinkNotRun) {
+      console.log(
+        'NOT-RUN baseline-shrink: no base branch in this clone (detached HEAD, or a shallow clone without origin/main), so the shrink guard had nothing to compare against. The unrecorded guard still ran: it needs no base branch and catches a wipe after it has merged.',
       )
     }
     if (strict && failures.length === 0) {
@@ -674,26 +799,42 @@ function main(argv) {
       const detail =
         failure.kind === 'grew'
           ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
-          : failure.kind === 'total-drift'
-            ? `the ${failure.counted} route(s) the baseline records measure ${kbf(failure.bytes)} together against ${kbf(failure.was)} recorded, ${kbf(failure.growth)} over (${(failure.ratio * 100).toFixed(1)}%, tolerance ${failure.pct}% and ${kbf(failure.kb * 1024)}). A re-baseline of one route does not clear this: the total moves with the rows it writes, so the drift has to be paid down or stated as an accepted entry.`
-            : failure.kind === 'accepted-route-grew'
-              ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
-              : failure.kind === 'baseline-empty'
-                ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
-                : failure.kind === 'baseline-shrank'
-                  ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
-                  : failure.kind === 'accepted-cap-exceeded'
-                    ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-                    : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+          : failure.kind === 'baseline-slack'
+            ? `records ${kbf(failure.was)} and measures ${kbf(failure.bytes)}: ${kbf(failure.slack)} of that recorded number is allowance a regression can spend without this check noticing. Lower the row, or re-baseline with --write-baseline and say why in the PR.`
+            : failure.kind === 'total-drift'
+              ? `the ${failure.counted} route(s) the baseline records measure ${kbf(failure.bytes)} together against ${kbf(failure.was)} recorded, ${kbf(failure.growth)} over (${(failure.ratio * 100).toFixed(1)}%, tolerance ${failure.pct}% and ${kbf(failure.kb * 1024)}). A re-baseline of one route does not clear this: the total moves with the rows it writes, so the drift has to be paid down or stated as an accepted entry.`
+              : failure.kind === 'accepted-route-grew'
+                ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
+                : failure.kind === 'baseline-empty'
+                  ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
+                  : failure.kind === 'baseline-unrecorded'
+                    ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the tolerance is ${BASELINE_MAX_DROPPED}. A route with no entry has no budget; regenerate with --write-baseline and say why in the PR.`
+                    : failure.kind === 'baseline-shrank'
+                      ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
+                      : failure.kind === 'accepted-stale'
+                        ? `has an accepted reason written ${failure.days} days ago and its removal rule has not landed: ${failure.removal}. An allowance that outlives its plan is debt nobody is paying - land the removal, or write a new reason and date saying why it still stands.`
+                        : failure.kind === 'accepted-cap-exceeded'
+                        ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                        : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {
-      const overCount = failures.filter((failure) => failure.kind !== 'total-drift').length
-      console.log(
-        `\n${overCount} route(s) over their own budget of ${rows.length}; the tree is ${kbf(Math.abs(drift.growth))} ${drift.growth >= 0 ? 'over' : 'under'} the ${kbf(drift.recorded)} the baseline records. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
-      )
+      const slackCount = failures.filter((failure) => failure.kind === 'baseline-slack').length
+      const overCount = failures.filter(
+        (failure) => failure.kind !== 'total-drift' && failure.kind !== 'baseline-slack',
+      ).length
+      if (overCount || failures.some((failure) => failure.kind === 'total-drift')) {
+        console.log(
+          `\n${overCount} route(s) over their own budget of ${rows.length}; the tree is ${kbf(Math.abs(drift.growth))} ${drift.growth >= 0 ? 'over' : 'under'} the ${kbf(drift.recorded)} the baseline records. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
+        )
+      }
+      if (slackCount) {
+        console.log(
+          `\n${slackCount} route(s) record more than the tree measures, beyond the ${pct}% and ${kbf(kb * 1024)} band: a recorded number above the measurement is allowance a real regression can spend without this check noticing. Lower those rows, or re-baseline with --write-baseline and say why in the PR.`,
+        )
+      }
     }
-    return failures.length ? 1 : 0
+    return exitCodeFor(failures, shrinkNotRun)
   })
 }
 

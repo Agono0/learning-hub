@@ -17,7 +17,7 @@ import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import './history-lane-catalogs'
 
 const button =
@@ -86,6 +86,11 @@ export function VersionList({
   const [pinName, setPinName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // The history reads that did not happen, as the error itself: `LoadFailure` names what did not
+  // load and offers the retry. `error` stays the write path's string.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  // A read that failed offers a retry; both reads below run again when this moves.
+  const [readAgain, setReadAgain] = useState(0)
   const [notice, setNotice] = useState('')
 
   const load = useCallback(async () => {
@@ -101,12 +106,16 @@ export function VersionList({
     setPreview(null)
     setCompare(null)
     listHistory(pageId, workspaceId)
-      .then((r) => current && setVersions(r.versions))
-      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
+      .then((r) => {
+        if (!current) return
+        setVersions(r.versions)
+        setLoadError(null)
+      })
+      .catch((e) => current && setLoadError(e))
     return () => {
       current = false
     }
-  }, [pageId, workspaceId, refreshKey])
+  }, [pageId, workspaceId, refreshKey, readAgain])
 
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
@@ -114,6 +123,7 @@ export function VersionList({
     if (selected === null) return
     let current = true
     setError('')
+    setLoadError(null)
     Promise.all([
       readHistoryPreview(pageId, workspaceId, selected),
       against === 'current'
@@ -130,11 +140,11 @@ export function VersionList({
         setPreview(p)
         setCompare(d)
       })
-      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
+      .catch((e) => current && setLoadError(e))
     return () => {
       current = false
     }
-  }, [pageId, workspaceId, selected, against, refreshKey])
+  }, [pageId, workspaceId, selected, against, refreshKey, readAgain])
 
   async function run(fn: () => Promise<void>) {
     setBusy(true)
@@ -186,6 +196,13 @@ export function VersionList({
     >
       {confirmDialog}
       <h3 className="text-sm font-medium">History</h3>
+      {loadError ? (
+        <LoadFailure
+          error={loadError}
+          what="failure.what.this"
+          onRetry={() => setReadAgain((n) => n + 1)}
+        />
+      ) : null}
       {error && (
         <p dir="auto" role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
           {error}

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import {
   createTag,
   filterTasksByTags,
+  narrowUpdateTagInput,
   NO_TAGS_VIRTUAL_TAG_ID,
   normalizeTagName,
   TODAY_VIRTUAL_TAG_ID,
@@ -105,5 +106,30 @@ describe('filterTasksByTags (SP OR / AND semantics)', () => {
     expect(filterTasksByTags(shuffled, { tagIds: [7, 9], mode: 'or' }).map((x) => x.id)).toEqual([
       5, 1,
     ])
+  })
+})
+
+describe('narrowUpdateTagInput', () => {
+  it('keeps the fields it knows and drops the ones it does not', () => {
+    expect(narrowUpdateTagInput({ name: 'work', color: 'red', id: 4 })).toEqual({
+      name: 'work',
+      color: 'red',
+    })
+  })
+
+  it('accepts an empty patch and a null colour', () => {
+    expect(narrowUpdateTagInput({})).toEqual({})
+    expect(narrowUpdateTagInput({ color: null })).toEqual({ color: null })
+  })
+
+  it('rejects a name outside 1 to 100 characters', () => {
+    expect(() => narrowUpdateTagInput({ name: '' })).toThrow(RangeError)
+    expect(() => narrowUpdateTagInput({ name: 'x'.repeat(101) })).toThrow(/1 to 100/)
+  })
+
+  it('rejects a colour key over 40 characters, and a value that is not a patch at all', () => {
+    expect(() => narrowUpdateTagInput({ color: 'c'.repeat(41) })).toThrow(/40 characters/)
+    expect(() => narrowUpdateTagInput(null)).toThrow(RangeError)
+    expect(() => narrowUpdateTagInput(['name'])).toThrow(RangeError)
   })
 })

@@ -7,8 +7,6 @@
  * touches the network or a clock: every function takes the time it needs.
  */
 
-import { z } from 'zod'
-
 /* ---------------------------------------------------------------------- */
 /* Presence (AMB-802)                                                      */
 /* ---------------------------------------------------------------------- */
@@ -119,16 +117,111 @@ export type TimerResult =
 export const MIN_BLOCK_MS = 60_000
 export const MAX_BLOCK_MS = 4 * 60 * 60_000
 
-/** Wire schema for a stored room timer, so a corrupt value is rejected on the way in. */
-export const sharedTimerSchema = z.object({
-  status: z.enum(['idle', 'running', 'paused', 'ended']),
-  startedAtMs: z.number().nullable(),
-  durationMs: z.number().nonnegative(),
-  remainingAtPauseMs: z.number().nullable(),
-  pausedBy: z.string().nullable(),
-  startedBy: z.string().nullable(),
-  permission: z.enum(['host', 'anyone']),
+/** One validation problem, shaped like a schema-library issue so callers keep their reads. */
+export interface SharedTimerIssue {
+  path: (string | number)[]
+  message: string
+}
+
+const TIMER_STATUSES = ['idle', 'running', 'paused', 'ended'] as const
+const TIMER_PERMISSIONS = ['host', 'anyone'] as const
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+const wrongType = (
+  expected: string,
+  raw: unknown,
+  path: (string | number)[],
+): SharedTimerIssue => ({
+  path,
+  message: `Expected ${expected}, received ${describe(raw)}`,
 })
+
+/**
+ * Validate a stored room timer, so a corrupt value is rejected on the way in.
+ *
+ * This replaced the zod `sharedTimerSchema`, which #6305 deleted as "a schema nothing parsed". It
+ * *is* parsed: `online/index.ts` composes it into `roomStateSchema` as a defaulted field, and the
+ * module crashed on load without it. The composition and this validator changed together.
+ *
+ * Unknown keys are dropped (the object was not strict) and every field is checked, so a caller sees
+ * all the problems in one pass rather than the first.
+ */
+export function validateSharedTimer(
+  raw: unknown,
+): { data: SharedTimer } | { issues: SharedTimerIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [wrongType('object', raw, [])] }
+  }
+  const issues: SharedTimerIssue[] = []
+  const status = raw.status
+  if (typeof status !== 'string' || !(TIMER_STATUSES as readonly string[]).includes(status)) {
+    issues.push({
+      path: ['status'],
+      message: `Invalid enum value. Expected 'idle' | 'running' | 'paused' | 'ended', received ${describe(status)}`,
+    })
+  }
+  const permission = raw.permission
+  if (
+    typeof permission !== 'string' ||
+    !(TIMER_PERMISSIONS as readonly string[]).includes(permission)
+  ) {
+    issues.push({
+      path: ['permission'],
+      message: `Invalid enum value. Expected 'host' | 'anyone', received ${describe(permission)}`,
+    })
+  }
+  const nullableNumber = (key: 'startedAtMs' | 'remainingAtPauseMs') => {
+    const value = raw[key]
+    if (value === null) return null
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push(wrongType('number', value, [key]))
+      return 0
+    }
+    return value
+  }
+  const nullableString = (key: 'pausedBy' | 'startedBy') => {
+    const value = raw[key]
+    if (value === null) return null
+    if (typeof value !== 'string') {
+      issues.push(wrongType('string', value, [key]))
+      return null
+    }
+    return value
+  }
+  const startedAtMs = nullableNumber('startedAtMs')
+  const remainingAtPauseMs = nullableNumber('remainingAtPauseMs')
+  const pausedBy = nullableString('pausedBy')
+  const startedBy = nullableString('startedBy')
+  const durationMs = raw.durationMs
+  if (typeof durationMs !== 'number' || !Number.isFinite(durationMs)) {
+    issues.push(wrongType('number', durationMs, ['durationMs']))
+  } else if (durationMs < 0) {
+    issues.push({ path: ['durationMs'], message: 'Number must be greater than or equal to 0' })
+  }
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      status: status as SharedTimer['status'],
+      startedAtMs,
+      durationMs: durationMs as number,
+      remainingAtPauseMs,
+      pausedBy,
+      startedBy,
+      permission: permission as TimerPermission,
+    },
+  }
+}
+
+/** The parsed timer, or null when the stored value is not one. */
+export function parseSharedTimer(raw: unknown): SharedTimer | null {
+  const result = validateSharedTimer(raw)
+  return 'data' in result ? result.data : null
+}
 
 /** The length of a room block from its pomodoro settings, in ms. */
 export function roomBlockMs(isBreak: boolean, workMinutes: number, breakMinutes: number): number {

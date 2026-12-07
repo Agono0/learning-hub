@@ -47,6 +47,21 @@ import {
   recordWrong,
 } from '@learning-hub/core/private-vault/unlock-attempts'
 import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import {
+  lockReasonFor,
+  sharedSettings,
+  type SharedSettings,
+} from '@learning-hub/core/private-vault/shared-device'
+import {
+  MAX_VERSIONS_PER_ITEM,
+  contentFingerprint,
+  newFingerprintKey,
+  sealVersion,
+  unwrapFingerprintKey,
+  wrapFingerprintKey,
+  type SealedVersion,
+  type VersionRecord,
+} from '@learning-hub/core/private-vault/versions'
 import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
 import {
   createVaultKey,
@@ -86,11 +101,133 @@ interface StoredItem {
   sealed: SealedItem
   updatedAt: number
   /**
+   * Who last wrote what the item holds now, as the shell named them. Absent on items written before
+   * the store recorded an actor. The version in force reads this, because it is the current body
+   * rather than a kept revision and has no revision row of its own.
+   */
+  author?: string | null
+  /**
    * The workspace vault epoch this item was sealed under (ENC-294). Absent on items written before the
    * column existed, which read as the first epoch: the model already states that content a person
    * could already read stays readable to them.
    */
   epoch?: number
+  /** The revisions this item replaced, oldest first. Capped at `MAX_VERSIONS_PER_ITEM`. */
+  history?: StoredRevision[]
+  /**
+   * The item's `updatedAt` when its history was last mirrored to the server, or absent when it never
+   * was. A mirror runs once per change: an item whose stamp still matches what the item holds has
+   * nothing the server is missing, and re-sealing two hundred versions at every unlock to discover
+   * that would make unlocking slow for nothing.
+   */
+  historyMirroredAt?: number
+  /**
+   * The highest version number the server was told about, so a later mirror sends only what is new.
+   * Absent on an item whose history was never mirrored, which is the one-time upload.
+   */
+  historySyncedVersion?: number
+}
+
+/**
+ * One earlier sealed revision of an item, kept on this device beside the item it belongs to.
+ *
+ * Why here and not on the server: the vault key never leaves the device, so a server that held
+ * revisions would hold ciphertext it can never open and a wrapped key it could never rewrap. The
+ * history is as local as the item is.
+ */
+export interface StoredRevision {
+  sealed: SealedItem
+  savedAt: number
+  pinned: boolean
+  /**
+   * The number this revision keeps for good. Absent on revisions written before numbers were stored,
+   * which read as their position in the list. A number is never handed to a different revision: the
+   * version in force takes one above the highest revision it replaced, so pruning the oldest
+   * revision leaves every remaining number where it was.
+   */
+  version?: number
+  /**
+   * Who saved it, as the shell named them at the time. Absent on rows written before the store
+   * recorded an actor, which is honest: nothing on this device can name the person who wrote them.
+   */
+  author?: string | null
+}
+
+/**
+ * One version as the mirror hands it to the server: sealed under its own content key, that key
+ * wrapped by the vault key, plus the metadata a version list may show (ENC-380 rules 1 and 2).
+ *
+ * The controller builds these and nothing else leaves it: the key never travels, so a batch is
+ * ciphertext and counts. `fingerprint` is the keyed hash of the plaintext, computed before sealing,
+ * which is how the store recognises identical content without ever seeing it (ENC-380 rule 4).
+ */
+export interface MirroredVersion {
+  version: number
+  savedAt: number
+  author: string | null
+  authorUnverified: boolean
+  pinned: boolean
+  restoredFrom: number | null
+  fingerprint: string
+  bytes: number
+  sealed: SealedVersion
+}
+
+/** One item's versions, as they are handed over in a single sync. */
+export interface MirroredItemHistory {
+  vaultId: string
+  itemId: string
+  versions: MirroredVersion[]
+}
+
+/**
+ * Where a device's history goes (spec 27.39, ENC-388). The controller calls it; the shell implements
+ * it over `/api/vault/history/sync`, because the controller holds the key and must not reach a
+ * network, and the transport must not hold a key.
+ *
+ * `upload` answers whether the server took the batch. A false answer leaves the item unstamped, so
+ * the next unlock tries again instead of the history being lost to one failed request.
+ */
+export interface VaultHistoryMirror {
+  upload(batch: MirroredItemHistory): Promise<boolean>
+  /** The item is gone, so its versions go with it (ENC-380 rule 6). Best effort, never awaited. */
+  remove?(vaultId: string, itemId: string): Promise<void>
+}
+
+/**
+ * The number a revision keeps, or its position for a revision written before numbers were stored.
+ *
+ * Position was the original scheme, and it is the reason numbers moved: a revision's identity was
+ * whatever slot it occupied, so a save that pushed the oldest one out of the cap renumbered every
+ * revision above it, and the numbers already sent to the server came to mean different bodies.
+ */
+function revisionNumber(revision: StoredRevision, index: number): number {
+  return revision.version ?? index + 1
+}
+
+/** The number of the version in force: one above the highest revision it replaced. */
+function inForceNumber(item: StoredItem): number {
+  const kept = item.history ?? []
+  return (
+    kept.reduce((top, revision, index) => Math.max(top, revisionNumber(revision, index)), 0) + 1
+  )
+}
+
+/** How many items one unlock mirrors, so a vault with a long history still opens at once. */
+export const MAX_HISTORY_MIRROR_ITEMS = 25
+
+/** The stored size of a seal: the ciphertext is base64, so its byte count is the decoded length. */
+function sealedBytes(sealed: SealedItem): number {
+  const b64 = sealed.ciphertext.replace(/=+$/, '')
+  return Math.floor((b64.length * 3) / 4)
+}
+
+/**
+ * A short, stable label for a revision. It identifies which blob a row is; it is not a hash of the
+ * plaintext and the panel never presents it as one.
+ */
+function sealedFingerprint(sealed: SealedItem): string {
+  return `${sealed.v}-${sealed.iv.slice(0, 12)}`
 }
 
 interface StoredVault {
@@ -112,6 +249,13 @@ interface StoredVault {
    * never reported, so its wrap reads as the first epoch.
    */
   vaultEpoch?: number
+  /**
+   * The key that fingerprints plaintext for this vault (ENC-380 rule 4), wrapped by the vault key.
+   * It exists so two versions with the same content are recognised without storing the second, and
+   * it is per vault so the same content in two vaults does not fingerprint the same. Absent until
+   * the first mirror, because a device that never mirrors never needs it.
+   */
+  fingerprintKey?: { iv: string; wrapped: string }
 }
 
 export interface VaultItem {
@@ -178,7 +322,16 @@ export interface ControllerDeps {
    * reports nothing, which is what a build with no workspace signed in does.
    */
   epoch?: WorkspaceEpochReporter
+  /**
+   * Where a device hands over the history it already had (spec 27.39, ENC-388). Left out, this
+   * controller keeps every version on the device and mirrors nothing, which is what a build with no
+   * server, or a test, gets. The shell injects one that posts to `/api/vault/history/sync`.
+   */
+  historyMirror?: VaultHistoryMirror
 }
+
+/** The shared-device rules, resolved once: every field of them is fixed for a shared session. */
+const SHARED_SESSION: SharedSettings = sharedSettings({ chosen: true })
 
 export class PrivateVaultController {
   private key: CryptoKey | null = null
@@ -188,6 +341,8 @@ export class PrivateVaultController {
   private listeners = new Set<() => void>()
   /** The key's vault id and the notice are kept for the screen. */
   lastLockReason: LockReason | null = null
+  /** True while the tab is a guest or kiosk session, which is a shared device (spec 27.14). */
+  private sharedSession = false
 
   constructor(private deps: ControllerDeps) {}
 
@@ -224,6 +379,15 @@ export class PrivateVaultController {
   status(): VaultStatus {
     if (this.key) return 'unlocked'
     return this.read() ? 'locked' : 'none'
+  }
+
+  /**
+   * The stored envelope, byte for byte, so the person can keep a copy of it (#2383). Nothing is
+   * decrypted: this is the same sealed value that sits on the device, and the file is useless
+   * without the passphrase. Null when there is no vault here.
+   */
+  exportEnvelope(): string | null {
+    return this.deps.storage.getItem(VAULT_STORAGE_KEY)
   }
 
   /** True when a stored value exists but cannot be read (corrupt), so the screen can say so. */
@@ -349,6 +513,11 @@ export class PrivateVaultController {
     this.emit()
     await this.reportEpoch()
     await this.sweepExpired()
+    // The one-time upload of the history this device already had, and the catch-up for anything
+    // saved while the server was unreachable. After the sweep, so an item that expired at this
+    // unlock is never uploaded, and never fatal: a vault that will not open because a network call
+    // failed would be a worse trade than a history that syncs at the next unlock.
+    await this.mirrorPendingHistory()
     return { ok: true, notice: ok.notice }
   }
 
@@ -393,6 +562,11 @@ export class PrivateVaultController {
     this.emit()
     await this.reportEpoch()
     await this.sweepExpired()
+    // The one-time upload of the history this device already had, and the catch-up for anything
+    // saved while the server was unreachable. After the sweep, so an item that expired at this
+    // unlock is never uploaded, and never fatal: a vault that will not open because a network call
+    // failed would be a worse trade than a history that syncs at the next unlock.
+    await this.mirrorPendingHistory()
     return { ok: true, notice: ok.notice }
   }
 
@@ -462,9 +636,20 @@ export class PrivateVaultController {
     this.pickerOpenSinceMono = open ? this.deps.mono() : null
   }
 
+  /**
+   * The tab's session kind (`sessionKind()` in `capture-session.ts`). A guest or kiosk tab is a
+   * shared device, and the shared rules replace the stored relock settings rather than adding to
+   * them: a hidden tab locks in 30 s and an idle one in five minutes (ENC-880 rule 2, ENC-882
+   * rule 2), whatever this device's account settings say.
+   */
+  setSharedSession(shared: boolean) {
+    this.sharedSession = shared
+  }
+
   /** Call on a timer; locks when the policy says so and reports the reason. */
   tick(): LockReason | null {
     if (!this.key) return null
+    if (this.sharedSession) return this.tickShared()
     const v = this.read()
     const reason = relockReason({
       settings: v?.relock ?? DEFAULT_RELOCK,
@@ -475,6 +660,30 @@ export class PrivateVaultController {
     })
     if (reason) this.lock(reason)
     return reason
+  }
+
+  /**
+   * The shared-device lock times. A picker does not hold the vault open here: on a shared device the
+   * person who walked away is the case these rules are written for.
+   */
+  private tickShared(): LockReason | null {
+    const nowMono = this.deps.mono()
+    const reason = lockReasonFor(
+      {
+        idleMs: nowMono - this.lastInputMono,
+        hiddenMs: this.backgroundSinceMono === null ? null : nowMono - this.backgroundSinceMono,
+      },
+      SHARED_SESSION,
+    )
+    if (reason === 'hidden') {
+      this.lock('background')
+      return 'background'
+    }
+    if (reason === 'idle') {
+      this.lock('idle')
+      return 'idle'
+    }
+    return null
   }
 
   /**
@@ -571,6 +780,8 @@ export class PrivateVaultController {
     title: string
     body: string
     expiry?: Expiry | null
+    /** Who saved it, as the shell names them. Null when nothing on this device can name them. */
+    author?: string | null
   }): Promise<ItemResult> {
     const v = this.read()
     if (!this.key || !v) return { ok: false, error: 'locked' }
@@ -611,14 +822,327 @@ export class PrivateVaultController {
       JSON.stringify({ title, body: input.body, expiry }),
     )
     const updatedAt = this.deps.now()
+    const previous = v.items[id]
+    // The blob this save replaces becomes a revision. The list is capped at the count a workspace
+    // may keep (`MAX_VERSIONS_PER_ITEM`), and a pinned revision is kept past the cap, because the
+    // pin is the person saying this one is worth more than the count.
+    const kept = previous
+      ? [
+          ...(previous.history ?? []),
+          {
+            sealed: previous.sealed,
+            savedAt: previous.updatedAt,
+            pinned: false,
+            author: input.author ?? null,
+            version: inForceNumber(previous),
+          },
+        ]
+      : []
+    const pinnedKept = kept.filter((r) => r.pinned)
+    const unpinnedKept = kept.filter((r) => !r.pinned)
+    const room = Math.max(0, MAX_VERSIONS_PER_ITEM - 1 - pinnedKept.length)
+    const history = [
+      ...pinnedKept,
+      ...unpinnedKept.slice(Math.max(0, unpinnedKept.length - room)),
+    ].sort((a, b) => a.savedAt - b.savedAt)
     this.write({
       ...v,
-      items: { ...v.items, [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH } },
+      items: {
+        ...v.items,
+        [id]: {
+          // The mirror's stamps belong to the item, not to the save: a fresh object here would
+          // forget which versions the server already has and re-seal the whole history every unlock.
+          ...previous,
+          sealed,
+          updatedAt,
+          epoch: v.vaultEpoch ?? FIRST_EPOCH,
+          author: input.author ?? null,
+          history,
+        },
+      },
     })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
     return { ok: true, item: { id, title, body: input.body, updatedAt, expiry } }
+  }
+
+  /**
+   * Put an earlier revision back in force. The chosen blob becomes the item, and the blob it
+   * replaced takes its place in the list, so the history stays a record of what this item has been.
+   * Returns the restored body, opened, so the editor can show what came back.
+   */
+  async restoreVersion(id: string, version: number): Promise<ItemResult> {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!this.key || !v || !item) return { ok: false, error: 'locked' }
+    const history = item.history ?? []
+    const index = history.findIndex((revision, i) => revisionNumber(revision, i) === version)
+    if (index < 0) return { ok: false, error: 'not_found' }
+    const chosen = history[index]
+    const key = this.key
+    let plain: { title: string; body: string; expiry?: Expiry | null }
+    try {
+      plain = JSON.parse(await openItem(key, v.vaultId, id, chosen.sealed)) as {
+        title: string
+        body: string
+        expiry?: Expiry | null
+      }
+    } catch {
+      return { ok: false, error: 'not_found' }
+    }
+    // A lock during the await drops the restore instead of writing under a key that is gone.
+    if (this.key !== key) return { ok: false, error: 'locked' }
+    const updatedAt = this.deps.now()
+    const nextHistory = history.map((revision, i) =>
+      i === index
+        ? {
+            sealed: item.sealed,
+            savedAt: item.updatedAt,
+            pinned: revision.pinned,
+            author: revision.author ?? null,
+          }
+        : revision,
+    )
+    this.write({
+      ...v,
+      items: {
+        ...v.items,
+        [id]: { ...item, sealed: chosen.sealed, updatedAt, history: nextHistory },
+      },
+    })
+    this.log('item_updated', { itemId: id })
+    this.touch()
+    this.emit()
+    return {
+      ok: true,
+      item: { id, title: plain.title, body: plain.body, updatedAt, expiry: plain.expiry ?? null },
+    }
+  }
+
+  /** The vault id this device stores, which every history route names. Null when there is no vault. */
+  vaultId(): string | null {
+    return this.read()?.vaultId ?? null
+  }
+
+  /**
+   * The key that fingerprints plaintext for this vault (ENC-380 rule 4), created on first use.
+   *
+   * It is kept wrapped by the vault key, so it is as unreadable as the vault itself, and it is per
+   * vault so the same sentence in two vaults does not produce the same fingerprint. A device that
+   * cannot unwrap it answers null and mirrors nothing rather than sealing versions whose fingerprint
+   * would not match the ones already stored.
+   */
+  private async fingerprintKey(): Promise<Uint8Array | null> {
+    const held = this.read()
+    const key = this.key
+    if (!held || !key) return null
+    if (held.fingerprintKey) {
+      try {
+        return await unwrapFingerprintKey(key, held.vaultId, held.fingerprintKey)
+      } catch {
+        return null
+      }
+    }
+    const raw = newFingerprintKey()
+    const slot = await wrapFingerprintKey(key, held.vaultId, raw)
+    const current = this.read()
+    if (!current) return null
+    this.write({ ...current, fingerprintKey: slot })
+    return raw
+  }
+
+  /**
+   * The versions of one item the server has not been told about, sealed for it.
+   *
+   * An incremental mirror sends what is above the last version the server took, plus the version in
+   * force, because that one changes without a new number when the item is saved again at the same
+   * count. A full mirror re-seals every version, which is what a pin change needs: a pin is a change
+   * to a row the server already holds, and the pin rules live there.
+   *
+   * Null means there was nothing to send, or the vault locked while a body was being opened. It
+   * never means "sent an empty batch": an empty batch would stamp the item as mirrored.
+   */
+  private async mirroredVersions(id: string, full: boolean): Promise<MirroredItemHistory | null> {
+    const held = this.read()
+    const item = held?.items[id]
+    const key = this.key
+    if (!held || !item || !key) return null
+    const kept = item.history ?? []
+    const last = full ? 0 : (item.historySyncedVersion ?? 0)
+    const fpKey = await this.fingerprintKey()
+    if (!fpKey) return null
+    const wanted: Array<{
+      version: number
+      savedAt: number
+      author: string | null
+      pinned: boolean
+      sealed: SealedItem
+    }> = []
+    kept.forEach((revision, index) => {
+      const version = revisionNumber(revision, index)
+      if (version <= last) return
+      wanted.push({
+        version,
+        savedAt: revision.savedAt,
+        author: revision.author ?? null,
+        pinned: revision.pinned,
+        sealed: revision.sealed,
+      })
+    })
+    const inForce = inForceNumber(item)
+    if (full || inForce > last)
+      wanted.push({
+        version: inForce,
+        savedAt: item.updatedAt,
+        author: item.author ?? null,
+        pinned: false,
+        sealed: item.sealed,
+      })
+    if (wanted.length === 0) return null
+    const versions: MirroredVersion[] = []
+    for (const one of wanted) {
+      let plain: string
+      try {
+        plain = await openItem(key, held.vaultId, id, one.sealed)
+      } catch {
+        // A revision this key cannot open is not sent: the server would hold a body no device can
+        // read, and the list would show a version that never opens. The rest still go.
+        continue
+      }
+      if (this.key !== key) return null
+      const sealedForServer = await sealVersion(key, held.vaultId, id, one.version, plain)
+      versions.push({
+        version: one.version,
+        savedAt: one.savedAt,
+        author: one.author,
+        authorUnverified: false,
+        pinned: one.pinned,
+        restoredFrom: null,
+        fingerprint: contentFingerprint(fpKey, plain),
+        bytes: sealedForServer.bytes,
+        sealed: sealedForServer.sealed,
+      })
+    }
+    if (versions.length === 0) return null
+    return { vaultId: held.vaultId, itemId: id, versions }
+  }
+
+  /**
+   * Hand one item's new versions to the server, and stamp the item when the server took them.
+   *
+   * Called at unlock for every item whose history changed since its last mirror, and by the shell
+   * after a save, a restore or a pin. Answers true only when the server accepted the batch, so a
+   * caller can tell "mirrored" from "still to do" instead of assuming the network worked.
+   */
+  async syncItemHistory(id: string, opts: { full?: boolean } = {}): Promise<boolean> {
+    const mirror = this.deps.historyMirror
+    if (!mirror || !this.key) return false
+    const batch = await this.mirroredVersions(id, opts.full === true)
+    if (!batch) return false
+    let accepted = false
+    try {
+      accepted = await mirror.upload(batch)
+    } catch {
+      accepted = false
+    }
+    if (!accepted) return false
+    const held = this.read()
+    const item = held?.items[id]
+    if (!held || !item) return false
+    const highest = batch.versions.reduce((top, one) => Math.max(top, one.version), 0)
+    this.write({
+      ...held,
+      items: {
+        ...held.items,
+        [id]: {
+          ...item,
+          historyMirroredAt: item.updatedAt,
+          historySyncedVersion: Math.max(item.historySyncedVersion ?? 0, highest),
+        },
+      },
+    })
+    return true
+  }
+
+  /**
+   * Run at unlock: the one-time upload of the history this device already had, and the catch-up for
+   * anything saved while the server was unreachable.
+   *
+   * Bounded at `MAX_HISTORY_MIRROR_ITEMS` items per unlock, oldest stamp first is not needed: an
+   * item left over is still pending at the next unlock because it was never stamped. Nothing here
+   * throws: an unlock that failed because a history upload did would be a worse trade than a history
+   * that syncs next time.
+   */
+  private async mirrorPendingHistory(): Promise<void> {
+    if (!this.deps.historyMirror || !this.key) return
+    const held = this.read()
+    if (!held) return
+    const pending = Object.entries(held.items)
+      .filter(
+        ([, item]) => (item.history?.length ?? 0) > 0 && item.historyMirroredAt !== item.updatedAt,
+      )
+      .map(([id]) => id)
+      .slice(0, MAX_HISTORY_MIRROR_ITEMS)
+    for (const id of pending) {
+      if (!this.key) return
+      try {
+        await this.syncItemHistory(id)
+      } catch {
+        // One item's failure does not stop the others, and it stays pending for the next unlock.
+      }
+    }
+  }
+
+  /**
+   * The revisions kept beside one item, newest first, with the version in force last. The history
+   * panel renders this list; nothing here opens a revision, so nothing here needs the key.
+   */
+  versions(id: string): VersionRecord[] {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!item) return []
+    const kept = item.history ?? []
+    const rows: VersionRecord[] = kept.map((revision, index) => ({
+      itemId: id,
+      version: revisionNumber(revision, index),
+      savedAt: revision.savedAt,
+      author: revision.author ?? null,
+      authorUnverified: false,
+      pinned: revision.pinned,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(revision.sealed),
+      bytes: sealedBytes(revision.sealed),
+    }))
+    rows.push({
+      itemId: id,
+      version: inForceNumber(item),
+      savedAt: item.updatedAt,
+      author: item.author ?? null,
+      authorUnverified: false,
+      pinned: false,
+      // The version in force is what the item holds now, not a revision: the store cannot pin it
+      // (`pinVersion` addresses kept revisions only), so the panel must not offer the control.
+      inForce: true,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(item.sealed),
+      bytes: sealedBytes(item.sealed),
+    })
+    return rows.reverse()
+  }
+
+  /** Pin or unpin a kept revision. The version in force is not a revision, so it cannot be pinned. */
+  pinVersion(id: string, version: number, pinned: boolean): boolean {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!v || !item) return false
+    const history = item.history ?? []
+    const index = history.findIndex((revision, i) => revisionNumber(revision, i) === version)
+    if (index < 0) return false
+    const next = history.map((revision, i) => (i === index ? { ...revision, pinned } : revision))
+    this.write({ ...v, items: { ...v.items, [id]: { ...item, history: next } } })
+    this.emit()
+    return true
   }
 
   /** Items opened in this unlocked session, with the expiry each carried when it was opened. */
@@ -656,6 +1180,11 @@ export class PrivateVaultController {
     const items = { ...v.items }
     delete items[id]
     this.write({ ...v, items })
+    // The versions go with the item (ENC-380 rule 6). Every removal takes this path - a delete, an
+    // expiry at unlock, a read-once close - so the server's copy is dropped here rather than at each
+    // caller. A failed request leaves ciphertext for an item id that no longer exists, which the
+    // next deletion of that id would clear and which no key here can open.
+    void this.deps.historyMirror?.remove?.(v.vaultId, id).catch(() => {})
     this.log('item_deleted', { itemId: id })
     this.touch()
     this.emit()

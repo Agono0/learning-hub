@@ -8,7 +8,7 @@
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { SUPPORT_SCRIPTS } from '@learning-hub/core/support/scripts'
 import { SupportPanel } from '../../src/components/SupportPanel'
@@ -134,5 +134,23 @@ describe('SupportPanel', () => {
     expect(screen.getByTestId('support-surface').getAttribute('dir')).toBe('rtl')
     expect(screen.getByRole('heading', { name: ar('support.title') })).toBeTruthy()
     expect(ar('support.title')).not.toBe('support.title')
+  })
+
+  it('names the copy as the thing that failed, not the check', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    })
+    render(<SupportPanel locale="en" />)
+    fireEvent.click(screen.getByRole('button', { name: en('support.selfCheck.run') }))
+    fireEvent.click(await screen.findByRole('button', { name: en('support.selfCheck.copy') }))
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    const body = document.body.textContent ?? ''
+    expect(body).toContain(en('support.error.copy'))
+    // The check itself ran: a failed copy must not borrow the sentence for a check that could not run.
+    expect(body).not.toContain(en('support.error.load'))
   })
 })

@@ -19,7 +19,6 @@
  * browser/worker call `await initDb({ driver: 'sqlite-wasm', path | bytes })`
  * first. The active instance is cached on globalThis across dev hot-reloads.
  */
-import { MIGRATIONS } from './migrations'
 
 // The connection and driver code lives in ./client so that a module needing only getDb() does not
 // import every service and repo below. This barrel re-exports it unchanged.
@@ -44,17 +43,19 @@ export * from './cloud-sync'
 export * from './starter-catalog'
 export * from './repos'
 export * from './limits'
-/** Highest migration id in the list; a backup manifest records it so a restore can refuse a newer one. */
-export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.id))
+/** Highest migration id in the list; declared in ./migrations so a consumer can skip this barrel. */
+export { LATEST_MIGRATION_ID } from './migrations'
 export * from './automation-engine'
 export * from './webhook-delivery'
 export * from './automation-executors'
 export * from './legacy-actors'
+export { createCardFromNote } from './repos/literature-note'
 export * from './repos/schema-status'
 export * from './seed-guard'
 export * from './repos/feature-flags'
 export * from './repos/teaching-systems'
 export * from './repos/account-deletion'
+export * from './repos/content-restore'
 export * from './deletion-inventory'
 export * from './deletion-orphans'
 export * from './deletion-revoke'

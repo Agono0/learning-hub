@@ -405,10 +405,10 @@ export function AnnotationsPanel({ className }: { className?: string }) {
           <p className="text-xs text-tertiary">
             {MARGIN_MARKERS_ARE_FOCUSABLE
               ? t('l6d.ann.markersFocusable')
-              : t('l6d.ann.markersNotFocusable', { count: stops.length })}
+              : t('l6d.ann.markersNotFocusable', { count: stops.length ?? 0 })}
           </p>
           <p className="text-xs text-tertiary">
-            {t('l6d.ann.quoteLimit', { chars: String(ANNOTATION_LIST_QUOTE_CHARS) })}
+            {t('l6d.ann.quoteLimit', { chars: ANNOTATION_LIST_QUOTE_CHARS })}
           </p>
         </div>
       )}

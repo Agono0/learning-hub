@@ -256,7 +256,7 @@ export function LayoutSwitcher({
         ))}
       </div>
 
-      <div className="mt-2 space-y-0.5 border-t border-white/10 pt-2">
+      <div className="mt-2 space-y-0.5 border-t border-neutral-200 dark:border-white/10 pt-2">
         {renaming ? (
           <div className="space-y-2 px-1 py-1">
             <TextField
@@ -319,7 +319,7 @@ export function LayoutSwitcher({
                 onDuplicate(duplicateName(currentLabel, names))
                 close(false)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40 [@media(pointer:coarse)]:min-h-11"
             >
               <Copy className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.duplicate')}
@@ -331,7 +331,7 @@ export function LayoutSwitcher({
                 setDraftName(currentLabel)
                 setRenaming(true)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40 [@media(pointer:coarse)]:min-h-11"
             >
               <Pencil className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.rename')}
@@ -340,7 +340,7 @@ export function LayoutSwitcher({
               type="button"
               disabled={!current}
               onClick={() => setConfirming(true)}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-danger-text transition-colors hover:bg-danger-soft disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-danger-text transition-colors hover:bg-danger-soft disabled:opacity-40 [@media(pointer:coarse)]:min-h-11"
             >
               <Trash2 className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.delete')}
@@ -351,7 +351,7 @@ export function LayoutSwitcher({
                 onReset()
                 close(false)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.reset')}

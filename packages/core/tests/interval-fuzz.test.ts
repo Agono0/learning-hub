@@ -112,7 +112,14 @@ describe('fuzzInterval (SCH-004.1)', () => {
     expect(out.intervalDays).toBe(11 + out.shiftDays)
   })
 
-  it('treats a non-finite interval as no jitter', () => {
-    expect(fuzzInterval(Number.NaN, 1, 1)).toEqual({ intervalDays: Number.NaN, shiftDays: 0 })
+  it('schedules a non-finite interval at the floor instead of passing NaN on', () => {
+    // This assertion used to pin NaN in, NaN out under the name "treats a non-finite interval as no
+    // jitter". A scheduling interval of NaN is not a date, and the name said the function decided
+    // something it did not.
+    const atFloor = { intervalDays: FUZZ_MIN_INTERVAL_DAYS, shiftDays: 0 }
+    expect(fuzzInterval(Number.NaN, 1, 1)).toEqual(atFloor)
+    expect(fuzzInterval(Number.POSITIVE_INFINITY, 1, 1)).toEqual(atFloor)
+    // Fuzz off returns the interval untouched, but a non-finite one is not an interval to keep.
+    expect(fuzzInterval(Number.NaN, 1, 1, false)).toEqual(atFloor)
   })
 })

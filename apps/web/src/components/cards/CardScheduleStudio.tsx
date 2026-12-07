@@ -204,6 +204,10 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [cards, setCards] = useState<ScheduleCard[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [reload, setReload] = useState(0)
+  // The deck read has its own counter: it runs once, and a failure used to leave a callout with no
+  // way out, because the only thing that cleared `loadError` was a card read that could never start
+  // while the deck list was empty (#2815).
+  const [decksReload, setDecksReload] = useState(0)
 
   const [panel, setPanel] = useState<{ kind: 'forget' | 'setDue'; card: ScheduleCard } | null>(null)
   const [day, setDay] = useState('')
@@ -213,6 +217,9 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [undo, setUndo] = useState<ScheduleUndo | null>(null)
 
   useEffect(() => {
+    // `decksReload` is the retry counter, and reading it here is what makes the list true: a retry
+    // re-runs this same read, and the counter is the only thing that says so.
+    void decksReload
     let live = true
     apiGet<{ decks: DeckRow[] }>('/api/decks', { offsetMinutes })
       .then((res) => {
@@ -224,7 +231,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
     return () => {
       live = false
     }
-  }, [offsetMinutes])
+  }, [offsetMinutes, decksReload])
 
   useEffect(() => {
     // retry counter: bumping it re-runs this effect
@@ -327,7 +334,9 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
         before: undo.before,
         after: undo.after,
       })
-      setUndo({ ...undo, message: t('l6c.cs.undone') })
+      // The server accepted the undo, so the strip retires. Keeping it on screen with a new message
+      // left the button live, and a second press posted the same before/after pair again (#2815).
+      setUndo(null)
       setReload((n) => n + 1)
     } catch (err) {
       setUndo({ ...undo, message: errorText(err) })
@@ -363,7 +372,22 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
       )}
 
       {undo && <UndoStrip undo={undo} busy={busy} t={t} onUndo={runUndo} />}
-      {loadError && <Callout tone="danger">{t('l6c.cs.loadError')}</Callout>}
+      {loadError && (
+        <Callout tone="danger">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>{t('l6c.cs.loadError')}</span>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setLoadError(false)
+                setDecksReload((n) => n + 1)
+              }}
+            >
+              {t('l6c.cs.retry')}
+            </Button>
+          </div>
+        </Callout>
+      )}
       {decks && decks.length === 0 && <EmptyState title={t('l6c.cs.noDecks')} />}
       {deckId !== null && !cards && !loadError && (
         <p className="text-sm text-secondary" role="status">

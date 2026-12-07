@@ -24,9 +24,14 @@ const rotateSchema = z.object({
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
   requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, patchSchema)
+  // The workspace in the body is the one the row belongs to, so it is also the pin the caller is
+  // held to: a member session issued for A may not narrow a key in B (#3458).
+  requireSessionPrincipal(req, { workspaceId: b.workspaceId })
   const key = l7Guard(() =>
     apiKeysRepo.setApiKeyScopes(id, b.workspaceId, b.scopes, { interactive: true }),
   )
@@ -36,9 +41,12 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 /** Rotation: one action that makes the replacement and revokes the old key (rule 9). */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requireSessionPrincipal(req)
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
+  const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
   assertClaim(principal, b.actorId)
   const actorId = principal.actorId
   const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, actorId))
@@ -47,9 +55,12 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
   requireSessionPrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
+  requireSessionPrincipal(req, { workspaceId })
   if (!apiKeysRepo.revokeApiKey(id, workspaceId)) throw new ApiError(404, 'Key not found')
   return Response.json({ revoked: true })
 })

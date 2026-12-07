@@ -12,14 +12,15 @@ const iso = (text: string) => `\u2068${text}\u2069`
 
 describe('a counted number renders through the app formatter (FMT-004, FMT-007, LAN-006)', () => {
   it('groups the number in both locales under the default preference', () => {
-    // The registry default is `auto`, and auto resolves to Latin digits: a reader
-    // who never touched the setting sees Western digits and locale grouping.
+    // The registry default is `auto`, and auto follows the reader (#6352): an English
+    // reader gets Western digits, an Arabic reader gets Arabic-Indic ones. Both are
+    // grouped, each in its own locale's separator.
     expect(formatMessage(EN, { count: 5000 }, 'en', 'auto')).toBe('5,000 cards')
-    expect(formatMessage(AR, { count: 5000 }, 'ar', 'auto')).toBe('5,000 بطاقة')
+    expect(formatMessage(AR, { count: 5000 }, 'ar', 'auto')).toBe('٥٬٠٠٠ بطاقة')
     expect(formatMessage(EN, { count: 5000 }, 'en', 'latn')).toBe('5,000 cards')
   })
 
-  it('renders Arabic-Indic digits when, and only when, the stored preference is arab', () => {
+  it('renders Arabic-Indic digits for an explicit arab preference, in either language', () => {
     expect(formatMessage(AR, { count: 5000 }, 'ar', 'arab')).toBe('٥٬٠٠٠ بطاقة')
     expect(formatMessage(EN, { count: 5000 }, 'en', 'arab')).toBe('٥٬٠٠٠ cards')
   })
@@ -95,29 +96,37 @@ describe('the plural path is indistinguishable from the flat path', () => {
   })
 })
 
-describe('a non-number in a plural argument fails loudly (FMT-004 rule 3)', () => {
-  it('throws instead of printing the placeholder', () => {
-    // A pre-formatted string is the real case: a call site that formats before
-    // handing the count over cannot select a category, and today it renders "{count}".
-    expect(() => formatMessage(AR, { count: '5,000' }, 'ar', 'auto')).toThrow(
-      /needs a finite number/,
-    )
-    expect(() => formatMessage(EN, { count: '5,000' }, 'en', 'auto')).toThrow(
-      /needs a finite number/,
-    )
-    expect(() => formatMessage(EN, {}, 'en', 'auto')).toThrow(/needs a finite number/)
-    expect(() => formatMessage(EN, { count: Number.NaN }, 'en', 'auto')).toThrow(
-      /needs a finite number/,
-    )
-    // A number still renders.
-    expect(formatMessage(EN, { count: 3 }, 'en', 'auto')).toBe('3 cards')
+describe('a missing or non-number count renders a sentence instead of blanking a surface (#5891)', () => {
+  // This block used to assert a throw. The throw escaped during render, so the same payload left
+  // the Arabic page white while the English page rendered, and a course page with no recertification
+  // total proved it. The reader now gets the sentence without its figure, and the call site that
+  // knows the figure is missing can say so in words instead.
+  it('never throws, and never prints a placeholder, a NaN or a bare #', () => {
+    for (const [template, locale] of [
+      [AR, 'ar'],
+      [EN, 'en'],
+    ] as const) {
+      const odd: Record<string, string | number>[] = [{}, { count: Number.NaN }, { count: '5,000' }]
+      for (const params of odd) {
+        const out = formatMessage(template, params, locale, 'auto')
+        const where = JSON.stringify({ locale, params })
+        expect(typeof out).toBe('string')
+        expect(out.trim().length, where).toBeGreaterThan(0)
+        expect(out, where).not.toMatch(/NaN|undefined|\{count\}|#/)
+      }
+    }
   })
 
-  it('names the catalog key and the value, so a crash report says where to look', () => {
+  it('still renders the number when the count is a number', () => {
+    expect(formatMessage(EN, { count: 3 }, 'en', 'auto')).toBe('3 cards')
+    expect(formatMessage(AR, { count: 3 }, 'ar', 'auto')).toBe('٣ بطاقات')
+  })
+
+  it('renders a pre-formatted string count as a sentence without the figure', () => {
     const { t } = createTranslator('en')
-    const call = () => t('settings.language.preview.count', { count: '3' as unknown as number })
-    expect(call).toThrow(/in key settings\.language\.preview\.count/)
-    expect(call).toThrow(/got the string "3"/)
+    const out = t('settings.language.preview.count', { count: '3' as unknown as number })
+    expect(out.trim().length).toBeGreaterThan(0)
+    expect(out).not.toMatch(/NaN|\{count\}/)
   })
 })
 
@@ -127,8 +136,16 @@ describe('the print sheet numbers agree (the owner’s acceptance case)', () => 
     expect(arab.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
     expect(arab.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
 
+    // The default state of the product is `auto`, and for an Arabic reader auto follows the
+    // reader (#6352), so the sheet agrees with the explicit choice rather than with Latin.
     const auto = createTranslator('ar', CATALOGS, { numerals: 'auto' })
-    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('1')} من ${iso('2')}`)
-    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('8')} بطاقات`)
+    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
+    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
+
+    // An explicit Latin choice still wins over the reader's language, in both places, so the
+    // sheet keeps agreeing when a reader asks for Western digits.
+    const latn = createTranslator('ar', CATALOGS, { numerals: 'latn' })
+    expect(latn.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('1')} من ${iso('2')}`)
+    expect(latn.t('l11b.print.count', { count: 8 })).toBe(`${iso('8')} بطاقات`)
   })
 })

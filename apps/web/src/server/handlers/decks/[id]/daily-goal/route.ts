@@ -21,12 +21,14 @@ import {
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const goalSchema = z.object({ goal: z.number().int().min(0).max(2000).nullable() }).strict()
 
 const GOAL_HISTORY_DAYS = 28
 
-function deckCap(deckId: number): number | null {
+function deckCap(deckId: number, workspaceId: string | null): number | null {
+  requireDeckInWorkspace(deckId, workspaceId)
   const [row] = db
     .select({ cap: decks.maxReviewsPerDay })
     .from(decks)
@@ -36,17 +38,19 @@ function deckCap(deckId: number): number | null {
   return row?.cap ?? null
 }
 
-function deckExists(deckId: number): boolean {
+function deckExists(deckId: number, workspaceId: string | null): boolean {
   const [row] = db.select({ id: decks.id }).from(decks).where(eq(decks.id, deckId)).limit(1).all()
-  return Boolean(row)
+  if (!row) return false
+  requireDeckInWorkspace(deckId, workspaceId)
+  return true
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')
-  if (!deckExists(deckId)) throw new ApiError(404, 'deck not found')
+  if (!deckExists(deckId, principal.workspaceId)) throw new ApiError(404, 'deck not found')
 
   const offsetMinutes = Number(url.searchParams.get('offsetMinutes') ?? '0')
   const { dayStartIso, dayEndIso, dayKey } = localDayBoundsIso(
@@ -64,17 +68,17 @@ export const GET = withRoute(async (req: Request) => {
     dayKey,
     goal,
     done,
-    progress: dailyGoalProgress({ goal, done, cap: deckCap(deckId) }),
+    progress: dailyGoalProgress({ goal, done, cap: deckCap(deckId, principal.workspaceId) }),
     suggestion: suggestDailyGoal(history),
   })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')
-  if (!deckExists(deckId)) throw new ApiError(404, 'deck not found')
+  if (!deckExists(deckId, principal.workspaceId)) throw new ApiError(404, 'deck not found')
 
   const body = await readJson(req, goalSchema)
   const saved = setDeckDailyGoal(deckId, body.goal)
@@ -82,6 +86,6 @@ export const PUT = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     goal: saved.goal,
-    progress: dailyGoalProgress({ goal: saved.goal, done, cap: deckCap(deckId) }),
+    progress: dailyGoalProgress({ goal: saved.goal, done, cap: deckCap(deckId, principal.workspaceId) }),
   })
 })

@@ -248,7 +248,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
       >
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => previous && setAt(previous)}
           disabled={!previous}
           aria-label={t('l6.epub.previousChapter')}
@@ -260,7 +260,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => next && setAt(next)}
           disabled={!next}
           aria-label={t('l6.epub.nextChapter')}
@@ -269,7 +269,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setShowContents((v) => !v)}
           aria-expanded={showContents}
           data-testid="epub-contents-toggle"
@@ -381,7 +381,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                   <button
                     type="button"
                     onClick={() => void addHighlight()}
-                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
                     data-testid="epub-highlight"
                   >
                     <Highlighter className="h-4 w-4" aria-hidden />

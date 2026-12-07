@@ -128,6 +128,3 @@ export function removeSnapshot(publicId: string, slug: string | null, store?: Sn
 }
 
 /** A saved copy says so on its face: the live page can have changed since it was taken. */
-export function snapshotNotice(snapshot: SiteSnapshot): string {
-  return `snapshot:${snapshot.savedAt}`
-}

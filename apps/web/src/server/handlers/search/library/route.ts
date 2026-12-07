@@ -118,12 +118,17 @@ export const GET = withRoute(async (req: Request) => {
       indexState,
       documents: () => listSearchableDocuments({ workspaceId: sourceWorkspace }),
       highlights: () => listSearchableHighlights({ workspaceId: sourceWorkspace }),
+      // Scoped, not install-wide (#3413): the install workspace asks for its own ink, and a search
+      // in any other workspace is told ink was not searched rather than handed this one's.
       ink: () =>
-        inkSearchRepo.listSearchableInk().map((page) => ({
-          ...page,
-          title: page.ownerId,
-        })),
-      inkPagesUnrecognized: () => inkSearchRepo.inkPagesUnrecognized(),
+        inkSearchable
+          ? inkSearchRepo.listSearchableInk({ workspaceId: sourceWorkspace }).map((page) => ({
+              ...page,
+              title: page.ownerId,
+            }))
+          : [],
+      inkPagesUnrecognized: () =>
+        inkSearchable ? inkSearchRepo.inkPagesUnrecognized({ workspaceId: sourceWorkspace }) : 0,
       attachments: () =>
         workspaceId === '' ? [] : listAttachmentIndexRows({ workspaceId, siteId, includeTrash }),
       extras: searchSources.providers(),

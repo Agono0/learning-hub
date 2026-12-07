@@ -59,7 +59,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a shared course link is readable by whoever holds the token, before they have an account; the token is the only credential, and a withdrawn and an unknown link answer the same 404',
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/capture/mail/inbound':
-    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the per-address token plus the provider shared secret, both compared in constant time, and a refusal is a code with no content',
+    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the provider shared secret, compared in constant time (the per-address header only repeats the local part of the recipient and adds no credential), and a refusal is a code with no content',
   'capture/share-target':
     'PUBLIC_BY_DESIGN: the installed app shares into this route from the operating system, which posts multipart and cannot attach an Authorization header, and the app may be signed out at the moment of the share. It reads no session and answers no workspace or learner data: it writes only into a bounded temp handoff store and returns a redirect. The handoff id it mints is bound to a random owner cookie the response sets, and GET and DELETE refuse an id presented without it, so an id alone is not a capability',
   'api/f/[publicId]/submit':
@@ -138,7 +138,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/preferences':
-    'own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person\'s preferences',
+    "own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person's preferences",
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
@@ -181,6 +181,18 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device's own sync state",
   'api/review/practice':
     'per-capability: the handler calls requirePrincipal with content.read before it reads the card, which refuses a caller with no principal (401) and a principal that does not hold content.read (403 capability_missing); the answer is one card, read-only, and a key reaches it only through a page, row, deck, form or event scope',
+  'api/vault/history':
+    "per-capability: the handler calls requirePrincipal with vault.read before it reads a row, which refuses a caller with no principal (401) and a principal that does not hold vault.read (403 capability_missing); the answer is one item's version metadata and never a body, and the caller must hold a seat in the workspace the rows are keyed by",
+  'api/vault/history/body':
+    'per-capability: the handler calls requirePrincipal with vault.read before it reads the sealed body, which refuses a caller with no principal (401) and a principal that does not hold vault.read (403 capability_missing); the body is ciphertext the server cannot open, and the caller must hold a seat in the workspace the row is keyed by',
+  'api/vault/history/sync':
+    'per-capability: the handler calls requirePrincipal with vault.write before it writes a version, which refuses a caller with no principal (401) and a principal that does not hold vault.write (403 capability_missing); the count and the pin limit are applied by the store rather than taken from the request, and the caller must hold a seat in the workspace the rows are keyed by',
+  'api/vault/history/pin':
+    'per-capability: the handler calls requirePrincipal with vault.write before it pins, which refuses a caller with no principal (401) and a principal that does not hold vault.write (403 capability_missing); the pin limit is decided over the rows that exist, and the caller must hold a seat in the workspace they are keyed by',
+  'api/vault/history/limit':
+    "per-capability: the handler calls requirePrincipal with vault.write before it stores a count, which refuses a caller with no principal (401) and a principal that does not hold vault.write (403 capability_missing); the count is clamped to the range the vault rules allow and stored for the caller's own actor id, never for one named in the request",
+  'api/vault/history/delete':
+    'per-capability: the handler calls requirePrincipal with vault.write before it deletes, which refuses a caller with no principal (401) and a principal that does not hold vault.write (403 capability_missing); it deletes the versions of one item in the workspace the caller holds a seat in and touches nothing else',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

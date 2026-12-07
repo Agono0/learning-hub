@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   Badge,
@@ -155,7 +156,10 @@ export function MarketplaceDetail({
   const copy = offlineCopy((pageDir === 'rtl' ? 'ar' : 'en') as OfflineLang)
   const { toast } = useToast()
   const [data, setData] = useState<DetailResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // The read's own error, kept as it arrived: this surface only reads here, and the sentence it
+  // used to build was a write's (#3953). The callout below owns the copy; this is what says
+  // whether the read failed at all.
+  const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [dialog, setDialog] = useState<
     null | 'install' | 'update' | 'remove' | 'unpublish' | 'report'
@@ -164,7 +168,7 @@ export function MarketplaceDetail({
   const [reportNote, setReportNote] = useState('')
   // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
   const [mode, setMode] = useState<'light' | 'dark'>(() =>
-    typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
+    typeof window !== 'undefined' && readDeviceStorage('lh-theme') === 'dark'
       ? 'dark'
       : 'light',
   )
@@ -205,7 +209,7 @@ export function MarketplaceDetail({
         return
       }
       setOffline(down)
-      setError(writeFailureText(e, 'failure.what.change'))
+      setError(e)
     }
   }, [id])
 

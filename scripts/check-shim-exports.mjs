@@ -53,6 +53,14 @@ try {
       'A built-in that is not on the list is a hard error on purpose: add it there, and export the\n' +
       'names the graph imports from the shim (an `unavailable()` stub if a webview must never reach it).',
   )
+  // No diagnostics means the bundler never read the sources - a killed child, a missing binary, a
+  // failed spawn - and that is not a verdict about the tree. Exit 2 is the repo's "could not run",
+  // the shape #5853 settled for the backfill gate, so a kill cannot read as "the worker does not
+  // build" and send a reader looking for a broken import that does not exist.
+  if (!errors.length) {
+    console.error('[hub-worker] the check could not run: the bundle produced no diagnostics, so nothing was checked')
+    process.exit(2)
+  }
   process.exit(1)
 }
 

@@ -119,6 +119,26 @@ export function listPageTrash(
   })
 }
 
+/**
+ * PGS-004 rule 7: an admin sees every entry in the trash, a member sees the ones they deleted.
+ *
+ * `deletedBy` maps a deletion's root page id to the actor the page audit log recorded for its trash
+ * row. An entry with no recorded actor stays visible to everyone: it names nobody else, so hiding it
+ * would take a deletion away from the only person who could have made it, and every deletion made
+ * before the log row existed would vanish from a member's trash.
+ */
+export function pageTrashVisibleTo(
+  entries: readonly PageTrashEntry[],
+  who: { actorId: string; isAdmin: boolean },
+  deletedBy: ReadonlyMap<string, string | null> = new Map(),
+): PageTrashEntry[] {
+  if (who.isAdmin) return [...entries]
+  return entries.filter((entry) => {
+    const by = deletedBy.get(entry.rootId) ?? null
+    return by === null || by === who.actorId
+  })
+}
+
 /** The deletions the daily purge would take: past the window, or with a corrupt stamp. */
 export function expiredPageTrash(entries: readonly PageTrashEntry[]): PageTrashEntry[] {
   return entries.filter((e) => e.expired)
@@ -128,8 +148,17 @@ export interface TrashedPageNotice {
   pageId: string
   title: string
   deletedAt: number
-  daysLeft: number
-  expired: boolean
+  /**
+   * Whole days left before the purge, or null when the deletion has no trash row to read the
+   * window from. Null is not zero: zero says the window has run out, and nobody has said that.
+   */
+  daysLeft: number | null
+  /**
+   * Whether the purge would take this page, or null when there is no trash row for the deletion.
+   * A page is never reported expired on missing data: `expired` is the state that stops a restore,
+   * so guessing it is guessing against the reader.
+   */
+  expired: boolean | null
   /** The root to restore: a page deleted with a parent is restored by restoring that head. */
   restoreRootId: string
 }
@@ -137,6 +166,11 @@ export interface TrashedPageNotice {
 /**
  * What a link to a trashed page resolves to (rule 4): a notice with the way back, not a broken
  * link. Null when the page is live or not in the workspace, so the caller's own not-found stands.
+ *
+ * A deleted page can carry no deletion operation id, and `listPageTrash` skips those, so the
+ * window cannot be read: `daysLeft` and `expired` are null and the notice says it cannot tell.
+ * The write paths always stamp an id (the schema's two columns are nullable and unpaired, so a row
+ * written elsewhere need not), and a page whose operation row is gone lands here too.
  */
 export function trashedPageNotice(
   pages: PageMap,
@@ -154,8 +188,8 @@ export function trashedPageNotice(
     pageId: page.id,
     title: page.title,
     deletedAt: page.deletedAt,
-    daysLeft: entry?.daysLeft ?? 0,
-    expired: entry?.expired ?? true,
+    daysLeft: entry ? entry.daysLeft : null,
+    expired: entry ? entry.expired : null,
     restoreRootId: entry?.rootId ?? page.id,
   }
 }

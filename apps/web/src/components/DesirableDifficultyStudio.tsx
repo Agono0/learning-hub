@@ -49,6 +49,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface DesirableDifficultyStudioProps {
   initialChallenges?: Record<string, GenerativeChallengeItem>
@@ -220,10 +222,10 @@ export function DesirableDifficultyStudio({
   // Copy FSRS cards JSON
   const handleCopyCardsJSON = async () => {
     hapticMedium()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
       return
     }
     setCopyStatus('Copied JSON to clipboard!')
@@ -661,15 +663,7 @@ export function DesirableDifficultyStudio({
                       <div
                         role="button"
                         tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            e.currentTarget.click()
-                          }
-                        }}
                         key={id}
-                        role="button"
-                        tabIndex={0}
                         aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
                         className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                         style={{

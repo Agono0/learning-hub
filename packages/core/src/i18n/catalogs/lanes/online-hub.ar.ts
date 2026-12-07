@@ -36,19 +36,19 @@ export const ar: Record<string, string> = {
   'online.hub.raid.dmg': '+{n} ضرر',
 
   'online.hub.library.subtitle':
-    'اكتشف حزمًا منتقاة من المجتمع ودورات LHCF ونزّلها وشاركها باستيراد بنقرة واحدة.',
+    'اكتشف مجموعات منتقاة من المجتمع ودورات LHCF ونزّلها وشاركها باستيراد بنقرة واحدة.',
   'online.hub.library.search.label': 'ابحث في المكتبة',
   'online.hub.library.search.placeholder': 'ابحث بالعنوان أو المادة أو الوسم...',
   'online.hub.library.filter.label': 'تصفية النوع',
   'online.hub.library.filter.all': 'كل المواد',
-  'online.hub.library.filter.deck': 'حزم البطاقات',
+  'online.hub.library.filter.deck': 'مجموعات البطاقات',
   'online.hub.library.filter.course': 'مناهج ودورات LHCF',
   'online.hub.library.unavailable.title': 'المكتبة غير متاحة',
   'online.hub.library.unavailable.body':
     'تعذر الوصول إلى مكتبة المجتمع. جرّب تضييق البحث أو عد لاحقًا.',
   'online.hub.library.empty.title': 'لا شيء في المكتبة بعد',
   'online.hub.library.empty.body':
-    'لا توجد مواد مجتمعية مطابقة. امسح البحث أو شارك حزمتك من لوحة المشاركة.',
+    'لا توجد مواد مجتمعية مطابقة. امسح البحث أو شارك مجموعتك من لوحة المشاركة.',
   'online.hub.library.imported': 'تم الاستيراد!',
   'online.hub.library.import': 'استورد إلى المكتبة',
   'online.hub.library.noDescription': 'لا يوجد وصف.',
@@ -118,6 +118,14 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.publish.field.licence': 'الترخيص',
   'online.hub.library.panel.publish.callout': 'النشر',
   'online.hub.library.panel.publish.refused': 'تم رفض النشر.',
+  'online.hub.library.panel.publish.refused.register':
+    'هذا الجهاز غير مسجّل في الخادم الأونلاين. سجّله من صفحة الهوية ثم انشر مرة أخرى.',
+  'online.hub.library.panel.publish.refused.unverified':
+    'الخادم الأونلاين غير مهيّأ للنشر الموثّق بعد.',
+  'online.hub.library.panel.publish.refused.signature':
+    'رفض الخادم الأونلاين توقيع هذا الجهاز.',
+  'online.hub.library.panel.publish.refused.closed':
+    'مكتبة الأونلاين مغلقة الآن. جرّب مرة أخرى لاحقًا.',
   'online.hub.library.panel.publish.savedLocal':
     'تم الحفظ كنسخة محلية. العنصر المحفوظ الحقوق لا يُرفع أبدًا.',
   'online.hub.library.panel.publish.localOnly':

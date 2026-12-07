@@ -1,0 +1,340 @@
+/**
+ * land-ready has to tell "this tree is wrong" apart from "this check could not run", and treat the
+ * second as a refusal. It did not always: a generator that died on a missing module read as a
+ * generator that found nothing, and a landing went to main behind it.
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, cpSync, symlinkSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+
+/** A throwaway repo with land-ready in it, one planted generator, and a one-file change. */
+function plantedRepo(generatorSource) {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  // The runner imports its own helpers; a planted repo without them dies before checking anything.
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  // It also refuses before checking anything when typescript is absent, so borrow the real one.
+  try {
+    symlinkSync(join(here, '..', 'node_modules'), join(root, 'node_modules'), 'dir')
+  } catch {
+    // A box without node_modules will fail these tests loudly on the typescript message instead.
+  }
+  writeFileSync(join(root, 'scripts/gen-lane-catalogs.mjs'), generatorSource)
+  writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 1\n')
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  git('add', '-A')
+  git('commit', '-qm', 'base')
+  const base = git('rev-parse', 'HEAD').trim()
+  writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 2\n')
+  git('add', '-A')
+  git('commit', '-qm', 'change')
+  return { root, base }
+}
+
+function landReady({ root, base }) {
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base],
+    { cwd: root, encoding: 'utf8' },
+  )
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+test('a generator that cannot start is a refusal, and the reason is in the output', () => {
+  const repo = plantedRepo("import absent from './this-module-does-not-exist.mjs'\n")
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'land-ready must refuse a check that could not run')
+  assert.match(output, /lane catalogs:/, 'the failing generator is named')
+  assert.match(output, /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/, 'the reason is quoted, not swallowed')
+})
+
+/**
+ * The two failure modes have to read differently, because they mean different things: a generator
+ * that could not run says nothing about the tree, and a generator that ran and found something is
+ * the whole reason to stop. `land-ready` labelled every non-zero "the crash, not a verdict on the
+ * tree", so a real finding on #6283 was read twice as a resolver problem.
+ */
+test('a finding reads as a finding, not as a crash', () => {
+  const repo = plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n")
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0)
+  const line = output.split('\n').find((candidate) => candidate.includes('lane catalogs:')) ?? ''
+  assert.match(line, /lane catalogs: findings: .*8 reachable lane\(s\)/, output)
+  // Scoped to this generator: a planted repo has no check:direction or check:scope-order, so other
+  // lines legitimately say could-not-run.
+  assert.doesNotMatch(line, /could not run|not a verdict on the tree/, `a finding must not be called a crash:\n${line}`)
+})
+
+test('the could-not-run message and the finding message are different text', () => {
+  const broken = landReady(plantedRepo("import absent from './this-module-does-not-exist.mjs'\n"))
+  const found = landReady(
+    plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n"),
+  )
+  const brokenLine = broken.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  const foundLine = found.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  assert.ok(brokenLine && foundLine, 'both runs have to name the generator')
+  assert.notEqual(brokenLine, foundLine, 'the two failure modes must not print the same message')
+  assert.match(brokenLine, /could not run: .* - this is not a verdict on the tree/)
+  assert.match(foundLine, /findings: /)
+})
+
+test('a generator that takes the exit-2 contract is could-not-run, whatever it printed', () => {
+  const repo = plantedRepo("console.error('the surface graph has no entry for apps/web/app/x')\nprocess.exit(2)\n")
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0)
+  assert.match(output, /lane catalogs: could not run: the surface graph has no entry/, output)
+  assert.match(output, /this is not a verdict on the tree/, output)
+})
+
+test('a tree that does not build is a refusal, named as a build failure', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  // The compile check is the worker bundle; a planted one that fails is a tree that does not build.
+  writeFileSync(
+    join(repo.root, 'scripts/build-hub-worker.mjs'),
+    "console.error('[hub-worker] bundle failed with 1 error(s)')\nconsole.error('  - No matching export in worker.ts for import panel')\nprocess.exit(1)\n",
+  )
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a tree that does not build must be refused')
+  assert.match(output, /land-ready: build: FAIL \(the tree does not build/, output)
+  assert.match(output, /land-ready: FAIL build: /, 'the failure has to name the build step')
+  assert.match(output, /No matching export/, 'the reason from the bundler is quoted, not swallowed')
+})
+
+test('a tree with no compile check is could-not-run, never clean', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.match(output, /land-ready: build: COULD-NOT-RUN/, output)
+  assert.doesNotMatch(output, /land-ready: ok - nothing this landing would push/, 'an absent compile check is not a clean tree')
+})
+
+test('a generator that is current does not fail that step', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.doesNotMatch(output, /lane catalogs:/, 'a passing generator is not reported as a failure')
+})
+
+/**
+ * A branch rebuilt from a stale copy deletes work already on main, and git records it as a normal
+ * deletion: #6157 dropped 395 lines from a db test file that way with its base current to the
+ * minute, so "is my base behind" would have passed it. These cases hold the signal that does work:
+ * the removed lines, blamed at the merge base.
+ */
+function deletionRepo({ ageDays = 0, cases_ = 24 } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-del-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/db/tests'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (args, env) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  const cases = Array.from({ length: cases_ }, (_, i) => `it('case ${i}', () => {})`).join('\n')
+  const testFile = join(root, 'packages/db/tests/example.test.ts')
+  writeFileSync(testFile, `import { it } from 'vitest'\n${cases}\n`)
+  const when = new Date(Date.now() - ageDays * 86_400_000).toISOString()
+  git(['add', '-A'])
+  git(['commit', '-qm', 'add the cases'], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when })
+  const adding = git(['rev-parse', 'HEAD']).trim()
+  // The branch is cut here, so its base already holds the cases - which is the whole point: the base
+  // is current and the file was still rebuilt from an older copy.
+  const base = adding
+
+  writeFileSync(testFile, `import { it } from 'vitest'\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'rebuild from an older copy'])
+  return { root, base, adding: adding.slice(0, 7) }
+}
+
+function deletionsOnly(repo, prBody) {
+  const args = [join(repo.root, 'scripts', 'check-land-ready.mjs'), '--root', repo.root, '--base', repo.base, '--deletions-only']
+  if (prBody !== undefined) {
+    const path = join(repo.root, 'pr-body.md')
+    writeFileSync(path, prBody)
+    args.push('--pr-body', path)
+  }
+  const result = spawnSync(process.execPath, args, { cwd: repo.root, encoding: 'utf8' })
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+test('a branch that deletes lines added minutes ago is refused, and the commit is named', () => {
+  const repo = deletionRepo()
+  const { status, output } = deletionsOnly(repo)
+  assert.notEqual(status, 0, 'this is a refusal, not a note')
+  assert.match(output, new RegExp(`deletes 24 line\\(s\\) of packages/db/tests/example.test.ts that ${repo.adding}`))
+  assert.match(output, /add the cases/, 'the subject is quoted so a reader knows what is being undone')
+  assert.match(output, /minute\(s\) ago|hour\(s\) ago/, 'the age is stated')
+})
+
+test('the same deletion passes when the PR body names the commit it reverts', () => {
+  const repo = deletionRepo()
+  const { status, output } = deletionsOnly(repo, `This reverts ${repo.adding} on purpose.\n`)
+  assert.equal(status, 0, 'a stated revert lands')
+  assert.match(output, /deletions: .*the PR body names/)
+})
+
+test('a test block that disappears is reported even when the deletion is stated', () => {
+  const repo = deletionRepo()
+  const { output } = deletionsOnly(repo, `This reverts ${repo.adding} on purpose.\n`)
+  assert.match(output, /test cases: packages\/db\/tests\/example\.test\.ts loses 24 case\(s\)/)
+})
+
+test('lines that landed before the window are not refused', () => {
+  const repo = deletionRepo({ ageDays: 3 })
+  const { status, output } = deletionsOnly(repo)
+  assert.equal(status, 0, 'three-day-old lines are fair game')
+  assert.doesNotMatch(output, /deletes 24 line/)
+})
+
+test('a line or two of recent churn is a note, not a refusal', () => {
+  const repo = deletionRepo({ cases_: 3 })
+  const { status, output } = deletionsOnly(repo)
+  assert.equal(status, 0, 'ordinary churn on a file another lane touched is not a refusal')
+  assert.match(output, /below the 20-line refusal threshold, so this is a note/)
+})
+
+test('a file that replaces recent lines with as many of its own is a note, not a refusal', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-rewrite-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/core'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  const target = join(root, 'packages/core/restore.ts')
+  const block = (tag) => Array.from({ length: 30 }, (_, i) => `export const ${tag}${i} = ${i}`).join('\n')
+  writeFileSync(target, `${block('old')}\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'the recent work'])
+  const base = git(['rev-parse', 'HEAD']).trim()
+
+  // The branch replaces the block with its own, adding as many lines as it removes.
+  writeFileSync(target, `${block('next')}\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'rewrite the block'])
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base, '--deletions-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, 'a rewrite is not the loss this guard is for')
+  assert.match(output, /were replaced, not dropped/)
+  assert.match(output, /adds at least as many lines as it removes/)
+})
+
+test('a generated file this branch carries is reported when the base regenerated it too', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-generated-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/core'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  writeFileSync(
+    join(root, 'scripts/generated-paths.json'),
+    JSON.stringify({
+      files: [{ path: 'packages/core/generated.json', generator: 'scripts/gen-thing.mjs' }],
+    }),
+  )
+  const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  const target = join(root, 'packages/core/generated.json')
+  const rows = (tag, count) => JSON.stringify(Array.from({ length: count }, (_, i) => `${tag}${i}`), null, 2)
+
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  writeFileSync(target, rows('first', 30))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'branch point'])
+  git(['branch', '-M', 'work'])
+
+  // main regenerates the same file after the branch point
+  git(['checkout', '-qb', 'main'])
+  writeFileSync(target, rows('regenerated', 40))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'regenerate the file'])
+  const regeneratedBy = git(['rev-parse', '--short', 'HEAD']).trim()
+
+  // the branch carries its own, shorter copy - a regeneration, not a loss
+  git(['checkout', '-q', 'work'])
+  writeFileSync(target, rows('mine', 10))
+  git(['add', '-A'])
+  git(['commit', '-qm', 'my own regeneration'])
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--deletions-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, 'a regenerated file is never refused on its line count')
+  assert.match(output, /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/)
+  assert.match(output, new RegExp(`would undo ${regeneratedBy}`))
+  assert.doesNotMatch(output, /FAIL/)
+})
+
+test('a branch behind the base is judged on its own commits, not on the base\'s', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-fork-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 1\n')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 1\n')
+  git('add', '-A')
+  git('commit', '-qm', 'branch point')
+  git('branch', '-M', 'work')
+
+  // main moves on, editing a file this branch never opens
+  git('checkout', '-qb', 'main')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 2\nexport const c = 3\n')
+  git('add', '-A')
+  git('commit', '-qm', 'main edits its own file')
+
+  // the branch edits its own file, without merging main in
+  git('checkout', '-q', 'work')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 2\n')
+  git('add', '-A')
+  git('commit', '-qm', 'the branch change')
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--touched-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, output)
+  assert.match(output, /apps\/web\/mine\.ts/, 'the branch\'s own change is in the touched list')
+  assert.doesNotMatch(
+    output,
+    /apps\/web\/theirs\.ts/,
+    'a file only main touched is not this landing\'s work, so it must not be checked',
+  )
+})

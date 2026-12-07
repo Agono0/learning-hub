@@ -10,7 +10,7 @@
  * refused), duplicate (already installed here, with a link to the copy), view-only (nothing can
  * be installed, so the only action is to close).
  */
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button, Callout } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
@@ -53,6 +53,13 @@ export interface InstallSheetProps {
   onConfirm: () => void
   onCancel: () => void
   onOpenExisting?: (id: string) => void
+  /**
+   * What the reader is about to apply, drawn before the Install button. A template decides the look of
+   * every page in the workspace and this sheet is the last screen before that happens, so the caller
+   * renders the template here rather than describing it (#2584). The node carries its own heading and
+   * words, so this sheet adds no copy of its own.
+   */
+  preview?: ReactNode
   t: T
 }
 
@@ -71,6 +78,7 @@ export function InstallSheet({
   onConfirm,
   onCancel,
   onOpenExisting,
+  preview,
   t,
 }: InstallSheetProps) {
   const headingId = useId()
@@ -162,6 +170,8 @@ export function InstallSheet({
           t={t}
         />
       )}
+
+      {preview}
 
       {updateApp && (
         <div data-testid="install-update-app">

@@ -7,17 +7,11 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import {
-  LOCAL_LEARNER,
-  courseRecords,
-  deleteCourse,
-  exportCurriculum,
-  getCourseOverview,
-  importCurriculum,
-  listCourses,
-  lifecycleOf,
-  listCoursePrerequisites,
-} from '@learning-hub/db'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
+import { listCoursePrerequisites } from '@learning-hub/db/repos/course-dependencies'
+import { deleteCourse, exportCurriculum, importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { getCourseOverview, listCourses } from '@learning-hub/db/repos/learning'
+import { courseRecords, lifecycleOf } from '@learning-hub/db/repos/lifecycle'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { lhcfCourseSchema, lhcfStats } from '@learning-hub/core/curriculum'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
@@ -50,7 +44,7 @@ async function listCatalog(_req: IncomingMessage, res: ServerResponse): Promise<
  */
 async function postImport(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const course = await readJson(req, lhcfCourseSchema)
-  const report = importCurriculum(course)
+  const report = importCurriculum({ workspaceId: null }, course)
   sendJson(res, 200, {
     ok: true,
     slug: course.slug,
@@ -99,7 +93,8 @@ async function postDeleteCourse(
   const guard = deleteGuard(courseRecords(q.id))
   if (!guard.ok)
     throw new ApiError(409, guard.code, { reasons: guard.reasons, summary: guard.summary })
-  // false → 404: the course never existed (or was already deleted).
+  // Deleted between the lifecycle read above and this call: a conflict, not a missing course.
+  // The 404 for an id that names nothing already ran; reaching here means it existed a moment ago.
   if (!deleteCourse(q.id)) throw new ApiError(409, 'course_changed')
   sendJson(res, 200, { ok: true, summary: guard.summary, line: guard.line })
 }

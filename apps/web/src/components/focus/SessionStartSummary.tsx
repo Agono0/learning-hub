@@ -20,7 +20,12 @@ import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Play } from 'lucide-react'
 import { Toggle } from '@/ui/Toggle'
-import { BREAK_INTERVALS_MIN, BREAK_LENGTHS_MIN, COUNTDOWN_OPTIONS, type SessionDraft } from '@learning-hub/core/focus/session'
+import {
+  BREAK_INTERVALS_MIN,
+  BREAK_LENGTHS_MIN,
+  COUNTDOWN_OPTIONS,
+  type SessionDraft,
+} from '@learning-hub/core/focus/session'
 import { summaryKey } from '@learning-hub/core/notifications/dnd'
 import {
   SUMMARY_LINE_ORDER,
@@ -38,6 +43,8 @@ interface Props {
   /** Current soundscape summary for the sound line. */
   soundSummary?: string
   onChange(next: SessionDraft): void
+  /** Keeps the page's own task state in step with the field, so the legacy start carries it. */
+  onTask?(task: string): void
   onStart(): void
   starting: boolean
   locale: string
@@ -48,6 +55,7 @@ export function SessionStartSummary({
   sceneName,
   soundSummary,
   onChange,
+  onTask,
   onStart,
   starting,
   locale,
@@ -178,6 +186,20 @@ export function SessionStartSummary({
           <Play className="h-4 w-4" aria-hidden="true" />
           {starting ? t('focus.summary.starting') : t('focus.summary.start')}
         </button>
+
+        {/* The one thing the block is for sits with the Start it feeds, not in a panel below it
+            (#2256). It stays after the button in DOM order so Start is still the first focusable
+            control (rule 5), and takes the visual slot just above it with `order`. */}
+        <input
+          className="input order-[9998] w-full"
+          placeholder={t('focPhone.draft.taskPlaceholder')}
+          aria-label={t('focPhone.draft.taskPlaceholder')}
+          value={draft.taskLabel ?? ''}
+          onChange={(e) => {
+            onChange({ ...draft, taskLabel: e.target.value || undefined })
+            onTask?.(e.target.value)
+          }}
+        />
 
         <ul className="order-first mb-3 space-y-2 text-sm">
           {SUMMARY_LINE_ORDER.map((id) => (

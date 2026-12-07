@@ -58,6 +58,45 @@ const CHIP: Record<StatusColor, string> = {
     'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200',
 }
 
+/**
+ * Wire codes are not copy keys (#6097).
+ *
+ * The routes answer a refusal with a machine code and this panel used to build the key out of it,
+ * by joining the error family to the code. Two spellings then had to be one: any code the catalog does not hold
+ * rendered as nothing at all, and every key had to be named the way a code is. They are different
+ * things - a code is a wire contract shared with every client, a key is copy - so the mapping is
+ * written down here, and a code missing from it falls back to the generic line instead of silence.
+ *
+ * `invalid_body` and `invalid_json` are the shared codes `readJson` answers with
+ * (`packages/core/src/platform-server/http.ts:141-142`), and they keep their underscores on the
+ * wire while their keys follow the family's hyphens.
+ */
+const ERROR_KEY: Record<string, string> = {
+  'not-found': 'workflow.error.not-found',
+  'unknown-status': 'workflow.error.unknown-status',
+  'review-open': 'workflow.error.review-open',
+  'already-open': 'workflow.error.already-open',
+  'not-reviewer': 'workflow.error.not-reviewer',
+  'not-author': 'workflow.error.not-author',
+  closed: 'workflow.error.closed',
+  'comment-too-long': 'workflow.error.comment-too-long',
+  'bad-interval': 'workflow.error.bad-interval',
+  'bad-days': 'workflow.error.bad-days',
+  'no-reviewers': 'workflow.error.no-reviewers',
+  'too-many-reviewers': 'workflow.error.too-many-reviewers',
+  'duplicate-reviewer': 'workflow.error.duplicate-reviewer',
+  'bad-reviewer': 'workflow.error.bad-reviewer',
+  'note-too-long': 'workflow.error.note-too-long',
+  'bad-due-date': 'workflow.error.bad-due-date',
+  invalid_body: 'workflow.error.invalid-body',
+  invalid_json: 'workflow.error.invalid-json',
+}
+
+/** The sentence for a refusal: its own when the panel knows the code, the generic line otherwise. */
+export function workflowErrorKey(code: string | undefined): string {
+  return (code ? ERROR_KEY[code] : undefined) ?? 'workflow.error.generic'
+}
+
 const BUTTON =
   'rounded-lg border border-neutral-300 px-2.5 py-1 text-xs hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-600 dark:hover:bg-neutral-800'
 
@@ -111,7 +150,7 @@ export function PageWorkflow({
       await load()
     } catch (err) {
       const code = err instanceof HubApiError ? err.code : undefined
-      setMessage(code ? t(`workflow.error.${code}`) : t('workflow.error.generic'))
+      setMessage(t(workflowErrorKey(code)))
     }
   }
 

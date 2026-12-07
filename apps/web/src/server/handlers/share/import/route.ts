@@ -6,7 +6,7 @@
  * through the LHCF parser (parseCurriculum). Any invalid item rejects the whole
  * import with 422 and path-addressed errors — nothing is half-imported.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   decodeShareString,
@@ -23,6 +23,7 @@ import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
 /** A shared deck is text; 16 MiB is far above any real share and well below the .apkg path. */
 const MAX_SHARE_IMPORT_BODY_BYTES = 16 * 1024 * 1024
@@ -33,7 +34,7 @@ const importPayloadSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importPayloadSchema, { maxBytes: MAX_SHARE_IMPORT_BODY_BYTES })
 
   let envelope: ShareEnvelope
@@ -77,10 +78,18 @@ export const POST = withRoute(async (req: Request) => {
       let finalDeckName = envelope.metadata.title
       if (!targetDeckId) {
         let deckName = envelope.metadata.title
-        const existing = tx.select().from(decks).where(eq(decks.name, deckName)).get()
+        const existing = tx
+          .select()
+          .from(decks)
+          .where(and(eq(decks.name, deckName), sameDeckWorkspace(principal.workspaceId)))
+          .get()
         if (existing) {
           deckName = `${deckName} (Imported)`
-          const existing2 = tx.select().from(decks).where(eq(decks.name, deckName)).get()
+          const existing2 = tx
+            .select()
+            .from(decks)
+            .where(and(eq(decks.name, deckName), sameDeckWorkspace(principal.workspaceId)))
+            .get()
           if (existing2) {
             deckName = `${deckName} ${Date.now()}`
           }
@@ -90,6 +99,7 @@ export const POST = withRoute(async (req: Request) => {
         const [newDeck] = tx
           .insert(decks)
           .values({
+            workspaceId: principal.workspaceId,
             name: deckName,
             description: envelope.metadata.description,
             createdAt: nowIso,
@@ -162,7 +172,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const report = importCurriculum(parsed.course)
+  const report = importCurriculum({ workspaceId: null }, parsed.course)
   return Response.json({
     ok: true,
     type: 'course',

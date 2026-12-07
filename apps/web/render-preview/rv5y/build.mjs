@@ -14,6 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fixturesFor } from './fixtures.mjs'
+import { RESOLVE_EXTENSIONS } from '../bundle-contract.mjs'
 
 const here = import.meta.dirname
 const preview = path.resolve(here, '..')
@@ -33,7 +34,6 @@ const args = Object.fromEntries(
 const SURFACES = {
   reading: { file: 'app/reading/page.tsx', name: 'Page', kind: 'default' },
   highlights: { file: 'app/reading/highlights/page.tsx', name: 'Page', kind: 'default' },
-  tools: { file: 'app/reading/tools/page.tsx', name: 'Page', kind: 'default' },
   book: {
     file: 'app/reading/book/[id]/ReaderBookRoute.tsx',
     name: 'ReaderBookRoute',
@@ -112,6 +112,7 @@ function bundle(key, entry) {
     '--external:url',
     '--external:better-sqlite3',
     '--loader:.svg=dataurl',
+    `--resolve-extensions=${RESOLVE_EXTENSIONS.join(',')}`,
     '--log-level=error',
   ]
   execFileSync(path.join(repo, 'node_modules', '.bin', 'esbuild'), cmd, {

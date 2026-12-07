@@ -9,12 +9,13 @@
  * affects coins or scheduling.
  */
 import { formatAppPercent } from '@/lib/format'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Medal } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n'
 import { Badge, Panel, ProgressBar, Skeleton } from '@/ui'
 import { createAppTranslator } from '@/lib/app-translator'
 import { apiGet } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BestEntry {
@@ -124,29 +125,41 @@ export function heatmapWeeks(
 export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): React.ReactElement {
   const t = useAppTranslator()
   const [data, setData] = useState<ProgressPayload | null>(null)
-  const [failed, setFailed] = useState(false)
+  // A read that failed is not an empty panel. It used to draw nothing at all: the rank, the streak
+  // and the heatmap simply were not there, with no sentence and no way to ask again (#2854 class A).
+  const [failure, setFailure] = useState<unknown>(null)
+
+  // The retry calls this directly. A counter in the effect's dependencies was a dependency the
+  // effect never read, which the hooks gate reports as "more dependencies than necessary".
+  const load = useCallback(async () => {
+    setFailure(null)
+    try {
+      setData(
+        await apiGet<ProgressPayload>('/api/arena/progress', {
+          days: 84,
+          tzOffset: new Date().getTimezoneOffset(),
+        }),
+      )
+    } catch (error) {
+      setFailure(error)
+    }
+  }, [])
 
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
-    let live = true
-    setFailed(false)
-    apiGet<ProgressPayload>('/api/arena/progress', {
-      days: 84,
-      tzOffset: new Date().getTimezoneOffset(),
-    })
-      .then((d) => {
-        if (live) setData(d)
-      })
-      .catch(() => {
-        if (live) setFailed(true)
-      })
-    return () => {
-      live = false
-    }
-  }, [refreshKey])
+    void load()
+  }, [refreshKey, load])
 
-  if (failed) return <></>
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what={t.t('arena.progress.title')}
+        onRetry={() => void load()}
+      />
+    )
+  }
   if (!data) return <Skeleton className="h-28 w-full" />
 
   const weeks = heatmapWeeks(data.heatmap.days)

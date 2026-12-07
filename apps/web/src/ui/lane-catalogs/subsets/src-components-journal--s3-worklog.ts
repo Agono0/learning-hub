@@ -15,5 +15,7 @@ registerLaneCatalogs({
     "worklog.history.title": "Journal history",
     "worklog.history.wins": "Saved small wins",
     "worklog.history.worry": "Saved worry text",
+    "worklog.sessions.editedAfterWindow": "Edited after the 7-day window",
+    "worklog.sessions.empty": "No focus sessions yet. Start one from a scene, or log one above.",
   },
 })

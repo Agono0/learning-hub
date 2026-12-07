@@ -20,7 +20,7 @@ describe('plural messages (FMT-004, FMT-007)', () => {
 
   it('renders all six Arabic categories and exact matches', () => {
     const out = [0, 1, 2, 3, 11, 100].map((n) => formatMessage(AR_FULL, { n }, 'ar'))
-    expect(out).toEqual(['لا عناصر', 'عنصر واحد', 'عنصران', '3 عناصر', '11 عنصرًا', '100 عنصر'])
+    expect(out).toEqual(['لا عناصر', 'عنصر واحد', 'عنصران', '٣ عناصر', '١١ عنصرًا', '١٠٠ عنصر'])
     expect(formatMessage('{n, plural, =0 {none} one {one} other {many}}', { n: 0 }, 'en')).toBe(
       'none',
     )

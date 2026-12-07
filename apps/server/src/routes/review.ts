@@ -6,11 +6,8 @@
 import { and, asc, desc, eq, lte, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cards,
-  executeReview,
-  executeBatchReview,
   getDeckSummaries,
   getDueCardCount,
   getDueForecast,
@@ -18,9 +15,12 @@ import {
   getStreakRow,
   getTodayReviewTallies,
   getTrueRetention,
-  ReviewPayload,
-} from '@learning-hub/db'
-import { dayKey, Grade } from '@learning-hub/core'
+} from '@learning-hub/db/repos/stats'
+import { executeReview, executeBatchReview, ReviewPayload } from '@learning-hub/db/review-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { dayKey } from '@learning-hub/core/streaks'
+import { Grade } from '@learning-hub/core/types'
+import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
@@ -34,10 +34,10 @@ const reviewItemSchema = z.object({
   grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   confidence: z.union([z.literal(0), z.literal(1)]).optional(),
   timeMs: z.number().min(0).optional(),
-  today: z
-    .string()
-    .refine((v) => !Number.isNaN(Date.parse(v)), 'today must be an ISO date string')
-    .optional(),
+  // The server decides when the review happened; the client only says where it is (#5653, #5654).
+  // `today` used to be accepted here and a far-future value froze the streak until 2099 and minted
+  // a ~4e12 revlog id; the engine now refuses an out-of-window date and no route offers one.
+  tzOffset: tzOffsetValueSchema.optional(),
 })
 
 const reviewBodySchema = reviewItemSchema
@@ -104,7 +104,7 @@ async function postReview(req: IncomingMessage, res: ServerResponse): Promise<vo
     grade: body.grade as Grade,
     confidence: body.confidence,
     timeMs: body.timeMs,
-    today: body.today,
+    zoneOffsetMinutes: body.tzOffset,
   }
   // One atomic, collision-safe engine call: cards + revlog + XP + streak + Elo/BKT.
   // CardNotFoundError → 404, ValidationError → 400 via sendError.
@@ -112,7 +112,7 @@ async function postReview(req: IncomingMessage, res: ServerResponse): Promise<vo
   sendJson(res, 200, {
     ok: true,
     ...reviewSummary(result),
-    day: dayKey(body.today ? new Date(body.today) : new Date()),
+    day: dayKey(new Date(), body.tzOffset ?? 0),
   })
 }
 
@@ -125,7 +125,7 @@ async function postReviewBatch(req: IncomingMessage, res: ServerResponse): Promi
     grade: r.grade as Grade,
     confidence: r.confidence,
     timeMs: r.timeMs,
-    today: r.today,
+    zoneOffsetMinutes: r.tzOffset,
   }))
   const results = await executeBatchReview(payloads)
   sendJson(res, 200, { ok: true, results: results.map(reviewSummary) })

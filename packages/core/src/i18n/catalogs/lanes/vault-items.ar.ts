@@ -51,8 +51,11 @@ export const ar: Record<VaultItemsKey, string> = {
     'الاحتفاظ بآخر {n, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.limitRange':
     'اختر بين {min, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} و{max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
+  'vaultitems.history.limitAccept':
+    'الاحتفاظ بـ {n, plural, zero {صفر نسخ} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.dropped': 'حُذفت نسخة قديمة لتتسع الأحدث',
   'vaultitems.history.pinned': 'مثبّتة، فلا يحذفها العدّ',
+  'vaultitems.history.pinAction': 'تثبيت هذه النسخة',
   'vaultitems.history.pinLimit':
     'يمكنك تثبيت {max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} كحد أقصى',
   'vaultitems.history.quota':
@@ -64,6 +67,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.history.noAccess': 'لا يمكنك رؤية هذا العنصر',
   'vaultitems.history.unavailable': 'ليست على هذا الجهاز بعد',
   'vaultitems.history.queued': 'ستُنزَّل عند عودتك إلى الاتصال',
+  'vaultitems.history.localOnly': 'لم يجب الخادم، فهذه النسخة المحفوظة على هذا الجهاز',
   'vaultitems.history.badSignature': 'توقيع هذه النسخة لا يطابق، فمؤلفها غير موثّق',
   'vaultitems.history.formerMember': 'عضو سابق',
   'vaultitems.history.limit.dropped': 'النسخة التي حذفها العدّ ذهبت ولا سبيل إلى إرجاعها.',

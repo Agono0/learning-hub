@@ -22,7 +22,7 @@ beforeAll(async () => {
   const { createMigrationContext } = await import('../../../packages/db/src/migrations/runner')
   await db.initDb({ path: process.env.LEARNING_HUB_DB })
   inkRegionsMigration.up(createMigrationContext(db.getRawDb()))
-  noteId = String(db.createNote({ title: 'Membrane' }).note.id)
+  noteId = String(db.createNote({ workspaceId: null }, { title: 'Membrane' }).note.id)
   db.inkRepo.savePageChecked({
     ownerType: 'page',
     ownerId: 'ink-main',
@@ -131,7 +131,7 @@ describe('deleting a note prunes its region links (ZNE-005 rule 2, S6-W)', () =>
   it('drops the link at delete time, on the notes route', async () => {
     const db = await import('@learning-hub/db')
     const N = await import('@/server/handlers/notes/[id]/route')
-    const doomed = String(db.createNote({ title: 'Doomed' }).note.id)
+    const doomed = String(db.createNote({ workspaceId: null }, { title: 'Doomed' }).note.id)
     await put('del-1', 'Linked region')
     const link = await R.POST(
       req('POST', { action: 'link', id: 'del-1', noteId: doomed, page: 0 }),

@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
@@ -40,7 +41,14 @@ import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
+// Two lanes the shell surface paints but its manifest names without a whole-lane import:
+// the card-report actions and the share-recipient pages. Generated subsets, so the shell ships
+// the keys it paints and not the two lanes entire.
+import '@/ui/lane-catalogs/subsets/app--l11b-card-reports'
+import '@/ui/lane-catalogs/subsets/app--share-recipient-pages-S52'
+
 registerLaneCatalogs({
+  'a16-destructive': en_a16_destructive,
   'a11-weakness-radar': en_a11_weakness_radar,
   'a15-route-focus': en_a15_route_focus,
   'a6f-focus-goal': en_a6f_focus_goal,

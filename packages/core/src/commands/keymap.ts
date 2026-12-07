@@ -5,7 +5,6 @@
  * Overrides map a command id to a hotkey string, or to `null` meaning "no
  * hotkey" (the user unbound it). A missing id means "use the default".
  */
-import { z } from 'zod'
 import type { CommandDefinition } from './registry'
 import {
   hotkeyProblem,
@@ -20,12 +19,17 @@ import {
 
 export type KeymapOverrides = Record<string, string | null>
 
-/** Persisted shape, version-tagged so the format can change later. */
-export const keymapFileSchema = z.object({
-  version: z.literal(2),
-  overrides: z.record(z.string().min(1).max(120), z.string().max(60).nullable()),
-})
-export type KeymapFile = z.infer<typeof keymapFileSchema>
+/**
+ * Persisted shape, version-tagged so the format can change later.
+ *
+ * Was `keymapFileSchema`. The bounds it carried are the contract now: version is
+ * exactly 2, keys are 1-120 characters, and a value is either a hotkey string of
+ * at most 60 characters or `null` (meaning "explicitly unbound").
+ */
+export interface KeymapFile {
+  version: 2
+  overrides: Record<string, string | null>
+}
 
 /** Effective hotkey for each command id that has one. */
 export function effectiveKeymap(
@@ -148,10 +152,25 @@ export function parseKeymapFile(text: string): KeymapOverrides | null {
   } catch {
     return null
   }
-  const parsed = keymapFileSchema.safeParse(json)
-  if (!parsed.success) return null
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) return null
+  const file = json as Record<string, unknown>
+  if (file.version !== 2) return null
+  const rawOverrides = file.overrides
+  if (typeof rawOverrides !== 'object' || rawOverrides === null || Array.isArray(rawOverrides)) {
+    return null
+  }
+  const overrides: Record<string, string | null> = {}
+  for (const [id, v] of Object.entries(rawOverrides as Record<string, unknown>)) {
+    if (id.length < 1 || id.length > 120) return null
+    if (v === null) {
+      overrides[id] = null
+      continue
+    }
+    if (typeof v !== 'string' || v.length > 60) return null
+    overrides[id] = v
+  }
   const out: KeymapOverrides = {}
-  for (const [id, v] of Object.entries(parsed.data.overrides)) {
+  for (const [id, v] of Object.entries(overrides)) {
     if (v === null) out[id] = null
     else {
       const n = normalizeHotkey(v)

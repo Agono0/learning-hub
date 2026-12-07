@@ -11,7 +11,7 @@
  */
 import { AddressRefusedError, createPinnedNodePost } from '@learning-hub/core/node/pinned-fetch'
 import type { PinnedFetchOptions } from '@learning-hub/core/node/pinned-fetch'
-import type { Sender } from '@learning-hub/db'
+import type { Sender } from '@learning-hub/db/webhook-delivery'
 
 /** Build a sender over the pinned POST transport. Options exist for tests (injected resolver). */
 export function createFetchSender(opts: PinnedFetchOptions = {}): Sender {

@@ -170,10 +170,13 @@ export const MOTION_SURFACES = {
     reduced: 'fade',
   },
   'settings.readingSegmentStar': {
-    archetype: 'static',
+    archetype: 'press',
+  },
+  'settings.readingSizeStepper': {
+    archetype: 'press',
   },
   'settings.resetMagnet': {
-    archetype: 'static',
+    archetype: 'press',
   },
   'settings.shortcuts': {
     archetype: 'static',
@@ -709,6 +712,9 @@ export const MOTION_SURFACES = {
   },
   'tasks.tags.page': {
     archetype: 'static',
+  },
+  'templates.page': {
+    archetype: 'entrance',
   },
   'tutor.page': {
     archetype: 'entrance',

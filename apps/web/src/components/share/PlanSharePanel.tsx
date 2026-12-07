@@ -17,6 +17,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { trackEvent } from '@/lib/analytics'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 type Mode = 'countdown' | 'plan'
 type Visibility = 'link' | 'invite'
@@ -53,6 +54,22 @@ interface ShareList {
   handle: string
 }
 
+/**
+ * A row is not a payload either. The card maps over `included`, `excluded`, `accepted` and `invites`
+ * on each share, so a row that carries an id but not those lists would throw inside the map even
+ * though the list itself passed the guard. A row the server did not describe is dropped rather than
+ * given a card of its own: there is nothing to show about it.
+ */
+function isShareRow(share: OwnerShare | null | undefined): share is OwnerShare {
+  return Boolean(
+    share &&
+    Array.isArray(share.included) &&
+    Array.isArray(share.excluded) &&
+    Array.isArray(share.accepted) &&
+    Array.isArray(share.invites),
+  )
+}
+
 interface CreatedShare {
   id: string
   token: string
@@ -62,6 +79,7 @@ interface CreatedShare {
 }
 
 export function PlanSharePanel({ locale }: { locale?: string | null }) {
+  const { ask, confirmDialog } = useConfirm()
   const { t, dir } = useAppTranslator(locale ?? 'en')
   const qc = useQueryClient()
   const [mode, setMode] = useState<Mode>('plan')
@@ -156,6 +174,9 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
   }
   if (!data) return null
 
+  // The rows this panel can actually render (see `isShareRow`).
+  const shares = data.shares.filter(isShareRow)
+
   const linkFor = (token: string) =>
     typeof window === 'undefined' ? '' : `${window.location.origin}/share/plan/${token}`
 
@@ -180,7 +201,10 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
             <fieldset className="space-y-1.5">
               <legend className="label">{t('planShare.panel.mode')}</legend>
               {(['plan', 'countdown'] as const).map((value) => (
-                <label key={value} className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm">
+                <label
+                  key={value}
+                  className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm"
+                >
                   <input
                     type="radio"
                     name="plan-share-mode"
@@ -225,7 +249,10 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
             <fieldset className="space-y-1.5">
               <legend className="label">{t('planShare.panel.visibility')}</legend>
               {(['link', 'invite'] as const).map((value) => (
-                <label key={value} className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm">
+                <label
+                  key={value}
+                  className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm"
+                >
                   <input
                     type="radio"
                     name="plan-share-visibility"
@@ -268,10 +295,10 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         )}
       </Panel>
 
-      {data.shares.length > 0 ? (
+      {shares.length > 0 ? (
         <Panel title={t('planShare.panel.included')}>
           <ul className="space-y-3">
-            {data.shares.map((share) => (
+            {shares.map((share) => (
               <li key={share.shareId} className="space-y-1.5 border-t border-neutral-500/20 pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={share.active ? 'success' : 'neutral'}>
@@ -324,7 +351,16 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => revokeInvite.mutate(invite.id)}
+                            onClick={() => {
+                              void ask({
+                                title: t('destructive.share.invite.title'),
+                                confirmLabel: t('destructive.confirm.revoke'),
+                                cancelLabel: t('destructive.confirm.cancel'),
+                                destructive: true,
+                              }).then((ok) => {
+                                if (ok) revokeInvite.mutate(invite.id)
+                              })
+                            }}
                           >
                             {t('planShare.panel.inviteRevoke')}
                           </Button>
@@ -393,6 +429,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
           </ul>
         </Panel>
       ) : null}
+      {confirmDialog}
     </div>
   )
 }

@@ -1157,6 +1157,7 @@ Grouped by the first segment of the path.
 | `/api/dual-coding/cards`    | POST   | `requirePrincipal` | `dual-coding/cards/route.ts:32`    |
 | `/api/dual-coding/sketches` | GET    | `requirePrincipal` | `dual-coding/sketches/route.ts:21` |
 | `/api/dual-coding/sketches` | POST   | `requirePrincipal` | `dual-coding/sketches/route.ts:27` |
+| `/api/self-explanation/cards` | POST | `requirePrincipal` | `self-explanation/cards/route.ts:41` |
 
 ### dual-process (2)
 

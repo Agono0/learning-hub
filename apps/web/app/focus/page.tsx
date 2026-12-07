@@ -58,6 +58,7 @@ import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
+import { ReadGate } from '@/components/ReadGate'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -77,6 +78,8 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
+import { createStartLatch, leakCounts } from '@/lib/timer-settle'
+import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
@@ -274,7 +277,7 @@ function DeviceOwnerPanel() {
  * /api/distractions CRUD — the surface the friction gate and the browser
  * extension read. One primary action (add); remove is quiet.
  */
-function DistractionAppsPanel() {
+export function DistractionAppsPanel() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
@@ -299,7 +302,6 @@ function DistractionAppsPanel() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
 
-  const rows = list.data?.distractions ?? []
   return (
     <div className="panel space-y-3">
       <p className="label">{t('focusRoute.distraction.title')}</p>
@@ -324,28 +326,35 @@ function DistractionAppsPanel() {
           <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
         </Button>
       </div>
-      {rows.length === 0 ? (
-        <p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>
-      ) : (
-        <ul className="space-y-1">
-          {rows.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                {r.name}
-                <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
-              </span>
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-tertiary hover:text-danger-text"
-                title={`Remove ${r.name}`}
-                onClick={() => remove.mutate(r.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ReadGate
+        query={list}
+        what={t('failure.what.distractions')}
+        isEmpty={(answer) => answer.distractions.length === 0}
+        empty={<p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>}
+      >
+        {(answer) => (
+          <ul className="space-y-1">
+            {answer.distractions.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
+                  {r.name}
+                  <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
+                    {r.kind}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-tertiary hover:text-danger-text"
+                  title={`Remove ${r.name}`}
+                  onClick={() => remove.mutate(r.id)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ReadGate>
     </div>
   )
 }
@@ -566,14 +575,16 @@ export default function FocusPage() {
 
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
+  // A break is time off, so only a focus block counts: `timer.focusing` is false while breaking.
+  const countsLeaks = leakCounts(timer.state)
   useEffect(() => {
-    if (!running) return
+    if (!countsLeaks) return
     const onVisibility = () => {
       if (document.hidden) timer.addLeak()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [running, timer])
+  }, [countsLeaks, timer])
 
   /**
    * End the block the app is running. The timer settles the one session (minutes, leaks, XP), so
@@ -624,12 +635,19 @@ export default function FocusPage() {
   const protocolTicks = () =>
     Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
 
+  // The press and the server answer are not the same moment: the block only shows as running once
+  // the session row exists, so the button has to say it is starting until then, and a second press
+  // in that gap must not send a second POST.
+  const startLatch = useRef(createStartLatch())
+  const [startPending, setStartPending] = useState(false)
   const startSession = {
     mutate: (start: {
       plannedMinutes: number
       task?: string
       protocol?: Record<string, boolean>
     }) => {
+      if (!startLatch.current.tryEnter()) return
+      setStartPending(true)
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -640,47 +658,53 @@ export default function FocusPage() {
           protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
+        .finally(() => {
+          startLatch.current.leave()
+          setStartPending(false)
+        })
     },
-    isPending: false,
+    isPending: startPending,
   }
 
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
-      // Mobile presentation: fullscreen + keep-screen-awake for the session.
-      void requestFocusPresentation()
-      const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
-        '/api/focus/max',
-        'POST',
-        {
-          minutes: maxMinutes,
-          allowlistId: selectedPresetId,
-          extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
-          extraApps: extraApps.length > 0 ? extraApps : undefined,
-          task: maxTask.trim() || undefined,
-        },
-      )
+      // Mobile presentation: fullscreen + keep-screen-awake for the session, given back when the
+      // start fails so a refused start leaves nothing fullscreen behind.
+      return holdPresentationWhile(requestFocusPresentation, releaseFocusPresentation, async () => {
+        const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
+          '/api/focus/max',
+          'POST',
+          {
+            minutes: maxMinutes,
+            allowlistId: selectedPresetId,
+            extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
+            extraApps: extraApps.length > 0 ? extraApps : undefined,
+            task: maxTask.trim() || undefined,
+          },
+        )
 
-      // Invoke native Windows watchdog if on Tauri
-      if (isTauriDesktop) {
-        try {
-          const { invoke } = await import('@tauri-apps/api/core')
-          const nativeToken = bridge.data?.pairingToken ?? ''
-          await invoke('focus_lock_apply', {
-            payload: {
-              ends_at: res.lock.endsAt,
-              apps: res.lock.allowlist.apps,
-              domains: res.lock.allowlist.domains,
-              token: nativeToken,
-              strict: false,
-            },
-          })
-          rememberNativeLockToken(nativeToken)
-        } catch (err) {
-          console.warn('Native focus watchdog apply note:', err)
+        // Invoke native Windows watchdog if on Tauri
+        if (isTauriDesktop) {
+          try {
+            const { invoke } = await import('@tauri-apps/api/core')
+            const nativeToken = bridge.data?.pairingToken ?? ''
+            await invoke('focus_lock_apply', {
+              payload: {
+                ends_at: res.lock.endsAt,
+                apps: res.lock.allowlist.apps,
+                domains: res.lock.allowlist.domains,
+                token: nativeToken,
+                strict: false,
+              },
+            })
+            rememberNativeLockToken(nativeToken)
+          } catch (err) {
+            console.warn('Native focus watchdog apply note:', err)
+          }
         }
-      }
-      return res
+        return res
+      })
     },
     onSuccess: (res) => {
       // The lock created the session server-side; the one timer takes it over so the countdown,
@@ -1043,6 +1067,7 @@ export default function FocusPage() {
                 habitId={habitId}
                 locale={locale}
                 legacyRunning={running}
+                onTask={setTask}
                 onRequestLegacyStart={(draft) =>
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
@@ -1136,12 +1161,6 @@ export default function FocusPage() {
                         task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
                       }
                       onApplyMinutes={setMinutes}
-                    />
-                    <input
-                      className="input"
-                      placeholder={tShared('focPhone.draft.taskPlaceholder')}
-                      value={task}
-                      onChange={(e) => setTask(e.target.value)}
                     />
 
                     <div className="flex items-center justify-between">
@@ -1377,7 +1396,7 @@ export default function FocusPage() {
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                  <h2 className="text-2xl font-bold tracking-tight text-strong">
                     {activeLock.task || 'Deep Learning Lockdown'}
                   </h2>
                   <p className="text-sm text-secondary mt-1">

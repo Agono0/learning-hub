@@ -14,7 +14,7 @@
 import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import {
   displayValue,
   linkedResponseId,
@@ -27,7 +27,7 @@ import { Badge, Button, Callout, SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface Row {
@@ -66,6 +66,9 @@ export function FormResponses({
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
+  // The reads that did not happen, kept as the error itself: `LoadFailure` names what did not
+  // load and offers the retry. `error` stays the write and clipboard path's string.
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState('')
@@ -99,8 +102,9 @@ export function FormResponses({
       setCursor(r.nextCursor)
       setCounts(r.counts)
       setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     } finally {
       setLoaded(true)
     }
@@ -116,8 +120,12 @@ export function FormResponses({
     try {
       const row = await apiGet<Row>(`/api/forms/${formId}/responses/${encodeURIComponent(id)}`)
       setLinked(row)
-    } catch {
-      setLinkedMissing(true)
+    } catch (e) {
+      // A read that failed is not a response that is gone. Only the route's own 404 says the row
+      // no longer exists (FRS-001 rule 9 answers 404 for a deleted row); anything else is a load
+      // that did not happen, and this panel already has a line for that.
+      if (e instanceof HubApiError && e.status === 404) setLinkedMissing(true)
+      else setLoadError(e)
     }
   }, [formId])
 
@@ -142,8 +150,9 @@ export function FormResponses({
       const r = await page(cursor)
       setRows((cur) => [...cur, ...r.rows])
       setCursor(r.nextCursor)
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     } finally {
       setBusy(false)
     }
@@ -211,6 +220,9 @@ export function FormResponses({
           {filter === 'all' ? '' : ` (${tr.t(`l7.forms.responses.filter.${filter}`)})`}
         </a>
       </div>
+      {loadError ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void reload()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {ratingFields.length > 0 ? (
         <GlassPanel as="section" radius={18} aria-labelledby="fr-ratings" className="space-y-3 p-4">

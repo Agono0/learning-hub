@@ -20,6 +20,7 @@
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import React, {
   useCallback,
   useEffect,
@@ -29,6 +30,7 @@ import React, {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { useApiError } from '@/lib/use-api-error'
 import {
   BookOpen,
   List,
@@ -43,7 +45,10 @@ import { applyType, pageStyle } from '@learning-hub/core/reading/reader-typograp
 import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
 import { renderChapter } from '@learning-hub/core/reading/reader-line'
 import { swipeTurn, type TurnAction, type TurnKey } from '@learning-hub/core/reading/reader-paging'
-import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
+import {
+  DEFAULT_READER_SETTINGS,
+  type ReaderSettings,
+} from '@learning-hub/core/reading/reader-settings'
 import { type Book } from '@learning-hub/core/reading/reader-book'
 import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
 import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
@@ -288,6 +293,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
+  const { present } = useApiError()
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
   const [linkNotice, setLinkNotice] = useState<string | null>(null)
   /** An external link waits here for the reader's yes; nothing opens before it. */
@@ -626,7 +632,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem(
+    writeDeviceStorage(
       'reading.reader-tools',
       JSON.stringify({ layout, mode: mode.mode, zones, pace: paceEnabled, marker: markerOn }),
     )
@@ -669,7 +675,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem('reading.pace-sessions', JSON.stringify(sessions))
+    writeDeviceStorage('reading.pace-sessions', JSON.stringify(sessions))
   }, [sessions])
 
   // 18/30 PRG-007: the annotation map is built from this book's own highlights, placed by where
@@ -717,7 +723,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         event.preventDefault()
         setCockpit(result.state)
         if (result.deliver.length > 0) {
-          setHeldNotice(t('l6.focus.held', { value: result.deliver.length }))
+          setHeldNotice(t('l6.focus.held', { value: result.deliver.length ?? 0 }))
         }
         return
       }
@@ -735,7 +741,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       if (tick.ended) {
         setCockpit(tick.state)
         if (tick.deliver.length > 0) {
-          setHeldNotice(t('l6.focus.held', { value: tick.deliver.length }))
+          setHeldNotice(t('l6.focus.held', { value: tick.deliver.length ?? 0 }))
         }
       }
     }, 15_000)
@@ -843,7 +849,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     const ending: FocusEnding = endFocus(cockpit)
     setCockpit(leaveReaderFullscreen(ending.state))
     if (ending.deliver.length > 0) {
-      setHeldNotice(t('l6.focus.held', { value: ending.deliver.length }))
+      setHeldNotice(t('l6.focus.held', { value: ending.deliver.length ?? 0 }))
     }
     if (typeof document !== 'undefined' && document.fullscreenElement !== null) {
       void document.exitFullscreen().catch(() => undefined)
@@ -1313,9 +1319,15 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             className="mt-3"
             text={chapter?.markdown ?? ''}
             breaks={lineBreaks}
-            onHighlight={(text) => {
-              void apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
-              void marksQuery.refetch()
+            onHighlight={async (text) => {
+              // The refetch reads stored marks, so the write has to land first; otherwise the new
+              // highlight is missing until some later refetch (audit 5675).
+              try {
+                await apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
+                await marksQuery.refetch()
+              } catch (err) {
+                present(err, { toast: true })
+              }
             }}
           />
 

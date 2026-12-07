@@ -26,13 +26,18 @@
  *   node scripts/codemod-route-barrels.mjs --write         # rewrite files
  *   node scripts/codemod-route-barrels.mjs --json          # machine-readable report on stdout
  *   node scripts/codemod-route-barrels.mjs --scope apps/web/src/server,apps/web/src/lib
+ *   node scripts/codemod-route-barrels.mjs --scope apps/server/src/routes,apps/web/tests/helpers/principal.ts
+ *
+ * A --scope entry is a directory or a single file.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const WRITE = process.argv.includes('--write')
 const AS_JSON = process.argv.includes('--json')
@@ -485,8 +490,13 @@ function processFile(file) {
   }
 }
 
-for (const dir of SCOPE) {
-  for (const file of walk(join(ROOT, dir))) {
+for (const entry of SCOPE) {
+  const target = join(ROOT, entry)
+  // An entry is a directory to sweep or a single file. The migration also touches files outside a
+  // boundary directory - a package-internal barrel import, a test helper, one test - and naming
+  // those one by one keeps the change reviewable.
+  const files = statSync(target).isFile() ? [target] : walk(target)
+  for (const file of files) {
     report.filesScanned += 1
     const before = report.filesChanged
     processFile(file)

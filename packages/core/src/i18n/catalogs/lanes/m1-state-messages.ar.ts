@@ -15,4 +15,10 @@ export const ar: Record<string, string> = {
   'm1.share.noWebAddress': 'ليس لهذه النافذة عنوان ويب لجلب القناة منه.',
   'm1.share.channelNotFound': 'لم يُعثر على تلك القناة لدى مضيفها.',
   'm1.study.listNotChecked': 'تعذّر فحص القائمة. اعرضها مرة أخرى وأعد المحاولة.',
+  'common.copy.failed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
+
+  // ---- the calendar feed panel's validation refusal and the share dialog's two failures ----
+  'm1.calendar.nameAndUrlRequired': 'أدخل اسمًا للتقويم ورابط تغذيته الذي يبدأ بـ https.',
+  'm1.share.settingsNotLoaded': 'تعذّر تحميل إعدادات المشاركة.',
+  'm1.share.changeNotSaved': 'لم يُحفظ هذا التغيير. لم يتغيّر شيء.',
 }

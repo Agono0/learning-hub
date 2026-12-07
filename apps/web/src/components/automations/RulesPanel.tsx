@@ -842,7 +842,7 @@ function TemplateSheet({
               <TextField
                 key={ph.key}
                 label={t(ph.labelKey)}
-                hint={t(ph.hintKey, ph.hintParams)}
+                hint={t(ph.hintKey)}
                 type={ph.kind === 'number' ? 'number' : 'text'}
                 min={ph.min}
                 max={ph.max}

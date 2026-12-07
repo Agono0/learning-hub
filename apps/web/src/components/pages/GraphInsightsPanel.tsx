@@ -9,6 +9,8 @@ import {
   type DismissState,
   type InsightCard,
 } from '@learning-hub/core/knowledge-graph/insights'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { useReadResult } from '@/lib/read-state'
 import { apiDownload, apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
@@ -205,10 +207,14 @@ export function GraphInsightsPanel({
   t?: Translate
 }) {
   const translate = t ?? t0
-  const [cards, setCards] = useState<InsightCard[]>([])
-  const [pageCount, setPageCount] = useState(0)
   const [state, setState] = useState<DismissState>({ dismissals: [], quietMode: false })
-  const [failed, setFailed] = useState(false)
+  const [exportFailed, setExportFailed] = useState(false)
+  const read = useReadResult(
+    () =>
+      apiGet<{ cards: InsightCard[]; pages: number }>('/api/pages/graph/insights', { workspaceId }),
+    workspaceId,
+    { enabled: Boolean(workspaceId) },
+  )
 
   useEffect(() => {
     try {
@@ -218,24 +224,6 @@ export function GraphInsightsPanel({
       // A stored dismiss state that cannot be read starts empty rather than failing the page.
     }
   }, [])
-
-  useEffect(() => {
-    if (!workspaceId) return
-    let live = true
-    apiGet<{ cards: InsightCard[]; pages: number }>('/api/pages/graph/insights', { workspaceId })
-      .then((body) => {
-        if (!live) return
-        setCards(body.cards)
-        setPageCount(body.pages)
-        setFailed(false)
-      })
-      .catch(() => {
-        if (live) setFailed(true)
-      })
-    return () => {
-      live = false
-    }
-  }, [workspaceId])
 
   const save = useCallback((next: DismissState) => {
     setState(next)
@@ -260,41 +248,52 @@ export function GraphInsightsPanel({
     [save, state],
   )
 
-  const now = useMemo(() => Date.now(), [cards, state])
-  const shown = visibleCards(cards, state, now)
+  // `state` is the recompute trigger: `now` is the clock at the render that saw a dismissal change,
+  // so the cards' relative times are measured from that moment. Reading it in the body is what makes
+  // the dependency list true rather than an allowance.
+  const now = useMemo(() => {
+    void state
+    return Date.now()
+  }, [state])
 
   const exportGraph = useCallback(
     async (format: 'csv' | 'markdown') => {
       if (!workspaceId) return
+      setExportFailed(false)
       try {
         await apiDownload(
           `/api/pages/graph/export?workspaceId=${encodeURIComponent(workspaceId)}&format=${format}`,
           `graph-export.${format === 'csv' ? 'csv' : 'md'}`,
         )
       } catch {
-        setFailed(true)
+        setExportFailed(true)
       }
     },
     [workspaceId],
   )
 
+  if (!workspaceId) return null
   return (
-    <>
-      {failed ? (
-        <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
-          {translate('graph.insights.load-failed')}
-        </p>
-      ) : null}
-      <GraphInsightsPanelView
-        cards={shown}
-        pageCount={pageCount}
-        quietMode={state.quietMode}
-        onDismiss={dismiss}
-        onToggleQuiet={() => save({ ...state, quietMode: !state.quietMode })}
-        onExport={exportGraph}
-        onAction={onAction}
-        t={translate}
-      />
-    </>
+    <ReadOutcome state={read.state} what={translate('graph.insights.title')} onRetry={read.reload}>
+      {(data) => (
+        <>
+          {exportFailed ? (
+            <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+              {translate('graph.insights.export-failed')}
+            </p>
+          ) : null}
+          <GraphInsightsPanelView
+            cards={visibleCards(data.cards, state, now)}
+            pageCount={data.pages}
+            quietMode={state.quietMode}
+            onDismiss={dismiss}
+            onToggleQuiet={() => save({ ...state, quietMode: !state.quietMode })}
+            onExport={exportGraph}
+            onAction={onAction}
+            t={translate}
+          />
+        </>
+      )}
+    </ReadOutcome>
   )
 }

@@ -52,6 +52,7 @@ import { BlockLockEntry } from './BlockLockEntry'
 import { ChecklistBlock } from './ChecklistBlock'
 import { CodeBlock } from './CodeBlock'
 import { CounterBlock } from './CounterBlock'
+import { DeletePageDialog } from './DeletePageDialog'
 import { DesignerPageMenu } from './DesignerPageMenu'
 import { DesignerPrintSheet } from './DesignerPrintSheet'
 import { DateBlock } from './DateBlock'
@@ -74,7 +75,8 @@ import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
@@ -108,12 +110,18 @@ export function PageDesigner() {
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The designer's reads that did not happen, as the error itself: `LoadFailure` names what did not
+  // load and offers the retry. `error` stays the write path's string.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  // A read that failed offers a retry; both reads below run again when this moves.
+  const [readAgain, setReadAgain] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [findOpen, setFindOpen] = useState(false)
   const [find, setFind] = useState<PageFind | null>(null)
   const [outlineOpen, setOutlineOpen] = useState(false)
   const [stayed, setStayed] = useState<string | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const rowRefs = useRef<Record<string, HTMLElement | null>>({})
 
   const editable = page !== null && !page.locked && page.deletedAt === null
@@ -132,9 +140,10 @@ export function PageDesigner() {
         const live = r.pages.filter((p) => p.deletedAt === null)
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
+        setLoadError(null)
       })
-      .catch((e) => setError(loadFailureText(e, 'failure.what.page')))
-  }, [workspaceId])
+      .catch((e) => setLoadError(e))
+  }, [workspaceId, readAgain])
 
   useEffect(() => {
     if (!workspaceId || !pageId) return
@@ -150,12 +159,13 @@ export function PageDesigner() {
         setPage(list.pages.find((p) => p.id === pageId) ?? null)
         setBlocks(tree)
         setLoaded(true)
+        setLoadError(null)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.page')))
+      .catch((e) => alive && setLoadError(e))
     return () => {
       alive = false
     }
-  }, [workspaceId, pageId])
+  }, [workspaceId, pageId, readAgain])
 
   const save = useCallback(
     async (ops: BlockOp[]) => {
@@ -173,6 +183,35 @@ export function PageDesigner() {
     },
     [pageId, workspaceId],
   )
+
+  /**
+   * Deleting the page asks once (DSG-9001) through `DeletePageDialog`, then the page leaves the
+   * live list for the trash (`POST pages/<id>/archive`), where `/pages/trash` can restore it. The
+   * page menu offers the action; this owns what it does.
+   */
+  const archivePage = useCallback(async () => {
+    if (!pageId || !workspaceId) return
+    setSaving(true)
+    try {
+      await pagesRequest<{ page: Page }>(
+        `pages/${encodeURIComponent(pageId)}/archive`,
+        workspaceId,
+        'POST',
+        { archived: true },
+      )
+      const remaining = pages.filter((p) => p.id !== pageId)
+      setPages(remaining)
+      setPage(null)
+      setBlocks([])
+      setSelected([])
+      setPageId(remaining[0]?.id ?? '')
+      setError(null)
+    } catch (e) {
+      setError(writeFailureText(e, 'failure.what.designChange'))
+    } finally {
+      setSaving(false)
+    }
+  }, [pageId, workspaceId, pages])
 
   const patchPage = useCallback(
     async (patch: Record<string, unknown>) => {
@@ -550,6 +589,7 @@ export function PageDesigner() {
             <DesignerPageMenu
               pageName={page.title || t('vault.untitled')}
               actions={{
+                delete: () => setDeleteOpen(true),
                 export: () => {
                   window.open(
                     `/pages/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
@@ -564,6 +604,24 @@ export function PageDesigner() {
           </a>
         </div>
 
+        {page !== null && deleteOpen ? (
+          <DeletePageDialog
+            pageName={page.title || t('vault.untitled')}
+            onCancel={() => setDeleteOpen(false)}
+            onConfirm={() => {
+              setDeleteOpen(false)
+              void archivePage()
+            }}
+          />
+        ) : null}
+
+        {loadError !== null ? (
+          <LoadFailure
+            error={loadError}
+            what="failure.what.page"
+            onRetry={() => setReadAgain((n) => n + 1)}
+          />
+        ) : null}
         {error !== null ? (
           <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">
             {error}

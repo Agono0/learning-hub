@@ -17,11 +17,12 @@
  */
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeClipboardText } from '@/lib/clipboard'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 /** One question's own embed state, as the settings route reports it. */
 interface QuestionEmbed {
@@ -58,10 +59,18 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [origins, setOrigins] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // The embed read that did not happen, as the error itself, so `LoadFailure` owns the sentence,
+  // the tone and the retry. `error` stays the write path's string.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  // A read that failed offers a retry; the effect is the only place the request is made, so the
+  // retry asks for it again rather than repeating the call here.
+  const [readAgain, setReadAgain] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   // Which snippet was copied last, so one question's button does not light up
   // the whole form's copy button and vice versa.
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null)
   const [fullLink, setFullLink] = useState(true)
   const [busy, setBusy] = useState(false)
 
@@ -74,13 +83,17 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         setMode(embed.mode)
         setOrigins(embed.origins.join('\n'))
         setFullLink(embed.singleQuestionFullLink)
+        setLoadError(null)
       },
-      (e) => setError(loadFailureText(e, 'failure.what.this')),
+      (e) => {
+        if (!live) return
+        setLoadError(e)
+      },
     )
     return () => {
       live = false
     }
-  }, [formId])
+  }, [formId, readAgain])
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
@@ -119,16 +132,24 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   async function copySnippet() {
     if (!state?.snippet) return
     // The copy button copies exactly the text shown (EMB-002 rule 5).
-    await navigator.clipboard.writeText(state.snippet)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(state.snippet)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   async function copyQuestion(question: QuestionEmbed) {
     if (!question.snippet) return
-    await navigator.clipboard.writeText(question.snippet)
-    setCopiedId(question.id)
-    setTimeout(() => setCopiedId(null), 2000)
+    const ok = await writeClipboardText(question.snippet)
+    setCopiedId(ok ? question.id : null)
+    setCopyFailedId(ok ? null : question.id)
+    setTimeout(() => {
+      setCopiedId(null)
+      setCopyFailedId(null)
+    }, 2000)
   }
 
   return (
@@ -136,6 +157,13 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       <h2 id="fe-title" className="text-lg font-semibold">
         {t('l7.forms.embed.title')}
       </h2>
+      {loadError ? (
+        <LoadFailure
+          error={loadError}
+          what="failure.what.this"
+          onRetry={() => setReadAgain((n) => n + 1)}
+        />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
       {state?.hasFileUpload ? (
@@ -181,7 +209,11 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
             {state.snippet}
           </pre>
           <Button type="button" variant="ghost" onClick={copySnippet}>
-            {copied ? t('l7.forms.embed.copied') : t('l7.forms.embed.copy')}
+            {copied
+              ? t('l7.forms.embed.copied')
+              : copyFailed
+                ? t('clipboard.copyFailed')
+                : t('l7.forms.embed.copy')}
           </Button>
         </fieldset>
       ) : (
@@ -219,7 +251,9 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
                     <Button type="button" variant="ghost" onClick={() => copyQuestion(question)}>
                       {copiedId === question.id
                         ? t('l7.forms.embed.copied')
-                        : t('l7.forms.embed.copyQuestion')}
+                        : copyFailedId === question.id
+                          ? t('clipboard.copyFailed')
+                          : t('l7.forms.embed.copyQuestion')}
                     </Button>
                   </>
                 ) : (

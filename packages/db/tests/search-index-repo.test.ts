@@ -13,6 +13,7 @@ import {
   indexedWithinWindow,
 } from '@learning-hub/core/search/index-freshness'
 import {
+  dumpIndex,
   indexPage,
   indexablePageIds,
   readIndexState,
@@ -79,28 +80,88 @@ describe('the writer', () => {
   })
 })
 
+/**
+ * Its own database: this case drops `page_search_index` to make the index write fail, and doing that
+ * on the shared file left every later test reading a table that was gone - a landmine that only
+ * showed itself when a case was added after it (#5173 follow-up). A test that removes schema does it
+ * somewhere disposable.
+ */
+/**
+ * Its own database: this case drops `page_search_index` to make the index write fail, and doing that
+ * on the shared file left every later test reading a table that was gone - a landmine that only
+ * showed itself when a case was added after it (#5173 follow-up). A test that removes schema does it
+ * somewhere disposable, and puts the shared database back afterwards because `initDb` installs the
+ * instance it opens as the process default.
+ */
 describe('a failed index write', () => {
-  it('leaves the content write successful and records the failure', () => {
-    const nowMs = Date.now()
-    db.run(sql`DROP TABLE page_search_index`)
-    const fresh = createStoredPage({
-      workspaceId,
-      title: 'Still saved',
-      markdown: 'The content survives a failed index write.',
+  it('leaves the content write successful and records the failure', async () => {
+    const { initDb, setDb } = await import('../src/index')
+    const scratch = await initDb({
+      path: join(mkdtempSync(join(tmpdir(), 'search-index-fail-')), 'db.sqlite'),
     })
-    const result = indexPage(
+    try {
+      const scratchWorkspace = createPageWorkspace('Scratch', scratch).id
+      const nowMs = Date.now()
+      scratch.run(sql`DROP TABLE page_search_index`)
+      const fresh = createStoredPage(
+        {
+          workspaceId: scratchWorkspace,
+          title: 'Still saved',
+          markdown: 'The content survives a failed index write.',
+        },
+        scratch,
+      )
+      const result = indexPage(
+        {
+          pageId: fresh.id,
+          workspaceId: scratchWorkspace,
+          entries: [{ blockId: 'b1', kind: 'block', text: 'x' }],
+          nowMs,
+        },
+        scratch,
+      )
+      expect(result.ok).toBe(false)
+      expect(readIndexState(scratch).lastError).toBeTruthy()
+      // The content the failed index write was covering is still there.
+      expect(
+        listStoredPages(scratchWorkspace, false, scratch).some((page) => page.id === fresh.id),
+      ).toBe(true)
+      expect(readPageBlocks(fresh.id, scratch).length).toBeGreaterThan(0)
+    } finally {
+      setDb(db)
+    }
+  })
+})
+
+/**
+ * `dumpIndex` is the caller-less read from #5173: it takes no caller and filters on nothing, because
+ * the job it exists for is comparing two rebuilds of the whole index. This pins that shape - rows
+ * from two workspaces come back in one call - so a caller that adds a workspace filter has to change
+ * this test on purpose.
+ *
+ * It reads the shared database on purpose: this describe runs after the failed-write case, so a pass
+ * here is also the check that the drop no longer leaves the table missing.
+ */
+describe('dumpIndex, the caller-less read', () => {
+  it("returns every workspace's rows in one call, ordered by page and block", () => {
+    const second = createPageWorkspace('Second', db).id
+    const mine = createPage('The pemmican marker in the first workspace.')
+    const theirs = createStoredPage(
       {
-        pageId: fresh.id,
-        workspaceId,
-        entries: [{ blockId: 'b1', kind: 'block', text: 'x' }],
-        nowMs,
+        workspaceId: second,
+        title: 'Elsewhere',
+        markdown: 'The pemmican marker in the second workspace.',
       },
       db,
+    ).id
+    expect(reindexPage({ pageId: mine, workspaceId, nowMs: Date.now() }, db).ok).toBe(true)
+    expect(reindexPage({ pageId: theirs, workspaceId: second, nowMs: Date.now() }, db).ok).toBe(
+      true,
     )
-    expect(result.ok).toBe(false)
-    expect(readIndexState(db).lastError).toBeTruthy()
-    // The content the failed index write was covering is still there.
-    expect(listStoredPages(workspaceId, false, db).some((page) => page.id === fresh.id)).toBe(true)
-    expect(readPageBlocks(fresh.id, db).length).toBeGreaterThan(0)
+    const rows = dumpIndex(db)
+    const pageIds = [...new Set(rows.map((row) => row.pageId))]
+    expect(pageIds).toEqual(expect.arrayContaining([mine, theirs]))
+    // Stable order, which is what makes two dumps comparable.
+    expect(pageIds).toEqual([...pageIds].sort())
   })
 })

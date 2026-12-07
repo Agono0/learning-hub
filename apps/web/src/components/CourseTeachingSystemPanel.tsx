@@ -160,7 +160,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         teaching,
-        presentation: view?.adaptation?.presentation ?? {},
         label: view?.adaptation?.label ?? null,
       })
       setView(data)
@@ -181,7 +180,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         profile: profileId,
-        presentation: view?.adaptation?.presentation ?? {},
       })
       setView(data)
       const mine = data.adaptation?.teaching ?? {}
@@ -221,7 +219,9 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p role="alert" className="text-sm text-danger-text">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-danger-text">
+          {t.t('tch.error')}
+        </p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )
@@ -293,13 +293,23 @@ export function CourseTeachingSystemPanel({
               <li key={field.key} className="flex flex-wrap items-baseline gap-2">
                 <span className="font-medium">{t.t(field.label)}:</span>
                 <span>{valueText(entry.value)}</span>
-                <Badge tone="neutral">
-                  {t.t(layerKey)} · {t.t('tch.why')}
-                </Badge>
+                <Badge tone="neutral">{t.t(layerKey)}</Badge>
               </li>
             )
           })}
         </ul>
+        {/* The reasons the server already computed: one line per field a layer set. Without them the
+            badge said only "Set by" and the answer to "why is this 20 cards" was sent and dropped. */}
+        {view.why.length > 0 ? (
+          <div className="space-y-1">
+            <h5 className="text-xs font-medium text-neutral-600">{t.t('tch.why')}</h5>
+            <ul className="space-y-1 text-xs text-neutral-600">
+              {view.why.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <section className="space-y-3">
@@ -317,6 +327,34 @@ export function CourseTeachingSystemPanel({
                 <p className="text-neutral-600">
                   {copy(profileCopyKey(profile.id, 'blurb'), profile.blurb)}
                 </p>
+                {profile.mechanisms.length > 0 ? (
+                  <div className="mt-2 space-y-1">
+                    <h5 className="text-xs font-medium text-neutral-600">
+                      {t.t('tch.profile.mechanisms')}
+                    </h5>
+                    <ul className="list-disc space-y-1 ps-4 text-xs text-neutral-600">
+                      {profile.mechanisms.map((line, index) => (
+                        <li key={line}>
+                          {copy(profileCopyKey(profile.id, 'mechanism', index), line)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {profile.notYet.length > 0 ? (
+                  <div className="mt-2 space-y-1">
+                    <h5 className="text-xs font-medium text-amber-800">
+                      {t.t('tch.profile.notYet')}
+                    </h5>
+                    <ul className="list-disc space-y-1 ps-4 text-xs text-amber-900">
+                      {profile.notYet.map((line, index) => (
+                        <li key={line}>
+                          {copy(profileCopyKey(profile.id, 'notYet', index), line)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <Button
                   className="mt-2"
                   disabled={saving}

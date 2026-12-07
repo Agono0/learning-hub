@@ -21,9 +21,12 @@
  *                          never edited, renumbered or withdrawn.
  *
  * Only the owner writes (IVL-003, MKP-001's rule for the same screen). `confirmed` is the owner's
- * explicit yes on the screen; it is not proof of identity. The two writes that change money state,
- * `void` and `correct`, go through the step-up gate (PRM-351, `../step-up-gate`) as `billing.void`
- * and `billing.correct`, checked here against the session that made the request.
+ * explicit yes on the screen; it is not proof of identity. What protects the two writes that change
+ * money state, `void` and `correct`, in 0.1: the seat and owner role from `resolveBillingWorkspace`,
+ * `requireKeyHolds(principal, 'billing.manage')` for a key, the `confirmed` yes, `void`'s own
+ * `reauthenticated` assertion, and the audit row each write appends in its transaction. Step-up is
+ * out of 0.1 because nothing in this tree can verify a credential (#3127); it returns as its own
+ * piece when something can.
  */
 import { z } from 'zod'
 import { renderMessage } from '@learning-hub/core/i18n/message'
@@ -39,14 +42,10 @@ import {
   type StoredRecord,
 } from '@learning-hub/core/billing/records'
 import { CORRECTION_REASONS } from '@learning-hub/core/billing/correction'
-import {
-  MONEY_STEP_UP,
-  MONEY_STEP_UP_CODES,
-  auditMoneyProof,
-  moneyProofState,
-  requireMoneyProof,
-} from '../step-up-gate'
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import {
   asSummaryInvoice,
   listInvoicesForWorkspace,
@@ -241,13 +240,6 @@ export const GET = withRoute(async (req: Request) => {
         issuedOn: record.issuedAt.slice(0, 10),
       })),
       canWrite: role === 'owner',
-      stepUp: {
-        // The caller's own session id. It stays a claim: POST /api/auth/step-up refuses to record a
-        // proof until a credential can be verified, so this id arms no money write today.
-        sessionId: principal.sessionId ?? null,
-        void: moneyProofState(principal, MONEY_STEP_UP.void),
-        correct: moneyProofState(principal, MONEY_STEP_UP.correct),
-      },
       exemptionStates: EXEMPTION_STATES,
       correctionReasons: CORRECTION_REASONS,
     },
@@ -342,7 +334,6 @@ export const POST = withRoute(async (req: Request) => {
   if (!record) throw new ApiError(404, 'No such invoice', undefined, 'billing.records.missing')
 
   if (body.action === 'void') {
-    const proof = requireMoneyProof(principal, MONEY_STEP_UP.void, MONEY_STEP_UP_CODES.records)
     const view = voidView(input, record, {
       reauthenticated: body.reauthenticated,
       reason: body.reason,
@@ -357,10 +348,26 @@ export const POST = withRoute(async (req: Request) => {
         'billing.records.void_refused',
       )
     }
-    const voided = markInvoiceVoided({ workspaceId, invoiceId: record.id })
+    // One transaction for the whole write: the status change and the row that says this invoice
+    // became void. A failure in either leaves neither, so the trail cannot hold a void that did not
+    // happen.
+    const voided = withTransaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const result = markInvoiceVoided({ workspaceId, invoiceId: record.id }, { db: t })
+      if (!result.ok) return result
+      appendAuditEvent(t, {
+        workspaceId,
+        actor: memberId,
+        action: 'billing.invoice.voided',
+        target: record.id,
+        oldValue: { status: record.status },
+        newValue: { number: result.number, reason: body.reason },
+        at: input.now,
+      })
+      return result
+    })
     if (!voided.ok)
       throw new ApiError(422, voided.reason, undefined, 'billing.records.void_refused')
-    auditMoneyProof(principal, workspaceId, proof, record.id)
     return Response.json(
       {
         action: 'void',
@@ -372,7 +379,6 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const proof = requireMoneyProof(principal, MONEY_STEP_UP.correct, MONEY_STEP_UP_CODES.records)
   const correction = correctionView(input, record, {
     reason: body.reason,
     correctedAmountMinor: body.correctedAmountMinor,
@@ -387,28 +393,48 @@ export const POST = withRoute(async (req: Request) => {
       'billing.records.correction_refused',
     )
   }
-  const saved = recordInvoice({
-    workspaceId,
-    number: correction.number,
-    kind: 'credit_note',
-    periodStart: record.issuedAt.slice(0, 10),
-    periodEnd: record.issuedAt.slice(0, 10),
-    currency: record.currency,
-    netMinor: record.netMinor,
-    taxMinor: 0,
-    totalMinor: record.totalMinor,
-    status: 'open',
-    issuedAt: input.now,
-    dueAt: null,
-    buyerReference: record.buyerReference,
-    lines: [
+  // The credit note and the row that says which invoice it corrects are one transaction: a failure
+  // in either leaves neither.
+  const saved = withTransaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const note = recordInvoice(
       {
-        description: `Correction of ${record.number}: ${body.correctedPosition}`,
-        amountMinor: body.correctedAmountMinor,
+        workspaceId,
+        number: correction.number,
+        kind: 'credit_note',
+        periodStart: record.issuedAt.slice(0, 10),
+        periodEnd: record.issuedAt.slice(0, 10),
+        currency: record.currency,
+        netMinor: record.netMinor,
+        taxMinor: 0,
+        totalMinor: record.totalMinor,
+        status: 'open',
+        issuedAt: input.now,
+        dueAt: null,
+        buyerReference: record.buyerReference,
+        lines: [
+          {
+            description: `Correction of ${record.number}: ${body.correctedPosition}`,
+            amountMinor: body.correctedAmountMinor,
+          },
+        ],
       },
-    ],
+      { db: t },
+    )
+    appendAuditEvent(t, {
+      workspaceId,
+      actor: memberId,
+      action: 'billing.invoice.corrected',
+      target: note.id,
+      newValue: {
+        corrects: record.number,
+        amountMinor: body.correctedAmountMinor,
+        reason: body.reason,
+      },
+      at: input.now,
+    })
+    return note
   })
-  auditMoneyProof(principal, workspaceId, proof, saved.id)
   return Response.json(
     {
       action: 'correct',

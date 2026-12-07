@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a3-pages-workspace": {
+    "a3.pages.printNothing": "No page is selected, so there is nothing to print.",
     "pagesWs.apply.applied": "Template applied.",
     "pagesWs.apply.failed": "The template could not be applied. The page is unchanged.",
     "pagesWs.apply.replace": "Replace page with this template",
@@ -43,6 +44,16 @@ registerLaneCatalogs({
     "pagesWs.fav.title": "Favorites",
     "pagesWs.fav.unpin": "Remove from favorites",
     "pagesWs.fav.up": "Move up",
+    "pagesWs.index.empty": "No pages yet",
+    "pagesWs.index.emptyBody": "The first page you create appears here.",
+    "pagesWs.index.failed": "The pages could not be loaded",
+    "pagesWs.index.failedBody": "The server did not answer. Try again in a moment.",
+    "pagesWs.index.noMatch": "No page matches that search",
+    "pagesWs.index.noMatchBody": "Try a shorter word, or clear the search.",
+    "pagesWs.index.noWorkspace": "No workspace is open yet. Open the page workspace first.",
+    "pagesWs.index.search": "Search pages",
+    "pagesWs.index.subtitle": "Every page in this workspace, most recently edited first.",
+    "pagesWs.index.title": "Pages",
     "pagesWs.tree.collapse": "Collapse",
     "pagesWs.tree.copyLink": "Copy link",
     "pagesWs.tree.empty": "No pages yet. Create one to begin.",

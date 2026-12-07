@@ -14,6 +14,8 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
+import { voiceLoopMayWrite } from '@/lib/review-voice-loop'
+import { useApiError } from '@/lib/use-api-error'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
@@ -116,6 +118,8 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { usePrimingRecord } from '@/lib/use-priming-record'
 import { teachingCopy } from '@/components/teaching-copy'
 import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
@@ -377,7 +381,12 @@ function ReviewPageInner() {
   // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
   const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
-  const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
+  const {
+    data: decksData,
+    isError: decksFailed,
+    error: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
     queryFn: () => apiGet<{ decks: DeckInfo[] }>('/api/decks'),
   })
@@ -506,8 +515,12 @@ function ReviewPageInner() {
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
-  /** Open the priming studio. The studio runs the pacer; nothing is stored from it. */
+  /** Open the priming studio. The studio runs the pacer; a finished session is written by the
+   *  completion handler below, and the history it joins is read on /physiology. */
   const openPriming = useCallback(() => setCoherenceModalOpen(true), [])
+  // The dialog's studio records through the same hook the /physiology studio uses, so a priming
+  // session started before review lands in the same history instead of nowhere.
+  const primingRecord = usePrimingRecord('review')
 
   useEffect(() => {
     try {
@@ -670,6 +683,16 @@ function ReviewPageInner() {
     },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
+      // The response belongs to `variables.cardId`, not to whatever card is on screen by the time it
+      // lands (#5677). A hands-free loop speaks for seconds before it posts, so the queue can have
+      // moved: the grade then landed where it was sent, and carrying it over would write the
+      // earlier card's schedule onto this one, store the earlier card for undo and skip a card.
+      if (variables.cardId !== current.id) {
+        console.warn(
+          `[review] dropped a grade response for card ${variables.cardId}: card ${current.id} is on screen`,
+        )
+        return
+      }
       // Haptic texture: a heavy beat for misses (attention), light for passes.
       if (variables.grade === 1) hapticHeavy()
       else hapticLight()
@@ -679,7 +702,16 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = mergeGradedCard(current, data)
+      const merged = mergeGradedCard(current, data)
+      if (merged.refused) {
+        // The response names a different card than the one it would be merged into. Nothing of it
+        // is written here: no merge, no undo entry, no advance.
+        console.warn(
+          `[review] refused a grade response for card ${merged.responseCardId}: card ${merged.expectedCardId} is on screen`,
+        )
+        return
+      }
+      const updatedCard: CardRow = merged.card
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,
@@ -919,10 +951,56 @@ function ReviewPageInner() {
     }
   }, [mode, started])
 
+  // The hands-free loop's identity (#5677). Every decision the loop makes after an await is read
+  // from these refs, never from its own closure: a closure answers with the world as it was when
+  // the loop captured the card, which is exactly how a spoken grade for one card used to land on
+  // another. `voiceLoopWorldRef` holds what the ticket needs; `voiceLoopTokenRef` holds whose loop
+  // is allowed to act.
+  const voiceLoopTokenRef = useRef(0)
+  const voiceLoopWorldRef = useRef<{
+    currentCardId: number | null
+    sessionActive: boolean
+    gradePending: boolean
+  }>({ currentCardId: null, sessionActive: false, gradePending: false })
+  useEffect(() => {
+    voiceLoopWorldRef.current = {
+      currentCardId: current?.id ?? null,
+      sessionActive: started && finishedAt === null,
+      gradePending: gradeMutation.isPending,
+    }
+  }, [current?.id, started, finishedAt, gradeMutation.isPending])
+  // A loop still speaking when the card changes, the mode changes or the session ends has to stop
+  // where it is: bumping the token takes its authority away, and every check below then sees a
+  // token that is no longer live. The deps are primitives on purpose - this cleanup must run on a
+  // real change, not on a re-render.
+  useEffect(() => {
+    return () => {
+      voiceLoopTokenRef.current += 1
+    }
+  }, [current?.id, mode, finishedAt])
+
+  /** Whether the loop holding `token` may still speak about, or grade, the card it captured. */
+  const voiceLoopMayAct = useCallback((token: number, cardId: number) => {
+    const world = voiceLoopWorldRef.current
+    return voiceLoopMayWrite({
+      token,
+      liveToken: voiceLoopTokenRef.current,
+      cardId,
+      currentCardId: world.currentCardId,
+      sessionActive: world.sessionActive,
+      gradePending: world.gradePending,
+    })
+  }, [])
+
   // Hands-free voice review loop for commute mode
   const runVoiceReviewForCurrentCard = useCallback(
     async (card: CardRow) => {
       if (!card) return
+      // Taking the token is what keeps two loops from talking at once: a loop still in flight when
+      // this one starts finds its token replaced at its next check and returns without a word.
+      const token = voiceLoopTokenRef.current + 1
+      voiceLoopTokenRef.current = token
+      const live = () => voiceLoopMayAct(token, card.id)
       setIsListening(false)
       setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
@@ -930,6 +1008,7 @@ function ReviewPageInner() {
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
         const promptText = plainMathText(getCardVoicePrompt(card))
         await speakText(promptText)
+        if (!live()) return
 
         playChime('listen')
         setIsListening(true)
@@ -937,6 +1016,9 @@ function ReviewPageInner() {
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
+        // Six seconds of open mic is long enough for the person to grade, advance or end the
+        // session; the loop's card is only still its own if the ticket says so.
+        if (!live()) return
 
         if (!spoken || spoken.trim().length === 0) {
           setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
@@ -956,6 +1038,7 @@ function ReviewPageInner() {
           expected: expectedText,
           spoken,
         })
+        if (!live()) return
 
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
@@ -965,6 +1048,15 @@ function ReviewPageInner() {
               ? keys.t('l7.review.voice.correct')
               : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
           )
+          // The last check, immediately before the write: the card on screen, the session and the
+          // manual grade path have all had seconds to move since this loop captured its card, and a
+          // grade posted now would be written for a card the person has already left.
+          if (!live()) {
+            console.warn(
+              `[review] dropped a spoken grade for card ${card.id}: it is no longer the card on screen`,
+            )
+            return
+          }
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -978,7 +1070,9 @@ function ReviewPageInner() {
     },
     // Every line the loop speaks or shows comes from `keys.t`, so the callback has to rebuild when
     // the language does. Without it the feedback stayed in whatever language the loop started in.
-    [gradeMutation, keys],
+    // `mutate` and the translator are stable, so the callback keeps its identity across the
+    // re-renders this loop causes and the effect below does not restart it on every state change.
+    [gradeMutation.mutate, keys, voiceLoopMayAct],
   )
 
   useEffect(() => {
@@ -1179,6 +1273,26 @@ function ReviewPageInner() {
     )
     .reduce((acc, d) => acc + d.due, 0)
   if (!started) {
+    // Every number on this panel comes from the deck list: the due headline, the per-deck counts,
+    // and the session Start would open. A failed read used to paint "No decks yet" over a full
+    // library and leave Start live, so the person was told their day was clear and could open an
+    // empty session. Say the read failed and offer it again instead of drawing a state.
+    if (decksFailed) {
+      return (
+        <div className="space-y-4">
+          <MotionSurface id="review.panel">
+            <PageHeader title={t('l7.review.title')} />
+          </MotionSurface>
+          <MotionSurface id="review.panel" delayS={staggerDelay(1)} className="panel">
+            <LocalizedLoadFailure
+              error={decksError}
+              what={t('failure.what.decks')}
+              onRetry={() => void refetchDecks()}
+            />
+          </MotionSurface>
+        </div>
+      )
+    }
     return (
       // Entrance: header (beat 0) and the setup panel (beat 1) rise + fade on
       // the clay spring (motion law: transform/opacity only, gated by
@@ -1597,51 +1711,83 @@ function ReviewPageInner() {
             <SessionRecap recap={recap} cardsById={cardsById} />
           </MotionSurface>
         )}
-        {/* Audit S8: the meter is fed ONLY honest, session-derived shares
-            (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
-            are gone; the zone/recommendation stay keyed to real accuracy. */}
-        {stats.total > 0 && loadReadout && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
-            <CognitiveLoadMeter
-              totalLoad={loadReadout.totalLoad}
-              zone={
-                stats.accuracy >= 80
-                  ? 'optimal_flow'
-                  : stats.accuracy <= 55
-                    ? 'overload'
-                    : 'underload'
-              }
-              germaneLoad={loadReadout.germaneLoad}
-              intrinsicLoad={loadReadout.intrinsicLoad}
-              extraneousLoad={loadReadout.extraneousLoad}
-              recommendation={
-                stats.accuracy >= 80
-                  ? t('l7.review.load.optimal')
-                  : stats.accuracy <= 55
-                    ? t('l7.review.load.overload', { n: 10 })
-                    : t('l7.review.load.moderate')
-              }
-            />
-          </MotionSurface>
-        )}
-        {calibrationReport && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
-            <MetacognitionRadar
-              brierScore={calibrationReport.brierScore}
-              bias={calibrationReport.bias}
-              status={calibrationReport.status}
-              difficultyAdjustment={calibrationReport.difficultyAdjustment}
-              guidance={calibrationReport.guidance}
-              sampleSize={calibrationReport.sampleSize}
-            />
-          </MotionSurface>
-        )}
-        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
+        {/* #2275: a finished session used to be a ~2100px wall of telemetry - the recap, the
+            load meter, the radar and the calibration card stacked after the result card, with
+            nothing saying the numbers were there. The three panels now sit behind one disclosure
+            that starts closed: the result and the per-card recap stay on screen, and the
+            measurements are one tap away instead of a scroll. */}
+        {stats.total > 0 ? (
+          <details className="group/insights rounded-xl border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [@media(pointer:coarse)]:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span>{t('l7.review.insights')}</span>
+              <span className="text-xs font-normal text-tertiary">
+                {t('l7.review.insights.hint')}
+              </span>
+            </summary>
+            <div className="space-y-4 px-4 pb-4">
+              {/* Audit S8: the meter is fed ONLY honest, session-derived shares
+                  (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
+                  are gone; the zone/recommendation stay keyed to real accuracy. */}
+              {stats.total > 0 && loadReadout && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
+                  <CognitiveLoadMeter
+                    totalLoad={loadReadout.totalLoad}
+                    zone={
+                      stats.accuracy >= 80
+                        ? 'optimal_flow'
+                        : stats.accuracy <= 55
+                          ? 'overload'
+                          : 'underload'
+                    }
+                    germaneLoad={loadReadout.germaneLoad}
+                    intrinsicLoad={loadReadout.intrinsicLoad}
+                    extraneousLoad={loadReadout.extraneousLoad}
+                    recommendation={
+                      stats.accuracy >= 80
+                        ? t('l7.review.load.optimal')
+                        : stats.accuracy <= 55
+                          ? t('l7.review.load.overload', { n: 10 })
+                          : t('l7.review.load.moderate')
+                    }
+                  />
+                </MotionSurface>
+              )}
+              {calibrationReport && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
+                  <MetacognitionRadar
+                    brierScore={calibrationReport.brierScore}
+                    bias={calibrationReport.bias}
+                    status={calibrationReport.status}
+                    difficultyAdjustment={calibrationReport.difficultyAdjustment}
+                    guidance={calibrationReport.guidance}
+                    sampleSize={calibrationReport.sampleSize}
+                  />
+                </MotionSurface>
+              )}
+              {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
+                  <MetacognitiveCalibrationCard
+                    initialJudgments={calibration.data.trials}
+                    deckName={
+                      deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined
+                    }
+                    className="mt-4"
+                  />
+                </MotionSurface>
+              )}
+            </div>
+          </details>
+        ) : null}
+        {/* #5887: a calibration read that failed is not a reader with no calibration history. The card
+            inside the disclosure renders nothing when there are no samples, so a failed read looked
+            exactly like an empty one; the failure names what did not load and offers the retry. It sits
+            outside the disclosure because a failure is not a measurement to opt into. */}
+        {calibration.isError && (
           <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
-            <MetacognitiveCalibrationCard
-              initialJudgments={calibration.data.trials}
-              deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
-              className="mt-4"
+            <LoadFailure
+              error={calibration.error}
+              what="failure.what.calibrationHistory"
+              onRetry={() => void calibration.refetch()}
             />
           </MotionSurface>
         )}
@@ -2009,15 +2155,11 @@ function ReviewPageInner() {
                               <span className="flex items-baseline justify-center gap-1 text-sm font-semibold">
                                 {t(g.labelKey)}
                                 {!keyHintsDismissed && (
-                                  <span className="text-[10px] font-normal opacity-70">
-                                    {g.grade}
-                                  </span>
+                                  <span className="text-10 font-normal opacity-70">{g.grade}</span>
                                 )}
                               </span>
                               {nextLabel && !current.blind && (
-                                <span className="text-[11px] font-normal opacity-90">
-                                  {nextLabel}
-                                </span>
+                                <span className="text-11 font-normal opacity-90">{nextLabel}</span>
                               )}
                             </Button>
                           </MotionItem>
@@ -2197,7 +2339,11 @@ function ReviewPageInner() {
           description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
-          <BreathingCoherenceStudio onNavigateToReview={() => setCoherenceModalOpen(false)} />
+          <BreathingCoherenceStudio
+            onNavigateToReview={() => setCoherenceModalOpen(false)}
+            onSessionComplete={primingRecord.record}
+            recordState={primingRecord.state}
+          />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
@@ -2883,6 +3029,13 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
 function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
   const t = useT()
   const sketch = card.content.sketch
+  const { present } = useApiError()
+  /**
+   * InkPad reports once per pointer-up, so two quick strokes send two writes. Chaining them keeps
+   * the stored attempt the newest image instead of whichever request happened to land last, and a
+   * failed write is shown rather than becoming an unhandled rejection (audit 5675).
+   */
+  const writeChain = useRef<Promise<unknown>>(Promise.resolve())
   if (!sketch) return null
 
   return (
@@ -2895,10 +3048,16 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           height={220}
           readOnly={revealed}
           onChange={(url) => {
-            void apiSend('/api/review/attempt-image', 'POST', {
-              cardId: card.id,
-              imageData: url,
-            })
+            writeChain.current = writeChain.current
+              .then(() =>
+                apiSend('/api/review/attempt-image', 'POST', {
+                  cardId: card.id,
+                  imageData: url,
+                }),
+              )
+              .catch((err) => {
+                present(err, { toast: true })
+              })
           }}
         />
       </div>
@@ -2921,7 +3080,9 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           )}
 
           {sketch.referenceText && (
-            <p className="text-sm text-tertiary dark:text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
+            <p className="text-sm text-tertiary dark:text-neutral-200 leading-relaxed">
+              {sketch.referenceText}
+            </p>
           )}
 
           {sketch.rubric && sketch.rubric.length > 0 && (

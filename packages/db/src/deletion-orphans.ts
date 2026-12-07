@@ -21,8 +21,9 @@
  *   unreviewed              names a person, has no account key, and nobody has decided. Listed so it
  *                           is visible; not assumed safe.
  *
- * Counts today: 23 go with the database, 5 need revocation, 9 are unreviewed. The unreviewed ones
- * are the honest part: this file does not claim they are fine, only that they are known.
+ * Counts today: 32 go with the database, 5 need revocation, none unreviewed. `unreviewed` stays in the
+ * type so a new table can be listed before it is decided, and the test fails while one is in that
+ * state: a list that tolerates undecided entries reports the problem as a pass.
  */
 
 export type OrphanDecision = 'goes-with-the-database' | 'needs-revocation' | 'unreviewed'
@@ -88,16 +89,16 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'channel_collections',
     columns: ['owner_handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      '`owner_handle` is the learner-chosen handle of the person whose own channels the collection bundles (the MCP tool describes it as "Learner-chosen handle, never a real name"). The row is that collection, stored in the publisher\'s own database; someone who imports it gets their own copy. It grants nobody access to the deleted person\'s objects.',
   },
   {
     table: 'channel_proposals',
     columns: ['author_handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      '`author_handle` is the pseudonym on a proposal against a channel. A proposal is a request the channel owner accepts or declines, so it grants no access, and the row sits in the owner\'s database as the owner\'s own content - the same shape as a sender on a local mail mirror, which leaves with the database.',
   },
   {
     table: 'community_items',
@@ -137,23 +138,23 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'league_achievements',
     columns: ['handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      'The same display handle as `league_players`, copied onto the achievements earned in a practice-only local league. No account is bound to it and no other person\'s object is involved.',
   },
   {
     table: 'league_elo_events',
     columns: ['handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      'The same display handle as `league_players`, copied onto the rating history of a practice-only local league. Nothing here binds to an account, so there is no other person\'s object to reach and the row leaves with the database.',
   },
   {
     table: 'league_players',
     columns: ['handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      'Leagues are `mode: \'practice\'` only: `leagues` documents it as "local & friendly play with no ranked effects (Elo stays frozen). Ranked/shared competition is disabled until leagues bind to the online identity + worker-verified scoring." The handle is a display name typed on this device (`joinLeagueRow(slug, body.handle)`) and the scoring cursor beside it says it cannot identify who performed the activity on a shared device. The row is this database\'s own game state and grants nobody access to another person\'s object.',
   },
   {
     table: 'library_licences',
@@ -200,9 +201,9 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'peer_identity',
     columns: ['display_name'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      'One row about this device. `PEER_IDENTITY_ID` is a singleton and `displayName` is the name this device chose for itself (`ensurePeerIdentity`, `packages/db/src/repos/peer-identity.ts`). It is not account data on someone else\'s object and it leaves with the database.',
   },
   {
     table: 'plan_share_invites',
@@ -235,9 +236,9 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'share_channel_subscriptions',
     columns: ['author_handle'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      '`author_handle` is the channel author\'s handle copied from the manifest, so it names someone else and is not this account\'s data. The column that could name the subscriber is `subscriber_id`, and nothing in this tree writes this table - there is no insert for it in `packages` or `apps` - so there is no row of this account\'s to revoke.',
   },
   {
     table: 'shared_deck_log',
@@ -256,16 +257,16 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'tags',
     columns: ['display_name'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      'The column is the tag\'s own label: `displayName` is `input.name` in `packages/db/src/repos/tags.ts`. It is not a person, so the column-name scan matched it and this is a false positive. Nothing in the row names an account or a person, and the row leaves with the database.',
   },
   {
     table: 'trusted_peers',
     columns: ['display_name'],
-    decision: 'unreviewed',
+    decision: 'goes-with-the-database',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      '`displayName` is the name of a device this one paired with (`packages/db/src/repos/trusted-peers.ts`), stored beside the pairing key. The row is this device\'s record of the pairing, not an account\'s reach into someone else\'s object, so it leaves with the database.',
   },
   {
     table: 'usage_corrections',

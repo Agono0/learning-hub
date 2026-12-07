@@ -30,13 +30,6 @@ type Piece =
 class MessageSyntaxError extends Error {}
 
 /** Names what actually arrived, so the error is usable at the call site. */
-function describe(value: unknown): string {
-  if (value === undefined) return 'nothing'
-  if (typeof value === 'string') return `the string ${JSON.stringify(value)}`
-  if (typeof value === 'number') return String(value)
-  return typeof value
-}
-
 /** Index of the brace that closes the one opened at `open`. */
 function closingBrace(src: string, open: number): number {
   let depth = 0
@@ -291,10 +284,11 @@ function render(
       // preference instead of the call site's own toFixed.
       const value = params[piece.name]
       if (typeof value !== 'number' || !Number.isFinite(value)) {
-        throw new MessageSyntaxError(
-          `number {${piece.name}} needs a finite number, got ${describe(value)}` +
-            (key === undefined ? '' : `, in key ${key}`),
-        )
+        // A missing or non-finite number writes nothing rather than throwing (#5891). Throwing
+        // here blanked the whole surface in Arabic while English rendered the same payload, so a
+        // partial response left one language white and the other fine. The sentence around the
+        // number still reaches the reader; only the figure is absent.
+        continue
       }
       const decimals = piece.decimals
       const formatted =
@@ -349,21 +343,26 @@ function render(
       // string ("5,000") cannot select a category, and printing the placeholder
       // instead would hide the caller's mistake behind a message that looks
       // translated (FMT-004 rule 3).
-      if (typeof value !== 'number' || !Number.isFinite(value)) {
-        // The key is what makes this locatable: a crash report that names the catalog key is a
-        // one-line fix, and the value says which of the callers handed the wrong thing.
-        throw new MessageSyntaxError(
-          `${piece.block} {${piece.name}} needs a finite number, got ${describe(value)}` +
-            (key === undefined ? '' : `, in key ${key}`),
-        )
-      }
-      const n = value
+      const finite = typeof value === 'number' && Number.isFinite(value)
+      // A count that is missing or not a number must never throw (#5891). The reader still gets a
+      // sentence: the `other` form is the one every locale defines, and the counted number is left
+      // out of it rather than replaced by a zero or a NaN. A caller that hands a pre-formatted
+      // string ("5,000") gets the sentence without its figure, which is visible in the frame and
+      // fixable at the call site, instead of a blank page in one language only.
+      const n = finite ? (value as number) : undefined
       const category =
-        piece.block === 'selectordinal'
-          ? new Intl.PluralRules(locale, { type: 'ordinal' }).select(n)
-          : pluralCategory(locale, n)
-      const chosen =
-        piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other')
+        n === undefined
+          ? 'other'
+          : piece.block === 'selectordinal'
+            ? new Intl.PluralRules(locale, { type: 'ordinal' }).select(n)
+            : pluralCategory(locale, n)
+      const chosenRaw =
+        n === undefined
+          ? (piece.cases.get('other') ?? [...piece.cases.values()][0])
+          : (piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other'))
+      // Without a count there is no figure for `#` to stand in for, and printing a bare hash would
+      // be worse than printing nothing. `#{tag}` keeps its hash: that one is a literal.
+      const chosen = n === undefined && chosenRaw !== undefined ? chosenRaw.replace(/#(?!\{)/g, '') : chosenRaw
       out +=
         chosen === undefined
           ? ''

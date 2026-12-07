@@ -70,6 +70,7 @@ export const en: Record<string, string> = {
     'A Markdown file, grouped by page, with each note under its quote. This many notes build in the background.',
   'l6b.notes.keptOnly': 'Kept only',
   'l6b.notes.loadError': 'Could not load the notes.',
+  'l6b.notes.retry': 'Try again',
   'l6b.notes.notice.exported': 'Exported {n} notes.',
   'l6b.notes.background': '{n} notes is past {max}; the file builds in the background.',
   'l6b.notes.fileTitle': 'Reading',

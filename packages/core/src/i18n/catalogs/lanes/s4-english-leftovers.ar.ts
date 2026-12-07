@@ -299,6 +299,7 @@ export const ar: Record<string, string> = {
     'مزامنة سحابية مجانية متعددة الأجهزة، ودمج ذكي غير إتلافي، واستيراد Anki، ولقطات كاملة',
   's4.el.backup.download.preparing': 'جارٍ التحضير…',
   's4.el.backup.download': 'تنزيل النسخة الاحتياطية',
+  's4.el.backup.vault.note': 'خزنتك الخاصة ليست في هذا الملف. نسختها المشفّرة تُنزَّل من صفحة الخزنة.',
   's4.el.backup.sync.title': 'المزامنة السحابية المجانية',
   's4.el.backup.sync.lastSynced': 'آخر مزامنة {when}',
   's4.el.backup.sync.notSynced': 'لم تُزامَن بعد — اختر مزودًا مجانيًا أدناه',
@@ -372,7 +373,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.import.drop.or': 'أو',
   's4.el.backup.import.drop.tail': 'هنا',
   's4.el.backup.import.drop.hint':
-    'حزم بطاقات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
+    'ملفات مجموعات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
   's4.el.backup.import.choose.pending': 'جارٍ الاستيراد…',
   's4.el.backup.import.choose': 'اختر ملفًا',
   's4.el.backup.import.newDeck': 'مجموعة جديدة',
@@ -387,6 +388,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.title': 'تصدير المجموعات',
   's4.el.backup.export.count':
     '{count, plural, zero {لا مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}',
+  's4.el.backup.export.decks':
+    '{count, plural, zero {لا مجموعات} one {مجموعة} two {مجموعتان} few {مجموعات} many {مجموعة} other {مجموعة}}',
   's4.el.backup.export.loadError': 'تعذّر تحميل المجموعات',
   's4.el.backup.export.cards':
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
@@ -504,9 +507,9 @@ export const ar: Record<string, string> = {
   's4.el.failure.what.decks': 'مجموعاتك',
   's4.el.failure.recovery.offline':
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
-  's4.el.failure.recovery.server':
-    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
-  's4.el.failure.recovery.not_found': 'أعد المحاولة بعد لحظة.',
+  's4.el.failure.recovery.server': 'استنى لحظة.',
+  's4.el.failure.recovery.not_found':
+    'ارجع وحدّث القائمة. لو استمرت المشكلة، يمكن العنصر يكون اتشال.',
   's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
   's4.failure.remedy.projects': 'لم تتغيّر مشاريعك: لم يُنشأ أو يُعَدَّل أو يُحذف شيء.',
   's4.failure.remedy.difficulty': 'لا تُعرض أرقام قبل أن يكتمل التحميل، ولم يتغيّر شيء.',
@@ -521,7 +524,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.conflict': 'حدّث الصفحة لترى أحدث نسخة ثم أعد إجراء تغييرك.',
   's4.el.failure.recovery.too_large':
     'صغّره أو قسّمه ثم أعد المحاولة. لن تفيد إعادة المحاولة كما هو.',
-  's4.el.failure.recovery.unknown': 'أعد المحاولة. إن تكرر الأمر فانسخ التفاصيل أدناه وأبلغ عنه.',
+  's4.el.failure.recovery.unknown': 'لو اتكرر، انسخ التفاصيل اللي تحت وبلّغ عنه.',
 
   // ---- عناوين الأخطاء نفسها: تنبيه العطل يسمّي الفشل لا الإجراء ----
   's4.el.failure.title.offline': 'أنت غير متصل بالإنترنت',
@@ -604,4 +607,335 @@ export const ar: Record<string, string> = {
   's4.el.forms.fields.largest': 'أكبر قيمة',
   's4.el.forms.fields.mostOptions': 'أقصى عدد خيارات يمكن اختياره',
   's4.el.forms.fields.nameHint': 'اتركه فارغًا لاستخدام اسم الخاصية.',
+
+  // ---- /metrics ----
+  's4.el.metrics.lineChart': 'مخطط خطي للقيم اليومية',
+  's4.el.metrics.loading': 'جارٍ تحميل مقاييسك…',
+  's4.el.metrics.tracked.aria': 'مقاييس الوقت المتتبع',
+  's4.el.metrics.tracked.title': 'الوقت المتتبع',
+  's4.el.metrics.window.weeks':
+    'آخر {count, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعين} few {{count} أسابيع} many {{count} أسبوعًا} other {{count} أسبوع}}',
+  's4.el.metrics.tracked.emptyTitle': 'لا وقت متتبع بعد',
+  's4.el.metrics.tracked.emptyBody':
+    'تبّع جلسة من مهمة أو من تشغيل تركيز — ستُرسم الإجماليات اليومية هنا بنفسها.',
+  's4.el.metrics.stat.total': 'الإجمالي',
+  's4.el.metrics.stat.activeDays': 'الأيام النشطة',
+  's4.el.metrics.stat.avgPerDay': 'المتوسط / اليوم النشط',
+  's4.el.metrics.stat.bestDay': 'أفضل يوم',
+  's4.el.metrics.tracked.dailyTitle':
+    'الوقت المتتبع يوميًا (آخر {count, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}})',
+  's4.el.metrics.tracked.heatmap': 'خريطة النشاط الحرارية',
+  's4.el.metrics.tracked.heatmapAria': 'خريطة حرارية لنشاط الوقت المتتبع، عمود لكل أسبوع',
+  's4.el.metrics.tracked.cell': '{day}: {value}',
+  's4.el.metrics.tracked.windowEmpty': 'النافذة فارغة — لا شيء لتظليله بعد.',
+  's4.el.metrics.streak':
+    'التتابع: {current, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{current} أيام} many {{current} يومًا} other {{current} يوم}} · الأطول {longest, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{longest} أيام} many {{longest} يومًا} other {{longest} يوم}}',
+  's4.el.metrics.reviews.aria': 'مقاييس المراجعة',
+  's4.el.metrics.reviews.title': 'المراجعات',
+  's4.el.metrics.reviews.emptyTitle': 'لا مراجعات مسجلة بعد',
+  's4.el.metrics.reviews.emptyBody':
+    'ابدأ جلسة مراجعة — سيظهر الحجم اليومي هنا بنفس المخططات الأمينة.',
+  's4.el.metrics.reviews.dailyTitle':
+    'المراجعات اليومية (آخر {count, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{count} أيام} many {{count} يومًا} other {{count} يوم}})',
+  's4.el.metrics.reviews.heatmap': 'خريطة المراجعة الحرارية',
+  's4.el.metrics.reviews.heatmapAria': 'خريطة حرارية لنشاط المراجعة، عمود لكل أسبوع',
+  's4.el.metrics.reviews.cell':
+    '{day}: {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {{count} مراجعات} many {{count} مراجعة} other {{count} مراجعة}}',
+  's4.el.metrics.evaluation.aria': 'التقييم اليومي',
+  's4.el.metrics.evaluation.title': 'التقييم اليومي',
+  's4.el.metrics.evaluation.hint': 'قيّم يومًا أدناه وستظهر النجوم هنا.',
+  's4.el.metrics.consistency.aria': 'الاستمرارية',
+  's4.el.metrics.consistency.title': 'الاستمرارية',
+  's4.el.metrics.consistency.body': 'كل يوم احتُسب فيه تتابعك، وكل يوم غطّاه تجميد أو إيقاف.',
+  's4.el.metrics.consistency.open': 'افتح الاستمرارية',
+  's4.el.metrics.duration.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
+  's4.el.metrics.duration.hours':
+    '{count, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتان} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}',
+  's4.el.metrics.duration.hoursMinutes':
+    '{hours, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتان} few {{hours} ساعات} many {{hours} ساعة} other {{hours} ساعة}} {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+
+  // ---- /exam-profiles, /srl, /skills, /triage, /world/coins ----
+  's4.el.examProfiles.created': 'أُنشئ الملف. عدّله قبل أن تجلس لورقة اختبار عليه.',
+  's4.el.examProfiles.importedCopy': 'استُورد كنسخة من نقطة البداية المرفقة ⁨{preset}⁩.',
+  's4.el.examProfiles.imported': 'تم استيراد الملف.',
+  's4.el.examProfiles.reportTitle': 'لم يُستورد شيء. الملف يخالف هذه القواعد:',
+  's4.el.examProfiles.reportUnreadable': 'تعذّرت قراءة الملف كمستند ملف اختبار.',
+  's4.el.examProfiles.yourProfiles': 'ملفاتك',
+  's4.el.examProfiles.loadFailed': 'تعذّر تحميل الملفات.',
+  's4.el.examProfiles.empty': 'لا ملفات بعد. ابدأ من أحد الأشكال المرفقة أدناه.',
+  's4.el.examProfiles.meta': '⁨{region}⁩ - النسخة ⁨{version}⁩',
+  's4.el.examProfiles.metaFrom': ' - من ⁨{preset}⁩',
+  's4.el.examProfiles.export': 'تصدير',
+  's4.el.examProfiles.exportAria': 'نزّل ⁨{name}⁩ كملف اختبار',
+  's4.el.examProfiles.bundledTitle': 'ابدأ من شكل مرفق',
+  's4.el.examProfiles.bundledBody':
+    'كل واحد منها نقطة بداية قابلة للتعديل، وليس صيغة اختبار رسمية. تحقق من القواعد المنشورة الحالية لهيئة الاختبار قبل الاعتماد على أرقامه.',
+  's4.el.examProfiles.useThis': 'استخدم هذا',
+  's4.el.examProfiles.createAria': 'أنشئ ملف اختبار من ⁨{name}⁩',
+  's4.el.examProfiles.importTitle': 'استورد ملف اختبار',
+  's4.el.examProfiles.importBody': 'ملف صُدّر من مساحة عمل أخرى، أو نشره زميل.',
+  's4.el.examProfiles.importAria': 'استورد ملف اختبار',
+  's4.el.srl.badge.zimmerman': 'زيمرمان (2000)',
+  's4.el.srl.badge.copes': 'بنية COPES',
+  's4.el.srl.badge.volition': 'التحكم الإرادي',
+  's4.el.srl.badge.weiner': 'إسناد وينر',
+  's4.el.srl.badge.fsrs': 'مجموعة FSRS التنظيمية',
+  's4.el.skills.badge.pocock': 'مات بوكوك /skills',
+  's4.el.skills.badge.linter': 'مدقق AGENTS.md',
+  's4.el.skills.badge.ericsson': 'إريكسون (1993)',
+  's4.el.skills.foundations.title': 'أسس هندسة الوكلاء المستقلة وعلم التعلّم',
+  's4.el.skills.foundations.spine.title': 'عمود الفكرة-إلى-الإطلاق (Pocock 2024)',
+  's4.el.skills.foundations.spine.body':
+    'بدلًا من توليد كود غير منظم، تتبع سير عمل الهندسة النخبوية خطًا منضبطًا: استجوب شجرة التصميم حتى ينعدم الغموض (/grill-me)، وصُغ القيود في مواصفة (/to-spec)، وفكّك إلى تذاكر ذرية بتغيير واحد (/to-tickets)، وفرض الثوابت المعمارية (/code-review).',
+  's4.el.skills.foundations.practice.title': 'الممارسة المتعمدة عند الحد (Ericsson 1993)',
+  's4.el.skills.foundations.practice.body':
+    'التكرار السلبي يعزّز مناطق الراحة القائمة. إتقان المهارة الحقيقي يتطلب ممارسة متعمدة: عزل الاختناقات الجوهرية، وبناء تدريبات صغيرة عند حد منطقة النمو القريبة (ZPD)، وتلقّي تغذية راجعة تشخيصية فورية قبل التحزيم في تمثيلات ذهنية عالية المستوى.',
+  's4.el.skills.foundations.gates.title': 'بوابات الثوابت الصارمة ضد الانحدار (AGENTS.md)',
+  's4.el.skills.foundations.gates.body':
+    'تتطلب الأنظمة المستقلة فرضًا صارمًا للثوابت: حياد تام في زمن التشغيل بين الويب وأندرويد وسطح المكتب، وكتابات معاملاتية في قاعدة البيانات، وتصحيح FSRS بمسار واحد (القاعدة 7)، وسجلات مراجعة تُضاف فقط، وانعدام نداءات الجلب المباشر في مكوّنات العرض.',
+  's4.el.triage.highlights': 'الاقتباسات',
+  's4.el.triage.emptyTitle': 'لا شيء متبقٍ للفرز',
+  's4.el.triage.emptyDecided':
+    '{count, plural, zero {لم يُحسم شيء.} one {حُسم اقتباس واحد.} two {حُسم اقتباسان.} few {حُسمت {count} اقتباسات.} many {حُسم {count} اقتباسًا.} other {حُسم {count} اقتباس.}} تظهر الاقتباسات الجديدة هنا أثناء قراءتك.',
+  's4.el.triage.empty': 'تظهر الاقتباسات الجديدة هنا أثناء قراءتك.',
+  's4.el.triage.position': '{current} من {total}',
+  's4.el.triage.remaining':
+    ' · بقي {count, plural, zero {لا شيء} one {واحد} two {اثنان} few {{count} اقتباسات} many {{count} اقتباسًا} other {{count} اقتباس}}',
+  's4.el.triage.percentDecided': '{percent}٪ محسوم',
+  's4.el.triage.action.keep': 'أبقِ',
+  's4.el.triage.action.skip': 'تجاوز',
+  's4.el.triage.action.discard': 'تجاهل',
+  's4.el.triage.action.back': 'رجوع',
+  's4.el.triage.discardNote': 'يمكن استرجاع ما تجاهلته من مرشّح «تم تجاهله» في صفحة الاقتباسات.',
+  's4.el.triage.toastFailed': 'لم تُحفظ هذه الخطوة',
+  's4.el.worldCoins.reason.verifiedReview': 'مراجعة موثّقة',
+  's4.el.worldCoins.reason.verifiedFocusBlock': 'جلسة تركيز موثّقة',
+  's4.el.worldCoins.reason.marketPurchase': 'شراء من السوق',
+  's4.el.worldCoins.reason.dailyStudyGoal': 'هدف الدراسة اليومي',
+  's4.el.worldCoins.reason.welcomeBonus': 'مكافأة الترحيب',
+  's4.el.worldCoins.reason.arenaSession': 'جلسة في الحلبة',
+  's4.el.worldCoins.reason.studyQuestReward': 'مكافأة مهمة دراسية',
+  's4.el.worldCoins.loadMoreFailed': 'تعذّر تحميل المزيد',
+  's4.el.worldCoins.loadMoreFailedBody': 'السجل المحمّل ما زال هنا — أعد المحاولة بعد قليل.',
+  's4.el.worldCoins.backToWorld': 'رجوع إلى العالم',
+  's4.el.worldCoins.unavailable': 'سجل العملات غير متاح',
+  's4.el.worldCoins.unavailableBody': 'تعذّر تحميل السجل الموقّع. تحقق من الاتصال وأعد المحاولة.',
+  's4.el.worldCoins.retry': 'أعد المحاولة',
+  's4.el.worldCoins.emptyTitle': 'لا حركات عملات بعد',
+  's4.el.worldCoins.emptyBody':
+    'المراجعات الموثّقة وجلسات التركيز تكسب عملات الدراسة — ستظهر هنا موقّعة ومرتّبة.',
+  's4.el.worldCoins.amount.positive': '+{amount}',
+  's4.el.worldCoins.amount.negative': '-{amount}',
+  's4.el.worldCoins.balance': 'الرصيد: {balance}',
+  's4.el.worldCoins.loadingMore': 'جارٍ التحميل…',
+  's4.el.worldCoins.loadMore': 'حمّل المزيد',
+
+  // ---- /cognitive-load, /free-recall, /interactivity, /threshold, /pretest, /successive-relearning, /exam-prep, /readiness ----
+  's4.el.cognitiveLoad.badge.sweller': 'الحمل الثلاثي عند سويلر',
+  's4.el.cognitiveLoad.badge.flow': 'التدفق عند Csikszentmihalyi',
+  's4.el.cognitiveLoad.badge.paas': 'كفاءة Paas ثنائية الأبعاد',
+  's4.el.cognitiveLoad.foundations.title': 'أسس نظرية الحمل المعرفي والقياس النفسي',
+  's4.el.cognitiveLoad.foundations.sweller.title': '1. الحمل الثلاثي عند سويلر (1988، 2011)',
+  's4.el.cognitiveLoad.foundations.sweller.body':
+    'الذاكرة العاملة محدودة بحدّ نيلسون كوان البالغ أربع حزم (W ≤ 4 ± 1). وتُوزّع الذاكرة العاملة على الحمل الداخلي (تفاعل العناصر)، والحمل الخارجي (فوضى العرض)، والحمل الجرماني (تجريد المخططات). وعندما تتجاوز الحزم السعة، يحدث الاهتزاز المعرفي.',
+  's4.el.cognitiveLoad.foundations.paas.title':
+    '2. الكفاءة ثنائية الأبعاد عند Paas وVan Merriënboer (1993)',
+  's4.el.cognitiveLoad.foundations.paas.body':
+    'لا تُقاس الكفاءة التعليمية بالدقة وحدها. المقياس ثنائي الأبعاد E = (z(الأداء) - z(الجهد الذهني)) / √2 يقارن أداء الاستدعاء المعياري بالجهد الذهني الذاتي. والأداء العالي بجهد منخفض يعبّر عن طلاقة مخططات آلية.',
+  's4.el.cognitiveLoad.foundations.pollock.title': '3. تدعيم العناصر المعزولة عند بولوك',
+  's4.el.cognitiveLoad.foundations.pollock.body':
+    'عندما يتجاوز تفاعل العناصر سعة كوان، فإن محاولة تركيب المسألة كاملة تضمن الانهيار المعرفي. وقد أثبت Pollock وChandler وSweller (2002) أن تدريج التعلّم عبر العناصر المعزولة → الاقتران الثنائي → التركيب النظامي يتيح للذاكرة العاملة بناء مخططات وسيطة دون حمل زائد.',
+  's4.el.freeRecall.passageLabel':
+    'المقطع المراد تعلّمه (‏{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {{count} أحرف} many {{count} حرفًا} other {{count} حرف}} على الأقل)',
+  's4.el.freeRecall.start': 'ابدأ الدراسة',
+  's4.el.freeRecall.hide': 'أخفِه واستدعِ',
+  's4.el.freeRecall.recallLabel': 'اكتب كل ما تتذكره',
+  's4.el.freeRecall.check': 'تحقق من استدعائي',
+  's4.el.freeRecall.round':
+    'الجولة {round}: {score}/100 ({band}). {recalled, plural, zero {لا مستدعى} one {مستدعى واحد} two {مستدعيان} few {{recalled} مستدعى} many {{recalled} مستدعى} other {{recalled} مستدعى}}، {partial, plural, zero {لا جزئي} one {جزئي واحد} two {جزئيان} few {{partial} جزئي} many {{partial} جزئيًا} other {{partial} جزئي}}، {missed, plural, zero {لا فائت} one {فائت واحد} two {فائتان} few {{missed} فائتة} many {{missed} فائتًا} other {{missed} فائت}}.',
+  's4.el.freeRecall.checkSentences': 'راجع هذه الجمل',
+  's4.el.freeRecall.next': 'التالي: {action}. {reason} الانتظار المقترح: {wait}.',
+  's4.el.freeRecall.reread': 'أعد القراءة وحاول مجددًا',
+  's4.el.freeRecall.emptyTitle': 'الصق مقطعًا للبدء',
+  's4.el.freeRecall.handoff.add':
+    'اشرح {count, plural, zero {لا فجوات} one {الفجوة الواحدة} two {الفجوتين} few {{count} فجوات} many {{count} فجوة} other {{count} فجوة}} (أضفها إلى الاستجواب التفسيري)',
+  's4.el.freeRecall.handoff.sent': 'أُضيفت إلى الاستجواب التفسيري',
+  's4.el.freeRecall.wait.hours':
+    '{count, plural, zero {لا ساعات} one {ساعة} two {ساعتان} few {{count} ساعات} many {{count} ساعة} other {{count} ساعة}}',
+  's4.el.freeRecall.wait.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
+  's4.el.interactivity.badge.sweller': 'نظرية الحمل المعرفي عند سويلر (1988، 2011)',
+  's4.el.interactivity.badge.pollock': 'تدعيم بولوك (2002)',
+  's4.el.interactivity.badge.paas': 'كفاءة Paas (1992)',
+  's4.el.interactivity.card.interactivity.title': 'تفاعل العناصر',
+  's4.el.interactivity.card.interactivity.body':
+    'المادة عالية تفاعل العناصر تتطلب إبقاء عدة عناصر متفاعلة في الذاكرة العاملة في الوقت نفسه. وبدون تحزيم المخططات، يتجاوز الحمل المعرفي الكلي حد سعة كوان (أربع حزم)، فيحدث الشلل المعرفي.',
+  's4.el.interactivity.card.isolated.title': 'تأثير العناصر المعزولة',
+  's4.el.interactivity.card.isolated.body':
+    'أثبت Pollock وآخرون (2002) أن عرض العناصر المكوّنة معزولة أولًا، ثم اقترانها الثنائي ودمجها النظامي، يمكّن المبتدئين من اكتساب مخططات معقدة كان يستحيل معالجتها في الوقت نفسه.',
+  's4.el.interactivity.card.paas.title': 'مقياس كفاءة Paas',
+  's4.el.interactivity.card.paas.body':
+    'الكفاءة التعليمية E = (Z_P - Z_R) / √2 توازن بين أداء الاختبار الموضوعي والجهد الذهني الذاتي. والأداء العالي بجهد منخفض يدل على أتمتة مثلى للمخططات.',
+  's4.el.threshold.badge.gateways': 'بوابات Meyer وLand (2003)',
+  's4.el.threshold.badge.oscillation': 'متتبع التذبذب اللمّي',
+  's4.el.threshold.badge.mimicry': 'مسابر حدود المحاكاة',
+  's4.el.threshold.foundations.title': 'أسس المفاهيم العتبية والمعرفة العسيرة',
+  's4.el.threshold.foundations.portal.title': 'استعارة البوابة',
+  's4.el.threshold.foundations.portal.body':
+    'المفاهيم العتبية أبواب تحويلية. وبعد عبورها لا يستطيع المتعلّم أن يرى العالم بالطريقة نفسها مرة أخرى (لا رجعة)، وتتبلور الأفكار المتناثرة سابقًا فجأة في بنية متماسكة (تكاملية).',
+  's4.el.threshold.foundations.liminal.title': 'الفضاء اللمّي',
+  's4.el.threshold.foundations.liminal.body':
+    'الممر الانتقالي غير المستقر الذي يتذبذب فيه المتعلّمون بين حدوس الفطرة الساذجة والعدسات التخصصية الجديدة. وكثيرًا ما «يعلق» المتعلّمون هنا ويحتاجون إلى تدعيم أنطولوجي موجّه.',
+  's4.el.threshold.foundations.mimicry.title': 'المحاكاة الطقسية (Perkins 1999)',
+  's4.el.threshold.foundations.mimicry.body':
+    'ينسخ المبتدئون الترميز الرياضي السطحي أو العبارات الرنّانة دون فهم الواقع الكامن. واختبارها بمسائل حدودية مضطربة يكسر المحاكاة ويستلزم تركيبًا مفاهيميًا حقيقيًا.',
+  's4.el.pretest.loadFailed': 'تعذّر تحميل مرشحي الاختبار المسبق',
+  's4.el.pretest.loadFailedBody': 'لم تستجب نقطة الترتيب. أعد المحاولة بعد قليل.',
+  's4.el.pretest.emptyTitle': 'لا بطاقات حديثة للاختبار المسبق بعد',
+  's4.el.pretest.emptyBody':
+    'يستهدف البروتوكول المادة الجديدة (الثبات < 3 أيام). استورد بطاقات أو أنشئها ثم عد.',
+  's4.el.pretest.protocolLabel': 'البروتوكول:',
+  's4.el.successiveRelearning.badge.rawson': 'Rawson وDunlosky (2012)',
+  's4.el.successiveRelearning.badge.utility': 'فائدة d > 1.5',
+  's4.el.successiveRelearning.badge.savings': 'طريقة وفورات Ebbinghaus',
+  's4.el.successiveRelearning.foundations.title': 'علم إعادة التعلّم المتتالية ومتانة الذاكرة',
+  's4.el.successiveRelearning.foundations.criterion.title': '1. قاعدة الإسقاط عند المعيار:',
+  's4.el.successiveRelearning.foundations.criterion.body':
+    'بدلًا من تكرارات ثابتة، تُختبر العناصر حتى تُستدعى بشكل صحيح إلى المعيار (مثلًا نجاحان متتاليان)، بما يضمن تساوي الإتقان المعرفي قبل التباعد.',
+  's4.el.successiveRelearning.foundations.deceleration.title': '2. تباطؤ معدل النسيان:',
+  's4.el.successiveRelearning.foundations.deceleration.body':
+    'كل موجة إعادة تعلّم متباعدة ناجحة تسطّح مسار النسيان: λₙ = λ₀ · (1 + 0.45n)⁻⁰·⁸⁵، فترفع الثبات من أيام إلى أشهر.',
+  's4.el.successiveRelearning.foundations.savings.title': '3. طريقة الوفورات التجريبية:',
+  's4.el.successiveRelearning.foundations.savings.body':
+    'مقياس Hermann Ebbinghaus (1885) القانوني يتتبع المحاولات الموفورة: فإعادة التعلّم تتطلب محاولات أقل بكثير مع تعزيز اندماج المخططات العميق.',
+  's4.el.modelEstimate': 'تقدير النموذج',
+
+  // ---- /interleaving, /self-explanation, /world ----
+  's4.el.interleaving.badge.rohrer': 'روهرر (2007)',
+  's4.el.interleaving.badge.kornell': 'كورنيل-بيورك (2008)',
+  's4.el.interleaving.badge.matrix': 'مصفوفة التباين',
+  's4.el.interleaving.foundations.title': 'أسس علم التعلّم: لماذا يتفوق الخلط على التجميع',
+  's4.el.interleaving.foundations.interleaving.title': 'التشابك والتمييز (Rohrer وTaylor 2007)',
+  's4.el.interleaving.foundations.interleaving.body':
+    'التدريب المرتّب (AAA-BBB-CCC) يتيح للمتعلّمين الاعتماد على قوالب سطحية — فوصفة الحل مفروضة من القصة. أما التدريب المخلوط (ABC-CAB-BCA) فيفرض اختيار الفئة في كل بند، فيتعلم المتعلّمون أي مبدأ يناسب، لا مجرد كيفية تنفيذه. وقد تضاعفت نتائج الاختبار تقريبًا رغم دقة أقل في مرحلة التدريب.',
+  's4.el.interleaving.foundations.induction.title':
+    'التعلّم الاستقرائي للفئات (Kornell وBjork 2008)',
+  's4.el.interleaving.foundations.induction.body':
+    'يتفوق التشابك على التجميع حتى في الاستقراء الخالص — تعلّم أساليب الفنانين أو الصيغ البنيوية أو أنواع المسائل — بينما يتوقع المتعلّمون العكس باستمرار. والوهم ما وراء المعرفي الذي يكشفه هذا الاستوديو: التدريب المخلوط الذي يبدو صعبًا هو الشرط الذي ينتقل أثره.',
+  's4.el.interleaving.foundations.surface.title':
+    'السمات السطحية مقابل البنيوية (Gick وHolyoak 1983)',
+  's4.el.interleaving.foundations.surface.body':
+    'يتطلب النقل التناظري استنباط مخطط على سمات علائقية بنيوية لا على سمات سطحية. وهذا المنهج يوازن ثلاث عائلات قصصية عبر أربع بنى عميقة، فلا يمكن للسطح أن يتنبأ بالحل — على غرار تصميم Rohrer وآخرين (2014) المتشابه سطحيًا.',
+  's4.el.selfExplanation.badge.chi': 'Chi وآخرون (1989)',
+  's4.el.selfExplanation.badge.aleven': 'أليفن (2002)',
+  's4.el.selfExplanation.badge.renkl': 'عكس المخطط عند Renkl',
+  's4.el.selfExplanation.foundations.title': 'أسس علم التعلّم: البناء التوليدي للمخططات',
+  's4.el.selfExplanation.foundations.chi.title': 'أثر الشرح الذاتي (Chi وآخرون 1989)',
+  's4.el.selfExplanation.foundations.chi.body':
+    'المتعلّمون الذين يولّدون تبريرات تربط خطوات حل المسألة بمبادئ المجال يبنون نماذج مفاهيمية أعمق بكثير ويحققون نقلًا أفضل ممن يكتفون بإعادة قراءة الحلول المحلولة.',
+  's4.el.selfExplanation.foundations.aleven.title':
+    'تسمية القواعد والتدريس المعرفي (Aleven وKoedinger 2002)',
+  's4.el.selfExplanation.foundations.aleven.body':
+    'إلزام الطلاب بذكر النظرية الرياضية أو البديهية أو الثابت الحاكم لكل خطوة اشتقاق يفرض استدعاءً متعمدًا ويكبح التخمين السطحي القائم على الاستدلال السريع.',
+  's4.el.selfExplanation.foundations.renkl.title': 'عكس المخطط واختبار الحدود (Renkl 2002)',
+  's4.el.selfExplanation.foundations.renkl.body':
+    'سؤال «ماذا لو لم يتحقق هذا الشرط؟ ما الذي سينهار؟» يحوّل القبول السلبي إلى تحقق بنيوي فعّال، ويرسّخ الشروط المسبقة الضرورية والكافية للمعرفة.',
+  's4.el.world.loading': 'جارٍ تحميل العالم…',
+  's4.el.world.canvas.label':
+    'جزيرة الدراسة التفاعلية. استخدم لوحة استكشاف الجزيرة للتنقل بلوحة المفاتيح.',
+  's4.el.world.category.all': 'الكل',
+  's4.el.world.category.character': 'الدارسون',
+  's4.el.world.category.companion': 'الرفاق',
+  's4.el.world.category.accessory': 'العُدّة',
+  's4.el.world.category.tree': 'الأشجار',
+  's4.el.world.category.decor': 'الزينة',
+  's4.el.world.category.timerTheme': 'المؤقتات',
+  's4.el.world.toast.saveBlockFailed': 'تعذّر حفظ جلسة التركيز هذه',
+  's4.el.world.toast.purchaseFailed': 'فشل الشراء',
+  's4.el.world.toast.equipFailed': 'تعذّر التجهيز',
+  's4.el.world.toast.saveSettingFailed': 'تعذّر حفظ {setting}',
+  's4.el.world.toast.saveSettingRollback': 'عاد اختيارك السابق.',
+  's4.el.world.toast.saveSettingSession': 'يُطبَّق لهذه الجلسة فقط.',
+  's4.el.world.setting.leafColor': 'لون الورق',
+  's4.el.world.setting.timerTheme': 'سمة المؤقت',
+  's4.el.world.setting.viewMode': 'وضع العرض',
+  's4.el.world.setting.soundscape': 'المشهد الصوتي',
+  's4.el.world.equipNoSlot': 'لا يوجد لـ⁨{name}⁩ موضع لارتدائه',
+  's4.el.world.coins': 'عملات',
+  's4.el.world.unavailable': 'بيانات العالم غير متاحة',
+  's4.el.world.unavailableBoth': 'تعذّر تحميل حالة الغابة والسوق.',
+  's4.el.world.unavailableState': 'تعذّر تحميل حالة الغابة. والسوق محمّل.',
+  's4.el.world.unavailableMarket': 'تعذّر تحميل السوق. وحالة غابتك محمّلة.',
+  's4.el.world.tryAgain': 'أعد المحاولة',
+  's4.el.world.tabs.label': 'تنقل العالم ثلاثي الأبعاد',
+  's4.el.world.tabs.world': 'الغابة ثلاثية الأبعاد والمؤقتات',
+  's4.el.world.tabs.market': 'السوق',
+  's4.el.world.tabs.plots': 'الغابة المزروعة ({count})',
+  's4.el.world.stillWorld':
+    'في غابتك {trees, plural, zero {لا أشجار مزروعة} one {شجرة مزروعة واحدة} two {شجرتان مزروعتان} few {{trees} أشجار مزروعة} many {{trees} شجرة مزروعة} other {{trees} شجرة مزروعة}} و{coins, plural, zero {لا عملات دراسة} one {عملة دراسة واحدة} two {عملتا دراسة} few {{coins} عملات دراسة} many {{coins} عملة دراسة} other {{coins} عملة دراسة}}. المشهد ثلاثي الأبعاد متوقف على هذه الشاشة.',
+  's4.el.world.show3d': 'أظهر العالم ثلاثي الأبعاد',
+  's4.el.world.viewMode.third_person': 'الشخص الثالث',
+  's4.el.world.viewMode.diorama': 'الديوراما',
+  's4.el.world.viewMode.hybrid': 'مختلط',
+  's4.el.world.viewModeLabel': 'وضع {mode}',
+  's4.el.world.thirdPerson': 'الشخص الثالث (WASD)',
+  's4.el.world.orbit': 'ديوراما مدارية',
+  's4.el.world.enableSound': 'شغّل المشهد الصوتي',
+  's4.el.world.muteSound': 'اكتم المشهد الصوتي',
+  's4.el.world.start': 'ابدأ',
+  's4.el.world.pause': 'إيقاف مؤقت',
+  's4.el.world.resetTimer': 'أعد ضبط مؤقت التركيز',
+  's4.el.world.panel.timerTheme': 'سمة المؤقت ثلاثي الأبعاد',
+  's4.el.world.chip.timerThemeLabel': 'سمة المؤقت ثلاثي الأبعاد',
+  's4.el.world.theme.tree': 'شجرة نامية',
+  's4.el.world.theme.hourglass': 'ساعة رملية',
+  's4.el.world.theme.campfire': 'نار المخيّم',
+  's4.el.world.theme.clockwork': 'تروس الساعة',
+  's4.el.world.theme.crystal': 'بلورة صوفية',
+  's4.el.world.panel.sprints': 'جلسات الدراسة',
+  's4.el.world.chip.sprintLabel': 'مدة جلسة التركيز',
+  's4.el.world.sprint.pomodoro': 'بومودورو (25 د)',
+  's4.el.world.sprint.deep': 'تركيز عميق (50 د)',
+  's4.el.world.sprint.sprint': 'جلسة قصيرة (15 د)',
+  's4.el.world.sprint.power': 'ساعة كاملة (60 د)',
+  's4.el.world.chip.treeForBlock': 'شجرة الجلسة القادمة',
+  's4.el.world.sprints.note':
+    'إكمال جلسة دراسة موثّقة يكسبك {coins, plural, zero {لا عملات دراسة} one {عملة دراسة واحدة} two {عملتا دراسة} few {{coins} عملات دراسة} many {{coins} عملة دراسة} other {{coins} عملة دراسة}} ويزرع شجرة دائمة في ملاذك ثلاثي الأبعاد.',
+  's4.el.world.panel.scholar': 'الدارس النشط',
+  's4.el.world.field.character': 'الشخصية:',
+  's4.el.world.field.headwear': 'غطاء الرأس:',
+  's4.el.world.field.handheld': 'ما في اليد:',
+  's4.el.world.field.companion': 'الرفيق:',
+  's4.el.world.none': 'لا شيء',
+  's4.el.world.dismissCompanion': 'اصرف الرفيق',
+  's4.el.world.openMarket': 'افتح السوق',
+  's4.el.world.chip.marketCategory': 'فئة السوق',
+  's4.el.world.marketEmptyTitle': 'لا شيء في هذا الممر',
+  's4.el.world.marketEmptyBody': 'لا توجد عناصر في هذه الفئة في السوق بعد.',
+  's4.el.world.previewAria': 'عاين ⁨{name}⁩ ثلاثي الأبعاد',
+  's4.el.world.free': 'مجاني',
+  's4.el.world.preview': 'معاينة',
+  's4.el.world.equipped': 'مجهّز',
+  's4.el.world.equip': 'جهّز',
+  's4.el.world.owned': 'مملوك',
+  's4.el.world.buy': 'اشترِ',
+  's4.el.world.needMore':
+    'تحتاج {count, plural, zero {لا شيء إضافي} one {واحدًا إضافيًا} two {اثنين إضافيين} few {{count} إضافية} many {{count} إضافيًا} other {{count} إضافي}}',
+  's4.el.world.plotsEmptyTitle': 'لا أشجار مزروعة بعد',
+  's4.el.world.plotsEmptyBody': 'أكمل جلسات تركيز موثّقة في العالم ثلاثي الأبعاد لتنمّي ملاذ غابتك.',
+  's4.el.world.plot.duration':
+    'المدة: {count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
+  's4.el.world.plot.planted': 'زُرعت: {date}',
+  's4.el.world.rarity.common': 'عادي',
+  's4.el.world.rarity.rare': 'نادر',
+  's4.el.world.rarity.epic': 'ملحمي',
+  's4.el.world.rarity.legendary': 'أسطوري',
+  's4.el.metrics.value': '{value}',
+
+  // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
+  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
+  's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
+  's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
+  's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',
 }

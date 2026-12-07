@@ -2,7 +2,8 @@
 import { z } from 'zod'
 import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireEndpointWorkspace } from '../_seat'
 import { l7Guard } from '../../l7-errors'
 
@@ -17,8 +18,7 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   requireEndpointWorkspace(principal, workspaceId)
@@ -28,8 +28,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const { id } = await ctx.params
   const { workspaceId, ...patch } = await readJson(req, patchSchema)
   requireEndpointWorkspace(principal, workspaceId)
@@ -44,8 +43,11 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  // Deletion also erases delivery history, so configuration-write scope is insufficient.
+  const principal = requireSessionOnly(req, {
+    capability: 'webhooks.write',
+    message: 'Deleting a webhook is not a key action',
+  })
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   requireEndpointWorkspace(principal, workspaceId)

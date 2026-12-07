@@ -18,5 +18,4 @@ export const COMPONENT_FORMS_LANES = [
   'fpf-forms-prefill',
   'l7-forms-export',
   's4-english-leftovers',
-  's4-s50',
 ] as const

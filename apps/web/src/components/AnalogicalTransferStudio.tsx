@@ -40,6 +40,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -180,11 +182,10 @@ export function AnalogicalTransferStudio({
   // Copy FSRS cards
   const handleCopyCards = async () => {
     hapticMedium()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    } catch {
-      // A refused clipboard makes no copy, and this studio has no words for that, so it claims
-      // nothing: the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
       return
     }
     setCopyStatus('Copied Analogical FSRS JSON to clipboard!')
@@ -328,7 +329,7 @@ export function AnalogicalTransferStudio({
                     onClick={() => handleSelectBaseAnalog(idx)}
                     className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       sessionState.selectedBaseAnalogIndex === idx
-                        ? 'bg-sky-600 text-white'
+                        ? 'bg-sky-700 text-white'
                         : 'bg-neutral-100 dark:bg-slate-800 text-tertiary hover:bg-neutral-200 dark:hover:bg-slate-700'
                     }`}
                   >
@@ -596,7 +597,7 @@ export function AnalogicalTransferStudio({
                   aria-pressed={sessionState.confidenceScore === level}
                   className={`h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-lg border text-xs font-bold ${
                     sessionState.confidenceScore === level
-                      ? 'border-sky-500 bg-sky-600 text-white'
+                      ? 'border-sky-500 bg-sky-700 text-white'
                       : 'border-neutral-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 text-secondary hover:border-slate-500'
                   }`}
                 >
@@ -613,7 +614,7 @@ export function AnalogicalTransferStudio({
                   Object.keys(sessionState.activeEntityMappings).length === 0 ||
                   schemaText.trim().length === 0
                 }
-                className="gap-2 bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 px-6"
+                className="gap-2 bg-sky-700 hover:bg-sky-800 text-white font-semibold py-2.5 px-6"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>{t('s4m.chrome.evaluateStructureMapping')}</span>
@@ -843,7 +844,7 @@ export function AnalogicalTransferStudio({
               <Button
                 onClick={handleExportDeck}
                 disabled={fsrsCards.length === 0}
-                className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2"
+                className="gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs py-2"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>{t('s4m.chrome.exportToReview')}</span>

@@ -31,6 +31,7 @@ they go stale.
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | [working-on-this-repo.md](working-on-this-repo.md)                 | The commands that work today, the typecheck that fits a small box, the generated files that bite        |
 | [verifying-your-work.md](verifying-your-work.md)                   | The traps: the test command that never loads the file, the typecheck the box kills, the wildcard delete |
+| [lane-catalogs.md](lane-catalogs.md)                               | Where a string is authored, and which catalog files are generated rather than written                   |
 | [ENGINE-REFERENCE.md](ENGINE-REFERENCE.md)                         | API details: review pipeline, repos, event bus                                                          |
 | [TEST_INFRA.md](TEST_INFRA.md)                                     | The test pyramid: unit, dual-driver DB, opaque-box E2E tiers                                            |
 | [contracts.md](contracts.md)                                       | The stable interface contracts (deps, repos, handlers, transport, AI, plugins)                          |

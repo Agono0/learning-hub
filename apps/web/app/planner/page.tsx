@@ -13,8 +13,10 @@ import Link from 'next/link'
 import { CalendarPlus, CalendarCheck, Check, ChevronDown, Copy, Play } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import { PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -64,6 +66,7 @@ import { focusBlockRunning } from '@/lib/focus-session-running'
 import { idleTimerState } from '@learning-hub/core/focus-timer'
 import { MotionSurface } from '@/motion'
 import './planner-lane-catalogs'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
@@ -76,6 +79,7 @@ interface PlannerData {
 }
 
 export default function PlannerPage() {
+  const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
   const { t } = useAppTranslator()
   // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
@@ -112,8 +116,16 @@ export default function PlannerPage() {
     status?: string | null
     /** Seconds actually run on the block, when it was started. */
     actualSeconds?: number | null
+    /** Seconds the block ran before it was paused, so an open block is the one with none of either. */
+    partialSeconds?: number | null
   }
-  const { data: todayBlocks, isLoading: blocksLoading } = useQuery<{ blocks: DayBlockRow[] }>({
+  const {
+    data: todayBlocks,
+    isLoading: blocksLoading,
+    isError: blocksFailed,
+    error: blocksError,
+    refetch: refetchBlocks,
+  } = useQuery<{ blocks: DayBlockRow[] }>({
     queryKey: ['planner-blocks', todayKey],
     queryFn: () =>
       apiGet<{ blocks: DayBlockRow[] }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
@@ -459,19 +471,38 @@ export default function PlannerPage() {
           calendarFailed={busyFailed}
         />
 
-        <DayBlockList
-          blocks={dayListBlocks}
-          events={busyEvents}
-          visibleCalendars={busyCalendars}
-          today={todayKey}
-          calendarFailed={busyFailed}
-          loading={blocksLoading}
-          deletingId={deletingBlockId}
-          onDelete={(block) => {
-            setDeletingBlockId(block.id)
-            deleteBlockMutation.mutate(block.id)
-          }}
-        />
+        {/* Today's plan is this read. Without it the list below said "Nothing planned for today",
+            which is a different statement from "we could not read your plan", and the person
+            closes the page believing their day is clear. */}
+        {blocksFailed ? (
+          <LocalizedLoadFailure
+            error={blocksError}
+            what={t('failure.what.taskPlanner')}
+            onRetry={() => void refetchBlocks()}
+          />
+        ) : (
+          <DayBlockList
+            blocks={dayListBlocks}
+            events={busyEvents}
+            visibleCalendars={busyCalendars}
+            today={todayKey}
+            calendarFailed={busyFailed}
+            loading={blocksLoading}
+            deletingId={deletingBlockId}
+            onDelete={(block) => {
+              void ask({
+                title: t('destructive.planner.block.title'),
+                confirmLabel: t('destructive.confirm.delete'),
+                cancelLabel: t('destructive.confirm.cancel'),
+                destructive: true,
+              }).then((ok) => {
+                if (!ok) return
+                setDeletingBlockId(block.id)
+                deleteBlockMutation.mutate(Number(block.id))
+              })
+            }}
+          />
+        )}
       </section>
 
       <MotionSurface id="planner.page" delayS={staggerDelay(2)}>
@@ -625,6 +656,7 @@ export default function PlannerPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {confirmDialog}
     </div>
   )
 }
@@ -655,6 +687,7 @@ const hhmm = (minute: number) =>
 function CalendarSubscriptionCard() {
   const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [origin, setOrigin] = useState('')
 
   useEffect(() => {
@@ -665,13 +698,14 @@ function CalendarSubscriptionCard() {
   const webcalUrl = feedUrl.replace(/^https?:/, 'webcal:')
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(feedUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      /* clipboard unavailable (e.g. insecure context) — the anchor still works */
+    const ok = await writeClipboardText(feedUrl)
+    if (!ok) {
+      setCopyFailed(true)
+      setTimeout(() => setCopyFailed(false), 3000)
+      return
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -698,6 +732,11 @@ function CalendarSubscriptionCard() {
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? t('pln.page.copied') : t('pln.page.copy')}
         </button>
+        {copyFailed && (
+          <span role="status" className="text-xs text-rose-700 dark:text-rose-400">
+            {t('common.copy.failed')}
+          </span>
+        )}
       </div>
     </div>
   )

@@ -13,12 +13,13 @@ import * as peerHealthRepo from '@learning-hub/db/repos/peer-health'
 import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
 import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { requireOwnerPrincipal } from '../access'
 
 const bodySchema = z.object({ action: z.enum(['prune', 'clear']) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const storage = syncRetentionRepo.syncStorageReport()
   return Response.json({
     ok: true,
@@ -41,7 +42,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requireSessionOnly(req, {
+    capability: 'content.edit',
+    message: 'Changing sync history requires a signed-in session',
+  })
   const body = await readJson(req, bodySchema)
   const result =
     body.action === 'clear'

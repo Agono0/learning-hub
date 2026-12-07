@@ -21,6 +21,7 @@ import { deckSettingsUndos, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckRowInCallerWorkspace } from '@/server/deck-scope'
 
 const UNDO_WINDOW_MS = 10 * 60 * 1000
 
@@ -31,13 +32,15 @@ const parseId = (raw: string) => {
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // Access: the owner principal, first, before the deck is even looked up.
-  await requirePrincipal(req, { capability: 'content.create' })
+  const principal = await requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
 
   const deck = db.select().from(decks).where(eq(decks.id, deckId)).get()
   if (!deck) return Response.json({ error: 'not found' }, { status: 404 })
+  // The id in the path names the deck, not a workspace: a key's pin has nothing to compare here.
+  requireDeckRowInCallerWorkspace(principal, deck.workspaceId)
 
   const preset = defaultDeckPreset()
   if (!preset) return Response.json({ error: 'no default preset' }, { status: 409 })
@@ -57,6 +60,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     tx.insert(deckSettingsUndos)
       .values({
         deckId,
+        workspaceId: deck.workspaceId,
         previous: current as unknown as Record<string, unknown>,
         presetIdBefore: deck.presetId ?? null,
         createdAt: new Date().toISOString(),
@@ -88,10 +92,15 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
 
 /** The newest reset's previous values, or nothing when the window has passed. */
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req, { capability: 'content.read' })
+  const principal = await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
+  // Whether a deck has a reset to undo is a fact about the deck's workspace, so the seat is asked
+  // for here too rather than answering for a deck the caller cannot reach.
+  const deck = db.select({ workspaceId: decks.workspaceId }).from(decks).where(eq(decks.id, deckId)).get()
+  if (!deck) return Response.json({ error: 'not found' }, { status: 404 })
+  requireDeckRowInCallerWorkspace(principal, deck.workspaceId)
   const row = latestUndo(deckId)
   return Response.json({ undoable: row !== null })
 })

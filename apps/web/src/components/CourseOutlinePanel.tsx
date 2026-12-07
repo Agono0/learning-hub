@@ -20,6 +20,7 @@ import {
   type ParsedOutline,
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
@@ -46,6 +47,9 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
   const [copied, setCopied] = useState(false)
+  // A refused copy used to leave the button reading "Copy", indistinguishable from a copy nobody
+  // asked for (#5661).
+  const [copyFailed, setCopyFailed] = useState(false)
   const [query, setQuery] = useState('')
   const [weeklyMinutes, setWeeklyMinutes] = useState(120)
   const [markdown, setMarkdown] = useState('')
@@ -86,13 +90,10 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
   )
 
   const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(exported)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+    const written = await writeClipboardText(exported)
+    setCopied(written)
+    setCopyFailed(!written)
+    if (written) window.setTimeout(() => setCopied(false), 2000)
   }, [exported])
 
   const runPreview = useCallback(async () => {
@@ -165,6 +166,11 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
           <div className="flex gap-2">
             <Button variant="ghost" onClick={copy} data-testid="outline-copy">
               {copied ? t.t('l9.outline.copied') : t.t('l9.outline.copy')}
+              {copyFailed ? (
+                <span role="alert" className="ms-2 text-xs text-danger">
+                  {t.t('l9.outline.copy-failed')}
+                </span>
+              ) : null}
             </Button>
             <Button variant="ghost" onClick={download} data-testid="outline-download">
               {t.t('l9.outline.download')}
@@ -196,10 +202,10 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
         <div className="space-y-4" dir={t.dir}>
           <p className="text-sm text-secondary" data-testid="outline-summary">
             {t.t('l9.outline.summary', {
-              modules: String(data.outline.moduleCount),
-              lessons: String(data.outline.lessonCount),
-              cards: String(data.outline.cardCount),
-              minutes: data.outline.estMinutes,
+              modules: data.outline.moduleCount ?? 0,
+              lessons: data.outline.lessonCount ?? 0,
+              cards: data.outline.cardCount ?? 0,
+              minutes: data.outline.estMinutes ?? 0,
             })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -255,11 +261,11 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
             </p>
             <p className="text-xs text-tertiary" data-testid="outline-stats">
               {t.t('l9.outline.stats.line', {
-                cards: String(data.stats.cardsPerLesson ?? 0),
-                perCard: String(data.stats.minutesPerCard ?? 0),
+                cards: data.stats.cardsPerLesson ?? 0,
+                perCard: data.stats.minutesPerCard ?? 0,
                 heavy: data.stats.heaviestModule?.title ?? t.t('l9.outline.stats.none'),
-                over: String(data.stats.lessonsOverThreshold.count),
-                threshold: String(data.stats.lessonsOverThreshold.threshold),
+                over: data.stats.lessonsOverThreshold.count ?? 0,
+                threshold: data.stats.lessonsOverThreshold.threshold ?? 0,
               })}
             </p>
           </div>
@@ -318,8 +324,8 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                 <>
                   <p className="text-sm text-secondary" data-testid="outline-plan-summary">
                     {t.t('l9.outline.plan.summary', {
-                      weeks: String(plan.weeks.length),
-                      minutes: plan.totalMinutes,
+                      weeks: plan.weeks.length ?? 0,
+                      minutes: plan.totalMinutes ?? 0,
                     })}
                   </p>
                   {plan.shortfallMinutes > 0 ? (
@@ -512,7 +518,7 @@ export function OutlineListView({
                     {lesson.locked
                       ? t.t('l9.outline.locked')
                       : t.t('l9.outline.lesson', {
-                          cards: String(lesson.cardCount),
+                          cards: lesson.cardCount ?? 0,
                           minutes: lesson.estMinutes ?? 0,
                         })}
                   </span>

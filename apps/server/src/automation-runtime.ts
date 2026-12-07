@@ -16,22 +16,20 @@
  * checks every address at connect time, so a hostname that answers with a private address is
  * refused rather than fetched. There is no fallback to the global fetch.
  */
-import { eventBus, type HubEventMap } from '@learning-hub/core'
+import { eventBus, type HubEventMap } from '@learning-hub/core/events'
 import { fetchSender } from './delivery-sender'
 import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
-  createStoredExecutor,
-  resolveEventWorkspace,
-  workspaceRunQuota,
   dispatchEvent,
-  exportBundlesRepo,
-  publishEvent,
-  retryDeliveries,
   retryDueRuns,
   tickDateWatchers,
   tickSchedules,
-  type Sender,
-} from '@learning-hub/db'
+} from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { resolveEventWorkspace } from '@learning-hub/db/repos/event-workspace'
+import { publishEvent, retryDeliveries, type Sender } from '@learning-hub/db/webhook-delivery'
+import * as exportBundlesRepo from '@learning-hub/db/repos/export-bundles'
 
 /**
  * The workspace an automation event belongs to comes from the event, never from a constant (A5).
@@ -51,7 +49,7 @@ import {
  * so instead of pretending, and retrying does not loop. Actions that write rows, pages or
  * cards need the owner's permission context and are added with their services.
  */
-export const serverExecutor: ActionExecutor = createStoredExecutor()
+const serverExecutor: ActionExecutor = createStoredExecutor()
 
 export interface AutomationRuntime {
   subscribed: number

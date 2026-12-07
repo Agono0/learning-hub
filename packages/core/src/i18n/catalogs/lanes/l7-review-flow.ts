@@ -134,7 +134,8 @@ export const en: Record<string, string> = {
   'l7.review.blind.title':
     'Delayed feedback (Butler & Roediger 2008): committing a grade before seeing the answer beat immediate feedback on a final test. Your misses (rating 1–2) surface for restudy at the start of the next session.',
   'l7.review.blind.chip': 'graded blind — corrections at your next session',
-  'l7.review.ladder.title': 'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
+  'l7.review.ladder.title':
+    'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
   'l7.review.keys.blind': 'keys: 1-4 grade blind · e undo (delayed feedback — no reveal)',
   'l7.review.keys.normal': 'keys: 1-4 grade · space reveal/Good · e undo',
   'l7.review.undo': 'Undo',
@@ -185,6 +186,8 @@ export const en: Record<string, string> = {
   'l7.review.grade.hard': 'Hard',
   'l7.review.grade.good': 'Good',
   'l7.review.grade.easy': 'Easy',
+  'l7.decks.system.selfExplanation': 'Self Explanation',
+  'l7.decks.system.dualCoding': 'Dual Coding',
   'l7.decks.title': 'Decks & Cards',
   'l7.decks.loading': 'Loading decks',
   'l7.decks.newCard': 'New card',
@@ -205,6 +208,8 @@ export const en: Record<string, string> = {
   'l7.decks.fsrsPresetTitle': 'Deck FSRS-6 preset',
   'l7.decks.globalDefault': 'Global default',
   'l7.decks.allDecks': 'All decks',
+  'l7.decks.create': 'Create',
+  'l7.decks.due': 'due',
   'l7.decks.tagFilter': 'tag filter (comma-sep)',
   'l7.decks.state': 'State',
   'l7.decks.state.any': 'any state',
@@ -328,8 +333,7 @@ export const en: Record<string, string> = {
   'l7.study.previewHint':
     'Suspended and buried cards are never picked. Previewing changes nothing.',
   'l7.study.empty.title': 'Choose what to study',
-  'l7.study.empty.body':
-    'Pick filters and preview the cards; the session starts from the preview.',
+  'l7.study.empty.body': 'Pick filters and preview the cards; the session starts from the preview.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
   'l7.study.startError':
@@ -362,7 +366,12 @@ export const en: Record<string, string> = {
   'l7.study.sort.lapses': 'Most lapses first',
   'l7.study.sort.newest': 'Newest cards first',
   'l7.decks.error.upload': 'The upload failed. Check the file and your connection, then try again.',
+  'l7.decks.error.upload.size': 'That image is larger than {limitMb} MB. Pick a smaller one.',
   'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
   'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
+  'l7.decks.error.generate.needsSetup':
+    'No AI provider is set up for this. Add one, or generate the cards with the manual prompt flow.',
   'l7.decks.error.save': "The card wasn't saved. Try again.",
+  'l7.review.insights': 'What this session measured',
+  'l7.review.insights.hint': 'Load, calibration and confidence, from the answers you gave',
 }

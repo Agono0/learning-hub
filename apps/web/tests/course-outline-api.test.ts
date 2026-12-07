@@ -39,8 +39,8 @@ const overview = {
 let courseOverview: unknown = overview
 let refusal: Error | null = null
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/learning', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/learning')>()
   return { ...actual, getCourseOverview: () => courseOverview }
 })
 

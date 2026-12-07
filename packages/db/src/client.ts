@@ -27,7 +27,6 @@ import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
 import type Database from 'better-sqlite3'
 import * as schema from './schema'
 import { resolveDbPath, resolveImagesDir } from './paths'
-import { MIGRATIONS, runMigrations } from './migrations'
 import { ensureSchemaIndexes, ensureSchemaTables, schemaShapeStamp } from './schema-ddl'
 
 // ─── Driver-agnostic raw handle contract ────────────────────────────────────
@@ -135,10 +134,18 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
     if (!originalSql.toUpperCase().includes('FOREIGN KEY')) continue
     if (originalSql.toUpperCase().includes('ON DELETE CASCADE')) continue
 
-    // Query existing indexes for this table before dropping
+    // Query existing indexes and triggers for this table before dropping. `DROP TABLE` deletes a
+    // table's triggers as well as its indexes, and a trigger is not rebuilt by any later step: the
+    // migration that created it (003-fts-search) is already recorded, so the runner skips it and
+    // the FTS index for cards, lessons and highlights would silently stop updating (#5659).
     const existingIndexes = sqlite
       .prepare(
         "SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL",
+      )
+      .all(tableName) as { sql: string }[]
+    const existingTriggers = sqlite
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ? AND sql IS NOT NULL",
       )
       .all(tableName) as { sql: string }[]
 
@@ -152,6 +159,13 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
     const tableRegex = new RegExp(`CREATE\\s+TABLE\\s+[\`"]?${tableName}[\`"]?`, 'i')
     let newSql = originalSql.replace(tableRegex, `CREATE TABLE \`${tableName}_new\``)
     newSql = newSql.replace(/ON\s+DELETE\s+NO\s+ACTION/gi, 'ON DELETE cascade')
+    // A foreign key written with no ON DELETE clause at all is NO ACTION by default, and rewriting
+    // only the explicit spelling left it bare: the "already done" test above then never matched,
+    // so the table was dropped and rebuilt again on every schema change (#5659).
+    newSql = newSql.replace(
+      /REFERENCES\s+("[^"]+"|`[^`]+`|\w+)\s*\(([^)]*)\)(?!\s*ON\s+DELETE)/gi,
+      'REFERENCES $1($2) ON DELETE cascade',
+    )
 
     const countBefore = (
       sqlite.prepare(`SELECT count(*) as c FROM \`${tableName}\``).get() as { c: number }
@@ -165,20 +179,25 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
       (sqlite.pragma('foreign_keys') as { foreign_keys: number }[])[0]?.foreign_keys === 1
     sqlite.pragma('foreign_keys = OFF')
     try {
-      sqlite.transaction(() => {
-        sqlite.exec(newSql)
-        sqlite.exec(`INSERT INTO \`${tableName}_new\` SELECT * FROM \`${tableName}\`;`)
-        sqlite.exec(`DROP TABLE \`${tableName}\`;`)
-        sqlite.exec(`ALTER TABLE \`${tableName}_new\` RENAME TO \`${tableName}\`;`)
-        if (seqRow && hasSeqTable) {
-          sqlite
-            .prepare('INSERT OR REPLACE INTO sqlite_sequence (name, seq) VALUES (?, ?)')
-            .run(tableName, seqRow.seq)
-        }
-        for (const idx of existingIndexes) {
-          sqlite.exec(idx.sql)
-        }
-      })()
+      sqlite
+        .transaction(() => {
+          sqlite.exec(newSql)
+          sqlite.exec(`INSERT INTO \`${tableName}_new\` SELECT * FROM \`${tableName}\`;`)
+          sqlite.exec(`DROP TABLE \`${tableName}\`;`)
+          sqlite.exec(`ALTER TABLE \`${tableName}_new\` RENAME TO \`${tableName}\`;`)
+          if (seqRow && hasSeqTable) {
+            sqlite
+              .prepare('INSERT OR REPLACE INTO sqlite_sequence (name, seq) VALUES (?, ?)')
+              .run(tableName, seqRow.seq)
+          }
+          for (const idx of existingIndexes) {
+            sqlite.exec(idx.sql)
+          }
+          for (const trigger of existingTriggers) {
+            sqlite.exec(trigger.sql)
+          }
+        })
+        .immediate()
     } finally {
       sqlite.pragma(`foreign_keys = ${fkBefore ? 'ON' : 'OFF'}`)
     }
@@ -256,7 +275,7 @@ function ensureSchema(sqlite: RawSqliteHandle) {
   if (readSchemaStamp(sqlite) === before) return
 
   ensureSchemaTables(sqlite)
-  runMigrations(sqlite, MIGRATIONS)
+  migrationRegistry().apply(sqlite)
   ensureSchemaIndexes(sqlite)
   const tables = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {
     name: string
@@ -374,6 +393,48 @@ const g = globalThis as unknown as {
   /** Options fingerprint of the active instance ('' for setDb-injected ones). */
   __learningHubDbKey?: string
   __learningHubDbInFlight?: Map<string, Promise<LearningHubDB>>
+  /** The migration list, registered by `./migrations` when that module is imported. */
+  __learningHubMigrations?: MigrationRegistry
+}
+
+/**
+ * What this package's migration registry is: the list of migrations and the runner that applies
+ * them. Declared here with no import of `./migrations` on purpose. The registry is 462 modules, and
+ * a program that only wants the client paid for all of them: a route handler's typecheck resolved
+ * 1,195 files, 462 of them migrations it will never run, and on a 2 GB box that is the difference
+ * between a program that finishes and one the kernel kills (#6630).
+ */
+export interface MigrationRegistry {
+  /** Bring this handle up to the schema this build expects. Idempotent. */
+  apply(sqlite: RawSqliteHandle): void
+}
+
+/** What a caller sees when a database needs migrating and nothing registered the list. */
+export const MIGRATIONS_NOT_REGISTERED =
+  'this database needs migrating, but no migration registry is registered. Import the package entry ' +
+  'point (`@learning-hub/db` registers it), or call `registerMigrations()` with the list from ' +
+  '`@learning-hub/db/migrations`, before opening the database'
+
+/**
+ * Install the migration registry. `packages/db/src/migrations/index.ts` calls this when it is
+ * imported, so every consumer of the package entry point keeps the behaviour it had when this module
+ * imported the list itself. A consumer that imports `@learning-hub/db/client` alone and opens a
+ * database that needs migrating now gets a specific error instead of a schema-less database.
+ */
+export function registerMigrations(registry: MigrationRegistry): void {
+  g.__learningHubMigrations = registry
+}
+
+/** The registry in force, or undefined when nothing registered one. */
+export function registeredMigrations(): MigrationRegistry | undefined {
+  return g.__learningHubMigrations
+}
+
+/** The registry in force, or a throw that names the fix. Reached only when a database needs work. */
+function migrationRegistry(): MigrationRegistry {
+  const registry = g.__learningHubMigrations
+  if (!registry) throw new Error(`[learning-hub/db] ${MIGRATIONS_NOT_REGISTERED}`)
+  return registry
 }
 
 function activeState(): { instance: LearningHubDB; key: string } | undefined {

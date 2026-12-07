@@ -128,7 +128,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            lang="en" aria-label="Concept to check"
+            aria-label="Concept to check"
           >
             <option value="">Pick a concept…</option>
             {targets.map((t) => (
@@ -362,7 +362,7 @@ export default function GraphPage() {
               <div className="grid h-full place-items-center p-6">
                 <LoadFailure
                   error={graphError}
-                  what="the graph"
+                  what="failure.what.graph"
                   onRetry={() => void refetchGraph()}
                 />
               </div>
@@ -444,7 +444,7 @@ export default function GraphPage() {
                 disabled={
                   !sourceConcept.trim() || !targetConcept.trim() || addEdgeMutation.isPending
                 }
-                className="btn text-xs py-2 px-3"
+                className="btn text-xs py-2 px-3 [@media(pointer:coarse)]:min-h-11"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Prerequisite
               </button>
@@ -465,7 +465,7 @@ export default function GraphPage() {
               {prereqQuery.isError ? (
                 <LoadFailure
                   error={prereqQuery.error}
-                  what="your prerequisite chains"
+                  what="failure.what.prerequisiteChains"
                   onRetry={() => void prereqQuery.refetch()}
                 />
               ) : prereqQuery.isPending ? (

@@ -89,15 +89,18 @@ export interface RelearningAuditReport {
 
 /**
  * Calculates Ebbinghaus Savings Percentage:
- * Savings = max(0, ((InitialTrials - RelearningTrials) / InitialTrials) * 100)
+ * Savings = max(0, ((initial - relearning) / initial) * 100)
+ *
+ * Both arguments must be the same measure of the same thing. The result is a ratio, so the unit
+ * cancels: `successive-relearning-engine.schema.ts` passes trials to criterion, while
+ * `POST /cognitive/relearning/savings` and the CLI's `relearning` command pass seconds of
+ * practice. Neither argument is "trials" on its own, and mixing units in one call would produce
+ * a number that means nothing (#5849).
  */
-export function calculateEbbinghausSavings(
-  initialTrials: number,
-  relearningTrials: number,
-): number {
-  if (initialTrials <= 0) return 0
-  if (relearningTrials <= 0) return 100
-  const savings = ((initialTrials - relearningTrials) / initialTrials) * 100
+export function calculateEbbinghausSavings(initial: number, relearning: number): number {
+  if (initial <= 0) return 0
+  if (relearning <= 0) return 100
+  const savings = ((initial - relearning) / initial) * 100
   return Math.max(0, Math.min(100, Math.round(savings * 10) / 10))
 }
 
@@ -121,6 +124,17 @@ export function calculateDeceleratedLambda(
  * Predicts retention probability R(t) after t days under decay rate lambda:
  * R(t) = exp(-lambda * t)
  */
+/**
+ * The decay every relearning-savings report describes, so a retention and the FSRS stability beside
+ * it are two readings of ONE curve.
+ *
+ * Three hosts used to pass their own literals — the HTTP route and the MCP tool `0.1` for retention
+ * with `0.08` for stability, the CLI `0.08` for both — so the same learner question answered with
+ * a different retention depending on which surface asked it, and the route's pair did not describe
+ * any single curve: `calibrateFSRSStability` derives days-to-R=0.9 from the lambda it is given.
+ */
+export const RELEARNING_DECAY_LAMBDA = 0.08
+
 export function predictRetentionAtDays(decayLambda: number, daysElapsed: number): number {
   if (daysElapsed <= 0) return 1.0
   const r = Math.exp(-decayLambda * daysElapsed)

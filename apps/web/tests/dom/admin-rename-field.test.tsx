@@ -5,6 +5,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as l3 } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 /** The name the workspace is renamed to. */
@@ -22,6 +23,9 @@ beforeEach(() => {
     if (url === '/api/admin/workspaces') {
       return { workspaces: [{ id: 'w1', name: 'Alpha', slug: 'alpha' }] }
     }
+    // Renaming is `settings.workspace`, so the seat this test acts as holds it (#nav-capability).
+    if (url === '/api/access/overview')
+      return { detail: { powers: { held: ['settings.workspace', 'members.read'] } } }
     if (url === '/api/admin/members') return { members: [], selfMemberId: null }
     return {}
   })
@@ -30,9 +34,20 @@ afterEach(cleanup)
 
 describe('renaming a workspace', () => {
   it('opens a field with the current name and sends the typed one', async () => {
-    const prompt = vi.spyOn(window, 'prompt')
+    // jsdom has no `prompt`, so `vi.spyOn(window, 'prompt')` threw before it could assert
+    // anything. A stub gives the same check a real target: if the component went back to a
+    // native prompt, this mock would be the thing that caught it.
+    const prompt = vi.fn()
+    vi.stubGlobal('prompt', prompt)
     send.mockResolvedValue({ workspace: { name: RENAMED_NAME, slug: 'alpha' } })
-    render(<WorkspaceAdminConsole />)
+    // A child of the console reads the query client, so the tree needs a provider the way the
+    // page gives it one.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <WorkspaceAdminConsole />
+      </QueryClientProvider>,
+    )
     fireEvent.click(await screen.findByTestId('admin-rename-open'))
     const form = screen.getByTestId('admin-rename')
     const field = form.querySelector('input') as HTMLInputElement
@@ -45,6 +60,34 @@ describe('renaming a workspace', () => {
       name: RENAMED_NAME,
     })
     await waitFor(() => expect(screen.queryByTestId('admin-rename')).toBeNull())
-    prompt.mockRestore()
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('the rename control is offered only where it can act', () => {
+  it('is absent for a seat the console draws for that does not hold settings.workspace', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/admin/workspaces') {
+        return { workspaces: [{ id: 'w1', name: 'Alpha', slug: 'alpha' }] }
+      }
+      if (url === '/api/access/overview') return { detail: { powers: { held: ['members.read'] } } }
+      if (url === '/api/admin/members') return { members: [], selfMemberId: null }
+      return {}
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <WorkspaceAdminConsole />
+      </QueryClientProvider>,
+    )
+    // The console drew for this seat - the member list it may read is asked for - so an absent
+    // control is a decision and not a screen that never painted.
+    await waitFor(() =>
+      expect(get.mock.calls.some((call) => String(call[0]).includes('/api/admin/members'))).toBe(
+        true,
+      ),
+    )
+    expect(screen.queryByTestId('admin-rename-open')).toBeNull()
+    expect(screen.queryByTestId('workspace-admin-not-offered')).toBeNull()
   })
 })

@@ -5,9 +5,9 @@
  */
 import { and, eq } from 'drizzle-orm'
 import {
+  assignmentAccess,
   checkEdit,
   judgingBasis,
-  learnerVisible,
   publishGuard,
   resubmissionStatement,
   type AssignmentDraft,
@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
 import { assignments, courses, submissions } from '../schema'
+import { enrolmentOf } from './enrollments'
 
 export interface AssignmentInput {
   courseId: number
@@ -203,15 +204,52 @@ function viewOf(row: typeof assignments.$inferSelect): AssignmentView {
   }
 }
 
-/** What a learner reads: a published assignment, or nothing at all for a draft. */
+/** True when this account is an active member of the course that sets the work. */
+export function learnerEnrolledIn(
+  courseId: number,
+  userId: string,
+  database?: LearningHubDB,
+): boolean {
+  return enrolmentOf(courseId, userId, database)?.state === 'active'
+}
+
+/**
+ * What a learner reads: a published assignment of a course they are enrolled in, or nothing at all.
+ * A draft and somebody else's course both answer null, so a direct id discloses neither.
+ */
 export function getAssignmentForLearner(
   id: number,
+  userId: string,
   database?: LearningHubDB,
 ): AssignmentView | null {
   const db = database ?? getDb()
   const row = db.select().from(assignments).where(eq(assignments.id, id)).all()[0]
-  if (!row || !learnerVisible(row)) return null
-  return viewOf(row)
+  if (!row) return null
+  const access = assignmentAccess({
+    state: row.state,
+    enrolled: learnerEnrolledIn(row.courseId, userId, db),
+  })
+  return access.open ? viewOf(row) : null
+}
+
+/**
+ * The learner's own list for one course: published work, and only for a course they are enrolled in.
+ * A learner outside the course gets an empty list rather than the course's drafts; the route turns
+ * that empty answer into the refusal it states, so the two never look alike.
+ */
+export function listAssignmentsForLearner(
+  courseId: number,
+  userId: string,
+  database?: LearningHubDB,
+): AssignmentView[] {
+  const db = database ?? getDb()
+  if (!learnerEnrolledIn(courseId, userId, db)) return []
+  return db
+    .select()
+    .from(assignments)
+    .where(and(eq(assignments.courseId, courseId), eq(assignments.state, 'published')))
+    .all()
+    .map(viewOf)
 }
 
 /** One assignment as the teacher sees it, drafts included. */

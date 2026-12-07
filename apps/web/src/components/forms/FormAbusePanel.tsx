@@ -9,13 +9,13 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
-import { abuseTotals, abuseKindKey, abuseActionKey } from '@/lib/form-owner'
+import { abuseTotals, abuseKindCode, abuseActionCode } from '@/lib/form-owner'
 import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface AbuseData {
@@ -34,6 +34,10 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   const [preview, setPreview] = useState<{ sampleId: string; count: number } | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // The read that did not happen, kept as the error itself: `LoadFailure` names what did not
+  // load, says what to do and offers the retry, in the reader's language. The string below is
+  // the write path's, which is a different sentence.
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -47,8 +51,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setData(a)
       setBursts(b.suggestions)
       setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -100,8 +105,8 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   }
 
   if (!data)
-    return error ? (
-      <Callout tone="danger">{error}</Callout>
+    return loadError ? (
+      <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
     ) : (
       <p role="status">{t('l7.common.loading')}</p>
     )
@@ -125,7 +130,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <ul className="space-y-1">
             {totals.map((row) => (
               <li key={row.kind} className="flex justify-between gap-2">
-                <span>{t(abuseKindKey(row.kind))}</span>
+                <span>{t(`l7.forms.abuse.kind.${abuseKindCode(row.kind)}`)}</span>
                 <strong>{row.count}</strong>
               </li>
             ))}
@@ -200,7 +205,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <ul className="space-y-1 text-sm">
             {data.log.map((l) => (
               <li key={l.id}>
-                {t(abuseActionKey(l.action))},{' '}
+                {t(`l7.forms.abuse.action.${abuseActionCode(l.action)}`)},{' '}
                 <time dateTime={l.createdAt}>
                   {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </time>

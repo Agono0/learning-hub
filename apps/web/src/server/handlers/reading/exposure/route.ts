@@ -10,8 +10,9 @@
  * POST { action: 'analyze', text } → coverage for long texts (no URL length limit)
  * POST { action: 'promote', token } → basic card; 409 if one already exists
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { eventBus } from '@learning-hub/core/events'
 import {
   computeLexicalCoverage,
@@ -31,6 +32,8 @@ import {
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
+import { sourceFor } from '../guard'
 
 /** Cap analysed text so a pasted book can't stall the request. */
 const MAX_ANALYZE_CHARS = 200_000
@@ -68,26 +71,45 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 /** The deck promoted words go into: the requested one, else the first, else a new "Vocabulary" deck. */
-async function resolveDeckId(requested?: number): Promise<number | null> {
+async function resolveDeckId(requested: number | undefined, workspaceId: string | null): Promise<number | null> {
   if (requested) {
     const [deck] = await db
       .select({ id: decks.id })
       .from(decks)
-      .where(eq(decks.id, requested))
+      .where(and(eq(decks.id, requested), sameDeckWorkspace(workspaceId)))
       .limit(1)
     return deck?.id ?? null
   }
-  const [first] = await db.select({ id: decks.id }).from(decks).limit(1)
+  const [first] = await db
+    .select({ id: decks.id })
+    .from(decks)
+    .where(sameDeckWorkspace(workspaceId))
+    .limit(1)
   if (first) return first.id
   const [created] = await db
     .insert(decks)
-    .values({ name: 'Vocabulary' })
+    .values({ workspaceId, name: 'Vocabulary' })
     .returning({ id: decks.id })
   return created!.id
 }
 
+/**
+ * The source a recorded encounter is filed against, resolved the way every other route in this
+ * family resolves one (`sourceFor` in ../guard.ts): the row's workspace decides, and an id the
+ * caller may not act on is the same 404 a missing row gets. Exposure tokens are not source content,
+ * so the id is only a label on the counter row: it is checked against the read need, while the write
+ * itself stays gated by this route's `content.edit`.
+ */
+function resolveSourceId(
+  principal: Principal,
+  sourceId: number | undefined,
+): number | undefined {
+  if (sourceId === undefined) return undefined
+  return sourceFor(principal, sourceId, 'content.read').id
+}
+
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postBodySchema)
 
   switch (body.action) {
@@ -98,14 +120,14 @@ export const POST = withRoute(async (req: Request) => {
           { status: 400 },
         )
       }
-      const event = recordExposure(body)
+      const event = recordExposure({ ...body, sourceId: resolveSourceId(principal, body.sourceId) })
       return Response.json({ ok: true, action: 'record', event })
     }
 
     case 'record_batch': {
       const insertedCount = recordExposureBatch(body.tokens, {
         sourceType: body.sourceType,
-        sourceId: body.sourceId,
+        sourceId: resolveSourceId(principal, body.sourceId),
         contextSnippet: body.contextSnippet,
       })
       return Response.json({ ok: true, action: 'record_batch', insertedCount })
@@ -129,7 +151,7 @@ export const POST = withRoute(async (req: Request) => {
         )
       }
 
-      const deckId = await resolveDeckId(body.deckId)
+      const deckId = await resolveDeckId(body.deckId, principal.workspaceId)
       if (!deckId)
         return Response.json({ error: 'deck not found', code: 'deck_not_found' }, { status: 404 })
 

@@ -8,7 +8,8 @@
  * handle so tests and transactions can share a connection.
  */
 import { rowLimit } from '../limits'
-import { and, count, desc, eq, gt, max, or, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gt, lte, max, or, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   LEAGUES_SCHEMA,
   awardPoints,
@@ -327,6 +328,10 @@ export function awardLeaguePoints(
  * This is NOT per-person verified scoring: the cursor cannot identify who
  * performed the activity on a shared device. Friendly/self-reported entry
  * stays on awardLeaguePoints and is labeled as such on every surface.
+ *
+ * What the cursor may be moved by (#5656): a revlog row in the past that no undo tombstone covers,
+ * and a focus block that has COMPLETED. A row stamped in the future cannot move it, a block still
+ * running at sync time is credited when it completes, and an undone review never earns a point.
  */
 export function syncLeaguePoints(
   slug: string,
@@ -345,15 +350,27 @@ export function syncLeaguePoints(
     if (!player) throw new Error(`player not found in ${slug}: ${handle}`)
 
     const now = new Date().toISOString()
+    // The revlog cursor is a review-time watermark, so only rows in the past may advance it: a row
+    // stamped in the future (a client-supplied review date, #5653) would push the cursor past every
+    // real review and silently stop crediting them (#5656).
+    const nowMs = Date.parse(now)
     const maxRev =
       tx
         .select({ m: max(revlog.id) })
         .from(revlog)
+        .where(lte(revlog.id, nowMs))
         .get()?.m ?? 0
+    // A focus session row is inserted when the block starts (`completed: false`, repos/focus-lock.ts)
+    // and completed later, so a cursor over every id skips a block that was running at sync time: its
+    // id is already at or below the new cursor by the time it completes. The cursor tracks COMPLETED
+    // rows only, which is exactly what the credit query counts (#5656). Only one block is open at a
+    // time - startMaxFocusSession refuses a second - so the block that completes is always the newest
+    // row, and no completed row can arrive below the cursor.
     const maxFocus =
       tx
         .select({ m: max(focusSessions.id) })
         .from(focusSessions)
+        .where(eq(focusSessions.completed, true))
         .get()?.m ?? 0
 
     const cursor = tx
@@ -374,7 +391,20 @@ export function syncLeaguePoints(
     }
 
     const reviews =
-      tx.select({ c: count() }).from(revlog).where(gt(revlog.id, cursor.revlogCursor)).get()?.c ?? 0
+      tx
+        .select({ c: count() })
+        .from(revlog)
+        .where(
+          and(
+            gt(revlog.id, cursor.revlogCursor),
+            lte(revlog.id, nowMs),
+            // An undone review never happened: `revlog_undos` is the append-only tombstone the views
+            // in client.ts exclude, and this count must exclude it too or an undone grade earns
+            // league points (#5656).
+            notUndoneReview(revlog.id),
+          ),
+        )
+        .get()?.c ?? 0
     const focusMinutes = Number(
       tx
         .select({

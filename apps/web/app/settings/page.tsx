@@ -88,6 +88,7 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
+import { settingsSubmitBlock, themeControlBlock } from './settings-submit-guard'
 import {
   Badge,
   Button,
@@ -112,6 +113,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
@@ -442,10 +444,11 @@ export default function SettingsPage() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
-  const { data } = useQuery<{ settings: SettingsRow }>({
+  const settingsRead = useQuery<{ settings: SettingsRow }>({
     queryKey: queryKeys.settings,
     queryFn: () => apiGet<{ settings: SettingsRow }>('/api/settings'),
   })
+  const data = settingsRead.data
   const fsrsQuery = useQuery<FsrsStatusResponse>({
     queryKey: ['fsrs-status', 'global'],
     queryFn: () => apiGet<FsrsStatusResponse>('/api/fsrs/optimize'),
@@ -462,6 +465,13 @@ export default function SettingsPage() {
     maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max',
   )
   const s = data?.settings
+  // The form below starts at defaults and is filled from `s`. Until `s` exists nothing may be
+  // written: Save and the theme picker send the whole form.
+  const submitBlock = settingsSubmitBlock({
+    status: settingsRead.status,
+    hasStored: Boolean(s),
+    locked: settingsLocked,
+  })
   const [provider, setProvider] = useState<AIProvider>('none')
   const [model, setModel] = useState('')
   const [baseUrl, setBaseUrl] = useState('')
@@ -634,8 +644,9 @@ export default function SettingsPage() {
   })
 
   const save = useMutation({
-    mutationFn: (overrideTheme?: ThemePreference) =>
-      apiSend('/api/settings', 'PUT', {
+    mutationFn: (overrideTheme?: ThemePreference) => {
+      if (!s) throw new Error(t('settings.read.blocked.loading'))
+      return apiSend('/api/settings', 'PUT', {
         aiProvider: provider,
         aiModel: model,
         aiBaseUrl: baseUrl,
@@ -651,7 +662,8 @@ export default function SettingsPage() {
         remindersQuietEnd,
         remindersDailyCap,
         remindersKinds,
-      }),
+      })
+    },
     onSuccess: () => {
       setApiKey('')
       setHeaders('')
@@ -698,6 +710,7 @@ export default function SettingsPage() {
   })
 
   const selectTheme = (next: ThemePreference) => {
+    if (themeControlBlock(submitBlock)) return
     setTheme(next)
     applyThemePreference(next)
     save.mutate(next)
@@ -736,6 +749,20 @@ export default function SettingsPage() {
       <MotionSurface id="settings.page">
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>
+
+      {submitBlock === 'failed' && (
+        <Callout tone="danger" title={t('settings.read.failed.title')}>
+          <p>{t('settings.read.failed.body')}</p>
+          <Button onClick={() => void settingsRead.refetch()} loading={settingsRead.isFetching}>
+            {t('settings.read.failed.retry')}
+          </Button>
+        </Callout>
+      )}
+      {submitBlock === 'loading' && (
+        <Callout tone="neutral" title={t('settings.read.loading.title')}>
+          {t('settings.read.loading.body')}
+        </Callout>
+      )}
 
       <SettingsStateShell />
       <SectionJumpNav onJump={jumpToSection} />
@@ -986,6 +1013,7 @@ export default function SettingsPage() {
                     key={opt.key}
                     type="button"
                     onClick={() => selectTheme(opt.key)}
+                    disabled={themeControlBlock(submitBlock)}
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       active
@@ -1340,7 +1368,7 @@ export default function SettingsPage() {
                     },
                     {
                       id: 'curriculum_nudge',
-                      label: t('settings.reminders.kind.curriculum_nudge'),
+                      label: t('settings.reminders.kind.curriculum_nudge', { days: 2 }),
                     },
                   ].map((kind) => (
                     <Toggle
@@ -1457,10 +1485,17 @@ export default function SettingsPage() {
           <Button
             onClick={() => save.mutate(undefined)}
             loading={save.isPending}
-            disabled={settingsLocked}
+            disabled={submitBlock !== null}
           >
             {t('settings.save.button')}
           </Button>
+          {submitBlock === 'loading' || submitBlock === 'failed' ? (
+            <p className="text-xs text-tertiary" role="status">
+              {submitBlock === 'failed'
+                ? t('settings.read.blocked.failed')
+                : t('settings.read.blocked.loading')}
+            </p>
+          ) : null}
           <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
         <UnsavedChanges dirty={unsavedKeys} onReset={hydrate} />
@@ -2145,7 +2180,7 @@ function AnkiConnectSection() {
               {ankiQuery.isError ? (
                 <LoadFailure
                   error={ankiQuery.error}
-                  what="the Anki mapping"
+                  what="failure.what.ankiMapping"
                   onRetry={() => void ankiQuery.refetch()}
                 />
               ) : (
@@ -2175,7 +2210,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * change. To make the different model explicit, every save now confirms via
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
-function WorldSettingsSection() {
+export function WorldSettingsSection() {
   const { t } = useAppTranslator()
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
@@ -2225,19 +2260,49 @@ function WorldSettingsSection() {
     }
   }
 
+  const trigger = (
+    <AccordionTrigger>
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <IconTile icon={TreePine} size="sm" tone="success" />
+        <span className="min-w-0 grow break-words">{t('settings.world.heading')}</span>
+        <Badge tone="success">{t('settings.world.badge')}</Badge>
+      </span>
+    </AccordionTrigger>
+  )
+
+  // The pickers below are seeded from this read, so without it they would paint the component's
+  // own defaults as the stored state and take per-change writes against them. Say the read failed
+  // and offer it again, with the section still openable.
+  if (settingsQuery.isError) {
+    return (
+      <AccordionItem
+        value="settings-world"
+        id="settings-world"
+        className="scroll-mt-32 md:scroll-mt-24"
+      >
+        {trigger}
+        <AccordionContent>
+          <div className="space-y-4 pt-3">
+            <p className="text-xs text-faint">{t('settings.world.intro')}</p>
+            <LocalizedLoadFailure
+              error={settingsQuery.error}
+              what={t('failure.what.settings')}
+              onRetry={() => void settingsQuery.refetch()}
+            />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    )
+  }
+
   return (
     <AccordionItem
       value="settings-world"
       id="settings-world"
       className="scroll-mt-32 md:scroll-mt-24"
     >
-      <AccordionTrigger>
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <IconTile icon={TreePine} size="sm" tone="success" />
-          <span className="min-w-0 grow break-words">{t('settings.world.heading')}</span>
-          <Badge tone="success">{t('settings.world.badge')}</Badge>
-        </span>
-      </AccordionTrigger>
+      {trigger}
+
       <AccordionContent>
         <div className="space-y-4 pt-3">
           <p className="text-xs text-faint">{t('settings.world.intro')}</p>

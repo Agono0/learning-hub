@@ -33,6 +33,7 @@ registerLaneCatalogs({
     "capture.scan.cards.loadDecks": "Load decks",
     "capture.scan.cards.makeCard": "Make a card",
     "capture.scan.cards.makeCloze": "Make a cloze",
+    "capture.scan.cards.noneFound": "Nothing in this text looked worth a card. A definition, a reason or a number gives the extractor something to work with.",
     "capture.scan.cards.pageId": "Page id",
     "capture.scan.cards.ready": "{n, plural, one {# card ready} other {# cards ready}}",
     "capture.scan.cards.reject": "Not this one",

@@ -14,6 +14,7 @@
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DefaultScheduler, type Grade as FsrsGrade } from 'ts-fsrs'
 import { type Grade, type Confidence } from '@learning-hub/core/types'
+import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import { type StreakState, recordActivity } from '@learning-hub/core/streaks'
 import { XP_REWARDS } from '@learning-hub/core/xp'
 import { outcomeFrom } from '@learning-hub/core/elo'
@@ -24,9 +25,10 @@ import { adjustScheduledInterval } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from './client'
 import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
-import { cards, decks, revlog, streaks, userSettings } from './schema'
+import { cards, decks, revlog, streaks } from './schema'
 import { awardXp } from './repos/xp'
 import { effectiveDeckOptions } from './repos/deck-presets'
+import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {
@@ -34,8 +36,20 @@ export interface ReviewPayload {
   grade: Grade // 1 (Again), 2 (Hard), 3 (Good), 4 (Easy)
   confidence?: Confidence // 0 (Uncertain) | 1 (Confident) - defaults to 1
   timeMs?: number // Milliseconds spent on review - defaults to 5000
-  today?: string | Date // Review timestamp - defaults to new Date()
-  /** `new Date().getTimezoneOffset()` at review time; recorded so the day is auditable (TZX-001.6). */
+  /**
+   * The moment the review happened, for a caller that already knows it. No public route accepts it
+   * any more (#5653): the server decides when a review happened, and the only caller left is a test
+   * placing a grade on a chosen day. A value more than {@link REVIEW_TIME_MAX_AHEAD_MS} ahead of the
+   * server clock, or more than {@link REVIEW_TIME_MAX_BEHIND_MS} behind it, is refused - never
+   * stored, so it can never become the streak's day, a revlog id or an XP timestamp.
+   */
+  today?: string | Date
+  /**
+   * `new Date().getTimezoneOffset()` at review time (negative east of UTC, -120 for UTC+2). Recorded
+   * on the revlog row so the day the learner lived is auditable (TZX-001.6), and used to bucket the
+   * streak in the learner's own day (#5654). Omitted means the caller had no offset to hand: the row
+   * keeps null and the streak falls back to the UTC bucket, the same fallback `livedDayKey` uses.
+   */
   zoneOffsetMinutes?: number
   desiredRetention?: number // Override deck/user setting (0.9)
   fsrsWeights?: readonly number[] | null // Override deck/user FSRS-6 weights
@@ -126,13 +140,43 @@ export function refusalCodeFor(reason: string): string | undefined {
 const DAY_MS = 86_400_000
 
 /**
+ * How far a caller-supplied review time may sit ahead of the server clock (#5653).
+ *
+ * The server decides when a review happened. `ReviewPayload.today` survives only as the seam a test
+ * uses to place a review on a chosen day - no public route builds it (apps/server routes/review.ts
+ * and the web POST /api/review both dropped it). A value a client could invent must never become a
+ * boundary: a review dated 2099 froze `streaks.last_active_date` until then, minted a ~4e12 revlog
+ * id that poisoned the league cursor, and stamped XP into a future day.
+ *
+ * AHEAD is the clock skew a real client can have. BEHIND is the offline queue's own expiry
+ * (`MAX_QUEUE_AGE_MS` in apps/web/src/lib/offline-queue.ts, 7 days), so a queued grade the queue
+ * would still replay is still accepted.
+ */
+export const REVIEW_TIME_MAX_AHEAD_MS = 5 * 60_000
+export const REVIEW_TIME_MAX_BEHIND_MS = 7 * DAY_MS
+
+/**
  * Update the streak row inside an active transaction (DEF-001 fix: safely
  * preserve the existing current and best streaks). Reads the single streaks
- * row, applies core's `recordActivity` for `now`, then updates — or inserts,
- * when no row exists yet — and returns the resulting StreakState.
+ * row, applies core's `recordActivity` for `activityAt`, then updates — or
+ * inserts, when no row exists yet — and returns the resulting StreakState.
  * Shared by the review engine and the route adapters that already hold a tx.
+ *
+ * `offsetMinutes` is required on purpose (#5654): it used to default to 0, so every caller bucketed
+ * by the UTC day whatever the learner's clock said - a Cairo (UTC+2) review at 01:30 local counted on
+ * the previous day. A caller that genuinely means the UTC bucket passes 0 and says so; one that has
+ * the client's offset passes it.
+ *
+ * `now` is the wall clock the row is stamped with. `activityAt` is when the activity happened, for
+ * the one caller that names a day other than this instant (a habit checked in for yesterday); it
+ * defaults to `now`.
  */
-export function updateStreakInTx(tx: Transaction, now: Date): StreakState {
+export function updateStreakInTx(
+  tx: Transaction,
+  now: Date,
+  offsetMinutes: number,
+  activityAt: Date = now,
+): StreakState {
   const streakRow = tx.select().from(streaks).limit(1).get()
   const initialStreak: StreakState = {
     current: streakRow?.current ?? 0,
@@ -141,7 +185,7 @@ export function updateStreakInTx(tx: Transaction, now: Date): StreakState {
     freezes: streakRow?.freezes ?? 2,
     weekendAmulet: Boolean(streakRow?.weekendAmulet),
   }
-  const nextStreak = recordActivity(initialStreak, now)
+  const nextStreak = recordActivity(initialStreak, activityAt, offsetMinutes)
   const streakValues = {
     current: nextStreak.current,
     best: nextStreak.best,
@@ -210,6 +254,7 @@ function executeReviewInTx(
 ): ReviewResult {
   const confidence: Confidence = payload.confidence === 0 ? 0 : 1
   const timeMs = typeof payload.timeMs === 'number' && payload.timeMs >= 0 ? payload.timeMs : 5000
+  const zoneOffset = payload.zoneOffsetMinutes ?? 0
 
   // a. Load Card
   const card = tx.select().from(cards).where(eq(cards.id, payload.cardId)).get()
@@ -282,9 +327,16 @@ function executeReviewInTx(
     revlogId = Math.max(revlogId + 1, (maxRow?.maxId ?? revlogId) + 1)
   }
 
+  const cardDeck = tx
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, card.deckId))
+    .get()
+
   const revlogValues = {
     id: revlogId,
     cardId: card.id,
+    workspaceId: cardDeck?.workspaceId ?? null,
     rating: payload.grade,
     state: card.state, // Pre-review state (Anki specification)
     elapsedDays,
@@ -311,8 +363,9 @@ function executeReviewInTx(
     atMs: now.getTime(),
   })
 
-  // g. Update Streak (DEF-001 fix, shared helper)
-  const nextStreak = updateStreakInTx(tx, now)
+  // g. Update Streak (DEF-001 fix, shared helper). The learner's offset buckets the day (#5654); a
+  // caller that sent none is on UTC as far as this row knows, which is what the revlog row records.
+  const nextStreak = updateStreakInTx(tx, now, zoneOffset)
 
   // h. Elo & Mastery updates (if card linked to curriculum skillId)
   let eloResult = null
@@ -364,7 +417,9 @@ export async function executeBatchReview(
 
   const database = opts?.db ?? getDb()
 
-  // 1. Validate payloads
+  // 1. Validate payloads. Two of these are the boundary rule the whole batch rests on (#5653,
+  // #5654): the server owns the clock, and an offset it cannot place is refused rather than stored.
+  const serverNow = opts?.now ?? new Date()
   for (const payload of payloads) {
     if (!payload.cardId || typeof payload.cardId !== 'number') {
       throw new ValidationError('Invalid cardId: must be a positive integer')
@@ -372,19 +427,38 @@ export async function executeBatchReview(
     if (![1, 2, 3, 4].includes(payload.grade)) {
       throw new ValidationError('Invalid grade: must be 1, 2, 3, or 4')
     }
+    if (payload.today !== undefined) {
+      const at = payload.today instanceof Date ? payload.today : new Date(payload.today)
+      if (Number.isNaN(at.getTime())) {
+        throw new ValidationError('Invalid review time: today is not a date', 'review_time_invalid')
+      }
+      const aheadMs = at.getTime() - serverNow.getTime()
+      if (aheadMs > REVIEW_TIME_MAX_AHEAD_MS || aheadMs < -REVIEW_TIME_MAX_BEHIND_MS) {
+        throw new ValidationError(
+          'Review time is outside the window the server accepts',
+          'review_time_out_of_range',
+        )
+      }
+    }
+    if (
+      payload.zoneOffsetMinutes !== undefined &&
+      !(
+        Number.isInteger(payload.zoneOffsetMinutes) &&
+        payload.zoneOffsetMinutes >= TZ_OFFSET_MIN &&
+        payload.zoneOffsetMinutes <= TZ_OFFSET_MAX
+      )
+    ) {
+      throw new ValidationError(
+        'Invalid tzOffset: must be minutes of Date#getTimezoneOffset() in a real zone',
+        'tz_offset_out_of_range',
+      )
+    }
   }
 
   // 2. Pre-transaction Async Preparation: resolve deck + global retention & weights
-  const settingsRow = database
-    .select({
-      desiredRetention: userSettings.desiredRetention,
-      fsrsWeights: userSettings.fsrsWeights,
-    })
-    .from(userSettings)
-    .limit(1)
-    .get()
-  const defaultRetention = settingsRow?.desiredRetention ?? 0.9
-  const defaultWeights = settingsRow?.fsrsWeights ?? null
+  // One owner for the resolution (repos/fsrs-config): the arena's previews read the same function,
+  // so a preview and the settlement that follows it cannot disagree about retention or weights.
+  const globalConfig = globalFsrsConfig({ db: database })
 
   const uniqueCardIds = [...new Set(payloads.map((p) => p.cardId))]
   const cardDeckRows =
@@ -398,30 +472,18 @@ export async function executeBatchReview(
   const deckByCard = new Map<number, number>(cardDeckRows.map((r) => [r.id, r.deckId]))
 
   const uniqueDeckIds = [...new Set(cardDeckRows.map((r) => r.deckId))]
-  const deckRows =
-    uniqueDeckIds.length > 0
-      ? database
-          .select({
-            id: decks.id,
-            desiredRetention: decks.desiredRetention,
-            fsrsWeights: decks.fsrsWeights,
-          })
-          .from(decks)
-          .where(inArray(decks.id, uniqueDeckIds))
-          .all()
-      : []
-  const deckConfig = new Map(deckRows.map((d) => [d.id, d]))
+  const deckConfig = deckFsrsConfigs(uniqueDeckIds, { db: database })
 
   const schedulers = new Map<string, DefaultScheduler<'FSRS-6'>>()
   const payloadKeys: string[] = []
   for (const payload of payloads) {
     const deckId = deckByCard.get(payload.cardId)
-    const dCfg = deckId !== undefined ? deckConfig.get(deckId) : undefined
-    const ret = payload.desiredRetention ?? dCfg?.desiredRetention ?? defaultRetention
-    const weights =
-      payload.fsrsWeights !== undefined
-        ? payload.fsrsWeights
-        : (dCfg?.fsrsWeights ?? defaultWeights)
+    const { desiredRetention: ret, fsrsWeights: weights } = resolveFsrsConfig(
+      deckId,
+      deckConfig,
+      globalConfig,
+      { desiredRetention: payload.desiredRetention, fsrsWeights: payload.fsrsWeights },
+    )
     const key = schedulerKey(ret, weights)
     payloadKeys.push(key)
     if (!schedulers.has(key)) {
@@ -439,13 +501,14 @@ export async function executeBatchReview(
     for (let i = 0; i < payloads.length; i++) {
       const payload = payloads[i]!
       const sched = schedulers.get(payloadKeys[i]!)!
-      const now =
-        opts?.now ??
-        (payload.today
-          ? typeof payload.today === 'string'
-            ? new Date(payload.today)
-            : payload.today
-          : new Date())
+      // The payload's own time wins when it carries one: in a batch that replays grades made at
+      // different moments, each row keeps the moment it names. `opts.now` is the fixed clock a test
+      // hands the whole run, and the default is the server's clock now.
+      const now = payload.today
+        ? typeof payload.today === 'string'
+          ? new Date(payload.today)
+          : payload.today
+        : (opts?.now ?? new Date())
       results.push(executeReviewInTx(tx, payload, sched, now))
     }
     opts?.afterReviews?.(tx, results)
@@ -462,8 +525,10 @@ export async function executeBatchReview(
     })
   }
 
-  // Streak facts (first result's streak is the committed row state).
-  const streakNow = results[0]!.streak
+  // Streak facts. Each result carries the streak as it stood after that review, so the committed row
+  // state is the LAST result, not the first (#5655): a batch whose items cross a day boundary used to
+  // publish the stale snapshot the batch started from.
+  const streakNow = results[results.length - 1]!.streak
   if (prevStreak && streakNow.current < prevStreak.current) {
     eventBus.emit('streak.broken', {})
   } else if (

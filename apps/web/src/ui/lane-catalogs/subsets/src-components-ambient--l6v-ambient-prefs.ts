@@ -70,6 +70,7 @@ registerLaneCatalogs({
     "ambient.shortcut.next-block": "Next block",
     "ambient.shortcut.pause": "Pause or resume the session",
     "ambient.shortcut.skip-break": "Skip the break",
+    "ambient.shortcuts.hint": "Press ? for the shortcut list.",
     "ambient.state.lowBattery": "The battery is low and this session may end.",
   },
 })

@@ -82,7 +82,17 @@ export const POST = withRoute(async (req: Request) => {
       { cardId: body.cardId, kind: body.kind, note: body.note, actor },
       workspaceId,
     )
-    if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+    if (!result.ok) {
+      return Response.json(
+        {
+          // Both fields: the transport reads `code`, and `error` stays the human sentence.
+          error: result.code,
+          code: result.code,
+          ...(result.params ? { detail: { params: result.params } } : {}),
+        },
+        { status: 409 },
+      )
+    }
     return Response.json({ flag: result.flag }, { status: 201 })
   }
   const result = examDisputesRepo.openDisputeOnAttempt(
@@ -90,6 +100,16 @@ export const POST = withRoute(async (req: Request) => {
     { cardId: body.cardId, reason: body.reason ?? '', evidence: body.evidence, actor },
     workspaceId,
   )
-  if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+  if (!result.ok) {
+      return Response.json(
+        {
+          // Both fields: the transport reads `code`, and `error` stays the human sentence.
+          error: result.code,
+          code: result.code,
+          ...(result.params ? { detail: { params: result.params } } : {}),
+        },
+        { status: 409 },
+      )
+  }
   return Response.json({ dispute: result.dispute }, { status: 201 })
 })

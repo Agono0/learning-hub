@@ -10,6 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "m1-state-messages": {
+    "common.copy.failed": "Could not copy. Select the text and copy it by hand.",
+    "m1.calendar.nameAndUrlRequired": "Give the calendar a name and its https feed URL.",
     "m1.operator.workspaceListUnreadable": "The workspace list could not be read.",
     "m1.operator.workspaceUnreadable": "The console could not read this workspace.",
   },

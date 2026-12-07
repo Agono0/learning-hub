@@ -1,14 +1,15 @@
 /**
  * The last measurement of the spec registry, written down once (spec 22.22 neighbour).
  *
- * This is the record the ratchet compares against and the record the panel shows when no check has
- * written a fresher one. It holds counts only: the per-file lists are produced by
- * `packages/core/tests/spec-registry-ratchet.test.ts` when it is asked to (`UPDATE_SPEC_REGISTRY=1`)
- * and land in the ignored file next to this one, because a checked-in list of ~1,700 rows is a merge
- * conflict on every rebase and tells a reader nothing the counts do not.
+ * This is the record the panel shows when no check has written a fresher one. It holds counts only:
+ * the per-file lists were produced by `packages/core/tests/spec-registry-ratchet.test.ts` when it was
+ * asked to (`UPDATE_SPEC_REGISTRY=1`) and landed in the ignored file next to this one, because a
+ * checked-in list of ~1,700 rows is a merge conflict on every rebase and tells a reader nothing the
+ * counts do not. That ratchet was retired with the folder in `97ddee9` and no module imports this
+ * record, so it is a record and not a gate: `scripts/baseline-quantities.json` states both.
  *
- * Raising a number here is a deliberate act: the diff shows the old count and the new one, and the
- * ratchet fails until someone makes that change on purpose.
+ * Raising a number here is a deliberate act: the diff shows the old count and the new one, and no
+ * check can raise it for you.
  */
 import type { RegistryCounts } from './spec-registry'
 
@@ -18,7 +19,7 @@ export interface SpecRegistryBaseline {
   readonly counts: RegistryCounts
 }
 
-/** Measured 2026-12-02 at e083a9440, plus this change's edit to `docs/product-spec/00-README.md`. */
+/** Measured 2026-12-02 at e083a9440, plus this change's edit to 00-README.md (recorded in docs/spec-inventory.md). */
 export const SPEC_REGISTRY_BASELINE: SpecRegistryBaseline = {
   measuredAt: '2026-12-02T22:24:53.000Z',
   commit: 'e083a9440',

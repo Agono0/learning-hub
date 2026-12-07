@@ -78,9 +78,13 @@ export function InquiryStudio() {
   const [reactionExplanation, setReactionExplanation] = useState<string>(t('s4m.inquiry.33'))
 
   // Handle Lab Switch
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleSelectLab = (labId: string) => {
+    const nextLab = labs.find((l) => l.id === labId)
+    if (!nextLab) return
     setSelectedLabId(labId)
-    const nextLab = labs.find((l) => l.id === labId) ?? labs[0]!
     const initial: Record<string, number> = {}
     for (const v of nextLab.independentVariables) {
       initial[v.id] = v.defaultValue
@@ -318,7 +322,7 @@ export function InquiryStudio() {
               <Button
                 variant="primary"
                 onClick={handleRunTrial}
-                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
               >
                 <Play className="w-3.5 h-3.5" />
                 Execute Simulation Trial #{trials.length + 1}
@@ -444,7 +448,7 @@ export function InquiryStudio() {
               <Button
                 variant="primary"
                 onClick={() => setActiveTab('anomalous_data')}
-                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
               >
                 {t('s4m.inquiry.17')}
                 <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
@@ -569,7 +573,7 @@ export function InquiryStudio() {
               <Button
                 variant="primary"
                 onClick={handleSubmitAnomaly}
-                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
               >
                 {t('s4m.inquiry.24')}
                 <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
@@ -633,7 +637,7 @@ export function InquiryStudio() {
                     variant="primary"
                     disabled
                     aria-describedby="inquiry-export-note"
-                    className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
+                    className="text-xs px-3 py-1.5 flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white"
                   >
                     <Download className="w-3 h-3" />
                     Export to Spaced Repetition

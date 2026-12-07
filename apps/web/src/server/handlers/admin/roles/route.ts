@@ -10,6 +10,7 @@ import { createCustomRole, listCustomRoles } from '@learning-hub/db/repos/worksp
 import { BUILTIN_ROLE_CAPABILITIES, roleChecklist } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -43,5 +44,7 @@ export const POST = withRoute(async (req: Request) => {
   // carries the owner's role whatever scopes it was issued with, so that check always passes for a
   // key (#4880). The principal is what the key was actually issued for.
   requirePrincipal(req, { capability: 'settings.roles', workspaceId: body.workspaceId })
+  // A new custom role changes what the workspace can do (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(createCustomRole(body), { status: 201 })
 })

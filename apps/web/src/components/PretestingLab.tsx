@@ -186,7 +186,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 }}
                 placeholder="Guess — wrong answers make the study episode stick"
                 rows={2}
-                lang="en" aria-label="Your pretest guess"
+                aria-label="Your pretest guess"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +245,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
               <button
                 type="button"
                 onClick={submitStudy}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
               >
                 <Eye className="h-4 w-4" /> I studied it — start the retest
               </button>
@@ -269,21 +269,21 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 value={retestInput}
                 onChange={(e) => setRetestInput(e.target.value)}
                 placeholder="Type the answer from memory…"
-                lang="en" aria-label="Retest answer"
+                aria-label="Retest answer"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => submitRetest(retestMatches(retestInput, candidate.target))}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Correct recall
                 </button>
                 <button
                   type="button"
                   onClick={() => submitRetest(false)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-500"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-500"
                 >
                   <XCircle className="h-4 w-4" /> I missed it
                 </button>

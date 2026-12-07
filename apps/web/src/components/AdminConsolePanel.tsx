@@ -14,7 +14,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ImportRowResult } from '@learning-hub/core/admin/member-import'
 import { Button, Callout, Panel, SelectField, Skeleton, TextArea } from '@/ui'
-import { formatMoment } from '@/lib/app-locale'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
@@ -69,7 +69,8 @@ const STATE_TONE: Record<HealthRow['state'], string> = {
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
 export function AdminHealthPanel({ locale }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+  const translator = useAppTranslator(locale)
+  const { t, dir } = translator
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const health = useQuery<HealthPayload>({
@@ -112,7 +113,7 @@ export function AdminHealthPanel({ locale }: { locale?: string }) {
   const { rows, computedAt, unreadSources, details } = health.data
   // Spec 13.11: digits in UI chrome stay Latin, so the moment is pinned to them and cannot
   // disagree with the counts on the same screen.
-  const moment = formatMoment(computedAt, t.locale, 'date-time', { numerals: 'latn' })
+  const moment = formatMoment(computedAt, translator.locale, 'date-time', { numerals: 'latn' })
   const planSource = details.plan
     ? t(`admin.health.source.${details.plan.source}`)
     : t('admin.health.source.unknown')
@@ -311,7 +312,7 @@ export function AdminAgreementsPanel({ locale }: { locale?: string }) {
         <div className="space-y-1">
           <p className="text-sm font-medium text-start">{t('admin.agreements.history')}</p>
           <ul className="list-disc space-y-1 ps-5 text-sm">
-            {row.history.map((v) => (
+            {(Array.isArray(row.history) ? row.history : []).map((v) => (
               <li key={v.version}>
                 {v.version} — {v.date}
                 {v.isCurrent ? ` (${t('admin.agreements.current')})` : ''}
@@ -765,7 +766,7 @@ export function AdminConsolePanel({ locale }: { locale?: string }) {
       {tab === 'overview' ? (
         <div role="tabpanel" className="space-y-6">
           <AdminHealthPanel locale={locale} />
-          <AdminSessionSummaryPanel locale={locale} />
+          <AdminSessionSummaryPanel locale={locale ?? currentAppLocale()} />
           <AdminResidencyPanel locale={locale} />
           <AdminAgreementsPanel locale={locale} />
           <AdminMemberImportPanel locale={locale} />

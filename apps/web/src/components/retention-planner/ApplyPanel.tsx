@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { type CardCoverage } from '@learning-hub/core/retention-planner/model'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
@@ -103,13 +104,18 @@ export function ApplyPanel({
         previous: before,
         at: new Date().toISOString(),
       }
-      window.localStorage.setItem(APPLIED_KEY, JSON.stringify(rec))
+      // The setting is already changed on the server, so a device that refuses the restore point
+      // must not skip the confirmation. The record still lives in this page; the message says it
+      // will not survive a reload.
+      const kept = writeDeviceStorage(APPLIED_KEY, JSON.stringify(rec))
       setRecord(rec)
       setNow(candidate)
       setConfirming(false)
       setMessage({
         tone: 'accent',
-        text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
+        text: kept
+          ? `Global retention is now ${pct(candidate)}. You can restore the previous value.`
+          : `Global retention is now ${pct(candidate)}. This device could not store the restore point, so you can restore the previous value only until you leave this page.`,
       })
     } catch (e) {
       setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
@@ -171,7 +177,7 @@ export function ApplyPanel({
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="failure.what.retentionSetting"
+          what={t('failure.what.retentionSetting')}
           onRetry={loadNow}
         />
       ) : (

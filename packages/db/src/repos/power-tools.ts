@@ -10,6 +10,7 @@ import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** The columns the quick capture reads and writes return; the full table row is `QuickCaptureRow` in schema.ts. */
 export interface QuickCaptureBasics {
@@ -368,7 +369,7 @@ export function upsertEmbeddings(items: UpsertEmbeddingItem[], model = 'all-Mini
   if (items.length === 0) return 0
   const db = getDb()
   let written = 0
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const item of items) {
       if (!KIND_META_SQL[item.kind as EmbeddingKind]) continue
       if (!Array.isArray(item.vector) || item.vector.length === 0) continue
@@ -393,7 +394,7 @@ export function upsertEmbeddings(items: UpsertEmbeddingItem[], model = 'all-Mini
         .run()
       written++
     }
-  })
+  }, db)
   return written
 }
 

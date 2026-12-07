@@ -54,7 +54,14 @@ export function createSavedSelection(
   const now = new Date().toISOString()
   const [row] = db
     .insert(savedSelections)
-    .values({ name, query: cleanSelectionQuery(input.query), createdAt: now, updatedAt: now })
+    // A saved query is the install's, not a workspace's: it names no content of its own.
+    .values({
+      workspaceId: null,
+      name,
+      query: cleanSelectionQuery(input.query),
+      createdAt: now,
+      updatedAt: now,
+    })
     .returning()
     .all()
   return { ok: true, selection: row as SavedSelectionRow }

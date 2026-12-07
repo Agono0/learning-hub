@@ -1280,7 +1280,7 @@ export function WorkedExampleStudio({
                     }}
                     className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       activeErroneousIndex === vIdx
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-amber-700 text-white'
                         : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -1341,7 +1341,7 @@ export function WorkedExampleStudio({
                       onClick={() => setSelectedMisconception(cat)}
                       className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         selectedMisconception === cat
-                          ? 'bg-amber-600 text-white'
+                          ? 'bg-amber-700 text-white'
                           : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
                       }`}
                     >
@@ -1364,7 +1364,7 @@ export function WorkedExampleStudio({
                   <button
                     onClick={handleEvaluateErroneous}
                     disabled={erroneousPending || !learnerRepairText.trim()}
-                    className="flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-amber-600/30 hover:bg-amber-500 disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="flex items-center gap-2 rounded-xl bg-amber-700 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-amber-600/30 hover:bg-amber-800 disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <AlertTriangle className="h-3.5 w-3.5" />
                     <span>{erroneousPending ? 'Diagnosing…' : 'Diagnose Misconception'}</span>
@@ -1462,7 +1462,7 @@ export function WorkedExampleStudio({
 
                       <button
                         onClick={() => handleExportFlashcard(step.stepIndex)}
-                        className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                        className="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-800 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         <Download className="h-3.5 w-3.5" />
                         <span>Export Card</span>

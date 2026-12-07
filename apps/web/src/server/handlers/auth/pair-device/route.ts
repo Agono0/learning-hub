@@ -5,14 +5,15 @@
  * a cross-site request is refused.
  */
 import { issueDevicePairing } from '@learning-hub/db/repos/owner-auth'
-import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { withRoute } from '@/lib/api'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  if (principal.via === 'api_key') {
-    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
-  }
+  // The secret this mints binds a new device to the account, so it is a session and nothing else.
+  // The refusal used to say only "Not allowed"; it now says what happened.
+  requireSessionOnly(req, {
+    message: 'Pairing a device is not a key action. Use a signed-in session.',
+  })
   const issued = issueDevicePairing({ issuedVia: 'native_setup' })
   return Response.json({ secret: issued.secret, expiresAt: issued.expiresAt }, { status: 201 })
 })

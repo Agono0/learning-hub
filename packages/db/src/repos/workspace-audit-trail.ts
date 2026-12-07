@@ -41,6 +41,7 @@ import {
   workspaceSettings,
   workspaces,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 type AuditRowDb = typeof workspaceAuditLog.$inferSelect
@@ -169,7 +170,7 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
     targetTitle: input.targetTitle,
   })
   if (!checked.ok) throw new ValidationError(checked.reason)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const last = tx
       .select()
       .from(workspaceAuditLog)
@@ -219,7 +220,7 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
       .returning({ id: workspaceAuditLog.id })
       .get()
     return row.id
-  })
+  }, db)
 }
 
 // ─── Verify (PRM-043) ───────────────────────────────────────────────────────
@@ -271,7 +272,7 @@ export function verifyWorkspaceAuditChain(
     legacyRows: legacy,
     verifiedAt: at,
   }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     if (verdict.firstBreak) {
       const already = tx
@@ -316,7 +317,7 @@ export function verifyWorkspaceAuditChain(
         set: { value, updatedAt: at },
       })
       .run()
-  })
+  }, db)
   return result
 }
 
@@ -355,7 +356,7 @@ export function runAuditRetention(
   const nowMs = opts.nowMs ?? Date.now()
   const days = auditRetentionDays(workspaceId, { db })
   const cutoff = retentionCutoff(nowMs, days)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     // The chain survives only if the oldest rows go as one block, so the cut is an id boundary:
     // everything before the first event that is still inside the window. Events are written in
     // time order, so that is the same set as "older than the cutoff" except when a clock moved.
@@ -385,7 +386,7 @@ export function runAuditRetention(
       at: new Date(nowMs).toISOString(),
     })
     return { deleted: doomed, cutoff, days }
-  })
+  }, db)
 }
 
 // ─── Denied attempts (PRM-047) ──────────────────────────────────────────────
@@ -414,7 +415,7 @@ export function recordDenial(
   const db = opts.db ?? getDb()
   const nowMs = opts.nowMs ?? Date.now()
   const nowIso = new Date(nowMs).toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const since = new Date(nowMs - DENIAL_REPEAT_WINDOW_MS).toISOString()
     const recent = tx
       .select()
@@ -488,7 +489,7 @@ export function recordDenial(
       })
     }
     return { recorded: decision.record, repeated: decision.raiseRepeated, reason: decision.reason }
-  })
+  }, db)
 }
 
 const suppressedKey = (i: { actor: string; capabilityId: string }) =>

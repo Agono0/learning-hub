@@ -16,6 +16,7 @@
 export const APP_SHELL_LANES = [
   'a11-weakness-radar',
   'a15-route-focus',
+  'a16-destructive',
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
@@ -23,6 +24,7 @@ export const APP_SHELL_LANES = [
   'failure-what',
   'foc-week',
   'interference-page',
+  'l11b-card-reports',
   'l3-designer-settings',
   'l3-page-designer-layout',
   'l6-learning-capture',

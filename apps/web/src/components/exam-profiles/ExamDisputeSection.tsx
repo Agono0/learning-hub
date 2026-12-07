@@ -67,7 +67,16 @@ const OUTCOME_KEY: Record<string, string> = {
 }
 
 /** One refusal code, said in the reader's language instead of as a code. */
-function refusalKey(code: string): string {
+/** The sentence a refusal asks for, with the numbers the server sent beside its code. */
+function refusalKey(err: unknown): {
+  key: string
+  params?: Record<string, string | number>
+} {
+  const shaped = err as { code?: unknown; detail?: { params?: unknown } } | null
+  const code = typeof shaped?.code === 'string' ? shaped.code : ''
+  const raw = shaped?.detail?.params
+  const params =
+    raw && typeof raw === 'object' ? (raw as Record<string, string | number>) : undefined
   const known = [
     'sitting_open',
     'window_closed',
@@ -83,7 +92,10 @@ function refusalKey(code: string): string {
     'bad_flag_kind',
     'actor_required',
   ]
-  return known.includes(code) ? `exam.dispute.code.${code}` : 'exam.dispute.failed'
+  return {
+    key: known.includes(code) ? `exam.dispute.code.${code}` : 'exam.dispute.failed',
+    params: known.includes(code) ? params : undefined,
+  }
 }
 
 export function ExamDisputeSection({
@@ -99,6 +111,7 @@ export function ExamDisputeSection({
   const [cardId, setCardId] = useState<string>(questions[0] ? String(questions[0].cardId) : '')
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
+  const [errorParams, setErrorParams] = useState<Record<string, string | number> | undefined>()
 
   const q = useQuery({
     queryKey: ['exam-disputes', attemptId],
@@ -117,9 +130,14 @@ export function ExamDisputeSection({
     onSuccess: () => {
       setReason('')
       setError('')
+      setErrorParams(undefined)
       void queryClient.invalidateQueries({ queryKey: ['exam-disputes', attemptId] })
     },
-    onError: (err: unknown) => setError(refusalKey(codeOf(err))),
+    onError: (err: unknown) => {
+      const refusal = refusalKey(err)
+      setError(refusal.key)
+      setErrorParams(refusal.params)
+    },
   })
 
   const withdraw = useMutation({
@@ -129,7 +147,11 @@ export function ExamDisputeSection({
         as: 'learner',
       }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['exam-disputes', attemptId] }),
-    onError: (err: unknown) => setError(refusalKey(codeOf(err))),
+    onError: (err: unknown) => {
+      const refusal = refusalKey(err)
+      setError(refusal.key)
+      setErrorParams(refusal.params)
+    },
   })
 
   const dateFormat = useMemo(
@@ -264,7 +286,7 @@ export function ExamDisputeSection({
             onChange={(e) => setReason(e.target.value)}
             rows={3}
           />
-          {error && <Callout tone="warning">{t(error)}</Callout>}
+          {error && <Callout tone="warning">{t(error, errorParams)}</Callout>}
           <Button
             onClick={() => open.mutate({ cardId: Number(cardId), reason })}
             disabled={open.isPending || reason.trim() === ''}
@@ -282,11 +304,3 @@ function numberOf(questions: readonly DisputeQuestion[], cardId: number): string
   return found ? String(found.index) : String(cardId)
 }
 
-/** The refusal code a failed request carries, or an empty string. */
-function codeOf(err: unknown): string {
-  if (typeof err === 'object' && err !== null && 'code' in err) {
-    const code = (err as { code?: unknown }).code
-    if (typeof code === 'string') return code
-  }
-  return ''
-}

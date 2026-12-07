@@ -198,8 +198,12 @@ export const en: Record<string, string> = {
   's4l.tasks-detail.projectDeleteTitle': 'Delete this project?',
   's4l.tasks-detail.projectDeleteBody':
     'The project is removed. Its {n} tasks move to the inbox, and time logs and history stay. This cannot be undone.',
+  's4l.tasks-detail.projectDeleteBodyNoCount':
+    'The project is removed. Its tasks move to the inbox, and time logs and history stay. This cannot be undone.',
   's4l.tasks-detail.tagDeleteBody':
     'The tag is removed from its {n} tasks. The tasks themselves are not deleted. This cannot be undone.',
+  's4l.tasks-detail.tagDeleteBodyNoCount':
+    'The tag is removed from its tasks. The tasks themselves are not deleted. This cannot be undone.',
   's4l.tasks-detail.projectEmptyLead': 'No tasks in this project yet. Add them from the',
   's4l.tasks-detail.projectEmptyTail': 'with',
   's4l.tasks-detail.saved': 'Saved.',

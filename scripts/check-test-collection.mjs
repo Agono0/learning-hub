@@ -13,6 +13,27 @@
  * runner knows which files it selected — on a `--changed` run that set is the import graph of the
  * diff, not a glob — so the runner is asked, through its own JSON report.
  *
+ * The other direction is the same defect in a nicer outfit (#5824). A file that collected and then
+ * executed no test — every case skipped, or a `beforeAll` that threw and took the cases with it — is
+ * collected by this script's first rule and reads as exercised: the shard prints `1 failed` and
+ * `3 skipped`, and a reader counting files moves on. So a selected file is also asked how many of its
+ * cases ran, and one that ran none fails the run by name, unless it is on `ZERO_EXECUTED_EXEMPT` with
+ * a stated reason.
+ *
+ * The third and fourth rules are the same defect one step earlier: the run never reached the file at
+ * all. #3047's live instance was a lane that ran `apps/web/tests/deck-export-refusal-api.test.ts`
+ * through a config whose include is `tests/**\/*.test.tsx`. The runner selected nothing, vitest said
+ * `No test files found`, `--passWithNoTests` turned that into exit 0, and the script printed
+ * `collection: 0 files selected by this run` and passed: green, having executed nothing, with the one
+ * suite that mattered never reached. Two rules close it.
+ *
+ *   - The suite's own file set is read back from the config the run used (`globTestFiles` on each
+ *     vitest project, with the run's own filters), and every file in it has to appear in the report.
+ *     A run that selected fewer files than its config selects is red, whatever vitest's exit code
+ *     says. A `--changed` or `--shard` run selects a subset on purpose and is not compared this way.
+ *   - A file the run named on the command line has to collect something. Naming a path the config
+ *     does not collect is the failure above, and it is named in the words that say so.
+ *
  * Usage:
  *   node scripts/check-test-collection.mjs --config apps/web/vitest.dom.config.ts [vitest args...]
  *   node scripts/check-test-collection.mjs --report <json>     # read a report, run nothing
@@ -21,16 +42,40 @@
  * `bun run --filter @learning-hub/web test:dom --changed "$CI_BASE" --passWithNoTests` keeps its
  * meaning.
  *
- * Exit codes: 1 when any selected file did not collect, naming each one; otherwise the runner's own
- * exit code, so a genuine test failure is still a failure with its own output.
+ * Exit codes: 1 when any selected file did not collect or collected and ran no test, when the
+ * config selects a file the run never reached, or when a named file collected nothing, naming each
+ * one; otherwise the runner's own exit code, so a genuine test failure is still a failure with its
+ * own output.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 
 /** Statuses a file can hold when its contents ran. Anything else with no assertion is a collection failure. */
 const RAN = new Set(['passed', 'pending', 'skipped', 'todo'])
+
+/**
+ * Files allowed to collect and execute nothing, with the reason. A file belongs here only when it has
+ * no case that could run on this box (a device, a speech engine, a browser the runner does not have),
+ * and the reason is read out loud rather than kept as a silent skip: the entry is the record of a
+ * decision, and an entry without a reason is the defect this gate exists for.
+ */
+export const ZERO_EXECUTED_EXEMPT = new Map([])
+
+/** Whether a file's name is on the exempt list. Suffix rather than equality: reports carry absolute paths. */
+function isExempt(name) {
+  for (const path of ZERO_EXECUTED_EXEMPT.keys()) if (name.endsWith(path)) return true
+  return false
+}
+
+/** How many of a file's cases ran, from the counts when the runner sends them and the cases when it does not. */
+function executedTests(file) {
+  const counted = Number(file?.numPassedTests ?? 0) + Number(file?.numFailedTests ?? 0)
+  if (counted > 0) return counted
+  const assertions = Array.isArray(file?.assertionResults) ? file.assertionResults : []
+  return assertions.filter((a) => a?.status === 'passed' || a?.status === 'failed').length
+}
 
 /**
  * Split a runner's JSON report into the files that collected and the files that did not.
@@ -43,31 +88,189 @@ export function collectionVerdict(report) {
   const files = Array.isArray(report?.testResults) ? report.testResults : []
   const collected = []
   const uncollected = []
+  const zeroExecuted = []
   for (const file of files) {
     const name = file?.name ?? '(unnamed file)'
     const assertions = Array.isArray(file?.assertionResults) ? file.assertionResults.length : 0
-    if (assertions > 0 || RAN.has(file?.status)) collected.push(name)
-    else uncollected.push(name)
+    if (assertions > 0 || RAN.has(file?.status)) {
+      collected.push(name)
+      if (executedTests(file) === 0 && !isExempt(name)) zeroExecuted.push(name)
+    } else uncollected.push(name)
   }
-  return { selected: files.length, collected, uncollected }
+  return { selected: files.length, collected, uncollected, zeroExecuted }
 }
 
 /** The line a person reads, whatever the verdict. */
 export function summaryLine(verdict) {
-  const { selected, collected, uncollected } = verdict
+  const { selected, collected, uncollected, zeroExecuted = [] } = verdict
   if (selected === 0) return 'collection: 0 files selected by this run'
-  if (uncollected.length === 0)
-    return `collection: ${collected.length} of ${selected} selected files collected`
-  return `collection: ${collected.length} of ${selected} selected files collected, ${uncollected.length} did not collect:\n${uncollected
+  const head =
+    uncollected.length === 0
+      ? `collection: ${collected.length} of ${selected} selected files collected`
+      : `collection: ${collected.length} of ${selected} selected files collected, ${uncollected.length} did not collect:\n${uncollected
+          .map((name) => `  ${name}`)
+          .join('\n')}`
+  if (zeroExecuted.length === 0) return head
+  return `${head}, ${zeroExecuted.length} collected but executed no test:\n${zeroExecuted
     .map((name) => `  ${name}`)
     .join('\n')}`
+}
+
+/**
+ * Options that take the next argument as their value, so that value is not read as a file filter.
+ * `--config=x` and `--shard=1/2` carry theirs inline and need no entry here.
+ */
+const VALUE_OPTIONS = new Set([
+  '-c',
+  '--config',
+  '--project',
+  '--reporter',
+  '--outputFile',
+  '--outputFile.json',
+  '--shard',
+  '--changed',
+  '--base',
+  '--testNamePattern',
+  '-t',
+  '--exclude',
+  '--dir',
+  '--root',
+  '--environment',
+  '--pool',
+  '--maxWorkers',
+  '--minWorkers',
+  '--testTimeout',
+  '--hookTimeout',
+  '--bail',
+  '--retry',
+  '--mode',
+  '--logLevel',
+  '--workspace',
+  '--typecheck.include',
+])
+
+/**
+ * The run's own arguments, split into the files it named, the flags it set and the values those
+ * flags carry. Only the filters reach `globTestFiles`, so a `--testNamePattern 'renders a list'`
+ * cannot be mistaken for a path.
+ */
+export function scanArgs(argv) {
+  const filters = []
+  const flags = new Set()
+  const values = new Map()
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]
+    if (arg === '--report') {
+      index += 1
+      continue
+    }
+    if (!arg.startsWith('-')) {
+      filters.push(arg)
+      continue
+    }
+    const equals = arg.indexOf('=')
+    const name = equals === -1 ? arg : arg.slice(0, equals)
+    flags.add(name)
+    if (equals !== -1) values.set(name, arg.slice(equals + 1))
+    else if (VALUE_OPTIONS.has(name)) {
+      values.set(name, argv[index + 1] ?? '')
+      index += 1
+    }
+  }
+  return { filters, flags, values }
+}
+
+/** A named path that exists and is a file, so a directory filter is not held to this rule. */
+function isNamedFile(filter) {
+  const path = resolve(filter)
+  return existsSync(path) && statSync(path).isFile()
+}
+
+/**
+ * The files the config selects against the files the run reached, plus the files the run named.
+ *
+ * `suite` is what the config's own include/exclude resolves to (with the run's filters applied), so
+ * it is the count a person means when they say "the suite". `reportFiles` is what the runner
+ * actually reached. A file in the first set and not the second never ran.
+ */
+export function suiteVerdict(suite, reportFiles, filters = []) {
+  const reached = new Set(reportFiles.map((name) => resolve(name)))
+  const neverReached = suite.map((file) => resolve(file)).filter((file) => !reached.has(file))
+  const namedNothing = filters
+    .filter((filter) => isNamedFile(filter))
+    .filter((filter) => {
+      const path = resolve(filter)
+      if (reached.has(path)) return false
+      // A named directory is satisfied by any file under it.
+      return ![...reached].some((name) => name.startsWith(path + sep))
+    })
+  return {
+    suite: suite.length,
+    reached: suite.length - neverReached.length,
+    neverReached,
+    namedNothing,
+  }
+}
+
+/** The line for the suite comparison, or null when there is nothing to say. */
+export function suiteLine(verdict) {
+  const { suite, reached, neverReached, namedNothing = [] } = verdict
+  const lines = []
+  if (namedNothing.length > 0) {
+    lines.push(
+      `collection: this run named ${namedNothing.length} file(s) that collected nothing, so the config does not collect them:\n${namedNothing
+        .map((name) => `  ${name}`)
+        .join('\n')}`,
+    )
+  }
+  if (neverReached.length > 0) {
+    lines.push(
+      `suite: ${reached} of ${suite} files this config selects reached the report, ${neverReached.length} never did:\n${neverReached
+        .map((name) => `  ${name}`)
+        .join('\n')}`,
+    )
+  } else if (lines.length === 0) {
+    lines.push(`suite: ${suite} of ${suite} files this config selects collected`)
+  }
+  return lines.join('\n')
+}
+
+/**
+ * The files the config the run used selects, through vitest's own resolver so the answer is the
+ * runner's and not a second copy of the glob. Null when it cannot be read: a count this script
+ * cannot take is said out loud, and the run keeps its own exit code.
+ */
+async function suiteFiles(config, filters, project) {
+  let ctx
+  try {
+    const { createVitest } = await import('vitest/node')
+    ctx = await createVitest('test', { config: config ?? undefined, watch: false, run: true })
+    const projects = (ctx.projects ?? []).filter((entry) => {
+      if (!project) return true
+      const name = typeof entry.getName === 'function' ? entry.getName() : entry.name
+      return name === project
+    })
+    const files = []
+    for (const entry of projects) {
+      const globbed = await entry.globTestFiles(filters)
+      files.push(...(globbed?.testFiles ?? []))
+    }
+    return files
+  } catch (error) {
+    console.log(
+      `suite: the files this config selects could not be read (${error?.message ?? error})`,
+    )
+    return null
+  } finally {
+    await ctx?.close?.()
+  }
 }
 
 function reportPath() {
   return join(mkdtempSync(join(tmpdir(), 'lh-collection-')), 'report.json')
 }
 
-function main(argv) {
+async function main(argv) {
   const reportIndex = argv.indexOf('--report')
   if (reportIndex !== -1) {
     const path = argv[reportIndex + 1]
@@ -77,9 +280,10 @@ function main(argv) {
     }
     const verdict = collectionVerdict(JSON.parse(readFileSync(path, 'utf8')))
     console.log(summaryLine(verdict))
-    return verdict.uncollected.length === 0 ? 0 : 1
+    return verdict.uncollected.length === 0 && verdict.zeroExecuted.length === 0 ? 0 : 1
   }
 
+  const { filters, flags, values } = scanArgs(argv)
   const output = reportPath()
   const run = spawnSync(
     process.execPath,
@@ -108,8 +312,30 @@ function main(argv) {
 
   const verdict = collectionVerdict(report)
   console.log(summaryLine(verdict))
-  if (verdict.uncollected.length > 0) return 1
+  let red = verdict.uncollected.length > 0 || verdict.zeroExecuted.length > 0
+
+  // A `--changed` or `--shard` run selects a subset of the suite on purpose, so comparing its file
+  // count with the config's would fail every honest shard. The named-file rule still applies.
+  const subsetRun = flags.has('--changed') || flags.has('--shard')
+  const namedNothing = suiteVerdict([], report.testResults?.map((file) => file.name) ?? [], filters)
+  const suite = subsetRun
+    ? null
+    : await suiteFiles(values.get('--config'), filters, values.get('--project'))
+  if (suite !== null) {
+    const comparison = suiteVerdict(
+      suite,
+      report.testResults?.map((file) => file.name) ?? [],
+      filters,
+    )
+    console.log(suiteLine(comparison))
+    if (comparison.neverReached.length > 0 || comparison.namedNothing.length > 0) red = true
+  } else if (namedNothing.namedNothing.length > 0) {
+    console.log(suiteLine(namedNothing))
+    red = true
+  }
+
+  if (red) return 1
   return run.status ?? 1
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exit(main(process.argv.slice(2)))
+if (import.meta.url === `file://${process.argv[1]}`) process.exit(await main(process.argv.slice(2)))

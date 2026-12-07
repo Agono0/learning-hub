@@ -1,11 +1,11 @@
 /**
  * /api/dual-coding/cards: "Export to Review Engine" from the dual coding studio (SPR-504).
  *
- * POST { cards: [{ id, front, back, tags }] } files the cards in the "Dual Coding"
+ * POST { cards: [{ id, front, back, tags }] } files the cards in the "dual-coding"
  * deck (created on first use). Each card carries `sourceKey` = `dualcoding:<id>`,
  * so exporting the same schema twice adds nothing and reports `skipped`.
  */
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
@@ -14,8 +14,11 @@ import { eventBus } from '@learning-hub/core/events'
 import { validateCardContent } from '@learning-hub/core/cards'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
-const DECK_NAME = 'Dual Coding'
+// The deck row stores this id, never a display name: the list draws it through the catalog
+// so an Arabic reader sees an Arabic name and the row is not language.
+const DECK_ID = 'dual-coding'
 
 const bodySchema = z.object({
   cards: z
@@ -32,7 +35,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const keys = body.cards.map((c) => `dualcoding:${c.id}`)
   const existing = new Set(
@@ -49,10 +52,18 @@ export const POST = withRoute(async (req: Request) => {
   let created = 0
 
   withTransaction((tx) => {
-    const found = tx.select().from(decks).where(eq(decks.name, DECK_NAME)).get()
+    const found = tx
+      .select()
+      .from(decks)
+      .where(and(eq(decks.name, DECK_ID), sameDeckWorkspace(principal.workspaceId)))
+      .get()
     deckId = found
       ? found.id
-      : tx.insert(decks).values({ name: DECK_NAME, emoji: '🧠' }).returning().get().id
+      : tx
+          .insert(decks)
+          .values({ workspaceId: principal.workspaceId, name: DECK_ID, emoji: '🧠' })
+          .returning()
+          .get().id
     for (const c of fresh) {
       const validated = validateCardContent('basic', { basic: { front: c.front, back: c.back } })
       if (!validated.ok) throw new ApiError(400, `invalid card ${c.id}`)

@@ -17,76 +17,91 @@
  * reinforcement-learning system (striatum / dopamine-mediated plasticity).
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing parsed them - the evaluators below build
+// these values and their callers read them - so they are plain types now, with the
+// ranges the schemas carried kept as comments.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** The three verbal rule shapes a COVIS participant can hypothesise. */
+export type ExplicitRuleType =
+  'unidimensional_threshold' | 'conjunctive_boundary' | 'disjunctive_boundary'
 
-export const explicitRuleTypeSchema = z.enum([
-  'unidimensional_threshold',
-  'conjunctive_boundary',
-  'disjunctive_boundary',
-])
-export type ExplicitRuleType = z.infer<typeof explicitRuleTypeSchema>
+/** One explicit rule a participant is testing, with its running success and failure counts. */
+export interface VerbalHypothesis {
+  id: string
+  ruleType: ExplicitRuleType
+  /** 0 or more. */
+  dimensionIndex: number
+  /** 0 or more. */
+  secondaryDimensionIndex?: number
+  threshold: number
+  secondaryThreshold?: number
+  direction: 'greater_than_or_equal' | 'less_than'
+  secondaryDirection?: 'greater_than_or_equal' | 'less_than'
+  targetCategory: string
+  alternateCategory: string
+  description: string
+  /** 0 or more. Builders set 1. */
+  salienceWeight: number
+  /** 0 or more. Builders set 0. */
+  consecutiveSuccesses: number
+  /** 0 or more. Builders set 0. */
+  consecutiveFailures: number
+}
 
-export const verbalHypothesisSchema = z.object({
-  id: z.string(),
-  ruleType: explicitRuleTypeSchema,
-  dimensionIndex: z.number().int().min(0),
-  secondaryDimensionIndex: z.number().int().min(0).optional(),
-  threshold: z.number(),
-  secondaryThreshold: z.number().optional(),
-  direction: z.enum(['greater_than_or_equal', 'less_than']),
-  secondaryDirection: z.enum(['greater_than_or_equal', 'less_than']).optional(),
-  targetCategory: z.string(),
-  alternateCategory: z.string(),
-  description: z.string(),
-  salienceWeight: z.number().min(0).default(1.0),
-  consecutiveSuccesses: z.number().int().min(0).default(0),
-  consecutiveFailures: z.number().int().min(0).default(0),
-})
-export type VerbalHypothesis = z.infer<typeof verbalHypothesisSchema>
+/** One COVIS trial as the participant and both systems answered it. */
+export interface CovisTrialTelemetry {
+  /** 1 or more. */
+  trialNumber: number
+  stimulusId: string
+  stimulusFeatures: number[]
+  participantChoice?: string
+  correctCategory: string
+  verbalChoice: string
+  /** 0-1. */
+  verbalConfidence: number
+  proceduralChoice: string
+  /** 0-1. */
+  proceduralConfidence: number
+  systemsInConflict: boolean
+  arbitratedSystem: 'verbal' | 'procedural'
+  arbitratedChoice: string
+  /** 0-1. */
+  verbalTrust: number
+  /** 0-1. */
+  proceduralTrust: number
+  activeRuleId: string
+  ruleSwitched: boolean
+}
 
-export const covisTrialTelemetrySchema = z.object({
-  trialNumber: z.number().int().min(1),
-  stimulusId: z.string(),
-  stimulusFeatures: z.array(z.number()),
-  participantChoice: z.string().optional(),
-  correctCategory: z.string(),
-  verbalChoice: z.string(),
-  verbalConfidence: z.number().min(0).max(1),
-  proceduralChoice: z.string(),
-  proceduralConfidence: z.number().min(0).max(1),
-  systemsInConflict: z.boolean(),
-  arbitratedSystem: z.enum(['verbal', 'procedural']),
-  arbitratedChoice: z.string(),
-  verbalTrust: z.number().min(0).max(1),
-  proceduralTrust: z.number().min(0).max(1),
-  activeRuleId: z.string(),
-  ruleSwitched: z.boolean(),
-})
-export type CovisTrialTelemetry = z.infer<typeof covisTrialTelemetrySchema>
-
-export const covisSessionEvaluationSchema = z.object({
-  totalTrials: z.number().int(),
-  verbalAccuracy: z.number().min(0).max(1),
-  proceduralAccuracy: z.number().min(0).max(1),
-  overallSystemAccuracy: z.number().min(0).max(1),
-  participantAgreementWithVerbal: z.number().min(0).max(1),
-  participantAgreementWithProcedural: z.number().min(0).max(1),
-  conflictTrialCount: z.number().int(),
-  conflictResolutionBias: z.enum(['verbal_dominant', 'procedural_dominant', 'balanced_hybrid']),
-  automaticityTransitionIndex: z.number().min(0).max(1),
-  ruleSwitchCount: z.number().int(),
-  bestFittingSystem: z.enum(['verbal', 'procedural', 'dual_system']),
-  logLikelihoodVerbal: z.number(),
-  logLikelihoodProcedural: z.number(),
-  logLikelihoodDual: z.number(),
-  aicDifference: z.number(),
-  bicDifference: z.number(),
-  trials: z.array(covisTrialTelemetrySchema),
-  neurocognitiveInsight: z.string(),
-})
-export type CovisSessionEvaluation = z.infer<typeof covisSessionEvaluationSchema>
+/** A COVIS session scored: both systems' accuracy, their arbitration, and the fit of each model. */
+export interface CovisSessionEvaluation {
+  totalTrials: number
+  /** 0-1. */
+  verbalAccuracy: number
+  /** 0-1. */
+  proceduralAccuracy: number
+  /** 0-1. */
+  overallSystemAccuracy: number
+  /** 0-1. */
+  participantAgreementWithVerbal: number
+  /** 0-1. */
+  participantAgreementWithProcedural: number
+  conflictTrialCount: number
+  conflictResolutionBias: 'verbal_dominant' | 'procedural_dominant' | 'balanced_hybrid'
+  /** 0-1. */
+  automaticityTransitionIndex: number
+  ruleSwitchCount: number
+  bestFittingSystem: 'verbal' | 'procedural' | 'dual_system'
+  logLikelihoodVerbal: number
+  logLikelihoodProcedural: number
+  logLikelihoodDual: number
+  aicDifference: number
+  bicDifference: number
+  trials: CovisTrialTelemetry[]
+  neurocognitiveInsight: string
+}
 
 // ── Explicit Verbal System (PFC / Executive Working Memory) ───────────────────
 

@@ -42,10 +42,25 @@ import {
   recordTournamentMatchResult,
   rematchLeagueDuel,
   submitDuelAnswers,
-} from '@learning-hub/db'
-import { DIVISION_ORDER } from '@learning-hub/core'
+} from '@learning-hub/db/repos/leagues'
+import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { jsonError, sendJson, readJson, readQuery } from '../http'
+import { repoFailure, type KnownCause } from './repo-error'
 import type { Route } from './shared'
+
+/**
+ * The causes a league repo states, and the status each answers with (#6599). Everything else - a
+ * closed database, a constraint violation, a bug in the repo - is rethrown and answers 500.
+ */
+const LEAGUE_CAUSES: readonly KnownCause[] = [
+  { match: 'not found', status: 404, code: 'league_not_found' },
+  { match: 'already exists', status: 409, code: 'league_conflict' },
+  { match: 'already complete', status: 409, code: 'league_conflict' },
+  { match: 'is not complete', status: 409, code: 'duel_not_complete' },
+  { match: 'needs', status: 400, code: 'invalid_duel' },
+  { match: 'unknown prompt', status: 400, code: 'invalid_duel' },
+  { match: 'no answerable cards', status: 400, code: 'invalid_deck' },
+]
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -168,7 +183,7 @@ async function postLeagueJoin(req: IncomingMessage, res: ServerResponse): Promis
     const player = joinLeagueRow(body.slug, body.handle)
     sendJson(res, 201, { ok: true, player })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'join failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -178,7 +193,7 @@ async function postLeaguePoints(req: IncomingMessage, res: ServerResponse): Prom
     const player = awardLeaguePoints(body.slug, body.event)
     sendJson(res, 200, { ok: true, awarded: player !== null, player })
   } catch (err) {
-    jsonError(res, 404, err instanceof Error ? err.message : 'league not found')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -193,7 +208,7 @@ async function postLeagueCloseRound(req: IncomingMessage, res: ServerResponse): 
       relegated: result.relegated,
     })
   } catch (err) {
-    jsonError(res, 404, err instanceof Error ? err.message : 'league not found')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -238,7 +253,7 @@ async function postDuel(req: IncomingMessage, res: ServerResponse): Promise<void
     const duel = createLeagueDuel(body)
     sendJson(res, 201, { ok: true, duel })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'duel creation failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -249,7 +264,7 @@ async function postDuelFromDeck(req: IncomingMessage, res: ServerResponse): Prom
     const duel = createDuelFromDeck(body)
     sendJson(res, 201, { ok: true, duel })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'duel creation failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -264,7 +279,7 @@ async function postDuelAnswers(req: IncomingMessage, res: ServerResponse): Promi
       duel: result.duel,
     })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'answer submission failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -280,7 +295,7 @@ async function postTournament(req: IncomingMessage, res: ServerResponse): Promis
     const tournament = createLeagueTournament(body)
     sendJson(res, 201, { ok: true, tournament })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'tournament creation failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -299,7 +314,7 @@ async function postTournamentSeed(req: IncomingMessage, res: ServerResponse): Pr
     const tournament = seedLeagueTournamentFromStandings(body)
     sendJson(res, 201, { ok: true, tournament })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'tournament seeding failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -321,7 +336,7 @@ async function postTournamentResult(req: IncomingMessage, res: ServerResponse): 
     )
     sendJson(res, 200, { ok: true, tournament })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'result rejected')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -355,7 +370,7 @@ async function postLeagueImport(req: IncomingMessage, res: ServerResponse): Prom
     const league = importLeague(body.transfer)
     sendJson(res, 201, { ok: true, slug: league.slug })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'import failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 
@@ -429,7 +444,7 @@ async function postDuelRematch(req: IncomingMessage, res: ServerResponse): Promi
     const duel = rematchLeagueDuel(body.duelSlug, body.newSlug)
     sendJson(res, 201, { ok: true, duel })
   } catch (err) {
-    jsonError(res, 400, err instanceof Error ? err.message : 'rematch failed')
+    repoFailure(err, LEAGUE_CAUSES)
   }
 }
 

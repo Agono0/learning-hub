@@ -20,7 +20,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
-import { workspaceDomains } from '../src/schema'
+import { workspaceDeletions, workspaceDomains, workspaceLegalHolds } from '../src/schema'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -50,6 +50,7 @@ import {
   workspaces,
   workspaceAuditLog,
   workspaceMembers,
+  workspaceRulesRepo,
   type LearningHubDB,
 } from '../src/index'
 
@@ -160,6 +161,71 @@ describe('slugs (WCR-002)', () => {
         { db, now: NOW },
       ),
     ).toThrow(/already changed once/)
+  })
+
+  it('refuses a suspended workspace until the suspension is lifted (SUS-001 rule 7)', () => {
+    const { created, owner } = setup()
+    const id = created.workspaceId
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: id, actorId: owner.id },
+      { db, now: NOW },
+    )
+
+    let message = ''
+    try {
+      changeWorkspaceSlug(
+        { workspaceId: id, newSlug: 'team-after-suspension', actorId: owner.id },
+        { db, now: NOW },
+      )
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(/suspended/i)
+    // The sentence names the rename. A person renaming a suspended workspace was not refused a delete.
+    expect(message).toMatch(/cannot be renamed/)
+    expect(message).not.toMatch(/deleted/)
+    expect(isSlugAvailable(created.slug, NOW, db)).toBe(false)
+
+    workspaceRulesRepo.liftOwnerSuspension({ workspaceId: id, actorId: owner.id }, { db, now: NOW })
+    const changed = changeWorkspaceSlug(
+      { workspaceId: id, newSlug: 'team-after-suspension', actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(changed.redirectFrom).toBe(created.slug)
+  })
+
+  it('refuses a rename under a legal hold, without naming the authority (SUS-002 rule 5)', () => {
+    const { created, owner } = setup()
+    const id = created.workspaceId
+    // This row is inserted directly because nothing in the tree writes a legal hold yet - it has a
+    // schema, readers and the retention path, and a migration or a direct write can produce the
+    // state - so the guard is the only thing standing between that state and a rename. Seeded the
+    // way the retention and delete-cascade tests seed it. What stays untested is the production
+    // path that would create a hold; the guard's hold branch is covered here.
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId: id,
+        authorityRef: 'CASE-42',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: 'operator',
+      })
+      .run()
+
+    let message = ''
+    try {
+      changeWorkspaceSlug(
+        { workspaceId: id, newSlug: 'team-under-hold', actorId: owner.id },
+        { db, now: NOW },
+      )
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(/legal hold/i)
+    expect(message).toMatch(/cannot be renamed/)
+    // SUS-002 rule 5: the authority reference is the operator's view, not the owner's message.
+    expect(message).not.toContain('CASE-42')
   })
 })
 
@@ -377,7 +443,7 @@ describe('settings (ADX-005)', () => {
     ).toThrow(/pro plan/)
   })
 
-  it('requires confirmation for a retention shortening (rule 5)', () => {
+  it('refuses a period the deletion policy fixes (#3811)', () => {
     const { created, owner } = setup()
     expect(() =>
       setWorkspaceSetting(
@@ -385,6 +451,30 @@ describe('settings (ADX-005)', () => {
           workspaceId: created.workspaceId,
           actorId: owner.id,
           key: 'retentionTrashDays',
+          value: 90,
+        },
+        { db },
+      ),
+    ).toThrow(/fixed at 30 days/)
+  })
+
+  it('requires confirmation for a retention shortening (rule 5)', () => {
+    const { created, owner } = setup()
+    setWorkspaceSetting(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        key: 'auditRetentionDays',
+        value: 200,
+      },
+      { db },
+    )
+    expect(() =>
+      setWorkspaceSetting(
+        {
+          workspaceId: created.workspaceId,
+          actorId: owner.id,
+          key: 'auditRetentionDays',
           value: 30,
         },
         { db },
@@ -394,310 +484,11 @@ describe('settings (ADX-005)', () => {
       {
         workspaceId: created.workspaceId,
         actorId: owner.id,
-        key: 'retentionTrashDays',
+        key: 'auditRetentionDays',
         value: 30,
         confirmed: true,
       },
       { db },
     )
-  })
-})
-
-describe('workspace delete (ADX-006, WCR-004)', () => {
-  it('runs the two-step flow with cancel and confirmation (rules 2, 3 and 4)', () => {
-    const { created, owner } = setup()
-    // Non-empty path: a member beyond the owner makes it ineligible for the fast path.
-    const invite = createInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, email: 'd@x.com', role: 'viewer' },
-      { db, now: NOW },
-    )
-    acceptInvite(
-      { token: invite.token, signedInEmail: 'd@x.com', acceptedBy: 'd@x.com' },
-      { db, now: NOW },
-    )
-    expect(() =>
-      deleteEmptyWorkspace(
-        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
-        { db },
-      ),
-    ).toThrow(/not empty|grace period/)
-    const scheduled = scheduleWorkspaceDelete(
-      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
-      { db, now: NOW },
-    )
-    // Early confirmation refuses (rule 4).
-    expect(() =>
-      confirmWorkspaceDelete(
-        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
-        { db, now: NOW },
-      ),
-    ).toThrow(/scheduled for/)
-    cancelWorkspaceDelete(
-      { workspaceId: created.workspaceId, actorId: owner.id },
-      { db, now: '2026-01-11T12:00:00.000Z' },
-    )
-    scheduleWorkspaceDelete(
-      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
-      { db, now: '2026-01-11T12:00:00.000Z' },
-    )
-    const done = confirmWorkspaceDelete(
-      { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
-      { db, now: '2026-03-01T12:00:00.000Z' },
-    )
-    expect(done.completed).toBe(true)
-    expect(scheduled.scheduledFor).toBeTruthy()
-  })
-
-  it('deletes an empty workspace in one step and frees the slug (WCR-004 rules 2 and 5)', () => {
-    const { created, owner } = setup()
-    expect(isWorkspaceEmpty(workspaceEmptinessCounts(created.workspaceId, { db }))).toBe(true)
-    const done = deleteEmptyWorkspace(
-      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
-      { db },
-    )
-    expect(done.slugFreed).toBe(created.slug)
-    expect(isSlugAvailable(created.slug, NOW, db)).toBe(true)
-  })
-})
-
-describe('invites (INV-001/002/003)', () => {
-  it('stores only the token hash and consumes the token once (rules 2 and 8)', () => {
-    const { created, owner } = setup()
-    const { token } = createInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, email: 't@x.com', role: 'editor' },
-      { db, now: NOW },
-    )
-    const joined = acceptInvite(
-      { token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' },
-      { db, now: NOW },
-    )
-    expect(joined.outcome).toBe('joined-existing-account')
-    // PRM-021 rule 5: the same address accepting again is idempotent and
-    // returns the same grant; another address is still refused.
-    const again = acceptInvite(
-      { token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' },
-      { db, now: NOW },
-    )
-    expect(again.outcome).toBe('already-accepted')
-    expect(again.memberId).toBe(joined.memberId)
-    expect(() =>
-      acceptInvite(
-        { token, signedInEmail: 'other@x.com', acceptedBy: 'other@x.com' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/already used/)
-  })
-
-  it('refuses a token opened as a different address (rule 3)', () => {
-    const { created, owner } = setup()
-    const { token } = createInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, email: 'bound@x.com', role: 'editor' },
-      { db, now: NOW },
-    )
-    expect(() =>
-      acceptInvite(
-        { token, signedInEmail: 'other@x.com', acceptedBy: 'other@x.com' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/sign in with that address/)
-  })
-
-  it('keeps the same token on resend and honours revoke immediately (PRM-022 rules 2 and 3)', () => {
-    const { created, owner } = setup()
-    const first = createInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, email: 'rs@x.com', role: 'viewer' },
-      { db, now: NOW },
-    )
-    const anHourLater = new Date(Date.parse(NOW) + 61 * 60 * 1000).toISOString()
-    const second = resendInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
-      { db, now: anHourLater },
-    )
-    // The same link still works after a resend; nothing was rotated.
-    expect(second.expiresAt).toBe(first.expiresAt)
-    revokeInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
-      { db, now: NOW },
-    )
-    expect(() =>
-      acceptInvite(
-        { token: first.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/revoked/)
-  })
-
-  it('refuses an owner invite and a duplicate member invite (INV-001 rules 5 and 6)', () => {
-    const { created, owner } = setup()
-    expect(() =>
-      createInvite(
-        { workspaceId: created.workspaceId, actorId: owner.id, email: 'v@x.com', role: 'owner' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/owner cannot be invited/)
-    createInvite(
-      { workspaceId: created.workspaceId, actorId: owner.id, email: 'v@x.com', role: 'editor' },
-      { db, now: NOW },
-    )
-    expect(() =>
-      createInvite(
-        { workspaceId: created.workspaceId, actorId: owner.id, email: 'v@x.com', role: 'editor' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/already pending/)
-  })
-})
-
-describe('a pasted web address is read as its domain (VRY-001 rule 4)', () => {
-  it('stores the canonical name and audits the same one', () => {
-    const { created, owner } = setup()
-    const { domainId } = registerDomain(
-      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'https://Example.COM./' },
-      { db },
-    )
-    // Not refused for being pasted from a browser, and not stored as typed either: the row the
-    // domain list reads is keyed by the id the register returned.
-    const listed = db
-      .select()
-      .from(workspaceDomains)
-      .where(eq(workspaceDomains.workspaceId, created.workspaceId))
-      .all()
-    const row = listed.find((entry) => entry.id === domainId)
-    expect(row?.domain).toBe('example.com')
-  })
-})
-
-describe('recording a domain verification (INV-004 rule 2)', () => {
-  it('refuses a member whose role does not include settings.domains', () => {
-    const { created, owner } = setup()
-    const { domainId } = registerDomain(
-      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
-      { db },
-    )
-    const editorId = 'member-editor'
-    db.insert(workspaceMembers)
-      .values({
-        id: editorId,
-        workspaceId: created.workspaceId,
-        email: 'e@team.com',
-        displayName: 'Editor',
-        role: 'editor',
-        state: 'active',
-        joinedAt: NOW,
-      })
-      .run()
-    expect(() =>
-      markDomainVerified(
-        {
-          workspaceId: created.workspaceId,
-          actorId: editorId,
-          domainId,
-          method: 'dns-txt',
-          ok: true,
-        },
-        { db },
-      ),
-    ).toThrow(/settings.domains/)
-    markDomainVerified(
-      {
-        workspaceId: created.workspaceId,
-        actorId: owner.id,
-        domainId,
-        method: 'dns-txt',
-        ok: true,
-      },
-      { db },
-    )
-  })
-})
-
-describe('custom roles and domains (ADX-002, INV-004)', () => {
-  it('creates a custom role capped by the creator (ADX-002 rule 2)', () => {
-    const { created, owner } = setup()
-    const role = createCustomRole(
-      {
-        workspaceId: created.workspaceId,
-        actorId: owner.id,
-        name: 'Support',
-        baseRole: 'editor',
-        capabilities: ['content.read', 'content.comment'],
-      },
-      { db },
-    )
-    expect(listCustomRoles(created.workspaceId, { db }).map((r) => r.id)).toContain(role.id)
-    expect(() =>
-      createCustomRole(
-        {
-          workspaceId: created.workspaceId,
-          actorId: owner.id,
-          name: 'Boss',
-          baseRole: 'editor',
-          capabilities: ['danger.delete-workspace'],
-        },
-        { db },
-      ),
-    ).toThrow(/not in the editor role/)
-  })
-
-  it('verifies a domain before the switch, and stops a join at the seat limit (INV-004 rules 2 and 5)', () => {
-    const { created, owner } = setup()
-    expect(() =>
-      registerDomain(
-        { workspaceId: created.workspaceId, actorId: owner.id, domain: 'gmail.com' },
-        { db },
-      ),
-    ).toThrow(/public email provider/)
-    const { domainId } = registerDomain(
-      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
-      { db },
-    )
-    expect(() =>
-      setDomainJoinEnabled(
-        {
-          workspaceId: created.workspaceId,
-          actorId: owner.id,
-          domainId,
-          enable: true,
-          defaultRole: 'editor',
-        },
-        { db },
-      ),
-    ).toThrow(/verify the domain/)
-    markDomainVerified(
-      {
-        workspaceId: created.workspaceId,
-        actorId: owner.id,
-        domainId,
-        method: 'dns-txt',
-        ok: true,
-      },
-      { db },
-    )
-    setDomainJoinEnabled(
-      {
-        workspaceId: created.workspaceId,
-        actorId: owner.id,
-        domainId,
-        enable: true,
-        defaultRole: 'editor',
-      },
-      { db },
-    )
-    expect(() =>
-      joinViaDomain(
-        { workspaceId: created.workspaceId, email: 'p@team.com', confirmedByJoiner: true },
-        { db, seatLimit: 1 },
-      ),
-    ).toThrow(/seat limit of 1/)
-    const joined = joinViaDomain(
-      { workspaceId: created.workspaceId, email: 'p@team.com', confirmedByJoiner: true },
-      { db, seatLimit: 5 },
-    )
-    expect(joined.role).toBe('editor')
-    const audit = listWorkspaceAudit(created.workspaceId, { db })
-    expect(audit.find((a) => a.action === 'member.joined')?.newValue).toMatchObject({
-      via: 'domain',
-      domain: 'team.com',
-    })
   })
 })

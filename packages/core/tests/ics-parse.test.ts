@@ -6,7 +6,8 @@
  * - `parseCalendarFeed` — unfold (§3.1), quoted params, VALARM skipping,
  *   all-day (`VALUE=DATE` / compact) vs timed (UTC `Z` / floating) stamps,
  *   TEXT unescaping, and TOTALITY: junk never throws, malformed properties
- *   are dropped, only well-formed VEVENT/VTODO survive (zod at the boundary).
+ *   are dropped, only well-formed VEVENT/VTODO survive (narrowed by hand at the boundary,
+ *   #2089).
  * - `extractVCalendarSegments` — pulls VCALENDAR spans out of WebDAV
  *   multistatus XML (and XML-escaped bodies) for the CalDAV path.
  * - `parseCalendarResponseBody` — both feed shapes through one entry point.

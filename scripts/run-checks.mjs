@@ -56,9 +56,28 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // A handler's `access` declaration and the gate call beside it are two statements of the same
+  // rule, and nothing compared them: the handler kept refusing correctly while the declaration
+  // said something else, and the next reader believed the declaration (#2817). The gate shipped
+  // with its cases in check:tooling and was in neither this list nor NOT_IN_RUNNER, which is the
+  // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
+  // and is green on main, so it is a member and not an exclusion.
+  'check:access-declarations',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // The same rule one package down: an app file may not import the core barrel by name, because
+  // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
+  'check:core-barrel-imports',
+  // The same rule for the server app. A program rooted at one route file resolved 3,008 files
+  // through the db barrel and was killed at 1,761 MB on a 2 GB box, so `apps/server/src/routes` had
+  // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
+  // keeps the 25th route file from buying the whole surface back.
+  'check:server-barrel-imports',
+  // A close is only as good as the commit it names: this gate reads the comment an issue close
+  // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
+  // its test and nothing calling either (#2370's class).
+  'check:close-proof',
   // A component rendered from two places is how a settings panel ends up on screen twice
   // with two copies of its state; the multi-mount set is baselined and only a new one fails.
   'check:mounts',
@@ -72,6 +91,11 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
+  // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
+  // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
+  // with --strict, which is the only mode that fails.
+  'check:i18n-namespaces',
   // The other half of the same question. The two steps above read the keys a call NAMES; this one
   // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
   // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
@@ -81,6 +105,14 @@ export const MEMBERS = [
   // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
   // a call.
   'check:i18n-dynamic-keys:test',
+  // The key sweep's own cases: a catalog written inline in a translator call defines its keys for
+  // the file that declares it, a one-line catalog counts, an object literal outside the call does
+  // not, and a key one test declares does not cover a sibling test that asks for it.
+  'check:i18n-keys-used:test',
+  // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
+  // union of literals or an array of ids the file states, with every member a key, and never through
+  // a prefix.
+  'check:i18n-key-domain:test',
   // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
   // language, so English in an aria-label on an Arabic screen is the same defect as an English
   // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
@@ -96,6 +128,12 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // The family half of the subset question. gen-surface-catalogs reads a template written inside a
+  // t() call; a template built into a variable names the same family and reaches nothing, so the
+  // surface ships without it and paints the fallback. That is how the notification center showed
+  // English channel names on an Arabic screen while every other gate stayed green.
+  'check:i18n-key-families',
+  'check:i18n-key-families:test',
   // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
   // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
   // differs), but no script named that mode, so the only thing that ran the generator was a human
@@ -115,6 +153,10 @@ export const MEMBERS = [
   'check:honest-refusal',
   'check:anonymous-refusal',
   'check:scope-order',
+  // An argument whose name matches a different parameter than the slot it fills is how
+  // `createNote(input, { db })` wrote blank notes for as long as it existed. The baseline holds the
+  // call sites that are name coincidences; anything new fails.
+  'check:arg-order',
   'check:numbers',
   'check:plural-args',
   'check:plural-args:test',
@@ -141,7 +183,6 @@ export const MEMBERS = [
   // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
   'check:plan-shape',
   'check:callers',
-  'check:spec',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
@@ -157,9 +198,9 @@ export const MEMBERS = [
   'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
-  // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
-  // prints that it skipped. It fails on a collision that could land; a draft-only collision is
-  // printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
+  // COULD-NOT-RUN row, not a clean pass. It fails on a collision that could land; a draft-only
+  // collision is printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
   'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
@@ -172,15 +213,41 @@ export const MEMBERS = [
   'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  // The regeneration half of the same manifest. check:assets judges whether credits.json is true;
+  // this builds what the generator would write and fails on the difference, so a rebrand or a
+  // dependency bump cannot leave the hashes stale behind a person remembering `--write` - 61 rows
+  // were stale after the rebrand for exactly that reason. It also fails on the notices entry count
+  // that check:assets only warns about, and on a row the writer would add or drop.
+  'check:assets-fresh',
+  'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
+  'check:hardcoded-white',
+  'test:hardcoded-white',
+  // The same class lists, asked the question the gate above answers with a shade: white ink on a
+  // fill, as a measured ratio in both palettes. `bg-amber-600 text-white` was a "solid surface" to
+  // the shade proxy at 3.20:1, and 37 sites shipped that way with every gate green.
+  'check:ink-on-fill',
+  'test:ink-on-fill',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
   'check:source-literals',
+  // A root-absolute URL written in the app's own source has to name a file under apps/web/public.
+  // /icons/icon-192.png survived at three call sites while ten others used /icon-192.png, and
+  // nothing failed: a string literal is never resolved by the bundler, and a 404 on a notification
+  // icon is a blank square rather than an error. Literals only - a built path is invisible to it -
+  // and a URL a route serves instead of public/ needs an entry in scripts/asset-paths-allow.json.
+  'check:asset-paths',
+  'check:asset-paths:test',
+  'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
+  // The load-failure adoption ratchet (#3953): a surface that builds its own notice out of
+  // loadFailureText instead of rendering <LoadFailure>. Its baseline only shrinks.
+  'check:load-failure',
   'check:motion-map',
   'check:perf',
   // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
@@ -215,6 +282,21 @@ export const MEMBERS = [
   // Its own test, so the gate's failing case is a regression test and not a one-off run: a
   // planted .mjs-only target has to fail with the finding, and this tree has to pass.
   'check:extensionless-imports:test',
+  // The bundle budget had a unit test in check:tooling and no runner entry, so the thing the test
+  // tested was never run: a route or bundle regression it exists to catch was invisible to every
+  // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
+  // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
+  'check:bundle-budget',
+  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
+  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
+  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
+  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  'check:i18n-keys',
+  // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
+  // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
+  // and which it reported on main until this entry. The gate itself runs from scripts/land.mjs, not
+  // from this list; this is its cases.
+  'check:land-ready:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.
@@ -235,6 +317,28 @@ export const MEMBERS = [
   'check:wiring',
   'check:client-graph:test',
   'check:merge-reverts:test',
+  // The generated key-route table (scripts/gen-key-route-policy.mjs) already says which route methods
+  // answer an API key on identity alone, and its test keeps the table current - but nothing failed
+  // when the number in that bucket grew, because a description is not a bound. This step counts the
+  // mutating methods in the bucket and fails when the count rises above the baseline; its own test
+  // plants an identity-only POST and proves the gate names it rather than passing.
+  'check:key-routes',
+  'check:key-routes:test',
+  // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
+  // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
+  // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
+  // is frozen against a setting the reader chose. The step class lives in globals.css's @theme
+  // block (text-7 ... text-13); its own self-test plants a px size and proves the gate names it.
+  'check:text-scale',
+  'check:text-scale:test',
+  // Three gates that existed, ran clean at main 901968fc7, and were invoked by nothing: an undecoded
+  // character reference in copy (1660 files), a call site passing a prop its component does not
+  // declare (12756 files, 1482 components), and the zod door rows (113 of them). The last is also the
+  // inner half of check-pr-doors, which nothing runs either - so the door chain is dead end to end
+  // and this step is the half that works on its own.
+  'check:jsx-entities',
+  'check:prop-names',
+  'check:zod-doors',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -247,10 +351,12 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:land-ready':
+    'runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
-    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -261,6 +367,8 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
+  'check:tooling:sharded':
+    'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }
@@ -268,6 +376,12 @@ export const NOT_IN_RUNNER = {
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
 const NO_START_OUTPUT =
   /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNSUPPORTED_DIR_IMPORT|Script not found|Missing script/
+/**
+ * Proof the step ran its own code: a TAP plan line (`1..18`) or its summary (`# tests 18`). The step
+ * prints those itself, before any assertion result, so their presence outranks a module-error string
+ * that arrived inside a failure message (#6238).
+ */
+const RAN_TO_A_SUMMARY = /^\s*1\.\.\d+\s*$|^\s*# tests \d+\s*$/m
 
 /** Pure: decide the state of a finished step. */
 export function classify({ spawnError, exitCode, timedOut, output }) {
@@ -276,7 +390,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 0) return 'pass'
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
-  if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // The pattern is another program's text quoted into ours, so it decides only when the step also
+  // shows no sign of having run: a test summary means the step started, and whatever its output
+  // quotes, its verdict is FAIL. Without the second condition a gate that reports a broken import
+  // read as "the npm script is missing", which tells the reader the gate is broken when the truth
+  // is that main is (#6238).
+  if (NO_START_OUTPUT.test(output) && !RAN_TO_A_SUMMARY.test(output)) return 'NO-START'
   // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
   // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
   // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a

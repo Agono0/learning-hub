@@ -20,7 +20,9 @@
  * exception is visible rather than silent. Two rules keep it from becoming the baseline this gate
  * refuses to keep: an entry with no reason fails the run, and an entry that matches nothing fails it
  * too. It is keyed on the file and the literal text, not a line number, so a line that moves keeps
- * its entry and a line that changes its text loses it.
+ * its entry and a line that changes its text loses it. The file is empty today: its four entries were
+ * all code shapes that the construct scan now reads as code, and the mechanism stays for the case
+ * that has no shape to key on.
  *
  * What it reads on a line:
  * - a JSX text node whose text sits between `>` and `<` on the same line;
@@ -36,17 +38,49 @@
  * - a one-word label (`'Save'`), because a single token is indistinguishable from an enum value and
  *   firing on those is what gets a gate muted;
  * - a developer-facing string that happens to read like copy (a log line, a test id);
+ * - a string thrown as a `TypeError`, `RangeError`, `ReferenceError`, `SyntaxError`, `URIError`,
+ *   `EvalError` or `AggregateError`, which is what #5140's `throw new TypeError('pageScope needs the
+ *   need: omitting it falls back to read access')` is: a contract violation for whoever calls the
+ *   function, and it reaches a log or a stack trace rather than a screen. Two classes are outside
+ *   this carve-out on purpose. Plain `Error` carries form-validation copy that renders in this tree
+ *   (`new Error('Enter a whole number.')` in components/exam-prep/types.ts, shown through
+ *   `prep.error.message` in ExamPrepStudio.tsx), and an app's own class is the HTTP body a client
+ *   reads back (`apps/web/src/lib/api.ts` answers with `jsonError(err.status, err.message, ...)` and
+ *   `apps/web/src/lib/l7-api.ts` reads `json.error`), so `new ApiError(403, 'A key cannot export or
+ *   restore the database. Use a signed-in session.')` stays a finding, multi-line or not;
  * - class-name strings, which are excluded by shape: a run of lowercase hyphenated tokens with no
  *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence. A token
  *   behind a variant prefix counts as one token, including the arbitrary variants the touch-target
  *   work needs (`[@media(pointer:coarse)]:min-h-11`), which is what this shape used to miss;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
- * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
+ * Four shapes are read as constructs rather than as lines, because a line that is part of one is not a
  * literal however much it reads like prose:
- * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`), and
+ * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`),
  * - a property of a multi-line object literal (`count: d?.reviews ?? 0,`), which is a key and a
- *   value, not a sentence.
+ *   value, not a sentence,
+ * - a call expression (`void findPairRef.current(pair.from, pair.to)`, `mode.on('change', redraw),`),
+ *   which is a callee and its arguments, and
+ * - a bracketed list of bare identifiers (`[mode, arc]`), which is a dependency array.
+ *
+ * The last two are the shapes the allowlist used to carry, one entry at a time. A call whose argument
+ * is a sentence (`setMessage('Your card is due')`) is still copy and still fails, and so is a bracket
+ * that holds quoted copy (`['Save', 'Cancel']`).
+ *
+ * Four more shapes are read as code because a landing was lost to each of them:
+ * - a comment, which is removed before any shape test runs (`codeLines`): a block comment's last line
+ *   does not start with `*` once it is trimmed past the star, and an apostrophe in `the caller's` is
+ *   an opening quote to a per-line regex in a `.ts` file;
+ * - a call with optional chaining in the callee (`void navigator.clipboard?.writeText(lensPrompt)`),
+ *   and a `void` statement over a bare callee (`void membersAttempt`);
+ * - a type expression or an operator chain (`boolean | Promise<boolean>`, `: value || null,`), which
+ *   no sentence can carry, and a ternary arm over a member access (`: base.pomodoro.focusMinutes`);
+ * - a `>` that ends an arrow or a call is not a tag's `>`, which is what made
+ *   `() => boolean | Promise<boolean>` read as the text ` boolean | Promise`.
+ *
+ * Two kinds of file are out of scope rather than reported: a surface's own string module
+ * (`aliases-strings.ts`, `form-strings.ts`) and the lane catalogs, because English in one of those is
+ * copy in the place copy belongs. Both are filename shapes, not lists of paths.
  *
  * The second one is decided by a scan, not by the shape of the line: `Tip: Click the cross icon` and
  * `count: 12` are the same shape, and only the second one is inside an object. So the file is walked
@@ -63,10 +97,10 @@
  * formatAppSize(bytes)` is a statement, and no JSX text node begins with `return` or `const`.
  *
  * Two modes, and the second one is a fallback, not a feature:
- * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
- *   read, against `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an
- *   edit that is not committed yet is part of the change someone is looking at, and a gate that
- *   reads only commits prints zero files on a tree that has one;
+ * - with git able to answer, only added or changed lines under the source roots are read, against
+ *   `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an edit that is
+ *   not committed yet is part of the change someone is looking at, and a gate that reads only
+ *   commits prints zero files on a tree that has one;
  * - when git cannot answer (no such ref, a shallow clone, a tree that is not a repository), the gate
  *   says so on stdout and reads every source file instead. That is what lets the gate be exercised
  *   against a scratch tree in its own test; in a checkout with history it never runs.
@@ -97,10 +131,12 @@ import { fileURLToPath } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 /** The tree the gate reads: the real one, or a scratch tree when the harness sets LH_GATE_ROOT. */
-export const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : resolve(HERE, '..')
+export const ROOT = process.env.LH_GATE_ROOT
+  ? resolve(process.env.LH_GATE_ROOT)
+  : resolve(HERE, '..')
 
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
-const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
+const SOURCE_DIRS = ['apps/web/app', 'apps/web/src', 'packages', 'scripts']
 
 /**
  * Generated trees this gate does not read. The surface subsets are one module per surface per lane,
@@ -108,7 +144,22 @@ const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
  * the place copy belongs. Reading them reports the catalog as hardcoded copy, which is the one thing
  * it is not. `knip.json` ignores the same path for the same reason.
  */
-const GENERATED_DIRS = ['apps/web/src/ui/lane-catalogs/subsets/']
+const GENERATED_DIRS = [
+  'apps/web/src/ui/lane-catalogs/',
+  // The catalog tree is English copy in the place copy belongs: every value in it is a sentence a
+  // person reads on a screen. Reading it reports the catalog as its own defect, which is why the
+  // subsets above are excluded for the same reason.
+  'packages/core/src/i18n/catalogs/',
+]
+
+/**
+ * A surface's own string module: `aliases-strings.ts`, `form-strings.ts`, `offline-banner-strings.ts`.
+ * English in one of these is copy in the place copy belongs - the file exists so a surface's words
+ * live together - so a finding here is the gate reading its own subject as its defect. It is a
+ * filename shape rather than a list of five paths: a new surface's catalog is covered the day it
+ * lands, and nothing else has to be remembered.
+ */
+const STRINGS_MODULE = /(?:^|\/)(?:[\w-]+-)?strings\.ts$/
 
 /** The attributes whose literal is rendered to a reader. */
 export const COPY_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'label']
@@ -201,7 +252,98 @@ export function isClassList(text) {
 }
 
 /** The words that start a JavaScript statement, which no JSX text node can start with. */
-const STATEMENT_START = /^(?:return|const|let|var|if|for|while|await|throw|export|import|type|interface|function|switch|case|default|else|try|catch|finally|do|new|delete|yield|async|class|enum|declare|break|continue)\b/
+const STATEMENT_START =
+  /^(?:return|const|let|var|if|for|while|await|throw|export|import|type|interface|function|switch|case|default|else|try|catch|finally|do|new|delete|yield|async|class|enum|declare|break|continue)\b/
+
+/** The keyword a call statement may carry in front of its callee, none of which is prose. */
+const CALL_PREFIX = /^(?:void|await|return|yield)\s+/
+
+/** A callee: a name, or a chain of member and index accesses, with no space anywhere in it. */
+const CALLEE = /^[A-Za-z_$][\w$]*(?:(?:\??\.[A-Za-z_$][\w$]*)|(?:\[[^\]\s]*\]))*$/
+
+/** Every quoted string on a line, whichever quote opened it. */
+const ANY_QUOTED = /'[^']*'|"[^"]*"|`[^`]*`/g
+
+/** A bare name, or a member chain, which is what a dependency array holds. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/
+
+/**
+ * Whether a whole line is a call expression rather than a sentence.
+ *
+ * `void findPairRef.current(pair.from, pair.to)` and `mode.on('change', redraw),` both reached the
+ * allowlist as prose: no capital letter to key on, a comma, and more than one word. A callee with no
+ * space in front of its parenthesis cannot be prose - `Save your work (optional)` has three - and a
+ * line that ends in `)` is a statement rather than a line of text.
+ *
+ * A call that is one arm of a ternary is the same shape with the operator in front of it:
+ * `? diffHistory(pageId, workspaceId, selected)` is an expression, and the operator is dropped before
+ * the callee is read, exactly as the quoted ternary arm below is read for its value alone.
+ *
+ * The one thing this does not exempt is a call that carries copy. `setMessage('Your card is due')`
+ * is a sentence in an argument list, so a quoted argument that reads as copy keeps the line a
+ * finding, which is the case this gate exists for.
+ */
+export function isCallExpression(text) {
+  const line = text
+    .trim()
+    .replace(CALL_PREFIX, '')
+    .replace(/^[?:]\s+/, '')
+    .replace(/[,;]$/, '')
+  if (!/\)$/.test(line)) return false
+  const open = line.indexOf('(')
+  if (open <= 0) return false
+  if (!CALLEE.test(line.slice(0, open))) return false
+  for (const match of line.matchAll(ANY_QUOTED)) {
+    if (isHardcodedCopy(match[0].slice(1, -1))) return false
+  }
+  return true
+}
+
+/**
+ * Whether a whole line is a bracketed list of bare identifiers rather than a sentence.
+ *
+ * `[mode, arc]` is a `useEffect` dependency array: two identifiers and a comma, which the word count
+ * and the comma read as copy. A bracket holding a quoted string is not this shape - `['Save',
+ * 'Cancel']` is copy in a list and stays a finding - and neither is prose in brackets, because
+ * `[Save your work]` is not one identifier.
+ */
+export function isIdentifierList(text) {
+  const line = text.trim().replace(/[,;]$/, '')
+  if (!/^\[[\s\S]*\]$/.test(line)) return false
+  const parts = line
+    .slice(1, -1)
+    .split(',')
+    .map((part) => part.trim())
+  if (parts.length < 2) return false
+  return parts.every((part) => IDENTIFIER.test(part))
+}
+
+/**
+ * Whether a whole line is a `void` statement over a callee with no arguments: `void membersAttempt`
+ * is the bump-the-retry-counter idiom, and it carries no parenthesis for `isCallExpression` to see.
+ * A `void` in front of anything else is not this shape, so `void sendTurn("give me a hint?")` keeps
+ * its copy a finding.
+ */
+export function isVoidStatement(text) {
+  const line = text.trim()
+  if (!/^void\s+/.test(line)) return false
+  return CALLEE.test(line.replace(/^void\s+/, '').replace(/[,;]$/, ''))
+}
+
+/**
+ * Whether a whole line is a type expression or an operator chain rather than a sentence.
+ *
+ * `boolean | Promise<boolean>` is an annotation, `: e.target.value || null,` is a ternary arm and
+ * `(draft.density as Density | undefined) ?? 'comfortable',` is an assertion. None of these can be
+ * copy: no sentence carries `||`, `&&`, `??`, an arrow or a bare `|` between words, and `as` with a
+ * capital after it is an assertion. `&` is deliberately not in the list - `Terms & Privacy` is copy.
+ */
+export function isTypeExpression(text) {
+  if (/\|\||&&|\?\?|=>|\bas\s+[A-Z_$[]|(?:^|\s)\|(?:\s|$)/.test(text)) return true
+  // A ternary arm over a member access is an expression too: `: base.pomodoro.focusMinutes`. An arm
+  // that holds quoted copy (`? 'Could not copy the text.'`) is not this shape and stays a finding.
+  return /^[?:]\s+[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+[,;]?$/.test(text.trim())
+}
 
 /** Whether a whole line is bare JSX text rather than code. */
 export function isProseLine(line) {
@@ -210,6 +352,19 @@ export function isProseLine(line) {
   if (STATEMENT_START.test(text)) return false
   if (/[<>{};=]/.test(text)) return false
   if (/^\/\/|^\*|^\/\*|^\)|^\]|^\}|^,/.test(text)) return false
+  // Code that carries no capital letter and a comma reads as prose to the word count. A call
+  // expression and a bracketed list of identifiers are the two shapes that did; both are constructs
+  // rather than lines, and both keep their copy a finding.
+  if (isCallExpression(text) || isIdentifierList(text) || isVoidStatement(text)) return false
+  // An optional-chained call, `onSelectBlock?.(pressed ? pressed.id : null)`, is a callee whose last
+  // step is `?.` and then its arguments. The call shape above reads a callee ending in a name, so it
+  // does not cover this one, and the line was reported as a sentence.
+  if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*\??\.\s*\(/.test(text)) return false
+  if (isTypeExpression(text)) return false
+  // A bare ternary head, `weekly.isError ? (`: the dot makes two words and the `?` supplies the
+  // punctuation, so the prose fallback reads a guard as a sentence. A line that ends by opening a
+  // ternary branch is a construct, never copy (#6628).
+  if (/\?\s*\($/.test(text)) return false
   return isHardcodedCopy(text)
 }
 
@@ -259,7 +414,16 @@ export function isTypeMember(line) {
 
 /** The shape of a property line: `key: value`. Whether it *is* one depends on where it sits. */
 export function isPropertyShape(line) {
-  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim()) || isTypeMember(line)
+  const text = line.trim()
+  // A quoted key is a key: a feature-detection map writes its capability names that way
+  // ('bidi-isolates': null, 'font-mark-positioning': measureMarkPositioning()), and the quote marks
+  // are the only difference between that line and an unquoted property. The value still has to be
+  // something other than whitespace, so a line that is only a quoted word stays a line.
+  return (
+    /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(text) ||
+    /^(['"]).+?\1\s*:\s*\S/.test(text) ||
+    isTypeMember(line)
+  )
 }
 
 /**
@@ -278,11 +442,17 @@ function openerKind(line, index, previous) {
   const word = /([A-Za-z_$][\w$]*)$/.exec(before)
   // `return {`, a destructuring pattern (`const {`), an assertion (`as {`) and `readonly {` all
   // open a value or a type literal rather than a block.
-  if (word && ['return', 'yield', 'default', 'const', 'let', 'var', 'as', 'satisfies', 'readonly'].includes(word[1])) {
+  if (
+    word &&
+    ['return', 'yield', 'default', 'const', 'let', 'var', 'as', 'satisfies', 'readonly'].includes(
+      word[1],
+    )
+  ) {
     return 'object'
   }
   // A type literal: `export interface Props {` and `enum Mode {` hold members, not statements.
-  if (/^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:interface|enum)\b/.test(line)) return 'object'
+  if (/^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:interface|enum)\b/.test(line))
+    return 'object'
   return 'block'
 }
 
@@ -384,7 +554,12 @@ export function constructMap(src) {
         inImport.push(true)
       } else if (!closesImportBlock(line)) {
         inImport.push(true)
-      } else if (IMPORT_MEMBER.test(text) || IMPORT_TAIL.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)) {
+      } else if (
+        IMPORT_MEMBER.test(text) ||
+        IMPORT_TAIL.test(text) ||
+        /^['"]/.test(text) ||
+        /;\s*$/.test(text)
+      ) {
         // The list's own tail, which belongs to the list.
         inImport.push(true)
         importOpen = false
@@ -405,6 +580,81 @@ export function constructMap(src) {
   return { kinds, inImport, openImportAtEof: importOpen, depthAtEof: stack.length }
 }
 
+/**
+ * Every line of a file with its comments removed, one entry per line.
+ *
+ * A comment can never be copy, and a comment is where prose is most likely to sit: a block comment's
+ * last line (` * and one habit cannot mint an award per invented date.`) does not start with `*` once
+ * it is trimmed past the star, an apostrophe in `the caller's offset` reads as an opening quote in a
+ * `.ts` file, and a header comment describing the route is a paragraph. Reading those as findings is
+ * the gate failing on its own subject, so the comments come out before any shape test runs.
+ *
+ * Quotes and template literals are kept: a string's content is the thing this gate reads. A block
+ * comment and a multi-line template both carry state across lines, which is why this is one pass over
+ * the file and not a regex per line.
+ */
+export function codeLines(src) {
+  const out = []
+  let block = false
+  let template = false
+  for (const line of src.split('\n')) {
+    let text = ''
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i]
+      if (block) {
+        if (ch === '*' && line[i + 1] === '/') {
+          block = false
+          i += 1
+        }
+        continue
+      }
+      if (template) {
+        text += ch
+        if (ch === '\\') {
+          if (i + 1 < line.length) {
+            text += line[i + 1]
+            i += 1
+          }
+          continue
+        }
+        if (ch === '`') template = false
+        continue
+      }
+      if (ch === '/' && line[i + 1] === '/') break
+      if (ch === '/' && line[i + 1] === '*') {
+        block = true
+        i += 1
+        continue
+      }
+      if (ch === "'" || ch === '"' || ch === '`') {
+        const quote = ch
+        let closed = false
+        text += ch
+        for (i += 1; i < line.length; i += 1) {
+          const c = line[i]
+          text += c
+          if (c === '\\') {
+            if (i + 1 < line.length) {
+              text += line[i + 1]
+              i += 1
+            }
+            continue
+          }
+          if (c === quote) {
+            closed = true
+            break
+          }
+        }
+        if (!closed && quote === '`') template = true
+        continue
+      }
+      text += ch
+    }
+    out.push(text)
+  }
+  return out
+}
+
 /** Whether a line is JSX text between a tag and a tag, which is copy wherever it sits. */
 function isJsxTextLine(lines, index) {
   let above = index - 1
@@ -416,9 +666,60 @@ function isJsxTextLine(lines, index) {
 }
 
 /** The hardcoded strings on one source line. */
+/**
+ * Where a line sits inside a `new …Error(` argument list, as `{ inside, openAt }`.
+ *
+ * `inside` is true when the line starts inside one (the message on its own line under
+ * `throw new ApiError(`), and `openAt` is the index where one opens on this line, or -1. Strings are
+ * blanked before the parens are counted so a `(` in a message does not move the depth.
+ */
+export function errorConstructionLines(lines) {
+  const out = []
+  let depth = 0
+  // Only the language's own error classes. A message thrown as one of these is a programmer's
+  // contract violation ("pageScope needs the need: omitting it falls back to read access"), and it
+  // reaches a log or a stack trace. An app's own class is different: `new ApiError(403, 'A key
+  // cannot export or restore the database. Use a signed-in session.')` is the HTTP body a client
+  // reads back (apps/web/src/lib/api.ts returns jsonError(err.status, err.message, ...)), so its
+  // message is copy and stays a finding.
+  const OPEN =
+    /\bnew\s+(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError)\s*\(/g
+  for (const line of lines) {
+    const inside = depth > 0
+    const bare = line
+      .replace(/'(?:\\.|[^'\\])*'/g, "''")
+      .replace(/"(?:\\.|[^"\\])*"/g, '""')
+      .replace(/`(?:\\.|[^`\\])*`/g, '``')
+    let openAt = -1
+    for (let i = 0; i < bare.length; i += 1) {
+      if (bare[i] === '(') {
+        const head = bare.slice(0, i)
+        if (
+          /\bnew\s+(?:TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError)\s*$/.test(
+            head,
+          )
+        ) {
+          if (depth === 0 && openAt === -1) openAt = i
+          depth += 1
+        } else if (depth > 0) depth += 1
+      } else if (bare[i] === ')' && depth > 0) {
+        depth -= 1
+      }
+    }
+    out.push({ inside, openAt })
+  }
+  return out
+}
+
 export function literalsOnLine(line, options = {}) {
   const found = []
-  const code = line.replace(/\/\/.*$/, '')
+  // A string thrown as an Error is a developer message: it reaches a log or a stack trace, never a
+  // person's screen, so keying it through t() would be wrong. A line that starts inside a
+  // `new …Error(` list is skipped whole, and on a line where one opens, every literal after it.
+  if (options.inError) return found
+  const errorAt = options.errorAt ?? -1
+  const pastError = (index) => errorAt >= 0 && index >= errorAt
+  const code = options.code ?? line.replace(/\/\/.*$/, '')
   // A `.ts` file has no JSX, so the shapes below are not shapes it can have. Reading them there
   // turns every call with a dot in it (`requireKeyHolds(principal, 'content.read')`) into a sentence
   // and every quoted registration key into copy - 1131 findings that are not copy, measured. Only
@@ -429,6 +730,7 @@ export function literalsOnLine(line, options = {}) {
     // included, and that is exactly the line this rule exists to read.
     if (!/^\s*import\b/.test(code) && !/\bfrom\s+['"]/.test(code)) {
       for (const match of code.matchAll(STRING_LITERAL)) {
+        if (pastError(match.index)) continue
         if (code[match.index + match[0].length] === ':') continue
         const text = unescape(match[2])
         if (isHardcodedCopy(text) && !found.some((hit) => hit.text === text)) found.push({ text })
@@ -437,18 +739,47 @@ export function literalsOnLine(line, options = {}) {
     return found
   }
   for (const match of code.matchAll(ATTR_LITERAL)) {
+    if (pastError(match.index)) continue
     const text = unescape(match[2])
     if (isHardcodedCopy(text)) found.push({ text })
   }
   for (const match of code.matchAll(TEXT_NODE)) {
+    if (pastError(match.index)) continue
+    // The `>` that opens a text node ends a tag. It does not end an arrow (`=>`), a call (`fn()`),
+    // a union or a ternary arm, and those are the shapes that made `() => boolean | Promise<boolean>`
+    // read as the text ` boolean | Promise`. A tag's `>` follows a name, a quote, a brace, a slash
+    // or another `>`, and nothing else.
+    const before = match.index > 0 ? code[match.index - 1] : ''
+    if (before && '=)|(,:.?'.includes(before)) continue
+    // A comparison is not a tag at either end. `min >= b.startMin && min < b.endMin` is a `>` and a
+    // `<` with code between them, and it was reported as the copy `= b.startMin && min`. A tag's `>`
+    // is never followed by `=`, and a `<` that closes a text node opens a tag: it is followed by a
+    // name, `/`, `>` or `!`, never by a space, a digit or another operator.
+    if (code[match.index + 1] === '=') continue
+    const closeAt = match.index + match[0].length - 1
+    if (!/[/A-Za-z>!]/.test(code[closeAt + 1] ?? '')) continue
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && !options.inConstruct) {
+  if (found.length === 0 && !options.inConstruct && errorAt < 0) {
+    // A ternary arm on a line of its own is code, not a text node. `? 'optimal_flow'` is an operator
+    // and a value: read together, the operator's `?` supplied the sentence punctuation and the
+    // snake_case value supplied the words, so a union-typed prop in review/page.tsx was reported as
+    // the copy `? 'optimal_flow'`. Read apart, the operator is dropped and the value is judged by
+    // isHardcodedCopy, which is the rule that was always meant to decide.
+    const arm = line.trim().match(/^[?:]\s*(['"`])([\s\S]*)\1,?$/)
+    if (arm) {
+      const value = unescape(arm[2]).trim()
+      if (isHardcodedCopy(value)) found.push({ text: value })
+      return found
+    }
     // A line that is one quoted string, with or without a trailing comma, is read as the string it
     // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
     // in isHardcodedCopy from seeing it.
-    const bare = line.trim().replace(/^(['"])(.*)\1,?$/, '$2').trim()
+    const bare = line
+      .trim()
+      .replace(/^(['"])(.*)\1,?$/, '$2')
+      .trim()
     if (isProseLine(bare)) found.push({ text: bare })
   }
   return found
@@ -464,8 +795,9 @@ export function literalsOnLine(line, options = {}) {
  */
 export function isSourcePath(path) {
   if (path.endsWith('.d.ts')) return false
+  if (STRINGS_MODULE.test(path)) return false
   if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return false
-  if (!/\.(?:ts|tsx)$/.test(path)) return false
+  if (!/\.(?:ts|tsx|mjs|cjs)$/.test(path)) return false
   return !TEST_FILE.test(path)
 }
 
@@ -480,12 +812,23 @@ export function changedSourceLines(base, root = ROOT) {
   const out = new Map()
   const git = (args) => {
     try {
-      return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      return execFileSync('git', args, {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
     } catch {
       return null
     }
   }
-  const committed = git(['diff', '--unified=0', '--diff-filter=AM', `${base}...HEAD`, '--', ...SOURCE_DIRS])
+  const committed = git([
+    'diff',
+    '--unified=0',
+    '--diff-filter=AM',
+    `${base}...HEAD`,
+    '--',
+    ...SOURCE_DIRS,
+  ])
   if (committed === null) return null
   parseDiff(committed, out)
   // The working tree is part of the change, and leaving it out is how a gate reports `0 changed
@@ -542,7 +885,7 @@ export function changedFileCount(base, root = ROOT) {
   }
 }
 
-/** Every source file under the two source roots, relative to the tree. */
+/** Every source file under the source roots (`SOURCE_DIRS`), relative to the tree. */
 export function sourceFiles(root = ROOT) {
   const out = []
   const walk = (dir) => {
@@ -558,14 +901,42 @@ export function sourceFiles(root = ROOT) {
   return out
 }
 
+/**
+ * Whether the same text already sits in the file at `base`, whitespace-normalized.
+ *
+ * A formatting pass is not a change of copy. `TaskDetail.tsx` is not prettier-clean, so running
+ * prettier over it rewraps one long `description:` line; the rewrap lands the pre-existing sentence
+ * on a line of its own, which is the bare-JSX-text shape, and the gate read that as a new hardcoded
+ * string. The sentence was on main before the branch existed, so the honest question is not "is this
+ * line new" but "is this sentence new", and the base file answers it. Whitespace is collapsed on
+ * both sides because the rewrap is exactly a change of whitespace.
+ */
+export function textAlreadyInBase(base, file, text, root = ROOT) {
+  let before
+  try {
+    before = execFileSync('git', ['show', `${base}:${file}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch {
+    return false
+  }
+  const norm = (value) => value.replace(/\s+/g, ' ').trim()
+  const wanted = norm(text)
+  return wanted.length > 0 && norm(before).includes(wanted)
+}
+
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
   // A `.ts` file is read for its quoted strings and nothing else; `.tsx` keeps the three shapes it
   // has always had. See literalsOnLine for why the two extensions are not read the same way.
   const stringsOnly = !file.endsWith('.tsx')
   const found = []
-  const source = src.split('\n')
+  const source = codeLines(src)
   const map = constructMap(src)
+  const errorLines = errorConstructionLines(source)
   // A file whose braces do not balance is a file this scan lost track of, so its kinds are not
   // trusted: every property-shaped line is read as a line again. More findings is the safe
   // direction; a construct that was never really there would be silence.
@@ -580,11 +951,49 @@ export function findingsFor(file, src, lines) {
         isPropertyShape(line) &&
         !isJsxTextLine(source, index))
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line, { inConstruct, stringsOnly })) {
+    const error = errorLines[index] ?? { inside: false, openAt: -1 }
+    for (const hit of literalsOnLine(line, {
+      inConstruct,
+      stringsOnly,
+      code: line,
+      inError: error.inside,
+      errorAt: error.openAt,
+    })) {
       found.push({ file, line: lineNumber, text: hit.text })
     }
   })
   return found
+}
+
+/** Source-shaped files under a source root that `isSourcePath` filters out, or `null` when git
+ * cannot answer.
+ *
+ * The gate's scope has two halves: which roots it walks, and which files inside them it reads. A
+ * diff can touch the first and miss the second - a test, a generated subset, a `.d.ts`, a surface's
+ * strings module - and then `0 files compared` is not a clean tree, it is a run that could not
+ * check what the branch changed (#5853's COULD-NOT-RUN).
+ */
+export function changedFilteredSourceCount(base, root = ROOT) {
+  try {
+    const git = (args) => {
+      try {
+        return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      } catch {
+        return null
+      }
+    }
+    // The working tree counts as part of the change, the same way `changedSourceLines` reads it: a
+    // branch whose only in-scope-looking edit is uncommitted is still a branch that asked this gate
+    // about a file it does not read.
+    const names = [git(['diff', '--name-only', `${base}...HEAD`, '--', ...SOURCE_DIRS]), git(['diff', '--name-only', 'HEAD', '--', ...SOURCE_DIRS])]
+    return names
+      .filter((text) => text !== null)
+      .flatMap((text) => text.split('\n'))
+      .map((line) => line.trim())
+      .filter((path) => /\.(?:ts|tsx|mjs|cjs)$/.test(path) && !isSourcePath(path)).length
+  } catch {
+    return null
+  }
 }
 
 function main(argv) {
@@ -597,7 +1006,8 @@ function main(argv) {
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
   const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
-  const tsCount = files.length - tsxCount
+  const tsCount = files.filter((file) => file.endsWith('.ts')).length
+  const scriptCount = files.length - tsxCount - tsCount
   const diffFiles = wholeTree ? null : changedFileCount(base)
 
   // Printed on every run, and `--quiet` silences only the closing line: the base the gate resolved
@@ -607,8 +1017,8 @@ function main(argv) {
     all
       ? 'source-literals: --all, so every source file is read (no diff scope)'
       : wholeTree
-      ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
-      : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
+        ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
+        : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts${scriptCount ? `, ${scriptCount} .mjs/.cjs` : ''})` +
           (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
   )
   if (!wholeTree && files.length === 0 && diffFiles) {
@@ -618,7 +1028,7 @@ function main(argv) {
   }
 
   const unclosed = []
-  const findings = files.flatMap((file) => {
+  const scanned = files.flatMap((file) => {
     const path = join(ROOT, file)
     if (!existsSync(path)) return [{ file, line: 0, text: '(named by the diff, but not readable)' }]
     const src = readFileSync(path, 'utf8')
@@ -626,6 +1036,23 @@ function main(argv) {
     return findingsFor(file, src, wholeTree ? null : changed.get(file))
   })
 
+  // A sentence the base version of the same file already carried is not this branch's copy: a
+  // formatter moved it, and reporting it tells the author their formatting pass added English.
+  const rewrapped = []
+  const findings = wholeTree
+    ? scanned
+    : scanned.filter((finding) => {
+        if (finding.line === 0) return true
+        if (!textAlreadyInBase(base, finding.file, finding.text)) return true
+        rewrapped.push(finding)
+        return false
+      })
+
+  for (const finding of rewrapped) {
+    console.log(
+      `${finding.file}:${finding.line}: not new - "${finding.text}" is already in ${base}'s copy of this file, re-wrapped by this change`,
+    )
+  }
   for (const file of unclosed) {
     console.log(
       `${file}: ends inside an import list - the construct never closed, so every line after it was read as a member rather than as copy`,
@@ -684,7 +1111,9 @@ function main(argv) {
     return 1
   }
   if (allowProblems.length > 0) {
-    console.log(`\nsource-literals: ${allowProblems.length} problem(s) in scripts/source-literals-allow.json.`)
+    console.log(
+      `\nsource-literals: ${allowProblems.length} problem(s) in scripts/source-literals-allow.json.`,
+    )
     return 1
   }
   if (unclosed.length > 0) {
@@ -693,8 +1122,22 @@ function main(argv) {
   }
 
   if (files.length === 0) {
-    // Nothing was compared, so there is no verdict to give about the tree. On main the diff
-    // against origin/main is always empty; say so rather than let it read as a clean tree.
+    // Nothing was compared. Two cases, and they are not the same answer:
+    //
+    // - the diff held source-shaped files under a source root and every one of them is filtered out
+    //   (a test, a generated subset, a `.d.ts`, a strings module): the gate was asked about files it
+    //   cannot read, which is COULD-NOT-RUN, not a pass (#5853).
+    // - the diff held no source at all (docs, generated output): there was genuinely nothing to
+    //   compare, and a clean exit is the honest one.
+    const filtered = wholeTree ? 0 : changedFilteredSourceCount(base)
+    if (filtered) {
+      console.log(
+        `source-literals: could not run - the diff touches ${filtered} source file(s) under ${SOURCE_DIRS.join(', ')}, and every one is filtered out (a test, a generated subset, a .d.ts or a strings module), so nothing was compared. This is not a verdict on the tree.`,
+      )
+      return 2
+    }
+    // On main the diff against origin/main is always empty; say so rather than let it read as a
+    // clean tree.
     const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
     console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
     return 0

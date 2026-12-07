@@ -130,6 +130,7 @@ export interface HistoryCleanupPlan {
  */
 export function HistoryPanelView({
   versions,
+  versionsAnswered = true,
   newest = 0,
   compare = null,
   confirmVersion = null,
@@ -165,6 +166,8 @@ export function HistoryPanelView({
   t = t0,
 }: {
   versions: readonly HistoryRow[]
+  /** Whether the version read has answered at least once. A failed read is not an empty history. */
+  versionsAnswered?: boolean
   newest?: number
   compare?: { version: number; counts: HistoryDiffCounts } | null
   confirmVersion?: number | null
@@ -245,7 +248,7 @@ export function HistoryPanelView({
           {t('history.repair-done', { count: repairResult })}
         </p>
       ) : null}
-      {versions.length === 0 ? (
+      {versions.length === 0 && versionsAnswered ? (
         <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t('history.empty')}</p>
       ) : (
         <ul className="mt-3 space-y-2">
@@ -520,7 +523,15 @@ export function HistoryPanel({
   const [unpinNotice, setUnpinNotice] = useState<string | null>(null)
   const [company, setCompany] = useState<RestoreCompany | null>(null)
   const [waitingVersion, setWaitingVersion] = useState<number | null>(null)
-  const [failed, setFailed] = useState(false)
+  // One flag per read. `readFailed` is the version list, the only one that gets a retry: a retry
+  // beside the shared flag was impossible, because a cleanup or a repair that failed set the same
+  // flag, and re-reading the versions would then clear a sentence about something the retry never
+  // touched. `actionFailed` keeps those sentences exactly as they were.
+  const [readFailed, setReadFailed] = useState(false)
+  const [actionFailed, setActionFailed] = useState(false)
+  // Whether the version list has answered. The empty sentence waits for this: "no earlier versions"
+  // is a fact about the page, and a read that failed is not that fact.
+  const [versionsAnswered, setVersionsAnswered] = useState(false)
   const [repairNeeded, setRepairNeeded] = useState(false)
   const [repairResult, setRepairResult] = useState<number | null>(null)
   const [cleanup, setCleanup] = useState<HistoryCleanupPlan | null>(null)
@@ -536,9 +547,10 @@ export function HistoryPanel({
       )
       setVersions(body.versions)
       setHasMore(body.hasMore)
-      setFailed(false)
+      setReadFailed(false)
+      setVersionsAnswered(true)
     } catch {
-      setFailed(true)
+      setReadFailed(true)
     }
   }, [pageId, workspaceId])
 
@@ -553,8 +565,10 @@ export function HistoryPanel({
       )
       setVersions((shown) => [...shown, ...body.versions])
       setHasMore(body.hasMore)
+      setReadFailed(false)
+      setVersionsAnswered(true)
     } catch {
-      setFailed(true)
+      setReadFailed(true)
     }
   }, [pageId, versions, workspaceId])
 
@@ -572,6 +586,7 @@ export function HistoryPanel({
       if (!workspaceId || !pageId) return
       const base = `/api/pages/${encodeURIComponent(pageId)}/history/${version}`
       try {
+        setActionFailed(false)
         if (action === 'pin') await apiSend(`${base}/pin`, 'POST', { name })
         else if (action === 'unpin') {
           const body = await apiSend<{ purge?: { eligibleNow: boolean; at: number | null } }>(
@@ -608,7 +623,7 @@ export function HistoryPanel({
           await askRestore(version)
           return
         }
-        setFailed(true)
+        setActionFailed(true)
       }
     },
     [load, pageId, workspaceId],
@@ -616,12 +631,13 @@ export function HistoryPanel({
 
   const readCompany = useCallback(async (): Promise<RestoreCompany | null> => {
     try {
+      setActionFailed(false)
       return await apiGet<RestoreCompany>(
         `/api/pages/${encodeURIComponent(pageId)}/history/company`,
         { workspaceId },
       )
     } catch {
-      setFailed(true)
+      setActionFailed(true)
       return null
     }
   }, [pageId, workspaceId])
@@ -651,6 +667,7 @@ export function HistoryPanel({
   const planCleanup = useCallback(async () => {
     if (!workspaceId || !pageId) return
     try {
+      setActionFailed(false)
       const body = await apiGet<HistoryCleanupPlan>(
         `/api/pages/${encodeURIComponent(pageId)}/history/retention`,
         { workspaceId },
@@ -659,13 +676,14 @@ export function HistoryPanel({
       setCleanupResult(null)
       setCleanupConfirm(body.remove.length > 0)
     } catch {
-      setFailed(true)
+      setActionFailed(true)
     }
   }, [pageId, workspaceId])
 
   const applyCleanup = useCallback(async () => {
     if (!workspaceId || !pageId) return
     try {
+      setActionFailed(false)
       const body = await apiSend<{ removed: number[] }>(
         `/api/pages/${encodeURIComponent(pageId)}/history/retention`,
         'POST',
@@ -675,13 +693,14 @@ export function HistoryPanel({
       setCleanup(null)
       await load()
     } catch {
-      setFailed(true)
+      setActionFailed(true)
     }
   }, [load, pageId, workspaceId])
 
   const repair = useCallback(async () => {
     if (!workspaceId || !pageId) return
     try {
+      setActionFailed(false)
       const body = await apiSend<{ repaired: boolean; removedVersions: number[] }>(
         `/api/pages/${encodeURIComponent(pageId)}/history/repair?workspaceId=${encodeURIComponent(workspaceId)}`,
         'POST',
@@ -690,7 +709,7 @@ export function HistoryPanel({
       setRepairResult(body.removedVersions.length)
       await load()
     } catch {
-      setFailed(true)
+      setActionFailed(true)
     }
   }, [load, pageId, workspaceId])
 
@@ -698,6 +717,7 @@ export function HistoryPanel({
     async (version: number) => {
       if (!workspaceId || !pageId) return
       try {
+        setActionFailed(false)
         const body = await apiGet<{
           diff: { added: unknown[]; removed: unknown[]; changed: unknown[]; moved: unknown[] }
           notice?: string
@@ -715,7 +735,7 @@ export function HistoryPanel({
           },
         })
       } catch {
-        setFailed(true)
+        setActionFailed(true)
       }
     },
     [pageId, workspaceId],
@@ -723,13 +743,27 @@ export function HistoryPanel({
 
   return (
     <>
-      {failed ? (
-        <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
-          {translate('history.failed')}
-        </p>
+      {readFailed || actionFailed ? (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+            {translate('history.failed')}
+          </p>
+          {/* The retry belongs to the version read. A failed pin, restore, cleanup or repair keeps
+              its own control on screen, so it gets the sentence and no button here. */}
+          {readFailed ? (
+            <button
+              type="button"
+              className="min-h-9 rounded-lg border border-current/30 px-2 text-xs"
+              onClick={() => void load()}
+            >
+              {translate('history.retry')}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       <HistoryPanelView
         versions={versions}
+        versionsAnswered={versionsAnswered}
         newest={versions[0]?.version ?? 0}
         compare={compare}
         confirmVersion={confirmVersion}

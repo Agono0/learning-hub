@@ -18,7 +18,11 @@
  */
 import { eq } from 'drizzle-orm'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import {
+  deckFsrsConfigs,
+  globalFsrsConfig,
+  resolveFsrsConfig,
+} from '@learning-hub/db/repos/fsrs-config'
 import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
 import { previewGrades } from '@learning-hub/core/fsrs'
 import { practiceRun } from '@learning-hub/core/cards/practice'
@@ -38,19 +42,13 @@ export const GET = withRoute(async (req: Request) => {
   const [row] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   if (!row) return Response.json({ ok: false, code: 'unknown-card' }, { status: 404 })
 
-  // Same resolution order as /api/review: the deck's own retention and weights win, the global
-  // settings fill in behind them, so the pretend numbers match the real ones.
-  const [deckCfg] = await db
-    .select({
-      desiredRetention: decks.desiredRetention,
-      fsrsWeights: decks.fsrsWeights,
-    })
-    .from(decks)
-    .where(eq(decks.id, row.deckId))
-    .limit(1)
-  const [globalCfg] = await db.select().from(userSettings).limit(1)
-  const retention = deckCfg?.desiredRetention ?? globalCfg?.desiredRetention ?? 0.9
-  const weights = deckCfg?.fsrsWeights ?? globalCfg?.fsrsWeights ?? null
+  // Same resolution as /api/review, from the one place that owns it, so the pretend numbers and
+  // the real ones cannot drift apart.
+  const { desiredRetention: retention, fsrsWeights: weights } = resolveFsrsConfig(
+    row.deckId,
+    deckFsrsConfigs([row.deckId], { db }),
+    globalFsrsConfig({ db }),
+  )
 
   const now = new Date()
   const preview = await previewGrades(row, retention, { now, weights })

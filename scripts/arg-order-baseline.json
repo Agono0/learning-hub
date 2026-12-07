@@ -1,0 +1,150 @@
+{
+  "note": "Calls into packages/db and packages/core that scripts/check-arg-order.mjs flags and that are not swaps. Regenerate the candidate list with `node scripts/check-arg-order.mjs --json`; every entry here has been read at the call site.",
+  "rule": "An entry may only record a call whose arguments are in the right order and whose variable is named after a different parameter than the slot it fills. Say, in the call site's own words, what the value is and why it belongs there. An entry is not a way to silence a swap: if the order is in doubt, the answer is a test on the function, not a line here. An entry that no longer matches a call fails the check, so delete it when the call changes.",
+  "entries": [
+    {
+      "key": "apps/web/src/components/InquiryStudio.tsx|runInquiryTrial|variableSettings|previousSettings",
+      "file": "apps/web/src/components/InquiryStudio.tsx",
+      "fn": "runInquiryTrial",
+      "arg": "variableSettings",
+      "why": "The fourth argument is the previous trial's settings, which is what the parameter holds; the call site reads it off `prevTrial`, so its last name is `variableSettings`.",
+      "slot": "previousSettings"
+    },
+    {
+      "key": "apps/web/src/components/pages/CanvasWorkspace.tsx|connectCards|id|to",
+      "file": "apps/web/src/components/pages/CanvasWorkspace.tsx",
+      "fn": "connectCards",
+      "arg": "id",
+      "why": "`n.id` is the card the pointer landed on, which is the edge's `to` end; the call site names it after the card it is an id of.",
+      "slot": "to"
+    },
+    {
+      "key": "apps/web/src/components/pages/CanvasWorkspace.tsx|duplicateCard|id|newId",
+      "file": "apps/web/src/components/pages/CanvasWorkspace.tsx",
+      "fn": "duplicateCard",
+      "arg": "id",
+      "why": "`const id = newCanvasId()` is the id given to the copy, which is the declaration's `newId`.",
+      "slot": "newId"
+    },
+    {
+      "key": "apps/web/src/components/pages/CanvasWorkspace.tsx|setCardColor|id|color",
+      "file": "apps/web/src/components/pages/CanvasWorkspace.tsx",
+      "fn": "setCardColor",
+      "arg": "id",
+      "why": "`id` is a preset colour key from `PRESET_KEYS`, which is the declaration's `color`.",
+      "slot": "color"
+    },
+    {
+      "key": "apps/web/src/components/reading/FixedLayoutSpread.tsx|pinchScale|distance|startDistance",
+      "file": "apps/web/src/components/reading/FixedLayoutSpread.tsx",
+      "fn": "pinchScale",
+      "arg": "distance",
+      "why": "`start.distance` is the pinch distance when the gesture began, which is the declaration's `startDistance`.",
+      "slot": "startDistance"
+    },
+    {
+      "key": "apps/web/src/components/reading/ReaderBook.tsx|markRun|start|runStart",
+      "file": "apps/web/src/components/reading/ReaderBook.tsx",
+      "fn": "markRun",
+      "arg": "start",
+      "why": "`part.start` is where the run begins in the book, which is the declaration's `runStart`.",
+      "slot": "runStart"
+    },
+    {
+      "key": "apps/web/src/components/reading/ReaderToolsSheet.tsx|switchMode|mode|state",
+      "file": "apps/web/src/components/reading/ReaderToolsSheet.tsx",
+      "fn": "switchMode",
+      "arg": "mode",
+      "why": "The mode state object is called `mode` at the call site and `state` in the declaration; the second argument, `value`, is the mode being switched to.",
+      "slot": "state"
+    },
+    {
+      "key": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts|deleteStoredRowTemplate|id|databaseId",
+      "file": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts",
+      "fn": "deleteStoredRowTemplate",
+      "arg": "id",
+      "why": "The route's `templateId` fills the slot the declaration calls `id`, and the route's `id` is the database, which is the declaration's `databaseId`.",
+      "slot": "databaseId"
+    },
+    {
+      "key": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts|updateStoredRowTemplate|id|databaseId",
+      "file": "apps/web/src/server/handlers/databases/[id]/row-templates/[templateId]/route.ts",
+      "fn": "updateStoredRowTemplate",
+      "arg": "id",
+      "why": "Same two ids as the delete beside it: `templateId` is the declaration's `id`, the route's `id` is the declaration's `databaseId`.",
+      "slot": "databaseId"
+    },
+    {
+      "key": "apps/web/src/server/handlers/forms/[id]/responses/[rowId]/route.ts|getSubmission|id|formId",
+      "file": "apps/web/src/server/handlers/forms/[id]/responses/[rowId]/route.ts",
+      "fn": "getSubmission",
+      "arg": "id",
+      "why": "`id` is the form, which is the declaration's `formId`; `rowIdParam(req)` is the submission, which is the declaration's `id`.",
+      "slot": "formId"
+    },
+    {
+      "key": "apps/web/src/server/handlers/tasks/import/commit/route.ts|setTaskImportBatch|id|importBatchId",
+      "file": "apps/web/src/server/handlers/tasks/import/commit/route.ts",
+      "fn": "setTaskImportBatch",
+      "arg": "id",
+      "why": "`task.id` is the task, the declaration's `id`; `committed.batch.id` is the batch, the declaration's `importBatchId`.",
+      "slot": "importBatchId"
+    },
+    {
+      "key": "apps/server/src/routes/advanced.ts|runInquiryTrial|variableSettings|previousSettings",
+      "file": "apps/server/src/routes/advanced.ts",
+      "fn": "runInquiryTrial",
+      "arg": "variableSettings",
+      "why": "The fourth argument is the first trial's settings, read as `t1.variableSettings`, which is the previous-settings slot.",
+      "slot": "previousSettings"
+    },
+    {
+      "key": "apps/mcp/src/tools/advanced-learning.ts|runInquiryTrial|variableSettings|previousSettings",
+      "file": "apps/mcp/src/tools/advanced-learning.ts",
+      "fn": "runInquiryTrial",
+      "arg": "variableSettings",
+      "why": "The fourth argument is `t1.variableSettings`, the first trial's settings, which is the previous-settings slot.",
+      "slot": "previousSettings"
+    },
+    {
+      "key": "apps/cli/src/commands/advanced-learning.ts|runInquiryTrial|variableSettings|previousSettings",
+      "file": "apps/cli/src/commands/advanced-learning.ts",
+      "fn": "runInquiryTrial",
+      "arg": "variableSettings",
+      "why": "The fourth argument is the first trial's settings, which is the previous-settings slot.",
+      "slot": "previousSettings"
+    },
+    {
+      "key": "packages/core/src/curriculum/authoring/merge.ts|deepEqual|b|a",
+      "file": "packages/core/src/curriculum/authoring/merge.ts",
+      "fn": "deepEqual",
+      "arg": "b",
+      "slot": "a",
+      "why": "`deepEqual(a, b)` compares two values structurally, so the order cannot change the answer. Five calls in this file pass the base as the second argument (`deepEqual(b, o)`), which is the readable order for a three-way merge. One entry covers all five because the key is the file, the function and the two names."
+    },
+    {
+      "key": "packages/core/src/curriculum/authoring/merge.ts|sharedOrderDiffers|b|a",
+      "file": "packages/core/src/curriculum/authoring/merge.ts",
+      "fn": "sharedOrderDiffers",
+      "arg": "b",
+      "slot": "a",
+      "why": "`sharedOrderDiffers(a, b)` filters each side to the keys the other holds and compares element by element, so it answers the same either way round. Both calls pass the base first because that is how the merge reads."
+    },
+    {
+      "key": "packages/db/src/automation-executors.ts|updateStoredDatabaseCell|id|propertyId",
+      "file": "packages/db/src/automation-executors.ts",
+      "fn": "updateStoredDatabaseCell",
+      "arg": "id",
+      "slot": "propertyId",
+      "why": "The argument is `property.id`, so its last name is `id`, and the declaration has an `id` parameter further left. Correct as written: `databaseId, workspaceId, rowId, property.id, cell.value, db`."
+    },
+    {
+      "key": "packages/db/src/repos/database-import-runs.ts|deleteStoredDatabaseRow|id|rowId",
+      "file": "packages/db/src/repos/database-import-runs.ts",
+      "fn": "deleteStoredDatabaseRow",
+      "arg": "id",
+      "slot": "rowId",
+      "why": "The argument is `row.id`, so its last name is `id`, and the declaration has an `id` parameter further left. Correct as written: the row id lands in `rowId`."
+    }
+  ]
+}

@@ -37,7 +37,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
-  const result = importUndoRepo.undoImport(body.deckId, body.mode)
+  const result = importUndoRepo.undoImport({ workspaceId: null }, body.deckId, body.mode)
   if (result.ok) return Response.json(result)
   if (result.reason === 'not-found')
     return Response.json({ error: 'deck not found' }, { status: 404 })

@@ -31,6 +31,7 @@ import {
 import { ShareStudio } from '@/components/capture/ShareStudio'
 import { CaptureTools } from '@/components/capture/CaptureTools'
 import { apiGet } from '@/lib/transport'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   OUTBOX_ACCOUNT,
@@ -213,6 +214,9 @@ export default function CaptureSharePage() {
   const [scanInput, setScanInput] = useState('')
   const [scanTitle, setScanTitle] = useState('')
   const [copied, setCopied] = useState(false)
+  // A copy that wrote nothing says so: the guard reports whether anything landed, and a failed
+  // copy used to look exactly like a button that was never pressed (#5661).
+  const [copyFailed, setCopyFailed] = useState(false)
   const scan: ScanResult | null = scanInput.trim() ? classifyScan(scanInput) : null
 
   const saveScan = () => {
@@ -227,12 +231,9 @@ export default function CaptureSharePage() {
   }
   const copyScan = async () => {
     if (!scan) return
-    try {
-      await navigator.clipboard.writeText(scan.raw)
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
+    const written = await writeClipboardText(scan.raw)
+    setCopied(written)
+    setCopyFailed(!written)
   }
 
   const stateText = (s: OutboxItem['state']) =>
@@ -252,12 +253,9 @@ export default function CaptureSharePage() {
   }
 
   const copyHeld = async (h: HeldCapture) => {
-    try {
-      await navigator.clipboard.writeText(heldText(h))
-      setCopiedHeld(h.item.clientId)
-    } catch {
-      setCopiedHeld(null)
-    }
+    const written = await writeClipboardText(heldText(h))
+    setCopiedHeld(written ? h.item.clientId : null)
+    setCopyFailed(!written)
   }
   const retryHeld = async (h: HeldCapture) => {
     await localOutboxStore.retryHeld(h.item.clientId, { manual: true })
@@ -315,7 +313,7 @@ export default function CaptureSharePage() {
           dir="ltr"
         />
         {scan && (
-          <div className="space-y-3 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-3 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
             <Badge tone={scan.kind === 'blocked' ? 'danger' : 'neutral'}>
               {t(`l6c.scan.kind.${scan.kind}`)}
             </Badge>
@@ -357,6 +355,11 @@ export default function CaptureSharePage() {
                   >
                     {copied ? t('l6c.scan.copied') : t('l6c.scan.copy')}
                   </Button>
+                  {copyFailed ? (
+                    <p role="alert" className="text-xs text-danger">
+                      {t('l6c.scan.copyFailed')}
+                    </p>
+                  ) : null}
                   {scan.kind === 'url' && (
                     <a
                       className="btn-secondary inline-flex min-h-[44px] items-center px-3 text-sm"

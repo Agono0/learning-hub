@@ -19,6 +19,11 @@ free, so any other process on the machine kills it. The build itself was killed 
 **A 4 GB box (or a build run somewhere else and the output copied in) is the practical requirement.**
 This is not a flag that can be tuned down.
 
+The ceiling is not only a typecheck floor. A running `next-server` sits at 1.5-1.7 GB on its own, so
+no headless browser can start beside it and no route frame can be photographed on a box this size;
+`next build` dies around 1.8 GB. The practical consequence is wider than the numbers below: here,
+neither a route frame nor a production build can be produced at all.
+
 ## What one file actually costs
 
 A single `apps/web` route file run through `scripts/project-partition-tsc.sh` reports `files=1` and
@@ -110,3 +115,90 @@ as six bounded partitions (`scripts/typecheck-web.sh`), each its own program: 89
 `program=` 7,615-8,803, 30-35 s wall, peak RSS 3,583-4,349 MB, coverage complete. The compiler the
 partition script resolves there is the native one (7.0.2), so `--max-old-space-size` is inert on
 those runs and the box, not a flag, is the bound.
+
+## The barrel at the server boundary, measured (2026-12-07)
+
+`apps/server/src/routes` had never been typechecked on a box like this: a program rooted at one
+route file resolved 3,008 files and the native compiler was killed at 1,761 MB. The cause was the
+package barrel, not the route. `packages/db/src/index.ts` re-exports every service, repo and table,
+and `packages/core/src/index.ts` re-exports 73 namespaces, so one bare import buys the whole surface:
+969 files under `packages/db` and 2,036 under `packages/core` in that program.
+
+| program rooted at                                                                      | files | wall   | peak RSS | verdict                            |
+| -------------------------------------------------------------------------------------- | ----- | ------ | -------- | ---------------------------------- |
+| `apps/server/src/routes/review.ts`, imports on the barrel                              | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified |
+| `apps/server/src/routes/review.ts`, imports on the modules                             | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                   |
+| `packages/db/src/client.ts` (the floor a route needing `db` pays)                      | 1,175 | 5.4 s  | 875 MB   | exit 0, 0 errors                   |
+| `apps/server/src/routes/review.ts`, after `client.ts` stopped importing the migrations | 728   | 7.6 s  | 1,075 MB | exit 0, 0 errors                   |
+| `packages/db/src/client.ts`, same change                                               | 708   | —      | —        | exit 0, 0 errors                   |
+
+Every file under `apps/server/src` now imports the module that declares each name instead of the
+barrel, and `scripts/check-server-barrel-imports.mjs` (in `check:members`) keeps it that way.
+`client.ts` no longer imports the migration list either: the list registers itself when the package
+entry point (or `@learning-hub/db/migrations`) is imported, and a client-only import that meets a
+database needing work throws one sentence naming the fix instead of opening a schema-less database.
+Both `apps/web` boot paths that can open a database register explicitly — `src/instrumentation-node.ts`
+for the Node server, `src/hub/worker.ts` for the browser hub — and neither goes through `lib/db.ts`
+for it, so the migrations stay out of the type closure of its 28 server-side importers.
+
+**24 of the 25 files under `apps/server/src/routes` typecheck as their own program.** One does not,
+and it is a named exception rather than a remaining cost:
+
+- `index.ts` — the composition root. It imports every route module, so its closure is the union of
+  every route's types by construction: 1,635 files before these changes, 1,169 after, and still
+  killed at this box's ceiling. That shape cannot go below the union without splitting the router,
+  which is a design change for a file that holds no logic. It is covered when the whole server is
+  typechecked, not as a program of its own.
+- `share-channels.ts` used to be the second one: 1,320 files, killed at 1,685 MB. With the 462
+  migrations off the `client.ts` floor it is 853 files, 12.0 s, 1,664 MB, exit 0. The floor, not the
+  route, was the whole problem.
+
+The four `apps/web/tests/page-history-*.test.ts` files still cannot be typechecked, and the
+measurement corrects the earlier diagnosis: their closure is 4,803 files and no file in it imports
+the db or core barrel any more (the one literal match is a comment; the `@learning-hub/ai-adapters`
+barrel, 39 files, remains and is not the problem). The accumulator is
+`apps/web/src/hub/handlers-registry.ts` — 1,093 eager handler imports that make the worker bundle
+self-contained — reached from the route under test, adding 1,114 files at depth 2. That is a
+worker-bundling decision, not an import-specifier one.
+
+## The schema aggregate, measured twice on one route (2026-12-07)
+
+`packages/db/src/schema.ts` is the aggregate of 69 table modules. Every repo that queries a table
+imports it as `../schema`, and on main `862de9882` that is **378 runtime imports** (2 more are
+type-only, which a bundler elides, so the count is not inflated by types). The route boundary is
+already flat - the db index, the repos index and the core index are in **0 of 1,395 route closures** -
+so the aggregate is the next barrel-shaped candidate, and this is what it costs.
+
+The route is `apps/web/app/api/habits/[id]/plan/route.ts`, chosen because its static closure is 773
+modules, exactly the median of the 1,395 entries (p90 872, max 1,360, mean 744). Same box, same
+instrument (`scripts/typecheck-closure.mjs`), nothing else running.
+
+| program rooted at that route                           | files | wall  | peak RSS | verdict               |
+| ------------------------------------------------------ | ----- | ----- | -------- | --------------------- |
+| as it is on main                                       | 1,553 | 9.7 s | 1,571 MB | exit 0, 0 errors      |
+| with `schema.ts` stubbed: same names, no table modules | -     | 1.9 s | 451 MB   | exit 1 on type errors |
+
+**Delta: 1,120 MB, 71% of the baseline.** That is a ceiling, not an estimate, for three reasons, and
+all three push it down: the stub replaces 624 value names and 332 type names with `any`, so it removes
+the type work as well as the modules; the run ends on diagnostics rather than completing clean; and a
+real per-repo narrowing keeps the declarations for the tables each repo uses.
+
+**A single repo's narrowing recovers nothing.** `packages/db/src/repos/online.ts` was repointed from
+`../schema` to `../schema/13-online-engagement-cloudflare-worker-m10` (the one module that declares
+its four tables): the same program stays green at 9.3 s and **1,650 MB** against the 1,571 MB
+baseline - no drop, and the 5% is noise. The cost is not "a repo imports the aggregate"; it is "the
+aggregate is in the program", and it stays there as long as any repo in the route's closure imports
+it. This is the all-or-nothing shape #5099 described for the core barrel: the bytes only move when
+the last importer goes. So the work is 378 files or none, and the number to weigh against that work
+is the 1,120 MB ceiling above, not an increment.
+
+### Two instrument notes from taking these numbers
+
+- The first census pass reported 17 route closures reaching the db index, a maximum closure of 2,640
+  and a seam file to fix. All three were the parser reading a comment: `packages/core/src/node/ai-settings.ts`
+  explains in prose why it no longer imports the bare barrel, and the prose quotes the specifier.
+  Nothing in the tree changed between the two passes; only the reading of it did. Strip comments
+  before parsing source, and treat a surprising result as a reason to check the instrument first.
+- `scripts/typecheck-closure.mjs` printed `closure: 1 file(s)` where 1 was the number of inputs
+  asked about, not the size of the program they pull. It now prints `inputs:` and `program:` as two
+  lines: for the route above, `inputs: 1` and `program: 1553`.

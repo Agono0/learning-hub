@@ -51,10 +51,10 @@ export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportP
         <>
           <p className="mt-4" role="status">
             {t.t('l9.harness.counts', {
-              pass: String(report.counts.pass),
-              warn: String(report.counts.warn),
-              fail: String(report.counts.fail),
-              skipped: String(report.counts.skipped),
+              pass: report.counts.pass ?? 0,
+              warn: report.counts.warn ?? 0,
+              fail: report.counts.fail ?? 0,
+              skipped: report.counts.skipped ?? 0,
             })}
           </p>
           <p className="mt-1 text-sm opacity-70">{t.t('l9.harness.notUploaded')}</p>

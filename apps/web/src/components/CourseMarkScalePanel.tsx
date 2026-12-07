@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
@@ -83,6 +84,7 @@ export function CourseMarkScalePanel({
     { id: 'accuracy', label: '', levels: 'weak:4, good:12' },
   ])
   const [rubricTotal, setRubricTotal] = useState<number | null>(null)
+  const [rubricError, setRubricError] = useState<unknown>(null)
 
   const refresh = useCallback(async () => {
     if (courseId === null) return
@@ -107,31 +109,39 @@ export function CourseMarkScalePanel({
     void refresh()
   }, [refresh])
 
-  useEffect(() => {
+  // The rubric is its own read, and the retry has to be the same read: the scale's loader asks a
+  // different question and would leave the failed rubric unanswered.
+  const loadRubric = useCallback(async () => {
     if (assignmentId === null) return
-    void (async () => {
-      try {
-        const res = await apiGet<{
-          rubric: {
-            criteria: { id: string; label: string; levels: { id: string; points: number }[] }[]
-            totalPoints: number
-          } | null
-        }>(`/api/curriculum/marks?assignmentId=${assignmentId}`)
-        if (res.rubric) {
-          setCriteria(
-            res.rubric.criteria.map((criterion) => ({
-              id: criterion.id,
-              label: criterion.label,
-              levels: criterion.levels.map((level) => `${level.id}:${level.points}`).join(', '),
-            })),
-          )
-          setRubricTotal(res.rubric.totalPoints)
-        }
-      } catch {
-        setRubricTotal(null)
+    try {
+      const res = await apiGet<{
+        rubric: {
+          criteria: { id: string; label: string; levels: { id: string; points: number }[] }[]
+          totalPoints: number
+        } | null
+      }>(`/api/curriculum/marks?assignmentId=${assignmentId}`)
+      if (res.rubric) {
+        setCriteria(
+          res.rubric.criteria.map((criterion) => ({
+            id: criterion.id,
+            label: criterion.label,
+            levels: criterion.levels.map((level) => `${level.id}:${level.points}`).join(', '),
+          })),
+        )
+        setRubricTotal(res.rubric.totalPoints)
       }
-    })()
+      setRubricError(null)
+    } catch (e) {
+      // A rubric total of none is a claim about the assignment. A read that failed cannot make it,
+      // and this is not the scale's own load: say what did not load and offer the read again.
+      setRubricTotal(null)
+      setRubricError(e)
+    }
   }, [assignmentId])
+
+  useEffect(() => {
+    void loadRubric()
+  }, [loadRubric])
 
   if (courseId === null) return null
 
@@ -411,9 +421,17 @@ export function CourseMarkScalePanel({
                 <Button type="submit" disabled={busy}>
                   {t.t('l9.scale.rubric.save')}
                 </Button>
-                <span className="text-xs text-faint">
-                  {t.t('l9.scale.rubric.total')}: {rubricTotal ?? t.t('l9.scale.rubric.none')}
-                </span>
+                {rubricError ? (
+                  <LocalizedLoadFailure
+                    error={rubricError}
+                    what={t.t('failure.what.rubricTotal')}
+                    onRetry={() => void loadRubric()}
+                  />
+                ) : (
+                  <span className="text-xs text-faint">
+                    {t.t('l9.scale.rubric.total')}: {rubricTotal ?? t.t('l9.scale.rubric.none')}
+                  </span>
+                )}
               </div>
             </form>
           ) : null}

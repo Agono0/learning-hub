@@ -320,7 +320,10 @@ export default function ResurfacePage() {
             </h2>
             <div className="mt-2 flex flex-wrap gap-2">
               <input
-                className={`${field} min-w-0 flex-1 basis-40`}
+                // Full width on a phone, side by side with the button from `sm` up. At `basis-40`
+                // the field was about 160px at 390 and clipped the placeholder mid-word, with no
+                // ellipsis to show it had (#2970); the copy fits once the field has the row.
+                className={`${field} min-w-0 flex-1 basis-full sm:basis-40`}
                 placeholder={t('resurface.add.placeholder')}
                 value={draft}
                 maxLength={10_000}

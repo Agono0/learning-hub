@@ -10,6 +10,7 @@
 export const en: Record<string, string> = {
   'transport.loading': 'Loading prompt…',
   'transport.loadFailed': 'Failed to load the prompt envelope.',
+  'transport.retry': 'Try again',
   'transport.title': 'Prompt transport — {title}',
   'transport.copy': 'Copy envelope',
   'transport.copyHint': 'Copy the envelope JSON — paste it into any chatbot',

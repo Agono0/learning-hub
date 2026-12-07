@@ -91,7 +91,7 @@ function copies() {
 
 describe('copyCourse is atomic (LMS-176)', () => {
   it('copies the structure when nothing fails', () => {
-    const copied = life.copyCourse(courseId, { by: 'owner' })
+    const copied = life.copyCourse({ workspaceId: null }, courseId, { by: 'owner' })
     expect('ok' in copied && copied.ok).toBe(true)
     if (!('ok' in copied) || !copied.ok) return
     expect(copied.lessons).toBe(3)
@@ -107,7 +107,7 @@ describe('copyCourse is atomic (LMS-176)', () => {
       "CREATE TRIGGER fail_lesson_insert BEFORE INSERT ON lessons BEGIN SELECT RAISE(ABORT, 'forced'); END;",
     )
     try {
-      expect(() => life.copyCourse(courseId, { by: 'owner' })).toThrow()
+      expect(() => life.copyCourse({ workspaceId: null }, courseId, { by: 'owner' })).toThrow()
     } finally {
       db.$client.exec('DROP TRIGGER fail_lesson_insert;')
     }
@@ -115,7 +115,10 @@ describe('copyCourse is atomic (LMS-176)', () => {
     expect(copies().decks).toHaveLength(0)
     expect(copies().courses).toHaveLength(0)
     // The source course is untouched and still copies cleanly once the failure is gone.
-    expect(life.copyCourse(courseId, { by: 'owner' })).toMatchObject({ ok: true, lessons: 3 })
+    expect(life.copyCourse({ workspaceId: null }, courseId, { by: 'owner' })).toMatchObject({
+      ok: true,
+      lessons: 3,
+    })
     expect(copies().courses).toHaveLength(1)
   })
 })

@@ -1,122 +1,270 @@
-[
-  {
-    "file": "admin/audit-export/route.ts",
-    "method": "GET"
+{
+  "measuredAt": {
+    "sha": "aecc9ac32",
+    "date": "2026-12-07",
+    "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts, with the entries emptied so the failure diff prints the whole flagged set",
+    "note": "Every entry is a handler the scanner reads as reading a workspace id and checking no seat on this sha. A count measured on a branch or on a tree behind main is not this count."
   },
-  {
-    "file": "admin/audit-export/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/audit/export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/audit/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/invite-mail/events/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members-export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/members/remove/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members/role/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members/route.ts",
-    "method": "PATCH"
-  },
-  {
-    "file": "admin/ownership/transfer/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/dry-run/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "cards/bulk/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "f/[publicId]/submit/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "f/[publicId]/upload/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "invites/accept/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "me/audit/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "me/reads/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "public/pages/[token]/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "share/[token]/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "workspace/principals/merge/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspace/principals/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "workspaces/delete-empty/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/domains/join-switch/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/domains/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/invites/extend/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/invites/resend/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/invites/revoke/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/invites/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "workspaces/invites/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "workspaces/slug/route.ts",
-    "method": "POST"
-  }
-]
+  "entries": [
+    {
+      "file": "access/links/route.ts",
+      "method": "DELETE",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "admin/audit/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "admin/invite-mail/events/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "ai/feynman/grade/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "automations/dry-run/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "capture/items/[id]/accept/route.ts",
+      "method": "POST",
+      "removedBy": "#6659"
+    },
+    {
+      "file": "cards/[id]/route.ts",
+      "method": "PATCH",
+      "removedBy": "#6656"
+    },
+    {
+      "file": "cards/bulk/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "cards/from-note/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "cards/occlusion/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "curriculum/import/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "curriculum/skills/weakness-v2/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "decks/[id]/daily-goal/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/[id]/daily-goal/route.ts",
+      "method": "PUT",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/[id]/history/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/[id]/route.ts",
+      "method": "DELETE",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/[id]/route.ts",
+      "method": "PATCH",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/doctor/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/doctor/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "decks/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+    },
+    {
+      "file": "deletion-restore/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "deletion-restore/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "dual-coding/cards/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "exam-dates/[id]/reminders/route.ts",
+      "method": "PUT",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "exam-dates/[id]/route.ts",
+      "method": "PATCH",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "exam-dates/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "f/[publicId]/submit/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "f/[publicId]/upload/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "forms/[id]/publish/route.ts",
+      "method": "POST",
+      "removedBy": "#6660 recognises getOwnedForm as a seat check"
+    },
+    {
+      "file": "import/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "import/undo/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "invites/accept/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "marketplace/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "me/reads/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "public/pages/[token]/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "representations/translation-deck/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "security/quarantine/queue/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "self-explanation/cards/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "share/[token]/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "share/import/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "social/shared-decks/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspace/principals/merge/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspace/principals/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/delete-empty/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/domains/join-switch/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/domains/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/invites/extend/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/invites/resend/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/invites/revoke/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/invites/route.ts",
+      "method": "GET",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/invites/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    },
+    {
+      "file": "workspaces/slug/route.ts",
+      "method": "POST",
+      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+    }
+  ]
+}

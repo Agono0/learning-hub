@@ -15,12 +15,16 @@ import {
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { checkinHabit, createHabit, db, getHabit, habitLogs, listHabits } from '@learning-hub/db'
-import { dayKey, eventBus, validateHabit } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { checkinHabit, createHabit, getHabit, listHabits } from '@learning-hub/db/repos/habits'
+import { habitLogs } from '@learning-hub/db/schema/05-human-systems'
+import { eventBus } from '@learning-hub/core/events'
+import { validateHabit } from '@learning-hub/core/habits'
+import { dayKey } from '@learning-hub/core/streaks'
+import { habitContextFor, getHabitPlan, listHabitEntries } from '@learning-hub/db/repos/habit-plans'
+import { computeHabitStreak, type HabitEntryState } from '@learning-hub/core/habits/streak'
 import { jsonError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
-
-const DAY_MS = 86_400_000
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -44,12 +48,20 @@ const createHabitSchema = z.object({
 /**
  * Check-in: idempotent per (habitId, date); `date` defaults to today in the
  * given tz offset. A repeat check-in never double-pays XP (repo-enforced).
+ * The date may only name today or yesterday in that offset (#5657): the repo
+ * enforces the window, and this schema keeps an impossible calendar day such
+ * as 2026-02-30 out before it can reach the log.
  */
 const checkinSchema = z.object({
   habitId: z.number().int().positive(),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be a YYYY-MM-DD day key')
+    // The regex alone lets 2026-02-30 through, the same hole routes/tasks.ts closes with `realDay`.
+    .refine((v) => {
+      const at = new Date(`${v}T00:00:00.000Z`)
+      return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === v
+    }, 'date must be a real calendar day')
     .optional(),
   note: z.string().max(500).optional(),
   tzOffset: tzOffsetValueSchema.optional(),
@@ -62,22 +74,15 @@ const habitHistoryQuerySchema = z.object({
 
 // ── Handlers ────────────────────────────────────────────────────────────────
 
-/**
- * Current-streak walk over a habit's logged day keys (YYYY-MM-DD): today only
- * counts once logged, otherwise the streak counts back from yesterday. Steps
- * are exact 86_400_000 ms over UTC date strings, so no DST drift. Same math as
- * the MCP habit_list tool — one definition per host.
- */
-function currentStreak(logDates: string[], today: string): number {
-  const logSet = new Set(logDates)
-  let cursor = new Date(today)
-  if (!logSet.has(today)) cursor = new Date(cursor.getTime() - DAY_MS)
-  let streak = 0
-  while (logSet.has(cursor.toISOString().slice(0, 10))) {
-    streak++
-    cursor = new Date(cursor.getTime() - DAY_MS)
-  }
-  return streak
+/** Logged days as core entries, with the states habit_entries records winning per day. */
+function habitStreakEntries(
+  logDates: readonly string[],
+  stored: readonly { localDate: string; state: HabitEntryState }[],
+): { localDate: string; state: HabitEntryState }[] {
+  const byDate = new Map<string, HabitEntryState>()
+  for (const date of logDates) byDate.set(date, 'done')
+  for (const entry of stored) byDate.set(entry.localDate, entry.state)
+  return [...byDate.entries()].map(([localDate, state]) => ({ localDate, state }))
 }
 
 /** GET /habits?all=1&tzOffset=N — habits in chain order with streaks, stages, today state. */
@@ -98,7 +103,19 @@ async function getHabits(_req: IncomingMessage, res: ServerResponse, url: URL): 
       response: h.response,
       reward: h.reward,
       anchor: h.anchor,
-      currentStreak: currentStreak(h.logDates, result.today),
+      // The streak is core's (packages/core/src/habits/streak.ts): a timesPerWeek habit, a paused
+      // range and a repaired day all change what counts, and the web insights page already asks
+      // that function. A consecutive-day walk here answered a different question for the same
+      // habit on a different host.
+      //
+      // The entries are the union of both tables: a plain check-in lives in habit_logs and counts
+      // as done, while habit_entries carries the states a check-in cannot express (repaired,
+      // skipped). habit_entries wins where a day is in both, because that is the later record.
+      currentStreak: computeHabitStreak(
+        habitContextFor(h.createdAt, getHabitPlan(h.id)),
+        habitStreakEntries(h.logDates, listHabitEntries(h.id)),
+        result.today,
+      ).current,
       todayDone: h.todayDone,
       stage: h.solidifying.stage,
       totalLoggedDays: h.solidifying.days,
@@ -157,14 +174,29 @@ async function postHabit(req: IncomingMessage, res: ServerResponse): Promise<voi
  * check-in returns 200 with alreadyDone: true and does NOT pay XP again.
  * `habit.checked` is emitted only after the commit, so webhook listeners see
  * durable state (web POST /api/habits/checkin parity).
+ *
+ * The day is the server's, placed by the caller's offset: `today` is the
+ * local day now, and the repo refuses a date that is neither that day nor the
+ * one before it (#5657).
  */
 async function postHabitCheckin(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, checkinSchema)
-  const date = body.date ?? dayKey(new Date(), body.tzOffset ?? 0)
+  const today = dayKey(new Date(), body.tzOffset ?? 0)
+  const date = body.date ?? today
 
-  const result = checkinHabit({ habitId: body.habitId, date, note: body.note ?? null })
+  const result = checkinHabit({ habitId: body.habitId, date, today, note: body.note ?? null })
   if (result.notFound) {
     jsonError(res, 404, 'Habit not found')
+    return
+  }
+  if (result.outOfWindow) {
+    // A refusal is a code, not a sentence: this envelope is read by scripts and the CLI, and the
+    // screen that shows a habit renders its own keyed copy (#5657).
+    jsonError(res, 400, 'checkin_out_of_window', undefined, 'checkin_out_of_window')
+    return
+  }
+  if (result.archived) {
+    jsonError(res, 409, 'habit_archived', undefined, 'habit_archived')
     return
   }
   if (result.alreadyDone) {

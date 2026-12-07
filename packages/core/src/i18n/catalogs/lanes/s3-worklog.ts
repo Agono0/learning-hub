@@ -40,4 +40,6 @@ export const en: Record<string, string> = {
   'worklog.source.focus': 'Focus',
   'worklog.source.idle': 'Idle',
   'worklog.delete.retry': 'Try again',
+  'worklog.sessions.empty': 'No focus sessions yet. Start one from a scene, or log one above.',
+  'worklog.sessions.editedAfterWindow': 'Edited after the 7-day window',
 }

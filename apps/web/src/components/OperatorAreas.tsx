@@ -110,21 +110,26 @@ export function OperatorAreas() {
     setGrants(grantsBody.grants ?? [])
     setReasons(grantsBody.reasons ?? [])
     setMaxHours(grantsBody.maxHours ?? 8)
+    setError('')
   }, [])
 
-  useEffect(() => {
-    let live = true
-    apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
-      .then((body) => {
-        if (!live) return
-        setWorkspaces(body.workspaces ?? [])
-        setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
-      })
-      .catch(() => setError(t('s6ak.areas.loadError')))
-    return () => {
-      live = false
+  // The failure can come from either read: the workspace list, or the areas and grants. The retry
+  // calls both readers, so it covers whichever failed. Calling them beats a counter in the effect's
+  // dependencies, which is a dependency the effect never reads: the hooks gate reports that as more
+  // dependencies than necessary, and the counter bought nothing the call does not.
+  const loadWorkspaces = useCallback(async () => {
+    try {
+      const body = await apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
+      setWorkspaces(body.workspaces ?? [])
+      setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
+    } catch {
+      setError(t('s6ak.areas.loadError'))
     }
   }, [t])
+
+  useEffect(() => {
+    void loadWorkspaces()
+  }, [loadWorkspaces])
 
   useEffect(() => {
     load(workspaceId).catch(() => setError(t('s6ak.areas.loadError')))
@@ -166,14 +171,31 @@ export function OperatorAreas() {
     }
   }
 
+  // A read that failed is retried, not reloaded in half: the workspace list is re-read through the
+  // key and the areas through `load`, because a button that only ran one of them would do nothing
+  // whenever the other was the read that failed.
+  const retry = useCallback(() => {
+    void loadWorkspaces()
+    load(workspaceId).catch(() => setError(t('s6ak.areas.loadError')))
+  }, [load, loadWorkspaces, t, workspaceId])
+
   if (!payload) {
     return (
       <section className="flex w-full flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
         {error ? (
-          <p role="alert" className="text-sm text-danger-text">
-            {error}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="alert" className="text-sm text-danger-text">
+              {error}
+            </p>
+            <button
+              type="button"
+              className="min-h-11 rounded border border-current/30 px-3 py-2 text-sm"
+              onClick={retry}
+            >
+              {t('s6ak.areas.retry')}
+            </button>
+          </div>
         ) : null}
       </section>
     )

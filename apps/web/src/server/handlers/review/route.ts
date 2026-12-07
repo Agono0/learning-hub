@@ -17,7 +17,7 @@
  *   keep an undo buffer (see /api/review/undo).
  */
 import { queryLimit } from '@/lib/query-params'
-import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, lte, notInArray } from 'drizzle-orm'
 import {
   TZ_OFFSET_DEFAULT,
   tzOffsetQueryValueSchema,
@@ -29,12 +29,20 @@ import {
   listDelayedFeedbackCorrections,
   type DelayedFeedbackCorrection,
 } from '@learning-hub/db/repos/delayed-feedback'
-import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import {
+  latestActiveRevlogByCard,
+  recentRatingsForDecks,
+  servedTodayByDeck,
+} from '@learning-hub/db/repos/review-recent'
+import {
+  deckFsrsConfigs,
+  globalFsrsConfig,
+  resolveFsrsConfig,
+} from '@learning-hub/db/repos/fsrs-config'
 import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
 import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
 import { buildSession, interleaveBy } from '@learning-hub/core/review'
 import {
@@ -53,17 +61,13 @@ import {
   teachingSystemById,
   type TeachingMaterial,
 } from '@learning-hub/core/teaching-systems/index'
-import {
-  CARD_NEW,
-  CARD_REVIEW,
-  newCardsAllowed,
-  planReviewCap,
-} from '@learning-hub/core/deck-options/index'
+import { CARD_NEW, newCardsAllowed, planReviewCap } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
 import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
+import { isCorrectGrade } from '@learning-hub/core/grades'
 
 const DAY_MS = 86_400_000
 
@@ -72,25 +76,11 @@ const reviewBodySchema = z.object({
   grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   confidence: z.union([z.literal(0), z.literal(1)]),
   timeMs: z.number().min(0).optional(),
-  today: z
-    .string()
-    .refine((v) => !Number.isNaN(Date.parse(v)), 'today must be an ISO date string')
-    .optional(),
-  // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
-  // `day` buckets into the user's local day (nothing else in this route changed)
+  // The server decides when the review happened; the client only says where it is (#5653, #5654).
+  // `today` used to be accepted here: a far-future value froze the streak until 2099, minted a
+  // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
   tzOffset: tzOffsetValueSchema.optional().default(0),
 })
-
-async function globalFsrsConfig(): Promise<{
-  desiredRetention: number
-  fsrsWeights: number[] | null
-}> {
-  const [settings] = await db.select().from(userSettings).limit(1)
-  return {
-    desiredRetention: settings?.desiredRetention ?? 0.9,
-    fsrsWeights: settings?.fsrsWeights ?? null,
-  }
-}
 
 function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade, string> {
   const out = { 1: '', 2: '', 3: '', 4: '' } as Record<Grade, string>
@@ -274,15 +264,9 @@ export const GET = withRoute(async (req: Request) => {
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
       ).toISOString()
-      const served = await db.all<{ deck_id: number; n: number }>(sql`
-        SELECT c.deck_id AS deck_id, count(*) AS n
-        FROM revlog r JOIN cards c ON c.id = r.card_id
-        WHERE r.state = ${CARD_REVIEW}
-          AND r.reviewed_at >= ${dayStartIso}
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
-        GROUP BY c.deck_id
-      `)
-      const servedBy = new Map(served.map((r) => [r.deck_id, Number(r.n)]))
+      // The ledger the cap is measured against comes from the repo that owns revlog reads: the
+      // route does not decide what counts as a review that already happened.
+      const servedBy = servedTodayByDeck({ sinceIso: dayStartIso, db })
       const keep = new Set<number>()
       for (const d of capped) {
         const rows = orderedAll.filter((c) => c.deckId === d.id)
@@ -346,20 +330,9 @@ export const GET = withRoute(async (req: Request) => {
   let recentAccuracy: number | null = null
   if (teachingConfig.newItemPolicy === 'target-accuracy' && ordered.length > 0) {
     const accuracyDeckIds = [...new Set(ordered.map((c) => c.deckId))]
-    const recentRatings = await db.all<{ rating: number }>(sql`
-      SELECT r.rating AS rating
-      FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(
-        accuracyDeckIds.map((id) => sql`${id}`),
-        sql`, `,
-      )})
-        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
-      ORDER BY r.reviewed_at DESC
-      LIMIT 50
-    `)
+    const recentRatings = recentRatingsForDecks({ deckIds: accuracyDeckIds, limit: 50, db })
     if (recentRatings.length >= 10) {
-      recentAccuracy =
-        recentRatings.filter((row) => Number(row.rating) >= 3).length / recentRatings.length
+      recentAccuracy = recentRatings.filter(isCorrectGrade).length / recentRatings.length
     }
   }
 
@@ -373,26 +346,24 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   const finalCards = explicitRows ?? shaped.rows
-  const globalCfg = await globalFsrsConfig()
+  const globalCfg = globalFsrsConfig({ db })
   const deckIds = [...new Set(finalCards.map((c) => c.deckId))]
   const deckRows = deckIds.length
     ? await db
-        .select({
-          id: decks.id,
-          desiredRetention: decks.desiredRetention,
-          delayedFeedback: decks.delayedFeedback,
-          fsrsWeights: decks.fsrsWeights,
-        })
+        .select({ id: decks.id, delayedFeedback: decks.delayedFeedback })
         .from(decks)
         .where(inArray(decks.id, deckIds))
     : []
   const deckById = new Map(deckRows.map((d) => [d.id, d]))
+  const fsrsByDeck = deckFsrsConfigs(deckIds, { db })
 
   const cardsWithPreviews = await Promise.all(
     finalCards.map(async (c) => {
-      const deckCfg = deckById.get(c.deckId)
-      const retention = deckCfg?.desiredRetention ?? globalCfg.desiredRetention
-      const weights = deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights
+      const { desiredRetention: retention, fsrsWeights: weights } = resolveFsrsConfig(
+        c.deckId,
+        fsrsByDeck,
+        globalCfg,
+      )
       const gradePreviews = await previewGrades(c, retention, { now, weights })
       const previews = toPreviewRecord(gradePreviews)
       // The same intervals as data, so a surface can format them in the reader's locale (#3222).
@@ -400,7 +371,7 @@ export const GET = withRoute(async (req: Request) => {
       const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
+      return { ...c, previews, intervals, blind: deckById.get(c.deckId)?.delayedFeedback ?? false }
     }),
   )
 
@@ -465,28 +436,25 @@ export const POST = withRoute(async (req: Request) => {
     grade: body.grade,
     confidence: body.confidence,
     timeMs: body.timeMs,
-    today: body.today,
+    // The offset is not only for the response `day` any more: the engine records it on the revlog
+    // row and buckets the streak by it, so the streak runs on the learner's calendar (#5654).
+    zoneOffsetMinutes: body.tzOffset,
   }
-  const now = body.today ? new Date(body.today) : new Date()
+  const now = new Date()
 
   // One atomic, collision-safe engine call: cards + revlog + XP + streak + Elo/BKT.
   // CardNotFoundError (→ 404 via withRoute) propagates if the card is missing.
   const result = await executeReview(payload)
 
-  const globalCfg = await globalFsrsConfig()
-  const [deckCfg] = await db
-    .select({ desiredRetention: decks.desiredRetention, fsrsWeights: decks.fsrsWeights })
-    .from(decks)
-    .where(eq(decks.id, result.card.deckId))
-    .limit(1)
-  const nextGradePreviews = await previewGrades(
-    result.card,
-    deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
-    {
-      now,
-      weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-    },
+  const nextConfig = resolveFsrsConfig(
+    result.card.deckId,
+    deckFsrsConfigs([result.card.deckId], { db }),
+    globalFsrsConfig({ db }),
   )
+  const nextGradePreviews = await previewGrades(result.card, nextConfig.desiredRetention, {
+    now,
+    weights: nextConfig.fsrsWeights,
+  })
   const nextPreviews = toPreviewRecord(nextGradePreviews)
   const nextIntervals = intervalRecord(nextGradePreviews)
 

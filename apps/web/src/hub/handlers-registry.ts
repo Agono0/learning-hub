@@ -378,6 +378,12 @@ import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as vaultEpoch from '../server/handlers/vault/epoch/route'
+import * as vaultHistory from '../server/handlers/vault/history/route'
+import * as vaultHistoryBody from '../server/handlers/vault/history/body/route'
+import * as vaultHistorySync from '../server/handlers/vault/history/sync/route'
+import * as vaultHistoryPin from '../server/handlers/vault/history/pin/route'
+import * as vaultHistoryLimit from '../server/handlers/vault/history/limit/route'
+import * as vaultHistoryDelete from '../server/handlers/vault/history/delete/route'
 import * as examAttemptIntegrity from '../server/handlers/exam-attempts/[id]/integrity/route'
 import * as examAttemptOral from '../server/handlers/exam-attempts/[id]/oral/route'
 import * as examAttemptDisputes from '../server/handlers/exam-attempts/disputes/route'
@@ -479,6 +485,7 @@ import * as onlineRooms from '../server/handlers/online/rooms/route'
 import * as palaceId from '../server/handlers/palace/[id]/route'
 import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
+import * as physioPriming from '../server/handlers/physio/priming/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as quotesId from '../server/handlers/quotes/[id]/route'
@@ -648,7 +655,9 @@ import * as deletionRequestsRoute from '../server/handlers/deletion-requests/rou
 import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/[id]/cancel/route'
 import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
 import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
+import * as deletionRestoreRoute from '../server/handlers/deletion-restore/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
+import * as selfExplanationCards from '../server/handlers/self-explanation/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
@@ -1122,6 +1131,12 @@ add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
 add('vault/epoch', vaultEpoch)
+add('vault/history', vaultHistory)
+add('vault/history/body', vaultHistoryBody)
+add('vault/history/sync', vaultHistorySync)
+add('vault/history/pin', vaultHistoryPin)
+add('vault/history/limit', vaultHistoryLimit)
+add('vault/history/delete', vaultHistoryDelete)
 add('exam-attempts/[id]/integrity', examAttemptIntegrity)
 add('exam-attempts/[id]/oral', examAttemptOral)
 add('exam-attempts/disputes', examAttemptDisputes)
@@ -1204,6 +1219,7 @@ add('online/rooms', onlineRooms)
 add('palace', palace)
 add('palace/[id]', palaceId)
 add('physio', physio)
+add('physio/priming', physioPriming)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
@@ -1382,7 +1398,9 @@ add('deletion-requests', deletionRequestsRoute)
 add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
 add('deletion-requests/record', deletionRequestsRecord)
 add('deletion-requests/run', deletionRequestsRun)
+add('deletion-restore', deletionRestoreRoute)
 add('dual-coding/cards', dualCodingCards)
+add('self-explanation/cards', selfExplanationCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)

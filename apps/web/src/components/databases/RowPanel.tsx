@@ -18,6 +18,7 @@ import {
   type RowPanelTab,
 } from '@learning-hub/core/databases/row-page'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { RowMenu } from './RowMenu'
@@ -28,7 +29,7 @@ const WIDTH_KEY = 'database.rowPanelWidth'
 
 function storedWidth(): number | null {
   if (typeof window === 'undefined') return null
-  const raw = window.localStorage.getItem(WIDTH_KEY)
+  const raw = readDeviceStorage(WIDTH_KEY)
   if (!raw) return null
   const parsed = Number.parseInt(raw, 10)
   return Number.isFinite(parsed) ? parsed : null
@@ -93,7 +94,7 @@ export function RowPanel({
   const remember = useCallback((next: number) => {
     const clamped = clampPanelWidth(next)
     setWidth(clamped)
-    if (typeof window !== 'undefined') window.localStorage.setItem(WIDTH_KEY, String(clamped))
+    if (typeof window !== 'undefined') writeDeviceStorage(WIDTH_KEY, String(clamped))
   }, [])
 
   useEffect(() => {
@@ -127,7 +128,7 @@ export function RowPanel({
       if (!dragging.current) return
       dragging.current = false
       setWidth((current) => {
-        if (typeof window !== 'undefined') window.localStorage.setItem(WIDTH_KEY, String(current))
+        if (typeof window !== 'undefined') writeDeviceStorage(WIDTH_KEY, String(current))
         return current
       })
     }

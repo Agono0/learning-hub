@@ -4,6 +4,9 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { dayKey } from '@learning-hub/core/streaks'
+// core's real-calendar-day check (the one exported copy of it, in physio.ts): the YYYY-MM-DD regex
+// in a route lets 2026-02-30 through, and an impossible day must never reach `habit_logs` (#5657).
+import { isRealCalendarDay } from '@learning-hub/core/physio'
 import { solidifying, stackChainOrder } from '@learning-hub/core/habits'
 import { XP_REWARDS } from '@learning-hub/core/xp'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
@@ -186,19 +189,46 @@ export function deleteHabit(
 /**
  * Check in a habit for a given day key (YYYY-MM-DD).
  * Idempotent: repeat check-ins return alreadyDone: true and award zero XP.
+ *
+ * The day is bounded (#5657). The unique key is (habit, date), so every distinct date is a fresh
+ * insert and a fresh `XP_REWARDS.habit` award, and `awardXp` has no cap: an unbounded date made XP
+ * farmable, stored impossible dates like `2026-02-30`, and accepted check-ins on archived habits.
+ * A check-in may name the caller's local day or the day before it - the two days a person can still
+ * be in - and nothing else. `today` is that local day key: the caller builds it from the server
+ * clock and the client's offset (server decides what day it is, the client says where it is).
  */
 export function checkinHabit(opts: {
   habitId: number
   date: string
+  /** The caller's local day key; defaults to the server's UTC day. */
+  today?: string
   note?: string | null
   now?: Date
   db?: LearningHubDB
-}): { notFound?: true; alreadyDone: boolean; date: string; xpAwarded: number } {
+}): {
+  notFound?: true
+  archived?: true
+  outOfWindow?: true
+  alreadyDone: boolean
+  date: string
+  xpAwarded: number
+} {
   const nowDate = opts.now ?? new Date()
+  // The caller's local day when it says so; otherwise the machine's own local day - a CLI, an MCP
+  // host and the headless server all run on the user's machine, so their zone is the user's. Never
+  // the UTC day, which is a day behind the user for the first hours of a UTC+2 morning.
+  const today = opts.today ?? dayKey(nowDate, nowDate.getTimezoneOffset())
+  const yesterday = dayKey(new Date(Date.parse(`${today}T00:00:00.000Z`) - 86_400_000), 0)
   return withTransaction((tx) => {
     const habit = tx.select().from(habits).where(eq(habits.id, opts.habitId)).get()
     if (!habit)
       return { notFound: true as const, alreadyDone: false, date: opts.date, xpAwarded: 0 }
+    if (!isRealCalendarDay(opts.date) || opts.date > today || opts.date < yesterday) {
+      return { outOfWindow: true as const, alreadyDone: false, date: opts.date, xpAwarded: 0 }
+    }
+    if (habit.archived) {
+      return { archived: true as const, alreadyDone: false, date: opts.date, xpAwarded: 0 }
+    }
 
     const inserted = tx
       .insert(habitLogs)
@@ -217,8 +247,11 @@ export function checkinHabit(opts: {
       meta: { habitId: opts.habitId, habit: habit.name, date: opts.date },
     })
 
-    // Activity counts toward user streak
-    updateStreakInTx(tx, nowDate)
+    // Activity counts toward the user streak, on the day the check-in names rather than the instant
+    // it arrived: a check-in for yesterday extends yesterday's run, and the streak row's `updatedAt`
+    // still carries the wall clock. Noon UTC of that day with a zero offset is that day's key
+    // whatever the server's zone is doing.
+    updateStreakInTx(tx, nowDate, 0, new Date(`${opts.date}T12:00:00.000Z`))
 
     return { alreadyDone: false, date: opts.date, xpAwarded: XP_REWARDS.habit }
   }, opts.db)

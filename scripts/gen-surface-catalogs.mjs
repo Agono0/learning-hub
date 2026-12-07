@@ -16,10 +16,12 @@
  *   bun run gen:surface-catalogs            # write
  *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
- * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
- * catalog, which plain node cannot resolve. `check:surface-catalogs` is the npm script for
- * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
- * under src/ui/lane-catalogs/subsets.
+ * It runs under plain node as well as under tsx. LANE_FILES comes from the TypeScript catalog, whose
+ * lane modules import their siblings without an extension, which node's resolver refuses; the script
+ * registers the hook in `scripts/lib/ts-extensionless.mjs` and imports that catalog dynamically,
+ * because a static import is resolved before the hook could be installed (#5973).
+ * `check:surface-catalogs` is the npm script for `--check` and it is listed in `scripts/run-checks.mjs`,
+ * so the runner fails on a stale subset under src/ui/lane-catalogs/subsets.
  *
  * A call written as a template - `t(\`studios.repr.tier.${tier}\`)` - is read as the namespace its
  * head names, and every lane key under that namespace joins the subset, so the key is there when the
@@ -33,13 +35,15 @@
  * comment describing a guard that does not run is worse than no comment, because it stops the next
  * reader from looking.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import './lib/ts-extensionless.mjs'
+const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
 import { templateKeyStem } from './lib/i18n-key-args.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// LH_GATE_ROOT lets a test point this generator at a scratch tree.
+const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps/web')
 const OUT = join(WEB, 'src/ui/lane-catalogs/subsets')
 const ROOTS = [join(WEB, 'app'), join(WEB, 'src')]
@@ -73,7 +77,15 @@ for (const file of files) {
   if (!m) continue
   surfaces.set(dirname(file), [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]))
 }
-if (surfaces.size === 0) throw new Error('no surface manifests found')
+// Exit 2 is this repo's could-not-run contract: nothing was compared, so this is not a verdict on
+// the tree. A throw here would exit 1 with a stack, which land-ready would have to read as a crash
+// by its shape rather than by the generator saying so.
+if (surfaces.size === 0) {
+  console.error(
+    `no surface manifests found under ${ROOTS.filter(existsSync).map((r) => relative(root, r)).join(', ') || '(none of the roots exist)'}; nothing was compared`,
+  )
+  process.exit(2)
+}
 
 const owner = (file) => {
   for (let d = dirname(file); ; d = dirname(d)) {
@@ -101,14 +113,84 @@ const TEMPLATE_CALLS = [/\bt\.t\(\s*`([^`]*)`/g, /\bt\(\s*`([^`]*)`/g]
 
 const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
 
-const wanted = new Map()
-for (const file of files) {
-  const dir = owner(file)
-  if (!dir) continue
-  const text = readFileSync(file, 'utf8')
-  if (!text.includes('t(') && !text.includes('key:')) continue
-  const lanes = surfaces.get(dir)
-  const set = wanted.get(dir) ?? new Map()
+/**
+ * The keys a source file names, added to `set` for the lanes a surface declares.
+ *
+ * A file can be a surface's own component or a core module that component imports, which is why
+ * this is a function: `VaultHistoryPanel` paints `vaultitems.history.unknownAuthor`, and the core
+ * module it imports is what names that key.
+ *
+ * What this collection sees, and what it does not. It sees `t()` calls, template calls, and a map
+ * whose binding name contains KEY. It does NOT see a function that returns key literals, and that
+ * gap shipped: `historyLimits()` and `comparisonLimits()` in
+ * `packages/core/src/private-vault/versions.ts` returned literal lists, no subset carried them, and
+ * the version panel painted seven dotted key names under the list for every English reader. Nothing
+ * caught it because there is no English source string behind those keys: the fallback chain ends at
+ * the key, so unlike every other gap in this area the English page broke too. `ensureAllLanes` is
+ * not called on that route (outside tests it is called only in `QualityChecksPanel`), so no later
+ * rescue ran either. Both functions now return `Object.values()` of a KEY-named map.
+ *
+ * A comment claiming a shape is covered is not a gate. If a new way of naming keys appears, teach
+ * the collection below about it or name the keys in a KEY-named map; do not write a note here.
+ */
+
+/**
+ * The keys a map from a value to the key it paints holds, such as the vault panel's
+ *
+ *   const BAND_KEY = { tiny: 'vaultitems.history.band.tiny', ... } as const
+ *
+ * The property is not called `key`, so no call pattern saw it and the four band keys reached no
+ * subset at all - the badge painted `vaultitems.history.band.tiny` on a client-side navigation.
+ * The binding's name has to say KEY, because a map of dotted strings is otherwise as likely to be
+ * message ids, feature flags or routes as catalog keys.
+ */
+function keyMapKeys(text) {
+  const keys = []
+  const declared = /\bconst\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\{([\s\S]*?)\}\s*(?:as const)?/g
+  let m
+  while ((m = declared.exec(text)) !== null) {
+    const entry = /\b[A-Za-z_$][\w$]*:\s*'([^'\\]+)'/g
+    let e
+    while ((e = entry.exec(m[2])) !== null) keys.push(e[1])
+  }
+  return keys
+}
+
+/**
+ * Names a surface file binds to a translator, so `tIdle('l6.idle.summary')` counts as a call.
+ *
+ * A `CALLS` list of the names someone happened to write loses keys one alias at a time: the reading
+ * page binds `const { t: tIdle } = useAppTranslator(locale)`, and none of its idle keys reached a
+ * subset because the list knew `t(` and `t.t(` and nothing else. The names come from the file
+ * instead - a renamed `t` out of a translator hook, or a hook's return bound to a name - so a new
+ * alias needs no edit here.
+ *
+ * The bound name is only ever used to find keys that must also exist in a declared lane, so a false
+ * positive costs a subset entry, never a wrong key.
+ */
+const TRANSLATOR_HOOK = /(?:use\w*[tT]ranslator\w*|\w*[tT]ranslator\w*|createTranslator)/
+
+function translatorNames(text) {
+  const names = new Set()
+  const destructured = /\bconst\s*\{([^{}]*)\}\s*=\s*(use\w+)\s*\(/g
+  let m
+  while ((m = destructured.exec(text)) !== null) {
+    if (!TRANSLATOR_HOOK.test(m[2])) continue
+    for (const part of m[1].split(',')) {
+      const piece = part.trim()
+      const renamed = /^t\s*:\s*([A-Za-z_$][\w$]*)$/.exec(piece)
+      if (renamed) names.add(renamed[1])
+      else if (piece === 't') names.add('t')
+    }
+  }
+  const direct = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(use\w+)\s*\(/g
+  while ((m = direct.exec(text)) !== null) {
+    if (TRANSLATOR_HOOK.test(m[2])) names.add(m[1])
+  }
+  return names
+}
+
+function collectKeys(text, lanes, set) {
   const addKey = (key) => {
     for (const lane of lanes) {
       const map = LANE_FILES[lane]?.en
@@ -128,6 +210,7 @@ for (const file of files) {
       set.set(lane, s)
     }
   }
+  for (const key of keyMapKeys(text)) addKey(key)
   for (const re of CALLS) {
     re.lastIndex = 0
     let m
@@ -141,6 +224,80 @@ for (const file of files) {
       if (!spec) continue
       if (spec.kind === 'key') addKey(spec.value)
       else addPrefix(spec.value)
+    }
+  }
+  for (const name of translatorNames(text)) {
+    if (name === 't') continue
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    for (const re of [
+      new RegExp('\\b' + escaped + '\\(\\s*\'([^\'\\\\]+)\'', 'g'),
+      new RegExp('\\b' + escaped + '\\(\\s*"([^"\\\\]+)"', 'g'),
+    ]) {
+      let m
+      while ((m = re.exec(text)) !== null) addKey(m[1])
+    }
+    const templated = new RegExp('\\b' + escaped + '\\(\\s*`([^`]*)`', 'g')
+    let m
+    while ((m = templated.exec(text)) !== null) {
+      const spec = templateKeyStem(m[1])
+      if (!spec) continue
+      if (spec.kind === 'key') addKey(spec.value)
+      else addPrefix(spec.value)
+    }
+  }
+}
+
+/**
+ * A core module a surface imports, resolved to its file on disk, or null.
+ *
+ * Only deep paths are followed (`@learning-hub/core/private-vault/versions`). A barrel import
+ * (`@learning-hub/core/private-vault`) names no single module, and guessing which one it re-exports
+ * from is how a subset grows to carry a whole catalog it never paints.
+ */
+const coreModule = (spec) => {
+  const m = /^@learning-hub\/core\/(.+)$/.exec(spec)
+  if (!m) return null
+  for (const candidate of [`${m[1]}.ts`, `${m[1]}.tsx`, `${m[1]}/index.ts`]) {
+    const file = join(root, 'packages/core/src', candidate)
+    if (existsSync(file)) return file
+  }
+  return null
+}
+
+
+const IMPORT_FROM = /from\s+['"](@learning-hub\/core\/[^'"]+)['"]/g
+
+const wanted = new Map()
+for (const file of files) {
+  const dir = owner(file)
+  if (!dir) continue
+  const text = readFileSync(file, 'utf8')
+  if (!text.includes('t(') && !text.includes('key:') && !text.includes('@learning-hub/core/')) continue
+  const lanes = surfaces.get(dir)
+  const set = wanted.get(dir) ?? new Map()
+  collectKeys(text, lanes, set)
+  wanted.set(dir, set)
+}
+
+/**
+ * The second half: keys a surface reaches through a core helper rather than naming itself.
+ *
+ * `check:surface-lanes` reported 0 violations before and after a fix that changed what a person
+ * sees, because a gate that only sees a key when the surface's own files name it cannot see a key a
+ * helper names. Attributing the imported module's keys closes that class for every surface.
+ */
+for (const [dir, lanes] of surfaces) {
+  const set = wanted.get(dir) ?? new Map()
+  for (const file of files) {
+    if (owner(file) !== dir) continue
+    const text = readFileSync(file, 'utf8')
+    if (!text.includes('@learning-hub/core/')) continue
+    IMPORT_FROM.lastIndex = 0
+    let m
+    while ((m = IMPORT_FROM.exec(text)) !== null) {
+      const module = coreModule(m[1])
+      if (!module) continue
+      collectKeys(readFileSync(module, 'utf8'), lanes, set)
     }
   }
   wanted.set(dir, set)
@@ -188,6 +345,16 @@ ${pairs}
 
 const check = process.argv.includes('--check')
 const stale = []
+// A committed subset this run would not write is not a subset any more: the surface stopped painting
+// those keys, or a lane it registers whole took the file over. `--check` compared only the files it
+// wrote, so an orphan sat in the tree green forever, and the next `--write` put a hand-deleted one
+// back (issue #4932).
+const orphans = existsSync(OUT)
+  ? readdirSync(OUT)
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => join(OUT, name))
+      .filter((path) => !written.has(path))
+  : []
 // A write run reports what it actually rewrote, not what it looked at. Every run regenerates all
 // subsets in memory, so "wrote 484 subset(s)" was printed whether or not a byte changed, and that
 // line read as evidence of 484 changed files when the diff had none. A subset whose text already
@@ -204,6 +371,7 @@ for (const [path, text] of written) {
   }
 }
 if (check) {
+  for (const path of orphans) stale.push(`${relative(root, path)} (no surface writes it: orphan)`)
   if (stale.length) {
     console.error(`surface catalogs: ${stale.length} stale subset(s) - run scripts/gen-surface-catalogs.mjs`)
     for (const p of stale) console.error(`  ${p}`)
@@ -212,5 +380,9 @@ if (check) {
   console.log(`surface catalogs: ${written.size} subset(s) current`)
   process.exit(0)
 }
-console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten`)
+for (const path of orphans) {
+  rmSync(path)
+  console.log(`  removed ${relative(root, path)} (no surface writes it)`)
+}
+console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`)
 for (const p of rewritten) console.log(`  ${p}`)

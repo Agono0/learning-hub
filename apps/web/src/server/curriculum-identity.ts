@@ -11,6 +11,7 @@
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import type { Principal } from '@learning-hub/core/auth/index'
 import type { z } from 'zod'
 import { ApiError, readJson } from '@/lib/api'
@@ -53,8 +54,15 @@ function roleFor(principal: Principal): CourseRole {
  * one surface is refused here on every other. Without it the call only settles identity, and a key
  * of any scope reached every learner path in the curriculum.
  */
-export async function courseActor(req: Request, capability: string): Promise<CourseActor> {
-  const principal = await requirePrincipal(req, { capability })
+export async function courseActor(req: Request, capability: CapabilityId): Promise<CourseActor> {
+  // `allowMember` is what makes a member session reachable at all: without it `requirePrincipal`
+  // refuses every non-owner session with 403 `not_owner` before any capability is read, so a custom
+  // role holding `study.state` could not hand work in and a learner could not read their own
+  // assignments (#5163, ruled 2026-12-07). The capability asked for on the line below is the bound:
+  // a member without it is refused here, and the enrolment and roster checks inside the repos
+  // decide what a member with it may do. This does not widen the owner path - an owner session
+  // holds `*` either way.
+  const principal = await requirePrincipal(req, { capability, allowMember: true })
   return { principal, actorId: principal.actorId, role: roleFor(principal) }
 }
 
@@ -62,7 +70,7 @@ export async function courseActor(req: Request, capability: string): Promise<Cou
 export async function bindCourseActor<B extends object>(
   req: Request,
   body: B,
-  capability: string,
+  capability: CapabilityId,
 ): Promise<CourseActor> {
   const actor = await courseActor(req, capability)
   const rec = body as Record<string, unknown>
@@ -86,7 +94,7 @@ export async function bindCourseActor<B extends object>(
 export async function readCourseJson<T>(
   req: Request,
   schema: z.ZodType<T>,
-  capability: string,
+  capability: CapabilityId,
 ): Promise<T> {
   const actor = await courseActor(req, capability)
   const text = await req.clone().text()

@@ -15,6 +15,7 @@
 import { and, count, desc, eq, isNull } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { syncConflicts, type SyncConflictRow } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB }
 
@@ -54,7 +55,7 @@ export function conflictId(input: {
 export function recordSyncConflicts(inputs: readonly ConflictInput[], opts: Opts = {}): number {
   const db = opts.db ?? getDb()
   let added = 0
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const input of inputs) {
       const id = conflictId(input)
       const existing = tx.select().from(syncConflicts).where(eq(syncConflicts.id, id)).get()
@@ -77,7 +78,7 @@ export function recordSyncConflicts(inputs: readonly ConflictInput[], opts: Opts
         .run()
       added += 1
     }
-  })
+  }, db)
   return added
 }
 

@@ -40,6 +40,7 @@ import {
   type CanvasNode,
 } from '@learning-hub/core/vault/index'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import {
   createCanvas,
@@ -62,7 +63,7 @@ const field =
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
-export function CanvasWorkspace() {
+export function CanvasWorkspace({ showBack = true }: { showBack?: boolean } = {}) {
   const { ask, confirmDialog } = useConfirm()
   const { t } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState('')
@@ -86,7 +87,7 @@ export function CanvasWorkspace() {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('workspaceId')
-    setWorkspaceId(fromUrl || localStorage.getItem('pages-active-workspace') || '')
+    setWorkspaceId(fromUrl || readDeviceStorage('pages-active-workspace') || '')
   }, [])
   const fail = (e: unknown) =>
     setMsg({ text: e instanceof Error ? e.message : String(e), error: true })
@@ -262,11 +263,13 @@ export function CanvasWorkspace() {
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
       <h1 className="mb-3 text-2xl font-semibold">{t('vault.canvases.link')}</h1>
-      <p className="mb-3 text-sm">
-        <a className="underline" href="/p">
-          {t('vault.canvas.back')}
-        </a>
-      </p>
+      {showBack ? (
+        <p className="mb-3 text-sm">
+          <a className="underline" href="/p">
+            {t('vault.canvas.back')}
+          </a>
+        </p>
+      ) : null}
       {msg && (
         <p
           role={msg.error ? 'alert' : 'status'}

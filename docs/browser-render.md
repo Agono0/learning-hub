@@ -77,3 +77,61 @@ node scripts/ux-shots.mjs http://localhost:3100  # 360 and 1280, dark and light
 **Measured limit, 2026-12-06, on a 1993 MB / 1 CPU box.** The server answers `Ready in 437ms`, then prints `Compiling instrumentation Node.js ...` and `Compiling / ...` and does not answer a request for `/` within 97 s (`node fetch`) or 100 s (`curl`). A route sweep cannot run there inside a command window, which is the same wall the section above describes from the other direction. A production build is further away than the dev compile that already dies.
 
 **Route queue for a sweep of the 2026-12-06 landings**, newest first, from the last 40 merges: `/weakness`, `/graph`, `/reading`, `/settings`, `/`, `/tasks/finish-day`, `/backup`, `/share/plan`, `/review`, `/tasks`, `/tasks/projects`, `/tasks/projects/detail`, `/tasks/tags`, `/tasks/tags/detail`, `/courses/catalogue`, `/focus`, `/courses/preview`, `/courses/authoring/outlines`.
+
+## When the harness cannot bundle a component
+
+A fresh `npm install` resolves this repo's lockfile, but two of its dependencies ship no ESM build
+in some boxes: `framer-motion` and `lucide-react` arrive with `dist/cjs` only, and their
+`package.json` still points `import` at `dist/es`, which is not there. The failure reads
+`Failed to resolve entry for package "framer-motion"` at `src/motion/index.ts`, which looks like a
+broken component and is not one. Until the install carries the ESM files, give the spec an alias:
+
+```js
+alias: {
+  'framer-motion': 'node_modules/framer-motion/dist/cjs/index.js',
+  'lucide-react': 'node_modules/lucide-react/dist/cjs/lucide-react.js',
+}
+```
+
+`alias` paths resolve from the repo root, so the same two lines work from any spec.
+
+A frame from this harness proves content and direction, never spacing or layout: the app's Tailwind
+stylesheet is not loaded, so panels run edge to edge and controls overlap. Read the text and the
+direction, not the geometry. And assert a known string from the catalog before trusting a frame
+labelled Arabic: a harness entry that never loads the catalog chunk flips `dir` to `rtl` while every
+string falls back to English, which looks like a translation bug and is an entry bug.
+
+## The browser binary
+
+Playwright's own Chromium is **not** installed on these boxes, so a fresh worktree fails every shoot with
+`Executable doesn't exist at .../chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell`.
+Two routes work, and both are in use:
+
+- `npx playwright install chromium-headless-shell` (about 2 MB of download; installs into
+  `~/.cache/ms-playwright` and the harness then finds it on its own), or
+- point the harness at the system browser: `BROWSER_RENDER_CHROME=/usr/bin/google-chrome node scripts/browser-render.mjs <spec>`.
+
+Do not read the launch error as a broken spec: it is a missing binary.
+
+## Shoot with the app's stylesheet, or the frame proves nothing about layout
+
+A spec with no `css` entry renders unstyled DOM: every Tailwind class and token in the component does
+nothing, so rows collapse into one inline run, text slides under buttons, and a correct row looks
+broken. That mistake cost a round on #3811: the row was fine, the frames were naked.
+
+Build the stylesheet once per worktree, then name it in the spec:
+
+```sh
+node apps/web/render-preview/build-css.mjs      # writes apps/web/render-preview/panel.css (git-ignored)
+```
+
+```js
+export default {
+  entry: 'apps/web/tests/browser/entries/page-trash-restore.tsx',
+  css: ['apps/web/render-preview/panel.css'],
+  // ...
+}
+```
+
+Then a frame shows what a person sees. Without it, say in the PR body that the frame proves content,
+direction and text runs only, not layout.

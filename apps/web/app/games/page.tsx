@@ -1,6 +1,7 @@
 'use client'
 
 import { syncFailureText } from '@/lib/failure-reason-keys'
+import { writeClipboardText } from '@/lib/clipboard'
 
 import React from 'react'
 
@@ -601,6 +602,7 @@ function SocialLeaderboardSection() {
   const [alias, setAlias] = useState('')
   const [gistUrl, setGistUrl] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   // Destructive confirm — removing a friend only happens through the dialog.
   const [friendToRemove, setFriendToRemove] = useState<{ id: number; alias: string } | null>(null)
 
@@ -667,11 +669,15 @@ function SocialLeaderboardSection() {
     })),
   ].sort((a, b) => b.xp - a.xp)
 
-  const handleCopyStats = () => {
+  const handleCopyStats = async () => {
     if (!userStats) return
-    void navigator.clipboard.writeText(JSON.stringify(userStats, null, 2))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(JSON.stringify(userStats, null, 2))
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   return (
@@ -688,13 +694,13 @@ function SocialLeaderboardSection() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={handleCopyStats} disabled={!userStats}>
+            <Button variant="ghost" onClick={() => void handleCopyStats()} disabled={!userStats}>
               {copied ? (
                 <Check className="h-4 w-4 text-status-success-text" />
               ) : (
                 <Copy className="h-4 w-4" />
               )}
-              {copied ? 'Copied Stats JSON!' : 'Copy Gist Payload'}
+              {copied ? 'Copied Stats JSON!' : copyFailed ? t('clipboard.copyFailed') : 'Copy Gist Payload'}
             </Button>
             <Button
               variant="ghost"
@@ -883,7 +889,6 @@ interface DuelRecord {
 
 function DuelsArenaSection() {
   const { t } = useAppTranslator()
-  const qc = useQueryClient()
   const [inMatch, setInMatch] = useState(false)
   const [round, setRound] = useState(1)
   const [playerScore, setPlayerScore] = useState(0)
@@ -941,7 +946,7 @@ function DuelsArenaSection() {
     const pts = isCorrect ? 130 : 0
     const newPlayerScore = playerScore + pts
 
-    // Simulated opponent answer (70% accuracy)
+    // Simulated opponent answer (75% accuracy)
     const botCorrect = Math.random() < 0.75
     const botPts = botCorrect ? Math.floor(100 + Math.random() * 40) : 0
     const newBotScore = botScore + botPts
@@ -974,9 +979,9 @@ function DuelsArenaSection() {
           <div>
             <h2 className="text-base font-semibold">1v1 Rapid-Recall Arena</h2>
             <p className="text-xs text-faint">
-              Engage in fast 5-round recall duels. Correct answers earn points, with instant speed
-              bonuses for rapid responses.
+              {t('duels.practice.intro', { rounds: 5, points: 130 })}
             </p>
+            <p className="text-xs text-faint">{t('duels.local.only')}</p>
           </div>
           {!inMatch && (
             <Button onClick={startNewDuel}>
@@ -1053,8 +1058,8 @@ function DuelsArenaSection() {
               Recent duels could not be loaded.
             </Callout>
           ) : recentDuels.length === 0 ? (
-            <EmptyState title="No duels yet">
-              Start a 1v1 duel above to test your recall speed.
+            <EmptyState title={t('duels.history.emptyTitle')}>
+              {t('duels.history.emptyBody')}
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">

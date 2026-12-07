@@ -2,15 +2,23 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
+import type { Translator } from '@learning-hub/core/i18n'
 
-import { bannerMessage, useReachability, type Reachability } from '@/lib/reachability'
+import {
+  bannerMessage,
+  useReachability,
+  type BannerLine,
+  type Reachability,
+} from '@/lib/reachability'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
 import { offlineBannerTexts } from '@/ui/offline-banner-strings'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+// The five messages of t4-reachability, and nothing else. This pill used to import
+// `./shared-lane-catalogs`, the registry of all ninety lanes, to reach five keys (#5502).
+import '@/ui/lane-catalogs/subsets/src-components--t4-reachability'
 
 /**
  * Whether the pill is on screen: there is something to say, and this state has not been dismissed.
@@ -26,6 +34,30 @@ export function bannerVisible(
 ): boolean {
   if (!message) return false
   return dismissedFor !== state
+}
+
+/**
+ * The pill's line, one literal `t('...')` call per message.
+ *
+ * The key arrives from `bannerMessage` as data, and a key handed to the translator as a variable is
+ * invisible to the surface derivation: `t4-reachability` was named by no manifest and registered by
+ * no module, so its five keys had no registration path in the browser at all and could print raw in
+ * English as well as Arabic (#5502). Naming each one here is what lets the manifest carry the lane
+ * and the subset module register exactly these five keys.
+ */
+function bannerLine(t: Translator['t'], line: BannerLine): string {
+  switch (line.key) {
+    case 'reachabilityBanner.offline':
+      return t('reachabilityBanner.offline')
+    case 'reachabilityBanner.unreachable':
+      return t('reachabilityBanner.unreachable')
+    case 'reachabilityBanner.offline.waiting':
+      return t('reachabilityBanner.offline.waiting', { count: line.count ?? 0 })
+    case 'reachabilityBanner.unreachable.waiting':
+      return t('reachabilityBanner.unreachable.waiting', { count: line.count ?? 0 })
+    case 'reachabilityBanner.sending':
+      return t('reachabilityBanner.sending', { count: line.count ?? 0 })
+  }
 }
 
 /**
@@ -49,11 +81,7 @@ export function ReachabilityBanner() {
   const { dismiss } = offlineBannerTexts(locale)
   const line = bannerMessage(state, count)
   const { t } = useAppTranslator(locale)
-  const text = line
-    ? line.count === undefined
-      ? t(line.key)
-      : t(line.key, { count: line.count })
-    : null
+  const text = line === null ? null : bannerLine(t, line)
   const [dismissedFor, setDismissedFor] = useState<Reachability | null>(null)
 
   const visible = bannerVisible(text, state, dismissedFor)

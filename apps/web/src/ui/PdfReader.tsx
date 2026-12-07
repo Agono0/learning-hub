@@ -51,6 +51,8 @@ import {
   type Bookmark as Mark,
   type OutlineNode,
 } from '@learning-hub/core/pdf/outline'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useReadResult } from '@/lib/read-state'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { VectorInkPad } from './VectorInkPad'
@@ -153,7 +155,6 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [outline, setOutline] = useState<{ nodes: OutlineNode[]; pageCount: number | null } | null>(
     null,
   )
-  const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([])
   // The reader's own pens (the same list /api/ink/presets serves everywhere). Undefined until loaded, so
   // the pad never draws a stroke at a width the reader did not pick.
   const [inkPresets, setInkPresets] = useState<InkPreset[] | undefined>(undefined)
@@ -341,28 +342,31 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
   // Ink for the current page, on the same owner the ink API already stores strokes for. Loaded for every
   // page, not only when the pad is open, so the layer panel can count the page's strokes (LYR-001 rule 7).
+  // The read is `useReadResult`, not a `catch` that writes `[]`: a rejection used to leave a page that
+  // simply had no ink, so the pad and the count both claimed the page was blank when nobody answered
+  // (#5662 census).
+  const ink = useReadResult(
+    async () => {
+      const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
+      // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
+      // from being handed a stroke with no points.
+      return body.strokes.flatMap((s) => {
+        const stroke = decodeStroke(s.id, s.payload)
+        return stroke ? [stroke] : []
+      })
+    },
+    strokesUrl,
+  )
+  const inkState = ink.state
+  const inkStrokes: InkStroke[] = inkState.status === 'ready' ? inkState.data : []
+  // The pad is a controlled component, but the strokes it edits come from a read that only ever
+  // reads: there is no setter behind `inkStrokes`, so the draw handler below called a name that
+  // never existed and the first stroke threw. This holds what the person has drawn until the next
+  // read result replaces it, and the save queue stays the only writer.
+  const [sessionStrokes, setSessionStrokes] = useState<InkStroke[]>(inkStrokes)
   useEffect(() => {
-    let live = true
-    void (async () => {
-      try {
-        const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
-        if (!live) return
-        // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
-        // from being handed a stroke with no points.
-        setInkStrokes(
-          body.strokes.flatMap((s) => {
-            const stroke = decodeStroke(s.id, s.payload)
-            return stroke ? [stroke] : []
-          }),
-        )
-      } catch {
-        if (live) setInkStrokes([])
-      }
-    })()
-    return () => {
-      live = false
-    }
-  }, [strokesUrl])
+    if (inkState.status === 'ready') setSessionStrokes(inkState.data)
+  }, [inkState])
 
   // The pinned hiding this device remembers, read once when the reader opens (LYR-005 rule 5).
   useEffect(() => {
@@ -459,7 +463,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
       >
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => go(page - 1)}
           disabled={page <= 1}
           aria-label={t('l6.reader.previousPage')}
@@ -481,7 +485,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </label>
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => go(page + 1)}
           disabled={pageCount === 0 || page >= pageCount}
           aria-label={t('l6.reader.nextPage')}
@@ -558,7 +562,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setFindOpen((v) => !v)}
           aria-pressed={findOpen}
           aria-expanded={findOpen}
@@ -580,7 +584,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setInkOpen((v) => !v)}
           aria-pressed={inkOpen}
           data-testid="reader-ink-toggle"
@@ -590,7 +594,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setHide((state) => toggleHidden(state, 'highlights'))}
           aria-pressed={showAnnotations}
           data-testid="reader-annotations-toggle"
@@ -662,7 +666,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             pageLayout(pageDirection, { inner: 24, outer: 12, top: 16, bottom: 16 }).binding
           }
           data-export-direction={exportDirection(pageDirection).pageDirection}
-          data-toolbar-direction={toolbarDirection(locale ?? 'en')}
+          data-toolbar-direction={toolbarDirection(locale)}
         >
           {!loaded ? (
             <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
@@ -767,7 +771,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   <button
                     type="button"
                     onClick={() => void addHighlight()}
-                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
                     data-testid="reader-highlight"
                   >
                     <Highlighter className="h-4 w-4" aria-hidden />
@@ -783,6 +787,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   data-layer-z={layerZ('ink')}
                   style={{ position: 'relative', zIndex: layerZ('ink') }}
                 >
+                  {ink.state.status === 'failed' ? (
+                    <div className="p-2">
+                      <LocalizedLoadFailure
+                        error={ink.state.error}
+                        what={t('s5ink.ink.strokes')}
+                        onRetry={ink.reload}
+                      />
+                    </div>
+                  ) : null}
                   {heavyInk ? (
                     <>
                       <img
@@ -803,7 +816,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                     </>
                   ) : (
                     <VectorInkPad
-                      initialStrokes={strokesForDirection(pageDirection, inkStrokes)}
+                      initialStrokes={strokesForDirection(pageDirection, sessionStrokes)}
                       pageWidth={1000}
                       pageHeight={640}
                       presets={inkPresets}
@@ -816,7 +829,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                         }
                       }}
                       onChange={(next) => {
-                        setInkStrokes(next)
+                        setSessionStrokes(next)
                         const payload = next.map((s) => ({ id: s.id, payload: encodeStroke(s) }))
                         // The newest full list replaces the queued one: the route treats a repeated
                         // stroke id as a no-op, so nothing is lost by sending only the last list.
@@ -927,7 +940,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             <button
               type="button"
               onClick={() => void addBookmark()}
-              className="mb-2 flex items-center gap-1 rounded border px-2 py-1"
+              className="mb-2 flex items-center gap-1 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               data-testid="reader-add-bookmark"
             >
               <BookmarkPlus className="h-4 w-4" aria-hidden />

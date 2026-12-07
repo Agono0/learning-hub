@@ -107,6 +107,11 @@ export interface TemplateEditorProps {
   onReleaseUpdate?: (r: StoredRelease) => void
   onInstall?: (r: StoredRelease) => void
   locale?: string
+  /**
+   * Open with preview mode already on: the reader sees the page as it renders before they edit it,
+   * which is the entry point a draft row's preview action uses (#2584).
+   */
+  initialPreview?: boolean
   t: (key: string, params?: Record<string, string | number>) => string
   /** Test seam. */
   now?: () => number
@@ -308,6 +313,7 @@ export function TemplateEditor({
   onReleaseUpdate,
   onInstall,
   locale,
+  initialPreview = false,
   now = Date.now,
 }: TemplateEditorProps) {
   const reducedMotion = useReducedMotion()
@@ -323,7 +329,7 @@ export function TemplateEditor({
   /** Zoom is view state only, never stored in the document (VTB-220 rule 2). */
   const [zoom, setZoom] = useState(100)
   /** Preview mode hides editor outlines and runs the page's own actions (VTB-220 rule 3). */
-  const [previewMode, setPreviewMode] = useState(false)
+  const [previewMode, setPreviewMode] = useState(initialPreview)
   /** The creator can override the template's direction in the preview (VTB-220 rule 5). */
   const [previewDir, setPreviewDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
   const [pane, setPane] = useState<Pane>('preview')

@@ -17,6 +17,8 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
 import { StudyLogPanel } from '@/components/journal/StudyLogPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   canDeleteDay,
   deleteConfirmCopy,
@@ -127,6 +129,7 @@ function JournalPageInner() {
   const [deleteStage, setDeleteStage] = useState<DeleteStage>('idle')
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
   const searchParams = useSearchParams()
+  const { t } = useAppTranslator()
   const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
   const smallWinsRef = useRef<HTMLTextAreaElement | null>(null)
 
@@ -147,7 +150,10 @@ function JournalPageInner() {
     queryFn: () => apiGet<ReflectionsResponse>(`/api/journal/reflections?weekStart=${weekStart}`),
   })
 
-  const entryForFormDate = entryQ.data?.entries.find((e) => e.date === formDate)
+  const entryForFormDate = entryQ.data?.entries?.find((e) => e.date === formDate)
+  // One name for the state three things below depend on: the form, and both writes that carry the
+  // form's fields.
+  const entryFailed = entryQ.isError
 
   const clearForm = useCallback(() => {
     setMood(null)
@@ -161,7 +167,7 @@ function JournalPageInner() {
   // Prefill the stored entry of the day the form belongs to, while it holds nothing of its own.
   useEffect(() => {
     if (dirty || !entryQ.data) return
-    const stored = entryQ.data.entries.find((e) => e.date === formDate)
+    const stored = entryQ.data.entries?.find((e) => e.date === formDate)
     setMood(stored?.mood ?? null)
     setSmallWins(stored?.smallWins ?? '')
     setGratitude(stored?.gratitude ?? '')
@@ -196,10 +202,10 @@ function JournalPageInner() {
     mutationFn: (date: string) =>
       apiSend<{ created: boolean; xpAwarded: number }>('/api/journal', 'POST', {
         date,
-        mood,
-        smallWins,
-        gratitude,
-        worryDump,
+        // A field whose value came from a read that failed is not a value: the server writes every
+        // field it receives, so sending the empty defaults would replace what the day holds. The
+        // form is not offered in that state; this is the guard for any other path to the same write.
+        ...(entryFailed ? {} : { mood, smallWins, gratitude, worryDump }),
         tzOffset: tz,
       }),
     onSuccess: (res, date) => {
@@ -385,9 +391,9 @@ function JournalPageInner() {
       ) : viewMode === 'metacognitive' ? (
         <MetacognitiveJournalStudio
           weeklyStats={{
-            totalReviews: weekly.data?.totals.reviews ?? 0,
-            totalFocusMinutes: weekly.data?.totals.focusMinutes ?? 0,
-            habitsDone: weekly.data?.totals.habitsDone ?? 0,
+            totalReviews: weekly.data?.totals?.reviews ?? 0,
+            totalFocusMinutes: weekly.data?.totals?.focusMinutes ?? 0,
+            habitsDone: weekly.data?.totals?.habitsDone ?? 0,
             moodAvg: weekly.data?.moodAvg ?? null,
           }}
           onSaveToJournal={async (text) => {
@@ -397,10 +403,11 @@ function JournalPageInner() {
             try {
               await apiSend('/api/journal', 'POST', {
                 date: formDate,
-                mood,
-                smallWins: updated,
-                gratitude,
-                worryDump,
+                // This composer is reachable while the entry read has failed, so only the text it
+                // writes goes out: the other three would be empty defaults written over the day.
+                ...(entryFailed
+                  ? { smallWins: updated }
+                  : { mood, smallWins: updated, gratitude, worryDump }),
                 tzOffset: tz,
               })
               void qc.invalidateQueries({ queryKey: ['journal'] })
@@ -433,179 +440,195 @@ function JournalPageInner() {
           }}
         />
       ) : viewMode === 'daily' ? (
-        /* the day's entry */
-        <div className="panel space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="label">{formDate}</p>
-          </div>
+        // A failed read is not a blank day. The form below writes all four fields, so opening it
+        // over a day nobody read is a form that replaces that day's entry on the first save.
+        entryFailed ? (
+          <LocalizedLoadFailure
+            error={entryQ.error}
+            what={t('failure.what.entry')}
+            onRetry={() => void entryQ.refetch()}
+          />
+        ) : (
+          /* the day's entry */
+          <div className="panel space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="label">{formDate}</p>
+            </div>
 
-          {rollover === 'ask' && (
-            <div
-              role="alert"
-              className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-status-warning-text"
-            >
-              <p>
-                The date changed to {today} while this entry was open. This text was written for{' '}
-                {formDate}.
-              </p>
-              <div className="flex flex-wrap gap-2">
+            {rollover === 'ask' && (
+              <div
+                role="alert"
+                className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm text-status-warning-text"
+              >
+                <p>
+                  The date changed to {today} while this entry was open. This text was written for{' '}
+                  {formDate}.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn-ghost text-xs"
+                    onClick={() => save.mutate(formDate)}
+                    disabled={save.isPending}
+                  >
+                    Save it to {formDate}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost text-xs"
+                    onClick={() => {
+                      setFormDate(today)
+                      setDirty(false)
+                    }}
+                  >
+                    Keep it and move to {today}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost text-xs"
+                    onClick={() => {
+                      setFormDate(today)
+                      clearForm()
+                    }}
+                  >
+                    Discard it
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-2">
+              {MOODS.map((emoji, i) => (
                 <button
-                  type="button"
-                  className="btn-ghost text-xs"
+                  key={emoji}
+                  className={`h-11 w-11 rounded-full text-xl transition-colors ${
+                    shownMood === i + 1
+                      ? 'bg-indigo-600/30 ring-2 ring-indigo-400'
+                      : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
+                  }`}
+                  onClick={() => {
+                    setMood(i + 1)
+                    setDirty(true)
+                  }}
+                  aria-label={`mood ${i + 1}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+
+            <textarea
+              id="small-wins"
+              ref={smallWinsRef}
+              className="input min-h-20"
+              placeholder="Small wins — even tiny ones, especially tiny ones"
+              value={smallWins}
+              onChange={(e) => {
+                setSmallWins(e.target.value)
+                setDirty(true)
+              }}
+            />
+            <textarea
+              className="input min-h-16"
+              placeholder="Gratitude — one specific thing"
+              value={gratitude}
+              onChange={(e) => {
+                setGratitude(e.target.value)
+                setDirty(true)
+              }}
+            />
+            <textarea
+              className="input min-h-16"
+              placeholder="Worry dump — exam expressive writing empties working memory"
+              value={worryDump}
+              onChange={(e) => {
+                setWorryDump(e.target.value)
+                setDirty(true)
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                className="btn-ghost text-xs"
+                onClick={() => aiCoach.mutate()}
+                disabled={aiCoach.isPending}
+              >
+                <Bot className="h-4 w-4" />{' '}
+                {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
+              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {canDeleteDay(entryForFormDate) && deleteStage === 'idle' && (
+                  <button
+                    type="button"
+                    className="btn-ghost text-xs"
+                    onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'ask'))}
+                  >
+                    <Trash2 className="h-4 w-4" /> Delete entry
+                  </button>
+                )}
+                <button
+                  className="btn"
                   onClick={() => save.mutate(formDate)}
                   disabled={save.isPending}
                 >
-                  Save it to {formDate}
-                </button>
-                <button
-                  type="button"
-                  className="btn-ghost text-xs"
-                  onClick={() => {
-                    setFormDate(today)
-                    setDirty(false)
-                  }}
-                >
-                  Keep it and move to {today}
-                </button>
-                <button
-                  type="button"
-                  className="btn-ghost text-xs"
-                  onClick={() => {
-                    setFormDate(today)
-                    clearForm()
-                  }}
-                >
-                  Discard it
+                  Save entry
                 </button>
               </div>
             </div>
-          )}
 
-          <div className="flex items-center gap-2">
-            {MOODS.map((emoji, i) => (
-              <button
-                key={emoji}
-                className={`h-11 w-11 rounded-full text-xl transition-colors ${
-                  shownMood === i + 1
-                    ? 'bg-indigo-600/30 ring-2 ring-indigo-400'
-                    : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
-                }`}
-                onClick={() => {
-                  setMood(i + 1)
-                  setDirty(true)
-                }}
-                aria-label={`mood ${i + 1}`}
+            {(deleteStage === 'confirming' || deleteStage === 'deleting') && (
+              <div
+                role="alert"
+                className="space-y-2 rounded-lg border border-danger-strong/40 bg-danger-soft p-3 text-sm text-status-warning-text"
               >
-                {emoji}
-              </button>
-            ))}
-          </div>
-
-          <textarea
-            id="small-wins"
-            ref={smallWinsRef}
-            className="input min-h-20"
-            placeholder="Small wins — even tiny ones, especially tiny ones"
-            value={smallWins}
-            onChange={(e) => {
-              setSmallWins(e.target.value)
-              setDirty(true)
-            }}
-          />
-          <textarea
-            className="input min-h-16"
-            placeholder="Gratitude — one specific thing"
-            value={gratitude}
-            onChange={(e) => {
-              setGratitude(e.target.value)
-              setDirty(true)
-            }}
-          />
-          <textarea
-            className="input min-h-16"
-            placeholder="Worry dump — exam expressive writing empties working memory"
-            value={worryDump}
-            onChange={(e) => {
-              setWorryDump(e.target.value)
-              setDirty(true)
-            }}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              className="btn-ghost text-xs"
-              onClick={() => aiCoach.mutate()}
-              disabled={aiCoach.isPending}
-            >
-              <Bot className="h-4 w-4" />{' '}
-              {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
-            </button>
-            <div className="flex flex-wrap items-center gap-2">
-              {canDeleteDay(entryForFormDate) && deleteStage === 'idle' && (
-                <button
-                  type="button"
-                  className="btn-ghost text-xs"
-                  onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'ask'))}
-                >
-                  <Trash2 className="h-4 w-4" /> Delete entry
-                </button>
-              )}
-              <button
-                className="btn"
-                onClick={() => save.mutate(formDate)}
-                disabled={save.isPending}
-              >
-                Save entry
-              </button>
-            </div>
-          </div>
-
-          {(deleteStage === 'confirming' || deleteStage === 'deleting') && (
-            <div
-              role="alert"
-              className="space-y-2 rounded-lg border border-danger-strong/40 bg-danger-soft p-3 text-sm text-status-warning-text"
-            >
-              <p>{deleteConfirmCopy(formDate, today)}</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="btn-ghost text-xs"
-                  disabled={deleteStage === 'deleting'}
-                  onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'cancel'))}
-                >
-                  Keep it
-                </button>
-                <button
-                  type="button"
-                  className="btn text-xs"
-                  disabled={deleteDay.isPending}
-                  onClick={() => {
-                    setDeleteStage((stage) => nextDeleteStage(stage, 'confirm'))
-                    deleteDay.mutate(formDate)
-                  }}
-                >
-                  {deleteDay.isPending ? 'Deleting…' : `Delete ${formDate}`}
-                </button>
+                <p>{deleteConfirmCopy(formDate, today)}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn-ghost text-xs"
+                    disabled={deleteStage === 'deleting'}
+                    onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'cancel'))}
+                  >
+                    Keep it
+                  </button>
+                  <button
+                    type="button"
+                    className="btn text-xs"
+                    disabled={deleteDay.isPending}
+                    onClick={() => {
+                      setDeleteStage((stage) => nextDeleteStage(stage, 'confirm'))
+                      deleteDay.mutate(formDate)
+                    }}
+                  >
+                    {deleteDay.isPending ? 'Deleting…' : `Delete ${formDate}`}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {aiResult && (
-            <div
-              className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-ac-text' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
-            >
-              <Sparkles className="me-2 inline h-4 w-4" />
-              {aiResult.text}
-            </div>
-          )}
-        </div>
+            {aiResult && (
+              <div
+                className={`rounded-lg border p-3 text-sm ${aiResult.ok ? 'border-indigo-500/40 bg-indigo-500/10 text-ac-text' : 'border-amber-500/40 bg-amber-500/5 text-status-warning-text'}`}
+              >
+                <Sparkles className="me-2 inline h-4 w-4" />
+                {aiResult.text}
+              </div>
+            )}
+          </div>
+        )
+      ) : weekly.isError ? (
+        <LocalizedLoadFailure
+          error={weekly.error}
+          what={t('failure.what.weeklyReview')}
+          onRetry={() => void weekly.refetch()}
+        />
       ) : (
         <>
           {/* week calendar */}
           <div className="panel space-y-2">
             <p className="label">This week</p>
             <div className="grid grid-cols-7 gap-1 text-center">
-              {weekly.data?.days.map((d) => (
+              {(weekly.data?.days ?? []).map((d) => (
                 <div
                   key={d.date}
                   className={`rounded-lg p-2 ${d.date === today ? 'bg-indigo-600/15' : ''}`}
@@ -626,44 +649,55 @@ function JournalPageInner() {
             <KeyMetricRow
               columns={3}
               metrics={[
-                { label: 'Reviews', value: String(weekly.data?.totals.reviews ?? 0) },
-                { label: 'XP', value: String(weekly.data?.totals.xp ?? 0) },
-                { label: 'Focus min', value: String(weekly.data?.totals.focusMinutes ?? 0) },
-                { label: 'Habits', value: String(weekly.data?.totals.habitsDone ?? 0) },
+                { label: 'Reviews', value: String(weekly.data?.totals?.reviews ?? 0) },
+                { label: 'XP', value: String(weekly.data?.totals?.xp ?? 0) },
+                { label: 'Focus min', value: String(weekly.data?.totals?.focusMinutes ?? 0) },
+                { label: 'Habits', value: String(weekly.data?.totals?.habitsDone ?? 0) },
                 {
                   label: 'Mood avg',
                   value: weekly.data?.moodAvg != null ? String(weekly.data.moodAvg) : '—',
                 },
               ]}
             />
-            <ul className="space-y-2">
-              {/* One answerable prompt per row: the answer is stored against this week and this
+            {/* The rows below are seeded from a read, so they wait for it. Drawn before the read
+                answers, every box opens blank over an answer that exists, and the blur that follows
+                saves the blankness back over it. */}
+            {reflections.isError ? (
+              <LocalizedLoadFailure
+                error={reflections.error}
+                what={t('failure.what.reflectionAnswers')}
+                onRetry={() => void reflections.refetch()}
+              />
+            ) : reflections.data === undefined ? null : (
+              <ul className="space-y-2">
+                {/* One answerable prompt per row: the answer is stored against this week and this
                   prompt, so it never mixes into the day's other writing (JRA-602). */}
-              {(weekly.data?.prompts ?? []).map((p, i) => {
-                const stored = answersByPrompt.get(i)
-                return (
-                  <li key={`${weekly.data?.weekStart ?? weekStart}:${i}`} className="space-y-1.5">
-                    <p
-                      dir="auto"
-                      className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
-                    >
-                      {p}
-                    </p>
-                    <textarea
-                      dir="auto"
-                      className="input min-h-16 text-sm"
-                      placeholder="Your answer — leave it empty to skip this prompt"
-                      defaultValue={stored?.answer ?? ''}
-                      onBlur={(e) => {
-                        const answer = e.target.value
-                        if (answer === (stored?.answer ?? '')) return
-                        saveAnswer.mutate({ promptIndex: i, promptText: p, answer })
-                      }}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
+                {(weekly.data?.prompts ?? []).map((p, i) => {
+                  const stored = answersByPrompt.get(i)
+                  return (
+                    <li key={`${weekly.data?.weekStart ?? weekStart}:${i}`} className="space-y-1.5">
+                      <p
+                        dir="auto"
+                        className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+                      >
+                        {p}
+                      </p>
+                      <textarea
+                        dir="auto"
+                        className="input min-h-16 text-sm"
+                        placeholder="Your answer — leave it empty to skip this prompt"
+                        defaultValue={stored?.answer ?? ''}
+                        onBlur={(e) => {
+                          const answer = e.target.value
+                          if (answer === (stored?.answer ?? '')) return
+                          saveAnswer.mutate({ promptIndex: i, promptText: p, answer })
+                        }}
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
             {saveAnswer.isError && (
               <p role="alert" className="text-xs text-status-warning-text">
                 Could not save that answer. It stays in the box — try again.

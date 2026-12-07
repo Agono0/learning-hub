@@ -233,15 +233,21 @@ export const SURFACE_NOTES = {
   },
   'settings.resetMagnet': {
     purpose: 'confirm interaction',
-    cue: 'content-in-place',
+    cue: 'pressed-state',
     note: 'Magnet.tsx: the section Reset button leans a few pixels toward a pointer that comes close and springs back; the wrapper is inline-flex so the header does not reflow, and it does not lean at all under reduced motion.',
     implementedIn: 'src/components/reactbits/Magnet/Magnet.tsx',
   },
   'settings.readingTypography': {
     purpose: 'confirm interaction',
-    cue: 'pressed-state',
-    note: 'ReadingTypographyStudio.tsx: the selected pill morphs between the choices of one control (layoutId, duration.micro), the shared hint line crossfades, and the sample settles once per change rather than on every render.',
+    cue: 'position-change',
+    note: 'ReadingTypographyStudio.tsx: the sample card arrives once (Magic UI BlurFade), its heading rises word by word once (React Bits SplitText), the chosen pill morphs between the choices of one control (layoutId, duration.micro), the hint line crossfades under the control under the pointer or focus, and the sample settles once per change rather than on every render. No pointer-following light: the sample is the thing being read.',
     implementedIn: 'src/components/settings/ReadingTypographyStudio.tsx',
+  },
+  'settings.readingSizeStepper': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'ReadingTypographyStudio.tsx: the text-size percentage rolls from one step to the next (Motion Primitives SlidingNumber, adapted), and the two step buttons take the kit press treatment; under reduced motion the number swaps instantly.',
+    implementedIn: 'src/components/motion-primitives/sliding-number.tsx',
   },
   'settings.shortcuts': {
     purpose: 'static',
@@ -1027,6 +1033,12 @@ export const SURFACE_NOTES = {
     note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
     implementedIn: 'app/tasks/tags/page.tsx (no entrance)',
   },
+  'templates.page': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'Entrance for app/templates/page.tsx: the studio settles in once on arrival, the same shape the other studio routes use. Opacity and a short rise only, instant under reduced motion.',
+    implementedIn: 'app/templates/page.tsx',
+  },
   'tutor.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
@@ -1426,18 +1438,17 @@ export const SURFACE_NOTES = {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
     note: 'The one entrance: Magic UI BlurFade (unmodified) behind a thin Reveal that renders plain children under stillness. Used on the access overview cards, staggered 70ms, never on body copy.',
-    implementedIn: 'apps/web/src/components/ui/reveal.tsx',
+    implementedIn: 'src/components/ui/reveal.tsx',
   },
   'settings.unsaved-mark': {
-    purpose: 'confirm interaction',
-    cue: 'content-in-place',
+    purpose: 'static',
     note: 'React Bits Status Mark beside the unsaved-changes sentence: the ring carries saved/pending state so the sentence is not the only signal. Static surface; the glyph morphs in place and rests on its final frame under reduced motion.',
-    implementedIn: 'apps/web/src/components/settings/UnsavedChanges.tsx',
+    implementedIn: 'src/components/settings/UnsavedChanges.tsx',
   },
   'notifications.arriving-row': {
     purpose: 'confirm interaction',
     cue: 'content-in-place',
     note: 'A row in the notification history that arrived while the panel was open: Magic UI BlurFade through Reveal, once, on that row only. Rows already on screen when the panel first painted render plain (useArrivals), so a refetch never re-animates the list; instant under reduced motion.',
-    implementedIn: 'apps/web/src/components/NotificationCenter.tsx',
+    implementedIn: 'src/components/NotificationCenter.tsx',
   },
 } as const satisfies Record<MotionSurfaceId, MotionSurfaceNote>

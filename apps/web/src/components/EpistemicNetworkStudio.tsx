@@ -416,7 +416,7 @@ export function EpistemicNetworkStudio() {
       <div className="flex flex-wrap gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
         <button
           onClick={() => setActiveTab('discourse')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'discourse'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -427,9 +427,9 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('network')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'network'
-              ? 'bg-emerald-600 text-white shadow-xs'
+              ? 'bg-emerald-700 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
           }`}
         >
@@ -438,7 +438,7 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('space')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'space'
               ? 'bg-violet-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -449,9 +449,9 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('gaps')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'gaps'
-              ? 'bg-amber-600 text-white shadow-xs'
+              ? 'bg-amber-700 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
           }`}
         >
@@ -509,7 +509,7 @@ export function EpistemicNetworkStudio() {
                           return (
                             <span
                               key={cId}
-                              className="px-2 py-0.5 rounded-full text-10 font-semibold text-white"
+                              className="px-2 py-0.5 rounded-full text-10 font-semibold text-on-fill"
                               style={{ backgroundColor: code?.color || '#4f46e5' }}
                             >
                               {code?.label || cId}

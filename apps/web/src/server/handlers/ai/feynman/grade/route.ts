@@ -18,6 +18,7 @@ import { feynmanGradeSchema } from '@learning-hub/core/ai/transport'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 import { buildFeynmanTranscript } from './transcript'
 
 const feynmanPostSchema = z.object({
@@ -26,7 +27,8 @@ const feynmanPostSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, feynmanPostSchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })
@@ -103,12 +105,20 @@ export const POST = withRoute(async (req: Request) => {
     // gap-cards from the grader's suggestions
     let deckId = body.deckId ?? null
     if (!deckId) {
-      const [deck] = await db.select().from(decks).where(eq(decks.name, 'Teach-backs')).limit(1)
+      const [deck] = await db
+        .select()
+        .from(decks)
+        .where(and(eq(decks.name, 'Teach-backs'), sameDeckWorkspace(principal.workspaceId)))
+        .limit(1)
       if (deck) deckId = deck.id
       else {
         const [created] = await db
           .insert(decks)
-          .values({ name: 'Teach-backs', description: 'Cards born from Feynman grading' })
+          .values({
+            workspaceId: principal.workspaceId,
+            name: 'Teach-backs',
+            description: 'Cards born from Feynman grading',
+          })
           .returning()
         deckId = created!.id
       }

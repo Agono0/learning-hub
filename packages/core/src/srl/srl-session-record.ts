@@ -9,7 +9,6 @@
  * Scale: every score here is 0..1, the engine's own scale. `srlEvaluateInputSchema` is 0..10, so
  * `srlEvaluateToUnitScores` is the one documented conversion between the two.
  */
-import { z } from 'zod'
 import {
   calculateGoalAttainmentScale,
   calculateSRLMaturityIndex,
@@ -18,27 +17,133 @@ import {
   type SrlEvaluateInput,
 } from './self-regulated-learning-engine'
 
-const unit = z.number().finite().min(0).max(1)
+const UNIT_MIN = 0
+const UNIT_MAX = 1
+const CHALLENGE_ID_MAX = 80
+const CHALLENGE_ID = /^[A-Za-z0-9_.:-]+$/
+
+/** One validation problem: the field, and what is wrong with it. */
+export interface SrlSessionIssue {
+  path: (string | number)[]
+  message: string
+}
 
 /** What a client may send for one finished SRL cycle. */
-export const srlSessionInputSchema = z.object({
-  forethoughtScore: unit,
-  volitionalScore: unit,
-  attributionScore: unit,
+export interface SrlSessionInput {
+  forethoughtScore: number
+  volitionalScore: number
+  attributionScore: number
   /** The learner's own rating of how the cycle went, 0..1. */
-  selfEvaluationScore: unit,
+  selfEvaluationScore: number
   /** Whether the causal attribution chosen was the adaptive one for the scenario. */
-  accurateAttribution: z.boolean(),
+  accurateAttribution: boolean
   /** A calibrated challenge id from `CALIBRATED_SRL_CHALLENGES`, when the cycle used one. */
-  challengeId: z
-    .string()
-    .trim()
-    .min(1)
-    .max(80)
-    .regex(/^[A-Za-z0-9_.:-]+$/)
-    .optional(),
-})
-export type SrlSessionInput = z.infer<typeof srlSessionInputSchema>
+  challengeId?: string
+}
+
+const UNIT_FIELDS = [
+  'forethoughtScore',
+  'volitionalScore',
+  'attributionScore',
+  'selfEvaluationScore',
+] as const
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/**
+ * Validate one finished cycle. A score is a finite number from 0 to 1; `challengeId` is trimmed
+ * before it is measured, so a padded id is stored trimmed rather than rejected.
+ */
+export function validateSrlSessionInput(
+  raw: unknown,
+): { data: SrlSessionInput } | { issues: SrlSessionIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: 'Expected an object' }] }
+  }
+  const issues: SrlSessionIssue[] = []
+  const scores: Record<string, number> = {}
+  for (const field of UNIT_FIELDS) {
+    const value = raw[field]
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push({ path: [field], message: 'Expected a finite number' })
+      continue
+    }
+    if (value < UNIT_MIN) {
+      issues.push({ path: [field], message: `Number must be greater than or equal to ${UNIT_MIN}` })
+      continue
+    }
+    if (value > UNIT_MAX) {
+      issues.push({ path: [field], message: `Number must be less than or equal to ${UNIT_MAX}` })
+      continue
+    }
+    scores[field] = value
+  }
+  if (typeof raw.accurateAttribution !== 'boolean') {
+    issues.push({ path: ['accurateAttribution'], message: 'Expected a boolean' })
+  }
+  let challengeId: string | undefined
+  if (raw.challengeId !== undefined) {
+    if (typeof raw.challengeId !== 'string') {
+      issues.push({ path: ['challengeId'], message: 'Expected a string' })
+    } else {
+      const trimmed = raw.challengeId.trim()
+      if (trimmed.length < 1) {
+        issues.push({
+          path: ['challengeId'],
+          message: 'String must contain at least 1 character(s)',
+        })
+      } else if (trimmed.length > CHALLENGE_ID_MAX) {
+        issues.push({
+          path: ['challengeId'],
+          message: 'String must contain at most 80 character(s)',
+        })
+      } else if (!CHALLENGE_ID.test(trimmed)) {
+        issues.push({ path: ['challengeId'], message: 'Invalid characters in challenge id' })
+      } else {
+        challengeId = trimmed
+      }
+    }
+  }
+  if (issues.length > 0) return { issues }
+  const data: SrlSessionInput = {
+    forethoughtScore: scores.forethoughtScore,
+    volitionalScore: scores.volitionalScore,
+    attributionScore: scores.attributionScore,
+    selfEvaluationScore: scores.selfEvaluationScore,
+    accurateAttribution: raw.accurateAttribution as boolean,
+  }
+  if (challengeId !== undefined) data.challengeId = challengeId
+  return { data }
+}
+
+/**
+ * The shape the callers already use. `readJson` asks a schema for `safeParse` and reads `success`,
+ * `data` and the issues; `parse` throws. A plain validator satisfies that, so a body schema can stop
+ * being zod without the handler changing.
+ */
+export const srlSessionInputSchema = {
+  safeParse(
+    raw: unknown,
+  ):
+    | { success: true; data: SrlSessionInput }
+    | { success: false; error: { issues: readonly SrlSessionIssue[] } } {
+    const parsed = validateSrlSessionInput(raw)
+    if ('issues' in parsed) return { success: false, error: { issues: parsed.issues } }
+    return { success: true, data: parsed.data }
+  },
+  parse(raw: unknown): SrlSessionInput {
+    const parsed = validateSrlSessionInput(raw)
+    if ('issues' in parsed) {
+      const first = parsed.issues[0]
+      throw new Error(
+        `Invalid SRL session at ${first.path.join('.') || '<root>'}: ${first.message}`,
+      )
+    }
+    return parsed.data
+  },
+}
 
 /** The values the server derives and stores next to the inputs. */
 export interface SrlSessionDerived {

@@ -14,15 +14,19 @@ import { Activity, Battery, Waves, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { type FlowStateEvaluation } from '@learning-hub/core/flow'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import '@/ui/lane-catalogs/subsets/src-components--s54-hud-keys'
 
 export interface FlowStatePanelProps {
   /** Minutes elapsed in the current focus block (from the page timer) */
   elapsedMinutes?: number
   /** Accuracy of the last review stretch, when known (0–1). The slider starts here, and the card
-   * says the value came from the slider, not from a measurement. */
+   * says the value came from the slider, not from a measurement. Left out when nothing was graded:
+   * the card then opens in its "nothing measured" state rather than on an invented percentage. */
   accuracy?: number
   className?: string
 }
@@ -40,19 +44,27 @@ const ZONE_TONE: Record<string, string> = {
  * user rates their last block — both flows hit the same endpoint the engine
  * documents, so the panel adds zero new server surface.
  */
-export function FlowStatePanel({
-  elapsedMinutes = 0,
-  accuracy = 0.85,
-  className,
-}: FlowStatePanelProps) {
-  const [minutes, setMinutes] = useState(Math.max(1, Math.round(elapsedMinutes)))
-  const [lastAccuracy, setLastAccuracy] = useState(Math.round(accuracy * 100))
+export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: FlowStatePanelProps) {
+  const { t, has } = useAppTranslator()
+  // #2258: no default percentage and no minimum of one minute. Both used to be invented here, so a
+  // freshly opened card printed "1 min / 85%" and a zone before anything had been graded. Both now
+  // start unstated and the card says so.
+  const [minutes, setMinutes] = useState(elapsedMinutes > 0 ? Math.round(elapsedMinutes) : 0)
+  const [lastAccuracy, setLastAccuracy] = useState<number | null>(
+    accuracy == null ? null : Math.round(accuracy * 100),
+  )
+
+  /** Both values are the person's own statement; the GET is not sent until both are stated. */
+  const measured = minutes > 0 && lastAccuracy !== null
+  /** One ratio for both requests, so the POST cannot divide a null the GET already guarded. */
+  const accuracyRatio = (lastAccuracy ?? 0) / 100
 
   const current = useQuery({
-    queryKey: ['cognitive-flow-state', minutes],
+    queryKey: ['cognitive-flow-state', minutes, lastAccuracy],
+    enabled: measured,
     queryFn: () =>
       apiGet<{ ok: boolean; flow: FlowStateEvaluation }>(
-        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${lastAccuracy / 100}`,
+        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${accuracyRatio}`,
       ),
   })
 
@@ -60,7 +72,7 @@ export function FlowStatePanel({
     onError: (err) => reportWriteFailure(err, 'your focus state'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
-        accuracy: lastAccuracy / 100,
+        accuracy: accuracyRatio,
         elapsedFocusMinutes: minutes,
         subjectiveStrain: input.strain,
       }),
@@ -68,78 +80,103 @@ export function FlowStatePanel({
 
   const flow = gradeMutation.data?.flow ?? current.data?.flow
 
+  /**
+   * The sentence the reader gets. Core carries the code and an English sentence; the catalog carries
+   * the sentence in the reader's language, and a code no catalog has yet falls back to core's English
+   * rather than printing a key (#6012).
+   */
+  const recommendation = flow
+    ? (() => {
+        const code = flow.recommendationCode.replace(/_/g, '-')
+        const key = `s54.flowstate.recommend.${code}`
+        // The family is written out inside the call as well as into `key`: the surface's subset is
+        // generated from the templates written straight into `t()`, so a key built into a variable
+        // first drops the whole family and every recommendation falls back to core's English.
+        return has(key) ? t(`s54.flowstate.recommend.${code}`) : flow.recommendation
+      })()
+    : ''
+
   return (
     <div className={cx('panel space-y-3', className)} data-testid="flow-state-panel">
       <MotionSurface id="studio.flow-state" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
             <Waves className="h-4 w-4 text-ac-text" />
-            Flow readiness
+            {t('s54.flowstate.title')}
           </h3>
-          {flow && (
+          {measured && flow && (
             <span
               className={cx(
                 'rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize',
                 ZONE_TONE[flow.zone] ?? ZONE_TONE.recovery,
               )}
             >
-              {flow.zone.replace(/_/g, ' ')}
+              {t(`s54.flowstate.zone.${flow.zone}`)}
             </span>
           )}
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-xs">
           <label className="text-tertiary dark:text-faint">
-            Focus minutes this block
+            {t('s54.flowstate.minutes.label')}
             <input
               type="range"
-              min={1}
+              min={0}
               max={90}
               step={1}
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              lang="en" aria-label="Focus minutes"
+              aria-label={t('s54.flowstate.minutes.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
-              {minutes} min
+              {minutes > 0
+                ? t('s54.flowstate.minutes.value', { minutes })
+                : t('s54.flowstate.notStated')}
             </span>
           </label>
           <label className="text-tertiary dark:text-faint">
-            Last stretch accuracy
+            {t('s54.flowstate.accuracy.label')}
             <input
               type="range"
-              min={30}
+              min={0}
               max={100}
               step={5}
-              value={lastAccuracy}
+              value={lastAccuracy ?? 0}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              lang="en" aria-label="Accuracy percent"
+              aria-label={t('s54.flowstate.accuracy.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
-              {lastAccuracy}%
+              {lastAccuracy === null ? t('s54.flowstate.notStated') : `${lastAccuracy}%`}
             </span>
           </label>
         </div>
 
         <p className="text-11 text-tertiary dark:text-faint" data-testid="flow-state-hand-set-note">
-          Based on the values in these sliders, not on measured review data.
+          {t('s54.flowstate.handSet')}
         </p>
 
-        {current.isLoading || gradeMutation.isPending ? (
+        {!measured ? (
+          <p
+            className="text-xs leading-relaxed text-neutral-600 dark:text-secondary"
+            data-testid="flow-state-nothing-measured"
+          >
+            {t('s54.flowstate.nothingMeasured')}
+          </p>
+        ) : current.isLoading || gradeMutation.isPending ? (
           <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
         ) : flow ? (
           <>
             <p className="text-xs leading-relaxed text-neutral-600 dark:text-secondary">
-              {flow.recommendation}
+              {recommendation}
             </p>
             <p className="flex items-center gap-1.5 text-11 text-tertiary dark:text-faint">
               <Activity className="h-3.5 w-3.5" />
-              Ultradian phase:{' '}
-              <strong className="capitalize">
-                {flow.ultradianPhase.replace(/_/g, ' ')}
-              </strong> · {flow.remainingFocusMinutes} min left in block
+              {t('s54.flowstate.phaseLine', {
+                phase: t(`s54.flowstate.phase.${flow.ultradianPhase}`),
+                minutes: flow.remainingFocusMinutes,
+              })}
             </p>
             <div className="flex items-center gap-2">
               <Zap className="h-3.5 w-3.5 text-status-warning-text" />
@@ -152,10 +189,14 @@ export function FlowStatePanel({
               <span className="font-mono text-11 text-tertiary">{Math.round(flow.flowScore)}</span>
             </div>
             <p className="text-11 text-tertiary dark:text-faint">
-              Suggested:{' '}
-              <strong className="capitalize">{flow.suggestedAction.replace(/_/g, ' ')}</strong>
+              {t('s54.flowstate.suggested', {
+                action: t(`s54.flowstate.action.${flow.suggestedAction}`),
+              })}
               {flow.latencyKnown
-                ? ` (challenge–skill ratio ${flow.challengeSkillRatio.toFixed(2)})`
+                ? t('s54.flowstate.ratio', { ratio: formatAppNumber(flow.challengeSkillRatio, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }) })
                 : null}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
@@ -165,17 +206,17 @@ export function FlowStatePanel({
                   type="button"
                   onClick={() => gradeMutation.mutate({ strain })}
                   aria-pressed={false}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-indigo-400 dark:border-(--hub-border) dark:text-secondary"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-indigo-400 dark:border-(--hub-border) dark:text-secondary [@media(pointer:coarse)]:min-h-11"
                 >
                   <Battery className="h-3.5 w-3.5" />
-                  Grade strain {strain}/5
+                  {t('s54.flowstate.strain', { strain })}
                 </button>
               ))}
             </div>
           </>
         ) : current.isError ? (
-          <p className="text-xs text-danger-text dark:text-danger-text">
-            Flow assessment failed to load — check the connection and retry.
+          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+            {t('s54.flowstate.failed')}
           </p>
         ) : null}
       </MotionSurface>

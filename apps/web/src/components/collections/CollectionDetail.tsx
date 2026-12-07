@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, FileText, GripVertical, Plus, Trash2, Users } from 'lucide-react'
 import { COLLECTION_LIMITS } from '@learning-hub/core/knowledge/collections'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -23,7 +24,7 @@ import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './collections-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface ItemRow {
   id: string
@@ -60,7 +61,7 @@ interface ShareRow {
 const WORKSPACE_KEY = 'pages-active-workspace'
 
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null
@@ -75,7 +76,8 @@ export function CollectionDetail({ id }: { id: string }) {
   const [data, setData] = useState<CollectionDetailResponse | null>(null)
   const [pages, setPages] = useState<PageOption[]>([])
   const [shares, setShares] = useState<ShareRow[]>([])
-  const [error, setError] = useState<string | null>(null)
+  // Only the read sets this: the retry was already here, the sentence was a write's (#3953).
+  const [error, setError] = useState<unknown>(null)
   const [reload, setReload] = useState(0)
   const refresh = useCallback(() => setReload((n) => n + 1), [])
 
@@ -111,7 +113,7 @@ export function CollectionDetail({ id }: { id: string }) {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'failure.what.change'))
+        setError(err)
       })
     return () => {
       alive = false
@@ -196,12 +198,7 @@ export function CollectionDetail({ id }: { id: string }) {
   if (error) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        <Callout tone="danger">
-          {t('collections.error')}
-          <button type="button" onClick={refresh} className="ms-2 font-medium underline">
-            {t('collections.retry')}
-          </button>
-        </Callout>
+        <LoadFailure error={error} what={t('collections.title')} onRetry={refresh} />
       </div>
     )
   }

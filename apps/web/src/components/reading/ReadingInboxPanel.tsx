@@ -12,6 +12,7 @@
  * CLI run, and nothing is fetched during an import (RWF-011 rule 5).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { BookMarked, Check, ExternalLink, FolderDown, Trash2, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -52,7 +53,8 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
   const { t } = useReadingTranslator()
   const [items, setItems] = useState<ReadingQueueItem[]>([])
   const [counts, setCounts] = useState<ReasonCounts | null>(null)
-  const [state, setState] = useState<'empty' | 'read' | 'waiting'>('empty')
+  const [state, setState] = useState<'empty' | 'read' | 'waiting' | 'failed'>('empty')
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [filter, setFilter] = useState<Filter>('all')
   const [note, setNote] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -65,10 +67,14 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
       setItems(sortReadingQueue(res.items))
       setCounts(res.counts)
       setState(res.state)
-    } catch {
+      setLoadError(null)
+    } catch (error) {
+      // A request that failed is not a queue with nothing in it: saying "nothing saved yet" here
+      // would claim something about the person's reading that the failed read never established.
       setItems([])
       setCounts(null)
-      setState('empty')
+      setLoadError(error)
+      setState('failed')
     }
   }, [])
 
@@ -188,7 +194,15 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
         </p>
       ) : null}
 
-      {state === 'empty' ? (
+      {state === 'failed' ? (
+        <div className="mt-4">
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('l18.inbox.title')}
+            onRetry={() => void load()}
+          />
+        </div>
+      ) : state === 'empty' ? (
         <div className="mt-4 rounded-2xl border border-dashed border-neutral-200 dark:border-(--hub-border) p-4">
           <p className="text-sm font-medium">{t('l18.inbox.empty.title')}</p>
           <p className="mt-1 text-xs text-tertiary">{t('l18.inbox.empty.hint')}</p>
@@ -221,7 +235,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                   }`}
                 >
                   {label}
-                  <span className="rounded-md bg-neutral-200/60 px-1 text-[10px] dark:bg-white/10">
+                  <span className="rounded-md bg-neutral-200/60 px-1 text-10 dark:bg-white/10">
                     {count}
                   </span>
                 </button>
@@ -254,7 +268,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                       item.title
                     )}
                   </p>
-                  <p className="truncate text-[11px] text-tertiary">
+                  <p className="truncate text-11 text-tertiary">
                     {t(reasonLabelKey(item.reason))}
                     {item.folder ? ` · ${t('l18.inbox.folder', { folder: item.folder })}` : ''}
                   </p>
@@ -317,7 +331,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
           {note}
         </p>
       ) : null}
-      <p className="mt-2 text-[11px] text-tertiary">{t('l18.inbox.import.hint')}</p>
+      <p className="mt-2 text-11 text-tertiary">{t('l18.inbox.import.hint')}</p>
     </section>
   )
 }

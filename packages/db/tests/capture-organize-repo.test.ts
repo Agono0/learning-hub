@@ -123,7 +123,12 @@ describe('merge', () => {
     expect(merged.ok).toBe(true)
     if (!merged.ok) return
     expect(merged.value.daysLeft).toBe(30)
-    expect(db.select().from(notes).where(eq(notes.id, merged.value.noteId)).all()).toHaveLength(1)
+    const mergedNote = db.select().from(notes).where(eq(notes.id, merged.value.noteId)).all()[0]
+    expect(mergedNote).toBeDefined()
+    // The row, not the call: a merge that writes an empty note is the defect this guards.
+    expect(mergedNote!.title.trim()).not.toBe('')
+    expect(mergedNote!.content).toContain('alpha body')
+    expect(mergedNote!.content).toContain('beta body')
     for (const id of [a, b]) {
       const row = storedCapture(id)
       expect(row.triageState).toBe(3)

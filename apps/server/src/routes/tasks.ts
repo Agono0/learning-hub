@@ -21,7 +21,7 @@ import {
   reopenTaskItem,
   sumTimeLogs,
   trackTaskTime,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
 import { ApiError, readJson, readQuery, sendJson } from '../http'
 import type { Route } from './shared'
 

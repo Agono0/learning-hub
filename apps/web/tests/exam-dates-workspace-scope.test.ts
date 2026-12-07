@@ -62,10 +62,13 @@ describe('exam date workspace boundary', () => {
     idA = ((await a.json()) as { date: { id: number } }).date.id
     const listA = await DATES.GET(request(sessionA, '/api/exam-dates'))
     const listB = await DATES.GET(request(sessionB, '/api/exam-dates'))
-    expect((await listA.json()).dates.map((date: { title: string }) => date.title)).toContain('Workspace A date')
-    expect((await listA.json()).dates.map((date: { title: string }) => date.title)).not.toContain('Workspace B date')
-    expect((await listB.json()).dates.map((date: { title: string }) => date.title)).toContain('Workspace B date')
-    expect((await listB.json()).dates.map((date: { title: string }) => date.title)).not.toContain('Workspace A date')
+    // A response body reads once; each list is read into a value and both assertions use it.
+    const titlesA = ((await listA.json()) as { dates: { title: string }[] }).dates.map((date) => date.title)
+    const titlesB = ((await listB.json()) as { dates: { title: string }[] }).dates.map((date) => date.title)
+    expect(titlesA).toContain('Workspace A date')
+    expect(titlesA).not.toContain('Workspace B date')
+    expect(titlesB).toContain('Workspace B date')
+    expect(titlesB).not.toContain('Workspace A date')
   })
 
   it('returns not-found and does not mutate another workspace date or reminders', async () => {

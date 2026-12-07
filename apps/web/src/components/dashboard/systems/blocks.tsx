@@ -290,7 +290,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
       <h2 className="px-1 text-13 font-medium text-secondary">
         {c('dash.week.title', 'Your week')}
       </h2>
-      <div className="panel mt-2 flex items-stretch gap-0.5 p-1">
+      <GlassPanel radius={18} className="mt-2 flex items-stretch gap-0.5 p-1">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -307,7 +307,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
             <span className="mt-1 text-10 text-tertiary">{s.sub}</span>
           </Link>
         ))}
-      </div>
+      </GlassPanel>
     </section>
   )
 }
@@ -350,7 +350,7 @@ export function EditButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11"
+      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden />
       {systemControlLabel(c, system)}

@@ -102,6 +102,11 @@ function oneOf<T extends string>(value: string | null, allowed: readonly T[], fa
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
+  // The links panel's mount read: which actions it can offer. It carries no payload, so it is a GET
+  // and the screen never posts a read (#5186).
+  if (url.searchParams.get('action') === 'link-actions') {
+    return json({ actions: listLinkActions() })
+  }
   const device = deviceFromUserAgent(req.headers.get('user-agent') ?? '')
   const locale = localeFromHeader(req.headers.get('accept-language'))
 

@@ -34,6 +34,7 @@ import {
   examQuestionRevisions,
   examQuestions,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface ExamCorpusOptions {
   db?: LearningHubDB
@@ -215,7 +216,7 @@ export function createExamQuestion(
   assertPassageReference(profileId, draft, db)
   const at = nowIso(opts)
   const keyHash = questionKeyHash(draft.payload)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx
       .insert(examQuestions)
       .values({
@@ -250,7 +251,7 @@ export function createExamQuestion(
       })
       .run()
     return toQuestion(row)
-  })
+  }, db)
 }
 
 /**
@@ -274,7 +275,7 @@ export function updateExamQuestion(
   const previous = getExamQuestionRevision(profileId, stableId, current.revision, { db })
   const keyHash = questionKeyHash(draft.payload)
   const keyChange = isKeyChange(previous?.keyHash ?? null, keyHash)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const nextRevision = current.revision + 1
     const row = tx
       .update(examQuestions)
@@ -308,7 +309,7 @@ export function updateExamQuestion(
       })
       .run()
     return toQuestion(row)
-  })
+  }, db)
 }
 
 /**
@@ -374,7 +375,7 @@ export function publishExamCorpus(
 ): ExamVersionCorpus | null {
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const profile = tx.select().from(examProfiles).where(eq(examProfiles.id, profileId)).get()
     if (!profile) return null
     const live = tx
@@ -422,7 +423,7 @@ export function publishExamCorpus(
       })
       .run()
     return { version: nextVersion, questions, passages, changelog: line, createdAt: at }
-  })
+  }, db)
 }
 
 /** The corpus frozen into one stored version, or null when it does not exist. */

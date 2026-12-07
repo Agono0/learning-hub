@@ -44,6 +44,12 @@ export const en: Record<string, string> = {
   'l7.sites.pages.hint':
     'Nothing outside this list is readable, even when a published page links to it.',
   'l7.sites.pages.new': 'pages added since the last publish are not included yet',
+  // The two counts on the page, as counts: the label above is a heading and the sentence below is a
+  // note, so neither could be reused inline without reading "3 Published pages" (#6025).
+  'l7.sites.pages.count':
+    '{count, plural, zero {No published pages} one {# published page} other {# published pages}}',
+  'l7.sites.pages.newCount':
+    '{count, plural, one {# page added since the last publish is not included yet} other {# pages added since the last publish are not included yet}}',
   'l7.sites.tree.hint':
     'A ticked page is readable by anyone with the link. Nothing outside this list is published.',
   'l7.sites.tree.root': 'The first page is always published',
@@ -65,6 +71,13 @@ export const en: Record<string, string> = {
   'l7.sites.stale': 'Out of date',
   'l7.sites.delete.title': 'Delete this site?',
   'l7.sites.delete.body': 'The address stops working and the page tree stays in the workspace.',
+  'l7.sites.delete.failed': 'The site was not deleted. Nothing changed.',
+  'l7.sites.rotate.failed': 'The link was not rotated. The old link still works.',
+  'l7.sites.unpublish.failed': 'The site was not unpublished. It is still public.',
+  'l7.sites.create.failed': 'The site was not created. Nothing changed.',
+  'l7.sites.action.failed': 'That did not run. Nothing changed.',
+  'l7.sites.sheet.failed': 'That did not run',
+  'l7.sites.public.title': 'Published page',
   'l7.sites.not.found': 'This page is not available.',
   'l7.sites.print': 'Print',
   'l7.sites.save': 'Save for offline reading',
@@ -659,6 +672,7 @@ export const en: Record<string, string> = {
     'The stored payload was trimmed after {days} days; only metadata is kept, so it cannot be replayed.',
   'l7.wmg.delivery.test': 'test',
   'l7.wmg.error': 'Something went wrong. Try again.',
+  'l7.wmg.retry': 'Try again',
   'l7.forms.publish.action': 'Publish form',
   'l7.forms.publish.close.action': 'Close form',
   'l7.forms.publish.reopen.action': 'Reopen form',
@@ -718,6 +732,10 @@ export const en: Record<string, string> = {
   'l7.admin.common.noSeat':
     'Your account holds no seat in this workspace, so nothing here can be changed.',
   'l7.admin.common.membersRefused': "Your role cannot read this workspace's member list.",
+  // A seat that can open none of the console's panels is told the screen is not for them, rather
+  // than shown a picker over an empty body.
+  'l7.admin.common.notOffered':
+    'This console is not available to your role, so nothing here can be shown.',
   'l7.admin.common.noWorkspace.title': 'No workspace yet',
   'l7.admin.common.noWorkspace.body':
     'Create a workspace first, then its members and limits appear here.',

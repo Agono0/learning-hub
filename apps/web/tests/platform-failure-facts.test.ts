@@ -102,6 +102,8 @@ describe('failureFacts', () => {
   it('answers the version question against each platform floor', () => {
     expect(versionFloor('android', 33)).toBe(29)
     expect(versionFloor('browser', 120)).toBe(118)
+    expect(versionFloor(null, 33)).toBeNull()
+    expect(versionFloor('android', null)).toBeNull()
     expect(value({ ...base, platform: 'android', version: 29 }, 'version-support')).toBe(
       'Supported. The floor is Android API level 29.',
     )
@@ -116,6 +118,25 @@ describe('failureFacts', () => {
     expect(value({ ...base, platform: 'android', version: 27 }, 'version-support')).toContain(
       'this is the final version for this platform',
     )
+  })
+
+  it('makes no support claim until a platform and a version are set', () => {
+    // The panel opens on this case. It used to open on Android at its own floor, which the rule can
+    // only answer with "supported" - a claim about a device nobody described.
+    expect(value(base, 'version-support')).toBe(
+      'No platform set, so no support claim is made. Reading and export keep working.',
+    )
+    expect(value({ ...base, platform: 'ios' }, 'version-support')).toBe(
+      'No version set for iOS, so no support claim is made. Reading and export keep working.',
+    )
+    const nan = value({ ...base, platform: 'android', version: Number.NaN }, 'version-support')
+    expect(nan).toBe(
+      'No version set for Android, so no support claim is made. Reading and export keep working.',
+    )
+    for (const text of [value(base, 'version-support'), nan]) {
+      expect(text).not.toContain('final version')
+      expect(text).not.toContain('Supported')
+    }
   })
 
   it('never blocks reading or export at end of support', () => {

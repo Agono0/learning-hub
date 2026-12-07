@@ -96,6 +96,17 @@ export const CAPABILITIES = [
   // their own is a product decision, and until it is taken the route refuses them for key callers.
   { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
+  // Database rows get two abilities of their own because a row is not a page: reading a page must
+  // not read a database, and writing a deck must not write one. No scope grants these yet, so a key
+  // is refused every database route until a scope names them. That mapping is a product decision and
+  // is deliberately absent here rather than guessed.
+  { id: 'row.read', area: 'content', label: 'Read database rows' },
+  { id: 'row.write', area: 'content', label: 'Create and edit database rows' },
+  // No scope grants this ability either, and for the reason `ADMIN_ONLY_RESOURCES` in
+  // `core/publicapi/scopes.ts` names `export` among the resources no key may hold at all. The route
+  // that takes a deck or a course out of the app asks it by this name so the refusal is reachable:
+  // `content.read` - which five scopes grant - was the only door that route had.
+  { id: 'content.export', area: 'content', label: 'Take content out of the app as a file' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
@@ -103,6 +114,15 @@ export const CAPABILITIES = [
   { id: 'members.role', area: 'members', label: "Change a member's role" },
   { id: 'members.remove', area: 'members', label: 'Remove a member' },
   { id: 'settings.workspace', area: 'settings', label: 'Change workspace settings' },
+  // API-key webhook access uses independent read, write, secrets, and deliver grants.
+  { id: 'webhooks.read', area: 'settings', label: 'Read webhook endpoints, events and deliveries' },
+  { id: 'webhooks.write', area: 'settings', label: 'Create and update webhook endpoints' },
+  { id: 'webhooks.secrets', area: 'settings', label: 'Rotate webhook secrets' },
+  {
+    id: 'webhooks.deliver',
+    area: 'settings',
+    label: 'Replay webhook deliveries and test inbound webhooks',
+  },
   { id: 'settings.roles', area: 'settings', label: 'Create and edit custom roles' },
   { id: 'settings.domains', area: 'settings', label: 'Manage join domains' },
   { id: 'audit.read', area: 'settings', label: 'Read and export the audit log' },
@@ -170,13 +190,15 @@ export const CAPABILITIES = [
   // `content` beside the reading siblings for the same reason they do: syncing a deck is content
   // work, not a new kind of power.
   { id: 'anki.sync', area: 'content' },
+  // Journal privacy changes who may read the owner's journal, so no API-key scope grants it.
+  // Journal privacy changes who may read the owner's journal; this is the deliberate fail-closed key boundary.
+  { id: 'journal.privacy', area: 'content' },
   // Five more names a route asked for through a local constant rather than a literal, so they were
   // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
   // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
   // the name is one the catalog knows, which is what typing the option requires.
   { id: 'cognitive.metacognition', area: 'content' },
   { id: 'devices.pair', area: 'settings' },
-  { id: 'journal.privacy', area: 'content' },
   { id: 'platform.intake', area: 'settings' },
   { id: 'tutor.practice', area: 'content' },
   // None of those six carries a label, and that is the point: no person is asked to grant
@@ -190,6 +212,29 @@ export const CAPABILITIES = [
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
+  // The ten below are ids a handler asks for that the catalog did not declare (#2736): every
+  // `capability:` argument in a route was scanned, and each of these is a live string at a call
+  // site, not a typo. The rest of that scan's findings are already declared above, so they are
+  // not repeated here. No scope in `SCOPE_CAPABILITIES` translates to any of these, so a key
+  // holds none of them today: the owner's wildcard does.
+  { id: 'capture.sources', area: 'content', label: 'Connect and manage capture sources' },
+  { id: 'collab.read', area: 'content', label: 'Follow a page someone else is editing live' },
+  {
+    id: 'courses.accommodations.manage',
+    area: 'content',
+    label: 'Manage learner accommodations on a course',
+  },
+  { id: 'courses.bank.manage', area: 'content', label: 'Create and edit question banks' },
+  { id: 'courses.extensions.manage', area: 'content', label: 'Manage course extensions' },
+  { id: 'courses.lifecycle.manage', area: 'content', label: 'Create, publish and retire courses' },
+  { id: 'courses.log.read', area: 'content', label: 'Read a course change log' },
+  { id: 'courses.teaching.manage', area: 'content', label: 'Manage who teaches a course' },
+  { id: 'link-index.manage', area: 'content', label: 'Run and read the link-index diagnostics' },
+  {
+    id: 'reading.write',
+    area: 'content',
+    label: 'Write reader documents: bookmarks, outline and progress',
+  },
   // The vault is the user's own secret store, and the sign-in sessions are the user's own
   // sessions: neither is workspace content, and neither belongs to a key. They are ordinary
   // capabilities, held by every built-in role because a member must be able to open their own
@@ -201,8 +246,10 @@ export const CAPABILITIES = [
   // Quarantine is a staff decision about someone else's content, so it rides with admin and the
   // owner only; no scope grants it and a key is refused.
   { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
+  // AI calls can send private text to a configured provider and spend the owner's credit. A key
+  // needs an explicit `ai:invoke` scope; neither content reads nor writes imply it.
+  { id: 'ai:invoke', area: 'content', label: 'Run AI features and use your AI credit' },
 ] as const satisfies readonly CapabilityDef[]
-
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
@@ -231,6 +278,7 @@ export const ROUTE_CAPABILITIES = {
   vaultWrite: 'vault.write',
   sessionManage: 'session.manage',
   securityStaff: 'security.staff',
+  aiInvoke: 'ai:invoke',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -241,11 +289,18 @@ export const ROUTE_CAPABILITIES = {
  * viewer whose powers - the ones the route itself would answer with - include its capability.
  * Before this table the nav offered Members, Roles and the audit log to every seat, and a viewer
  * without the power clicked into a refusal.
+ *
+ * `/workspace-admin` is here for the console's OWN first read, not for a panel: the page opens by
+ * asking `GET /api/admin/workspaces` for the workspace to point its panels at, and that route asks
+ * `audit.read`. A seat without it landed on the generic "That did not load" callout with a Try
+ * again button that could never succeed, so the entry is offered to the seats the page can open
+ * for. The panel table below still decides which panels that page then draws (#4439).
  */
 export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>> = {
   '/workspace-members': 'members.read',
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
+  '/workspace-admin': 'audit.read',
 }
 
 /**
@@ -304,7 +359,9 @@ const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c
  * A moderation decision can hide or remove someone else's work, so it must never arrive with a
  * role: a new workspace member, or a role edit, would otherwise hand it out silently. These
  * capabilities therefore default to nobody, and the only way to hold one is a row in its allowlist
- * (for moderation, `marketplace_moderators`). Removing the row takes it back.
+ * (for moderation, `marketplace_moderators`). These are not in any built-in role. `ai:invoke` and
+ * webhook capabilities are ordinary role capabilities, but an API key still needs its explicit
+ * matching scope because key scopes are intersected with the holder's seat.
  */
 export const ALLOWLIST_ONLY_CAPABILITIES = [
   'marketplace.moderate',
@@ -337,6 +394,44 @@ export type BuiltinRole = (typeof BUILTIN_ROLES)[number]
 
 const ALL: readonly CapabilityId[] = CAPABILITIES.map((c) => c.id)
 
+/**
+ * Capabilities the catalog declares and no built-in role below `owner` holds yet (#2736, #5052).
+ *
+ * These are the ids handlers already ask for. They were absent from the catalog, so the only answer
+ * that ever reached them was the owner's wildcard, and declaring them without this list would hand
+ * every one of them to the admin role, because `admin` is `ALL` minus the danger ids. That is a
+ * permission change, and the change that declared them is a bookkeeping one: the role question -
+ * which of these an admin should hold, which stay owner-only, which want an allowlist - is open and
+ * belongs to AG. The table on #5052 carries the ids, the routes that ask for each, and the question.
+ *
+ * They stay in `owner`, which is where rule 10 requires a declared capability to sit, and out of
+ * every narrower set. Deleting an id from here is the act of granting it.
+ */
+export const UNDECIDED_ROLE_CAPABILITIES = [
+  'anki.sync',
+  'backup.read',
+  'backup.restore',
+  'calendar.feeds',
+  'capture.sources',
+  'collab.read',
+  'courses.accommodations.manage',
+  'courses.bank.manage',
+  'courses.extensions.manage',
+  'courses.lifecycle.manage',
+  'courses.log.read',
+  'courses.teaching.manage',
+  'embeddings.manage',
+  'insights.read',
+  'leagues.remote',
+  'link-index.manage',
+  'online.manage',
+  'push.manage',
+  'reading.write',
+  'settings.read',
+  'settings.write',
+  'social.leaderboard',
+] as const satisfies readonly CapabilityId[]
+
 function caps(...ids: CapabilityId[]): readonly CapabilityId[] {
   return ids
 }
@@ -352,7 +447,10 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     (id) =>
       !isAllowlistOnly(id) &&
       id !== 'danger.transfer-ownership' &&
-      id !== 'danger.delete-workspace',
+      id !== 'danger.delete-workspace' &&
+      // Declared, not yet assigned: see UNDECIDED_ROLE_CAPABILITIES. Keeping them out of this row
+      // is what makes the catalog change a declaration rather than a grant.
+      !(UNDECIDED_ROLE_CAPABILITIES as readonly string[]).includes(id),
   ),
   editor: caps(
     'content.read',
@@ -366,6 +464,14 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.rules',
     'capture.organize',
     'vault.read',
+    // `ai:invoke` is here because the AI routes always asked for `content.edit` first, and
+    // `POST /api/ai/ask` admits a member session (`allowMember: true`): an editor asking about
+    // pages they can open is the behaviour `tests/ai-ask-deny.test.ts` pins. Declaring the
+    // capability and not granting it to the role that could already reach the route would take AI
+    // away from every member while leaving it with `page:write` keys, which carry `content.edit`
+    // and nothing else. The grant keeps member sessions where they were; a key still needs
+    // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
+    'ai:invoke',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "scripts/gen-vendored-index.mjs",
-  "note": "Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid.",
+  "note": "Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid. Each library licence notice is in docs/motion/vendored/NOTICES.md.",
   "lanes": [
     "liquid-glass",
     "motion-foundation"
@@ -44,8 +44,9 @@
       "lane": "liquid-glass",
       "path": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
       "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Micro/StatusMark/StatusMark.tsx",
-      "sha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d",
-      "upstreamSha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d"
+      "sha256": "035241987cdb3e9040f10e4fec021710d8ff5dd497e21354c873b784f92e7f5e",
+      "adapted": true,
+      "adaptedWhy": "writeDash is a useCallback taking (c, p) so the subscription effect does not re-subscribe on every render and the layout effect still re-runs when the radius changes; the geometry arrives as arguments instead of through the ref, which is why the two dependency lists differ from upstream."
     },
     {
       "component": "Text Effect",

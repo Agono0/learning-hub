@@ -226,7 +226,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                     timeMs: elapsedMs(shownAt.current, Date.now()),
                   })
                 }
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               >
                 <XCircle className="h-4 w-4" /> {c('dash.quick.missed', 'Missed')}
               </button>
@@ -239,7 +239,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                     timeMs: elapsedMs(shownAt.current, Date.now()),
                   })
                 }
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               >
                 <CheckCircle2 className="h-4 w-4" /> {c('dash.quick.recalled', 'Recalled')}
               </button>

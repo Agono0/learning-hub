@@ -19,6 +19,7 @@ import {
   type GraphNodeFacts,
 } from '@learning-hub/core/knowledge-graph/filter'
 import { FilterPanel } from '@/components/graph/FilterPanel'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { Groups } from '@/components/graph/Groups'
 import {
   DEFAULT_DISPLAY,
@@ -112,7 +113,7 @@ export function NoteGraphView() {
     void attempt
     let live = true
     setFailed(false)
-    resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
+    resolveWorkspaceId(pagesRequest, readDeviceStorage(WORKSPACE_KEY))
       .then((id) => {
         if (!live) return
         setWorkspaceId(id)

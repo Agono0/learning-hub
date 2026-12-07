@@ -104,7 +104,7 @@ export function normalizeMinTextFloor(value: unknown): number {
 export function resolveTypography(input: TypographyInput): Record<string, string> {
   return {
     '--lh-reading-leading': LEADING[pick(input.readingLeading, READING_LEADING, 'default')],
-    '--lh-reading-measure': MEASURE[pick(input.readingMeasure, READING_MEASURE, 'full')],
+    '--lh-reading-measure': MEASURE[pick(input.readingMeasure, READING_MEASURE, 'normal')],
     '--lh-reading-align': ALIGN[pick(input.readingAlign, READING_ALIGN, 'start')],
     '--lh-letter-spacing': TRACKING[pick(input.letterSpacing, LETTER_SPACING, 'normal')],
     '--lh-para-spacing': PARAGRAPH[pick(input.paragraphSpacing, PARAGRAPH_SPACING, 'default')],

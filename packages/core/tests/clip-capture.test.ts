@@ -78,6 +78,7 @@ import {
   type ClipNode,
   type Destination,
   type QueuedClip,
+  pageDestinationPath,
 } from '../src/capture'
 
 const destination = (id: string, overrides: Partial<Destination> = {}): Destination => ({
@@ -686,5 +687,41 @@ describe('card and cloze drafts', () => {
   it('blocks navigation while unsaved draft text exists', () => {
     expect(mayNavigateAway('draft text')).toBe(false)
     expect(mayNavigateAway('   ')).toBe(true)
+  })
+})
+
+describe('a page destination says where the page lives, not the route every page shares', () => {
+  const pages = [
+    { id: 'root', title: 'Inbox', parentId: null },
+    { id: 'projects', title: 'Projects', parentId: 'root' },
+    { id: 'q4', title: 'Q4 plan', parentId: 'projects' },
+    { id: 'orphan', title: 'Loose note', parentId: 'gone' },
+    { id: 'blank', title: '   ', parentId: 'projects' },
+  ]
+
+  it('names the ancestors, outermost first, and leaves the page itself out of its own path', () => {
+    expect(pageDestinationPath(pages, 'q4')).toBe('Inbox / Projects')
+    expect(pageDestinationPath(pages, 'projects')).toBe('Inbox')
+  })
+
+  it('keeps the generic path for a page at the root, which has no ancestors to name', () => {
+    expect(pageDestinationPath(pages, 'root')).toBe('/pages')
+  })
+
+  it('falls back rather than inventing a path for a parent that is not in the list', () => {
+    expect(pageDestinationPath(pages, 'orphan')).toBe('/pages')
+    expect(pageDestinationPath(pages, 'not-a-page')).toBe('/pages')
+  })
+
+  it('skips a blank ancestor title instead of showing a bare separator', () => {
+    expect(pageDestinationPath(pages, 'blank')).toBe('Inbox / Projects')
+  })
+
+  it('stops on a cycle instead of looping', () => {
+    const loop = [
+      { id: 'a', title: 'A', parentId: 'b' },
+      { id: 'b', title: 'B', parentId: 'a' },
+    ]
+    expect(pageDestinationPath(loop, 'a')).toBe('B')
   })
 })

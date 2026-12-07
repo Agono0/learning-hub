@@ -16,6 +16,11 @@
  * baseline carries the date and the command that produced its number, because a ceiling with no
  * date cannot be told from a stale one - the same reason check-unused-ratchet.mjs records one.
  *
+ * --update rewrites every measured field and carries one forward: `reason`, the sentence saying why
+ * the ceiling sits where it does. A rewrite that dropped it would leave a number nobody can argue
+ * with. Set I18N_DYNAMIC_KEYS_BASELINE to rewrite a different file, which is how the test exercises
+ * this path without touching the repo's baseline.
+ *
  * What it is not: a claim that every counted call is broken. `t(config.label)` where the label is
  * plain English is harmless (an unknown key falls back to itself). The count is the population that
  * the generator cannot see, and the ratchet exists so it only shrinks.
@@ -27,11 +32,13 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findDynamicKeyCalls } from './lib/i18n-key-args.mjs'
+import { nextDynamicKeyBaseline } from './lib/i18n-dynamic-keys-baseline.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const ROOTS = ['apps/web/app', 'apps/web/src', 'packages']
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
-const BASELINE = join(root, 'scripts/i18n-dynamic-keys-baseline.json')
+const BASELINE =
+  process.env.I18N_DYNAMIC_KEYS_BASELINE || join(root, 'scripts/i18n-dynamic-keys-baseline.json')
 const SOURCE = /\.(tsx?|mts)$/
 
 /** Test files do not ship, so they are not part of the surface-catalog question. */
@@ -72,16 +79,20 @@ perFile.sort((a, b) => b.count - a.count)
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
 
 if (process.argv.includes('--update')) {
-  const next = {
-    ceiling: total,
-    measuredAt: new Date().toISOString().slice(0, 10),
-    command: 'node scripts/check-i18n-dynamic-keys.mjs --update',
-    scope: `${ROOTS.join(', ')} (tests, node_modules, .next, dist and coverage excluded)`,
+  const next = nextDynamicKeyBaseline({
+    total,
     byShape,
     filesWithFindings: perFile.length,
-  }
+    previous: baseline,
+    today: new Date().toISOString().slice(0, 10),
+    command: 'node scripts/check-i18n-dynamic-keys.mjs --update',
+    scope: `${ROOTS.join(', ')} (tests, node_modules, .next, dist and coverage excluded)`,
+  })
   writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n')
-  console.log(`dynamic keys: ceiling written at ${total} call(s) in ${perFile.length} file(s)`)
+  console.log(
+    `dynamic keys: ceiling written at ${total} call(s) in ${perFile.length} file(s)` +
+      (next.reason ? '; reason carried forward' : ''),
+  )
   process.exit(0)
 }
 

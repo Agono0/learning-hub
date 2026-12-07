@@ -30,6 +30,8 @@ import {
 import { Badge, Button, Callout, EmptyState, Panel, TextArea, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useReadResult } from '@/lib/read-state'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '../courses-lane-catalogs'
 
 interface AnswerRow {
@@ -409,7 +411,7 @@ function Composer({
   const tooLong = body.length > QUESTION_MAX
   return (
     <form
-      className="space-y-2 rounded-2xl border border-white/10 p-3"
+      className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3"
       onSubmit={(e) => {
         e.preventDefault()
         if (body.trim() === '' || tooLong) return
@@ -459,26 +461,28 @@ function Composer({
   )
 }
 
-function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; courseId: number }) {
+export function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; courseId: number }) {
   const [query, setQuery] = useState('')
-  const [hits, setHits] = useState<SearchHit[] | null>(null)
-  const [mode, setMode] = useState<'fts5' | 'scan'>('fts5')
-  const [busy, setBusy] = useState(false)
+  // A search that failed is not a search that found nothing: the catch used to write `[]`, so a
+  // rejected request drew "no results" for a query that never ran (#2995). `submitted` is the
+  // read's key, and its counter is what makes the same words searchable twice.
+  const [submitted, setSubmitted] = useState<{ q: string; n: number } | null>(null)
+  const search = useReadResult(
+    () =>
+      apiGet<{ hits: SearchHit[]; mode: 'fts5' | 'scan' }>(
+        `/api/curriculum/discussion/search?courseId=${courseId}&q=${encodeURIComponent(submitted?.q ?? '')}`,
+      ),
+    submitted === null ? '' : `${submitted.q}#${submitted.n}`,
+    { enabled: submitted !== null },
+  )
+  const busy = search.state.status === 'loading'
+  const hits = search.state.status === 'ready' ? search.state.data.hits : null
+  const mode = search.state.status === 'ready' ? search.state.data.mode : 'fts5'
 
-  const run = async () => {
-    if (query.trim() === '') return
-    setBusy(true)
-    try {
-      const res = await apiGet<{ hits: SearchHit[]; mode: 'fts5' | 'scan' }>(
-        `/api/curriculum/discussion/search?courseId=${courseId}&q=${encodeURIComponent(query)}`,
-      )
-      setHits(res.hits)
-      setMode(res.mode)
-    } catch {
-      setHits([])
-    } finally {
-      setBusy(false)
-    }
+  const run = () => {
+    const q = query.trim()
+    if (q === '') return
+    setSubmitted((prev) => ({ q, n: (prev?.n ?? 0) + 1 }))
   }
 
   return (
@@ -487,7 +491,7 @@ function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; co
         className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          void run()
+          run()
         }}
       >
         <TextField
@@ -501,13 +505,19 @@ function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; co
         </Button>
       </form>
       <p className="text-xs text-tertiary">{t.t('lmsd.search.delay')}</p>
-      {hits !== null ? (
+      {search.state.status === 'failed' ? (
+        <LocalizedLoadFailure
+          error={search.state.error}
+          what={t.t('lmsd.search.label')}
+          onRetry={search.reload}
+        />
+      ) : hits !== null ? (
         hits.length === 0 ? (
           <p className="text-sm text-faint">{t.t('lmsd.search.empty')}</p>
         ) : (
           <ul className="space-y-2">
             {hits.map((h) => (
-              <li key={h.questionId} className="rounded-xl border border-white/10 p-2">
+              <li key={h.questionId} className="rounded-xl border border-neutral-200 dark:border-white/10 p-2">
                 <p dir="auto" className="text-sm">
                   {h.question}
                 </p>
@@ -560,7 +570,7 @@ function Thread({
   const askerLabel = q.askedBy === 'learner' ? t.t('lmsd.askedBy.learner') : q.askedBy
 
   return (
-    <li className="space-y-2 rounded-2xl border border-white/10 p-3">
+    <li className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-xs text-faint">
           <bdi dir="auto">{askerLabel}</bdi>
@@ -648,7 +658,7 @@ function Thread({
                   <span className="flex min-w-0 flex-wrap items-center gap-1">
                     <select
                       aria-label={t.t('lmsd.action.reason')}
-                      className="min-h-11 min-w-0 max-w-full rounded border border-white/10 bg-transparent px-2 py-1"
+                      className="min-h-11 min-w-0 max-w-full rounded border border-neutral-200 dark:border-white/10 bg-transparent px-2 py-1"
                       value={reason}
                       onChange={(e) => setReason(e.target.value as Reason)}
                     >
@@ -704,7 +714,7 @@ function Thread({
           <span className="flex min-w-0 flex-wrap items-center gap-1">
             <select
               aria-label={t.t('lmsd.action.reason')}
-              className="min-h-11 min-w-0 max-w-full rounded border border-white/10 bg-transparent px-2 py-1"
+              className="min-h-11 min-w-0 max-w-full rounded border border-neutral-200 dark:border-white/10 bg-transparent px-2 py-1"
               value={reason}
               onChange={(e) => setReason(e.target.value as Reason)}
             >
@@ -766,7 +776,7 @@ function ModeratorQueue({
 }) {
   return (
     <section
-      className="space-y-3 rounded-2xl border border-white/10 p-3"
+      className="space-y-3 rounded-2xl border border-neutral-200 dark:border-white/10 p-3"
       data-testid="discussion-moderator"
     >
       <div>

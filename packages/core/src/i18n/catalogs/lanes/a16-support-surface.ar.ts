@@ -111,6 +111,20 @@ export const ar: Record<string, string> = {
   'support.script.quota': 'لا مساحة متاحة للكتابة. حرّر مساحة من إعدادات التطبيق ثم حاول مجدداً.',
   'support.script.noKeyNoCode': 'لا يمكن استعادة المحتوى دون المفتاح. لم تبقَ إلا إعادة الضبط.',
 
+  'support.checklist.locked.0': 'قل إنه ليس عطلاً.',
+  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية.',
+  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة.',
+  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ.',
+  'support.checklist.corrupt.0': 'اسأل عن استعادة أو كتابة انقطعت.',
+  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط.',
+  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق.',
+  'support.checklist.unsupported_version.1': 'لا تعد الضبط.',
+  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً.',
+  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة.',
+  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح.',
+  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين.',
+  'support.checklist.no_key_no_code.0': 'صرّح بأن المحتوى لا يمكن استعادته.',
+  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط.',
   'support.case.title': 'إذا أرسلت ملفاً',
   'support.case.intro': 'لا يصل السجل إلى الدعم إلا كملف ترفقه بقضيتك أنت.',
   'support.case.retention':
@@ -119,6 +133,7 @@ export const ar: Record<string, string> = {
   'support.case.noExcerpt': 'يُحفظ الملف كاملاً. لا يُخزَّن أي مقتطف بجانبه.',
 
   'support.error.load': 'لم يجرِ الفحص الآن. لم يُرسل شيء.',
+  'support.error.copy': 'تعذّر نسخ الفحص. حدّده أعلاه وانسخه بنفسك.',
   'support.bundle.sections': 'الأقسام',
   'support.crash.sample':
     'تستخدم المعاينة حدثاً تجريبياً وسطر مكدّس تجريبياً، حتى ترى ما يفعله المنقّي.',

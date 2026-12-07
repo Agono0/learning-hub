@@ -80,12 +80,7 @@ export interface PrincipalLookup {
   ownerActorId(): string | null
   /** Whether this actor still has an active seat in the workspace (a removed member's key dies). */
   actorOwnsOrBelongs(actorId: string, workspaceId: string | null): boolean
-  /**
-   * What that seat carries: the capabilities the actor's role holds in that workspace, and `['*']`
-   * for the owner. Empty when the actor holds no seat there. A key's reach is its own scopes
-   * bounded by this, which is what makes "a key can never do more than the person who minted it"
-   * true rather than a sentence in a comment (#2861).
-   */
+  /** The holder's seat capabilities, or `['*']` for the install owner. */
   seatCapabilities(actorId: string, workspaceId: string | null): readonly string[]
 }
 
@@ -190,10 +185,15 @@ export function resolvePrincipal(
     if (owner === null) return { ok: false, refusal: 'actor_not_owner' }
     // A session speaks for the actor it belongs to. Until now only the install owner could hold
     // one, which made every other principal unreachable: a member of a page workspace could be
-    // admitted by `principalActive` and still never reach a route. Identity is settled here; what
-    // the actor may DO is not, and must not be: only the owner's own session carries every
-    // capability, and a member's come from their seat in the workspace a route names, checked
-    // route by route (PRM-002 rule 5, PRM-007). Nothing here may widen them.
+    // admitted by `principalActive` and still never reach a route.
+    //
+    // What the actor may DO comes from their seat, and from nothing else: a member's session carries
+    // the capabilities of the seat they hold in the workspace it is pinned to (`seatCapabilities`),
+    // which is the same set the roles screen shows them. It used to carry nothing at all, so a
+    // member route that named a capability refused the member one line after `allowMember` let them
+    // in, and the capability line could never be reached by anyone but the owner (#2860). The owner's
+    // seat is `*`, so an owner's session is unchanged. A route that needs a row still checks the row
+    // (PRM-002 rule 5, PRM-007): this settles what the actor holds, not what this request may touch.
     const isOwner = constantTimeEqual(row.actorId, owner)
     lookup.touchSession(row.id, new Date(nowMs).toISOString())
     return {
@@ -201,7 +201,9 @@ export function resolvePrincipal(
       principal: {
         actorId: row.actorId,
         workspaceId: row.workspaceId ?? null,
-        capabilities: isOwner ? [CAP_ALL] : [],
+        capabilities: isOwner
+          ? [CAP_ALL]
+          : lookup.seatCapabilities(row.actorId, row.workspaceId ?? null),
         isOwner,
         via: 'session',
         sessionId: row.id,
@@ -221,9 +223,10 @@ export function resolvePrincipal(
     // translated through `SCOPE_CAPABILITIES` first. Without that translation a key answered "no"
     // to every capability a route named, and no route could be gated by a scope at all.
     //
-    // The bound is the holder's SEAT, not owner-or-nothing. It used to be `[CAP_ALL]` for the owner
-    // and `[]` for everyone else, so every member's key held nothing and was refused for a scope it
-    // already had, which is #2861. The owner's seat is `*`, so an owner's key is unchanged.
+    // The bound is the holder's SEAT, not owner-or-nothing. The install owner's seat is `*`, so
+    // the scope intersection below lets an owner-issued key use only the capabilities its scopes
+    // translate to. The key itself is never the owner: routes that rely on owner identity must
+    // see `isOwner: false` and keys cannot inherit that identity from their issuer.
     const seat: readonly string[] =
       owner !== null && constantTimeEqual(key.actorId, owner)
         ? [CAP_ALL]
@@ -234,7 +237,7 @@ export function resolvePrincipal(
         actorId: key.actorId,
         workspaceId: key.workspaceId,
         capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), seat),
-        isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
+        isOwner: false,
         via: 'api_key',
         keyId: key.keyId,
       },

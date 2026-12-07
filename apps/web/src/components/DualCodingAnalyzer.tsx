@@ -67,7 +67,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder="Paste the concept text to analyze…"
-        lang="en" aria-label="Text to analyze for dual-coding viability"
+        aria-label="Text to analyze for dual-coding viability"
         className="w-full rounded-xl border border-neutral-300 bg-transparent p-3 text-sm text-neutral-800 dark:border-(--hub-border) dark:text-neutral-100"
       />
       <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-secondary">
@@ -93,7 +93,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           type="button"
           disabled={text.trim().length < 8 || deep.isPending}
           onClick={() => deep.mutate()}
-          className={cx(
+          className={cx('[@media(pointer:coarse)]:min-h-11',
             'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
             text.trim().length >= 8 && !deep.isPending
               ? 'bg-indigo-600 text-white hover:bg-indigo-500'
@@ -141,7 +141,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Recommended modality</span>
-            <span className="font-mono font-bold text-white">{analysis.recommendedModality}</span>
+            <span className="font-mono font-bold text-strong">{analysis.recommendedModality}</span>
           </div>
           <p className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-2 leading-relaxed text-neutral-600 dark:text-secondary">
             {analysis.visualPromptSuggestion}

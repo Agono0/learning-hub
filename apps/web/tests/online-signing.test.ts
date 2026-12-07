@@ -11,8 +11,8 @@ import { OwnerRequest as Request } from './helpers/principal'
 // Synthetic key pair only. No real identity or key store is read.
 let identity: { mode: string; pubKey?: string; privKey?: string; alias: string; userId: string }
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/online', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/online')>()
   return {
     ...actual,
     getOnlineIdentity: () => identity,

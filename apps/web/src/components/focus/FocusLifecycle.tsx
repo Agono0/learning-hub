@@ -60,7 +60,7 @@ import {
 } from '@/lib/focus-notice-decisions'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
   createFocusSessionController,
   type FinishExtra,
@@ -129,6 +129,8 @@ const START_PROBLEM_KEYS: Record<StartProblem, string> = {
 }
 
 interface Props {
+  /** The page's own task state follows the summary's task field (#2256). */
+  onTask?(task: string): void
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
   task: string
@@ -260,6 +262,7 @@ async function endNotesFor(facts: {
 export function FocusLifecycle({
   minutes,
   task,
+  onTask,
   habitId,
   locale,
   legacyRunning,
@@ -452,7 +455,7 @@ export function FocusLifecycle({
   useEffect(() => {
     const show = () => {
       if (document.visibilityState !== 'visible') return
-      const raw = window.localStorage.getItem(AWAY_KEY)
+      const raw = readDeviceStorage(AWAY_KEY)
       if (!raw) return
       const timing = dueNow({
         kind: 'session-end',
@@ -463,7 +466,7 @@ export function FocusLifecycle({
       // Held: keep the note and let the next tick (or the window ending) show it.
       if (timing === 'held') return
       // Read once and remove at once: it is never shown a second time.
-      window.localStorage.removeItem(AWAY_KEY)
+      removeDeviceStorage(AWAY_KEY)
       if (timing === 'dropped') return
       try {
         const saved = JSON.parse(raw) as { minutes?: number }
@@ -1437,6 +1440,7 @@ export function FocusLifecycle({
       <SessionStartSummary
         draft={draft}
         onChange={setDraft}
+        onTask={onTask}
         onStart={begin}
         starting={starting}
         locale={locale}

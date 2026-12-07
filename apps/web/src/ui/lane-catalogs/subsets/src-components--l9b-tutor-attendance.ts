@@ -12,6 +12,13 @@ registerLaneCatalogs({
   "l9b-tutor-attendance": {
     "l9.attend.cancel": "Cancel booking",
     "l9.attend.empty": "No upcoming sessions.",
+    "l9.attend.err.alreadyCancelled": "This booking is already cancelled.",
+    "l9.attend.err.alreadyStarted": "The session has already started, so it cannot be cancelled.",
+    "l9.attend.err.cancelled": "This session was cancelled.",
+    "l9.attend.err.closed": "The room is closed for this session.",
+    "l9.attend.err.notFound": "That session was not found.",
+    "l9.attend.err.notParty": "This session is not yours.",
+    "l9.attend.err.tooEarly": "The room is not open yet.",
     "l9.attend.error": "Your sessions did not load. Try again in a moment.",
     "l9.attend.intro": "Join a session room from ten minutes before the start. Attendance is the join the room recorded. Nothing you say in the room is stored here.",
     "l9.attend.join": "Join room",
@@ -25,6 +32,7 @@ registerLaneCatalogs({
     "l9.cap.none": "No limit is set.",
     "l9.cap.save": "Save limit",
     "l9.cap.saved": "Limit saved.",
+    "l9.cap.state": "the weekly limit",
     "l9.cap.title": "Weekly limit as a tutor",
   },
 })

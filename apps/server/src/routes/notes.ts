@@ -7,15 +7,15 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { graphOverview } from '@learning-hub/db/repos/knowledge-graph'
 import {
   createNote,
   deleteNote,
   getNoteDetail,
-  graphOverview,
   linkNoteBulletCard,
   listNotes,
   updateNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notes'
 import { jsonError, readJson, readQuery, sendJson } from '../http'
 import type { Route } from './shared'
 
@@ -88,14 +88,17 @@ async function getNote(_req: IncomingMessage, res: ServerResponse, url: URL): Pr
 /** POST /notes {title, content?, supertag?, fields?, status?, deckId?} — create a note; [[wikilinks]] become note_links and markdown bullets become note_bullets. */
 async function postNote(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, createNoteBodySchema)
-  const result = createNote({
-    title: body.title,
-    content: body.content,
-    supertag: body.supertag,
-    fields: body.fields,
-    status: body.status,
-    deckId: body.deckId,
-  })
+  const result = createNote(
+    { workspaceId: null },
+    {
+      title: body.title,
+      content: body.content,
+      supertag: body.supertag,
+      fields: body.fields,
+      status: body.status,
+      deckId: body.deckId,
+    },
+  )
   sendJson(res, 200, {
     ok: true,
     note: result.note,
@@ -107,7 +110,7 @@ async function postNote(req: IncomingMessage, res: ServerResponse): Promise<void
 /** POST /notes/update {id, title?, content?, supertag?, fields?, status?} — update a note with bullet-sync + wikilink re-plan (status 'archive' archives). */
 async function patchNote(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, updateNoteBodySchema)
-  const result = updateNote(body.id, {
+  const result = updateNote({ workspaceId: null }, body.id, {
     title: body.title,
     content: body.content,
     supertag: body.supertag,

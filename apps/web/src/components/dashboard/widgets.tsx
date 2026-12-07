@@ -20,6 +20,7 @@
  * only.
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
@@ -35,15 +36,12 @@ import {
   CirclePlay,
   Coins,
   ExternalLink,
-  Eye,
   FileText,
-  Flame,
   Pickaxe,
   Quote as QuoteIcon,
   Repeat2,
   ShieldAlert,
   Shapes,
-  Snowflake,
   Sparkles,
   Sprout,
   Telescope,
@@ -55,7 +53,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { claySpring } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { Badge, Callout, EmptyState, Skeleton, StatCard, useToast } from '@/ui'
+import { Badge, EmptyState, Skeleton, StatCard, useToast } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
@@ -156,77 +154,18 @@ function CountUpValue({ value }: { value: number }) {
   return <span ref={ref}>{formatAppNumber(value)}</span>
 }
 
+// #2242: this widget used to repeat the Today hero. Its "Due now" card and its "Streak" card
+// showed figures the hero already puts on the same screen - the due count in the hero's own copy
+// and call to action, the streak in TodayStatTiles - so the same number appeared twice and only
+// one of the two could be arranged. What is left is what the hero does not show: lifetime XP with
+// its level progress, and the daily quest. Nothing was added to keep the widget populated.
 function StatsWidget({ data: d }: WidgetProps) {
   const { c } = useDashCopy()
   const level = levelFromXp(d.xpTotal)
   const progress = levelProgress(d.xpTotal)
   const questDone = d.quest?.completed ?? false
   return (
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <StatCard
-        label={c('dash.loop.dueNow', 'Due now')}
-        value={formatAppNumber(d.dueCount)}
-        icon={<Repeat2 className="h-4 w-4" />}
-        accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
-        variant="elevated"
-        badge={
-          d.dueCount > 0 ? (
-            <Badge tone="accent" dot pulse>
-              {c('dash.stats.ready', 'Ready')}
-            </Badge>
-          ) : (
-            <Badge tone="success" dot>
-              {c('dash.stats.clean', 'Clean')}
-            </Badge>
-          )
-        }
-        hint={
-          d.dueCount > 0
-            ? c('dash.stats.hintDue', 'Cards scheduled for review')
-            : c('dash.stats.hintClear', 'All caught up for now')
-        }
-      />
-      <StatCard
-        label={c('dash.stat.streak', 'Streak')}
-        value={
-          <span className="flex items-baseline gap-1.5">
-            {formatAppNumber(d.streak.current)}
-            <span className="text-sm font-normal text-tertiary">
-              {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
-            </span>
-          </span>
-        }
-        icon={<Flame className="h-4 w-4" />}
-        accent="amber"
-        variant="elevated"
-        badge={
-          d.streak.current > 0 ? (
-            <Badge tone="warning" dot pulse>
-              {c('dash.stats.active', 'Active')}
-            </Badge>
-          ) : undefined
-        }
-        hint={
-          /* Lucide icons instead of raw emoji (audit G5): the snowflake marks
-             streak freezes, the eye the weekend amulet — sized to the hint's
-             text (text-xs ⇒ 14px icons), meaning carried by the words. */
-          <span className="flex flex-wrap items-center gap-1">
-            <Snowflake className="h-3.5 w-3.5" aria-hidden />
-            <span>
-              {c('dash.stats.freezeCount', `${d.streak.freezes} freezes`, {
-                count: d.streak.freezes,
-              })}
-            </span>
-            {d.streak.weekendAmulet && (
-              <>
-                <span aria-hidden="true">·</span>
-                <Eye className="h-3.5 w-3.5" aria-hidden />
-                <span>{c('dash.stats.amulet', 'amulet')}</span>
-              </>
-            )}
-          </span>
-        }
-      />
+    <section className="grid grid-cols-2 gap-3">
       <StatCard
         label={c('dash.stats.totalXp', 'Total XP')}
         value={<CountUpValue value={d.xpTotal} />}
@@ -552,7 +491,7 @@ function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
 function ActivityTimelineWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
   const [expanded, setExpanded] = React.useState(false)
-  const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
+  const { data, isLoading, isError, error, refetch } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
     queryFn: () => apiGet(`/api/timeline?days=${TIMELINE_DAYS}`),
     staleTime: 30_000,
@@ -581,14 +520,11 @@ function ActivityTimelineWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <div className="mt-3">
-          <Callout tone="danger">
-            {c('dash.timeline.error', "Couldn't load your activity — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
-          </Callout>
+          <LocalizedLoadFailure
+            error={error}
+            what={c('dash.timeline.what', 'your activity')}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : entries.length === 0 ? (
         <p className="mt-3 text-sm text-tertiary">
@@ -649,7 +585,7 @@ function InsightsBody({ top }: { top: { statement: string } | null }) {
 
 function InsightsWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<{
+  const { data, isLoading, isError, error, refetch } = useQuery<{
     insights: Array<{ id: string; r: number | null; statement: string }>
   }>({
     queryKey: ['insights'],
@@ -677,14 +613,11 @@ function InsightsWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <div className="mt-3">
-          <Callout tone="danger">
-            {c('dash.insights.error', "Couldn't load your insights — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
-          </Callout>
+          <LocalizedLoadFailure
+            error={error}
+            what={c('dash.insights.what', 'your insights')}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : (
         <InsightsBody top={top ?? null} />
@@ -863,7 +796,7 @@ function AccuracyCountUp({ value }: { value: number }) {
  */
 function PrototypeExemplarWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<PrototypeExemplarGetResponse>({
+  const { data, isLoading, isError, error, refetch } = useQuery<PrototypeExemplarGetResponse>({
     queryKey: ['prototype-exemplar', 'widget'],
     queryFn: () => apiGet('/api/prototype-exemplar'),
     staleTime: 60_000,
@@ -887,12 +820,11 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
           <Skeleton className="h-4 w-1/2" />
         </div>
       ) : isError ? (
-        <Callout tone="danger">
-          {c('dash.cat.error', "Couldn't load your categorization history — {reason}", {
-            reason:
-              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
-          })}
-        </Callout>
+        <LocalizedLoadFailure
+          error={error}
+          what={c('dash.cat.what', 'your categorization history')}
+          onRetry={() => void refetch()}
+        />
       ) : last ? (
         <>
           <p className="mt-3 flex items-baseline gap-1.5">

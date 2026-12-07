@@ -21,7 +21,9 @@ registerLaneCatalogs({
     "designer.entity.serverSearch": "Searched on the server",
     "designer.entity.unavailable": "Unavailable",
     "designer.entity.view": "View",
+    "designer.history.config": "Settings for {widget}, {count} fields",
     "designer.history.redo": "Redo",
+    "designer.history.undid": "Undid settings for {widget}, {count} fields",
     "designer.history.undo": "Undo",
     "designer.inspector.apply": "Apply",
     "designer.inspector.changed": "This would change",
@@ -53,5 +55,6 @@ registerLaneCatalogs({
     "designer.settings.token": "Token",
     "designer.settings.undoReset": "Undo reset",
     "designer.settings.unsaved": "Unsaved changes",
+    "designer.validation.saveBlocked": "{count} settings need fixing before saving.",
   },
 })

@@ -24,7 +24,9 @@ import {
   TextField,
   Toggle,
 } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { readDeviceStorage } from '@/lib/device-storage'
+import { apiGet } from '@/lib/transport'
 import { VaultActivity } from '@/components/VaultActivity'
 import { RecoveryKeyDialog } from '@/components/RecoveryKeyDialog'
 import { VaultSearch } from './VaultSearch'
@@ -39,14 +41,33 @@ import {
   type VaultStatus,
 } from '@/lib/private-vault-controller'
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
+import {
+  pinVaultHistoryVersion,
+  readVaultHistory,
+  setVaultHistoryLimit,
+  toVersionRecords,
+  vaultHistoryMirror,
+  type VaultHistoryView,
+} from '@/lib/vault-history-client'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 import { VaultArchivePanel } from './VaultArchivePanel'
+import { VaultHistoryPanel } from './VaultHistoryPanel'
+import { type VersionRecord } from '@learning-hub/core/private-vault/versions'
+import { formatAppSize } from '@/lib/format'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
 import type { Expiry } from '@learning-hub/core/vault-items/lifecycle'
+import { useSessionKind } from '@/lib/capture-session'
+
+/**
+ * The last name the shell gave for the signed-in person, kept on the device so a save made offline
+ * still says who wrote it. Nothing writes this except a successful read of `/api/me`.
+ */
+const ACTOR_KEY = 'vault.actor.handle'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -56,7 +77,10 @@ let secretClipboard: SecretClipboard | null = null
 function getSecretClipboard(): SecretClipboard {
   if (!secretClipboard) {
     secretClipboard = new SecretClipboard({
-      write: (text) => navigator.clipboard.writeText(text),
+      write: (text) =>
+        writeClipboardText(text).then((ok) => {
+          if (!ok) throw new Error()
+        }),
       read: () => navigator.clipboard.readText(),
       sensitiveMarker: false,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
@@ -81,6 +105,10 @@ function makeController(): PrivateVaultController {
     // ENC-294: the device writes its wrap when the vault unlocks, so a removal has real wraps to
     // delete and move instead of reporting zero in the audit row.
     epoch: vaultEpochReporter,
+    // ENC-388: the history this device already had is handed over once, at unlock, so a person who
+    // saved versions before the server kept any does not lose them. The controller holds the key and
+    // seals each version; this is only where the sealed batch goes.
+    historyMirror: vaultHistoryMirror(),
   })
 }
 
@@ -98,6 +126,18 @@ export function PrivateVaultStudio() {
   /** The recovery key, held only while the one-shot dialog is open. Never stored. */
   const [recoveryDisplay, setRecoveryDisplay] = useState<string | null>(null)
   const [wiped, setWiped] = useState(false)
+
+  /** The sealed envelope as a file (#2383). Nothing is decrypted, so the copy needs the passphrase. */
+  const downloadEnvelope = () => {
+    const raw = ctl?.exportEnvelope()
+    if (!raw) return
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `private-vault-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   useEffect(() => {
     let c: PrivateVaultController
@@ -144,6 +184,13 @@ export function PrivateVaultStudio() {
       c.lock('manual')
     }
   }, [])
+
+  // A guest or kiosk tab is a shared device (spec 27.14), so the vault keeps the shared lock times
+  // there: a hidden tab locks in 30 s and an idle one in five minutes.
+  const sessionKind = useSessionKind()
+  useEffect(() => {
+    ctl?.setSharedSession(sessionKind !== 'account')
+  }, [ctl, sessionKind])
 
   if (!ctl) {
     return (
@@ -244,7 +291,7 @@ export function PrivateVaultStudio() {
         />
       )}
 
-      <LimitsPanel t={t} />
+      <LimitsPanel t={t} onExport={status === 'unlocked' ? downloadEnvelope : undefined} />
     </MotionSurface>
   )
 }
@@ -610,6 +657,113 @@ function Editor({
   /** The message key a failed reveal shows, or null. Its own state, so "behind" is not "locked". */
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
+  /**
+   * The versions this item has, as the panel draws them.
+   *
+   * They come from the server when it answers, because a device-local list is a list that disagrees
+   * with the database: a person on a second device, or one who restored this one, saw a history that
+   * the store did not have. The device's own copy is the fallback for the case the vault is built
+   * for - unlocked with no network - and the panel is told which of the two it is looking at.
+   */
+  const [versions, setVersions] = useState<VersionRecord[]>([])
+  /** The server's answer for this item, or null when it did not answer (offline, no seat). */
+  const [serverHistory, setServerHistory] = useState<VaultHistoryView | null>(null)
+  /**
+   * A refusal the server reported for the count in force (ENC-1079 rule 1). It carries the same two
+   * edges the panel's own clamp names, so the panel draws one sentence whichever side refused.
+   */
+  const [limitRefusal, setLimitRefusal] = useState<{ min: number; max: number } | null>(null)
+  /** A pin the server refused, for the case a second device pinned first. */
+  const [pinRefusal, setPinRefusal] = useState<{
+    refusal: 'pin-limit' | 'missing'
+    max: number
+  } | null>(null)
+  // The count this device asks an item to keep (ENC-1079 rule 7). It is the number as it was asked
+  // for, not the number in force: the panel applies it and, when it is outside the range the rules
+  // allow, shows the count in force with the sentence that says why. The server holds the number it
+  // enforces; this one is what the settings screen shows and what is offered to the server once.
+  const historyLimit = useStoredSetting<number>('vault.history.limit')
+  /**
+   * Who the shell says is signed in, so a version says who saved it. The vault is local, so this
+   * cannot be a requirement: a read that fails leaves the cached name, and a device that has never
+   * named anyone stamps nothing rather than inventing one.
+   */
+  const [actor, setActor] = useState<string | null>(() => readDeviceStorage(ACTOR_KEY))
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const workspaceId =
+          readDeviceStorage('pages-active-workspace') ??
+          (await apiGet<{ memberships?: Array<{ workspaceId: string }> }>('/api/me'))
+            .memberships?.[0]?.workspaceId
+        if (!workspaceId) return
+        const body = await apiGet<{ principal?: { handle?: string | null } | null }>(
+          `/api/me?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        const handle = body.principal?.handle?.trim()
+        if (!alive || !handle) return
+        setActor(handle)
+        try {
+          window.localStorage.setItem(ACTOR_KEY, handle)
+        } catch {
+          // A device without storage still stamps this session's saves from memory.
+        }
+      } catch {
+        // Offline, or a session with no seat: the cached name stands, or nothing does.
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  /**
+   * Read one item's history: the server first, the device's own copy when the server did not answer.
+   *
+   * The two are told apart rather than merged. A merge would invent versions neither store holds, and
+   * a silent fallback would show a stale list as if it were current.
+   */
+  const readHistoryFor = useCallback(
+    async (itemId: string | undefined) => {
+      if (!itemId) {
+        setVersions([])
+        setServerHistory(null)
+        return
+      }
+      const vaultId = ctl.vaultId()
+      const view = vaultId ? await readVaultHistory({ vaultId, itemId }) : null
+      setServerHistory(view)
+      setVersions(view ? toVersionRecords(view) : ctl.versions(itemId))
+    },
+    [ctl],
+  )
+
+  useEffect(() => {
+    void readHistoryFor(id)
+  }, [readHistoryFor, id])
+
+  /**
+   * Hand the count this device asks for to the server, once, when the server has never been told.
+   *
+   * Until it is, the count lives only on this device and the server applies its default: a person who
+   * chose 50 versions would watch the store keep 200. The refusal the server answers with is kept, so
+   * the panel can say which range the number left (ENC-1079 rule 1) instead of the choice quietly
+   * becoming the nearest edge.
+   */
+  useEffect(() => {
+    if (!serverHistory || serverHistory.limitStored) return
+    if (typeof historyLimit !== 'number') return
+    let alive = true
+    void setVaultHistoryLimit(historyLimit).then((answer) => {
+      if (!alive || !answer) return
+      setLimitRefusal(answer.refusal === 'out-of-range' ? answer.params : null)
+      void readHistoryFor(id)
+    })
+    return () => {
+      alive = false
+    }
+  }, [serverHistory, historyLimit, id, readHistoryFor])
   const [copyNote, setCopyNote] = useState(false)
 
   const reveal = async () => {
@@ -671,11 +825,19 @@ function Editor({
     setBusy(true)
     setError(null)
     setSaved(false)
-    const r = await ctl.save({ id, title, body, expiry })
+    const r = await ctl.save({ id, title, body, expiry, author: actor })
     setBusy(false)
     if (r.ok) {
       setId(r.item.id)
       setSaved(true)
+      // A save writes a version. The list below the editor is re-read after the new version is
+      // handed to the server, so the row the save just wrote is in the list the panel draws rather
+      // than appearing at the next unlock. A failed sync leaves the device copy as the fallback and
+      // the item unstamped, so the next unlock uploads it.
+      void (async () => {
+        await ctl.syncItemHistory(r.item.id)
+        await readHistoryFor(r.item.id)
+      })()
       return
     }
     const map: Record<string, string> = {
@@ -774,6 +936,82 @@ function Editor({
         </div>
       )}
       {revealed && <VaultTotpCode body={body} />}
+      {id && serverHistory === null ? (
+        // The two lists are never merged and never silently swapped: a person looking at the copy
+        // this device holds is told so, because that copy can be behind the one the server keeps.
+        <p className="text-xs text-tertiary">{vi.t('vaultitems.history.localOnly')}</p>
+      ) : null}
+      {id ? (
+        <VaultHistoryPanel
+          itemId={id}
+          versions={versions}
+          // The server's count is the one a save applies, so it is the one the panel states. Without
+          // an answer the device's own number stands, which is the only count an offline vault has.
+          limit={serverHistory ? serverHistory.limit : historyLimit}
+          limitRefusal={limitRefusal}
+          pinRefusal={pinRefusal}
+          canWrite
+          locale={fmt.locale}
+          formatSavedAt={(savedAt) =>
+            fmt.date(new Date(savedAt), { dateStyle: 'medium', timeStyle: 'short' })
+          }
+          formatSize={formatAppSize}
+          onPin={(version) => {
+            if (!id) return
+            const vaultId = ctl.vaultId()
+            if (!vaultId) {
+              if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+              return
+            }
+            void (async () => {
+              const answer = await pinVaultHistoryVersion({
+                vaultId,
+                itemId: id,
+                version,
+                pinned: true,
+              })
+              if (answer === null) {
+                // The server did not answer: the device keeps the pin, and the next unlock mirrors it.
+                if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+                return
+              }
+              setPinRefusal(
+                answer.refusal ? { refusal: answer.refusal, max: answer.params.max } : null,
+              )
+              // The device copy follows the server so an offline visit shows the same pins.
+              ctl.pinVersion(id, version, answer.pinned)
+              await ctl.syncItemHistory(id, { full: true })
+              await readHistoryFor(id)
+            })()
+          }}
+          // The range sentence is a standing message until the stored number is inside it, so it
+          // carries the action that writes the count in force back and takes itself away. The count
+          // in force is the server's now, so the accept writes it there as well as here.
+          onAcceptLimit={(limit) => {
+            writeStoredSetting('vault.history.limit', limit)
+            void setVaultHistoryLimit(limit).then((answer) => {
+              if (!answer) return
+              setLimitRefusal(answer.refusal === 'out-of-range' ? answer.params : null)
+              void readHistoryFor(id)
+            })
+          }}
+          // A restore writes a new version of the note from the revision, so the editor shows what
+          // the item now holds and the new version goes to the server like any other save.
+          onRestore={(version) => {
+            if (!id) return
+            void ctl.restoreVersion(id, version).then(async (r) => {
+              if (!r.ok) return
+              setTitle(r.item.title)
+              setBody(r.item.body)
+              setExpiry(r.item.expiry ?? null)
+              setRevealedAt(Date.now())
+              setRevealed(true)
+              await ctl.syncItemHistory(id)
+              await readHistoryFor(id)
+            })
+          }}
+        />
+      ) : null}
       {revealed && (
         <VaultExpiryField
           value={expiry}
@@ -1044,17 +1282,24 @@ function CaptureNote({ t }: { t: T }) {
   )
 }
 
-function LimitsPanel({ t }: { t: T }) {
+function LimitsPanel({ t, onExport }: { t: T; onExport?: () => void }) {
   return (
     <section className="panel-inset rounded-2xl px-4 py-4" aria-labelledby="pv-limits-h">
       <h2 id="pv-limits-h" className="label">
         {t('privatevault.limits.heading')}
       </h2>
       <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-secondary">
-        {[1, 2, 3, 4, 5].map((n) => (
+        {[1, 2, 3, 4, 5, 6].map((n) => (
           <li key={n}>{t(`privatevault.limits.${n}`)}</li>
         ))}
       </ul>
+      {/* #2383: the one copy that survives clearing site data, offered only while the vault is open
+          so the person has just proved they hold the passphrase. */}
+      {onExport && (
+        <Button variant="secondary" className="mt-3" onClick={onExport}>
+          {t('privatevault.export.action')}
+        </Button>
+      )}
     </section>
   )
 }

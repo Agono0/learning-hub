@@ -26,6 +26,6 @@ export const ar: Record<string, string> = {
   'capture.conversion.badge': 'فُقد {count}',
   'capture.conversion.badgeState': 'لم تُحفظ بالكامل',
   'capture.conversion.notFullyKept': 'أجزاء من هذه الصفحة لم تُحفظ كنص.',
-  'capture.conversion.counts': '{source} حرفًا في المصدر، {text} محفوظًا',
+  'capture.conversion.counts': '{source, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} في المصدر، و{text, plural, zero {صفر حرف محفوظ} one {حرف واحد محفوظ} two {حرفين محفوظين} few {# أحرف محفوظة} many {# حرفًا محفوظًا} other {# حرف محفوظ}}',
   'capture.conversion.dismiss': 'إخفاء هذا التقرير',
 }

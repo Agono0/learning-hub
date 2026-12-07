@@ -215,6 +215,18 @@ export interface CrashCopy {
   readonly notSentMetered: string
   readonly notRecorded: string
   readonly heldOffline: string
+  /**
+   * The error boundary's own chrome, not the report. It lives here with the rest of the screen's
+   * words because the document-replacing boundary (`app/global-error.tsx`) is drawn when the shell
+   * that carries the catalogs may already be gone: it needs words it can render synchronously, in
+   * the reader's language, without waiting on a catalog chunk.
+   */
+  readonly boundaryTitle: string
+  readonly boundaryBody: string
+  readonly boundaryBodyShort: string
+  readonly digestLabel: string
+  readonly retry: string
+  readonly dashboard: string
 }
 
 export const CRASH_COPY: Readonly<Record<CrashLocale, CrashCopy>> = {
@@ -242,6 +254,12 @@ export const CRASH_COPY: Readonly<Record<CrashLocale, CrashCopy>> = {
     notRecorded: 'The report was not recorded because too many reports came from this connection.',
     heldOffline:
       'You are offline. We can keep the report for 24 hours and send it when you are back online.',
+    boundaryTitle: 'Something went wrong',
+    boundaryBody: 'An unexpected error interrupted this page. Your data is safe — try again.',
+    boundaryBodyShort: 'The app hit an unexpected error.',
+    digestLabel: 'digest',
+    retry: 'Try again',
+    dashboard: 'Dashboard',
   },
   ar: {
     title: 'أُغلق التطبيق بشكل غير متوقع',
@@ -265,7 +283,13 @@ export const CRASH_COPY: Readonly<Record<CrashLocale, CrashCopy>> = {
     supportLine: 'إذا أردت إجابة، تواصل مع الدعم واذكر الرقم المرجعي.',
     notSentMetered: 'لم يُرسل التقرير لأنك طلبت من التطبيق تجنب بيانات الجوال.',
     notRecorded: 'لم يُسجل التقرير لأن عدد التقارير من هذا الاتصال كان كبيرا.',
-    heldOffline: 'أنت غير متصل. يمكننا الاحتفاظ بالتقرير 24 ساعة وإرساله عند عودة الاتصال.',
+    boundaryTitle: 'حدث خطأ ما',
+    boundaryBody: 'أوقف خطأ غير متوقع هذه الصفحة. بياناتك في أمان، حاول مرة أخرى.',
+    boundaryBodyShort: 'واجه التطبيق خطأ غير متوقع.',
+    digestLabel: 'البصمة',
+    retry: 'حاول مرة أخرى',
+    dashboard: 'لوحة التحكم',
+    heldOffline: 'أنت غير متصل. يمكننا الاحتفاظ بالتقرير يوما كاملا وإرساله عند عودة الاتصال.',
   },
 }
 

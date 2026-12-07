@@ -13,13 +13,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { GripVertical, ListOrdered, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './collections-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface CollectionRow {
   id: string
@@ -33,7 +34,7 @@ interface CollectionRow {
 const WORKSPACE_KEY = 'pages-active-workspace'
 
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null
@@ -45,7 +46,8 @@ export function CollectionsIndex() {
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [rows, setRows] = useState<CollectionRow[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // Only the read sets this: the retry was already here, the sentence was a write's (#3953).
+  const [error, setError] = useState<unknown>(null)
   const [reload, setReload] = useState(0)
   const refresh = useCallback(() => setReload((n) => n + 1), [])
 
@@ -72,7 +74,7 @@ export function CollectionsIndex() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'failure.what.change'))
+        setError(err)
       })
     return () => {
       alive = false
@@ -122,14 +124,9 @@ export function CollectionsIndex() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6">
       <PageHeader title={t('collections.title')} subtitle={t('collections.subtitle')} />
-      {error ? (
+      {error !== null ? (
         <div className="mt-4">
-          <Callout tone="danger">
-            {t('collections.error')}
-            <button type="button" onClick={refresh} className="ms-2 font-medium underline">
-              {t('collections.retry')}
-            </button>
-          </Callout>
+          <LoadFailure error={error} what={t('collections.title')} onRetry={refresh} />
         </div>
       ) : (
         <>
@@ -158,7 +155,7 @@ export function CollectionsIndex() {
               <button
                 type="button"
                 onClick={() => void create()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900 [@media(pointer:coarse)]:min-h-11"
               >
                 <Plus className="h-4 w-4" />
                 {t('collections.new.button')}

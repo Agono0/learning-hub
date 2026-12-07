@@ -140,3 +140,7 @@ That was the third collision of the night, after 423 and 490, and the pattern in
 ## 490, retired
 
 490 carried two different migrations at once: a copy of `peer-sync-mode` that a renumber pass moved there from 423, and a `closed_at` migration chain B had put on the same number. The peer-sync-mode copy lands on 496 with #697, and the heads that carried the 490 copy drop it once that lands. Nothing new takes 490.
+| 753 | `fix/turn-in-assignment-teachers-and-withdraw-scope` | `page-assignments`, the assignment row that owns a turn-in's teachers and deadline (#5695); above the ceiling at 752, allocated in writing by the integration lead 07 Dec 2026 |
+| 754 | #2421 `feat/content-tenancy-expand` | `content-tenancy-expand`, one nullable `workspace_id` on the thirteen content tables of `schema/01-content.ts` (MIG-002 expand step, backfilled only when the install has exactly one workspace), allocated 07 Dec 2026 |
+| 755 | `feat/coherence-priming-record` | `priming-sessions`, one table and one index for the paced-breathing sessions the Coherence studio now records; the next free number above main's 754, allocated 07 Dec 2026 |
+| 757 | `fix/deck-workspace-write` | `deck-name-per-workspace`, the unique deck-name index moves from `(name)` to `(workspace_id, name)` so two workspaces can each hold the same deck name (#2421); no data fix, the old index was stricter; allocated 07 Dec 2026 |

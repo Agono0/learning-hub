@@ -45,6 +45,7 @@ import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 import { DASHBOARD_SETTING_DEFS } from './dashboard-defaults'
+import { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM } from '../private-vault/version-limits'
 
 export const SETTINGS_SECTIONS = [
   'account',
@@ -100,9 +101,24 @@ export interface SettingDef {
    * stored value. An option with no key is shown as its raw value (never a missing string).
    */
   optionLabelKeys?: Readonly<Record<string, string>>
+  /**
+   * Catalog key per option that cannot act on every platform this app runs on, with the reason
+   * shown beside it. Such an option renders disabled and says why; it is never hidden (#5906).
+   * The reason is per option, not per platform, because a platform claim nothing can check is a
+   * claim the app makes about itself that no test backs.
+   */
+  optionReasons?: Readonly<Record<string, string>>
   /** Min/max for type 'number'. */
   min?: number
   max?: number
+  /**
+   * Clamps what a number field accepts, without deciding whether a value is valid. `min`/`max` are
+   * validity: a stored value outside them falls back to the default. This narrows only what the
+   * field writes, for a row whose range belongs to the surface that reads it - the vault history
+   * count is the case, where the panel clamps and explains, so a device carrying an older, wider
+   * number must still read it back and be told the range rather than have it silently replaced.
+   */
+  inputRange?: { min: number; max: number }
   /**
    * The value lives in a server column and its control is written by hand on the
    * page, not generated from this entry. Declared so the settings search can
@@ -253,8 +269,11 @@ export const SETTINGS_REGISTRY = defineRegistry(
       type: 'enum',
       // One direction: 58ch, 68ch, 80ch, then the unbounded choice last. `full` was first, which read
       // as a scale that starts at its largest step, drops, and climbs again.
+      // The default is the bounded measure, not `full`: this setting exists to shorten a line, and a
+      // reading surface that opens on the longest line it can draw opens on the setting a reader is
+      // most likely to change. 68ch is the range the type is cut for, and `full` stays one press away.
       options: ['narrow', 'normal', 'wide', 'full'],
-      default: 'full',
+      default: 'normal',
       scope: 'device',
       apply: 'live',
     },
@@ -347,6 +366,27 @@ export const SETTINGS_REGISTRY = defineRegistry(
       default: 0,
       min: 0,
       max: 24,
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      // How many revisions this device keeps beside one vault item (ENC-1079 rule 7). The vault
+      // history panel owns the range, not this row: it clamps the stored count to the range the
+      // vault rules allow and says which range that is, so a count outside it is a sentence a
+      // person can read rather than a silent fallback to the default. Declaring min/max here
+      // would make `isValidValue` reject the stored number and hand back the default, and the
+      // panel would never see the count the person asked for.
+      id: 'vault.history.limit',
+      section: 'privacy',
+      labelKey: 'settings.vault.historyLimit.label',
+      descriptionKey: 'settings.vault.historyLimit.description',
+      descriptionParams: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
+      type: 'number',
+      default: MAX_VERSIONS_PER_ITEM,
+      // The field accepts the range the rules allow; the panel owns explaining a number that is
+      // already stored outside it. Declaring min/max instead would reject that stored number and
+      // hand back the default, and the person would never be told what happened.
+      inputRange: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
       scope: 'device',
       apply: 'live',
     },

@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l9-duels-local": {
+    "duels.history.emptyBody": "Practice duels against the bot are not recorded, so they never appear here.",
+    "duels.history.emptyTitle": "No recorded duels",
     "duels.local.only": "This duel stays on this device: nothing is recorded and your rating does not change.",
+    "duels.practice.intro": "A practice duel against a bot: {rounds, plural, one {# round} other {# rounds}}. A correct answer earns {points, plural, one {# point} other {# points}}; speed does not change the score.",
   },
 })

@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DND_PRESETS, type DndPreset, type NotificationChannelId } from '@learning-hub/core/notification-center'
 import { canSnooze } from '@learning-hub/core/notification-center/gate'
 import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
+import { ReadGate } from '@/components/ReadGate'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
@@ -80,7 +81,7 @@ export function SnoozeButtons({
           disabled={snooze.isPending}
           onClick={() => snooze.mutate(p)}
         >
-          {t(`notifications.snooze.${p}`, p === '3h' ? { hours: 3 } : undefined)}
+          {t(`notifications.snooze.${p}`, { hours: p === '3h' ? 3 : 1 })}
         </Button>
       ))}
       {msg ? (
@@ -105,17 +106,20 @@ export function SnoozedPanel() {
     mutationFn: (id: number) => apiSend(`/api/notifications/snooze?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
   })
-  const items = list.data?.snoozes ?? []
   return (
     <section className="panel space-y-2" aria-labelledby="nc-snoozed">
       <h3 id="nc-snoozed" className="text-sm font-semibold">
         {t('notifications.snooze.title')}
       </h3>
-      {items.length === 0 ? (
-        <p className="text-sm text-tertiary">{t('notifications.snooze.empty')}</p>
-      ) : (
+      <ReadGate
+        query={list}
+        what={t('failure.what.snoozes')}
+        isEmpty={(answer) => answer.snoozes.length === 0}
+        empty={<p className="text-sm text-tertiary">{t('notifications.snooze.empty')}</p>}
+      >
+        {(answer) => (
         <ul className="space-y-2">
-          {items.map((s) => (
+          {answer.snoozes.map((s) => (
             <li
               key={s.id}
               className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-line px-3 py-2"
@@ -141,7 +145,8 @@ export function SnoozedPanel() {
             </li>
           ))}
         </ul>
-      )}
+        )}
+      </ReadGate>
     </section>
   )
 }

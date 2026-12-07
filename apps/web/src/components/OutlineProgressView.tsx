@@ -14,7 +14,7 @@ import './lane-catalogs/l9-courses-social'
  */
 export function OutlineProgressView({
   progress,
-  locale,
+  locale = 'en',
   courseId,
 }: {
   progress: OutlineProgress
@@ -49,7 +49,7 @@ export function OutlineProgressView({
         </div>
         {progress.lessons > 0 ? (
           <p className="text-xs text-tertiary" data-testid="outline-progress-remaining">
-            {t.t('l9.outline.progress.remaining', { minutes: progress.remainingMinutes })}
+            {t.t('l9.outline.progress.remaining', { minutes: progress.remainingMinutes ?? 0 })}
           </p>
         ) : null}
       </div>
@@ -101,7 +101,7 @@ export function OutlineProgressView({
             {module.remainingMinutes > 0 ? (
               <p className="mt-1 text-xs text-tertiary">
                 {t.t('l9.outline.progresspage.module.remaining', {
-                  minutes: module.remainingMinutes,
+                  minutes: module.remainingMinutes ?? 0,
                 })}
               </p>
             ) : null}
