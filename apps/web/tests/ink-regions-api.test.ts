@@ -178,10 +178,11 @@ describe('region labels in library search (ZNE-003)', () => {
   it('is a valid provider and returns the label with its text for kinds that read it', async () => {
     const { validateProvider } = await import('@learning-hub/core/search/source-hook')
     expect(validateProvider(S.inkRegionsSourceProvider, [])).toEqual({ ok: true })
+    // `collect` is the whole live set - `listAllRegions()` - so the regions this file saves above are
+    // rows too. The case is about the one region it made, not about the file being the only writer.
     const rows = S.inkRegionsSourceProvider.collect()
-    expect(rows).toMatchObject([
-      { title: 'Cell', page: 0, href: '/ink?region=a', text: 'Cell\ncell membrane' },
-    ])
+    const row = rows.find((r) => r.href === '/ink?region=a')
+    expect(row).toMatchObject({ title: 'Cell', page: 0, text: 'Cell\ncell membrane' })
   })
 
   it('is found by the unified search, registered at start-up, through the library route', async () => {
