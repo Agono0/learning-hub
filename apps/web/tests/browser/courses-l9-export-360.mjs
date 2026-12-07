@@ -30,11 +30,9 @@ export default {
           { timeout: 15_000 },
         )
         // The panel paints its buttons only after the info request resolves, so wait for the label.
-        await page.waitForFunction(
-          (want) => document.body.innerText.includes(want),
-          EXPECTED,
-          { timeout: 15_000 },
-        )
+        await page.waitForFunction((want) => document.body.innerText.includes(want), EXPECTED, {
+          timeout: 15_000,
+        })
 
         const m = await page.evaluate((want) => {
           const panel = document.querySelector('[data-testid="learner-export"]')
@@ -73,7 +71,10 @@ export default {
             clipsX: btn.scrollWidth > btn.clientWidth + 1,
             clipsY: btn.scrollHeight > btn.clientHeight + 1,
             panelWidth: panel ? Math.round(panel.getBoundingClientRect().width) : null,
-            rawKeys: (document.body.innerText.match(/l9\.[a-zA-Z]+\.[a-zA-Z.]+/g) || []).slice(0, 5),
+            rawKeys: (document.body.innerText.match(/l9\.[a-zA-Z]+\.[a-zA-Z.]+/g) || []).slice(
+              0,
+              5,
+            ),
           }
         }, EXPECTED)
 
