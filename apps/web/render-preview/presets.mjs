@@ -2929,6 +2929,12 @@ export const PRESETS = {
   },
 
   'focus-directions': {
+    // No write: every state is reached by query string (`d`, `lang`, `running`, `task`), not by an
+    // action, so the shot loads a URL and probes the DOM. /focus does POST `/api/distractions` and
+    // `/api/focus/max` (page.tsx:290, :301, :670), but all three sit behind handlers the preset never
+    // invokes. Unrun: no shot was taken here, so a run that shows a write should move this to
+    // `writes` with the endpoint named.
+    readOnly: true,
     legacy: null,
     page: 'focus-directions.html',
     states: [
