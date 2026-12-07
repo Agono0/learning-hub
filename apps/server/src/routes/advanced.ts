@@ -123,7 +123,13 @@ const epistemicAnalyzeBodySchema = z.object({
 
 const causalCounterfactualBodySchema = z.object({
   evidence: z.record(z.string(), z.number()),
-  interventions: z.record(z.string(), z.number()),
+  // Required and non-empty: the route used to fall back to 'StudyHours' when the caller sent no
+  // intervention, so it answered a counterfactual about an intervention nobody chose (#5850).
+  interventions: z
+    .record(z.string(), z.number())
+    .refine((value) => Object.keys(value).length > 0, {
+      message: 'interventions must name at least one variable to intervene on',
+    }),
   targetVariableId: z.string().default('ExamScore'),
   // The adjustment set is the one part of a backdoor analysis that is the caller's decision, not a
   // computation: the route used to condition on a literal ['Aptitude'] whatever the caller asked
