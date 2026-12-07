@@ -75,6 +75,44 @@ describe('findDynamicKeyCalls', () => {
     assert.equal(calls.length, 1)
     assert.equal(calls[0].argument.split('\n')[0], 'key,')
   })
+
+  it('does not count an adapter that hands a child its own translator', () => {
+    // PageWorkspace passed this exact line to 43 children. The key is the child's own literal, so the
+    // adapter is a prop, not a dynamic site, and counting it measured the prop.
+    const source = [
+      'const a = <BackupPlanPanel t={(key, params) => translator.t(key, params)} />',
+      'const b = <SyncStatusBar t={(key) => t(key)} />',
+    ].join('\n')
+    assert.equal(findDynamicKeyCalls(source).length, 0)
+  })
+
+  it('still counts an adapter whose parameter list carries a generic', () => {
+    // A generic is not parsed: splitting `Record<string, number>` on commas would guess wrong, so the
+    // rule stays off rather than guessing. The site counts, which is the safe direction.
+    const source = '(key: string, params?: Record<string, number>) => translator.t(key, params)'
+    assert.equal(findDynamicKeyCalls(source).length, 1)
+  })
+
+  it('still counts a template, a concatenation and a computed key inside an adapter', () => {
+    // The exemption is a direct forward and nothing else: anything that builds a key stays counted.
+    const source = [
+      'const a = (key) => t(`publish.${key}`)',
+      "const b = (key) => t('publish.' + key)",
+      'const c = (key) => t(key.toUpperCase())',
+      'const d = (key, n) => t(key, { count: n })',
+    ].join('\n')
+    assert.deepEqual(
+      findDynamicKeyCalls(source).map((call) => call.shape),
+      ['template', 'expression', 'expression', 'expression'],
+    )
+  })
+
+  it('counts a concatenation even when it starts with a literal', () => {
+    // `t('publish.' + state)` used to pass as a literal because the test was `startsWith("'")`. The
+    // generator sees a literal and nothing else, so this is exactly the population the ratchet is for.
+    assert.equal(findDynamicKeyCalls("t('publish.' + state)").length, 1)
+    assert.equal(findDynamicKeyCalls("t('publish.open', { count: 2 })").length, 0)
+  })
 })
 /**
  * The one field --update must not lose. A ceiling whose sentence is gone is a number nobody can
