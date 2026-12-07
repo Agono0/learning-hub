@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 293,
+    "page": 294,
     "api": 1090,
-    "total": 1383,
+    "total": 1384,
     "dynamicPages": 6
   },
   "routes": [
@@ -6974,6 +6974,11 @@
     {
       "path": "/settings/telemetry",
       "file": "apps/web/app/settings/telemetry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/text-display",
+      "file": "apps/web/app/settings/text-display/page.tsx",
       "kind": "page"
     },
     {
