@@ -82,14 +82,17 @@ const rowOf = (title: string) => screen.getByText(new RegExp(title)).closest('li
 const note = () => document.querySelector('[data-source-trash-note]')
 
 describe('SourceTrashPanel', () => {
-  it('shows the empty state when nothing is deleted, and when the list cannot load', async () => {
+  it('shows the empty state when nothing is deleted, and says so when the list cannot load', async () => {
     apiGet.mockResolvedValue({ sources: [] })
     render(<SourceTrashPanel />)
     expect(await screen.findByText(EN['l6.sourceTrash.empty']!)).toBeTruthy()
     cleanup()
+    // A read that failed is not an empty trash: the panel says the read failed and does not
+    // answer "no deleted sources" from a request that never came back.
     apiGet.mockRejectedValue(new Error('offline'))
     render(<SourceTrashPanel />)
-    expect(await screen.findByText(EN['l6.sourceTrash.empty']!)).toBeTruthy()
+    expect(await screen.findByText(EN['l18.inbox.error']!)).toBeTruthy()
+    expect(screen.queryByText(EN['l6.sourceTrash.empty']!)).toBeNull()
   })
 
   it('lists rows with and without dates, with the plural count', async () => {
