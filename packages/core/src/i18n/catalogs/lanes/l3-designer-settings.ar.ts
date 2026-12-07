@@ -1905,6 +1905,8 @@ export const ar: Record<string, string> = {
   'dash.cat.noneHint':
     'ادرس الأمثلة، وقيّم مدى نمطيتها، وصنّف عناصر لم ترها من قبل، وسيطابق المحرك النموذجين الرسميين مع إجاباتك.',
   'dash.plugin.empty': 'لا شيء من الإضافة بعد.',
+  'dash.widget.hero': 'اليوم',
+  'dash.widget.quick-review': 'مراجعة سريعة',
   'dash.widget.daily-loop': 'دورة المراجعة',
   'dash.widget.stats': 'الإحصاءات',
   'dash.widget.timer': 'مؤقّت التركيز',

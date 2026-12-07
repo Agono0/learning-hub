@@ -23,6 +23,8 @@ import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
+import { TodayHeroTile, TodayStatTiles } from './TodayHero'
+import { QuickReviewWidget } from '../QuickReviewWidget'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion, MotionSurface, MotionItem } from '@/motion'
 import type { TargetAndTransition } from '@/motion'
@@ -482,7 +484,7 @@ function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
 function ActivityTimelineWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
   const [expanded, setExpanded] = React.useState(false)
-  const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
+  const { data, isLoading, isError } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
     queryFn: () => apiGet(`/api/timeline?days=${TIMELINE_DAYS}`),
     staleTime: 30_000,
@@ -574,7 +576,7 @@ function InsightsBody({ top }: { top: { statement: string } | null }) {
 
 function InsightsWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<{
+  const { data, isLoading, isError } = useQuery<{
     insights: Array<{ id: string; r: number | null; statement: string }>
   }>({
     queryKey: ['insights'],
@@ -783,7 +785,7 @@ function AccuracyCountUp({ value }: { value: number }) {
  */
 function PrototypeExemplarWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<PrototypeExemplarGetResponse>({
+  const { data, isLoading, isError } = useQuery<PrototypeExemplarGetResponse>({
     queryKey: ['prototype-exemplar', 'widget'],
     queryFn: () => apiGet('/api/prototype-exemplar'),
     staleTime: 60_000,
@@ -864,7 +866,28 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 
 import { timerWidgetDef } from './TimerWidget'
 
+/**
+ * The hero block and the quick-review strip used to render as a fixed block above the grid, so
+ * customize mode could not touch them and, since #2209, they left the screen entirely while the
+ * learner edited the page they are part of. As placements they are two more cells: movable,
+ * hideable, and present in the editor like everything else.
+ */
+function HeroWidget({ data }: WidgetProps) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <TodayHeroTile data={data} />
+      <TodayStatTiles data={data} />
+    </div>
+  )
+}
+
+function QuickReviewStripWidget() {
+  return <QuickReviewWidget className="bento-lg" />
+}
+
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
+  { id: 'hero', title: 'Today', span: 'full', component: HeroWidget },
+  { id: 'quick-review', title: 'Quick review', span: 'full', component: QuickReviewStripWidget },
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },
   { id: 'stats', title: 'Stats', span: 'full', component: StatsWidget },
   timerWidgetDef,
