@@ -34,6 +34,8 @@ export const en: Record<string, string> = {
   'ux.nextReview': 'Next review {when}',
   'ux.primed': 'Mind primed for study (excluded from Elo and BKT)',
   'ux.whyPrompt': 'Before moving on: why is this the answer? Say it in one sentence.',
+  'ux.coachUnavailable': 'The rubric coach is not available right now.',
+  'ux.coachFailed': 'The rubric coach could not be asked. Try again.',
   'ux.selectAll': 'Select all that apply.',
   'ux.true': 'True',
   'ux.false': 'False',
