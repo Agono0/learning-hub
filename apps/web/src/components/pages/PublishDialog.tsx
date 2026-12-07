@@ -423,7 +423,7 @@ export function PublishDialog({
                     : t('publish.privateCount', { count: page?.privateBlockCount ?? 0 })}
                 </p>
                 <ul className="list-disc space-y-1 ps-5 text-sm opacity-80">
-                  {[...(payload?.rules.visible ?? []), ...(payload?.rules.never ?? [])].map(
+                  {[...(payload?.rules?.visible ?? []), ...(payload?.rules?.never ?? [])].map(
                     (key) => (
                       <li key={key}>{t(key)}</li>
                     ),

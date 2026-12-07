@@ -34,7 +34,7 @@ export function ExamPrepPlanActions({
   const [examSaved, setExamSaved] = useState(false)
   const [error, setError] = useState('')
   const [uncertainExam, setUncertainExam] = useState(false)
-  const firstDay = result.plan?.days.find((day) => !day.rest && day.reviews.length > 0)
+  const firstDay = result.plan?.days?.find((day) => !day.rest && day.reviews?.length > 0)
 
   async function saveDeadline() {
     if (!newExam || saving || uncertainExam) return
