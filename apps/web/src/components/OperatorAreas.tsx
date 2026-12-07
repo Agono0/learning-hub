@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface AreasPayload {
   areas: {
@@ -97,6 +98,10 @@ export function OperatorAreas() {
   const [readingGrantId, setReadingGrantId] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // The two reads behind this panel keep their own error: a failed load is not an action that
+  // was refused, and the retry has to re-run the reads rather than clear a sentence (#3953).
+  const [readError, setReadError] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   const load = useCallback(async (id: string) => {
     if (!id) return
@@ -119,16 +124,19 @@ export function OperatorAreas() {
         if (!live) return
         setWorkspaces(body.workspaces ?? [])
         setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
+        setReadError(null)
       })
-      .catch(() => setError(t('s6ak.areas.loadError')))
+      .catch((e) => setReadError(e))
     return () => {
       live = false
     }
-  }, [t])
+  }, [t, attempt])
 
   useEffect(() => {
-    load(workspaceId).catch(() => setError(t('s6ak.areas.loadError')))
-  }, [workspaceId, load, t])
+    load(workspaceId)
+      .then(() => setReadError(null))
+      .catch((e) => setReadError(e))
+  }, [workspaceId, load, attempt])
 
   async function openBreakGlass() {
     setBusy(true)
@@ -170,10 +178,12 @@ export function OperatorAreas() {
     return (
       <section className="flex w-full flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
-        {error ? (
-          <p role="alert" className="text-sm text-danger-text">
-            {error}
-          </p>
+        {readError !== null ? (
+          <LoadFailure
+            error={readError}
+            what={t('s6ak.areas.title')}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
         ) : null}
       </section>
     )

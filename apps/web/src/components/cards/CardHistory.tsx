@@ -14,6 +14,7 @@ import { Clock } from 'lucide-react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { CardHistoryList, type HistoryResponse } from './CardHistoryList'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -25,7 +26,10 @@ export function CardHistory({ cardId }: { cardId: number }) {
   const [open, setOpen] = useState(false)
   const [data, setData] = useState<HistoryResponse | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // The failed read keeps its own error, so the retry below re-runs the read that failed rather
+  // than the whole surface, and the sentence is the shared one instead of a fixed line (#3953).
+  const [error, setError] = useState<unknown>(null)
+  const [failedAt, setFailedAt] = useState(0)
 
   const load = useCallback(
     async (offset: number) => {
@@ -36,8 +40,9 @@ export function CardHistory({ cardId }: { cardId: number }) {
         setData((previous) =>
           previous && offset > 0 ? { ...res, rows: [...previous.rows, ...res.rows] } : res,
         )
-      } catch {
-        setError(t.t('l6.cardHistory.err'))
+      } catch (e) {
+        setError(e)
+        setFailedAt(offset)
       } finally {
         setBusy(false)
       }
@@ -69,10 +74,12 @@ export function CardHistory({ cardId }: { cardId: number }) {
               t={t.t}
             />
           )}
-          {error ? (
-            <p dir="auto" role="alert" className="text-xs text-secondary">
-              {error}
-            </p>
+          {error !== null ? (
+            <LoadFailure
+              error={error}
+              what="failure.what.history"
+              onRetry={() => void load(failedAt)}
+            />
           ) : null}
         </>
       ) : null}
