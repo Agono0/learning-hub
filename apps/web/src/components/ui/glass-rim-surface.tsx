@@ -1,28 +1,33 @@
 'use client'
 
 /**
- * The app's panel optics: a backdrop-filter built from glass-rim-map.ts, mounted as a layer behind a
- * panel's content exactly where GlassLayer mounts the library's LiquidGlass.
+ * The app's panel optics: a sharp refractive rim band over a frosted body.
  *
- * Why a second surface instead of a prop on theirs: LiquidGlass generates its map for a capsule, and
- * on a rounded card it leaves the straight edges straight (bench: render-preview/glass-refract-entry.tsx).
- * A panel needs the rounded-rect map. Capsules keep theirs, so the two share one vocabulary -
- * radius, band, gain, tint, frost - and each shape gets the map it needs.
+ * Why two layers instead of one material at one strength. The body has to be frosted or the page's
+ * text stays legible through the pane and collides with the pane's own words (measured: 3.58:1 at the
+ * library's frost 0.4, 4.68:1 at frost 8). But a frosted backdrop is a wash, and displacing a wash is
+ * invisible, so a single layer can either be legible or refractive and not both. Splitting the surface
+ * gives the edge a sharp refracted band - no blur inside it - sitting around a soft, legible body:
+ * the eye reads the edge as thickness and the body as frosted glass, and neither compromises.
  *
- * Same contract as LiquidGlass where it matters: the element carries `backdrop-filter`, so it must be
- * a sibling layer behind the content (`.glass-panel > :not(.glass-surface)` raises the content above
- * it), never a wrapper around it. `data-refract` says whether the map is attached, which is what the
- * frames and the checks read.
+ * The two layers carry complementary masks generated from the same rounded-rect distance field, so
+ * the band paints only the band and the body paints everything else. Both are `glass-surface`, so the
+ * stylesheet raises the panel's content above them (`.glass-panel > :not(.glass-surface)`).
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { buildRimFilterSvg, buildRimMapDataUrl } from './glass-rim-map'
+import { buildRimFilterSvg, buildRimMapDataUrl, buildRimMaskDataUrl } from './glass-rim-map'
 
 export type GlassRimSurfaceProps = {
   radius: number
   tint?: number
+  /** Depth of the sharp refractive band, in CSS px. Tied to the radius, not to the panel's size. */
   band?: number
+  /** Peak displacement in CSS px, at the rim. */
   gain?: number
+  /** Blur of the body, in CSS px. Never applied inside the band. */
   frost?: number
+  /** Channel separation in the band, in CSS px. Small on purpose: the colour should be a hint. */
+  aberration?: number
   className?: string
 }
 
@@ -42,6 +47,7 @@ export function GlassRimSurface({
   band = 14,
   gain = 28,
   frost = 8,
+  aberration = 4,
   className,
 }: GlassRimSurfaceProps) {
   const rawId = useId().replace(/:/g, '')
@@ -49,6 +55,7 @@ export function GlassRimSurface({
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [mode, setMode] = useState<'pending' | 'simple' | 'opaque'>('pending')
   const [svg, setSvg] = useState('')
+  const [masks, setMasks] = useState<{ ring: string; body: string }>({ ring: '', body: '' })
 
   useEffect(() => {
     if (prefersReducedTransparency()) setMode('opaque')
@@ -76,35 +83,73 @@ export function GlassRimSurface({
     if (mode !== 'pending' || size.w <= 1 || size.h <= 1) return
     const mapUrl = buildRimMapDataUrl({ width: size.w, height: size.h, radius, band, gain })
     if (!mapUrl) return
-    setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost }))
-  }, [mode, size.w, size.h, radius, band, gain, frost, filterId])
+    setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration }))
+    setMasks({
+      ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band }),
+      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, invert: true }),
+    })
+  }, [mode, size.w, size.h, radius, band, gain, aberration, filterId])
 
-  const backdrop =
-    mode === 'opaque'
-      ? 'none'
-      : mode === 'simple'
-        ? 'blur(20px) saturate(1.4)'
-        : svg
-          ? `url(#${filterId}) saturate(1.85) brightness(1.02)`
-          : 'blur(10px) saturate(1.6) brightness(1.04)'
+  const maskStyle = (url: string): React.CSSProperties =>
+    url ? { maskImage: `url(${url})`, WebkitMaskImage: `url(${url})`, maskSize: '100% 100%', maskRepeat: 'no-repeat' } : {}
+
+  const bodyBackdrop =
+    mode === 'opaque' ? 'none' : mode === 'simple' ? 'blur(20px) saturate(1.4)' : `blur(${frost}px) saturate(1.85) brightness(1.02)`
+  const rimBackdrop =
+    mode === 'opaque' || mode === 'simple' ? 'none' : svg ? `url(#${filterId}) saturate(0.6) brightness(1.02)` : 'none'
 
   return (
-    <div
-      ref={ref}
-      aria-hidden
-      data-refract={mode === 'pending' && svg ? 'true' : 'false'}
-      className={className ?? 'glass-surface'}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 0,
-        borderRadius: radius,
-        backgroundColor:
-          mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
-        backdropFilter: backdrop,
-        WebkitBackdropFilter: backdrop,
-      }}
-    >
+    <div ref={ref} aria-hidden data-refract={mode === 'pending' && svg ? 'true' : 'false'} style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
+      {/* The band: displacement with no blur inside it, and the specular that makes the edge catch light. */}
+      <div
+        className={className ?? 'glass-surface'}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: radius,
+          backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
+          backdropFilter: rimBackdrop,
+          WebkitBackdropFilter: rimBackdrop,
+          boxShadow:
+            mode === 'opaque'
+              ? undefined
+              : 'inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(0 0 0 / 0.10)',
+          ...maskStyle(masks.ring),
+        }}
+      />
+      {/* The body: frosted, and masked out of the band so the two never paint over each other. */}
+      <div
+        className={className ?? 'glass-surface'}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: radius,
+          backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
+          backdropFilter: bodyBackdrop,
+          WebkitBackdropFilter: bodyBackdrop,
+          ...maskStyle(masks.body),
+        }}
+      />
+      {/* The specular: a lit top edge, brightest where the top corners curve, and a soft dark inner
+          edge at the bottom. This is what makes an edge read as thickness when refraction has a soft
+          backdrop to work with. */}
+      {mode !== 'opaque' ? (
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: radius,
+            pointerEvents: 'none',
+            background:
+              'radial-gradient(64px 64px at 0% 0%, rgb(255 255 255 / 0.40), transparent 72%),' +
+              'radial-gradient(64px 64px at 100% 0%, rgb(255 255 255 / 0.40), transparent 72%),' +
+              'linear-gradient(to bottom, rgb(255 255 255 / 0.16), transparent 22%),' +
+              'linear-gradient(to top, rgb(0 0 0 / 0.10), transparent 18%)',
+            ...maskStyle(masks.ring),
+          }}
+        />
+      ) : null}
       {svg ? (
         <span
           aria-hidden

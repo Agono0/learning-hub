@@ -111,7 +111,16 @@ export function buildRimMapDataUrl({
   return canvas.toDataURL('image/png')
 }
 
-/** The filter that consumes the map. `scale` is twice the peak shift, in device px. */
+/**
+ * The filter that consumes the map, with chromatic dispersion.
+ *
+ * Displacement bends the backdrop; dispersion splits it, and the split is what makes a rim read as
+ * glass rather than as a soft edge. Three passes over the same map at slightly different scales, one
+ * per channel, recombined with screen blends - the construction the library's own filter uses, and
+ * the reason the capsule's ends show a rainbow rather than a grey bend. It matters more here than
+ * there: over a frosted body a pure bend has almost nothing to show, while a colour split survives,
+ * because it does not depend on hard edges behind the pane.
+ */
 export function buildRimFilterSvg({
   id,
   mapUrl,
@@ -119,6 +128,7 @@ export function buildRimFilterSvg({
   height,
   gain,
   frost,
+  aberration = 14,
 }: {
   id: string
   mapUrl: string
@@ -126,16 +136,68 @@ export function buildRimFilterSvg({
   height: number
   gain: number
   frost: number
+  aberration?: number
 }) {
-  const pad = Math.ceil(gain * 2 + 4)
+  const pad = Math.ceil(gain * 2 + aberration * 2 + 8)
+  const ab = Math.max(0, Math.min(aberration, gain - 1))
   return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="${id}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
           x="${-pad}" y="${-pad}" width="${width + pad * 2}" height="${height + pad * 2}"
           color-interpolation-filters="sRGB">
     <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}" result="map" />
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="${(gain + ab) * 2}"
+      xChannelSelector="R" yChannelSelector="G" result="dR" />
     <feDisplacementMap in="SourceGraphic" in2="map" scale="${gain * 2}"
-      xChannelSelector="R" yChannelSelector="G" result="bent" />
-    <feGaussianBlur in="bent" stdDeviation="${frost}" />
+      xChannelSelector="R" yChannelSelector="G" result="dG" />
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="${Math.max(0, gain - ab) * 2}"
+      xChannelSelector="R" yChannelSelector="G" result="dB" />
+    <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
+    <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
+    <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
+    <feBlend in="cR" in2="cG" mode="screen" result="rg" />
+    <feBlend in="rg" in2="cB" mode="screen" result="rgb" />
+    <feGaussianBlur in="rgb" stdDeviation="${frost}" />
   </filter>
 </svg>`
+}
+
+/**
+ * The same rounded rect as an alpha mask: opaque inside the rim band, transparent elsewhere (or the
+ * inverse). The band and the body are separate layers, so each paints only its own share of the
+ * surface - the band sharp, the body frosted, neither covering the other.
+ */
+export function buildRimMaskDataUrl({
+  width,
+  height,
+  radius,
+  band = 14,
+  invert = false,
+  dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2),
+}: RimMapOptions & { invert?: boolean }): string {
+  const W = Math.max(1, Math.round(width * dpr))
+  const H = Math.max(1, Math.round(height * dpr))
+  const halfW = W / 2
+  const halfH = H / 2
+  const r = Math.min(radius * dpr, halfW, halfH)
+  const bandPx = Math.max(1, band * dpr)
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return ''
+  const img = ctx.createImageData(W, H)
+  const data = img.data
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) << 2
+      const sd = sdRoundedBox(x - halfW + 0.5, y - halfH + 0.5, halfW, halfH, r)
+      const inside = sd <= 0
+      const inBand = inside && -sd < bandPx
+      const on = invert ? inside && !inBand : inBand
+      data[i] = data[i + 1] = data[i + 2] = 255
+      data[i + 3] = on ? 255 : 0
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  return canvas.toDataURL('image/png')
 }
