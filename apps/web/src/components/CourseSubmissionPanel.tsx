@@ -45,7 +45,23 @@ export interface ReceiptView {
 export function submissionErrorKey(code: unknown): string {
   if (code === 'empty') return 'l9.sub.err.empty'
   if (code === 'too_long') return 'l9.sub.err.long'
-  if (code === 'too_many_files' || code === 'too_large') return 'l9.sub.err.files'
+  if (code === 'too_many_files' || code === 'too_large' || code === 'submission_too_large')
+    return 'l9.sub.err.files'
+  // The codes the submission and assignment routes send (packages/core/src/assignments and the
+  // submissions handlers). Before this they fell through to the generic line, so a closed
+  // assignment and an already-turned-in one read as "that did not send, try again" - advice that
+  // cannot work for either.
+  if (code === 'assignment_closed') return 'l9.sub.err.closed'
+  if (code === 'turn_in.exists') return 'l9.sub.err.exists'
+  if (code === 'submission.opened') return 'l9.sub.err.opened'
+  if (code === 'submission.consent') return 'l9.sub.err.consent'
+  if (code === 'submission.private') return 'l9.sub.err.private'
+  if (code === 'submission.withdrawn') return 'l9.sub.err.withdrawn'
+  if (code === 'split') return 'l9.sub.err.split'
+  if (code === 'split.members') return 'l9.sub.err.splitMembers'
+  if (code === 'split.weights') return 'l9.sub.err.splitWeights'
+  if (code === 'submission.teacher_only') return 'l9.sub.err.teacherOnly'
+  if (code === 'submission.members_only') return 'l9.sub.err.membersOnly'
   return 'l9.sub.err.generic'
 }
 
