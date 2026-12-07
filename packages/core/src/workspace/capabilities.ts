@@ -43,8 +43,15 @@ export interface CapabilityDef {
   /** Stable id, never reused for a different meaning (rule 9). */
   id: string
   area: CapabilityArea
-  /** Plain-words description generated onto the roles screen (rule 3). */
-  label: string
+  /**
+   * Plain-words description generated onto the roles screen (rule 3), and the thing that makes a
+   * capability a capability a person can be asked to grant. A capability with no label is one no
+   * human grants - it is held through `ALL` or by an allowlist row, and it is asked for by a route
+   * that decides for itself - so the roles screen and the effective-capabilities list filter on
+   * this being present rather than on a list of ids to exclude. A new capability earns its label
+   * before anyone is shown a checkbox for it.
+   */
+  label?: string
 }
 
 /**
@@ -52,8 +59,25 @@ export interface CapabilityDef {
  * from every role in the same change, with an audit entry (rule 4), and a
  * stored custom role that referenced it resolves to the next narrower set
  * (see {@link resolveRoleCapabilities}).
+ *
+ * Ids no handler asks for by name, and what each is for. Every one of them is either held by a
+ * built-in role or allowlist-only (rule 11), so none is dead: the line here says where its use is,
+ * because "no `capability:` literal in `handlers`" is not the same as "nothing reads it".
+ *
+ *   automation.read       `SCOPE_CAPABILITIES` (`automation:read`) and `ROUTE_CAPABILITIES.automationRead`
+ *   automation.write      `SCOPE_CAPABILITIES` (`automation:write`) and `ROUTE_CAPABILITIES.automationWrite`
+ *   billing.manage        the billing routes (`handlers/billing/*`) through their own `BillingCapability`
+ *   billing.view          `SCOPE_CAPABILITIES` (`billing:read`, `usage:read`) and `handlers/billing/workspace.ts`
+ *   habits.read           `ROUTE_CAPABILITIES.habitsRead`, asked by the habits routes through that table
+ *   habits.write          `ROUTE_CAPABILITIES.habitsWrite`, asked by the habits routes through that table
+ *   marketplace.moderate  allowlist-only: `handlers/marketplace/moderators`, `hub/handlers-registry`
+ *   members.remove        `handlers/access/overview`, `handlers/vault/epoch`, `WorkspacePrincipalsStudio`
+ *   members.role          `core/access/ceiling.ts`, `core/access/audit-denials.ts`, `handlers/access/overview`
+ *   online.manage         reserved: install-scoped and allowlist-only, with no route asking yet. Kept
+ *                         because removing a capability from a role is a product change (rule 7)
+ *   sharing.invite        the share routes (`access/links`, `collections/[id]/share`, `pages/[id]/access-requests`)
  */
-export const CAPABILITIES: readonly CapabilityDef[] = [
+export const CAPABILITIES = [
   { id: 'content.read', area: 'content', label: 'Read shared pages and databases' },
   { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
   { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
@@ -140,6 +164,26 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // siblings for the same reason as the seven above: it is a name for content work, not a new kind
   // of power.
   { id: 'reading.read', area: 'content', label: 'Read book pages and reader documents' },
+  // `anki.sync` was the last string a route asked for that the catalog did not know (#2736): two
+  // call sites in `handlers/anki/connect`, so `hasCapability` could only ever answer it from the
+  // owner's wildcard, the roles screen could not show it, and no scope translated to it. It sits in
+  // `content` beside the reading siblings for the same reason they do: syncing a deck is content
+  // work, not a new kind of power.
+  { id: 'anki.sync', area: 'content' },
+  // Five more names a route asked for through a local constant rather than a literal, so they were
+  // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
+  // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
+  // the name is one the catalog knows, which is what typing the option requires.
+  { id: 'cognitive.metacognition', area: 'content' },
+  { id: 'devices.pair', area: 'settings' },
+  { id: 'journal.privacy', area: 'content' },
+  { id: 'platform.intake', area: 'settings' },
+  { id: 'tutor.practice', area: 'content' },
+  // None of those six carries a label, and that is the point: no person is asked to grant
+  // `anki.sync` or `devices.pair`, so no row for them belongs on a screen that exists to let an
+  // admin subtract powers from a role. They stay held by owner and admin through `ALL`, which is
+  // computed from the catalog rather than from labels, and they stay off the checklist because it
+  // filters on the label being present. The rule is in {@link CapabilityDef.label}.
   // The habits routes asked for no capability at all, so an API key reached them whatever its
   // scopes said (#2579, #3130). These two are the names they ask for now. No scope in
   // `SCOPE_CAPABILITIES` translates to either, so no key holds them today: the owner's session
@@ -157,7 +201,8 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // Quarantine is a staff decision about someone else's content, so it rides with admin and the
   // owner only; no scope grants it and a key is refused.
   { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
-] as const
+] as const satisfies readonly CapabilityDef[]
+
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
