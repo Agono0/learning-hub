@@ -717,7 +717,11 @@ export function PageDesigner() {
           }}
           tabIndex={-1}
         >
-          {!loaded ? (
+          {!workspaceId ? (
+            <p role="status" className="text-sm">
+              {t('a3.pages.noWorkspace')}
+            </p>
+          ) : error !== null ? null : !loaded ? (
             <p role="status" className="text-sm">
               {t('blocks.loading')}
             </p>

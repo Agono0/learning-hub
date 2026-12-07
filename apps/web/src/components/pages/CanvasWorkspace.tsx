@@ -263,6 +263,11 @@ export function CanvasWorkspace() {
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
       <h1 className="mb-3 text-2xl font-semibold">{t('vault.canvases.link')}</h1>
+      {!workspaceId ? (
+        <p role="status" className="mb-3 text-sm">
+          {t('a3.pages.noWorkspace')}
+        </p>
+      ) : null}
       <p className="mb-3 text-sm">
         <a className="underline" href="/p">
           {t('vault.canvas.back')}
