@@ -230,6 +230,23 @@ test('a file named baseline that is not a ratchet is accounted for, not found', 
   assert.match(stdout, /1 not a ratchet/)
 })
 
+test('a baseline a build wrote is not a baseline a person reviews', () => {
+  // CI has node_modules, a Rust target tree and a Tauri project it generated. A file named baseline
+  // in any of them is output of that run, so the walk does not enter them - and the skip is by path,
+  // because `target` and `gen` are ordinary words a source directory could be called.
+  const root = fixture(
+    {},
+    {
+      'apps/native/src-tauri/target/debug/x-baseline.json': ['one'],
+      'apps/native/src-tauri/gen/android/y-baseline.json': ['one'],
+      'node_modules/pkg/z-baseline.json': ['one'],
+    },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, stdout)
+  assert.doesNotMatch(stdout, /x-baseline|y-baseline|z-baseline/)
+})
+
 test('an entry whose file is gone is a finding', () => {
   const root = fixture({ 'scripts/a-baseline.json': entry(2, '2026-01-01') }, {})
   const { code, stdout } = run(root)

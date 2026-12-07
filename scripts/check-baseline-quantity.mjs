@@ -98,6 +98,18 @@ const SKIP = new Set([
   'out',
 ])
 
+/**
+ * Directories whose path, not whose name, is build output: the Rust target tree and the Tauri
+ * project it generates are full of files a build wrote, and the vendored directory under
+ * `apps/web/public` is third-party code. A baseline in any of them would be an artefact of this
+ * run, not a record a person reviews.
+ */
+const SKIP_PATHS = new Set([
+  'apps/native/src-tauri/gen',
+  'apps/native/src-tauri/target',
+  'apps/web/public/vendor',
+])
+
 /** A file this check reads: its name says baseline and its extension says data, not a picture. */
 const NAMED_BASELINE = /baseline/i
 const DATA_FILE = /\.(json|ts|cjs|md)$/i
@@ -113,6 +125,8 @@ function discover(dir, found = []) {
   for (const entry of entries) {
     if (SKIP.has(entry.name)) continue
     const path = join(dir, entry.name)
+    const relativePath = relative(root, path).split('\\').join('/')
+    if (entry.isDirectory() && SKIP_PATHS.has(relativePath)) continue
     if (entry.isDirectory()) discover(path, found)
     else if (NAMED_BASELINE.test(entry.name) && DATA_FILE.test(entry.name)) {
       const file = relative(root, path).split('\\').join('/')
