@@ -297,13 +297,11 @@ export default function LeaguesPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Leagues"
-        subtitle="Friendly local leagues: climb from bronze to diamond across weekly rounds, answer recall duels, and play the tournament bracket."
+        title={t('leagues.page.title')}
+        subtitle={t('leagues.page.subtitle')}
       />
-      <Callout tone="neutral" title="Practice leagues">
-        Local &amp; friendly play on this device — no ranked effects (Elo stays at baseline) and
-        scores are friendly/self-reported unless synced from real study activity. Verified
-        competition arrives when leagues connect to online accounts.
+      <Callout tone="neutral" title={t('leagues.page.practice.title')}>
+        {t('leagues.page.practice.body')}
       </Callout>
       {error && (
         <Callout tone="danger" title="Something went wrong">
@@ -312,12 +310,12 @@ export default function LeaguesPage() {
       )}
       {notice && <Callout tone="success">{notice}</Callout>}
       <Tabs
-        label="League sections"
+        label={t('leagues.page.tabs.label')}
         items={[
-          { key: 'overview', label: 'Overview' },
-          { key: 'standings', label: 'Standings' },
-          { key: 'duels', label: 'Duels' },
-          { key: 'tournaments', label: 'Tournaments' },
+          { key: 'overview', label: t('leagues.page.tabs.overview') },
+          { key: 'standings', label: t('leagues.page.tabs.standings') },
+          { key: 'duels', label: t('leagues.page.tabs.duels') },
+          { key: 'tournaments', label: t('leagues.page.tabs.tournaments') },
         ]}
         value={tab}
         onChange={setTab}
@@ -490,8 +488,8 @@ function OverviewTab({
       <Panel>
         <h2 className="mb-2 text-base font-semibold">{t('leagues.page.overview.yourLeagues')}</h2>
         {leagues.length === 0 ? (
-          <EmptyState title="No leagues yet">
-            Create a season and invite study partners — everyone starts in bronze.
+          <EmptyState title={t('leagues.page.empty.noLeagues')}>
+            {t('leagues.page.empty.noLeaguesBody')}
           </EmptyState>
         ) : (
           <ul className="space-y-2">
@@ -744,8 +742,8 @@ function StandingsTab({
 
   if (!selected) {
     return (
-      <EmptyState title="Pick a league">
-        Create or select a league on the Overview tab first.
+      <EmptyState title={t('leagues.page.duels.pickLeague')}>
+        {t('leagues.page.standings.pickLeagueBody')}
       </EmptyState>
     )
   }
