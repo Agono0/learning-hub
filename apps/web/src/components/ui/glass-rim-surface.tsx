@@ -67,6 +67,8 @@ export function GlassRimSurface({
   }
   // `?rim=solid` keeps the optics but makes the band itself carry more of its own light, so the page
   // behind it cannot show through the band as a smudge.
+  if (rimParam === 'blur10') bandBlur = 10
+  if (rimParam === 'blur12') bandBlur = 12
   const hideBody = rimParam === 'nobody'
   const hideLight = rimParam === 'nolight'
   const ringTint = rimParam === 'solid' ? 0.42 : rimParam === 'opaque' ? 1 : tint
@@ -104,7 +106,7 @@ export function GlassRimSurface({
     if (mode !== 'pending' || size.w <= 1 || size.h <= 1) return
     const mapUrl = buildRimMapDataUrl({ width: size.w, height: size.h, radius, band, gain })
     if (!mapUrl) return
-    setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration }))
+    setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration, preBlur: bandBlur }))
     setRimLight(buildRimLightDataUrl({ width: size.w, height: size.h, radius, band }))
     setMasks({
       ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 0 }),
@@ -129,7 +131,7 @@ export function GlassRimSurface({
     mode === 'opaque' || mode === 'simple'
       ? 'none'
       : svg
-        ? `blur(${bandBlur}px) url(#${filterId}) saturate(0.6) brightness(1.02)`
+        ? `url(#${filterId}) saturate(0.6) brightness(1.02)`
         : 'none'
 
   return (

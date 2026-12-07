@@ -175,6 +175,7 @@ export function buildRimFilterSvg({
   gain,
   frost,
   aberration = 4,
+  preBlur = 0,
 }: {
   id: string
   mapUrl: string
@@ -183,7 +184,17 @@ export function buildRimFilterSvg({
   gain: number
   frost: number
   aberration?: number
+  /** Blur applied to the backdrop *before* it is displaced, in px. */
+  preBlur?: number
 }) {
+  // A CSS `blur()` after `url(#...)` in a backdrop-filter is silently dropped by Chromium when it
+  // follows an SVG reference, so the blur has to live inside the filter. Blurring before the
+  // displacement is the useful order anyway: the band bends content that has no hard edge left in it,
+  // which is what stops a bordered card behind the pane showing up as a stain in the rim.
+  const soft = preBlur > 0
+    ? `<feGaussianBlur in="SourceGraphic" stdDeviation="${preBlur}" result="soft" />`
+    : ''
+  const source = preBlur > 0 ? 'soft' : 'SourceGraphic'
   const pad = Math.ceil(gain * 2 + aberration * 2 + 8)
   const ab = Math.max(0, aberration)
   if (ab === 0) {
@@ -196,7 +207,8 @@ export function buildRimFilterSvg({
           color-interpolation-filters="sRGB">
     <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}"
              preserveAspectRatio="none" result="map" />
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${gain * 2}"
+    ${soft}
+    <feDisplacementMap in="${source}" in2="map" scale="${gain * 2}"
       xChannelSelector="R" yChannelSelector="G" result="bent" />
     <feGaussianBlur in="bent" stdDeviation="${frost}" />
   </filter>
@@ -208,7 +220,8 @@ export function buildRimFilterSvg({
           color-interpolation-filters="sRGB">
     <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}"
              preserveAspectRatio="none" result="map" />
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${gain * 2}"
+    ${soft}
+    <feDisplacementMap in="${source}" in2="map" scale="${gain * 2}"
       xChannelSelector="R" yChannelSelector="G" result="bent" />
     <feColorMatrix in="bent" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
     <feOffset in="cR" dx="${ab}" dy="0" result="oR" />
