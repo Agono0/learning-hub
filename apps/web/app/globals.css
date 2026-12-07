@@ -1492,6 +1492,15 @@ html.theme-e-ink .glass-field {
    this keeps the app's hairline and shadow so a pane still reads as a pane in every mode,
    including the frosted fallback and the opaque reduce-transparency surface. */
 .glass-panel {
+  /* The glass surface is a child layer at z-index 0 (not -1: a negative-z-index child gets an empty
+     backdrop in Chromium, so the filter refracts nothing). z-index 0 paints above in-flow content,
+     so the panel's own children are raised above the surface here rather than in markup, which keeps
+     cards that are themselves grid or flex containers from needing a wrapper element. */
+  & > :not(.glass-surface) {
+    position: relative;
+    z-index: 1;
+  }
+
   /* The edge is what makes a pane read as a sheet with thickness. Three parts, in this order:
      a hairline at low alpha (the pane's own boundary), a 1px inner highlight on the top and left
      (light catching the near edge), and a 1px inner shadow on the bottom and right (the far edge

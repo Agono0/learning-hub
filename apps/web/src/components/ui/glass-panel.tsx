@@ -74,10 +74,10 @@ export interface GlassPanelOwnProps {
 export function GlassLayer({
   radius = 24,
   tint = 0.14,
-  bevelDepth,
-  scale,
-  aberration,
-  frost,
+  bevelDepth = 14,
+  scale = 48,
+  aberration = 6,
+  frost = 0.2,
 }: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'>) {
   return (
     <LiquidGlass
@@ -88,7 +88,8 @@ export function GlassLayer({
       scale={scale}
       aberration={aberration}
       frost={frost}
-      style={{ position: 'absolute', inset: 0, zIndex: -1 }}
+      className="glass-surface"
+      style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     />
   )
 }
@@ -119,11 +120,14 @@ export function GlassPanel<T extends ElementType = 'div'>({
       style={{ borderRadius: radius, ...style }}
     >
       {/*
-       * The surface sits at z-index -1 inside the panel's own stacking context (`isolate`), which is
-       * how the app already paints shapes behind a pane: it is behind the panel's text but above the
-       * page, so `backdrop-filter` samples the page and the content stays legible. `inset: 0` is an
-       * inline style rather than a class because LiquidGlass ships `relative` in its own className and
-       * our `cn` is a plain joiner, not a conflict resolver.
+       * The surface sits at z-index 0, not -1. A negative-z-index child paints below its stacking
+       * context's background and Chromium then gives it an empty backdrop, so `backdrop-filter` has
+       * nothing to refract: measured on the bench page, the pane at -1 was pixel-identical to the page
+       * behind it and the same pane at 0 bends it. Because 0 paints above in-flow content, the
+       * stylesheet raises the panel's own children above the surface (`.glass-panel > :not(.glass-surface)`),
+       * which keeps the text crisp and on top. `inset: 0` is an inline style rather than a class
+       * because LiquidGlass ships `relative` in its own className and our `cn` is a plain joiner, not
+       * a conflict resolver.
        */}
       <GlassLayer
         radius={radius}
