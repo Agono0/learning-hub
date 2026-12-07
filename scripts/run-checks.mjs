@@ -243,6 +243,11 @@ export const MEMBERS = [
   // Its own test, so the gate's failing case is a regression test and not a one-off run: a
   // planted .mjs-only target has to fail with the finding, and this tree has to pass.
   'check:extensionless-imports:test',
+  // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
+  // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
+  // and which it reported on main until this entry. The gate itself runs from scripts/land.mjs, not
+  // from this list; this is its cases.
+  'check:land-ready:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.

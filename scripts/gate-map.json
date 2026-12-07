@@ -94,6 +94,7 @@
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
+        "check:land-ready:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:members",
@@ -338,6 +339,7 @@
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
+        "check:land-ready:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:members",
@@ -720,7 +722,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "cb29b05d29385dcdb2419970c4cd1259a437877f7b7b6229cb86a02d5bf9c9e3",
+      "sha256": "762255b3e39aef901e33f9138b09215b09068e0eb7a608d75447c4265f697c81",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1667,6 +1669,18 @@
       "groups": [],
       "exclusionReason": "runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself",
       "workflowReferences": []
+    },
+    {
+      "name": "check:land-ready:test",
+      "command": "node --test scripts/check-land-ready.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
     },
     {
       "name": "check:lane-registrations",
