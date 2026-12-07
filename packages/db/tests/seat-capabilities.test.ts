@@ -18,6 +18,7 @@ import {
   principalLookup,
   type LearningHubDB,
 } from '../src/index'
+import { CAP_ALL } from '@learning-hub/core/auth'
 import { addPageWorkspaceMember } from '../src/repos/page-workspace-members'
 import { ownerIdentity, workspaceMembers, workspaceRoles } from '../src/schema'
 
@@ -47,11 +48,11 @@ const tenant = (creator: string, name: string) =>
 describe('a seat carries its role capabilities', () => {
   it("the owner's seat is everything", () => {
     const { workspaceId } = tenant(OWNER, 'Owned')
-    expect(principalLookup({ db }).seatCapabilities(OWNER, workspaceId)).toEqual(['*'])
+    expect(principalLookup({ db }).seatCapabilities(OWNER, workspaceId)).toEqual([CAP_ALL])
   })
 
   it("a member's seat is their role's set, resolved like the roles screen resolves it", () => {
-    const { workspaceId } = tenant('actor-founder-000000000000002', 'Read only')
+    const { workspaceId } = tenant('actor-founder-000000000000002', 'Viewer seat')
     const actor = 'actor-viewer-000000000000003'
     db.insert(workspaceMembers)
       .values({
@@ -71,7 +72,7 @@ describe('a seat carries its role capabilities', () => {
   })
 
   it('a custom role is the narrower set it was saved as, not its base role', () => {
-    const { workspaceId } = tenant('actor-founder-000000000000005', 'Custom')
+    const { workspaceId } = tenant('actor-founder-000000000000005', 'Custom role seat')
     const actor = 'actor-custom-000000000000006'
     // An editor with everything but reading removed. A seat resolved from the base role instead of
     // the stored list would hand a key the powers the custom role was made to take away.
