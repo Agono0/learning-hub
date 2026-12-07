@@ -197,6 +197,8 @@ export const ar: Record<string, string> = {
   'l7.decks.fsrsPresetTitle': 'إعداد FSRS-6 للمجموعة',
   'l7.decks.globalDefault': 'الافتراضي العام',
   'l7.decks.allDecks': 'كل المجموعات',
+  'l7.decks.create': 'إنشاء',
+  'l7.decks.due': 'مستحقة',
   'l7.decks.tagFilter': 'فلتر الوسوم (بفاصلة)',
   'l7.decks.state': 'الحالة',
   'l7.decks.state.any': 'أي حالة',
