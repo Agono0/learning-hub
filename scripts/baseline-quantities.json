@@ -87,7 +87,7 @@
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 3,
+      "count": 0,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
       "measured": "2026-12-07",
@@ -114,7 +114,7 @@
       "quantity": "files holding a hardcoded locale literal",
       "unit": "files",
       "shape": "map",
-      "count": 28,
+      "count": 27,
       "measuredBy": "apps/web/tests/translator-locale-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/translator-locale-ratchet.test.ts",
       "measured": "2026-12-05",
@@ -134,7 +134,7 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 472,
+      "count": 471,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
       "measured": "2026-12-07",
@@ -414,8 +414,8 @@
     "apps/web/tests/fixtures/workspace-seat-baseline.json": {
       "quantity": "handler route-methods that read a workspace seat without taking one, one entry per handler and method",
       "unit": "entries",
-      "shape": "array",
-      "count": 30,
+      "shape": "entries",
+      "count": 54,
       "compared": "per-entry",
       "measuredBy": "apps/web/tests/workspace-seat-ratchet.test.ts",
       "command": "bun run --filter @learning-hub/web test:dom",
@@ -510,6 +510,36 @@
       "command": "bun run --filter @learning-hub/core test",
       "measured": "2026-11-29",
       "note": "The file states the quantity in its own header (peak and RMS of one generator alone at full volume, master maximum, intensity 1, rendered offline for 3 s at 16 kHz with seed 1) and the 1 dB tolerance the test applies. It carries no date of its own: measured is the commit that last changed the numbers."
+    },
+    "apps/web/tests/fixtures/parse-before-principal-baseline.json": {
+      "quantity": "routes that read the request before a principal",
+      "unit": "routes",
+      "shape": "array",
+      "count": 70,
+      "measuredBy": "apps/web/tests/parse-before-principal.test.ts",
+      "command": "npx vitest run apps/web/tests/parse-before-principal.test.ts",
+      "measured": "2026-12-07",
+      "compared": "per-entry"
+    },
+    "scripts/arg-order-baseline.json": {
+      "quantity": "calls check-arg-order flags as candidates, each read at its call site",
+      "unit": "calls",
+      "shape": "entries",
+      "count": 19,
+      "measuredBy": "scripts/check-arg-order.mjs",
+      "command": "node scripts/check-arg-order.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry"
+    },
+    "scripts/hardcoded-white.baseline.json": {
+      "quantity": "files holding a hardcoded white colour value",
+      "unit": "files",
+      "shape": "map",
+      "count": 14,
+      "measuredBy": "scripts/check-hardcoded-white.mjs",
+      "command": "node scripts/check-hardcoded-white.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     }
   },
   "unstated": {
