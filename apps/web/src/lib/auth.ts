@@ -92,6 +92,15 @@ export function evidenceFrom(req: Request): PrincipalEvidence {
   }
 }
 
+/**
+ * The type `requirePrincipal` returns and `requireSeat` takes. Re-exported because a handler that
+ * holds a principal has to be able to name it: `import { type Principal } from '@/lib/auth'` is
+ * TS2459 without this, and the caller still compiled and ran, because a `type` specifier is erased
+ * by the transform and `apps/web` is typechecked in partitions rather than on a pull request. So the
+ * error landed unnoticed and the type was unchecked everywhere it was read.
+ */
+export type { Principal }
+
 export type ResolveOutcome =
   | { ok: true; principal: Principal }
   | { ok: false; refusal: PrincipalRefusal | 'csrf'; detail?: string }
