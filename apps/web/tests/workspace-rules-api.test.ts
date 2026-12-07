@@ -14,6 +14,7 @@ import {
   createInvite,
   createWorkspace,
   getDb,
+  saveEntitlementInputs,
   scheduleWorkspaceDelete,
   workspaceMembers,
   workspaceSuspensions,
@@ -50,6 +51,23 @@ function workspace() {
     .run()
   return created
 }
+/**
+ * A workspace whose plan has no seat limit. The free plan carries one seat and the workspace's own
+ * owner holds it, so a second member is refused with `no_seat` before anything this file is about
+ * runs; that refusal is the seat cap's job and `seat-cap-from-plan.test.ts` covers it.
+ */
+function paid(workspaceId: string): string {
+  saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
+  return workspaceId
+}
+
 const read = async (workspaceId: string) =>
   rules.GET(owner.request(`/api/admin/workspace-rules?workspaceId=${workspaceId}&tz=UTC`))
 
@@ -146,7 +164,7 @@ async function memberOf(workspaceId: string): Promise<string> {
 
 describe('deletion', () => {
   it('a scheduled delete answers every public surface with the one not-found', async () => {
-    const { workspaceId } = workspace()
+    const workspaceId = paid(workspace().workspaceId)
     const actorId = await memberOf(workspaceId)
     createInvite({ workspaceId, actorId, email: 'x@y.test', role: 'viewer' })
     const before = await (await read(workspaceId)).json()
@@ -162,7 +180,7 @@ describe('deletion', () => {
 
 describe('terms', () => {
   it('the owner sets terms; joining without an explicit acceptance is refused, with it is recorded', async () => {
-    const { workspaceId } = workspace()
+    const workspaceId = paid(workspace().workspaceId)
     const actorId = await memberOf(workspaceId)
     const set = await rules.POST(
       owner.request(
