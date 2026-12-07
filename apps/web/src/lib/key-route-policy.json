@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1089,
     "methods": 1740,
-    "refuse": 6,
+    "refuse": 5,
     "scopes": 294,
-    "seat": 88,
+    "seat": 89,
     "capability": 1221,
     "none": 131
   },
@@ -3472,7 +3472,7 @@
       "POST": "none"
     },
     "/api/f/[publicId]/submit": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/f/[publicId]/upload": {
       "POST": "none"
