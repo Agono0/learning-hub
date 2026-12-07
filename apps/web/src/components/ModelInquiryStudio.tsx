@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
 import {
   GEDANKEN_SCENARIOS,
@@ -34,6 +35,7 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 
 export function ModelInquiryStudio() {
+  const { t } = useAppTranslator()
   const [activeScenario, setActiveScenario] = useState<GedankenScenario>(GEDANKEN_SCENARIOS[0]!)
   const [activePhase, setActivePhase] = useState<
     'initial_model' | 'extreme_perturbation' | 'simulative_animation' | 'bridging_synthesis'
@@ -200,20 +202,17 @@ export function ModelInquiryStudio() {
         <div>
           <div className="flex items-center gap-2 text-ac-text font-semibold text-xs tracking-wider uppercase">
             <Telescope className="h-4 w-4" />
-            Model-Based Inquiry & Gedankenexperiment Studio
+            {t('s4m.modelinquiry.01')}
           </div>
-          <h1 className="text-2xl font-extrabold text-strong mt-1">
-            Gedankenexperiment Simulation Workbench
-          </h1>
+          <h1 className="text-2xl font-extrabold text-strong mt-1">{t('s4m.modelinquiry.02')}</h1>
           <p className="text-sm text-secondary mt-1">
-            Grounded in Clement (2008), Nersessian (2002), and Johnson-Laird (1983). Construct,
-            perturb, and evolve explanatory mental models.
+            {t('s4m.modelinquiry.48')}
           </p>
         </div>
 
         {/* Scenario Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs font-medium text-tertiary">Scenario:</span>
+          <span className="text-xs font-medium text-tertiary">{t('s4m.modelinquiry.03')}</span>
           <select
             value={activeScenario.id}
             onChange={(e) => {
@@ -246,10 +245,10 @@ export function ModelInquiryStudio() {
                 {activeScenario.historicalOrigin}
               </div>
               <h2 className="text-base font-bold text-strong mt-0.5">
-                Target: {activeScenario.targetPhenomenon}
+                {t('s4m.modelinquiry.49', { name: activeScenario.targetPhenomenon })}
               </h2>
               <p className="text-xs text-secondary mt-1">
-                Folk Intuition Barrier: &ldquo;{activeScenario.folkConception}&rdquo;
+                {t('s4m.modelinquiry.50', { name: activeScenario.folkConception })}
               </p>
             </div>
             <Button
@@ -258,7 +257,7 @@ export function ModelInquiryStudio() {
               className="whitespace-nowrap flex items-center gap-1.5 self-start sm:self-auto"
             >
               <Sparkles className="h-4 w-4" />
-              Run Model Evaluation
+              {t('s4m.modelinquiry.04')}
             </Button>
           </div>
         </Panel>
@@ -321,12 +320,9 @@ export function ModelInquiryStudio() {
           <Panel className="space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-ac-text" />
-              Folk Model & Initial Assumptions
+              {t('s4m.modelinquiry.05')}
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
-              Before perturbing the system with Gedankenexperimente, articulate the intuitive
-              baseline assumptions that form the naive mental model:
-            </p>
+            <p className="text-xs text-secondary leading-relaxed">{t('s4m.modelinquiry.39')}</p>
 
             <div className="space-y-2">
               {activeScenario.initialModelAssumptions.map((assumption, idx) => (
@@ -341,7 +337,7 @@ export function ModelInquiryStudio() {
             </div>
 
             <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-status-warning-text dark:text-amber-400">
-              <span className="font-semibold">Intuitive Barrier: </span>
+              <span className="font-semibold">{t('s4m.modelinquiry.06')} </span>
               {activeScenario.folkConception}
             </div>
           </Panel>
@@ -349,18 +345,15 @@ export function ModelInquiryStudio() {
           <Panel className="space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-ac-text" />
-              Your Initial Model Formulation (M0)
+              {t('s4m.modelinquiry.07')}
             </h3>
-            <p className="text-xs text-secondary">
-              Record your initial mechanistic explanation before running thought experiment boundary
-              perturbations:
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.modelinquiry.40')}</p>
             <TextArea
-              label="Initial Mechanistic Model"
+              label={t('s4m.modelinquiry.08')}
               value={initialNotes}
               onChange={(e) => setInitialNotes(e.target.value)}
               rows={6}
-              placeholder="Explain how you currently imagine the physical or logical mechanism operating..."
+              placeholder={t('s4m.modelinquiry.09')}
               className="w-full text-xs"
             />
             <div className="flex justify-end">
@@ -369,7 +362,7 @@ export function ModelInquiryStudio() {
                 variant="primary"
                 className="flex items-center gap-1.5"
               >
-                Proceed to Extreme Cases
+                {t('s4m.modelinquiry.10')}
                 <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -385,11 +378,10 @@ export function ModelInquiryStudio() {
               <div>
                 <h3 className="text-base font-bold text-strong flex items-center gap-2">
                   <Maximize2 className="h-4 w-4 text-amber-500" />
-                  Extreme Case Perturbation Workbench
+                  {t('s4m.modelinquiry.11')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
-                  Perturb variables to their mathematical limits ($m \to 0$, $v \to c$, $\mu \to 0$)
-                  to isolate causal invariants (Clement 2008).
+                  {t('s4m.modelinquiry.51')}
                 </p>
               </div>
             </div>
@@ -421,14 +413,14 @@ export function ModelInquiryStudio() {
                       <span className="text-xs font-bold text-strong">{ec.name}</span>
                       {hasRun && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
                     </div>
-                    <div className="text-11 text-tertiary mt-1">Unit: {ec.unit}</div>
+                    <div className="text-11 text-tertiary mt-1">{t('s4m.modelinquiry.52', { unit: ec.unit })}</div>
                     <div className="mt-2 text-xs space-y-1">
                       <div className="text-secondary">
-                        <span className="text-tertiary">Baseline: </span>
+                        <span className="text-tertiary">{t('s4m.modelinquiry.12')} </span>
                         {ec.baselineValue}
                       </div>
                       <div className="font-semibold text-amber-600 dark:text-amber-400">
-                        <span className="text-tertiary">Extreme Limit: </span>
+                        <span className="text-tertiary">{t('s4m.modelinquiry.13')} </span>
                         {ec.extremeLimit}
                       </div>
                     </div>
@@ -452,7 +444,7 @@ export function ModelInquiryStudio() {
                       <div>
                         <h4 className="text-base font-bold text-strong">{ec.name}</h4>
                         <p className="text-xs text-secondary mt-0.5">
-                          Intuitive Expectation: &ldquo;{ec.intuitiveExpectation}&rdquo;
+                          {t('s4m.modelinquiry.53', { name: ec.intuitiveExpectation })}
                         </p>
                       </div>
                       <Button
@@ -461,13 +453,13 @@ export function ModelInquiryStudio() {
                         className="flex items-center gap-1.5 self-start sm:self-auto"
                       >
                         <PlayCircle className="h-4 w-4" />
-                        Execute Asymptotic Run
+                        {t('s4m.modelinquiry.14')}
                       </Button>
                     </div>
 
                     <div className="space-y-1.5">
                       <TextArea
-                        label="Predict boundary limit outcome"
+                        label={t('s4m.modelinquiry.15')}
                         value={casePredictions[ec.id] || ''}
                         onChange={(e) =>
                           setCasePredictions({
@@ -476,7 +468,7 @@ export function ModelInquiryStudio() {
                           })
                         }
                         rows={2}
-                        placeholder="State what the physical outcome must be when this variable is pushed to the limit..."
+                        placeholder={t('s4m.modelinquiry.16')}
                         className="w-full text-xs"
                       />
                     </div>
@@ -489,12 +481,12 @@ export function ModelInquiryStudio() {
                         </div>
                         <div className="text-xs text-secondary leading-relaxed">
                           <span className="font-semibold text-strong">
-                            Asymptotic Consequence:{' '}
+                            {t('s4m.modelinquiry.54')}{' '}
                           </span>
                           {result.consequence}
                         </div>
                         <div className="text-11 text-tertiary">
-                          <span className="font-semibold">Explanation: </span>
+                          <span className="font-semibold">{t('s4m.modelinquiry.17')} </span>
                           {ec.scientificExplanation}
                         </div>
                       </div>
@@ -511,14 +503,14 @@ export function ModelInquiryStudio() {
               variant="secondary"
               className="text-xs"
             >
-              Back to Initial Model
+              {t('s4m.modelinquiry.18')}
             </Button>
             <Button
               onClick={() => setActivePhase('simulative_animation')}
               variant="primary"
               className="flex items-center gap-1.5 text-xs"
             >
-              Proceed to Simulative Animation
+              {t('s4m.modelinquiry.19')}
               <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Button>
           </div>
@@ -533,12 +525,9 @@ export function ModelInquiryStudio() {
               <div>
                 <h3 className="text-base font-bold text-strong flex items-center gap-2">
                   <PlayCircle className="h-4 w-4 text-sky-500" />
-                  Simulative Mental Animation (Johnson-Laird 1983)
+                  {t('s4m.modelinquiry.20')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  Step-by-step kinetic animation of internal mechanisms; identifying conceptual
-                  contradictions.
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.modelinquiry.41')}</p>
               </div>
               <Button
                 onClick={handleRunSimulation}
@@ -546,7 +535,7 @@ export function ModelInquiryStudio() {
                 className="flex items-center gap-1.5 self-start sm:self-auto"
               >
                 <PlayCircle className="h-4 w-4" />
-                Run Simulative Step-Through
+                {t('s4m.modelinquiry.21')}
               </Button>
             </div>
 
@@ -566,7 +555,7 @@ export function ModelInquiryStudio() {
                     {step.revealedContradiction && (
                       <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3 text-rose-500" />
-                        Crucible Step
+                        {t('s4m.modelinquiry.22')}
                       </span>
                     )}
                   </div>
@@ -575,18 +564,22 @@ export function ModelInquiryStudio() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-11 pt-1">
                     <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
-                      <span className="font-semibold text-tertiary">Causal Mechanism: </span>
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.23')}{' '}
+                      </span>
                       {step.causalMechanism}
                     </div>
                     <div className="p-2 rounded bg-neutral-100 dark:bg-[var(--hub-sunken)] text-secondary">
-                      <span className="font-semibold text-tertiary">Expected Observation: </span>
+                      <span className="font-semibold text-tertiary">
+                        {t('s4m.modelinquiry.24')}{' '}
+                      </span>
                       {step.expectedObservation}
                     </div>
                   </div>
 
                   {step.revealedContradiction && (
                     <div className="p-2.5 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-400 font-medium">
-                      <span className="font-bold">Contradiction Crucible: </span>
+                      <span className="font-bold">{t('s4m.modelinquiry.25')} </span>
                       {step.revealedContradiction}
                     </div>
                   )}
@@ -597,12 +590,11 @@ export function ModelInquiryStudio() {
             {simResults && (
               <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-2 mt-4">
                 <div className="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
-                  <span>Mental Simulation Completed</span>
-                  <span>Fidelity: {simResults.fidelity}%</span>
+                  <span>{t('s4m.modelinquiry.26')}</span>
+                  <span>{t('s4m.modelinquiry.55', { n: simResults.fidelity })}</span>
                 </div>
                 <div className="text-xs text-secondary leading-relaxed">
-                  Revealed {simResults.contradictions.length} internal contradiction(s) in folk
-                  model. The model must now be modified using bridging analogies.
+                  {t('s4m.modelinquiry.56', { n: simResults.contradictions.length })}
                 </div>
               </div>
             )}
@@ -614,14 +606,14 @@ export function ModelInquiryStudio() {
               variant="secondary"
               className="text-xs"
             >
-              Back to Extreme Cases
+              {t('s4m.modelinquiry.27')}
             </Button>
             <Button
               onClick={() => setActivePhase('bridging_synthesis')}
               variant="primary"
               className="flex items-center gap-1.5 text-xs"
             >
-              Proceed to Bridging & Canonical Model
+              {t('s4m.modelinquiry.28')}
               <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Button>
           </div>
@@ -634,12 +626,9 @@ export function ModelInquiryStudio() {
           <Panel className="space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <GitBranch className="h-4 w-4 text-purple-500" />
-              Bridging Analogy Construction (Clement 2008)
+              {t('s4m.modelinquiry.29')}
             </h3>
-            <p className="text-xs text-secondary">
-              Connect an undeniable intuitive anchor to the counter-intuitive target domain via
-              intermediate stepping-stone analogies:
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.modelinquiry.42')}</p>
 
             <div className="space-y-4">
               {activeScenario.bridgingAnalogies.map((bridge) => {
@@ -664,14 +653,16 @@ export function ModelInquiryStudio() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-strong">Analogical Bridge</span>
+                      <span className="text-xs font-bold text-strong">
+                        {t('s4m.modelinquiry.30')}
+                      </span>
                       {isSelected && <CheckCircle2 className="h-4 w-4 text-purple-500" />}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
                         <div className="text-10 uppercase font-bold text-tertiary">
-                          Anchor Intuition
+                          {t('s4m.modelinquiry.31')}
                         </div>
                         <div className="text-secondary leading-relaxed">
                           {bridge.anchorIntuition}
@@ -679,7 +670,7 @@ export function ModelInquiryStudio() {
                       </div>
                       <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 space-y-1">
                         <div className="text-10 uppercase font-bold text-ac-text">
-                          Intermediate Stepping-Stone
+                          {t('s4m.modelinquiry.32')}
                         </div>
                         <div className="text-strong leading-relaxed font-medium">
                           {bridge.intermediateBridge}
@@ -687,7 +678,7 @@ export function ModelInquiryStudio() {
                       </div>
                       <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
                         <div className="text-10 uppercase font-bold text-tertiary">
-                          Target System
+                          {t('s4m.modelinquiry.33')}
                         </div>
                         <div className="text-secondary leading-relaxed">{bridge.targetSystem}</div>
                       </div>
@@ -695,7 +686,7 @@ export function ModelInquiryStudio() {
 
                     <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--hub-panel)] border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary">
                       <span className="font-semibold text-strong">
-                        Resolving Structural Insight:{' '}
+                        {t('s4m.modelinquiry.57')}{' '}
                       </span>
                       {bridge.resolvingInsight}
                     </div>
@@ -706,7 +697,7 @@ export function ModelInquiryStudio() {
 
             <div className="space-y-1.5 pt-2">
               <TextArea
-                label="Explain how this bridging analogy maps onto the target system"
+                label={t('s4m.modelinquiry.34')}
                 value={bridgingExplanation}
                 onChange={(e) => setBridgingExplanation(e.target.value)}
                 rows={2}
@@ -720,7 +711,7 @@ export function ModelInquiryStudio() {
             <Panel className="space-y-4 border-s-4 border-s-emerald-500">
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
-                Canonical Resolution: {activeScenario.canonicalResolution.title}
+                {t('s4m.modelinquiry.58', { name: activeScenario.canonicalResolution.title })}
               </h3>
               <p className="text-xs text-secondary leading-relaxed">
                 {activeScenario.canonicalResolution.mechanism}
@@ -728,7 +719,7 @@ export function ModelInquiryStudio() {
 
               <div className="space-y-2">
                 <span className="text-xs font-semibold text-tertiary uppercase tracking-wider">
-                  Key Invariant Principles:
+                  {t('s4m.modelinquiry.35')}
                 </span>
                 {activeScenario.canonicalResolution.keyPrinciples.map((prin, i) => (
                   <div
@@ -745,14 +736,11 @@ export function ModelInquiryStudio() {
             <Panel className="space-y-4">
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-ac-text" />
-                Synthesize Revised Model (Mk+1)
+                {t('s4m.modelinquiry.43')}
               </h3>
-              <p className="text-xs text-secondary">
-                Articulate your revised causal model incorporating the extreme cases, resolved
-                contradictions, and canonical principles:
-              </p>
+              <p className="text-xs text-secondary">{t('s4m.modelinquiry.44')}</p>
               <TextArea
-                label="Revised Causal Model (Mk+1)"
+                label={t('s4m.modelinquiry.36')}
                 value={revisedHypothesis}
                 onChange={(e) => setRevisedHypothesis(e.target.value)}
                 rows={5}
@@ -767,7 +755,7 @@ export function ModelInquiryStudio() {
                   className="flex items-center gap-1.5 text-xs font-bold"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Evaluate & Generate FSRS Deck
+                  {t('s4m.modelinquiry.37')}
                 </Button>
               </div>
             </Panel>
@@ -780,12 +768,9 @@ export function ModelInquiryStudio() {
                 <div>
                   <h3 className="text-base font-bold text-strong flex items-center gap-2">
                     <Layers className="h-4 w-4 text-ac-text" />
-                    Calibrated FSRS-6 Review Deck ({generatedDeck.length} Cards)
+                    {t('s4m.modelinquiry.45')} ({generatedDeck.length} {t('s4m.modelinquiry.46')})
                   </h3>
-                  <p className="text-xs text-secondary mt-0.5">
-                    Cards anchored to identified thought experiment contradictions, boundary cases,
-                    and bridging analogs.
-                  </p>
+                  <p className="text-xs text-secondary mt-0.5">{t('s4m.modelinquiry.47')}</p>
                 </div>
               </div>
 
@@ -798,7 +783,7 @@ export function ModelInquiryStudio() {
                     <div className="flex items-center justify-between text-11 text-tertiary">
                       <span className="font-mono">{card.id}</span>
                       <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-semibold">
-                        Difficulty: {card.initialDifficulty}/10
+                        {t('s4m.modelinquiry.59', { n: card.initialDifficulty })}
                       </span>
                     </div>
 
@@ -832,7 +817,7 @@ export function ModelInquiryStudio() {
               variant="secondary"
               className="text-xs"
             >
-              Back to Simulative Animation
+              {t('s4m.modelinquiry.38')}
             </Button>
           </div>
         </div>

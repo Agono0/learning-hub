@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
 import {
   CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
@@ -35,6 +36,7 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 
 export function SystemDynamicsStudio() {
+  const { t } = useAppTranslator()
   const [activeScenario, setActiveScenario] = useState<SystemDynamicsScenario>(
     CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!,
   )
@@ -170,26 +172,20 @@ export function SystemDynamicsStudio() {
               <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
                 Forrester (1968) · Sterman (2000) · Meadows (2008) · Senge (1990)
               </span>
-              <span className="text-xs text-tertiary">System Dynamics Studio</span>
+              <span className="text-xs text-tertiary">{t('s4m.systemdynamics.01')}</span>
             </div>
-            <h1 className="text-xl font-bold text-strong mt-1">
-              System Dynamics &amp; Feedback Loop Modeling Studio
-            </h1>
+            <h1 className="text-xl font-bold text-strong mt-1">{t('s4m.systemdynamics.40')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <Button onClick={handleEvaluateModel} disabled={evaluating} variant="secondary">
-              {evaluating ? 'Simulating Model...' : 'Evaluate Systems Model'}
+              {evaluating ? t('s4m.systemdynamics.47') : t('s4m.systemdynamics.48')}
             </Button>
           </div>
         </div>
 
         <p className="text-xs text-secondary leading-relaxed">
-          Human intuition systematically fails in dynamic non-linear systems: people confuse
-          accumulations (stocks) with rates (flows), ignore material and informational delays, and
-          attribute systemic collapse to linear external shocks rather than internal feedback
-          archetypes. This studio develops structural systems literacy through explicit stock-flow
-          mapping, causal loop diagramming, and Euler numerical simulation.
+          {t('s4m.systemdynamics.49')}
         </p>
       </Panel>
 
@@ -293,7 +289,7 @@ export function SystemDynamicsStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Layers className="h-4 w-4 text-cyan-500" />
-                  Bathtub Dynamics: Classify Stocks vs Flows
+                  {t('s4m.systemdynamics.02')}
                 </h3>
                 <span className="text-xs text-tertiary">
                   Linda Booth Sweeney &amp; John Sterman (2000) Bathtub Dynamics Inventory
@@ -302,17 +298,18 @@ export function SystemDynamicsStudio() {
             </div>
 
             <p className="text-xs text-secondary leading-relaxed">
-              A <strong>Stock</strong> is an accumulation that integrates over time (e.g. water in a
-              tub, carbon in the atmosphere, money in a vault). A <strong>Flow</strong> is a rate
-              that changes a stock instantaneously per unit time (e.g. water from faucet, emissions
-              per year). Classify each system element:
+              A <strong>{t('s4m.systemdynamics.03')}</strong> is an accumulation that integrates
+              over time (e.g. water in a tub, carbon in the atmosphere, money in a vault). A{' '}
+              <strong>{t('s4m.systemdynamics.04')}</strong> is a rate that changes a stock
+              instantaneously per unit time (e.g. water from faucet, emissions per year). Classify
+              each system element:
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
               {/* Stocks Section */}
               <div className="space-y-2">
                 <h4 className="text-xs font-semibold text-strong uppercase tracking-wider text-tertiary">
-                  Accumulation Candidates (Stocks)
+                  {t('s4m.systemdynamics.05')}
                 </h4>
                 {activeScenario.stocks.map((stock) => (
                   <div
@@ -331,14 +328,14 @@ export function SystemDynamicsStudio() {
                         }
                         className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong"
                       >
-                        <option value="stock">Stock (Accumulation)</option>
-                        <option value="flow">Flow (Rate)</option>
-                        <option value="auxiliary">Auxiliary / Parameter</option>
+                        <option value="stock">{t('s4m.systemdynamics.06')}</option>
+                        <option value="flow">{t('s4m.systemdynamics.07')}</option>
+                        <option value="auxiliary">{t('s4m.systemdynamics.08')}</option>
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{stock.description}</p>
                     <div className="text-11 font-medium text-cyan-700 dark:text-cyan-400">
-                      Unit: {stock.unit} · Baseline Initial Value: {stock.initialValue}
+                      {t('s4m.systemdynamics.50', { unit: stock.unit, value: stock.initialValue })}
                     </div>
                   </div>
                 ))}
@@ -347,7 +344,7 @@ export function SystemDynamicsStudio() {
               {/* Flows Section */}
               <div className="space-y-2">
                 <h4 className="text-xs font-semibold text-strong uppercase tracking-wider text-tertiary">
-                  Rate of Change Candidates (Flows)
+                  {t('s4m.systemdynamics.09')}
                 </h4>
                 {activeScenario.flows.map((flow) => (
                   <div
@@ -366,14 +363,14 @@ export function SystemDynamicsStudio() {
                         }
                         className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong"
                       >
-                        <option value="flow">Flow (Rate)</option>
-                        <option value="stock">Stock (Accumulation)</option>
-                        <option value="auxiliary">Auxiliary / Parameter</option>
+                        <option value="flow">{t('s4m.systemdynamics.10')}</option>
+                        <option value="stock">{t('s4m.systemdynamics.11')}</option>
+                        <option value="auxiliary">{t('s4m.systemdynamics.12')}</option>
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{flow.formulaDescription}</p>
                     <div className="text-11 font-medium text-emerald-700 dark:text-emerald-400">
-                      Rate: {flow.defaultRate} {flow.unit}
+                      {t('s4m.systemdynamics.51', { rate: flow.defaultRate, unit: flow.unit })}
                     </div>
                   </div>
                 ))}
@@ -382,7 +379,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('loops')} variant="primary">
-                Next: Causal Loops &amp; Delays{' '}
+                {t('s4m.systemdynamics.52')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -396,13 +393,12 @@ export function SystemDynamicsStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <ArrowRightLeft className="h-4 w-4 text-cyan-500" />
-              Causal Loop Diagramming &amp; Polarity Analysis
+              {t('s4m.systemdynamics.41')}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
-              Closed feedback loops dictate system behavior. A <strong>Reinforcing (R)</strong> loop
-              compounds growth or collapse; a <strong>Balancing (B)</strong> loop seeks a goal or
-              equilibrium setpoint. When balancing loops contain long delays, they oscillate and
-              overshoot.
+              {t('s4m.systemdynamics.13')} <strong>{t('s4m.systemdynamics.14')}</strong>{' '}
+              {t('s4m.systemdynamics.42')} <strong>{t('s4m.systemdynamics.15')}</strong>{' '}
+              {t('s4m.systemdynamics.43')}
             </p>
 
             <div className="space-y-3 pt-2">
@@ -428,7 +424,7 @@ export function SystemDynamicsStudio() {
                           className="rounded border-neutral-300 dark:border-(--hub-border)"
                         />
                         <Clock className="h-3 w-3 text-cyan-500" />
-                        Significant Delay Present
+                        {t('s4m.systemdynamics.16')}
                       </label>
 
                       <select
@@ -441,8 +437,8 @@ export function SystemDynamicsStudio() {
                         }
                         className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong font-medium"
                       >
-                        <option value="reinforcing">Reinforcing (Positive Feedback R)</option>
-                        <option value="balancing">Balancing (Negative Feedback B)</option>
+                        <option value="reinforcing">{t('s4m.systemdynamics.17')}</option>
+                        <option value="balancing">{t('s4m.systemdynamics.18')}</option>
                       </select>
                     </div>
                   </div>
@@ -450,7 +446,7 @@ export function SystemDynamicsStudio() {
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
                     <div className="text-11 text-status-warning-text dark:text-amber-400 font-medium">
-                      Latent Lag: {loop.delayDescription} ({loop.delaySteps} steps)
+                      {t('s4m.systemdynamics.53', { desc: loop.delayDescription, steps: loop.delaySteps })}
                     </div>
                   )}
                 </div>
@@ -461,33 +457,25 @@ export function SystemDynamicsStudio() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
               <div>
                 <label className="text-xs font-semibold text-strong block mb-1">
-                  Diagnose Dominant Systems Archetype (Peter Senge 1990)
+                  {t('s4m.systemdynamics.19')}
                 </label>
                 <select
                   value={selectedArchetype}
                   onChange={(e) => setSelectedArchetype(e.target.value as SystemsArchetype)}
                   className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
-                  <option value="limits_to_growth">Limits to Growth (R meets B capacity)</option>
-                  <option value="fixes_that_fail">
-                    Fixes that Fail (Quick-fix yields delayed vicious cycle)
-                  </option>
-                  <option value="shifting_the_burden">
-                    Shifting the Burden (Symptomatic fix atrophies fundamental capacity)
-                  </option>
-                  <option value="tragedy_of_the_commons">
-                    Tragedy of the Commons (Erosion of shared finite resource)
-                  </option>
-                  <option value="eroding_goals">
-                    Eroding Goals (Lowering standards to match lagging performance)
-                  </option>
-                  <option value="escalation">Escalation (Reciprocal competitive arms race)</option>
+                  <option value="limits_to_growth">{t('s4m.systemdynamics.20')}</option>
+                  <option value="fixes_that_fail">{t('s4m.systemdynamics.21')}</option>
+                  <option value="shifting_the_burden">{t('s4m.systemdynamics.22')}</option>
+                  <option value="tragedy_of_the_commons">{t('s4m.systemdynamics.23')}</option>
+                  <option value="eroding_goals">{t('s4m.systemdynamics.24')}</option>
+                  <option value="escalation">{t('s4m.systemdynamics.25')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-strong block mb-1">
-                  Predicted Behavioral Trajectory Over Time
+                  {t('s4m.systemdynamics.26')}
                 </label>
                 <select
                   value={predictedBehavior}
@@ -503,22 +491,18 @@ export function SystemDynamicsStudio() {
                   }
                   className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
-                  <option value="overshoot_and_collapse">
-                    Overshoot and Collapse (Tipping Threshold)
-                  </option>
-                  <option value="s_shaped_growth">
-                    S-Shaped Sigmoidal Growth (Carrying Capacity)
-                  </option>
-                  <option value="damped_oscillation">Damped Oscillation (Delay Hunting)</option>
-                  <option value="exponential_growth">Runaway Exponential Growth</option>
-                  <option value="asymptotic_stability">Smooth Asymptotic Stability</option>
+                  <option value="overshoot_and_collapse">{t('s4m.systemdynamics.27')}</option>
+                  <option value="s_shaped_growth">{t('s4m.systemdynamics.28')}</option>
+                  <option value="damped_oscillation">{t('s4m.systemdynamics.29')}</option>
+                  <option value="exponential_growth">{t('s4m.systemdynamics.30')}</option>
+                  <option value="asymptotic_stability">{t('s4m.systemdynamics.31')}</option>
                 </select>
               </div>
             </div>
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('simulation')} variant="primary">
-                Next: Run Euler Dynamic Simulation{' '}
+                {t('s4m.systemdynamics.54')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -534,17 +518,17 @@ export function SystemDynamicsStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Activity className="h-4 w-4 text-cyan-500" />
-                  Deterministic Euler Numerical Integration (dt = {activeScenario.defaultDt})
+                  {t('s4m.systemdynamics.55', { dt: activeScenario.defaultDt })}
                 </h3>
                 <span className="text-xs text-tertiary">
-                  Stock(t + dt) = Stock(t) + dt × (Inflows - Outflows)
+                  {t('s4m.systemdynamics.56')}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
                 <Button onClick={handleRunSimulation} variant="primary">
                   <Play className="h-3.5 w-3.5 me-1" />
-                  Re-Run Simulation
+                  {t('s4m.systemdynamics.32')}
                 </Button>
               </div>
             </div>
@@ -554,7 +538,7 @@ export function SystemDynamicsStudio() {
               <div>
                 <label className="text-xs font-semibold text-strong flex items-center gap-1 mb-1">
                   <Sliders className="h-3.5 w-3.5 text-cyan-500" />
-                  Primary Flow Multiplier Policy: {policyMultiplier}×
+                  {t('s4m.systemdynamics.57', { mult: policyMultiplier })}
                 </label>
                 <input
                   type="range"
@@ -566,14 +550,14 @@ export function SystemDynamicsStudio() {
                   className="w-full"
                 />
                 <span className="text-11 text-tertiary">
-                  Scale rate of primary driver flow ({activeScenario.flows[0]?.name})
+                  {t('s4m.systemdynamics.58', { name: activeScenario.flows[0]?.name ?? '' })}
                 </span>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-strong flex items-center gap-1 mb-1">
                   <Clock className="h-3.5 w-3.5 text-cyan-500" />
-                  Simulation Duration: {simulationSteps} Steps
+                  {t('s4m.systemdynamics.59', { n: simulationSteps })}
                 </label>
                 <input
                   type="range"
@@ -584,9 +568,7 @@ export function SystemDynamicsStudio() {
                   onChange={(e) => setSimulationSteps(parseInt(e.target.value, 10))}
                   className="w-full"
                 />
-                <span className="text-11 text-tertiary">
-                  Total time horizon simulated under discrete Euler integration
-                </span>
+                <span className="text-11 text-tertiary">{t('s4m.systemdynamics.33')}</span>
               </div>
             </div>
 
@@ -604,14 +586,14 @@ export function SystemDynamicsStudio() {
                   <table className="w-full text-start text-xs border-collapse">
                     <thead className="bg-surface-elevated text-tertiary border-b border-neutral-200 dark:border-(--hub-border) sticky top-0">
                       <tr>
-                        <th className="p-2">Step</th>
-                        <th className="p-2">Time</th>
+                        <th className="p-2">{t('s4m.systemdynamics.34')}</th>
+                        <th className="p-2">{t('s4m.systemdynamics.35')}</th>
                         {activeScenario.stocks.map((s) => (
                           <th key={s.id} className="p-2">
                             {s.name} ({s.unit})
                           </th>
                         ))}
-                        <th className="p-2">Dominant Loop</th>
+                        <th className="p-2">{t('s4m.systemdynamics.36')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
@@ -639,7 +621,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('consolidation')} variant="primary">
-                Next: Consolidate Leverage Points &amp; FSRS Deck{' '}
+                {t('s4m.systemdynamics.60')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -653,7 +635,7 @@ export function SystemDynamicsStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Zap className="h-4 w-4 text-cyan-500" />
-              Donella Meadows High-Leverage Strategic Intervention
+              {t('s4m.systemdynamics.37')}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
               Formulate your systemic leverage proposal. Donella Meadows demonstrated that pushing
@@ -663,17 +645,17 @@ export function SystemDynamicsStudio() {
             </p>
 
             <TextArea
-              label="Proposed High-Leverage Policy / Structural Intervention"
+              label={t('s4m.systemdynamics.38')}
               value={proposedIntervention}
               onChange={(e) => setProposedIntervention(e.target.value)}
-              placeholder="State how you would rewire information flows, feedback loops, or system rules..."
+              placeholder={t('s4m.systemdynamics.39')}
               rows={3}
             />
 
             <div className="flex justify-end pt-2">
               <Button onClick={handleEvaluateModel} disabled={evaluating} variant="primary">
                 <RefreshCw className="h-3.5 w-3.5 me-1" />
-                {evaluating ? 'Evaluating Telemetry...' : 'Compute Full Systemic Evaluation'}
+                {evaluating ? t('s4m.systemdynamics.61') : t('s4m.systemdynamics.62')}
               </Button>
             </div>
           </Panel>
@@ -685,11 +667,10 @@ export function SystemDynamicsStudio() {
                 <div>
                   <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <Sparkles className="h-4 w-4 text-cyan-500" />
-                    Calibrated FSRS-6 Review Deck ({fsrsDeck.cards.length} Cards)
+                    {t('s4m.systemdynamics.44')} ({fsrsDeck.cards.length}{' '}
+                    {t('s4m.systemdynamics.45')})
                   </h3>
-                  <span className="text-xs text-tertiary">
-                    Anchored to Stock/Flow Discrepancies, Loop Polarities &amp; Leverage Points
-                  </span>
+                  <span className="text-xs text-tertiary">{t('s4m.systemdynamics.46')}</span>
                 </div>
               </div>
 
