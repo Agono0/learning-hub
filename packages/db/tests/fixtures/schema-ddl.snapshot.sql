@@ -3537,6 +3537,7 @@ CREATE TABLE IF NOT EXISTS `marketplace_listings` (
   `version` integer NOT NULL DEFAULT 1,
   `major` integer NOT NULL DEFAULT 1,
   `source` text NOT NULL DEFAULT 'own',
+  `owner_workspace_id` text,
   `doc` text NOT NULL,
   `published_at` text NOT NULL,
   `updated_at` text NOT NULL,
