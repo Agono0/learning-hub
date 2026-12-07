@@ -73,10 +73,10 @@ export function AdaptiveExamStudio({
       id: `cat-exam-${selectedDomain}`,
       title:
         selectedDomain === 'neuroscience_memory'
-          ? 'Neuroscience & Synaptic Plasticity CAT'
+          ? t('s4m.adaptiveexam.25')
           : selectedDomain === 'distributed_consensus'
-            ? 'Distributed Consensus & Fault Tolerance CAT'
-            : 'Cognitive Architecture & Memory Systems CAT',
+            ? t('s4m.adaptiveexam.26')
+            : t('s4m.adaptiveexam.27'),
       domain: selectedDomain,
       passingThetaStandard: passingStandardTheta,
       sprtConfidenceAlpha: 0.05,
@@ -290,7 +290,7 @@ export function AdaptiveExamStudio({
     if (onExportRemedialCards) {
       onExportRemedialCards(cards)
     }
-    setRelearningNotice(`Exported ${cards.length} targeted remediation cards to your deck!`)
+    setRelearningNotice(t('s4m.adaptiveexam.38', { n: cards.length }))
     playAudioEarcon('complete')
     hapticMedium()
     setTimeout(() => setRelearningNotice(null), 4000)
@@ -380,9 +380,7 @@ export function AdaptiveExamStudio({
                 {t('s4m.adaptiveexam.06')}
               </h3>
               <p className="text-xs text-secondary leading-relaxed max-w-md mx-auto">
-                Unlike static quizzes, questions adapt to your latent ability (θ) in real time using
-                3-Parameter Logistic IRT. Every incorrect response is routed into a Successive
-                Relearning verification buffer.
+                {t('s4m.adaptiveexam.28')}
               </p>
             </div>
 
@@ -392,7 +390,7 @@ export function AdaptiveExamStudio({
                   {t('s4m.adaptiveexam.07')}
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
-                  SEM ≤ {examConfig.targetSem} or SPRT
+                  {t('s4m.adaptiveexam.29', { n: examConfig.targetSem })}
                 </span>
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
@@ -444,11 +442,13 @@ export function AdaptiveExamStudio({
               <div className="flex items-center justify-between gap-3 border-b border-white/5 pb-3">
                 <div className="flex items-center gap-2">
                   <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-bold uppercase tracking-wider text-indigo-300">
-                    Bloom: {currentItem.bloomLevel}
+                    {t('s4m.adaptiveexam.30', { level: currentItem.bloomLevel })}
                   </span>
                   <span className="text-xs text-faint font-medium">
-                    Difficulty b = {currentItem.difficulty.toFixed(2)} · Discrimination a ={' '}
-                    {currentItem.discrimination.toFixed(2)}
+                    {t('s4m.adaptiveexam.31', {
+                      b: currentItem.difficulty.toFixed(2),
+                      a: currentItem.discrimination.toFixed(2),
+                    })}
                   </span>
                 </div>
 
@@ -572,7 +572,7 @@ export function AdaptiveExamStudio({
                     {t('s4m.adaptiveexam.13')}
                   </span>
                   <h3 className="text-lg font-bold text-white tracking-tight">
-                    Examination Completed · Latent Ability θ ={' '}
+                    {t('s4m.adaptiveexam.32')}{' '}
                     <bdi dir="ltr">
                       {diagnosticReport.theta > 0
                         ? `+${diagnosticReport.theta.toFixed(2)}`
@@ -594,10 +594,10 @@ export function AdaptiveExamStudio({
                   >
                     <Award className="h-4 w-4" />
                     {diagnosticReport.masteryStatus === 'certified_mastery'
-                      ? 'Certified Mastery'
+                      ? t('s4m.adaptiveexam.33')
                       : diagnosticReport.masteryStatus === 'provisional_pass'
-                        ? 'Provisional Pass'
-                        : 'Remediation Recommended'}
+                        ? t('s4m.adaptiveexam.34')
+                        : t('s4m.adaptiveexam.35')}
                   </span>
 
                   <button
@@ -713,12 +713,16 @@ export function AdaptiveExamStudio({
                   <div className="rounded-xl border border-white/10 bg-slate-900/90 p-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-10 font-bold uppercase tracking-wider text-faint">
-                        Pending Items: {pendingRelearning.length} | Consecutive Streaks:{' '}
-                        {activeRelearningItem.criterionConsecutiveSuccesses}/
-                        {activeRelearningItem.targetCriterion}
+                        {t('s4m.adaptiveexam.36', {
+                          pending: pendingRelearning.length,
+                          done: activeRelearningItem.criterionConsecutiveSuccesses,
+                          target: activeRelearningItem.targetCriterion,
+                        })}
                       </span>
                       <span className="text-xs text-faint font-mono">
-                        Difficulty b = {activeRelearningItem.questionItem.difficulty.toFixed(2)}
+                        {t('s4m.adaptiveexam.37', {
+                          b: activeRelearningItem.questionItem.difficulty.toFixed(2),
+                        })}
                       </span>
                     </div>
 
