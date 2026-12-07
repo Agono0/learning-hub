@@ -163,18 +163,17 @@ describe('welcome page', () => {
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).tourFinished).toBe(true)
   })
 
-  it('says when the sample could not be kept, and retries it', async () => {
+  it('says when the sample could not be kept, and keeps it on a second press', async () => {
     send.mockRejectedValueOnce({})
     page()
     fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
-    const alert = await screen.findByTestId('welcome-keep-failed')
-    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepFailed'])
+    // The keep failure is the open section's own alert: one sentence, no separate retry control.
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.save'])
     expect(screen.queryByText(/Added to your library/)).toBeNull()
-    fireEvent.click(
-      within(alert).getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keepRetry'] }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
     expect(await screen.findByText(/Added to your library/)).toBeTruthy()
-    expect(screen.queryByTestId('welcome-keep-failed')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
     expect(send).toHaveBeenCalledTimes(2)
   })
 
@@ -186,7 +185,8 @@ describe('welcome page', () => {
       .querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
     const alert = await screen.findByRole('alert')
-    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.request'])
+    // A request that did not go through says so; it does not claim the file was the wrong type.
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.save'])
     expect(alert.textContent).not.toContain(en_s5_reading_welcome['wlc.open.error.type'])
 
     send.mockRejectedValueOnce({})
@@ -195,22 +195,22 @@ describe('welcome page', () => {
       target: { value: 'https://example.org/a' },
     })
     fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
-    await waitFor(() => expect(screen.getByTestId('welcome-request-failed')).toBeTruthy())
-    expect(screen.getByTestId('welcome-request-failed').textContent).toContain(
-      en_s5_reading_welcome['wlc.open.error.request'],
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
+    expect(screen.getByRole('alert').textContent).toContain(
+      en_s5_reading_welcome['wlc.open.error.save'],
     )
   })
 
   it('says when the library could not be checked, and checks again on request', async () => {
     get.mockRejectedValueOnce({})
     page()
-    const failed = await screen.findByTestId('welcome-library-failed')
-    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.library.failed'])
-    fireEvent.click(
-      within(failed).getByRole('button', { name: en_s5_reading_welcome['wlc.library.retry'] }),
-    )
+    // A library read that failed says what did not load and offers the shared retry.
+    const failed = await screen.findByTestId('localized-load-failure')
+    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.title'])
+    expect(failed.textContent).toContain('Try again')
+    fireEvent.click(within(failed).getByRole('button', { name: 'Try again' }))
     expect(await screen.findByTestId('empty-library')).toBeTruthy()
-    expect(screen.queryByTestId('welcome-library-failed')).toBeNull()
+    expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 
   it('renders in Arabic, right to left, with the Arabic sample', () => {
