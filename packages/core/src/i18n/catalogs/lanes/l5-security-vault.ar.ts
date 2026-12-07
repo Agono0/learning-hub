@@ -126,6 +126,7 @@ export const ar: Record<string, string> = {
   'audit.empty.filtered': 'لا أحداث تطابق هذه العوامل',
   'audit.empty.guest': 'لا شيء لعرضه هنا',
   'audit.export.csv': 'تصدير CSV',
+  'audit.export.failed': 'لم يتم تنزيل الملف. لم يُصدَّر شيء. حاول مرة أخرى.',
   'audit.export.json': 'تصدير JSON',
   'audit.export.hint': 'التصدير يشمل النطاق كله، لا الصفحة المعروضة فقط. ويُسجَّل في السجل.',
   'audit.export.refused': 'التصدير يحتاج دورًا يملك قدرة audit.read.',
