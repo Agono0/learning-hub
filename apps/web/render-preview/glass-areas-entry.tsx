@@ -10,6 +10,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { GlassField } from '@/components/ambient/glass-field'
 import { HighlightList } from '@/components/reading/HighlightList'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
@@ -33,6 +34,7 @@ function App() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return (
     <QueryClientProvider client={qc}>
+      <GlassField />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
         <TaskViewCustomizer
           viewName="Today"
