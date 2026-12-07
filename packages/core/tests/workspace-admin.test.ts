@@ -200,8 +200,12 @@ describe('capabilities (ADX-002)', () => {
     // Every capability a role can hold is on the screen; an allowlist-only one is not, because a
     // checkbox that cannot be saved would be a lie (rule 11), and an unlabelled one is not, because
     // the screen asks an admin to subtract powers by name (#2736).
+    // `'label' in c` is the narrowing the union needs: the catalog is `as const`, so a member
+    // declared without a label does not have the property at all, and reading it off the union is
+    // TS2339. The presence of the label is the rule (see `CapabilityDef.label`), so the filter says
+    // it in the same words the catalog does.
     expect(listed.sort()).toEqual(
-      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id) && c.label)
+      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id) && 'label' in c && c.label)
         .map((c) => c.id)
         .sort(),
     )
