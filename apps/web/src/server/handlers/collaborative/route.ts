@@ -12,6 +12,7 @@ import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborat
 import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, DiscourseSubmissionSchema, type DiscourseSubmission } from '@learning-hub/core/collaborative/collaborative-engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const postCollaborativeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -46,9 +47,11 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, postCollaborativeBodySchema)
 
   if (body.action === 'evaluate') {
-    const scenario =
-      CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.submission.scenarioId) ??
-      CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+    const scenario = canonicalOr404(
+      CANONICAL_COLLABORATIVE_SCENARIOS,
+      body.submission.scenarioId,
+      'collaborative scenario',
+    )
     const evaluation = evaluateCollaborativeDiscourse(scenario, body.submission)
     return Response.json({
       ok: true,
@@ -58,9 +61,11 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'partner') {
-    const scenario =
-      CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-      CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+    const scenario = canonicalOr404(
+      CANONICAL_COLLABORATIVE_SCENARIOS,
+      body.scenarioId,
+      'collaborative scenario',
+    )
     const peerTurn = generateCollaborativePeerTurn(scenario, body.learnerTurnText, body.turnIndex)
     return Response.json({
       ok: true,
@@ -69,9 +74,11 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   // action === 'deck'
-  const scenario =
-    CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-    CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+  const scenario = canonicalOr404(
+    CANONICAL_COLLABORATIVE_SCENARIOS,
+    body.scenarioId,
+    'collaborative scenario',
+  )
   const dummySubmission: DiscourseSubmission = {
     scenarioId: scenario.id,
     learnerInitialPosition: 'Initial calibrated anchor.',
