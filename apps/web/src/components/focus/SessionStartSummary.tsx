@@ -29,6 +29,7 @@ import {
 } from '@learning-hub/core/focus/start/start-summary'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface Props {
   draft: SessionDraft
@@ -165,7 +166,7 @@ export function SessionStartSummary({
   }
 
   return (
-    <section className="panel space-y-3 p-4" aria-label={t('focus.summary.title')}>
+    <GlassPanel as="section" radius={18} className="space-y-3 p-4" aria-label={t('focus.summary.title')}>
       <div className="flex flex-col">
         <button
           ref={startRef}
@@ -256,6 +257,6 @@ export function SessionStartSummary({
           {breakText}
         </p>
       </div>
-    </section>
+    </GlassPanel>
   )
 }

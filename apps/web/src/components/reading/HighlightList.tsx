@@ -9,6 +9,7 @@ import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/c
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { readingErrorMessage } from '@/components/reading/reading-errors'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -253,7 +254,7 @@ export function HighlightList() {
   const counts = data?.counts
 
   return (
-    <section aria-label={t('l6.hlist.title')} className="panel">
+    <GlassPanel as="section" radius={18} aria-label={t('l6.hlist.title')} className="p-4">
       <div className="label mb-2">{t('s5rv5y.hl.all')}</div>
       {error && (
         <p dir="auto" role="alert" className="mb-2 text-sm text-rose-600">
@@ -530,7 +531,7 @@ export function HighlightList() {
           )}
         </>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 

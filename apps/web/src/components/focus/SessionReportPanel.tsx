@@ -35,6 +35,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
 import { readerDayKey } from '@/lib/reader-day'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** This lane's catalog, in both locales; see the note in LongSessionStudio. */
 const LANE_CATALOGS = { en: LANE_EN, ar: LANE_AR }
@@ -118,7 +119,7 @@ export function SessionReportPanel() {
   }
 
   return (
-    <div dir={dir} className="panel space-y-3">
+    <GlassPanel radius={18} dir={dir} className="space-y-3 p-4">
       <SectionHeader icon={FileText} title={t('c4b.long.report')} count={sessions.length} />
 
       {query.isLoading ? (
@@ -212,6 +213,6 @@ export function SessionReportPanel() {
           </div>
         </>
       )}
-    </div>
+    </GlassPanel>
   )
 }

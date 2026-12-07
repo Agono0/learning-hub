@@ -108,6 +108,7 @@ import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** An open-ended break: the state the panel renders when no fixed length was set. */
 const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSound: true })
@@ -1182,7 +1183,7 @@ export function FocusLifecycle({
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
     const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
     return (
-      <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
+      <GlassPanel as="section" radius={18} className="space-y-3 p-4" aria-label={t('focus.restore.title')}>
         <p className="text-sm" role="status">
           {t('focus.restore.offer', { time: minutesLabel(away) })}
         </p>
@@ -1202,7 +1203,7 @@ export function FocusLifecycle({
             {t('focus.restore.dismiss')}
           </button>
         </div>
-      </section>
+      </GlassPanel>
     )
   }
 

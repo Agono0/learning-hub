@@ -35,6 +35,7 @@ import {
   type FocusPlan,
 } from '@/lib/focus-plan'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 
@@ -215,7 +216,7 @@ export function FocusPlanSuggestion({
   }
   const use = accept(suggestion)
   return (
-    <section className="panel space-y-2" data-testid="focus-suggestion">
+    <GlassPanel as="section" radius={18} className="space-y-2 p-4" data-testid="focus-suggestion">
       <p className="text-sm" data-testid="focus-suggestion-line">
         {t('focStrip.suggestion.line', { minutes: use.minutes, task: use.task })}
       </p>
@@ -230,6 +231,6 @@ export function FocusPlanSuggestion({
           {t('focStrip.suggestion.ignore')}
         </Button>
       </div>
-    </section>
+    </GlassPanel>
   )
 }

@@ -38,6 +38,7 @@ import { useRouter } from 'next/navigation'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type Tab = 'catalog' | 'settings' | 'a11y' | 'validation' | 'preview' | 'history' | 'print' | 'safe'
 
@@ -204,7 +205,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
         <p className="text-xs text-secondary">{t('designerPanels.list.empty')}</p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <section className="panel rounded-2xl p-3">
+          <GlassPanel as="section" radius={16} className="p-3">
             <h2 className="text-xs font-medium tracking-wide text-tertiary uppercase">
               {t('designerPanels.list.title')}
             </h2>
@@ -243,7 +244,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
                 </li>
               ))}
             </ul>
-          </section>
+          </GlassPanel>
 
           <div className="flex flex-col gap-3">
             <nav className="flex flex-wrap gap-1">

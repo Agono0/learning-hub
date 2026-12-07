@@ -23,6 +23,7 @@ import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
 import type { MessageParams } from '@learning-hub/core/i18n/index'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const STATE_KEY: Record<ReturnType<typeof saveState>, string> = {
   saved: 'designerPanels.history.saved',
@@ -65,7 +66,7 @@ export function HistoryPanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.history.title')}</h3>
         <div className="mt-2">
           <SettingsHistoryBar
@@ -84,9 +85,9 @@ export function HistoryPanel({
         <p className="mt-1 text-xs text-tertiary">
           {t('designerPanels.history.queue', { count: order.length })}
         </p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <ul className="flex flex-col gap-1">
           {order.map((entry) => (
             <li key={entry.id} className="text-xs text-secondary">
@@ -115,7 +116,7 @@ export function HistoryPanel({
             })}
           </p>
         )}
-      </section>
+      </GlassPanel>
     </div>
   )
 }

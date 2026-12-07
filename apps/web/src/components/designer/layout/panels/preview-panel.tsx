@@ -39,6 +39,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const WALK: readonly WidgetEvent[] = ['loaded', 'went_stale', 'failed', 'retry', 'loaded']
 
@@ -116,7 +117,7 @@ export function PreviewPanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="flex-1 text-sm font-medium text-body">
             {t('designerPanels.preview.title')}
@@ -151,9 +152,9 @@ export function PreviewPanel({
             </li>
           ))}
         </ul>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.preview.states')}</h3>
         <ul className="mt-2 flex flex-col gap-1">
           {walk.map((step, index) => (
@@ -170,17 +171,17 @@ export function PreviewPanel({
           {stale ? ' · stale' : ''}
           {chip ? ' · chip' : ''}
         </p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4 text-xs text-secondary">
+      <GlassPanel as="section" radius={16} className="p-4 text-xs text-secondary">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.preview.error')}</h3>
         <p className="mt-1">
           {card.message} ({card.code}) · {retry.offer} · {retry.delayMs ?? 0}ms
         </p>
         <p className="mt-1 text-tertiary">{t('designerPanels.preview.retry')}</p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4 text-xs text-secondary">
+      <GlassPanel as="section" radius={16} className="p-4 text-xs text-secondary">
         {inBudget === null || !measured ? (
           <p className="text-tertiary">{t('designerPanels.preview.notMeasured')}</p>
         ) : (
@@ -201,7 +202,7 @@ export function PreviewPanel({
             {slowest.map((mark) => `${mark.widgetId} ${mark.renderMs}ms`).join(', ')}
           </p>
         )}
-      </section>
+      </GlassPanel>
     </div>
   )
 }

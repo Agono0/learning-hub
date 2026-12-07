@@ -16,6 +16,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface AbuseData {
   counts: { kind: string; day: string; count: number }[]
@@ -116,7 +117,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
-      <div className="panel space-y-2">
+      <GlassPanel radius={18} className="space-y-2 p-4">
         <h3 className="font-semibold">{t('l7.forms.abuse.refused.title')}</h3>
         {totals.length === 0 ? (
           <p>{t('l7.forms.abuse.refused.none')}</p>
@@ -130,9 +131,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
             ))}
           </ul>
         )}
-      </div>
+      </GlassPanel>
 
-      <div className="panel space-y-2">
+      <GlassPanel radius={18} className="space-y-2 p-4">
         <h3 className="font-semibold">{t('l7.forms.abuse.storage.title')}</h3>
         {data.storage.enabled ? (
           <>
@@ -154,9 +155,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
         ) : (
           <p>{t('l7.forms.abuse.storage.off')}</p>
         )}
-      </div>
+      </GlassPanel>
 
-      <div className="panel space-y-2">
+      <GlassPanel radius={18} className="space-y-2 p-4">
         <h3 className="font-semibold">{t('l7.forms.abuse.bursts.title')}</h3>
         {bursts.length === 0 ? (
           <p>{t('l7.forms.abuse.bursts.none')}</p>
@@ -189,9 +190,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
             </Button>
           </div>
         ) : null}
-      </div>
+      </GlassPanel>
 
-      <div className="panel space-y-2">
+      <GlassPanel radius={18} className="space-y-2 p-4">
         <h3 className="font-semibold">{t('l7.forms.abuse.log.title')}</h3>
         {data.log.length === 0 ? (
           <p>{t('l7.forms.abuse.log.none')}</p>
@@ -207,7 +208,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
             ))}
           </ul>
         )}
-      </div>
+      </GlassPanel>
     </section>
   )
 }

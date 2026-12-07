@@ -28,6 +28,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { ConfigInspector } from '../../ConfigInspector'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface PlacementLike {
   id: string
@@ -94,7 +95,7 @@ export function ValidationPanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="flex-1 text-sm font-medium text-body">{t('designerPanels.lint.title')}</h3>
           <span className="text-xs text-secondary">
@@ -151,9 +152,9 @@ export function ValidationPanel({
             </span>
           </div>
         )}
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.limits.title')}</h3>
         <ul className="mt-2 flex flex-col gap-1">
           {limits.map((check) => (
@@ -188,10 +189,10 @@ export function ValidationPanel({
             {over.length} / {near.length}
           </bdi>
         </p>
-      </section>
+      </GlassPanel>
 
       {selected && migration && (
-        <section className="panel rounded-2xl p-4">
+        <GlassPanel as="section" radius={16} className="p-4">
           <h3 className="text-sm font-medium text-body">{t('designerPanels.migration.title')}</h3>
           <p className="mt-1 text-xs text-secondary">
             {t('designerPanels.migration.current', { version: configVersion(selected.config) })}
@@ -209,7 +210,7 @@ export function ValidationPanel({
               onClose={() => undefined}
             />
           </div>
-        </section>
+        </GlassPanel>
       )}
     </div>
   )

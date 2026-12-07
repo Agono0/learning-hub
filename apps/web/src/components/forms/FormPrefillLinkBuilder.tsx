@@ -22,6 +22,7 @@ import { publicLink } from '@/lib/form-owner'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function FormPrefillLinkBuilder({
   fields,
@@ -68,7 +69,7 @@ export function FormPrefillLinkBuilder({
   }
 
   return (
-    <section aria-labelledby="fpf-builder" className="panel space-y-3">
+    <GlassPanel as="section" radius={18} aria-labelledby="fpf-builder" className="space-y-3 p-4">
       <h3 id="fpf-builder" className="font-semibold">
         {tr.t('fpf.builder.title')}
       </h3>
@@ -182,6 +183,6 @@ export function FormPrefillLinkBuilder({
           </div>
         </>
       )}
-    </section>
+    </GlassPanel>
   )
 }

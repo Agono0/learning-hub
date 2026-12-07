@@ -31,6 +31,7 @@ import { planHeader, type PageSurface } from '@learning-hub/core/designer/page-s
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function SafeModePanel({
   search,
@@ -80,7 +81,7 @@ export function SafeModePanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.safe.title')}</h3>
         <p className="mt-1 text-xs text-secondary">
           {requested ? t('designerPanels.safe.on') : t('designerPanels.safe.off')}
@@ -89,9 +90,9 @@ export function SafeModePanel({
           {plan.layout} · {plan.theme} · keeps broken layout {String(plan.keepsBrokenLayout)} ·
           network {String(plan.requiresNetwork)}
         </p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.safe.repair')}</h3>
         <ul className="mt-2 flex flex-col gap-1.5">
           {repairs.map((option) => (
@@ -104,9 +105,9 @@ export function SafeModePanel({
         <p className="mt-2 text-11 text-tertiary">
           {REPAIR_ACTIONS.length} actions · {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
         </p>
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">
           {t('designerPanels.safe.access', { mode })}
         </h3>
@@ -120,9 +121,9 @@ export function SafeModePanel({
             {decision.reason === 'locked-widget' ? ` · ${t('designerPanels.safe.locked')}` : ''}
           </p>
         )}
-      </section>
+      </GlassPanel>
 
-      <section className="panel rounded-2xl p-4 text-xs text-secondary">
+      <GlassPanel as="section" radius={16} className="p-4 text-xs text-secondary">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.safe.regions')}</h3>
         <p className="mt-1">
           hero: {regions.hero.settings.join(', ') || 'none'} · grid {regions.grid.length} · rail{' '}
@@ -141,7 +142,7 @@ export function SafeModePanel({
           dropped {header.dropped.join(', ') || 'none'} · overflow{' '}
           {header.overflow.join(', ') || 'none'}
         </p>
-      </section>
+      </GlassPanel>
     </div>
   )
 }
