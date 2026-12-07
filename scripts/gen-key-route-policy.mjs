@@ -27,6 +27,15 @@
  *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
  *   'none'              - the method resolves no identity at all (public, or its own credential)
  *
+ * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
+ * than its policy string can say: which capabilities a key is judged on. The bound is the page need
+ * the call site names and a floor the operation adds, and the two names it is built from are read
+ * from `pages/route.ts` - `LEGACY_KEY_NEED_FLOOR` (a key is judged on those needs as
+ * `content.read`) and `KEY_WRITE_CAPABILITY` (added for a write) - never repeated here. `bounds`
+ * carries that pair per method as `{ need, write, keyNeeds }`, so a `scopes:pageScope` line says
+ * what the key must hold instead of only that something reads it, and a call site whose need is a
+ * variable or a ternary says `need: null` rather than a name this file cannot read.
+ *
  * The classification is read from the check itself, never from what a helper is called. That is the
  * whole difference between `requireKeyHolds` reading as a scope check and being a capability check:
  * its body refuses a session untouched and asks `hasCapability(principal, capability)` for a key
@@ -155,11 +164,11 @@ const KEY_CHECKS = [
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that
   // may write whatever the page asked for. One `capability:<name>` cannot say both, and naming only
-  // the need would understate every write route, so it stays a scope read until the table has a field
-  // for the pair.
+  // the need would understate every write route, so it stays a scope read and `bounds` records the
+  // pair.
   { name: 'pageScope', kind: 'scopes' },
   // `requirePageAccess(principal, workspaceId, pageId, need, operation)` - pages/route.ts:170, the
-  // same pair of a named need and an operation floor as `pageScope`.
+  // same pair of a named need and an operation floor as `pageScope`, and the same `bounds` entry.
   { name: 'requirePageAccess', kind: 'scopes' },
   // `requireSessionPrincipal` (api-keys/_session.ts:18) and `requireSessionOnly`
   // (admin/audit/retention/route.ts:40) refuse every key outright. No capability is read because no
@@ -212,34 +221,107 @@ function splitArguments(text) {
   return args
 }
 
+/** The arguments of every call to `name` in `body`, in source order. */
+function allCallArguments(body, name) {
+  const calls = []
+  const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+  let at
+  while ((at = re.exec(body))) {
+    const open = at.index + at[0].length
+    let depth = 1
+    let quote = null
+    let close = body.length
+    for (let i = open; i < body.length; i += 1) {
+      const ch = body[i]
+      if (quote) {
+        if (ch === '\\') i += 1
+        else if (ch === quote) quote = null
+        continue
+      }
+      if (ch === "'" || ch === '"' || ch === '`') quote = ch
+      else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+      else if (ch === ')' || ch === ']' || ch === '}') {
+        depth -= 1
+        if (depth === 0) {
+          close = i
+          break
+        }
+      }
+    }
+    calls.push(splitArguments(body.slice(open, close)))
+    re.lastIndex = close + 1
+  }
+  return calls
+}
+
 /** The arguments of the first call to `name` in `body`, or an empty list when it is not called. */
 function callArguments(body, name) {
-  const at = new RegExp(`(?:^|[^.\\w])${name}\\(`).exec(body)
-  if (!at) return []
-  const open = at.index + at[0].length
-  let depth = 1
-  let quote = null
-  for (let i = open; i < body.length; i += 1) {
-    const ch = body[i]
-    if (quote) {
-      if (ch === '\\') i += 1
-      else if (ch === quote) quote = null
-      continue
-    }
-    if (ch === "'" || ch === '"' || ch === '`') quote = ch
-    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
-    else if (ch === ')' || ch === ']' || ch === '}') {
-      depth -= 1
-      if (depth === 0) return splitArguments(body.slice(open, i))
-    }
-  }
-  return []
+  return allCallArguments(body, name)[0] ?? []
 }
 
 /** The capability a quoted argument names, or null when the argument is not a quoted capability. */
 function quotedCapability(argument) {
   const literal = /^'([a-z][\w]*(?:\.[\w-]+)+)'$/.exec(argument ?? '')
   return literal ? literal[1] : null
+}
+
+/** The methods that cannot write, as `pageOperation` reads them (`pages/route.ts:108`). */
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+/**
+ * The two capabilities a page bound is built from, read from the module that judges them.
+ *
+ * `requireKeyCapability` (`pages/route.ts:234`) does not ask a key for the page need as written: a
+ * `LEGACY_KEY_NEED_FLOOR` need is judged as `content.read`, and a write operation adds
+ * `KEY_WRITE_CAPABILITY` on top. Both names are read from the source so the table follows the code
+ * if either changes, and a name that cannot be read leaves the bounds entry unnamed rather than
+ * guessing `content.edit`.
+ */
+function pageBoundFloor(root) {
+  const file = join(root, 'apps/web/src/server/handlers/pages/route.ts')
+  const source = readFileSync(file, 'utf8')
+  const write = /const\s+KEY_WRITE_CAPABILITY[^=]*=\s*'([a-z][\w]*(?:\.[\w-]+)+)'/.exec(source)
+  const legacy = /const\s+LEGACY_KEY_NEED_FLOOR[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/.exec(
+    source,
+  )
+  return {
+    write: write ? write[1] : null,
+    legacy: new Set(
+      [...(legacy ? legacy[1] : '').matchAll(/'([a-z][\w]*(?:\.[\w-]+)+)'/g)].map((m) => m[1]),
+    ),
+  }
+}
+
+/** The capabilities a key must hold for one page need on one operation, in the order the code asks. */
+function pageKeyNeeds(need, operation, floor) {
+  if (!need) return null
+  if (operation === 'write' && !floor.write) return null
+  const asked = [floor.legacy.has(need) ? 'content.read' : need]
+  if (operation === 'write') asked.push(floor.write)
+  return [...new Set(asked)]
+}
+
+/**
+ * What a method's page bound asks a key for, or null when the method calls no page bound.
+ *
+ * The need is the second argument of the call, and only a quoted literal counts: `/api/vault/runs/
+ * [id]` picks between `settings.workspace` and `content.delete` with a ternary, so that method
+ * records `need: null` and no `keyNeeds` rather than a name this file cannot read. A method whose
+ * calls name two different needs is the same case.
+ */
+function pageBoundOf(body, method, floor) {
+  const calls = allCallArguments(body, 'pageScope')
+  if (calls.length === 0) return null
+  const needs = new Set()
+  let readable = true
+  for (const args of calls) {
+    const need = quotedCapability(args[1])
+    if (!need) readable = false
+    else needs.add(need)
+  }
+  const need = readable && needs.size === 1 ? [...needs][0] : null
+  const operation = SAFE_METHODS.has(method) ? 'read' : 'write'
+  return { need, write: operation === 'write', keyNeeds: pageKeyNeeds(need, operation, floor) }
 }
 
 /** The quoted default a helper's own signature gives the argument at `index`, if it has one. */
@@ -536,7 +618,9 @@ function pathFor(root, appRoute) {
  */
 export function buildKeyRoutePolicy(root = defaultRoot) {
   const appRoutes = walk(join(root, 'apps/web/app')).sort()
+  const pageFloor = pageBoundFloor(root)
   const routes = {}
+  const bounds = {}
   const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
   const unresolved = []
   for (const appRoute of appRoutes) {
@@ -554,11 +638,13 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
       policy[method] = verdict
       counts[verdict.split(':')[0]] += 1
       counts.methods += 1
+      const bound = handler ? pageBoundOf(blocks.get(method), method, pageFloor) : null
+      if (bound) bounds[`${method} ${path}`] = bound
     }
     routes[path] = policy
     counts.routes += 1
   }
-  return { routes, counts, unresolved }
+  return { routes, counts, bounds, unresolved }
 }
 
 /** Order-insensitive stringify, so a comparison is about the content and not about key order. */
@@ -589,11 +675,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
     process.exit(2)
   }
-  const { routes, counts, unresolved } = buildKeyRoutePolicy()
+  const { routes, counts, bounds, unresolved } = buildKeyRoutePolicy()
   const body = {
     $comment:
       'Generated by scripts/gen-key-route-policy.mjs. Do not edit by hand: run the script with --write.',
     counts,
+    bounds,
     routes,
   }
   const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
@@ -610,7 +697,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     const same =
-      stable(current.counts) === stable(counts) && stable(current.routes) === stable(routes)
+      stable(current.counts) === stable(counts) &&
+      stable(current.bounds ?? {}) === stable(bounds) &&
+      stable(current.routes) === stable(routes)
     if (!same) {
       console.error(
         `gen-key-route-policy: ${out} is not what the handlers say. Run: node scripts/gen-key-route-policy.mjs --write`,
@@ -620,7 +709,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('gen-key-route-policy: the table matches the handlers')
   }
   console.log(JSON.stringify(counts))
+  console.log(`page bounds: ${Object.keys(bounds).length} methods`)
   console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)
+  for (const key of ['GET /api/pages', 'POST /api/pages']) {
+    console.log(key, JSON.stringify(bounds[key]))
+  }
   for (const path of [
     '/api/pages',
     '/api/decks',

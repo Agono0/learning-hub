@@ -11,6 +11,11 @@
  * compares: a route whose policy changed without the file being rewritten fails here instead of
  * shipping. The classification is deliberately not a baseline of "known bad" routes to shrink: the
  * file records what each route's code does today, and the counts below are read from it.
+ *
+ * A page bound is the one classification that cannot fit in one word, because a key is judged on the
+ * page need and on a write floor at once. `bounds` carries that pair per method, keyed
+ * `GET /api/pages`, so `scopes:pageScope` says what the key must hold and not only that something
+ * reads it.
  */
 import { describe, expect, it } from 'vitest'
 import { dirname, join, resolve } from 'node:path'
@@ -23,12 +28,14 @@ const root = resolve(here, '../../..')
 const committed = policy as unknown as {
   counts: Record<string, number>
   routes: Record<string, Record<string, string>>
+  bounds: Record<string, { need: string | null; write: boolean; keyNeeds: string[] | null }>
 }
 
 describe('the generated key-route policy is current', () => {
   it('matches what the handlers say today', () => {
     const fresh = buildKeyRoutePolicy(root)
     expect(fresh.counts).toEqual(committed.counts)
+    expect(fresh.bounds).toEqual(committed.bounds)
     expect(Object.keys(fresh.routes).sort()).toEqual(Object.keys(committed.routes).sort())
     for (const [path, methods] of Object.entries(fresh.routes)) {
       expect(committed.routes[path], path).toEqual(methods)
@@ -105,7 +112,7 @@ describe('the classification matches what the handlers do', () => {
   it('a route whose bound is a page need plus an operation floor, or a refusal, is `scopes`', () => {
     // `pageScope` does read the key's capabilities, but the bound is the page need the call site
     // names and a `content.edit` floor the method decides, and one `capability:<name>` cannot say
-    // both.
+    // both. The pair is in `bounds` (last block), so the policy string stays one word per method.
     expect(verdict('/api/pages', 'GET')).toBe('scopes:pageScope')
     // A key is refused outright here rather than asked for a capability it could hold.
     expect(verdict('/api/admin/audit/retention', 'GET')).toBe('scopes:requireSessionOnly')
@@ -121,5 +128,59 @@ describe('the classification matches what the handlers do', () => {
     // `refuse`, which made this file red on main; they point at routes that still name nothing.
     expect(verdict('/api/ambient/presets', 'GET')).toBe('refuse')
     expect(verdict('/api/ambient/presets', 'POST')).toBe('refuse')
+  })
+})
+
+describe('a page bound says what a key must hold, not only that something reads it', () => {
+  const bound = (path: string, method: string) => committed.bounds[`${method} ${path}`]
+
+  it('records the page need the call site names and the floor the operation adds', () => {
+    expect(bound('/api/pages', 'GET')).toEqual({
+      need: 'content.read',
+      write: false,
+      keyNeeds: ['content.read'],
+    })
+    // A write route needs a key that may write whatever the page asked for: `requireKeyCapability`
+    // (`apps/web/src/server/handlers/pages/route.ts:234`) adds `KEY_WRITE_CAPABILITY` on top of the
+    // declared need.
+    expect(bound('/api/pages/[id]/permissions', 'POST')).toEqual({
+      need: 'sharing.invite',
+      write: true,
+      keyNeeds: ['content.read', 'content.edit'],
+    })
+    // The same call on a read route is judged on the need alone, and a sharing need is judged as
+    // `content.read` for a key: that is what `LEGACY_KEY_NEED_FLOOR` does.
+    expect(bound('/api/pages/[id]/permissions', 'GET')).toEqual({
+      need: 'sharing.invite',
+      write: false,
+      keyNeeds: ['content.read'],
+    })
+  })
+
+  it('leaves the bound unnamed where the call site does not write the need', () => {
+    // `force ? 'settings.workspace' : 'content.delete'` (`vault/runs/[id]/route.ts:16`): a ternary is
+    // not a name the table can read, so it says so instead of picking a branch.
+    expect(bound('/api/vault/runs/[id]', 'DELETE')).toEqual({
+      need: null,
+      write: true,
+      keyNeeds: null,
+    })
+    // The control: a route that names a read need on a write method still gets the floor added, so
+    // the two fields are read independently of each other.
+    expect(bound('/api/templates', 'POST')).toEqual({
+      need: 'content.read',
+      write: true,
+      keyNeeds: ['content.read', 'content.edit'],
+    })
+  })
+
+  it('carries a bound for every method the table calls `scopes:pageScope`', () => {
+    const gated = Object.entries(committed.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, verdict]) => verdict === 'scopes:pageScope')
+        .map(([method]) => `${method} ${path}`),
+    )
+    expect(gated.length).toBeGreaterThan(0)
+    for (const key of gated) expect(committed.bounds[key], key).toBeTruthy()
   })
 })
