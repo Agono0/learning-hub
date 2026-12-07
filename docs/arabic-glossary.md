@@ -9,27 +9,27 @@ is not reconverted - it was written in this voice already, and where it and an e
 
 ## Objects
 
-| Concept | Word | Notes |
-| --- | --- | --- |
-| deck | مجموعة | Feminine: هذه المجموعة, إيقاف المجموعة. See `I18N-ARABIC-DECK-WORD.md`. |
-| card | بطاقة, plural بطاقات | Never كارت. `shell.nav.decks` already reads المجموعات والبطاقات. |
-| review (the activity) | مراجعة | Noun. The verb is راجع. |
-| session | جلسة | طاقة الجلسة, not طاقة المراجعة. |
-| settings | الإعدادات | Never تظبيط: تظبيط means repairing something broken. |
-| note | ملاحظة | |
-| a learner's wrong answer | غلطة, plural غلطات | Verb بتغلط. See the carve-out below. |
-| a system fault | خطأ, plural أخطاء | Diagnostic only. Not the same object as غلطة. |
+| Concept                  | Word                 | Notes                                                                   |
+| ------------------------ | -------------------- | ----------------------------------------------------------------------- |
+| deck                     | مجموعة               | Feminine: هذه المجموعة, إيقاف المجموعة. See `I18N-ARABIC-DECK-WORD.md`. |
+| card                     | بطاقة, plural بطاقات | Never كارت. `shell.nav.decks` already reads المجموعات والبطاقات.        |
+| review (the activity)    | مراجعة               | Noun. The verb is راجع.                                                 |
+| session                  | جلسة                 | طاقة الجلسة, not طاقة المراجعة.                                         |
+| settings                 | الإعدادات            | Never تظبيط: تظبيط means repairing something broken.                    |
+| note                     | ملاحظة               |                                                                         |
+| a learner's wrong answer | غلطة, plural غلطات   | Verb بتغلط. See the carve-out below.                                    |
+| a system fault           | خطأ, plural أخطاء    | Diagnostic only. Not the same object as غلطة.                           |
 
 ## Grades
 
 The four buttons, in the review flow and everywhere they repeat:
 
 | Button | Word |
-| --- | --- |
-| again | تاني |
-| hard | صعب |
-| good | كويس |
-| easy | سهل |
+| ------ | ---- |
+| again  | تاني |
+| hard   | صعب  |
+| good   | كويس |
+| easy   | سهل  |
 
 In a sentence: قيّمت البطاقة بـ«كويس» في {reviewedAt}. In a keyboard hint: تاني، صعب، كويس، سهل.
 
@@ -39,11 +39,11 @@ and كويس/جيد, and كويس is the target.
 ## Verbs
 
 | English | Arabic |
-| --- | --- |
-| review | راجع |
-| grade | قيّم |
-| correct | صحّح |
-| focus | ركّز |
+| ------- | ------ |
+| review  | راجع   |
+| grade   | قيّم    |
+| correct | صحّح    |
+| focus   | ركّز    |
 
 Short imperatives: راجع, قيّم, صحّح. Not قم بـ..., which reads formal even when every noun around it
 is dialect.
@@ -73,15 +73,15 @@ is dialect.
 
 ## Where the entries come from
 
-| Entry | Evidence |
-| --- | --- |
-| بطاقة | `l9-courses-social.ar.ts` uses the بطاقة family 68 times and كارت zero; `l7-review-flow.ar.ts` uses كارت 112 times and بطاق 9, which is the split this list closes. |
-| مجموعة | `shell.nav.decks`, and the sweep recorded in `I18N-ARABIC-DECK-WORD.md`. |
-| تاني / كويس | `l7.review.grade.*`; the six MSA surfaces that say جيد are `l10a-arena-economy.ar.ts:91,92,258,259`, `l6-learning-capture.ar.ts:33,34,146,170`, `s4-ar-studios.ar.ts:1053,1093`, `s57-hud-keys.ar.ts:390`. |
-| الإعدادات | تظبيط has zero instances in the catalog; the settings lanes already read الإعدادات. |
-| غلطة | `l7-review-flow.ar.ts` twelve times, consistently; `tch-teaching.ar.ts:88` uses بالغلط. |
-| خطأ as diagnostics only | `l9.mod.reason.arithmetic_error`, `l9.recert.why.error`, `l9.cert.reason.issued_in_error`. |
-| No loanwords | Every Latin token in `l9` and `l7` is a placeholder name, a citation author, or a format token. |
+| Entry                   | Evidence                                                                                                                                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| بطاقة                   | `l9-courses-social.ar.ts` uses the بطاقة family 68 times and كارت zero; `l7-review-flow.ar.ts` uses كارت 112 times and بطاق 9, which is the split this list closes.                                        |
+| مجموعة                  | `shell.nav.decks`, and the sweep recorded in `I18N-ARABIC-DECK-WORD.md`.                                                                                                                                   |
+| تاني / كويس             | `l7.review.grade.*`; the six MSA surfaces that say جيد are `l10a-arena-economy.ar.ts:91,92,258,259`, `l6-learning-capture.ar.ts:33,34,146,170`, `s4-ar-studios.ar.ts:1053,1093`, `s57-hud-keys.ar.ts:390`. |
+| الإعدادات               | تظبيط has zero instances in the catalog; the settings lanes already read الإعدادات.                                                                                                                        |
+| غلطة                    | `l7-review-flow.ar.ts` twelve times, consistently; `tch-teaching.ar.ts:88` uses بالغلط.                                                                                                                    |
+| خطأ as diagnostics only | `l9.mod.reason.arithmetic_error`, `l9.recert.why.error`, `l9.cert.reason.issued_in_error`.                                                                                                                 |
+| No loanwords            | Every Latin token in `l9` and `l7` is a placeholder name, a citation author, or a format token.                                                                                                            |
 
 ## Running a pass
 

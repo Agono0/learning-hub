@@ -55,3 +55,7 @@ A pull ref that resolves (`git ls-remote origin refs/pull/N/head`) while the pul
 A closure line names the head it was measured on. When the branch is rebased or re-cut after the run and the head sha changes, the line still applies if every file it covered is byte-identical at both heads - the same blob sha, quoted with the line. That is a fact a reader can check, and it is not an old run presented as a new one. If any covered file changed, was added, or the tree differs in any other way, the line needs a new run at the new head.
 
 `Types unproven for this file's closure` is the line when the check cannot run, and it is a statement about that file, not a licence to land. It is acceptable only where another owner already covers the file's closure. A new `.tsx` under a tsconfig that includes `**/*.tsx` is inside every lane's closure, so an unproven one there waits for a run, and splitting it out is not a way around it when the file is what verifies the change.
+
+## Prettier is red on main, and that is the cheaper state
+
+`prettier --check` reports dirty files on `main` in work that is already merged, and a blanket reformat now would conflict with almost every open branch. So the debt is deferred: it is one style-only pull request, made after the draft queue drains, and the cost is one rebase pass instead of a conflict in every branch that touches those files. Until then the red is expected and is not evidence about the branch being read.
