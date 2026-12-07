@@ -14,8 +14,9 @@
  * The snapshot holds raw rows (column names as stored), so a restore does not depend on the drizzle
  * column set of the day: columns that no longer exist are dropped, new ones take their default.
  */
-import { and, desc, eq, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
 import { sourceTrash, type SourceTrashRow } from '../schema'
+import { workspacesWithRetentionPaused } from './workspace-rules'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { withTransaction } from '../transaction'
@@ -313,9 +314,26 @@ export function purgeSource(trashId: number, opts: SourceWorkspaceOptions): bool
   }, db)
 }
 
-/** Remove expired source trash rows. Tombstones are never touched. Returns how many rows went. */
+/**
+ * Remove expired source trash rows. Tombstones are never touched. Returns how many rows went.
+ *
+ * A workspace under a legal hold is skipped: a hold freezes retention (SUS-002 rule 2), so the row
+ * that would have expired stays until the hold is lifted. Nothing is deleted retroactively at the
+ * lift - `liftLegalHold` says retention resumes from the lift, and what expired during the hold
+ * expires from then forward. A row whose workspace is 'local' has no workspace to ask, so it is
+ * purged as it always was.
+ */
 export function purgeSourceTrash(opts: { now?: Date; db?: LearningHubDB } = {}): number {
   const db = opts.db ?? getDb()
-  const now = (opts.now ?? new Date()).toISOString()
-  return db.delete(sourceTrash).where(lte(sourceTrash.expiresAt, now)).run().changes ?? 0
+  const nowDate = opts.now ?? new Date()
+  const now = nowDate.toISOString()
+  const paused = workspacesWithRetentionPaused(nowDate.getTime(), { db })
+  const due = db
+    .select({ id: sourceTrash.id, workspaceId: sourceTrash.workspaceId })
+    .from(sourceTrash)
+    .where(lte(sourceTrash.expiresAt, now))
+    .all()
+  const purgeable = due.filter((row) => !paused.has(row.workspaceId)).map((row) => row.id)
+  if (purgeable.length === 0) return 0
+  return db.delete(sourceTrash).where(inArray(sourceTrash.id, purgeable)).run().changes ?? 0
 }
