@@ -21,7 +21,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './comments-lane-catalogs'
-import { localizedFailureText } from '@/lib/localized-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface InboxRow {
@@ -220,13 +220,10 @@ export function CommentsInbox() {
         <Skeleton className="h-40 w-full" />
       ) : failure && rows.length === 0 ? (
         <Panel>
-          <p role="alert" className="text-sm text-danger-text">
-            {localizedFailureText('load', failure.err, t('s4.failure.what.commentInbox'), t)}
-          </p>
-          <Button
-            variant="ghost"
-            className="mt-2"
-            onClick={() => {
+          <LocalizedLoadFailure
+            error={failure.err}
+            what={t('s4.failure.what.commentInbox')}
+            onRetry={() => {
               setLoading(true)
               if (workspaceId) {
                 void load(workspaceId, filter, 0, false)
@@ -243,9 +240,7 @@ export function CommentsInbox() {
                   })
               }
             }}
-          >
-            {t('s4.failure.retry')}
-          </Button>
+          />
         </Panel>
       ) : rows.length === 0 ? (
         <EmptyState
@@ -256,23 +251,13 @@ export function CommentsInbox() {
         <>
           {appendFailure ? (
             <Panel className="mb-3">
-              <p role="alert" className="text-sm text-danger-text">
-                {localizedFailureText(
-                  'load',
-                  appendFailure.err,
-                  t('s4.failure.what.commentInbox'),
-                  t,
-                )}
-              </p>
-              <Button
-                variant="ghost"
-                className="mt-2"
-                onClick={() =>
+              <LocalizedLoadFailure
+                error={appendFailure.err}
+                what={t('s4.failure.what.commentInbox')}
+                onRetry={() =>
                   workspaceId && void load(workspaceId, filter, appendFailure.offset, true)
                 }
-              >
-                {t('s4.failure.retry')}
-              </Button>
+              />
             </Panel>
           ) : null}
           <MotionSurface id="comments.inbox" as="ul" className="space-y-2">
