@@ -40,11 +40,15 @@
  * Limits, because the next person will assume it covers more:
  * - Inline component copy is invisible. This only sees strings that a catalog or a surface string
  *   module owns.
- * - A single lowercase word is exempt as a status value (`'failed'`, `'failing'`), so a one-word
- *   button label is invisible to this gate too. That is the deliberate cost: the alternative is a
- *   ratchet that fires on enum values and JSDoc prose, and a gate that fires on noise gets muted,
- *   after which it protects nothing. If one-word copy starts mattering, the exemption is the place
- *   to tighten, and `isCopyShaped` is where it lives.
+ * - A literal has to look like copy before it is compared with anything, and `isCopyShaped` is where
+ *   that lives. It needs at least one letter or digit, and then either two words or twelve characters
+ *   with a letter in them. A punctuation mark (`'*'`, `'%'`) and a single short word (`'Continue'`,
+ *   `'Settings'`) are an operator, a fixture value or a label, not a sentence: 60% of this gate's
+ *   whole-tree findings were exactly that. The cost is that a one-word button label typed as a
+ *   literal is invisible here. That is the deliberate trade: the alternative is a ratchet that fails
+ *   a db lane over a `*` fixture, gets muted within a day, and protects nothing.
+ * - A single lowercase word is exempt as a status value too (`'failed'`, `'failing'`), the carve-out
+ *   this gate started with.
  * - A piece of an argument-less string is not matched. `toContain('the answer')` inside a sentence
  *   that has no argument is a piece of static copy, which this gate already owns whole; matching
  *   pieces of static copy would fire on every fixture label that happens to appear in a sentence.
@@ -291,7 +295,13 @@ export function stripComments(src) {
 export function isCopyShaped(text) {
   if (/^[a-z][a-z0-9_-]*$/.test(text)) return false
   if (/^\{[a-zA-Z0-9_.]+\}$/.test(text)) return false
-  return true
+  // A literal has to look like copy before it is compared with anything (#3941). A punctuation mark
+  // ('*', '%', ', ') and a single short word ('Continue', 'Settings') are an operator, a fixture value
+  // or a label, not a sentence: 60% of this gate's whole-tree findings were exactly that, and a gate
+  // that fails a db lane over a `*` fixture is a gate somebody mutes.
+  if (!/[\p{L}\p{N}]/u.test(text)) return false
+  const words = text.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  return words.length >= 2 || (text.length >= 12 && /\p{L}/u.test(text))
 }
 
 /** String literals in a test file, with the line they start on. */

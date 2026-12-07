@@ -482,7 +482,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "eedbc9af219046e98bb86b81856f5e140a764c838be31d85730ea5eb85428c1a",
+      "sha256": "73547225a967a8191d67d0264db54ca21bd10fae9b45ba56c250bd2630d8e6e1",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -771,7 +771,7 @@
     },
     {
       "path": "scripts/check-stray-python.mjs",
-      "sha256": "e412055c47ac384beb3cb4db95421de712c6d1b6b00313653d328dc6bfe10693",
+      "sha256": "ab24f10189d0bb2a5f89cef7d978483f0e37db2b99514b73785660d259bb57d9",
       "directScriptReferences": [
         "check:stray-python"
       ]

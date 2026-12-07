@@ -169,7 +169,6 @@
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.titleLabel|apps/web/tests/dom/capture-share-tools.test.tsx": "vault.canvas.titleLabel",
   "packages/core/src/i18n/catalogs/lanes/cap-i18n.ts:capture.i18n.structure.title|apps/web/tests/dom/capture-share-tools.test.tsx": "capture.i18n.tools.structure",
   "packages/core/src/i18n/catalogs/lanes/cap-i18n.ts:capture.i18n.clip.title|apps/web/tests/dom/capture-share-tools.test.tsx": "capture.i18n.tools.clip",
-  "packages/core/src/i18n/catalogs/lanes/cap-i18n.ts:capture.i18n.quick.field|apps/web/tests/dom/capture-share-tools.test.tsx": "capture.i18n.quick.field",
   "packages/core/src/i18n/catalogs/lanes/s6m-inbox.ts:s6m.inbox.quickCapture|apps/web/tests/dom/capture-share-tools.test.tsx": "platform.shortcuts.group.capture",
   "packages/core/src/i18n/catalogs/legacy-en.ts:settings.language.option.ar|apps/web/tests/dom/doc-text-search.test.tsx": "settings.language.option.ar",
   "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.automation.autoBadge|apps/web/tests/dom/doc-text-search.test.tsx": "l6.automation.autoBadge",
