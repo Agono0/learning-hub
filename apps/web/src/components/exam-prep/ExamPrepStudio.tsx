@@ -7,6 +7,7 @@
  * from the scenario.
  */
 import React, { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Button, Badge, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
@@ -25,7 +26,11 @@ export function ExamPrepStudio() {
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.profiles.planningMode')}>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t('exam.profiles.planningMode')}
+      >
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}
@@ -51,6 +56,7 @@ export function ExamPrepStudio() {
 }
 
 function AdvancedPrepStudio() {
+  const { t } = useAppTranslator()
   const [examId, setExamId] = useState('')
   const [date, setDate] = useState('')
   const [perDay, setPerDay] = useState('30')
@@ -183,11 +189,11 @@ function AdvancedPrepStudio() {
       )}
       {chosen && prep.isLoading && <Callout tone="neutral">Working it out…</Callout>}
       {chosen && prep.isError && (
-        <Callout tone="danger">
-          {cram && prep.error instanceof Error
-            ? prep.error.message
-            : 'Could not build the schedule. Check the date and try again.'}
-        </Callout>
+        <LocalizedLoadFailure
+          error={prep.error}
+          what={t('failure.what.examSchedule')}
+          onRetry={() => void prep.refetch()}
+        />
       )}
 
       {prep.data && <PrepPreview result={prep.data} />}
