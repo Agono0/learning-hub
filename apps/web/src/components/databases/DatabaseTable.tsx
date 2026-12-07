@@ -60,12 +60,19 @@ function rollupText(value: CellValue | undefined): string {
   return String(value)
 }
 
-/** A checkbox or a select is its own control; text, number and date cells open an editor on use. */
+/**
+ * A checkbox or a select is its own control; text, number and date cells open an editor on use.
+ *
+ * A files cell is its own control too: the value is a list of `workspace_files.id` values, and a
+ * cell that rendered them as text would show ids rather than names. The editor is the only place
+ * that knows the names, so it is what the cell shows (#6388).
+ */
 function inlineControl(property: DatabaseProperty): boolean {
   return (
     property.type === 'checkbox' ||
     property.type === 'select' ||
     property.type === 'multi_select' ||
+    property.type === 'files' ||
     property.type === 'created_time' ||
     property.type === 'edited_time'
   )
