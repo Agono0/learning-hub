@@ -931,7 +931,7 @@ export const en: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'System font',
   'settings.appearance.arabicFace.systemWarning':
     'The system font differs from device to device, and its diacritics sit differently. Marks may look crowded or clipped on some devices.',
-  'settings.appearance.arabicFace.previewLabel': 'Preview at 150% text size',
+  'settings.appearance.arabicFace.previewLabel': 'Preview at {percent, number}% text size',
   'settings.appearance.arabicFace.reset': 'Reset to the default font',
   'settings.appearance.arabicFace.attribution': '{family}, {license}',
   'settings.appearance.editorWidth.label': 'Editor width',
@@ -1571,7 +1571,7 @@ export const en: Record<string, string> = {
   'settings.reminders.kind.daily_review': 'Spaced repetition reviews due',
   'settings.reminders.kind.streak_saver': 'Streak saver (evening warning)',
   'settings.reminders.kind.break_reminder': 'Focus break (after {minutes}m work)',
-  'settings.reminders.kind.curriculum_nudge': 'Curriculum nudge (2+ days dormant)',
+  'settings.reminders.kind.curriculum_nudge': 'Curriculum nudge ({days, number}+ days dormant)',
   'settings.reminders.format.perDay':
     '{count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}} / day',
   'settings.reminders.test.send': 'Send test notification',
