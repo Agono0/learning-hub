@@ -807,6 +807,20 @@ function Editor({
             if (!id) return
             if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
           }}
+          // A restore writes a new version of the note from the revision, so the editor shows what
+          // the item now holds. The revision list is re-read from the device, not patched here.
+          onRestore={(version) => {
+            if (!id) return
+            void ctl.restoreVersion(id, version).then((r) => {
+              if (!r.ok) return
+              setVersions(ctl.versions(id))
+              setTitle(r.item.title)
+              setBody(r.item.body)
+              setExpiry(r.item.expiry ?? null)
+              setRevealedAt(Date.now())
+              setRevealed(true)
+            })
+          }}
         />
       ) : null}
       {revealed && (

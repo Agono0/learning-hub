@@ -671,6 +671,54 @@ export class PrivateVaultController {
   }
 
   /**
+   * Put an earlier revision back in force. The chosen blob becomes the item, and the blob it
+   * replaced takes its place in the list, so the history stays a record of what this item has been.
+   * Returns the restored body, opened, so the editor can show what came back.
+   */
+  async restoreVersion(id: string, version: number): Promise<ItemResult> {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!this.key || !v || !item) return { ok: false, error: 'locked' }
+    const history = item.history ?? []
+    const index = version - 1
+    if (index < 0 || index >= history.length) return { ok: false, error: 'not_found' }
+    const chosen = history[index]
+    const key = this.key
+    let plain: { title: string; body: string; expiry?: Expiry | null }
+    try {
+      plain = JSON.parse(await openItem(key, v.vaultId, id, chosen.sealed)) as {
+        title: string
+        body: string
+        expiry?: Expiry | null
+      }
+    } catch {
+      return { ok: false, error: 'not_found' }
+    }
+    // A lock during the await drops the restore instead of writing under a key that is gone.
+    if (this.key !== key) return { ok: false, error: 'locked' }
+    const updatedAt = this.deps.now()
+    const nextHistory = history.map((revision, i) =>
+      i === index
+        ? { sealed: item.sealed, savedAt: item.updatedAt, pinned: revision.pinned }
+        : revision,
+    )
+    this.write({
+      ...v,
+      items: {
+        ...v.items,
+        [id]: { ...item, sealed: chosen.sealed, updatedAt, history: nextHistory },
+      },
+    })
+    this.log('item_updated', { itemId: id })
+    this.touch()
+    this.emit()
+    return {
+      ok: true,
+      item: { id, title: plain.title, body: plain.body, updatedAt, expiry: plain.expiry ?? null },
+    }
+  }
+
+  /**
    * The revisions kept beside one item, newest first, with the version in force last. The history
    * panel renders this list; nothing here opens a revision, so nothing here needs the key.
    */
