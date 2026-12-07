@@ -1463,6 +1463,7 @@ export const en: Record<string, string> = {
     'A quiet notification when you have not exported a backup for a while.',
   'settings.calendar.feeds.error.too-large': 'The feed is larger than the 5 MB limit.',
   'settings.calendar.feeds.error.unavailable':
+    'Feeds cannot be refreshed in this build on this device, because it cannot check the address it connects to.',
   'settings.calendar.dateFormat.option.auto': 'Automatic',
   'settings.calendar.dateFormat.option.dmy': 'Day / month / year',
   'settings.calendar.dateFormat.option.mdy': 'Month / day / year',
@@ -1479,7 +1480,6 @@ export const en: Record<string, string> = {
   'settings.calendar.weekStart.option.mon': 'Monday',
   'settings.calendar.weekStart.option.sat': 'Saturday',
   'settings.calendar.weekStart.option.sun': 'Sunday',
-    'Feeds cannot be refreshed in this build on this device, because it cannot check the address it connects to.',
   'settings.page.title': 'Settings',
   'settings.page.subtitle': 'AI provider, scheduler retention, session length, theme.',
   'settings.jump.aria': 'Jump to a settings section',

@@ -1443,6 +1443,7 @@ export const ar: Record<string, string> = {
   'settings.backup.reminder.description': 'إشعار هادئ عندما لا تصدّر نسخة احتياطية منذ فترة.',
   'settings.calendar.feeds.error.too-large': 'الخلاصة أكبر من الحد المسموح (5 ميغابايت).',
   'settings.calendar.feeds.error.unavailable':
+    'لا يمكن تحديث الخلاصات في هذا الإصدار على هذا الجهاز لأنه لا يستطيع التحقق من العنوان المتصل به.',
   'settings.calendar.dateFormat.option.auto': 'تلقائي',
   'settings.calendar.dateFormat.option.dmy': 'يوم / شهر / سنة',
   'settings.calendar.dateFormat.option.mdy': 'شهر / يوم / سنة',
@@ -1459,7 +1460,6 @@ export const ar: Record<string, string> = {
   'settings.calendar.weekStart.option.mon': 'الاثنين',
   'settings.calendar.weekStart.option.sat': 'السبت',
   'settings.calendar.weekStart.option.sun': 'الأحد',
-    'لا يمكن تحديث الخلاصات في هذا الإصدار على هذا الجهاز لأنه لا يستطيع التحقق من العنوان المتصل به.',
   'settings.page.title': 'الإعدادات',
   'settings.page.subtitle': 'مزوّد الذكاء الاصطناعي، واحتفاظ المجدول، وطول الجلسة، والمظهر.',
   'settings.jump.aria': 'انتقل إلى قسم من الإعدادات',
