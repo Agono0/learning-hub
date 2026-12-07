@@ -278,3 +278,21 @@ describe('course staff', () => {
     expect((await staffGet(`/assignments?id=${draftInEnrolled}`)).status).toBe(200)
   })
 })
+
+describe('course staff who are also enrolled in the course', () => {
+  it('reads their own work next to the desk, published only', async () => {
+    // The owner is enrolled in `enrolled` in beforeAll. Being staff does not take the learner
+    // branch away: the page renders the composer from this answer, and the owner of a single-user
+    // install is the person it was built for.
+    const res = await A.GET(staff.request('/api/curriculum/assignments?mine=1', { method: 'GET' }))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      role: string
+      work: { courseId: number; assignments: { id: number; state: string }[] }[]
+    }
+    expect(body.role).toBe('publisher')
+    expect(body.work.map((c) => c.courseId)).toEqual([enrolled])
+    expect(body.work[0]!.assignments.map((a) => a.id)).toEqual([publishedInEnrolled])
+    expect(body.work[0]!.assignments.every((a) => a.state === 'published')).toBe(true)
+  })
+})

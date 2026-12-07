@@ -26,6 +26,7 @@
  */
 import { createVerifiedSession, ensureMemberWithHandle, initDb } from '@learning-hub/db'
 import { createWorkspace } from '@learning-hub/db'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { makeTestOwner, sessionOwner, type TestOwner } from './principal'
 
 export interface TestMember extends TestOwner {
@@ -43,7 +44,7 @@ export interface TestMemberOptions {
    * omitted; pass an id the suite already made when the route reads that workspace.
    */
   workspaceId?: string
-  /** Built-in role name or a custom role id. Defaults to `member`, the role an invite grants. */
+  /** Built-in role name or a custom role id. Defaults to `viewer`, the role a join grants. */
   role?: string
   email?: string
   displayName?: string
@@ -103,14 +104,28 @@ export async function makeTestMember(opts: TestMemberOptions = {}): Promise<Test
     }).workspaceId
   const actorId = `u-member-${process.pid}-${n}`
   const email = opts.email ?? `member${n}@example.test`
+  // `viewer` is the role a join grants, so it is the default seat here: a member the app would
+  // actually create. `member` is not a built-in role and resolves to no capabilities at all, which
+  // is a fixture that reads as a member and can do nothing - the assertion below refuses it.
+  const role = opts.role ?? 'viewer'
   const seat = ensureMemberWithHandle({
     workspaceId,
     actorId,
     email,
     displayName: opts.displayName ?? email,
     handle: opts.handle ?? `member_${process.pid}_${n}`,
-    role: opts.role,
+    role,
   })
+  // A seat whose role resolves to nothing grants nothing, so every route a suite pointed at it
+  // would refuse on the capability and the suite would pass while proving nothing. That is the
+  // failure this helper exists to prevent, so it refuses to build one (#4922).
+  const held = loadMemberCapabilities(workspaceId, seat.memberId).capabilities
+  if (held.length === 0) {
+    throw new Error(
+      `makeTestMember: role "${role}" resolves to no capabilities in workspace ${workspaceId}. ` +
+        'A fixture that grants nothing would let a suite pass while proving nothing.',
+    )
+  }
   const person = await memberSession(actorId, { origin: opts.origin, workspaceId })
   return { ...person, memberId: seat.memberId, handle: seat.handle, workspaceId }
 }
