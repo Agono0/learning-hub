@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   'l6c.cs.setDue.confirm': 'Set to {date}',
   'l6c.cs.setDue.done': 'Due date set to {date}.',
   'l6c.cs.forget.title': 'Forget this card',
+  'l6c.cs.forget.preview': 'See what forgetting costs',
   'l6c.cs.forget.lost':
     'This discards {reps, plural, one {# review} other {# reviews}} and {lapses, plural, one {# lapse} other {# lapses}} of memory. The card goes back to the new queue.',
   'l6c.cs.forget.keeps':
