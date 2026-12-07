@@ -13,19 +13,19 @@ describe('createAppTranslator', () => {
 
   it('keeps a year free of a separator and Latin by default in Arabic', () => {
     expect(createAppTranslator('ar', 'latn').t('nearby.devices.lastResult', { count: 2026 })).toBe(
-      `${isolate('2026')} تغيير في آخر مزامنة`,
+      `${isolate('2026')} تغييرًا في آخر مزامنة`,
     )
   })
 
   it('switches digits only for the arab preference, never the separator style alone', () => {
     const out = createAppTranslator('ar', 'arab').t('nearby.devices.lastResult', { count: 2026 })
-    expect(out).toBe(`${isolate('٢٠٢٦')} تغيير في آخر مزامنة`)
+    expect(out).toBe(`${isolate('٢٠٢٦')} تغييرًا في آخر مزامنة`)
   })
 
   it('groups only when asked, with the grouping of the same numbering system', () => {
     const t = createAppTranslator('ar', 'arab', { grouping: true }).t
     expect(t('nearby.devices.lastResult', { count: 1290 })).toBe(
-      `${isolate('١٬٢٩٠')} تغيير في آخر مزامنة`,
+      `${isolate('١٬٢٩٠')} تغييرًا في آخر مزامنة`,
     )
   })
 
