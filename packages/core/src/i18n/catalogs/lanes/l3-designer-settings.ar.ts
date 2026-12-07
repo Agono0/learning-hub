@@ -2169,6 +2169,18 @@ export const ar: Record<string, string> = {
     'الشبكة المحلية (آبل)',
   'permission.nearby_devices.title':
     'الأجهزة القريبة (أندرويد)',
+
+  // The nudge renders a permission's summary and its first denied line, so an Arabic surface needs
+  // both keys: without them `usePermissionCopy` falls back to the English catalog and the reader
+  // gets an Arabic sentence with English clauses inside it (#5913).
+  'permission.notifications.summary':
+    'تتيح لك Learning HUB رؤية تذكيرات المراجعة واكتمال مؤقت التركيز وتنبيهات السلاسل خارج التطبيق.',
+  'permission.notifications.denied.0':
+    'لا تظهر تذكيرات المراجعة أثناء وجودك خارج التطبيق',
+  'permission.notifications.denied.1':
+    'لا يصلك تنبيه عند انتهاء مؤقت التركيز في الخلفية',
+  'permission.notifications.denied.2':
+    'تقتصر تنبيهات إنقاذ السلسلة على لافتات داخل التطبيق',
   'notif.channel.achievement.description': 'احتفل بسلاسل الأيام والشارات والمعالم.',
   'notif.channel.achievement.title': 'الإنجازات',
   'notif.channel.break_complete.description': 'ينبهك للعودة عند انتهاء استراحة مجدولة.',

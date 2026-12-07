@@ -2188,6 +2188,18 @@ export const en: Record<string, string> = {
     'Local network (Apple)',
   'permission.nearby_devices.title':
     'Nearby devices (Android)',
+
+  // The nudge renders a permission's summary and its first denied line, so an Arabic surface needs
+  // both keys: without them `usePermissionCopy` falls back to the English catalog and the reader
+  // gets an Arabic sentence with English clauses inside it (#5913).
+  'permission.notifications.summary':
+    'Lets Learning HUB show review reminders, focus-timer completion and streak alerts outside the app.',
+  'permission.notifications.denied.0':
+    'Review reminders never appear while you are away from the app',
+  'permission.notifications.denied.1':
+    'No alert when a focus timer finishes in the background',
+  'permission.notifications.denied.2':
+    'Streak-saver nudges are limited to in-app banners',
   'notif.channel.achievement.description': 'Celebrate streaks, badges and milestones.',
   'notif.channel.achievement.title': 'Achievements',
   'notif.channel.break_complete.description': 'Nudges you back when a scheduled break ends.',
