@@ -92,6 +92,7 @@ import {
   Target,
   Telescope,
   Timer,
+  Trash2,
   Trophy,
   UserCog,
   Upload,
@@ -646,6 +647,8 @@ export const NAV: NavGroup[] = [
     icon: SlidersHorizontal,
     defaultCollapsed: true,
     items: [
+      // Audit #3848: the Trash view had a route and a route title and no way in from the shell.
+      { href: '/pages/trash', label: 'Trash', icon: Trash2 },
       {
         href: '/mindmap',
         label: 'Mind Map',
