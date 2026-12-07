@@ -18,6 +18,7 @@ vi.mock('@/lib/transport', async (importOriginal) => ({
 }))
 
 import { FirstRunGate } from '@/components/FirstRunGate'
+import { en as ownerAuthEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 
 let fail = false
 let body: unknown = { ownerInitialized: true }
@@ -65,7 +66,7 @@ describe('FirstRunGate setup check', () => {
   it('draws the set-up screen for an install with no owner', async () => {
     body = { ownerInitialized: false, hasExistingData: false }
     render(<FirstRunGate />)
-    await screen.findByText(/Set up this device/i)
+    await screen.findByText(ownerAuthEn['l5auth.firstRun.title'])
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })

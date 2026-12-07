@@ -9,6 +9,7 @@
  * The read goes through the real transport, so the fetch stub below answers it by path.
  */
 import React from 'react'
+import { en as captureEn } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
@@ -60,7 +61,9 @@ describe('ScanToCards deck read', () => {
     loadDecks()
     await screen.findByTestId('localized-load-failure')
     // The only option left is the placeholder: no deck is offered from a read that never answered.
-    expect(screen.queryByRole('option', { name: /weekly/i })).toBeNull()
+    expect(
+      screen.queryByRole('option', { name: captureEn['l6.automation.reviewTitle'] }),
+    ).toBeNull()
   })
 
   it('keeps the empty dropdown for a read that answered with no decks', async () => {
@@ -70,9 +73,9 @@ describe('ScanToCards deck read', () => {
   })
 
   it('draws the decks a successful read returned', async () => {
-    body = { decks: [{ id: 3, name: 'Weekly review' }] }
+    body = { decks: [{ id: 3, name: captureEn['l6.automation.reviewTitle'] }] }
     loadDecks()
-    await screen.findByRole('option', { name: 'Weekly review' })
+    await screen.findByRole('option', { name: captureEn['l6.automation.reviewTitle'] })
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })
