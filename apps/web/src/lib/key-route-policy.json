@@ -4,8 +4,8 @@
     "routes": 1089,
     "methods": 1740,
     "refuse": 14,
-    "scopes": 292,
-    "seat": 90,
+    "scopes": 294,
+    "seat": 88,
     "capability": 1213,
     "none": 131
   },
@@ -5589,10 +5589,10 @@
       "POST": "capability:content.edit"
     },
     "/api/threads/[id]/reopen": {
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "scopes:requirePageAccess"
     },
     "/api/threads/[id]/resolve": {
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "scopes:requirePageAccess"
     },
     "/api/timeline": {
       "GET": "capability:content.read"

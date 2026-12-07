@@ -40,6 +40,9 @@ export function ReadingSourceView() {
   const [reloadKey, setReloadKey] = useState(0)
   const documentId = Number(params?.id)
 
+  // The load runs again when the id, the translator or the retry counter changes. `reloadKey` is the
+  // retry button's counter (`onRetry` below): the body never reads it, it is the signal that a failed
+  // read should be tried again, and dropping it would leave that button doing nothing.
   useEffect(() => {
     if (!Number.isInteger(documentId) || documentId <= 0) {
       setFailure('missing')
