@@ -5,8 +5,8 @@
     "methods": 1742,
     "refuse": 1,
     "public": 1,
-    "scopes": 300,
-    "seat": 85,
+    "scopes": 311,
+    "seat": 74,
     "capability": 1224,
     "none": 131
   },
@@ -2244,35 +2244,35 @@
       "POST": "none"
     },
     "/api/auth/session-region/confirm": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/session-region": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/sessions/persistent": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/sessions/revoke-others": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/sessions/revoke": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/sessions": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/sessions/touch": {
-      "POST": "seat:key-pin-check"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/auth/setup": {
       "GET": "none",
       "POST": "none"
     },
     "/api/auth/step-up": {
-      "GET": "seat:key-pin-check",
-      "POST": "seat:key-pin-check"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/automation-index": {
       "GET": "seat:requireSeat"
