@@ -431,7 +431,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('drills')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'drills'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
@@ -456,7 +456,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('taxonomy')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'taxonomy'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
@@ -468,7 +468,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('deck')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'deck'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
