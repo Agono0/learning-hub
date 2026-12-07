@@ -26,6 +26,7 @@ export const SHARED_COMPONENT_LANES = [
   'a17-shell-mobile',
   'a6-ambient-blocklist',
   'a8-vault-keys',
+  'are-disputes',
   'audio-packs-S6-AC',
   'bil-documents',
   'bil-integrity',

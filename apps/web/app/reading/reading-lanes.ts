@@ -18,6 +18,7 @@ export const APP_READING_LANES = [
   'failure-what',
   'l18-review-mode',
   'l6-learning-capture',
+  'l6-reading-literals',
   'l6-reading-sq3r',
   'l6d-reading-studio',
   'l6m-multidoc',
