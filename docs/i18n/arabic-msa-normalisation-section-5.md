@@ -1,5 +1,12 @@
 # Section 5 Arabic: Egyptian to Modern Standard Arabic
 
+> **Superseded 2026-12-07.** On that day the decision on Arabic was taken the other way: all Arabic
+> in this app is Egyptian dialect, not Modern Standard Arabic, and `docs/arabic-glossary.md` is the
+> reference every catalog file converts against. This table describes the opposite direction. The
+> lanes it names were authored that way in `8d0df43f47` on 2026-12-04, before the decision, so
+> nothing here was applied after it. The table is kept as the record of a reversal: read it as
+> history, do not apply it.
+
 Lanes: s5-reading-pen, s5-reading-welcome, s5ink-layers, s5-reading-callers, plus a15-route-titles (highlight term: تظليل, as in l6-learning-capture). Keys, English, placeholders unchanged. Keys not listed were already MSA-neutral.
 
 | Key                               | Before                                                                                                              | After                                                                                                           |
