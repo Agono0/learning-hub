@@ -1070,7 +1070,11 @@ export default function FocusPage() {
               />
 
               {!running && lifecyclePhase === 'draft' && (
-                <MotionSurface id="focus.page" when="view">
+                {/* On a phone the summary's Start is the one control that starts a session, and the
+                task it starts on is the field in this panel: at phone width the panel comes first
+                (#2256). `order-first` only applies under `max-sm`, so the desktop column keeps the
+                summary above the draft exactly as it reads. */}
+                <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
                   <div className="panel space-y-4">
                     {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
                     starts from one instead of from a blank task. Hidden on a shared screen, which
