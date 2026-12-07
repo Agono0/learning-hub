@@ -276,7 +276,7 @@
       "quantity": "files that build the load-failure sentence instead of rendering <LoadFailure>",
       "unit": "files",
       "shape": "files",
-      "count": 2,
+      "count": 1,
       "measuredBy": "scripts/check-load-failure-adoption.mjs",
       "command": "node scripts/check-load-failure-adoption.mjs",
       "measured": "2026-12-07"
