@@ -1679,6 +1679,124 @@ function ReviewPageInner() {
             <SessionRecap recap={recap} cardsById={cardsById} />
           </MotionSurface>
         )}
+        {/* #2275: a finished session used to be a ~2100px wall of telemetry - the recap, the
+            load meter, the radar and the calibration card stacked after the result card, with
+            nothing saying the numbers were there. The three panels now sit behind one disclosure
+            that starts closed: the result and the per-card recap stay on screen, and the
+            measurements are one tap away instead of a scroll. */}
+        {stats.total > 0 ? (
+          <details className="group/insights rounded-xl border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [@media(pointer:coarse)]:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span>{t('l7.review.insights')}</span>
+              <span className="text-xs font-normal text-tertiary">
+                {t('l7.review.insights.hint')}
+              </span>
+            </summary>
+            <div className="space-y-4 px-4 pb-4"></div>
+          </details>
+        ) : null}
+        <WorkloadBalancerModal
+          isOpen={showWorkloadModal}
+          onClose={() => setShowWorkloadModal(false)}
+          deckId={deckId ?? undefined}
+        />
+      </div>
+    )
+  }
+
+  // ─── Session summary ───
+  if (finishedAt !== null || (!current && results.length > 0)) {
+    return (
+      // Summary choreography: the `.celebrate` panel pops in (ClayPop —
+      // client-state mount only, gated by `motionOK`), then the insight panels
+      // follow in 40ms beats (MotionSurface, total <300ms; transform/opacity only).
+      // This view never renders on the server (it requires client session
+      // state), so the pop cannot mismatch SSR output.
+      <div className="space-y-4">
+        <MotionSurface id="review.panel">
+          <PageHeader title={t('l7.review.summary.title')} />
+        </MotionSurface>
+        <ReviewCapNotice remainder={session.data?.cappedRemainder} />
+        <ClayPop className="panel celebrate space-y-3">
+          <div className="flex items-center gap-3">
+            <Sparkles className="h-8 w-8 text-status-warning-text" />
+            <div>
+              {/* Stat numbers are count-up spans (GSAP mandate): each span
+                  renders ONLY its number; the hook rewrites textContent
+                  client-side (motionOK-gated), SSR keeps the static values. */}
+              <div className="text-lg font-bold">
+                {stats.correct} / <span ref={reviewedCountRef}>{stats.total}</span>{' '}
+                {t('l7.review.summary.recalled')} (
+                <span ref={accuracyCountRef}>{stats.accuracy}</span>%)
+              </div>
+              <div className="text-sm text-tertiary">
+                +<span ref={xpCountRef}>{stats.xp}</span> {t('l7.review.summary.xp')}
+              </div>
+              {worldCoins > 0 && (
+                <div className="text-xs text-status-warning-text">
+                  +{worldCoins} {t('l7.review.summary.coins')}
+                </div>
+              )}
+              {blindGraded.length > 0 && (
+                <div className="text-xs text-status-warning-text">
+                  {t('l7.review.summary.blindGraded', { count: blindGraded.length })}
+                </div>
+              )}
+              {speedDrillActive && stats.total > 0 && (
+                <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-status-warning-text">
+                  <Zap className="h-3.5 w-3.5 text-status-warning-text" />
+                  <span>
+                    {t('l7.review.summary.speedSprint', {
+                      cards: stats.total,
+                      accuracy: stats.accuracy,
+                      secs: speedLimitSec,
+                    })}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+          {/* The action row used to be `flex gap-2` with no wrap, so at 390 the third action
+              (Dashboard) sat 99px outside the viewport: clipped, unreachable, and it took the
+              whole document sideways with it. It wraps now, and the exit is a kit button like
+              the other two instead of a one-off link (#2273). */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="primary"
+              onClick={() => {
+                setStarted(false)
+                setFinishedAt(null)
+                setResults([])
+                setExerciseResult(null)
+              }}
+            >
+              <RotateCcw className="h-4 w-4" /> {t('l7.review.summary.newSession')}
+            </Button>
+            <Button
+              variant="ghost"
+              className="flex items-center gap-1.5"
+              onClick={() => setShowWorkloadModal(true)}
+            >
+              <Sliders className="h-4 w-4" /> {t('l7.review.summary.workloadForecast')}
+            </Button>
+            <Link
+              href="/"
+              className="btn-ghost inline-flex items-center gap-1.5 [@media(pointer:coarse)]:min-h-11"
+            >
+              <Home className="h-4 w-4" /> {t('l7.review.dashboard')}
+            </Link>
+          </div>
+        </ClayPop>
+        {/* Audit S5: per-card recap — the SessionResult[] collected during the
+            session was previously discarded by the summary. Missed cards first
+            (front snippet + the grade given), then clean recalls, capped with
+            "+N more". GSAP scroll-reveal owns the row entrances; the framer
+            MotionSurface owns only the panel (one animation owner per element). */}
+        {stats.total > 0 && (
+          <MotionSurface id="review.panel" delayS={staggerDelay(1)}>
+            <SessionRecap recap={recap} cardsById={cardsById} />
+          </MotionSurface>
+        )}
         {/* Audit S8: the meter is fed ONLY honest, session-derived shares
             (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
             are gone; the zone/recommendation stay keyed to real accuracy. */}
