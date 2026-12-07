@@ -504,7 +504,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "756d38260604f194cea1d249197f6a0d96fc1bcf8df13349a802911c0cb2113f",
+      "sha256": "ddd1e9827f566d15d966170f39d58a8b7c916a9ceb4d69ec96139e737502eedd",
       "directScriptReferences": [
         "check:parses"
       ]
