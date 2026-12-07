@@ -589,8 +589,7 @@ export function SchemaDistillationStudio({
                 </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-tertiary">
-                  Select any concept node to inspect its subsumption links and scientific
-                  propositions.
+                  {t('s4m.schemadistillation.26')}
                 </div>
               )}
             </div>
@@ -769,9 +768,7 @@ export function SchemaDistillationStudio({
                 {t('s4m.schemadistillation.17')}
               </span>
               <p className="text-xs text-secondary leading-relaxed">
-                Detects circular tautologies, inverted hierarchical subsumptions, isolated concept
-                islands, and vacuous linkers. Repairing anomalies restores cognitive soundness and
-                elevates the Meaningful Learning Index.
+                {t('s4m.schemadistillation.27')}
               </p>
             </div>
 
@@ -850,8 +847,7 @@ export function SchemaDistillationStudio({
                 <CheckCircle2 className="mx-auto h-12 w-12 text-status-success-text mb-2" />
                 <h4 className="text-sm font-bold text-white">{t('s4m.schemadistillation.21')}</h4>
                 <p className="text-xs text-secondary max-w-md mx-auto mt-1">
-                  Your concept map exhibits strict hierarchical consistency, zero circular
-                  tautologies, and scientifically substantive propositions.
+                  {t('s4m.schemadistillation.28')}
                 </p>
               </div>
             )}
@@ -867,8 +863,7 @@ export function SchemaDistillationStudio({
                   {t('s4m.schemadistillation.22')}
                 </span>
                 <p className="text-xs text-secondary">
-                  Exports propositions into bidirectional conceptual flashcards and integrative
-                  cross-link clozes for long-term retention.
+                  {t('s4m.schemadistillation.29')}
                 </p>
               </div>
 
