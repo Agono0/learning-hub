@@ -2631,6 +2631,16 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2810
 
+## /ingest (issue #2813)
+
+- **What the page is for:** Source in, cards out: one panel to take text or a file, a curation preview with per-card selection, then a save to a deck.
+- **Headline findings:**
+  - The English-inside-an-Arabic-shell finding is fixed. Neither `UniversalIngestStudio` nor `capture/ScanToCards` has an English `label="..."` prop left, both call `useAppTranslator`, and the studio makes 28 `t()` calls where the audit counted four.
+  - The save flow has a second act: changing the target deck resets the save mutation (`UniversalIngestStudio.tsx:261`), so a reader can save the rest without re-extracting the whole text.
+- **Still open at the tip:** One item at `79e1217a4`: the Extract button is still disabled under ten characters with nothing on the panel saying why (`UniversalIngestStudio.tsx:385`, `disabled={rawText.trim().length < 10}`), and the only copy beside it is the character and line count (`:376-379`). Fixing it needs one hint string in both locales, so it is a copy decision before it is a code one. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2813
+
 ## /databases (issue #2821)
 
 
