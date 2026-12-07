@@ -57,6 +57,9 @@ export const en: Record<string, string> = {
   's61.coherence.complete.body':
     "You kept the pacer for {min} min at {rate} breaths a minute. Nothing here measured your heart; the tiles below count the pacer's cycles, the time it ran and the taps you entered.",
   's61.coherence.complete.review': 'Launch review',
+  's61.coherence.record.saving': 'Saving this session…',
+  's61.coherence.record.saved': 'Saved to your priming history.',
+  's61.coherence.record.failed': 'This session could not be saved.',
 
   's61.coherence.progress': 'Session progress',
   's61.coherence.remaining': '{m}:{s} remaining',

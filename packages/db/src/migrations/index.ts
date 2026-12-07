@@ -469,6 +469,7 @@ import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-worksp
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { primingSessionsMigration } from './755-priming-sessions'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1129,6 +1130,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // only where a single workspace makes the answer knowable (#2421, MIG-002 expand step). Number 754,
   // the ledger's next free number above 753.
   contentTenancyExpandMigration,
+  // Finished paced-breathing sessions (the Coherence Priming write path). Number 755, the ledger's
+  // next free number. One table plus one index, additive and idempotent; no backfill, because the
+  // studio stored nothing before it and there is no session to invent.
+  primingSessionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
