@@ -367,7 +367,7 @@ export function buildRimLightDataUrl({
       // drops to a quarter of the corner facing it, and the reference's hairline is uniform all round.
       // Keeping the directional term as a slight cue instead of the dominant one is the difference.
       const facingDot = Math.abs((nx / len) * fx + (ny / len) * fy)
-      const facing = 0.85 + 0.15 * facingDot
+      const facing = 1
       // The shader's (1 - cosi)^3 falls off in about 6 device px; the reference holds its brightness for
       // roughly 25 and then steps down. So the incidence window does the shape: a fast rise off the
       // silhouette (which is the smoothstep(0, 0.08, cosi) that keeps the light off the exact edge),

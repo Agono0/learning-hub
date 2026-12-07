@@ -251,7 +251,7 @@ export function CommandPalette() {
           value={query}
           onValueChange={setQuery}
           placeholder={t('palette.placeholder')}
-          className="w-full bg-transparent px-4 py-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[color-mix(in_oklab,var(--ac-text)_30%,transparent)]"
+          className="w-full bg-transparent px-4 py-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[color-mix(in_oklab,var(--ac-text)_12%,transparent)]"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
         {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
