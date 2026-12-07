@@ -69,7 +69,7 @@ export function DashboardGrid({
         gridRow: `${slot.box.y + 1} / span ${slot.box.h}`,
       },
       node: render(placement?.widget ?? '', slot.id) ?? (
-        <GlassPanel radius={18} className="text-sm text-secondary">
+        <GlassPanel radius={18} className="p-4 text-sm text-secondary">
           {unsupportedLabel}
         </GlassPanel>
       ),

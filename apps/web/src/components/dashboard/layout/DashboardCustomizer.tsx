@@ -451,7 +451,7 @@ export function DashboardCustomizer({
         <GlassPanel
           as="aside"
           radius={18}
-          className="order-first space-y-3 lg:order-none"
+          className="order-first space-y-3 p-4 lg:order-none"
           aria-label={t('designer.layout.catalog')}
         >
           <button

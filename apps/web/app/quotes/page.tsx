@@ -17,6 +17,7 @@ import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import './quotes-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface QuoteRow {
   id: number
@@ -198,7 +199,7 @@ export default function QuotesPage() {
         />
 
         {/* daily quote hero */}
-        <div ref={heroRef} className="panel border-indigo-500/30 text-center">
+        <GlassPanel ref={heroRef} radius={18} className="border-indigo-500/30 p-4 text-center">
           {daily.isLoading ? (
             <Skeleton className="mx-auto h-24 w-full max-w-md" />
           ) : daily.isError ? (
@@ -233,7 +234,7 @@ export default function QuotesPage() {
           ) : (
             <p className="text-sm text-tertiary">{t('quotes.daily.empty')}</p>
           )}
-        </div>
+        </GlassPanel>
 
         {/* add quote */}
         <div className="panel space-y-2">

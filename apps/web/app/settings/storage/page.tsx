@@ -38,6 +38,7 @@ import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 import '../settings-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface SceneRow {
   id: string
@@ -373,8 +374,9 @@ export default function StorageSettingsPage() {
       )}
 
       {confirmRemove && (
-        <div
-          className="panel space-y-3 border-rose-300 p-4 dark:border-rose-800"
+        <GlassPanel
+          radius={18}
+          className="space-y-3 border-rose-300 p-4 dark:border-rose-800"
           role="alertdialog"
           aria-label={t('settings.packs.remove')}
         >
@@ -403,7 +405,7 @@ export default function StorageSettingsPage() {
               {t('settings.packs.cancel')}
             </button>
           </div>
-        </div>
+        </GlassPanel>
       )}
 
       <p className="text-xs text-tertiary">

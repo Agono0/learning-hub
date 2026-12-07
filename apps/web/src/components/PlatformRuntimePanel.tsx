@@ -20,6 +20,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw, ServerCog } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { apiGet } from '@/lib/transport'
 import type {
   FetchResult,
@@ -124,7 +125,10 @@ export function PlatformRuntimePanel() {
       </div>
 
       {unreachable ? (
-        <div className="panel space-y-2 border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+        <GlassPanel
+          radius={18}
+          className="space-y-2 border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4"
+        >
           <p className="font-semibold">The headless server is not answering</p>
           <p className="text-sm text-tertiary">
             The web app runs without it; this page is the only place that needs it. Start it with{' '}
@@ -149,7 +153,7 @@ export function PlatformRuntimePanel() {
               </div>
             ) : null}
           </dl>
-        </div>
+        </GlassPanel>
       ) : null}
 
       {runtime.kind === 'ok' ? (
@@ -182,14 +186,17 @@ export function PlatformRuntimePanel() {
           </div>
 
           {runtime.data.bind.exposed ? (
-            <div className="panel border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+            <GlassPanel
+              radius={18}
+              className="border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4"
+            >
               <p className="font-semibold">This server listens beyond loopback</p>
               {runtime.data.bind.warnings.map((warning) => (
                 <p key={warning} className="mt-1 text-sm text-tertiary">
                   {warning}
                 </p>
               ))}
-            </div>
+            </GlassPanel>
           ) : null}
 
           <div className="panel p-4">
