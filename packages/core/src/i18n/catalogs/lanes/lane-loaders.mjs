@@ -271,6 +271,7 @@ export const LANE_LOADERS = {
   's4-ar-studios': () => import('./s4-ar-studios'),
   's4-english-leftovers': () => import('./s4-english-leftovers'),
   's4-page-titles': () => import('./s4-page-titles'),
+  's4-page-chrome': () => import('./s4-page-chrome'),
   's4-s50': () => import('./s4-s50'),
   's4-studio-labels': () => import('./s4-studio-labels'),
   's4-system-leftovers': () => import('./s4-system-leftovers'),

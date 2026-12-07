@@ -71,6 +71,7 @@ import {
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { MotionSurface } from '@/motion'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PalaceListResponse {
   palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>
@@ -89,12 +90,12 @@ interface SceneResponse {
   }
 }
 
-const ARCHETYPES: Array<{ value: EnvironmentArchetype; label: string }> = [
-  { value: 'roman_villa', label: 'Roman villa' },
-  { value: 'modern_gallery', label: 'Modern gallery' },
-  { value: 'cyber_sanctum', label: 'Cyber sanctum' },
-  { value: 'renaissance_library', label: 'Renaissance library' },
-  { value: 'zen_monastery', label: 'Zen monastery' },
+const ARCHETYPES: Array<{ value: EnvironmentArchetype; labelKey: string }> = [
+  { value: 'roman_villa', labelKey: 's4.page.palace-3d.roomStyle.roman_villa' },
+  { value: 'modern_gallery', labelKey: 's4.page.palace-3d.roomStyle.modern_gallery' },
+  { value: 'cyber_sanctum', labelKey: 's4.page.palace-3d.roomStyle.cyber_sanctum' },
+  { value: 'renaissance_library', labelKey: 's4.page.palace-3d.roomStyle.renaissance_library' },
+  { value: 'zen_monastery', labelKey: 's4.page.palace-3d.roomStyle.zen_monastery' },
 ]
 
 const STEP_M = 1
@@ -114,6 +115,7 @@ const COLORS: Record<
 const errorText = (e: unknown) => writeFailureText(e, 'failure.what.change')
 
 export default function Palace3dPage() {
+  const { t } = useAppTranslator()
   const queryClient = useQueryClient()
   const mountRef = useRef<HTMLDivElement>(null)
   const sceneHandleRef = useRef<PalaceWalkHandle | null>(null)
@@ -268,17 +270,17 @@ export default function Palace3dPage() {
     <MotionSurface id="palace-3d.page" className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
-          title="3D Memory Palace"
-          subtitle="Walk the loci of your memory palaces in three dimensions. Each pedestal is one of your palace's places."
+          title={t('s4.page.palace-3d.title')}
+          subtitle={t('s4.page.palace-3d.subtitle')}
           icon={<Box className="h-5 w-5" />}
         />
         {/* View switcher — kit ChipPicker (choose-one mode row) */}
         <ChipPicker<'studio' | 'classic'>
           className="shrink-0"
-          label="Palace view mode"
+          label={t('s4.page.palace-3d.viewMode.label')}
           items={[
-            { value: 'studio', label: 'Studio Workbench', icon: <Move3d /> },
-            { value: 'classic', label: 'Classic Walker', icon: <Layers /> },
+            { value: 'studio', label: t('s4.page.palace-3d.viewMode.studio'), icon: <Move3d /> },
+            { value: 'classic', label: t('s4.page.palace-3d.viewMode.classic'), icon: <Layers /> },
           ]}
           value={viewMode}
           onChange={setViewMode}
@@ -287,16 +289,16 @@ export default function Palace3dPage() {
 
       {palaces.isPlaceholderData ? (
         <p className="mt-2 text-sm text-tertiary">
-          Showing the palace list from your last visit while it refreshes.
+          {t('s4.page.palace-3d.placeholder')}
         </p>
       ) : null}
 
       {palaces.isLoading ? (
         <Skeleton className="h-96" />
       ) : palaces.isError ? (
-        <Callout tone="danger" title="Could not load your palaces">
+        <Callout tone="danger" title={t('s4.page.palace-3d.loadError.title')}>
           <Button variant="ghost" onClick={() => void palaces.refetch()}>
-            Try again
+            {t('s4.page.palace-3d.loadError.retry')}
           </Button>
         </Callout>
       ) : viewMode === 'studio' ? (
@@ -323,21 +325,21 @@ export default function Palace3dPage() {
       ) : (palaces.data?.palaces.length ?? 0) === 0 ? (
         <EmptyState
           icon={<Box className="h-6 w-6" />}
-          title="No memory palaces yet"
+          title={t('s4.page.palace-3d.empty.title')}
           action={
             <Link className="btn" href="/palace">
-              Build a palace
+              {t('s4.page.palace-3d.empty.action')}
             </Link>
           }
         >
-          Create a palace and place a few loci in it — then walk it here in 3D.
+          {t('s4.page.palace-3d.empty.body')}
         </EmptyState>
       ) : (
         <>
           <Panel>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <SelectField
-                label="Palace"
+                label={t('s4.page.palace-3d.palace.label')}
                 value={palaceId ?? ''}
                 onChange={(e) => {
                   setPalaceId(Number(e.target.value))
@@ -352,7 +354,7 @@ export default function Palace3dPage() {
                 ))}
               </SelectField>
               <SelectField
-                label="Room style"
+                label={t('s4.page.palace-3d.roomStyle.label')}
                 value={archetype}
                 onChange={(e) => {
                   setArchetypeOverride(e.target.value as EnvironmentArchetype)
@@ -361,7 +363,7 @@ export default function Palace3dPage() {
               >
                 {ARCHETYPES.map((a) => (
                   <option key={a.value} value={a.value}>
-                    {a.label}
+                    {t(a.labelKey)}
                   </option>
                 ))}
               </SelectField>
@@ -372,26 +374,26 @@ export default function Palace3dPage() {
                 disabled={!scene}
                 onClick={() => saveLayout.mutate()}
               >
-                Save layout
+                {t('s4.page.palace-3d.save.action')}
               </Button>
             </div>
             {saveLayout.isError ? (
-              <Callout tone="danger" title="Layout not saved">
+              <Callout tone="danger" title={t('s4.page.palace-3d.save.error.title')}>
                 {errorText(saveLayout.error)}
               </Callout>
             ) : saveLayout.isSuccess ? (
               <p className="text-xs text-tertiary">
-                Layout saved (including your current position as the start).
+                {t('s4.page.palace-3d.save.success')}
               </p>
             ) : !sceneQuery.data?.persisted || archetypeOverride ? (
-              <p className="text-xs text-tertiary">Preview — not saved yet.</p>
+              <p className="text-xs text-tertiary">{t('s4.page.palace-3d.save.preview')}</p>
             ) : null}
           </Panel>
 
           {sceneQuery.isLoading ? (
             <Skeleton className="h-80" />
           ) : sceneQuery.isError ? (
-            <Callout tone="danger" title="Could not load this palace">
+            <Callout tone="danger" title={t('s4.page.palace-3d.sceneError.title')}>
               {errorText(sceneQuery.error)}
             </Callout>
           ) : (
@@ -416,43 +418,43 @@ export default function Palace3dPage() {
                 ) : null}
                 <div
                   className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
-                  aria-label="Movement controls"
+                  aria-label={t('s4.page.palace-3d.controls.aria')}
                 >
-                  <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
+                  <IconButton label={t('s4.page.palace-3d.controls.turnLeft')} onClick={() => turn(1)} className={padBtn}>
                     <RotateCcw className="h-4 w-4" />
                   </IconButton>
                   <IconButton
-                    label="Step forward (W)"
+                    label={t('s4.page.palace-3d.controls.forward')}
                     onClick={() => walk(1, 0)}
                     className={padBtn}
                   >
                     <ArrowUp className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label="Turn right (E)" onClick={() => turn(-1)} className={padBtn}>
+                  <IconButton label={t('s4.page.palace-3d.controls.turnRight')} onClick={() => turn(-1)} className={padBtn}>
                     <RotateCw className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label="Step left (A)" onClick={() => walk(0, -1)} className={padBtn}>
+                  <IconButton label={t('s4.page.palace-3d.controls.left')} onClick={() => walk(0, -1)} className={padBtn}>
                     <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
-                  <IconButton label="Step back (S)" onClick={() => walk(-1, 0)} className={padBtn}>
+                  <IconButton label={t('s4.page.palace-3d.controls.back')} onClick={() => walk(-1, 0)} className={padBtn}>
                     <ArrowDown className="h-4 w-4" />
                   </IconButton>
-                  <IconButton label="Step right (D)" onClick={() => walk(0, 1)} className={padBtn}>
+                  <IconButton label={t('s4.page.palace-3d.controls.right')} onClick={() => walk(0, 1)} className={padBtn}>
                     <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
                 </div>
               </div>
 
               {loci.length === 0 ? (
-                <EmptyState icon={<Box className="h-6 w-6" />} title="This palace has no loci yet">
-                  Add places to it on the{' '}
+                <EmptyState icon={<Box className="h-6 w-6" />} title={t('s4.page.palace-3d.noLoci.title')}>
+                  {t('s4.page.palace-3d.noLoci.bodyBefore')}{' '}
                   <Link href="/palace" className="underline">
-                    Palace
+                    {t('s4.page.palace-3d.noLoci.bodyLink')}
                   </Link>{' '}
-                  page.
+                  {t('s4.page.palace-3d.noLoci.bodyAfter')}
                 </EmptyState>
               ) : (
-                <Panel title="Loci">
+                <Panel title={t('s4.page.palace-3d.loci.title')}>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
                     {loci.map((loc, i) => (
                       <button
@@ -475,7 +477,7 @@ export default function Palace3dPage() {
                           </span>
                         </div>
                         <p className="text-tertiary">
-                          {loc.cardId ? `Linked card #${loc.cardId}` : 'No card linked'}
+                          {loc.cardId ? t('s4.page.palace-3d.loci.linkedCard', { id: loc.cardId }) : t('s4.page.palace-3d.loci.noCard')}
                         </p>
                       </button>
                     ))}

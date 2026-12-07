@@ -29,6 +29,7 @@ import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_s4_page_titles } from '@learning-hub/core/i18n/catalogs/lanes/s4-page-titles'
+import { en as en_s4_page_chrome } from '@learning-hub/core/i18n/catalogs/lanes/s4-page-chrome'
 import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/a6f-focus-goal'
 import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/bulk-share-S6-U'
@@ -65,6 +66,7 @@ registerLaneCatalogs({
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,
   's4-page-titles': en_s4_page_titles,
+  's4-page-chrome': en_s4_page_chrome,
   's4-s50': en_s4_s50,
   's6j-product-areas': en_s6j_product_areas,
   'tutor-page': en_tutor_page,
