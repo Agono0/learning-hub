@@ -50,7 +50,15 @@ export const inboundWebhooksApi = {
     apiSend<{ ok: true }>(`${base}/${encodeURIComponent(id)}`, 'DELETE', { workspaceId }),
 
   test: (id: string, workspaceId: string) =>
-    apiSend<{ ok: boolean; eventId: string }>(`${base}/${encodeURIComponent(id)}/test`, 'POST', {
+    apiSend<{
+      ok: boolean
+      eventId: string
+      /** Endpoints the test event reached, and those it did not. */
+      delivered: number
+      failed: number
+      /** Endpoints that auto-disabled on this event (WHK-004 rule 9). */
+      disabled: string[]
+    }>(`${base}/${encodeURIComponent(id)}/test`, 'POST', {
       workspaceId,
     }),
 }

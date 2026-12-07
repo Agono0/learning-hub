@@ -119,13 +119,13 @@ export default {
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({
               action: 'create',
-              doc: { id: 'dashboard-other', name: 'Other', items: [] },
+              doc: { id: 'board-other', name: 'Other', items: [] },
             }),
           })
         })
         const before = await saved(page)
         const target = before.find((row) => row.id === 'dashboard-default')
-        const other = before.find((row) => row.id === 'dashboard-other')
+        const other = before.find((row) => row.id === 'board-other')
         check(
           Boolean(target) && Boolean(other),
           'the harness does not hold both rows before the save',
@@ -158,7 +158,7 @@ export default {
           movedRow?.updatedAt !== target?.updatedAt,
           `the row's updatedAt is still ${JSON.stringify(movedRow?.updatedAt)} - the write did not stamp it`,
         )
-        const still = after.find((row) => row.id === 'dashboard-other')
+        const still = after.find((row) => row.id === 'board-other')
         check(
           JSON.stringify(still) === JSON.stringify(other),
           `the dashboard the save did not name changed: ${JSON.stringify(still)}`,

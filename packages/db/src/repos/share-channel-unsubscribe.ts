@@ -26,7 +26,7 @@ import {
   type UnsubscribeOutcome,
 } from '@learning-hub/core/share-channels/unsubscribe'
 import { getDb, type LearningHubDB } from '../client'
-import { cards, revlog, shareChannelSubscriptions } from '../schema'
+import { cards, decks, revlog, shareChannelSubscriptions } from '../schema'
 
 type Db = LearningHubDB
 
@@ -218,7 +218,20 @@ export function restoreRemovedCards(
     return { ok: false, error: 'the undo window has closed' }
   }
   const rows = JSON.parse(row.removedCards) as (typeof cards.$inferInsert)[]
-  if (rows.length > 0) db.insert(cards).values(rows).run()
+  if (rows.length > 0) {
+    // The snapshot was taken before cards carried a workspace, so the restored rows inherit their
+    // deck's rather than whatever the snapshot happened to hold.
+    const deckWorkspaces = new Map(
+      db
+        .select({ id: decks.id, workspaceId: decks.workspaceId })
+        .from(decks)
+        .all()
+        .map((d) => [d.id, d.workspaceId]),
+    )
+    db.insert(cards)
+      .values(rows.map((r) => ({ ...r, workspaceId: deckWorkspaces.get(r.deckId as number) ?? null })))
+      .run()
+  }
   db.update(shareChannelSubscriptions)
     .set({ removedCards: null, endOutcome: 'keep' })
     .where(eq(shareChannelSubscriptions.channelId, channelId))

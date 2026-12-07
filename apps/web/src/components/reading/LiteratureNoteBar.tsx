@@ -181,6 +181,11 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       {note?.citation?.changed ? (
         <span className="text-[11px] text-amber-600">{t('l18.inbox.note.citationChanged')}</span>
       ) : null}
+      {loadFailed ? (
+        <span className="text-[11px] text-danger-text" role="alert">
+          {t('l18.inbox.error')}
+        </span>
+      ) : null}
       {noteLine ? (
         <span className="text-[11px] text-tertiary" role="status">
           {noteLine}

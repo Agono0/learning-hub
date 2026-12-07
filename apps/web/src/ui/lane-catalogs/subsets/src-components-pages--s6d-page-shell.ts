@@ -72,7 +72,7 @@ registerLaneCatalogs({
     "s6d.split.level": "Split at heading level {level}",
     "s6d.split.preview": "{count, plural, one {# page will be created} other {# pages will be created}}",
     "s6d.split.refused.no-sections": "There is no heading at that level.",
-    "s6d.split.refused.too-many-sections": "That would create more than 50 pages.",
+    "s6d.split.refused.too-many-sections": "That would create more than {max} pages.",
     "s6d.split.title": "Split by headings",
     "s6d.surgery.close": "Close",
     "s6d.surgery.failed": "That did not go through. Nothing was changed.",

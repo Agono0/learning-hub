@@ -74,7 +74,7 @@ export const ar: Record<string, string> = {
   's6d.split.done':
     '{count, plural, zero {لم تُنشأ أي صفحة} one {أُنشئت صفحة واحدة} two {أُنشئت صفحتان} few {أُنشئت # صفحات} many {أُنشئت # صفحة} other {أُنشئت # صفحة}}',
   's6d.split.refused.no-sections': 'لا يوجد عنوان بهذا المستوى.',
-  's6d.split.refused.too-many-sections': 'سيُنشئ ذلك أكثر من 50 صفحة.',
+  's6d.split.refused.too-many-sections': 'سيُنشئ ذلك أكثر من {max} صفحة.',
   's6d.extract.title': 'استخراج التحديد',
   's6d.extract.mode.link': 'استبدله برابط',
   's6d.extract.mode.embed': 'استبدله بتضمين',

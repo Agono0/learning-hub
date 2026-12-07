@@ -20,10 +20,12 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a17_route_planner } from '@learning-hub/core/i18n/catalogs/lanes/a17-route-planner'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 
 registerLaneCatalogs({
   'a17-route-planner': en_a17_route_planner,
   'failure-what': en_failure_what,
+  'm1-state-messages': en_m1_state_messages,
   'pln-page': en_pln_page,
 })

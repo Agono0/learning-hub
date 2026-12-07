@@ -303,7 +303,7 @@ export default function QuotesPage() {
           <button
             type="button"
             aria-pressed={showFavorites}
-            className={`ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
+            className={`ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11  [@media(pointer:coarse)]:min-w-11 ${
               showFavorites
                 ? 'bg-amber-500/20 text-status-warning-text ring-2 ring-(--ac-strong)'
                 : 'text-tertiary hover:text-body'

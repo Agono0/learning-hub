@@ -205,7 +205,9 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
-      const res = copyCourse(body.courseId, {
+      // A course is install-level curriculum (no workspace column yet), so the deck its copy creates
+      // is install-level too until the curriculum family lands its own tenancy step (#2421).
+      const res = copyCourse({ workspaceId: null }, body.courseId, {
         by: body.by,
         actorId: (await courseActor(req, 'content.read')).actorId,
       })

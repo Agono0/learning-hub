@@ -87,10 +87,13 @@ export function ContrastingCasesStudio() {
   const [transferSubmitted, setTransferSubmitted] = useState<boolean>(false)
   const [fsrsDeck, setFsrsDeck] = useState<CalibratedContrastingDeck | null>(null)
 
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleSelectSet = (setId: string) => {
+    const nextSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId)
+    if (!nextSet) return
     setSelectedSetId(setId)
-    const nextSet =
-      CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) ?? CANONICAL_CONTRASTING_SETS[0]!
     setSelectedDimensionIds([])
     setInventedMetricName(t('s4m.contrastingcases.prefill.metric'))
     setFormulaDescription('')

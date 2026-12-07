@@ -18,6 +18,7 @@ import {
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -64,5 +65,7 @@ export const PATCH = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
   // A body that names an actor must name the caller: the panel acts as the signed-in person.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Setting a seat's end date changes the workspace's people (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(setMemberEndDate(body))
 })

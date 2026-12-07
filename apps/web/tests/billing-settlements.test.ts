@@ -10,13 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import {
-  createWorkspace,
-  listInvoicesForWorkspace,
-  listUserSessions,
-  recordInvoice,
-  recordStepUpProof,
-} from '@learning-hub/db'
+import { createWorkspace, listInvoicesForWorkspace, recordInvoice } from '@learning-hub/db'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'billing-settle-')), 'db.sqlite')
 
@@ -70,17 +64,6 @@ const reverse = (invoiceId: string, extra: Record<string, unknown> = {}) =>
       ...extra,
     }),
   )
-/**
- * Arm one step-up proof for the session these requests carry, the way the proof dialog does after a
- * person proves it. The gate reads the session from the request, so the row is keyed by the session
- * the pairing helper opened.
- */
-const armProof = (action: string) => {
-  const [session] = listUserSessions(ownerActorId())
-  if (!session) throw new Error('the test owner has no session to prove on')
-  recordStepUpProof({ sessionId: session.id, action, method: 'password' })
-}
-
 const listRow = async (number: string) => {
   const body = await (
     await H.invoices.GET(req(`billing/invoices?workspaceId=${workspaceId}&year=2026`))
@@ -126,51 +109,17 @@ beforeAll(async () => {
   }).id
 })
 
-it('refuses a mark and a reverse without a fresh proof, each with its own code', async () => {
-  const markRefused = await mark(overdueId)
-  expect(markRefused.status).toBe(403)
-  const markBody = await markRefused.json()
-  expect(markBody.code).toBe('billing.settlements.step_up_required')
-  expect(markBody.detail.reason).toBe('no_proof')
-  expect(markBody.detail.action).toBe('billing.settle')
-
-  const reverseRefused = await reverse(overdueId)
-  expect(reverseRefused.status).toBe(403)
-  expect((await reverseRefused.json()).detail.action).toBe('billing.reverse')
-
-  // Nothing was written: the invoice is still overdue and has no settlement events.
-  expect((await listRow('INV-2026-0001')).paymentState.state).toBe('overdue')
+it('carries no step-up decision, and no proof stands between the owner and a mark (#3127)', async () => {
   const state = await (
     await H.settlements.GET(
       req(`billing/settlements?workspaceId=${workspaceId}&invoiceId=${overdueId}`),
     )
   ).json()
+  // The gate is out of 0.1: the payload no longer carries a decision to arm, because nothing in this
+  // tree can verify a credential. What is left in front of the write is the seat, the owner role and
+  // the `confirmed` yes the tests below exercise.
+  expect(state.stepUp).toBeUndefined()
   expect(state.settlements).toEqual([])
-  expect(state.stepUp.settle.allowed).toBe(false)
-  expect(state.stepUp.reverse.allowed).toBe(false)
-  // The payload carries the caller's own session, which is what the dialog proves on.
-  expect(typeof state.stepUp.sessionId).toBe('string')
-})
-
-it('a proof for billing.void does not authorize billing.settle', async () => {
-  armProof('billing.void')
-  const refused = await mark(overdueId)
-  expect(refused.status).toBe(403)
-  expect((await refused.json()).code).toBe('billing.settlements.step_up_required')
-})
-
-it('a fresh proof opens exactly the action it was given for', async () => {
-  armProof('billing.settle')
-  const state = await (
-    await H.settlements.GET(
-      req(`billing/settlements?workspaceId=${workspaceId}&invoiceId=${overdueId}`),
-    )
-  ).json()
-  expect(state.stepUp.settle.allowed).toBe(true)
-  expect(state.stepUp.settle.minutesLeft).toBeGreaterThan(0)
-  // The reverse action is a different key: the settle proof does not open it.
-  expect(state.stepUp.reverse.allowed).toBe(false)
-  armProof('billing.reverse')
 })
 
 it('refuses an anonymous caller', async () => {
@@ -279,15 +228,7 @@ it('writes an audit entry for the mark and the removal', async () => {
     .map((e) => e.action)
   expect(actions).toContain('billing.invoice.settled_by_hand')
   expect(actions).toContain('billing.invoice.settlement_reversed')
-  // The proof that let each write through is on the record with the action it authorized.
-  expect(actions).toContain('billing.money.step_up_proved')
-  const proofs = getDb()
-    .select()
-    .from(workspaceAuditLog)
-    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
-    .all()
-    .filter((e) => e.action === 'billing.money.step_up_proved')
-    .map((e) => (e.newValue as { action?: string } | null)?.action)
-  expect(proofs).toContain('billing.settle')
-  expect(proofs).toContain('billing.reverse')
+  // No step-up row is claimed, because none was taken: the trail says what happened, and a
+  // `billing.money.step_up_proved` entry here would be a record of a proof this release cannot take.
+  expect(actions).not.toContain('billing.money.step_up_proved')
 })

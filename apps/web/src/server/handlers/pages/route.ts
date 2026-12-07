@@ -29,6 +29,7 @@ import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { markCapabilityChecked } from '@/lib/key-scope-mark'
 import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
@@ -183,6 +184,9 @@ export function requirePageAccess(
   operation: PageOperation = 'read',
 ): void {
   requireKeyCapability(principal, need, operation)
+  // The page need is the key's authority here: a key that passed this is bounded by its scopes even
+  // though no route-level `capability` was named (`withRoute` refuses a key nothing marked).
+  markCapabilityChecked(principal)
   const actorId = principal.actorId
   // A collection route (`/api/pages`) names no page, so there is no page role to read: the
   // workspace role is the seat that decides, and a viewer still may not create.

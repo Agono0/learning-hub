@@ -66,7 +66,11 @@ export function ComplexProblemSolvingStudio() {
 
   // Switch scenario
   const handleSelectScenario = (id: string) => {
-    const sc = scenarios.find((s) => s.id === id) || scenarios[0]!
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
+    const sc = scenarios.find((s) => s.id === id)
+    if (!sc) return
     setSelectedScenarioId(id)
     setState(buildInitialState(sc))
     setSelectedPolicyIds([])

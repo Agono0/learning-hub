@@ -9,6 +9,7 @@ import { z } from 'zod'
 import * as workspaceIdentityRepo from '@learning-hub/db/repos/workspace-identity'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const patchSchema = z.object({
@@ -28,6 +29,8 @@ export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   requirePrincipal(req, { workspaceId: body.workspaceId })
+  // Renaming the workspace changes its identity (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   requireKeyHolds(principal, 'settings.workspace')
   const result = workspaceIdentityRepo.renameWorkspace({
     workspaceId: body.workspaceId,

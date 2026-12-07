@@ -24,13 +24,23 @@ import './automations-lane-catalogs'
 /** A short, local date and time for a stored timestamp. */
 const when = (ms: number) => formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? ''
 
+/**
+ * The sentence for a stable server code, from the one key family that holds them.
+ *
+ * `l7.export.err.<code>` is what a failed call already reads, and it is also what a failed
+ * scheduled run stores: `reasonClass` is `AdminExportError.code`, or `internal` for anything else
+ * (`packages/db/src/repos/export-bundles.ts`). A run whose reason has no sentence falls back to the
+ * generic one rather than printing the code (#6055).
+ */
+function reasonText(t: Translator['t'], code: string | null): string {
+  const key = `l7.export.err.${code ?? 'internal'}`
+  const text = t(key)
+  return text === key ? t('l7.common.error') : text
+}
+
 /** Plain-language message for a failed call, from the server's stable code. */
 function failure(t: Translator['t'], err: unknown): string {
-  if (err instanceof L7Error && err.code) {
-    const key = `l7.export.err.${err.code}`
-    const text = t(key)
-    if (text !== key) return text
-  }
+  if (err instanceof L7Error && err.code) return reasonText(t, err.code)
   return t('l7.common.error')
 }
 
@@ -293,6 +303,9 @@ function ScheduleBlock({
               {t(r.status === 'ok' ? 'l7.export.sched.run.ok' : 'l7.export.sched.run.failed')}
             </Badge>
             <span>{t('l7.export.sched.run.row', { when: when(r.ranAt) })}</span>
+            {/* A failed run said only "Failed" beside a timestamp, so the person who was not
+                looking at the screen had to guess why the file never arrived (#6055). */}
+            {r.status === 'failed' && <span>{reasonText(t, r.reasonClass)}</span>}
           </li>
         ))}
       </ul>

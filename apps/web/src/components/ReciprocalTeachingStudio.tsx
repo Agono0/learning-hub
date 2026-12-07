@@ -92,9 +92,13 @@ export function ReciprocalTeachingStudio() {
   }, [dialogueTurns, currentPassage])
 
   // Handle Passage Switch
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handlePassageChange = (newPassageId: string) => {
+    const newPassage = passages.find((p) => p.id === newPassageId)
+    if (!newPassage) return
     setSelectedPassageId(newPassageId)
-    const newPassage = passages.find((p) => p.id === newPassageId) ?? passages[0]!
     setDialogueTurns([
       {
         id: `init-turn-${Date.now()}`,

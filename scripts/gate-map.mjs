@@ -34,6 +34,20 @@ export function scriptCalls(text) {
   ))].sort()
 }
 
+/**
+ * Bare `node scripts/x.mjs` invocations, which reach a gate without ever naming its package script.
+ *
+ * check:identity is the case that made this necessary: pr-checks.yml and commit-identity.yml run
+ * `node scripts/check-commit-identity.mjs` directly, so the package-manager scan below saw nothing
+ * and the map recorded an empty workflowReferences for a gate two workflows run. A tool that trusts
+ * the map alone then reads that gate as an orphan.
+ */
+export function scriptPaths(text) {
+  return [...new Set(text.split('\n').filter((line) => !/^\s*#/.test(line)).flatMap((line) =>
+    [...line.matchAll(/\bnode\s+(scripts\/[\w./-]+\.m?js)/g)].map((m) => m[1]),
+  ))].sort()
+}
+
 /** Package-script closure plus known runner entry points, cycle-safe. */
 export function expandCalls(initial, scripts, groups) {
   const visited = new Set()
@@ -58,6 +72,7 @@ export function makeMap({ scripts, groups, excluded, workflows, gateSources = {}
       path,
       sha256: createHash('sha256').update(text).digest('hex'),
       directScripts,
+      directScriptPaths: scriptPaths(text),
       scriptClosure: expandCalls(directScripts, scripts, groups),
     }
   })
@@ -68,20 +83,25 @@ export function makeMap({ scripts, groups, excluded, workflows, gateSources = {}
   return {
     schemaVersion: 1,
     disclaimer: DISCLAIMER,
-    workflowReferenceMethod: 'Lexical explicit package-manager run calls and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.',
+    workflowReferenceMethod: 'Lexical explicit package-manager run calls, bare node scripts/*.mjs invocations, and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.',
     workflows: workflowRows,
     gateSources: Object.entries(gateSources).sort(([a], [b]) => a.localeCompare(b)).map(([path, text]) => ({
       path,
       sha256: createHash('sha256').update(text).digest('hex'),
       directScriptReferences: Object.keys(scripts).filter((name) => scripts[name].includes(path)).sort(),
     })),
-    gates: names.map((name) => ({
+    gates: names.map((name) => {
+      const scriptPath = (scripts[name] ?? '').match(/(scripts\/[\w./-]+\.m?js)/)?.[1] ?? null
+      return {
       name,
       command: scripts[name] ?? null,
       groups: Object.keys(groups).filter((group) => groups[group].includes(name)).sort(),
       exclusionReason: excluded[name] ?? null,
-      workflowReferences: workflowRows.filter((row) => row.scriptClosure.includes(name)).map((row) => row.path),
-    })),
+      workflowReferences: workflowRows
+        .filter((row) => row.scriptClosure.includes(name) || (scriptPath && row.directScriptPaths.includes(scriptPath)))
+        .map((row) => row.path),
+      }
+    }),
   }
 }
 

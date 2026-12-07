@@ -47,6 +47,13 @@ export interface DisputeActor {
 }
 
 /** Why a call was refused. Each one is its own code so a screen can say what happened. */
+/**
+ * The credit bounds a decision may use. Exported so a route can refuse bad input with the same
+ * numbers the domain check applies, instead of restating them (#3946).
+ */
+export const CREDIT_MIN = 0
+export const CREDIT_MAX = 1
+
 export type DisputeRefusal =
   | 'sitting_open'
   | 'window_closed'
@@ -295,10 +302,6 @@ export interface DecisionInput {
 export type DecideResult =
   | { ok: true; dispute: Dispute; decision: DisputeDecision | null }
   | DisputeRefusalResult
-
-/** The credit bounds the refusal names; the check above applies these same numbers. */
-const CREDIT_MIN = 0
-const CREDIT_MAX = 1
 
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0)
 
