@@ -621,9 +621,7 @@ function Editor({
   // The count this device asks an item to keep (ENC-1079 rule 7). It is the number as it was asked
   // for, not the number in force: the panel applies it and, when it is outside the range the rules
   // allow, shows the count in force with the sentence that says why.
-  const historyLimitSetting = useStoredSetting<string>('vault.history.limit')
-  const historyLimit =
-    historyLimitSetting.trim() === '' ? MAX_VERSIONS_PER_ITEM : Number(historyLimitSetting)
+  const historyLimit = useStoredSetting<number>('vault.history.limit')
 
   useEffect(() => {
     setVersions(id ? ctl.versions(id) : [])

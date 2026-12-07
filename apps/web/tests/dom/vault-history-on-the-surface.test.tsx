@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { en as vaultLane } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
+import { en as studioLane } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
 import {
   MAX_VERSIONS_PER_ITEM,
   MIN_VERSIONS_PER_ITEM,
@@ -82,7 +83,7 @@ function seedBrowser(storage: MemStorage) {
 /** Unlock through the screen's own form, then open the one note it holds. */
 async function openTheNote() {
   render(<PrivateVaultStudio />)
-  const field = await screen.findByLabelText(vaultLane['privatevault.field.passphrase'])
+  const field = await screen.findByLabelText(studioLane['privatevault.field.passphrase'])
   fireEvent.change(field, { target: { value: PW } })
   fireEvent.submit(field.closest('form') as HTMLFormElement)
   fireEvent.click(await screen.findByTestId('pv-item'))
@@ -105,24 +106,27 @@ describe('the history on the vault screen', () => {
     seedBrowser(await seedVault())
     await openTheNote()
     // The list is the panel's, in the shell: one row per version, numbered from the newest.
-    expect(await screen.findByText(/v\d+/)).toBeTruthy()
+    // One row per version: the ten revisions kept plus the one in force.
+    expect((await screen.findAllByText(/^v\d+$/)).length).toBe(PINNED_VERSIONS_LIMIT + 2)
     expect(screen.getByText(`Keeping the last ${MAX_VERSIONS_PER_ITEM} versions`)).toBeTruthy()
   })
 
   it('explains a pin the pin limit refused, at the list it refused', async () => {
     seedBrowser(await seedVault())
     await openTheNote()
-    // Ten of the kept revisions are pinned, so exactly one pin control is offered.
-    const pin = await screen.findByTestId('vault-history-pin')
+    // Ten of the kept revisions are pinned, so the only revisions still offered a pin are the one
+    // revision left unpinned and the version in force (which is not a revision and refuses).
+    const pins = await screen.findAllByTestId('vault-history-pin')
     expect(screen.queryByText(/You can pin up to/)).toBeNull()
-    fireEvent.click(pin)
+    // The list is newest first, so the last control is the oldest revision.
+    fireEvent.click(pins[pins.length - 1])
     expect(
       screen.getByText(`You can pin up to ${PINNED_VERSIONS_LIMIT} versions`),
     ).toBeTruthy()
   })
 
   it('states the range when the stored count is outside it, and keeps the count in force', async () => {
-    window.localStorage.setItem('vault.history.limit', JSON.stringify('500'))
+    window.localStorage.setItem('vault.history.limit', JSON.stringify(500))
     seedBrowser(await seedVault())
     await openTheNote()
     expect(screen.getByText(`Keeping the last ${MAX_VERSIONS_PER_ITEM} versions`)).toBeTruthy()
