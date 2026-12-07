@@ -18,7 +18,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Callout, Skeleton } from '@/ui'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 // Registers this card's lane in the route's own module graph. The lines below arrive from core
 // with a sentence attached, and `lineText` prints that sentence when the translator does not have
@@ -134,20 +134,26 @@ export function NextSessionCard() {
 
       {isPending && <Skeleton className="mt-2 h-10 w-full" />}
 
-      {failed && (
-        <Callout tone="danger" className="mt-2">
-          Could not work out the next session:{' '}
-          <bdi dir="auto">
-            {unshaped
-              ? loadFailureText(null, 'failure.what.change')
-              : writeFailureText(error, 'failure.what.change')}
-          </bdi>
-          .{' '}
-          <button type="button" className="underline" onClick={() => void refetch()}>
-            Try again
-          </button>
-        </Callout>
-      )}
+      {failed &&
+        (unshaped ? (
+          // A 200 with no next session is not a failed read: the answer arrived and could not be
+          // read, and asking again will probably give the same answer. The sentence says that, and
+          // the offer is to look again rather than to retry a load that already succeeded.
+          <Callout tone="danger" className="mt-2">
+            The next-session answer came back and could not be read, so this card cannot say what
+            your next sitting is. Nothing on your side needs changing; looking again will ask the
+            same question.{' '}
+            <button type="button" className="underline" onClick={() => void refetch()}>
+              Look again
+            </button>
+          </Callout>
+        ) : (
+          <LoadFailure
+            error={error}
+            what="the next session"
+            onRetry={() => void refetch()}
+          />
+        ))}
 
       {data?.next && data?.report && (
         <>
