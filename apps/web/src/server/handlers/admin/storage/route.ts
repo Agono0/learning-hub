@@ -56,7 +56,11 @@ export const GET = withRoute(async (req: Request) => {
     kind: 'pages',
     bytes:
       Buffer.byteLength(page.title, 'utf8') +
-      Buffer.byteLength(getStoredPage(page.id, workspaceId).markdown ?? '', 'utf8'),
+      // A page row whose stored document cannot be resolved counts its title only, rather than
+      // throwing a TypeError on `.markdown` that `withRoute` would turn into a 500. This is the one
+      // crash path in the handler that a read can see (#4978); whether it is the 500 that issue
+      // records needs the thrown error from a run.
+      Buffer.byteLength(getStoredPage(page.id, workspaceId)?.markdown ?? '', 'utf8'),
     owningArea: `page: ${page.title}`,
     ageDays: Math.max(0, Math.floor((now - page.createdAt) / DAY_MS)),
     vault: false,
