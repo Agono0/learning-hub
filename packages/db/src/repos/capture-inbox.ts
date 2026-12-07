@@ -241,6 +241,7 @@ export function acceptCapture(
           ?.trim() ?? ''
       const title = (typed || firstLine || 'Untitled capture').slice(0, 120)
       const { note } = createNote(
+        { workspaceId: null },
         { title, content: row.text, status: 'inbox' },
         { db: tx as unknown as LearningHubDB },
       )
