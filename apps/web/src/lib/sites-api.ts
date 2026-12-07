@@ -2,7 +2,10 @@
  * Browser client for the public-site routes (spec 14.4). One small wrapper so the workspace and
  * the public page share the transport rules (no raw fetch) and the same error shape.
  */
+import type { SiteDatabaseWarningCode } from './sites-warning-codes'
 import { apiGet, apiSend, apiUpload, hubFetch } from './transport'
+
+export type { SiteDatabaseWarningCode }
 
 export interface SitePageView {
   pageId: string
@@ -73,7 +76,8 @@ export interface SiteDatabaseSheetView {
   views: { id: string; name: string }[]
   columns: { id: string; name: string; type: string }[]
   published: { viewId: string; columns: string[]; maxRows: number } | null
-  warnings: { code: string; detail?: string }[]
+  /** One per code in `SITE_DATABASE_WARNING_CODES`, so the panel's keys can be compared to it. */
+  warnings: { code: SiteDatabaseWarningCode; detail?: string }[]
 }
 
 export interface SiteAssetView {

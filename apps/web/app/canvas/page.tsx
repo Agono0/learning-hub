@@ -548,7 +548,7 @@ export default function CanvasPage() {
                           e.stopPropagation()
                           clickItem(item.id)
                         }}
-                        className="mt-1 w-full rounded-md bg-indigo-600/90 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none"
+                        className="mt-1 w-full rounded-md bg-ac-fill px-2 py-1 text-xs font-medium text-white hover:bg-ac-fill-hover focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none"
                       >
                         {`Connect to note ${named.slice(0, 24) || t('canvas.node.untitled')}`}
                       </button>

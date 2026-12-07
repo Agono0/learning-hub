@@ -497,7 +497,7 @@ export function DualCodingStudio({
                           onClick={() => setNewRelation(rel)}
                           className={`rounded border px-2 py-1 text-11 font-medium ${
                             newRelation === rel
-                              ? 'border-(--ac-strong) bg-indigo-600 text-white font-semibold'
+                              ? 'border-(--ac-strong) bg-ac-fill text-white font-semibold'
                               : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) bg-neutral-100 dark:bg-(--hub-panel-2)'
                           }`}
                         >

@@ -288,7 +288,7 @@ export function SchemaDistillationStudio({
                     onClick={() => handleSchemaChange(s.id)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                        ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
                         : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -577,7 +577,7 @@ export function SchemaDistillationStudio({
                       setActiveTab('proposition_builder')
                       hapticLight()
                     }}
-                    className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
+                    className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-ac-fill py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Synthesize Proposition with {activeConcept.label}</span>
@@ -667,7 +667,7 @@ export function SchemaDistillationStudio({
                         onClick={() => setBuilderType(t)}
                         className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           builderType === t
-                            ? 'bg-indigo-600 text-white'
+                            ? 'bg-ac-fill text-white'
                             : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
                         }`}
                       >
@@ -746,7 +746,7 @@ export function SchemaDistillationStudio({
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={handleAddProposition}
-                    className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="flex items-center gap-2 rounded-xl bg-ac-fill px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Synthesize Proposition</span>

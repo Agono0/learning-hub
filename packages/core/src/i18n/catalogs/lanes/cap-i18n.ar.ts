@@ -287,7 +287,7 @@ export const ar: Record<string, string> = {
   'capture.i18n.clip.fifth': ' أُزيل أكثر من خُمس العقد، ولذلك يذكر القصّ ذلك.',
   'capture.i18n.clip.noarchive': 'الصفحة تقول noarchive',
   'capture.i18n.clip.noindex': 'الصفحة تقول noindex',
-  'capture.i18n.clip.extAsks': 'ما تطلبه الإضافة',
+  'capture.i18n.clip.extAsks': 'ما تطلبه إضافة المتصفح',
   'capture.i18n.clip.hostAccess': 'الوصول إلى المواقع: {list}.',
   'capture.i18n.clip.allSites': ' يُعلَن الوصول إلى كل المواقع، وتذكر شاشة التثبيت أنه يقرأ كل موقع.',
   'capture.i18n.clip.clipOnly': 'وضع القصّ فقط: {permissions} على {hosts}، دون وصول إلى كل المواقع.',
@@ -346,7 +346,6 @@ export const ar: Record<string, string> = {
     'أزل {count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'capture.i18n.voice.retention':
     '{statement}: بيان الاحتفاظ في {link} غير مُتحقَّق منه حتى يقرأه أحد.',
-  'capture.i18n.voice.rewind': 'ارجع 10 ثوانٍ',
   'capture.i18n.voice.runsDevice': 'يجري التفريغ على هذا الجهاز؛ ولا يخرج الصوت منه.',
   'capture.i18n.voice.saveNote': 'احفظ الملاحظة',
   'capture.i18n.voice.saved':

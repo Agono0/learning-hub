@@ -130,6 +130,7 @@
         "check:plural-calls:test",
         "check:plural:test",
         "check:prop-names",
+        "check:raw-local-storage",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -177,10 +178,12 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:hub-registry",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
         "verify:changed:test"
@@ -390,6 +393,7 @@
         "check:plural-calls:test",
         "check:plural:test",
         "check:prop-names",
+        "check:raw-local-storage",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -437,10 +441,12 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:hub-registry",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
         "verify:changed:test",
@@ -637,7 +643,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "b60315e0316d3b92ea1f2f348f2bf077567ca05a2964c9602b180c150ef1331b",
+      "sha256": "2e3aea6ae8c7259ca49eb47ee0394446b629bada8eb6bf64f1c448a52264b2cf",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -763,7 +769,7 @@
     },
     {
       "path": "scripts/check-ink-on-fill.mjs",
-      "sha256": "ed70759d73bb505afc84c26065c37a8b45cab8ba3ec4eccde46097b600f1adfd",
+      "sha256": "43a5add0683ec564cd3040bf293990d490afeea06e7d260081db20bb0c6b4155",
       "directScriptReferences": [
         "check:ink-on-fill"
       ]
@@ -917,7 +923,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "9ae8dea129f63a5080525281186f87d8b66c8b87a28d7fd3e416580089736588",
+      "sha256": "2b908ed6563d2b5ae232f6974d69291dcd5ef0d34a802a58388420453cb64838",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -937,6 +943,13 @@
       "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
       "directScriptReferences": [
         "check:prop-names"
+      ]
+    },
+    {
+      "path": "scripts/check-raw-local-storage.mjs",
+      "sha256": "17b56086c65e568afe639263203d100b4dc72a69e8fd603a439a40241353c608",
+      "directScriptReferences": [
+        "check:raw-local-storage"
       ]
     },
     {
@@ -995,7 +1008,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "c30a3e054c709a495b43af25ed8e4efcc58259526d696266a79c6b5a2a9e3fec",
+      "sha256": "dd276fe7b4c85012424f5c6975503f629b1521aad6bd4702fb0eb3d6862884de",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1090,7 +1103,7 @@
     },
     {
       "path": "scripts/check-unrun-tests.mjs",
-      "sha256": "12b1c5be99f08acf4f6e2bff3bb3fd2a435f0137502e0281e7f5e1c26090963c",
+      "sha256": "875e2ed40c8cd6df1b0dc6481063fb6caf5bcab3efd9686919b4be175289034a",
       "directScriptReferences": [
         "check:unrun-tests"
       ]
@@ -2194,6 +2207,18 @@
       ]
     },
     {
+      "name": "check:raw-local-storage",
+      "command": "node scripts/check-raw-local-storage.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:render-manifest",
       "command": "node scripts/check-render-manifest.mjs",
       "groups": [
@@ -2707,6 +2732,18 @@
       ]
     },
     {
+      "name": "test:hub-registry",
+      "command": "node --test scripts/check-hub-registry.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "test:ink-on-fill",
       "command": "node --test scripts/check-ink-on-fill.test.mjs",
       "groups": [
@@ -2745,6 +2782,18 @@
     {
       "name": "test:shot-manifest",
       "command": "node --test scripts/check-shot-manifest.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:surface-subsets",
+      "command": "node --test scripts/check-surface-subsets-against-base.test.mjs",
       "groups": [
         "members"
       ],

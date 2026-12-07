@@ -4,7 +4,7 @@
   "recordedAt": "2026-12-07",
   "command": "node scripts/typecheck-bounded.mjs",
   "entryPoints": 1419,
-  "errorCount": 18,
+  "errorCount": 17,
   "errors": [
     "apps/web/app/courses/exam/page.tsx\tTS18047",
     "apps/web/app/courses/lesson/LessonDiscussion.tsx\tTS2322",
@@ -13,7 +13,6 @@
     "apps/web/src/server/handlers/deletion-requests/route.ts\tTS2741",
     "apps/web/src/server/handlers/exam-attempts/disputes/[id]/route.ts\tTS2339",
     "apps/web/src/server/handlers/exam-attempts/disputes/route.ts\tTS2339",
-    "apps/web/src/server/handlers/forms/[id]/fields/route.ts\tTS2304",
     "apps/web/src/server/handlers/share/plan/invite/accept/route.ts\tTS2367"
   ]
 }

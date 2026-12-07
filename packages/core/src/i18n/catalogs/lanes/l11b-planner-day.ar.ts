@@ -53,7 +53,8 @@ export const ar: Record<string, string> = {
   'planner.day.blocksCountOne':
     '{count, plural, zero {لا كتل، {minutes} دقيقة مخططة} one {كتلة واحدة، {minutes} دقيقة مخططة} two {كتلتان، {minutes} دقيقة مخططة} few {# كتل، {minutes} دقيقة مخططة} many {# كتلة، {minutes} دقيقة مخططة} other {# كتلة، {minutes} دقيقة مخططة}}',
   'planner.day.blocksRange': '{from}–{to}',
-  'planner.day.blocksMinutes': '{minutes} دقيقة',
+  'planner.day.blocksMinutes':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'planner.day.blocksUntitled': 'كتلة بلا عنوان',
   'planner.day.blocksLoading': 'نقرأ خطة اليوم...',
   'planner.day.blocksEmpty': 'لا شيء مخطط له اليوم.',

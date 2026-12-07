@@ -609,7 +609,9 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       const parsed = parsePolicyPayload(v)
       if (parsed.rejected.length > 0)
         return `"managed.policy" ${parsed.rejected.join(', ')} ${parsed.rejected.length === 1 ? 'has' : 'have'} the wrong type`
-      const unknownKeys = Object.keys(v).filter((key) => !(key in POLICY_SCHEMA))
+      // Own keys only: a plain `in` test counted an inherited name (`constructor`) as a known policy
+      // key, so a caller-supplied key with that name was accepted instead of reported.
+      const unknownKeys = Object.keys(v).filter((key) => !Object.hasOwn(POLICY_SCHEMA, key))
       if (unknownKeys.length > 0) return `"managed.policy" has no key ${unknownKeys.join(', ')}`
       const channel = v['update.channel']
       if (channel !== undefined && channel !== 'stable' && channel !== 'beta')

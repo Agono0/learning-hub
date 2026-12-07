@@ -86,7 +86,7 @@ export function assertValidAction(action: RuleAction): void {
   const spec = findAction(action.type)
   if (!spec) throw new AutomationError('action_unknown', `Unknown action: ${action.type}`)
   for (const key of Object.keys(action.params)) {
-    if (!(key in spec.params))
+    if (!Object.hasOwn(spec.params, key))
       throw new AutomationError('action_params', `${action.type} has no parameter ${key}`)
   }
   for (const [key, p] of Object.entries(spec.params)) {

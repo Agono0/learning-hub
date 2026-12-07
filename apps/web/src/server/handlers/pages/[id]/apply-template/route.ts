@@ -29,10 +29,10 @@ const body = z
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const workspaceId = pageScope(req, 'content.edit')
-  requirePrincipal(req, { capability: 'content.edit', workspaceId })
+  requirePrincipal(req, { capability: 'content.edit', workspaceId, allowMember: true })
   const input = await readJson(req, body)
   return pageAction(() => {
     const stored = getStoredPage(id, workspaceId)

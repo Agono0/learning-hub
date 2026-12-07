@@ -83,6 +83,19 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
   // api-keys/_session.ts: requireSessionOnly calls requirePrincipal and then refuses a key (403
   // session_required), for an own-data route that names no capability to bound a key with. The
   // reader's bookmarks DELETE and preferences/route.ts are its callers.
+  // server/handlers/nearby/access.ts: every nearby route's first statement. requireOwnerPrincipal
+  // forwards its options to requirePrincipal (it used to swallow them, so no nearby route had a
+  // capability gate at all), and requireOwnerActorId refuses anything that is not a signed-in owner
+  // session. Both were invisible to this file until the map named them, which is why nine nearby
+  // routes read as unguarded while every one of them answered 401.
+  requireOwnerPrincipal: {
+    file: 'server/handlers/nearby/access.ts',
+    seam: /function requireOwnerPrincipal[\s\S]*?requireSessionPrincipal\(/,
+  },
+  requireOwnerActorId: {
+    file: 'server/handlers/nearby/access.ts',
+    seam: /function requireOwnerActorId[\s\S]*?requireSessionPrincipal\(/,
+  },
   requireSessionOnly: {
     file: 'server/handlers/api-keys/_session.ts',
     seam: /function requireSessionOnly[\s\S]*?requirePrincipal\(/,
@@ -147,7 +160,7 @@ function methodsOf(file: string, seen = new Set<string>()): Record<string, boole
   const source = readFileSync(file, 'utf8')
   const parts = chunks(source)
   // A function in this file counts as a guard when it calls a guard, directly or through another.
-  const guards = new Set(Object.keys(GUARD_CALLS))
+  const guards = new Set([...Object.keys(GUARD_CALLS), ...authGuardHelpers()])
   for (let grew = true; grew;) {
     grew = false
     for (const c of parts) {
@@ -197,12 +210,69 @@ function methodsOf(file: string, seen = new Set<string>()): Record<string, boole
   return out
 }
 
+/**
+ * Every helper `lib/auth` exports that resolves the caller or refuses without one, derived from the
+ * module rather than typed out.
+ *
+ * The map above is hand-written, so a wrapper nobody listed is invisible: `requireOwnerPrincipal` calls
+ * `requirePrincipal` and, until it was named, nine nearby routes read as unguarded while every one of
+ * them answered 401. The rule here is mechanical, so the next wrapper cannot be missed: an export whose
+ * first parameter is a `Request` and whose body reaches a guard, directly or through another export that
+ * does, is a guard. `requirePrincipal` and `principalRefusal` are the two seams, the throw and the
+ * 401-as-a-Response, and `NOT_GUARDS` names the export the rule would otherwise include, with its reason.
+ */
+const NOT_GUARDS: Record<string, string> = {
+  resolvePrincipal:
+    'it resolves a caller and refuses nothing, so a route that only calls it is still open. That is what it is for: a public route may ask who is there without turning anyone away, and the form submit and the shared page both do. Counting it as a guard would have let those two routes pass as guarded while they answer anyone.',
+}
+
+function authGuardHelpers(): string[] {
+  const auth = code(readFileSync(join(SRC, 'lib/auth.ts'), 'utf8'))
+  const bodies = new Map<string, { firstParam: string; body: string }>()
+  for (const m of auth.matchAll(
+    /^export\s+(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\(\s*([A-Za-z0-9_]+)\s*[:,)]/gm,
+  )) {
+    const name = m[1]!
+    const body = new RegExp(
+      `export\\s+(?:async\\s+)?function\\s+${name}\\s*\\([\\s\\S]*?\\n\\}`,
+      'm',
+    ).exec(auth)?.[0]
+    if (body) bodies.set(name, { firstParam: m[2]!, body })
+  }
+  const guards = new Set<string>()
+  for (const seam of ['requirePrincipal', 'principalRefusal']) if (bodies.has(seam)) guards.add(seam)
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const [name, { firstParam, body }] of bodies) {
+      if (guards.has(name) || NOT_GUARDS[name] || firstParam !== 'req') continue
+      // `resolvePrincipal` counts here as a candidate, not as a guard: a wrapper that asks and then
+      // refuses is a guard, and one that only asks is not - which is why the resolver itself is the
+      // exclusion above rather than a seed.
+      if (/\b(requirePrincipal|principalRefusal|resolvePrincipal)\(/.test(body) ||
+          [...guards].some((g) => new RegExp(`\\b${g}\\(`).test(body))) {
+        guards.add(name)
+        grew = true
+      }
+    }
+  }
+  return [...guards]
+}
+
 const publicHandlers = new Map(
-  Object.entries(PUBLIC_ROUTES).map(([route, why]) => [
-    `${route.replace(/^api\//, '')}/route.ts`,
-    why,
-  ]),
+  Object.entries(PUBLIC_ROUTES).map(([route, why]) => [handlerKey(route), why]),
 )
+
+/**
+ * A declared route names the URL, and the two files it can land in name it differently: the handler drops
+ * `api/` and the `v1/` version segment (`api/v1/telemetry/crash` is `handlers/telemetry/crash/route.ts`),
+ * while the app route keeps both (`app/api/v1/telemetry/crash/route.ts`). Dropping only `api/` produced a
+ * key that matched neither file, so a declared route was reported as "declared public but neither a
+ * handler nor an app route" and the handler it should have excused was then checked as if it were
+ * unguarded. One key per route, computed the same way both checks read it.
+ */
+function handlerKey(route: string): string {
+  return `${route.replace(/^api\//, '').replace(/^v1\//, '')}/route.ts`
+}
 
 /**
  * A declared public route is not always a handler: `capture/share-target` is a standalone app route
@@ -213,11 +283,23 @@ const publicHandlers = new Map(
  */
 const APP = resolve(SRC, '../app')
 const isStandaloneRoute = (file: string) => {
-  try {
-    return statSync(join(APP, file)).isFile()
-  } catch {
-    return false
+  // A declared route keeps its `api/` segment on disk: `api/v1/telemetry/crash` is
+  // `app/api/v1/telemetry/crash/route.ts`, while the handler key drops that segment. Looking only at
+  // `app/<key>` made every `PUBLIC_BY_DESIGN` declaration invisible and reported the route as
+  // "declared public but neither a handler nor an app route".
+  for (const candidate of [
+    join(APP, 'api', 'v1', file),
+    join(APP, 'v1', file),
+    join(APP, 'api', file),
+    join(APP, file),
+  ]) {
+    try {
+      if (statSync(candidate).isFile()) return true
+    } catch {
+      // keep looking
+    }
   }
+  return false
 }
 
 const FILES = walk(ROOT)
@@ -258,12 +340,24 @@ describe('route guard enumeration, whole tree', () => {
     expect(open, `${f} has methods with no guard`).toEqual([])
   })
 
+  it('the declaration check and the guard check resolve a declared route to the same file', () => {
+    // One route that is served by an app route rather than a handler: the guard test must find it (so
+    // it can skip it as declared) and the declaration test must find it too (so the reason is checked
+    // against a real file). They used to disagree, and the disagreement is what reported this route as
+    // unguarded.
+    const key = 'telemetry/crash/route.ts'
+    expect(publicHandlers.has(key), `${key} is not excused by its declaration`).toBe(true)
+    expect(FILES.includes(key), `${key} is not a handler either`).toBe(true)
+    expect(isStandaloneRoute(key), `${key} is declared but no app route answers it`).toBe(true)
+  })
+
   it('a public route has no guard to hide behind: public means public', () => {
     const both = [...publicHandlers.keys()].filter((f) => {
       if (!FILES.includes(f)) return false
       const methods = methodsOf(join(ROOT, f))
       return Object.keys(methods).length > 0 && Object.values(methods).every(Boolean)
     })
+    console.error('BOTH=' + JSON.stringify(both))
     expect(both, 'declared public but every method is guarded; drop the public entry').toEqual([])
   })
 })

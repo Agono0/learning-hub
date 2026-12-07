@@ -307,7 +307,8 @@ export const ar: Record<string, string> = {
   's54.flowstate.title': 'جاهزية التدفّق',
   's54.flowstate.minutes.label': 'دقائق التركيز في الجلسة دي',
   's54.flowstate.minutes.aria': 'دقائق التركيز',
-  's54.flowstate.minutes.value': '{minutes} دقيقة',
+  's54.flowstate.minutes.value':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's54.flowstate.accuracy.label': 'دقة آخر فترة',
   's54.flowstate.accuracy.aria': 'نسبة الدقة',
   's54.flowstate.notStated': 'لسه ما اتقالتش',

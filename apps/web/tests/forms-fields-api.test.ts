@@ -101,6 +101,28 @@ describe('PATCH field', () => {
   })
 })
 
+describe('DELETE field', () => {
+  it('removes the field the caller names and leaves the rest', async () => {
+    const { formId, a, b } = await formWithTwoFields()
+    const res = await H.fields.DELETE(Req(url(`/api/forms/${formId}/fields?fieldId=${a}`)))
+    expect(res.status).toBe(200)
+    expect(await readJson(res)).toEqual({ deleted: true })
+    const list = await readJson(await H.form.GET(Req(url(`/api/forms/${formId}`))))
+    expect(list.fields.map((f: { id: string }) => f.id)).toEqual([b])
+  })
+
+  it('404s for a field that belongs to another form and deletes nothing', async () => {
+    const first = await formWithTwoFields()
+    const second = await formWithTwoFields()
+    const res = await H.fields.DELETE(
+      Req(url(`/api/forms/${first.formId}/fields?fieldId=${second.a}`)),
+    )
+    expect(res.status).toBe(404)
+    const list = await readJson(await H.form.GET(Req(url(`/api/forms/${first.formId}`))))
+    expect(list.fields.map((f: { id: string }) => f.id)).toEqual([first.a, first.b])
+  })
+})
+
 describe('POST order', () => {
   it('reorders with the exact id set', async () => {
     const { formId, a, b } = await formWithTwoFields()

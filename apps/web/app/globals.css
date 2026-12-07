@@ -72,6 +72,13 @@
   --color-indigo-900: var(--ac-deep);
   --color-indigo-950: var(--ac-deep);
 
+  /* The accent FILL role: the colour a white word sits on. `--ac-mid` is the identity colour (text,
+     icons, rings, washes) and stays where it is; a fill has a different job, and white on `--ac-mid`
+     measures 2.54:1 to 4.47:1 across the seven palettes. `--ac-fill` is one step darker and clears
+     4.5:1 in all of them - 4.60:1 at worst, on blossom. */
+  --color-ac-fill: var(--ac-fill);
+  --color-ac-fill-hover: var(--ac-fill-hover);
+
   /* Mode-scoped semantic text tokens (values on :root / .dark below). The
      theme keys omit the `text-` prefix because the utility already carries
      it: --color-strong -> text-strong / bg-strong, --color-tertiary ->
@@ -170,6 +177,15 @@
    The ramp is mode-independent and stays for SURFACES; muted TEXT is
    mode-scoped — see --text-* below and docs/ui-design-signature.md §3.1. */
 :root {
+  /* Accent fill role. `--ac-strong` already is the per-palette step a white word can sit on, and
+     `bg-indigo-600` has painted it since the accent was remapped; naming it makes the role explicit
+     and lets a palette give fills a different value from text later. White ink on `--ac-fill`, per
+     palette: calm 6.29:1, forest 5.48:1, ocean 5.93:1, sunset 5.18:1, blossom 4.60:1, midnight
+     5.70:1, atelier 5.06:1. Blossom is the worst margin and it clears by 0.10. Hover darkens, like
+     every other fill in the app: 90% toward black keeps the hue and measures 5.85:1 at worst
+     (blossom) and 7.73:1 at best (calm). */
+  --ac-fill: var(--ac-strong);
+  --ac-fill-hover: color-mix(in oklab, var(--ac-fill) 90%, black);
   --n-50: color-mix(in oklab, var(--tint) 5%, white);
   --n-100: color-mix(in oklab, var(--tint) 9%, white);
   --n-200: color-mix(in oklab, var(--tint) 15%, white);

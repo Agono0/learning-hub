@@ -373,10 +373,10 @@ function VoiceTutorContent() {
                   variant="bare"
                   className={`h-20 w-20 rounded-full shadow-lg ${
                     isListening
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-ac-fill text-white'
                       : isSpeaking
                         ? 'bg-emerald-500 text-white'
-                        : 'bg-indigo-600 text-white hover:bg-indigo-500'
+                        : 'bg-ac-fill text-white hover:bg-ac-fill-hover'
                   }`}
                 >
                   {isListening ? (
@@ -409,7 +409,7 @@ function VoiceTutorContent() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
                         t.role === 'user'
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) text-body'
                       }`}
                     >

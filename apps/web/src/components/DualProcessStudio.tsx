@@ -844,7 +844,7 @@ export function DualProcessStudio() {
                     <div
                       className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs ${
                         isDiscovered
-                          ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                          ? 'bg-ac-fill text-white'
                           : 'bg-neutral-100 dark:bg-neutral-800 text-secondary'
                       }`}
                     >

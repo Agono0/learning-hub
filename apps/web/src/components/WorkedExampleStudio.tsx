@@ -734,7 +734,7 @@ export function WorkedExampleStudio({
                     onClick={() => handleProblemChange(p.id)}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
-                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                        ? 'bg-ac-fill text-white shadow-lg shadow-indigo-600/30'
                         : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -916,7 +916,7 @@ export function WorkedExampleStudio({
                             isCompleted
                               ? 'bg-emerald-500/20 text-status-success-text border border-emerald-500/30'
                               : isCurrent
-                                ? 'bg-indigo-600 text-white'
+                                ? 'bg-ac-fill text-white'
                                 : 'bg-white/10 text-secondary'
                           }`}
                         >
@@ -991,7 +991,7 @@ export function WorkedExampleStudio({
                                     <span
                                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-10 font-bold ${
                                         isSelected
-                                          ? 'bg-indigo-600 text-white'
+                                          ? 'bg-ac-fill text-white'
                                           : 'bg-white/10 text-secondary'
                                       }`}
                                     >
@@ -1075,7 +1075,7 @@ export function WorkedExampleStudio({
                                   ? selectedChoiceIndex === null
                                   : !clozeInput.trim())
                               }
-                              className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                              className="flex items-center gap-2 rounded-xl bg-ac-fill px-5 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                             >
                               <span>{stepPending ? 'Verifying…' : 'Verify Step'}</span>
                               <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
@@ -1113,7 +1113,7 @@ export function WorkedExampleStudio({
                 <div className="mt-4 flex justify-center gap-3">
                   <button
                     onClick={() => setActiveTab('self_explanation')}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="rounded-xl bg-ac-fill px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     Proceed to Self-Explanation Lab
                   </button>
@@ -1156,7 +1156,7 @@ export function WorkedExampleStudio({
                   }}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     activePromptIndex === pIdx
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-ac-fill text-white'
                       : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -1207,7 +1207,7 @@ export function WorkedExampleStudio({
                   <button
                     onClick={handleEvaluateExplanation}
                     disabled={explanationPending || !userExplanationText.trim()}
-                    className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="flex items-center gap-2 rounded-xl bg-ac-fill px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <Send className="h-3.5 w-3.5" />
                     <span>{explanationPending ? 'Evaluating…' : 'Evaluate Self-Explanation'}</span>
@@ -1314,7 +1314,7 @@ export function WorkedExampleStudio({
                       onClick={() => setSelectedFlawedStep(st.stepIndex)}
                       className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         selectedFlawedStep === st.stepIndex
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
                       }`}
                     >

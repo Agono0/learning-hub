@@ -16,12 +16,13 @@ import {
   displayState,
   emptyCounts,
   type RecertCounts,
+  type RecertFailureCode,
   type RecertOutcome,
   type RecertPreview,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
 import { certificateAuditLog, certificates, recertificationRuns } from '../schema'
-import { reissue, reissueVerdict } from './certificate-lifecycle'
+import { reissue, reissueVerdict, type LifecycleError } from './certificate-lifecycle'
 
 type Actor = { id: string; role: string }
 type Reissue = typeof reissue
@@ -60,6 +61,28 @@ function scope(courseId: number | null, after = 0) {
     : and(gt(certificates.id, after), eq(certificates.courseId, courseId))
 }
 
+/**
+ * Every refusal the lifecycle can give, mapped to the reason the preview names. The map is total
+ * over `LifecycleError` on purpose: a new refusal code cannot compile until someone decides which
+ * sentence the sheet shows for it. `bad_reason`, `bad_period` and `not_expired` are refusals a bulk
+ * re-issue cannot mean, and `error` is the sentence the catalog already carried for exactly that
+ * (#6386).
+ */
+const FAILURE_CODE: Record<
+  Exclude<LifecycleError['code'], 'nothing_changed'>,
+  RecertFailureCode
+> = {
+  no_certificate: 'no_certificate',
+  revoked: 'revoked',
+  audit_missing: 'audit_missing',
+  audit_stale: 'audit_stale',
+  audit_incomplete: 'audit_incomplete',
+  unknown_course: 'unknown_course',
+  bad_reason: 'error',
+  bad_period: 'error',
+  not_expired: 'error',
+}
+
 function classify(
   row: typeof certificates.$inferSelect,
   now: number,
@@ -70,9 +93,8 @@ function classify(
   }
   const v = reissueVerdict(row.courseId, row.userId, db)
   if (v.ok) return { kind: 'reissued' }
-  return v.error.code === 'nothing_changed'
-    ? { kind: 'current' }
-    : { kind: 'failed', code: v.error.code }
+  if (v.error.code === 'nothing_changed') return { kind: 'current' }
+  return { kind: 'failed', code: FAILURE_CODE[v.error.code] }
 }
 
 /** Counts what a run would do, and changes nothing. */
@@ -220,7 +242,7 @@ export function runRecertificationBatch(
           ? { kind: 'reissued' }
           : res.error.code === 'nothing_changed'
             ? { kind: 'current' }
-            : { kind: 'failed', code: res.error.code }
+            : { kind: 'failed', code: FAILURE_CODE[res.error.code] }
       } catch {
         outcome = { kind: 'failed', code: 'error' }
       }

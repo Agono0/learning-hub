@@ -552,7 +552,7 @@ export function QuickHudModal() {
                 <button
                   type="submit"
                   disabled={!captureText.trim()}
-                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+                  className="flex items-center gap-1.5 rounded-lg bg-ac-fill px-4 py-1.5 text-xs font-medium text-white hover:bg-ac-fill-hover disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Inbox className="h-3.5 w-3.5" /> Capture
                 </button>
@@ -581,7 +581,7 @@ export function QuickHudModal() {
                 <button
                   type="submit"
                   disabled={searchLoading || !searchQuery.trim()}
-                  className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+                  className="flex items-center gap-1 rounded-lg bg-ac-fill px-3.5 py-1.5 text-xs font-medium text-white hover:bg-ac-fill-hover disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Search className="h-3.5 w-3.5" /> {searchLoading ? 'Searching…' : 'Search'}
                 </button>

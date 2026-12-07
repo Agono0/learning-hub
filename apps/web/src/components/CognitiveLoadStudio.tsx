@@ -562,7 +562,7 @@ export function CognitiveLoadStudio() {
                       onClick={() => setMentalEffort(rating)}
                       className={`py-2 text-xs font-mono font-bold rounded transition-colors ${
                         mentalEffort === rating
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'bg-(--glass-bg) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-secondary'
                       }`}
                     >

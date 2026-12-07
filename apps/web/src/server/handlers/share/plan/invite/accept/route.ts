@@ -90,8 +90,7 @@ export const POST = withRoute(async (req: Request) => {
     throw err
   }
   if ('refusal' in prepared) {
-    const status =
-      prepared.refusal === 'not-found' ? 404 : prepared.refusal === 'wrong-account' ? 403 : 409
+    const status = prepared.refusal === 'not-found' ? 404 : 409
     return jsonError(status, 'That invite cannot be accepted', undefined, prepared.refusal)
   }
   const result = acceptPlanInvite({ inviteId, signedInHandle: prepared.handle })

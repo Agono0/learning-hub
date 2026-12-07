@@ -202,7 +202,7 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/PlatformLinksPanel.tsx', count: 6 },
   { path: 'src/components/PlatformOutboxSection.tsx', count: 2 },
   { path: 'src/components/PlatformRefusalPanel.tsx', count: 11 },
-  { path: 'src/components/PlatformRuntimePanel.tsx', count: 10 },
+  { path: 'src/components/PlatformRuntimePanel.tsx', count: 8 },
   { path: 'src/components/PlatformRuntimeSurfacePanel.tsx', count: 2 },
   { path: 'src/components/PlatformSurfacePanel.tsx', count: 7 },
   { path: 'src/components/PretestingLab.tsx', count: 15 },

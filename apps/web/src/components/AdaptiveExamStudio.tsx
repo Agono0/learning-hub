@@ -511,7 +511,7 @@ export function AdaptiveExamStudio({
                           className={cx(
                             'flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold font-mono transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                             isSelected
-                              ? 'bg-indigo-500 text-white'
+                              ? 'bg-ac-fill text-white'
                               : 'bg-white/10 text-faint group-hover:text-white',
                           )}
                         >

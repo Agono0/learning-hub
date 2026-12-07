@@ -236,7 +236,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
                     onClick={() => toggleEasyDay(idx)}
                     className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                       active
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-ac-fill text-white'
                         : 'bg-neutral-800 text-tertiary hover:bg-neutral-700'
                     }`}
                   >
@@ -266,7 +266,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
               type="button"
               disabled={balanceMutation.isPending}
               onClick={() => balanceMutation.mutate()}
-              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-ac-fill hover:bg-ac-fill-hover text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
             >
               <Sparkles className="h-4 w-4" />
               {balanceMutation.isPending ? 'Smoothing Load...' : 'Smooth Load & Apply Easy Days'}

@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 622 CREATE TABLE, 636 CREATE INDEX
+-- schema-ddl snapshot: 623 CREATE TABLE, 637 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -2267,6 +2267,13 @@ CREATE TABLE IF NOT EXISTS `focus_bridge` (
   `last_heartbeat_at` text,
   `updated_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `focus_mint_refusals` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `actor_id` text NOT NULL,
+  `session_id` text NOT NULL,
+  `reason` text NOT NULL,
+  `created_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `focus_navigation_decisions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `host` text NOT NULL,
@@ -2323,6 +2330,8 @@ CREATE TABLE IF NOT EXISTS `focus_sessions` (
   `started_at` text NOT NULL,
   `ended_at` text,
   `planned_minutes` integer NOT NULL,
+  `actor_id` text,
+  `workspace_id` text,
   `actual_minutes` real,
   `type` text NOT NULL DEFAULT 'pomodoro',
   `task` text,
@@ -4937,11 +4946,13 @@ CREATE TABLE IF NOT EXISTS `saved_selections` (
 );
 CREATE TABLE IF NOT EXISTS `scene_prefs` (
   `scene_id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `hidden` integer NOT NULL DEFAULT false,
   `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `scene_slots` (
   `slot` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `scene_id` text,
   `start_minute` integer NOT NULL DEFAULT 360,
   `updated_at` text NOT NULL
@@ -4954,6 +4965,7 @@ CREATE TABLE IF NOT EXISTS `scenes` (
   `created_at` text NOT NULL,
   `updated_at` text NOT NULL,
   `deleted_at` text,
+  `workspace_id` text NOT NULL,
   `sort_order` integer NOT NULL DEFAULT 0,
   `last_used_at` text
 );
@@ -6878,6 +6890,7 @@ CREATE INDEX IF NOT EXISTS `file_scan_states_ws_idx` ON `file_scan_states` (`wor
 CREATE UNIQUE INDEX IF NOT EXISTS `focus_allowlist_name_idx` ON `focus_allowlists` (`name`);
 CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_pattern_uq` ON `focus_blocklist` (`pattern`, `scope`);
 CREATE UNIQUE INDEX IF NOT EXISTS `focus_blocklist_hits_host_uq` ON `focus_blocklist_hits` (`host`);
+CREATE INDEX IF NOT EXISTS `focus_mint_refusals_session_idx` ON `focus_mint_refusals` (`session_id`);
 CREATE INDEX IF NOT EXISTS `focus_navigation_decisions_time_idx` ON `focus_navigation_decisions` (`decided_at`);
 CREATE INDEX IF NOT EXISTS `focus_session_notes_session_idx` ON `focus_session_notes` (`session_id`);
 CREATE INDEX IF NOT EXISTS `focus_session_notes_created_idx` ON `focus_session_notes` (`created_at`);

@@ -38,6 +38,14 @@ import { bucketCount } from '@learning-hub/core/telemetry'
 import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
+/** The extract button waits for this many characters, and the panel now says so (#2813). */
+/**
+ * Minimum paste length the extract button accepts. The panel says the number in words
+ * ("at least ten characters"), so `studios.ingest.minLength` carries it in both locales:
+ * change the constant and the two catalog values together.
+ */
+const MIN_EXTRACT_CHARS = 10
+
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 
 export interface EditableIngestedCard {
@@ -131,7 +139,7 @@ Desirable Difficulties :: Learning tasks that require effortful processing and e
 export function UniversalIngestStudio() {
   const { t } = useAppTranslator()
   const [media, setMedia] = useState<IngestMediaType>('youtube')
-  // Empty on purpose: the sample material is one button away ("Load Sample Material"), and a form
+  // Empty on purpose: the sample material is one button away (`studios.ingest.loadSample`), and a form
   // that opens holding a lecture nobody pasted invites the reader to submit a source that does not
   // exist.
   const [title, setTitle] = useState('')
@@ -293,10 +301,10 @@ export function UniversalIngestStudio() {
         value={media}
         onChange={handleMediaChange}
         items={[
-          { key: 'youtube', label: 'Video Transcript', icon: <Video className="h-4 w-4" /> },
-          { key: 'pdf', label: 'Academic Paper / LaTeX', icon: <FileText className="h-4 w-4" /> },
-          { key: 'code', label: 'Codebase / Syntax', icon: <Code2 className="h-4 w-4" /> },
-          { key: 'notes', label: 'Markdown & Study Notes', icon: <BookOpen className="h-4 w-4" /> },
+          { key: 'youtube', label: t('studios.ingest.format.youtube'), icon: <Video className="h-4 w-4" /> },
+          { key: 'pdf', label: t('studios.ingest.format.pdf'), icon: <FileText className="h-4 w-4" /> },
+          { key: 'code', label: t('studios.ingest.format.code'), icon: <Code2 className="h-4 w-4" /> },
+          { key: 'notes', label: t('studios.ingest.format.notes'), icon: <BookOpen className="h-4 w-4" /> },
         ]}
       />
 
@@ -304,14 +312,14 @@ export function UniversalIngestStudio() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-              Source Details & Raw Input
+              {t('studios.ingest.sourceHeading')}
             </h3>
             <button
               type="button"
               onClick={loadSample}
               className="text-xs text-ac-text hover:text-ac-text dark:text-indigo-400 font-medium flex items-center gap-1"
             >
-              <Copy className="h-3 w-3" /> Load Sample Material
+              <Copy className="h-3 w-3" /> {t('studios.ingest.loadSample')}
             </button>
           </div>
 
@@ -358,12 +366,12 @@ export function UniversalIngestStudio() {
           <TextArea
             label={
               media === 'youtube'
-                ? 'Video Transcript (VTT, SRT or timestamped cues)'
+                ? t('studios.ingest.input.youtube')
                 : media === 'pdf'
-                  ? 'Paper Text (Definitions, Theorems, LaTeX equations)'
+                  ? t('studios.ingest.input.pdf')
                   : media === 'code'
-                    ? 'Source Code (Functions, Interfaces, Classes)'
-                    : 'Markdown Notes (Headings, Q&A blocks, Bold definitions, Clozes)'
+                    ? t('studios.ingest.input.code')
+                    : t('studios.ingest.input.notes')
             }
             className="font-mono text-xs leading-relaxed"
             value={rawText}
@@ -382,15 +390,23 @@ export function UniversalIngestStudio() {
             <Button
               icon={<Sparkles className="h-4 w-4" />}
               loading={ingestMutation.isPending}
-              disabled={rawText.trim().length < 10}
+              disabled={rawText.trim().length < MIN_EXTRACT_CHARS}
               onClick={() => {
                 saveMutation.reset()
                 ingestMutation.mutate()
               }}
             >
-              Extract & Generate Flashcards
+              {t('studios.ingest.extract')}
             </Button>
           </div>
+
+          {/* #2813: the button was disabled under ten characters with nothing on the panel saying
+              why, so a reader with a short paste saw a dead control and no reason for it. */}
+          {rawText.length > 0 && rawText.trim().length < MIN_EXTRACT_CHARS ? (
+            <p className="text-xs text-tertiary" role="status">
+              {t('studios.ingest.minLength')}
+            </p>
+          ) : null}
 
           {ingestMutation.isError ? (
             <Callout tone="danger" title={t('studios.ingest.ingestFailed')}>
@@ -418,7 +434,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(true)}
                   className="text-xs text-ac-text hover:underline"
                 >
-                  Select All
+                  {t('studios.ingest.selectAll')}
                 </button>
                 <span className="text-faint">·</span>
                 <button
@@ -426,7 +442,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(false)}
                   className="text-xs text-tertiary hover:underline"
                 >
-                  Deselect All
+                  {t('studios.ingest.deselectAll')}
                 </button>
               </div>
             </div>
@@ -457,7 +473,7 @@ export function UniversalIngestStudio() {
                 label={t('studios.ingest.tagsFieldLabel')}
                 className="flex-1"
                 value={customTags}
-                placeholder={t('studios.ingest.deckPlaceholder')}
+                placeholder={t('studios.ingest.tagsPlaceholder')}
                 onChange={(e) => setCustomTags(e.target.value)}
               />
 
@@ -467,7 +483,7 @@ export function UniversalIngestStudio() {
                 disabled={deckId === '' || selectedCount === 0 || saveMutation.isSuccess}
                 onClick={() => saveMutation.mutate(cards.filter((c) => c.selected))}
               >
-                Save {selectedCount} Cards to Deck
+                {t('studios.ingest.save', { count: selectedCount })}
               </Button>
             </div>
 
@@ -476,8 +492,10 @@ export function UniversalIngestStudio() {
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
-                    Saved <strong>{saveMutation.data.created} cards</strong> to{' '}
-                    <strong>{savedDeckName || 'the selected deck'}</strong>.
+                    {t('studios.ingest.savedTo', {
+                      count: saveMutation.data.created,
+                      deck: savedDeckName || t('studios.ingest.selectedDeck'),
+                    })}
                   </span>
                 </div>
               </Callout>
@@ -550,7 +568,7 @@ export function UniversalIngestStudio() {
                       <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800">
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Question / Front
+                            {t('studios.ingest.cardFront')}
                           </label>
                           <textarea
                             value={card.front}
@@ -561,7 +579,7 @@ export function UniversalIngestStudio() {
                         </div>
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Answer / Back
+                            {t('studios.ingest.cardBack')}
                           </label>
                           <textarea
                             value={card.back}

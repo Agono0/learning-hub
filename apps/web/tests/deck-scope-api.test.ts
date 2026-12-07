@@ -114,6 +114,26 @@ describe('POST /api/decks/:id/reset-settings', () => {
   })
 })
 
+describe('POST /api/decks/:id/reset-settings/undo', () => {
+  it('refuses a deck from another workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reset-settings/undo/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${otherDeck}/reset-settings/undo`, { method: 'POST' }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reset-settings/undo/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${ownDeck}/reset-settings/undo`, { method: 'POST' }),
+      segment(ownDeck),
+    )
+    expect(res.status).not.toBe(403)
+  })
+})
+
 describe('GET /api/decks/:id/reset-settings', () => {
   it('refuses a deck from another workspace', async () => {
     const H = await import('@/server/handlers/decks/[id]/reset-settings/route')

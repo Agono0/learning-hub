@@ -355,7 +355,7 @@ export function PermissionCenter() {
                 <li key={i} className="flex items-start gap-2 text-sm">
                   <span
                     aria-hidden
-                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-11 font-semibold text-white"
+                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ac-fill text-11 font-semibold text-white"
                   >
                     {i + 1}
                   </span>

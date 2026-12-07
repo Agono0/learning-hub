@@ -109,7 +109,7 @@ function MultiInput({ exercise, value, onChange, disabled }: InputProps<'multi'>
           <span
             className={cx(
               'mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border-2',
-              chosen.has(i) ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-neutral-400',
+              chosen.has(i) ? 'border-indigo-500 bg-ac-fill text-white' : 'border-neutral-400',
             )}
           >
             {chosen.has(i) && <span className="text-10 leading-none">✓</span>}

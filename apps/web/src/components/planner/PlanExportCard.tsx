@@ -150,7 +150,7 @@ function PlanExportBody({
           <a
             href={planExportHref(preview.zone, preview.from, preview.to)}
             download="learning-hub-plan.ics"
-            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-500 [@media(pointer:coarse)]:min-h-11"
+            className="mt-2 inline-flex items-center gap-2 rounded-xl bg-ac-fill px-3 py-2 text-sm font-medium text-white hover:bg-ac-fill-hover [@media(pointer:coarse)]:min-h-11"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden />
             {t('pln.export.download')}

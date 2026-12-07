@@ -48,7 +48,8 @@ export const ar: Record<string, string> = {
   'c4.scene.note.clockChange': 'تغيّرت ساعة الجهاز أثناء هذه الجلسة.',
   'c4.scene.dayTotals.title': 'وقت التركيز حسب اليوم',
   'c4.scene.dayTotals.empty': 'لا جلسات بعد، فلا شيء لتقسيمه على الأيام.',
-  'c4.scene.dayTotals.row': '{minutes} دقيقة',
+  'c4.scene.dayTotals.row':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'c4.lock.title': 'الشاشة المقفلة',
   'c4.lock.idle': 'ابدأ جلسة لتأخذ هذه الشاشة مكانها: خمسة عناصر وزر خروج، ولا شيء غيرها.',
   'c4.lock.offline': 'تعمل دون شبكة طوال الجلسة',

@@ -56,6 +56,10 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // Its cases were a vitest file in a directory no vitest project includes, so nothing could
+  // collect them; they are node:test now and the runner starts them like any other guard.
+  'test:hub-registry',
+  'test:surface-subsets',
   // A handler's `access` declaration and the gate call beside it are two statements of the same
   // rule, and nothing compared them: the handler kept refusing correctly while the declaration
   // said something else, and the next reader believed the declaration (#2817). The gate shipped
@@ -169,6 +173,7 @@ export const MEMBERS = [
   'check:shim-exports',
   'check:touch-targets',
   'check:touch-targets:test',
+  'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
   // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs

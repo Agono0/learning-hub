@@ -146,8 +146,10 @@ export function parseDeepLink(raw: unknown): ParsedDeepLink {
       return reject('secret_parameter')
     if (seen.has(name)) return reject('duplicate_parameter')
     seen.add(name)
+    // `name` is whatever the link asked for, and `def.params` is a plain object, so a prototype
+    // member (`constructor`, `toString`) reads as a rule and the checks below run against a function.
+    if (!Object.hasOwn(def.params, name)) return reject('invalid_parameter')
     const rule = def.params[name]
-    if (!rule) return reject('invalid_parameter')
     if (value.length > rule.maxLength || !rule.pattern.test(value))
       return reject('invalid_parameter')
     params[name] = value
