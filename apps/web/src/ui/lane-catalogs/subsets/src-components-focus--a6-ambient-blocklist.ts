@@ -11,7 +11,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "a6-ambient-blocklist": {
     "focus.block.add": "Add a site",
+    "focus.block.add.credentials": "Remove the username and password from the address.",
+    "focus.block.add.duplicate": "That site is already on the list.",
     "focus.block.add.failed": "That entry was not added. Check the address and try again.",
+    "focus.block.add.invalid": "Enter a site address, such as example.com.",
     "focus.block.add.note": "Why (optional)",
     "focus.block.add.placeholder": "example.com",
     "focus.block.add.save": "Block this site",
@@ -19,6 +22,9 @@ registerLaneCatalogs({
     "focus.block.empty.body": "Add a site you open without meaning to. It is matched with its subdomains, so one entry covers the whole site.",
     "focus.block.empty.title": "No blocked sites yet",
     "focus.block.limit": "You can keep up to {count} sites on this list.",
+    "focus.block.reason.allowed": "Nothing blocks this site right now.",
+    "focus.block.reason.blocklist": "This site is on the list you keep to stay away from it.",
+    "focus.block.reason.loopback": "The app itself is always reachable during a session.",
     "focus.block.remove": "Remove",
     "focus.block.remove.confirm": "Remove this site from the list?",
     "focus.block.row.hits": "Blocked attempts",

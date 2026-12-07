@@ -11,5 +11,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "cap-provenance": {
     "capture.provenance.label": "Where this came from",
+    "capture.provenance.mailFrom": "Mailed from",
+    "capture.provenance.sharedFrom": "Shared from",
+    "capture.provenance.sharedFromUnknown": "Shared from an unknown app",
   },
 })

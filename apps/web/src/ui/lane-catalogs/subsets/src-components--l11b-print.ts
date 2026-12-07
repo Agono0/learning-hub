@@ -11,12 +11,18 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l11b-print": {
     "l11b.print.back": "Back",
+    "l11b.print.count": "{count, plural, =0 {no cards} one {# card} other {# cards}}",
+    "l11b.print.date": "printed {date}",
+    "l11b.print.deck": "{name}",
     "l11b.print.empty": "Nothing matches this selection, so there is nothing to print.",
     "l11b.print.err": "The cards could not be read, so nothing was laid out for printing.",
+    "l11b.print.filter": "filtered: {filter}",
     "l11b.print.layout.duplex": "Fronts, then backs (for duplex)",
     "l11b.print.layout.pairs": "Front and back side by side",
     "l11b.print.longcard": "{count, plural, one {one card is longer than a sheet and prints on a sheet of its own} other {# cards are longer than a sheet and print on sheets of their own}}",
     "l11b.print.menu": "Print cards",
+    "l11b.print.page": "page {page} of {total}",
+    "l11b.print.partial": "the first {shown} of {total} cards; the rest of the deck is not on this sheet",
     "l11b.print.sheet": "{pages, plural, one {# sheet} other {# sheets}} · {paper}",
   },
 })

@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-learning-capture": {
+    "l6.chunks.gap": "Pages {from} to {to} are not in any part.",
+    "l6.chunks.overdue": "{count} parts are past their day, the first from {dayKey}.",
+    "l6.chunks.reminder": "Reading part due {dayKey}",
     "l6.chunks.summaryPrompt": "One line about {name}",
   },
 })

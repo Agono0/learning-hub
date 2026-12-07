@@ -10,6 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "p1-designer-panels": {
+    "designer.group.content": "Content",
+    "designer.group.data": "Data",
+    "designer.group.decor": "Decoration",
+    "designer.group.focus": "Focus",
+    "designer.group.learning": "Learning",
+    "designer.group.plugins": "Plugins",
     "designerPanels.a11y.advisory": "{count} advisory",
     "designerPanels.a11y.blocking": "{count} blocking",
     "designerPanels.a11y.contrast": "Text over a cover: scrim alpha {alpha} gives {ratio}:1",
@@ -36,9 +42,11 @@ registerLaneCatalogs({
     "designerPanels.catalog.suggestCatalog": "Open the catalog",
     "designerPanels.catalog.suggestTemplate": "Start from a template",
     "designerPanels.catalog.suggestWidget": "Add {widget}",
+    "designerPanels.history.failed": "The save failed and is still on this device.",
     "designerPanels.history.none": "No saved change yet.",
     "designerPanels.history.offline": "Offline: {reason}",
     "designerPanels.history.queue": "{count} waiting to send",
+    "designerPanels.history.saved": "Saved.",
     "designerPanels.history.savedOnDevice": "Saved on this device, waiting to send.",
     "designerPanels.history.saving": "Saving.",
     "designerPanels.history.title": "Saved changes",
