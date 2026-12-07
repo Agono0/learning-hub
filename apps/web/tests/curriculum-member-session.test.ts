@@ -23,6 +23,9 @@ let EXPORT: typeof import('../src/server/handlers/curriculum/learner-export/rout
 let RECORD: typeof import('../src/server/handlers/curriculum/learner-record/route')
 let GRADEBOOK: typeof import('../src/server/handlers/curriculum/gradebook/route')
 let OVERVIEW: typeof import('../src/server/handlers/curriculum/classroom/overview/route')
+let ANNOUNCE: typeof import('../src/server/handlers/curriculum/announcements/route')
+let ENROL: typeof import('../src/server/handlers/curriculum/enrolments/route')
+let RESULT: typeof import('../src/server/handlers/curriculum/result/route')
 let member: TestMember
 
 beforeAll(async () => {
@@ -33,6 +36,9 @@ beforeAll(async () => {
   RECORD = await import('../src/server/handlers/curriculum/learner-record/route')
   GRADEBOOK = await import('../src/server/handlers/curriculum/gradebook/route')
   OVERVIEW = await import('../src/server/handlers/curriculum/classroom/overview/route')
+  ANNOUNCE = await import('../src/server/handlers/curriculum/announcements/route')
+  ENROL = await import('../src/server/handlers/curriculum/enrolments/route')
+  RESULT = await import('../src/server/handlers/curriculum/result/route')
 })
 
 describe('a member session on a curriculum route', () => {
@@ -62,5 +68,92 @@ describe('a member session on a curriculum route', () => {
     expect(res.status).toBe(403)
     const body = (await res.json()) as { code?: string }
     expect(body.code).toBe('not_on_roster')
+  })
+})
+
+/**
+ * The same door, on the three routes that still asked for it twice: `courseActor` passed
+ * `allowMember`, but the route's own `requirePrincipal` line did not, so the refusal came one line
+ * earlier and the capability was never read. Each case below is what the route says once the door
+ * is open; putting the bare call back answers 403 `not_owner` and fails here.
+ */
+describe('the curriculum routes that refused a member at the door', () => {
+  it('lets a member reach the announcements list', async () => {
+    const res = await ANNOUNCE.GET(member.request('/api/curriculum/announcements'))
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error?: string }).error).toBe('pass courseId')
+  })
+
+  it('still refuses a member who is not course staff the staff-only actions', async () => {
+    const res = await ANNOUNCE.POST(
+      member.request('/api/curriculum/announcements', {
+        method: 'POST',
+        json: { action: 'post', courseId: 1, title: 't', body: 'b' },
+      }),
+    )
+    expect(res.status).toBe(403)
+    // The role check inside, not the door: a viewer holds `content.read` and is refused for posting.
+    expect(((await res.json()) as { code?: string }).code).toBe('staff_only')
+  })
+
+  it('lets a member list the courses they are enrolled in', async () => {
+    const res = await ENROL.GET(member.request('/api/curriculum/enrolments'))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { ok: boolean; courses: unknown[] }
+    expect(body.ok).toBe(true)
+    expect(Array.isArray(body.courses)).toBe(true)
+  })
+
+  it('lets a member act on their own enrolment and keeps the course-level actions staff-only', async () => {
+    // `enrol` is the learner's own act, so it is reached. An unknown course is then the repo's
+    // answer, and the point here is only that it is not the door answering.
+    const enrol = await ENROL.POST(
+      member.request('/api/curriculum/enrolments', {
+        method: 'POST',
+        json: { action: 'enrol', courseId: 987654321 },
+      }),
+    )
+    const enrolBody = (await enrol.json()) as { code?: string; error?: string }
+    expect(enrol.status).not.toBe(403)
+    expect(enrolBody.code).not.toBe('not_owner')
+
+    // `publish` changes the course itself: it stays on `study.state` with no member door.
+    const publish = await ENROL.POST(
+      member.request('/api/curriculum/enrolments', {
+        method: 'POST',
+        json: { action: 'publish', courseId: 1 },
+      }),
+    )
+    expect(publish.status).toBe(403)
+    expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
+  })
+
+  it('refuses a key the learner actions, which are the caller's own', async () => {
+    const { makeTestOwner } = await import('./helpers/principal')
+    const { mintRestrictedKey } = await import('./helpers/restricted-principal')
+    const owner = await makeTestOwner()
+    // `page:read` carries `content.read`, so the capability is not what answers here: the rule that
+    // an own-row action is a session's is, and it is the same refusal the nearby and me routes give.
+    const key = mintRestrictedKey(owner, { scopes: ['page:read'], origin: 'http://localhost:3000' })
+    const res = await ENROL.POST(
+      new Request('http://localhost:3000/api/curriculum/enrolments', {
+        method: 'POST',
+        headers: { ...key.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'enrol', courseId: 1 }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code?: string }).code).toBe('session_required')
+  })
+
+  it('lets a member ask for their own result and not another learner's', async () => {
+    const missing = await RESULT.GET(member.request('/api/curriculum/result'))
+    expect(missing.status).toBe(400)
+
+    const claimed = await RESULT.GET(
+      member.request('/api/curriculum/result?submissionId=1&learnerId=u-somebody-else'),
+    )
+    expect(claimed.status).toBe(403)
+    expect(((await claimed.json()) as { error?: string }).error).toBe('actor_mismatch')
   })
 })

@@ -20,6 +20,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 const courseId = z.number().int().positive()
 
@@ -46,7 +47,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
@@ -76,8 +77,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  // Identity first, so a caller with no session (or a bad one) is refused for who it is rather than
+  // for what it sent. The action then decides the rest. Enrolling and leaving are the learner's own
+  // act on their own row, so they are a session's to make: a key names its owner as the actor and
+  // would act as them silently, which is a surface this route never had. Approving, changing the
+  // mode, publishing and archiving change the course itself and stay on the staff capability.
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
+  if (body.action === 'enrol' || body.action === 'leave')
+    requireSessionOnly(req, { capability: 'content.read', allowMember: true })
+  else requirePrincipal(req, { capability: 'study.state' })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const now = Date.now()
   const fail = (code: string) =>
