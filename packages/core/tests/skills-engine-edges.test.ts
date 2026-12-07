@@ -38,4 +38,9 @@ describe('unknown skill', () => {
     const result = executeSkillSimulation('grill-me', { topic: 'sleep and memory' })
     expect(result.skillName).toBe('grill-me')
   })
+
+  it('refuses a prototype key, which is not a skill', () => {
+    // `CANONICAL_SKILLS['constructor']` is Object.prototype's, so a bare index read it as a skill (#5851).
+    expect(() => executeSkillSimulation('constructor', { topic: 'sleep' })).toThrow(/Unknown skill/)
+  })
 })

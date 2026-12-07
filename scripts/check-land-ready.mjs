@@ -104,13 +104,23 @@ function checkGenerators() {
     const result = run(command, [script, '--check'])
     ran += 1
     if (result.status === 0) continue
-    const first = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    // A generator that died - missing module, missing binary, killed - prints a stack whose first
+    // line is a file position and says nothing. Quote the line that names the error instead, and
+    // say so when there was no verdict at all: a crash is not a finding.
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    const lines = output
       .split('\n')
       .map((line) => line.trim())
-      .find(Boolean)
-    failures.push(
-      `${generator.label}: ${first || `--check exited ${result.status}`} (${generator.script} --check)`,
-    )
+      .filter(Boolean)
+    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
+    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
+    const how = result.signal
+      ? `killed by ${result.signal}`
+      : result.status === null
+        ? 'did not exit'
+        : `exit ${result.status}`
+    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
+    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
