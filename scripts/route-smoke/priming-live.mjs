@@ -190,7 +190,10 @@ async function main() {
       cookie = await signIn(base, seeded.secret)
     }
 
-    browser = await chromium.launch()
+    // CI uses the bundled browser; a local run can point at the system Chrome with PRIMING_CHROME.
+    browser = await chromium.launch(
+      process.env.PRIMING_CHROME ? { executablePath: process.env.PRIMING_CHROME } : {},
+    )
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 2,
