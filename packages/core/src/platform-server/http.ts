@@ -142,6 +142,21 @@ export const INVALID_JSON_CODE = 'invalid_json'
 export const INVALID_BODY_CODE = 'invalid_body'
 export const INVALID_QUERY_CODE = 'invalid_query'
 
+/**
+ * The only part of a schema `readJson` and `readQuery` use. A zod schema
+ * satisfies it structurally, and so does a hand-written validator that returns
+ * the same `{ success, data } | { success: false, error: { issues } }` shape -
+ * so a body or query schema can stop being zod without the caller changing.
+ */
+export interface JsonBodySchema<T> {
+  safeParse(raw: unknown):
+    | { success: true; data: T }
+    | {
+        success: false
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }
+      }
+}
+
 /** Flatten a list of `{ path, message }` issues into the envelope's detail array. */
 export function issueDetail(
   // zod's own issue paths are PropertyKey[], so a narrower parameter would make every caller cast.
