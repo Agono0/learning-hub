@@ -58,6 +58,29 @@ export const SEAT_CHECKS = [
   'requireOwnAddress(',
 ]
 
+/**
+ * Guard helpers recognised by name shape rather than by a growing literal list, because the list
+ * cannot keep up: `getOwnedForm` was a false positive for a year of route writing, and the next
+ * `getOwnedThing` is already coming. A shape is only worth recognising when the name states the
+ * question it answers - "get the row this caller owns" and "check the seat this caller holds in the
+ * row's workspace" are both that question.
+ */
+export const GUARD_SHAPES: RegExp[] = [/\bgetOwned[A-Z]\w*\(/, /\b\w+InCallerWorkspace\(/]
+
+/**
+ * Names that look like a guard and answer something else. They are not in `SEAT_CHECKS` and no shape
+ * may reach them: `requirePrincipal(req)` and `requireKeyHolds(principal, scope)` answer "who is
+ * asking" and "does the key hold this scope", neither of which is a seat, and `assertClaim` and
+ * `memberIdForActor` take no principal at all (#3461). One test case below pins each of the four, so
+ * deleting an exclusion breaks a test rather than silently widening the rule.
+ */
+export const NOT_A_SEAT_CHECK = [
+  'requirePrincipal(',
+  'requireKeyHolds(',
+  'assertClaim(',
+  'memberIdForActor(',
+]
+
 const HANDLER = /^export (?:const|async function) (GET|POST|PATCH|PUT|DELETE)\b/
 
 /** Where a workspace id comes from the request. */
@@ -98,6 +121,7 @@ export function scanSeatViolations(files: Record<string, string>): Violation[] {
       // discharge every handler in it, which is how a file with one guarded route hid the rest.
       const discharged =
         SEAT_CHECKS.some((c) => block.includes(c)) ||
+        GUARD_SHAPES.some((shape) => shape.test(block)) ||
         helpers.some((h) => new RegExp(`\\b${h}\\s*\\(`).test(block)) ||
         // A requirePrincipal that is handed the workspace id uses a key's pin.
         /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block) ||

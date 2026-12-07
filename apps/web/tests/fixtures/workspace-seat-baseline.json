@@ -157,11 +157,6 @@
       "removedBy": "no PR yet - carried from the previous baseline, read and classify"
     },
     {
-      "file": "forms/[id]/publish/route.ts",
-      "method": "POST",
-      "removedBy": "#6660 recognises getOwnedForm as a seat check"
-    },
-    {
       "file": "import/route.ts",
       "method": "POST",
       "removedBy": "no PR yet - carried from the previous baseline, read and classify"

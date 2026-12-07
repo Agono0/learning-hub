@@ -17,7 +17,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { scanSeatViolations, type Violation } from './helpers/seat-scan'
+import { NOT_A_SEAT_CHECK, scanSeatViolations, type Violation } from './helpers/seat-scan'
 import { fileURLToPath } from 'node:url'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -77,6 +77,43 @@ it('the baseline is not stale: every entry still names a handler in the tree', (
   const found = new Set(scanSeatViolations(files).map(key))
   const stale = baseline.filter((v) => !found.has(key(v)))
   expect(stale.map(key), 'these are fixed - delete them from the baseline').toEqual([])
+})
+
+it('recognises a guard by its name shape, and pins the four names it must not', () => {
+  // The four are written out here and the list is compared to them, rather than the cases being
+  // generated from the exported array: a case generated from the list disappears with the list, which
+  // is exactly how an exclusion gets deleted quietly. Deleting one from `NOT_A_SEAT_CHECK` fails this
+  // test on the comparison below, and deleting a case fails it on its own assertion.
+  const NEVER_A_SEAT_CHECK = [
+    'requirePrincipal(',
+    'requireKeyHolds(',
+    'assertClaim(',
+    'memberIdForActor(',
+  ]
+  expect(NOT_A_SEAT_CHECK).toEqual(NEVER_A_SEAT_CHECK)
+
+  const withCall = (call: string) => ({
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request) => {',
+      '  const { workspaceId } = readQuery(req, querySchema)',
+      '  if (!workspaceId) return Response.json({ error: "missing" })',
+      `  ${call}`,
+      '  return Response.json({ ok: true })',
+      '})',
+      '',
+    ].join('\n'),
+  })
+
+  // The shapes: a helper whose name states the question the rule asks.
+  expect(scanSeatViolations(withCall('getOwnedThing(principal, workspaceId)'))).toHaveLength(0)
+  expect(scanSeatViolations(withCall('requireCardInCallerWorkspace(principal, workspaceId)'))).toHaveLength(0)
+
+  // The exclusions: each looks like a guard and answers a different question, so a handler that calls
+  // one and checks no seat is still a violation.
+  expect(scanSeatViolations(withCall('requirePrincipal(req)')), 'requirePrincipal must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('requireKeyHolds(principal, workspaceId)')), 'requireKeyHolds must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('assertClaim(principal, workspaceId)')), 'assertClaim must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('memberIdForActor(workspaceId, actorId)')), 'memberIdForActor must not discharge').toHaveLength(1)
 })
 
 it('says what the rule says: flags the unguarded handler, passes the guarded one', () => {
