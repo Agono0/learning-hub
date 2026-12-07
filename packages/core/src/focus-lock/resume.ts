@@ -21,8 +21,13 @@
  * (localStorage, same pattern as update settings) and the native re-apply
  * (`focus_session_apply` → lock windows + guards, M2-23).
  */
-import { z } from 'zod'
-import { sessionClockSchema, type MaxFocusSession, type SessionClock } from './session'
+import {
+  asFocusLockSchema,
+  sessionClockSchema,
+  type FocusLockIssue,
+  type MaxFocusSession,
+  type SessionClock,
+} from './session'
 
 /**
  * The persisted session record (device-local JSON). Machine fields mirror
@@ -31,18 +36,104 @@ import { sessionClockSchema, type MaxFocusSession, type SessionClock } from './s
  * session is running" from "a session ended normally" — only true records
  * resume.
  */
-export const persistedMaxFocusSessionSchema = z.object({
-  sessionId: z.string().min(1).max(100),
-  startedAtMs: z.number().finite().nonnegative(),
-  plannedEndMs: z.number().finite().nonnegative(),
-  hardCapAtMs: z.number().finite().nonnegative(),
-  allowedApps: z.array(z.string().min(1)).max(200),
-  savedAtMs: z.number().finite().nonnegative(),
-  resumeExpected: z.literal(true),
-})
+export interface PersistedMaxFocusSession {
+  sessionId: string
+  startedAtMs: number
+  plannedEndMs: number
+  hardCapAtMs: number
+  allowedApps: string[]
+  savedAtMs: number
+  resumeExpected: true
+}
 
-/** The parsed {@link persistedMaxFocusSessionSchema} shape. */
-export type PersistedMaxFocusSession = z.infer<typeof persistedMaxFocusSessionSchema>
+const ALLOWED_APPS_MAX = 200
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** `z.number().finite().nonnegative()` — NaN and the infinities are refused, not clamped. */
+function isEpochMs(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+/**
+ * Validate one persisted record. A field that is missing, negative, non-finite, or not the type the
+ * record promises is an issue; `resumeExpected` must be the literal `true`, because a record that
+ * does not claim a running session has nothing to resume.
+ */
+export function validatePersistedMaxFocusSession(
+  raw: unknown,
+): { data: PersistedMaxFocusSession } | { issues: FocusLockIssue[] } {
+  if (!isPlainObject(raw)) return { issues: [{ path: [], message: 'Expected an object' }] }
+  const issues: FocusLockIssue[] = []
+
+  let sessionId: string | undefined
+  if (typeof raw.sessionId !== 'string') {
+    issues.push({ path: ['sessionId'], message: 'Expected a string' })
+  } else if (raw.sessionId.length < 1) {
+    issues.push({ path: ['sessionId'], message: 'String must contain at least 1 character(s)' })
+  } else if (raw.sessionId.length > 100) {
+    issues.push({ path: ['sessionId'], message: 'String must contain at most 100 character(s)' })
+  } else {
+    sessionId = raw.sessionId
+  }
+
+  const epochFields = ['startedAtMs', 'plannedEndMs', 'hardCapAtMs', 'savedAtMs'] as const
+  const epochs: Record<string, number> = {}
+  for (const field of epochFields) {
+    const value = raw[field]
+    if (!isEpochMs(value)) {
+      issues.push({ path: [field], message: 'Expected a finite, non-negative number' })
+    } else {
+      epochs[field] = value
+    }
+  }
+
+  let allowedApps: string[] | undefined
+  if (!Array.isArray(raw.allowedApps)) {
+    issues.push({ path: ['allowedApps'], message: 'Expected an array' })
+  } else if (raw.allowedApps.length > ALLOWED_APPS_MAX) {
+    issues.push({
+      path: ['allowedApps'],
+      message: `Array must contain at most ${ALLOWED_APPS_MAX} element(s)`,
+    })
+  } else {
+    const apps: string[] = []
+    for (let i = 0; i < raw.allowedApps.length; i += 1) {
+      const entry = raw.allowedApps[i]
+      if (typeof entry !== 'string' || entry.length < 1) {
+        issues.push({
+          path: ['allowedApps', i],
+          message: 'String must contain at least 1 character(s)',
+        })
+      } else {
+        apps.push(entry)
+      }
+    }
+    if (apps.length === raw.allowedApps.length) allowedApps = apps
+  }
+
+  if (raw.resumeExpected !== true) {
+    issues.push({ path: ['resumeExpected'], message: 'Expected true' })
+  }
+
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      sessionId: sessionId as string,
+      startedAtMs: epochs.startedAtMs,
+      plannedEndMs: epochs.plannedEndMs,
+      hardCapAtMs: epochs.hardCapAtMs,
+      allowedApps: allowedApps as string[],
+      savedAtMs: epochs.savedAtMs,
+      resumeExpected: true,
+    },
+  }
+}
+
+/** The persisted session record (device-local JSON), validated without zod. */
+export const persistedMaxFocusSessionSchema = asFocusLockSchema(validatePersistedMaxFocusSession)
 
 /**
  * Decide + build the resumed session for the remaining window.

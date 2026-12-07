@@ -20,8 +20,6 @@
  * - Android: `SystemClock.elapsedRealtime()` (sleep-inclusive).
  */
 
-import { z } from 'zod'
-
 /**
  * Reflection cooldown between exit request and confirmation, in seconds.
  * Single source of truth — `./index.ts` re-exports it and {@link exitGate}
@@ -59,60 +57,280 @@ export const SESSION_EVENTS = ['cooldown_elapsed', 'session_ended'] as const
 
 export type SessionEvent = (typeof SESSION_EVENTS)[number]
 
-/** One paired clock reading — wall clock and monotonic, captured together. */
-export const sessionClockSchema = z.object({
-  /** Wall-clock reading in epoch ms (`Date.now()`). */
-  wallMs: z.number().finite().nonnegative(),
-  /** Monotonic reading in ms since an arbitrary anchor (`performance.now()`-family). */
-  monoMs: z.number().finite().nonnegative(),
-})
+/** One validation problem: the field, and what is wrong with it. */
+export interface FocusLockIssue {
+  path: (string | number)[]
+  message: string
+}
 
-export type SessionClock = z.infer<typeof sessionClockSchema>
+type Validated<T> = { data: T } | { issues: FocusLockIssue[] }
+
+/** The part of a schema the callers use: `safeParse` reports, `parse` throws. */
+export type FocusLockParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: readonly FocusLockIssue[] } }
+
+export interface FocusLockSchema<T> {
+  safeParse(raw: unknown): FocusLockParseResult<T>
+  parse(raw: unknown): T
+}
+
+/**
+ * Wraps a plain validator in the shape the callers already use. `readJson` asks a body schema for
+ * `safeParse` and reads `success`, `data` and the issues; `parse` throws. A hand-written validator
+ * satisfies that, so these modules can stop being zod without a caller changing.
+ */
+export function asFocusLockSchema<T>(validate: (raw: unknown) => Validated<T>): FocusLockSchema<T> {
+  return {
+    safeParse(raw: unknown) {
+      const parsed = validate(raw)
+      if ('issues' in parsed) return { success: false, error: { issues: parsed.issues } }
+      return { success: true, data: parsed.data }
+    },
+    parse(raw: unknown): T {
+      const parsed = validate(raw)
+      if ('issues' in parsed) {
+        const first = parsed.issues[0]
+        const where = first.path.length > 0 ? first.path.join('.') : '(root)'
+        throw new Error(`Invalid focus-lock input at ${where}: ${first.message}`)
+      }
+      return parsed.data
+    },
+  }
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** `z.number().finite().nonnegative()` — NaN and the infinities are refused, not clamped. */
+function isEpochMs(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+/** `z.number().nullable()` — a finite number, or null. A missing key is still an issue. */
+function isEpochMsOrNull(value: unknown): value is number | null {
+  return value === null || (typeof value === 'number' && Number.isFinite(value))
+}
+
+function readEpochMs(
+  raw: Record<string, unknown>,
+  field: string,
+  issues: FocusLockIssue[],
+): number | undefined {
+  const value = raw[field]
+  if (!isEpochMs(value)) {
+    issues.push({ path: [field], message: 'Expected a finite, non-negative number' })
+    return undefined
+  }
+  return value
+}
+
+function readNullableEpochMs(
+  raw: Record<string, unknown>,
+  field: string,
+  issues: FocusLockIssue[],
+): number | null | undefined {
+  const value = raw[field]
+  if (!isEpochMsOrNull(value)) {
+    issues.push({ path: [field], message: 'Expected a finite, non-negative number or null' })
+    return undefined
+  }
+  return value
+}
+
+function readSessionId(
+  raw: Record<string, unknown>,
+  issues: FocusLockIssue[],
+): string | undefined {
+  const value = raw.sessionId
+  if (typeof value !== 'string') {
+    issues.push({ path: ['sessionId'], message: 'Expected a string' })
+    return undefined
+  }
+  if (value.length < 1) {
+    issues.push({ path: ['sessionId'], message: 'String must contain at least 1 character(s)' })
+    return undefined
+  }
+  if (value.length > 100) {
+    issues.push({ path: ['sessionId'], message: 'String must contain at most 100 character(s)' })
+    return undefined
+  }
+  return value
+}
+
+function readMinutes(
+  raw: Record<string, unknown>,
+  field: string,
+  min: number,
+  issues: FocusLockIssue[],
+): number | undefined {
+  const value = raw[field]
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    issues.push({ path: [field], message: 'Expected an integer' })
+    return undefined
+  }
+  if (value < min) {
+    issues.push({ path: [field], message: `Number must be greater than or equal to ${min}` })
+    return undefined
+  }
+  if (value > MAX_FOCUS_HARD_CAP_MINUTES) {
+    issues.push({
+      path: [field],
+      message: `Number must be less than or equal to ${MAX_FOCUS_HARD_CAP_MINUTES}`,
+    })
+    return undefined
+  }
+  return value
+}
+
+/** One paired clock reading — wall clock and monotonic, captured together. */
+export interface SessionClock {
+  /** Wall-clock reading in epoch ms (`Date.now()`). */
+  wallMs: number
+  /** Monotonic reading in ms since an arbitrary anchor (`performance.now()`-family). */
+  monoMs: number
+}
+
+export function validateSessionClock(raw: unknown): Validated<SessionClock> {
+  if (!isPlainObject(raw)) return { issues: [{ path: [], message: 'Expected an object' }] }
+  const issues: FocusLockIssue[] = []
+  const wallMs = readEpochMs(raw, 'wallMs', issues)
+  const monoMs = readEpochMs(raw, 'monoMs', issues)
+  if (issues.length > 0) return { issues }
+  return { data: { wallMs: wallMs as number, monoMs: monoMs as number } }
+}
+
+export const sessionClockSchema = asFocusLockSchema(validateSessionClock)
 
 /** Persisted session record — M2-03 maps this 1:1 onto `max_focus_sessions`. */
-export const maxFocusSessionSchema = z
-  .object({
-    sessionId: z.string().min(1).max(100),
-    /** Wall-clock ms at session start (epoch). */
-    startedAtMs: z.number().finite().nonnegative(),
-    /** Wall-clock deadline of the planned block (epoch ms). */
-    plannedEndMs: z.number().finite().nonnegative(),
-    /** Absolute ceiling: `startedAtMs + MAX_FOCUS_HARD_CAP_MINUTES * 60_000`. */
-    hardCapAtMs: z.number().finite().nonnegative(),
-    /** Monotonic reading captured at start — the tamper anchor. */
-    monoAnchorMs: z.number().finite().nonnegative(),
-    state: z.enum(['locked', 'cooldown', 'can_confirm', 'ended']),
-    /** Wall-clock ms of the early-exit request (null while none pending). */
-    exitRequestedAtMs: z.number().nullable(),
-    /** Wall-clock ms the cooldown ends (null while none pending). */
-    cooldownEndsAtMs: z.number().nullable(),
-    /** Why the session ended (null while running). */
-    unlockReason: z.enum(['timer', 'pin', 'battery', 'failure', 'tamper']).nullable(),
-    /** Wall-clock ms the session reached `ended` (null while running). */
-    endedAtMs: z.number().nullable(),
-  })
-  .refine((s) => s.plannedEndMs <= s.hardCapAtMs, {
-    message: 'plannedEndMs must not exceed the hard cap',
-  })
+export interface MaxFocusSession {
+  sessionId: string
+  /** Wall-clock ms at session start (epoch). */
+  startedAtMs: number
+  /** Wall-clock deadline of the planned block (epoch ms). */
+  plannedEndMs: number
+  /** Absolute ceiling: `startedAtMs + MAX_FOCUS_HARD_CAP_MINUTES * 60_000`. */
+  hardCapAtMs: number
+  /** Monotonic reading captured at start — the tamper anchor. */
+  monoAnchorMs: number
+  state: MaxSessionPhase
+  /** Wall-clock ms of the early-exit request (null while none pending). */
+  exitRequestedAtMs: number | null
+  /** Wall-clock ms the cooldown ends (null while none pending). */
+  cooldownEndsAtMs: number | null
+  /** Why the session ended (null while running). */
+  unlockReason: SessionUnlockReason | null
+  /** Wall-clock ms the session reached `ended` (null while running). */
+  endedAtMs: number | null
+}
 
-export type MaxFocusSession = z.infer<typeof maxFocusSessionSchema>
+const SESSION_PHASES: readonly MaxSessionPhase[] = ['locked', 'cooldown', 'can_confirm', 'ended']
+
+const UNLOCK_REASONS: readonly SessionUnlockReason[] = [
+  'timer',
+  'pin',
+  'battery',
+  'failure',
+  'tamper',
+]
+
+export function validateMaxFocusSession(raw: unknown): Validated<MaxFocusSession> {
+  if (!isPlainObject(raw)) return { issues: [{ path: [], message: 'Expected an object' }] }
+  const issues: FocusLockIssue[] = []
+  const sessionId = readSessionId(raw, issues)
+  const startedAtMs = readEpochMs(raw, 'startedAtMs', issues)
+  const plannedEndMs = readEpochMs(raw, 'plannedEndMs', issues)
+  const hardCapAtMs = readEpochMs(raw, 'hardCapAtMs', issues)
+  const monoAnchorMs = readEpochMs(raw, 'monoAnchorMs', issues)
+  const state = raw.state
+  if (typeof state !== 'string' || !SESSION_PHASES.includes(state as MaxSessionPhase)) {
+    issues.push({ path: ['state'], message: `Expected one of ${SESSION_PHASES.join(' | ')}` })
+  }
+  const exitRequestedAtMs = readNullableEpochMs(raw, 'exitRequestedAtMs', issues)
+  const cooldownEndsAtMs = readNullableEpochMs(raw, 'cooldownEndsAtMs', issues)
+  const rawUnlockReason = raw.unlockReason
+  let unlockReason: SessionUnlockReason | null = null
+  if (rawUnlockReason !== null) {
+    if (
+      typeof rawUnlockReason !== 'string' ||
+      !UNLOCK_REASONS.includes(rawUnlockReason as SessionUnlockReason)
+    ) {
+      issues.push({
+        path: ['unlockReason'],
+        message: `Expected one of ${UNLOCK_REASONS.join(' | ')} or null`,
+      })
+    } else {
+      unlockReason = rawUnlockReason as SessionUnlockReason
+    }
+  }
+  const endedAtMs = readNullableEpochMs(raw, 'endedAtMs', issues)
+  if (issues.length > 0) return { issues }
+  // The one cross-field rule: a planned end past the hard cap is refused, so a
+  // hand-built session can never outlive its own ceiling.
+  if ((plannedEndMs as number) > (hardCapAtMs as number)) {
+    return { issues: [{ path: [], message: 'plannedEndMs must not exceed the hard cap' }] }
+  }
+  return {
+    data: {
+      sessionId: sessionId as string,
+      startedAtMs: startedAtMs as number,
+      plannedEndMs: plannedEndMs as number,
+      hardCapAtMs: hardCapAtMs as number,
+      monoAnchorMs: monoAnchorMs as number,
+      state: state as MaxSessionPhase,
+      exitRequestedAtMs: exitRequestedAtMs as number | null,
+      cooldownEndsAtMs: cooldownEndsAtMs as number | null,
+      unlockReason,
+      endedAtMs: endedAtMs as number | null,
+    },
+  }
+}
+
+export const maxFocusSessionSchema = asFocusLockSchema(validateMaxFocusSession)
 
 /** Start input — bounds mirror `maxFocusStartSchema` (10 min … hard cap). */
-export const maxSessionStartSchema = z.object({
-  sessionId: z.string().min(1).max(100),
-  startedAtMs: z.number().finite().nonnegative(),
-  minutes: z.number().int().min(10).max(MAX_FOCUS_HARD_CAP_MINUTES),
-  monoAnchorMs: z.number().finite().nonnegative(),
-})
+export interface MaxSessionStartInput {
+  sessionId: string
+  startedAtMs: number
+  minutes: number
+  monoAnchorMs: number
+}
 
-export type MaxSessionStartInput = z.infer<typeof maxSessionStartSchema>
+export function validateMaxSessionStart(raw: unknown): Validated<MaxSessionStartInput> {
+  if (!isPlainObject(raw)) return { issues: [{ path: [], message: 'Expected an object' }] }
+  const issues: FocusLockIssue[] = []
+  const sessionId = readSessionId(raw, issues)
+  const startedAtMs = readEpochMs(raw, 'startedAtMs', issues)
+  const minutes = readMinutes(raw, 'minutes', 10, issues)
+  const monoAnchorMs = readEpochMs(raw, 'monoAnchorMs', issues)
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      sessionId: sessionId as string,
+      startedAtMs: startedAtMs as number,
+      minutes: minutes as number,
+      monoAnchorMs: monoAnchorMs as number,
+    },
+  }
+}
+
+export const maxSessionStartSchema = asFocusLockSchema(validateMaxSessionStart)
 
 /** Extend input — extra minutes clamped by {@link MAX_FOCUS_HARD_CAP_MINUTES}. */
-export const maxSessionExtendSchema = z.object({
-  extraMinutes: z.number().int().min(1).max(MAX_FOCUS_HARD_CAP_MINUTES),
-})
+export interface MaxSessionExtendInput {
+  extraMinutes: number
+}
 
-export type MaxSessionExtendInput = z.infer<typeof maxSessionExtendSchema>
+export function validateMaxSessionExtend(raw: unknown): Validated<MaxSessionExtendInput> {
+  if (!isPlainObject(raw)) return { issues: [{ path: [], message: 'Expected an object' }] }
+  const issues: FocusLockIssue[] = []
+  const extraMinutes = readMinutes(raw, 'extraMinutes', 1, issues)
+  if (issues.length > 0) return { issues }
+  return { data: { extraMinutes: extraMinutes as number } }
+}
+
+export const maxSessionExtendSchema = asFocusLockSchema(validateMaxSessionExtend)
 
 /** Result of {@link advanceSession} — mirrors the focus-timer advance shape. */
 export interface SessionAdvance {
