@@ -48,6 +48,11 @@ export const SEAT_CHECKS = [
   // pinned to another workspace and reads the refusal.
   'sourcesWorkspace(',
   'sourceFor(',
+  // The vault history family: `requireVaultHistoryScope(req, capability, workspaceId)` resolves the
+  // caller's own seat in the named workspace, so a name it does not hold answers 403 rather than an
+  // empty list. Proved by tests/vault-history-routes.test.ts, which drives the family with a caller
+  // who holds no seat there.
+  'requireVaultHistoryScope(',
   // The domain join: the address in the body has to be one of the caller's own, proved by
   // tests/domains-join-own-address.test.ts, which posts someone else's address and reads the refusal.
   'requireOwnAddress(',
