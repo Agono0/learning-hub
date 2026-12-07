@@ -14,8 +14,8 @@ import app.tauri.Logger
  * transition it checks the foreground package and, when the session is active
  * and the package is not allowlisted, brings Learning HUB straight back.
  *
- * PRIVACY LAW (mirrored verbatim in the disclosure screen,
- * `MaxFocusDisclosures.tsx`, and Google's Tier-2 policy):
+ * PRIVACY LAW (mirrored in any disclosure shown before the grant, and in Google's
+ * Tier-2 policy):
  * - Reads ONLY window-transition events (`TYPE_WINDOW_STATE_CHANGED`) — the
  *   service config sets `canRetrieveWindowContent="false"`, so screen CONTENT
  *   is structurally unavailable, not merely unused.

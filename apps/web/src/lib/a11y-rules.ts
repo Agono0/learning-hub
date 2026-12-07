@@ -258,6 +258,5 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
 }

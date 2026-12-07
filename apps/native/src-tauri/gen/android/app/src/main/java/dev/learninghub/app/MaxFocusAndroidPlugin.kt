@@ -34,8 +34,9 @@ import app.tauri.plugin.Plugin
  * Tier 2 (M2-12): `setWatchState` arms/disarms the AccessibilityService
  * watcher per session (active flag + allowlisted packages), and
  * `openAccessibilitySettings` deep-links the user to the system screen where
- * they grant the accessibility permission — the DISCLOSURE screen
- * (MaxFocusDisclosures.tsx) is shown BEFORE that jump, store-policy compliant.
+ * they grant the accessibility permission — a disclosure must be shown BEFORE that
+ * jump for store-policy compliance. No surface shows one today: the component that did
+ * was deleted unmounted in #5660.
  */
 @TauriPlugin
 class MaxFocusAndroidPlugin(private val activity: Activity) : Plugin(activity) {

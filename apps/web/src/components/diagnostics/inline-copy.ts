@@ -175,7 +175,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/journal/StudyLogPanel.tsx', count: 6 },
   { path: 'src/components/KnowledgeSpaceStudio.tsx', count: 27 },
   { path: 'src/components/MaxFocusAllowlistEditor.tsx', count: 14 },
-  { path: 'src/components/MaxFocusDisclosures.tsx', count: 11 },
   { path: 'src/components/MaxFocusExitGate.tsx', count: 14 },
   { path: 'src/components/MaxFocusPrecheck.tsx', count: 6 },
   { path: 'src/components/MaxFocusReportCard.tsx', count: 2 },

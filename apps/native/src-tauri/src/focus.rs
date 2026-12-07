@@ -962,8 +962,9 @@ pub async fn focus_android_set_watch_state(
 }
 
 /// Deep-link to the system accessibility settings (Tier 2 grant screen).
-/// The DISCLOSURE component (MaxFocusDisclosures.tsx) must be shown BEFORE
-/// this is invoked — store policy requires informed consent.
+/// A disclosure must be shown BEFORE this is invoked — store policy requires informed
+/// consent. No surface shows one today: the component that did was deleted unmounted
+/// in #5660.
 #[tauri::command]
 pub async fn focus_android_open_accessibility_settings(app: tauri::AppHandle) -> Result<(), String> {
     #[cfg(target_os = "android")]

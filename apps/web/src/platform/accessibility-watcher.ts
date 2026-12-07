@@ -4,7 +4,7 @@
  * Tier 2 accessibility watcher bridge (M2-12) — webview side of the
  * non-owner Max Focus fallback on Android.
  *
- * PRIVACY LAW (mirrored in MaxFocusDisclosures.tsx and the service config):
+ * PRIVACY LAW (mirrored in the service config and in any surface that shows a disclosure):
  * the service reads window-TRANSITION events only — package names, never
  * screen content (`canRetrieveWindowContent="false"`). The watch state is
  * session-scoped and always cleared at session end.
@@ -43,8 +43,9 @@ export async function setAccessibilityWatchState(
 
 /**
  * Open the system accessibility settings so the user can grant the watcher.
- * Show the disclosure (MaxFocusDisclosures) BEFORE calling this — store
- * policy requires informed consent, and it is simply the honest thing to do.
+ * Show the disclosure BEFORE calling this — no surface shows one today (the component that
+ * did was deleted unmounted in #5660) — because store policy requires informed consent, and it
+ * is simply the honest thing to do.
  */
 export async function openAccessibilitySettings(): Promise<boolean | null> {
   if (!accessibilityWatcherSupported()) return null

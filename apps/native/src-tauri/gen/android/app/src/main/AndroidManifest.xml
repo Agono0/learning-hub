@@ -126,8 +126,8 @@
         </receiver>
 
         <!-- Max Focus Tier 2 watcher (M2-12): window transitions ONLY, no
-             content access (canRetrieveWindowContent=false) — disclosure copy
-             in MaxFocusDisclosures.tsx mirrors this exactly. -->
+             content access (canRetrieveWindowContent=false) — the disclosure shown
+             before the grant mirrors this exactly; no surface shows one today (#5660). -->
         <service
             android:name=".MaxFocusAccessibilityService"
             android:exported="false"
