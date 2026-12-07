@@ -135,6 +135,10 @@ export function SceneScreen({
 
   const [controlsVisible, setControlsVisible] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
+  // Whether this platform can honour a fullscreen request at all. Read after mount, because the
+  // server render has no document: the API is missing in some Android webviews and on iPhone
+  // Safari, and a control the platform cannot honour is not drawn rather than drawn dead (#6864).
+  const [canFullscreen, setCanFullscreen] = useState(false)
   const [muted, setMuted] = useState(scene.mixer.masterVolume === 0)
   const [announcement, setAnnouncement] = useState('')
   const [extendOpen, setExtendOpen] = useState(false)
@@ -190,6 +194,15 @@ export function SceneScreen({
   // One translator per locale; the callbacks below list it, so it must be stable.
   const { t } = useAppTranslator(locale)
 
+  // The mixer the audio control starts from. `scene.mixer` is the saved document and `toggleMute`
+  // never writes to it, so handing the control the saved one meant unmute handed it back the zero it
+  // had just turned off: play came back silent while the button said sound was on (#6864). Memoised
+  // on identity because the control restarts its audio session whenever this object changes.
+  const audioMixer = useMemo(() => {
+    if (muted) return { ...scene.mixer, masterVolume: 0 }
+    return scene.mixer.masterVolume > 0 ? scene.mixer : { ...scene.mixer, masterVolume: 0.5 }
+  }, [scene.mixer, muted])
+
   // The note card draws from the user's own saved quotes (local, nothing is fetched from outside).
   const quotes = useQuery({
     queryKey: ['ambient-note-quotes'],
@@ -203,14 +216,28 @@ export function SceneScreen({
 
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
+  // The capability and the browser's own answer, both read after mount. The state follows
+  // `fullscreenchange` and nothing else, which is what stops the button claiming a screen that never
+  // went full: a refused request, or a platform with no API, leaves it saying what is true (#6864).
+  useEffect(() => {
+    setCanFullscreen(
+      typeof document.documentElement.requestFullscreen === 'function' &&
+        document.fullscreenEnabled !== false,
+    )
+    const onFullscreenChange = () => setFullscreen(document.fullscreenElement !== null)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
+
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) {
-      void document.exitFullscreen()
-      setFullscreen(false)
-    } else {
-      void document.documentElement.requestFullscreen()
-      setFullscreen(true)
+      void document.exitFullscreen().catch(() => undefined)
+      return
     }
+    if (typeof document.documentElement.requestFullscreen !== 'function') return
+    // Not `setFullscreen(true)` here: the request is a question, and `fullscreenchange` is the
+    // answer (#6864).
+    void document.documentElement.requestFullscreen().catch(() => undefined)
   }, [])
 
   const toggleMute = useCallback(() => {
@@ -434,6 +461,7 @@ export function SceneScreen({
           notes={noteLines}
           paused={session?.paused ?? false}
           elapsedMs={session === null ? 0 : Math.max(0, totalSeconds - remaining) * 1000}
+          contentBottom="bottom-24"
         />
       )}
 
@@ -479,11 +507,11 @@ export function SceneScreen({
 
       {/* Controls: fade out after 5 s idle, return on any activity. */}
       <div
-        className={`absolute inset-x-0 bottom-6 flex justify-center gap-2 transition-opacity duration-500 ${
+        className={`absolute inset-x-0 bottom-6 z-[55] flex justify-center gap-2 transition-opacity duration-500 ${
           controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        {(layout === 'full' || moreOpen) && <SceneAudioControl mixer={scene.mixer} />}
+        {(layout === 'full' || moreOpen) && <SceneAudioControl mixer={audioMixer} />}
         {(
           [
             {
@@ -509,6 +537,7 @@ export function SceneScreen({
               icon: fullscreen ? Minimize : Maximize,
               onClick: toggleFullscreen,
               extra: true,
+              needsFullscreen: true,
             },
             {
               label: t('ambient.screen.session.extend'),
@@ -531,6 +560,7 @@ export function SceneScreen({
           ] as const
         )
           .filter((item) => !('extra' in item) || !item.extra || layout === 'full' || moreOpen)
+          .filter((item) => !('needsFullscreen' in item) || !item.needsFullscreen || canFullscreen)
           .filter(
             (item) =>
               !('onlyWithSession' in item) ||
