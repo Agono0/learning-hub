@@ -23,7 +23,8 @@
  * shim. apps/web/tests/hub-registry.test.ts covers both; this script is the one-second signal, not
  * a replacement for it.
  *
- * Run via `npm run check:hub-registry`. Companion test: check-hub-registry.test.mjs.
+ * Run via `npm run check:hub-registry`. Companion tests: apps/web/tests/hub-registry.test.ts over
+ * the live tree, apps/web/tests/hub-registry-find-problems.test.ts over findProblems itself (#6958).
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'

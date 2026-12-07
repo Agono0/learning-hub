@@ -1,8 +1,27 @@
+/**
+ * `findProblems` on its own, with synthetic trees (#6958).
+ *
+ * These eight cases used to live in `scripts/check-hub-registry.test.mjs`, a directory no vitest
+ * project collects, so they ran nowhere and `check:unrun-tests` carried an exemption whose reason
+ * said exactly that. `apps/web/tests/hub-registry.test.ts` tests the live tree; these test the
+ * checker's verdicts on inputs the live tree rarely offers: an unregistered handler, an import
+ * nobody adds, an add of a variable nobody imports, the same module added twice, and the three
+ * exemption verdicts.
+ */
 import { describe, expect, it } from 'vitest'
-import { findProblems } from './check-hub-registry.mjs'
+import { findProblems } from '../../../scripts/check-hub-registry.mjs'
 
-const handler = (rel) => ({ rel, source: 'export const POST = withRoute(async () => {})' })
-const registryWith = (pairs) =>
+interface Handler {
+  rel: string
+  source: string
+}
+
+const handler = (rel: string): Handler => ({
+  rel,
+  source: 'export const POST = withRoute(async () => {})',
+})
+
+const registryWith = (pairs: [string, string][]) =>
   pairs
     .map(
       ([rel, mod]) =>
