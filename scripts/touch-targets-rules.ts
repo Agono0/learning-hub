@@ -1,7 +1,9 @@
 /**
  * Touch-target rules for hand-written controls, as a source-text analyzer.
  *
- * The kit primitives (Button, IconButton, Toggle) already grow to 44px on a coarse pointer. Raw
+ * The kit primitives (Button, IconButton, Toggle) already grow to 44px on a coarse pointer; an
+ * IconButton call site that leaves the primitive's own sizing alone is credited for that (see
+ * creditsPrimitive), and one that pins a box still has to prove itself. Raw
  * `<button>`, `<a>` and `<summary>` elements with a fixed small box do not. This module reads a
  * source file and reports those.
  *
@@ -232,6 +234,18 @@ export function reachesCoarseTarget(classes: string[]): boolean {
   return true
 }
 
+/**
+ * Does an IconButton call site leave the primitive's own coarse sizing in charge?
+ *
+ * True only when the call site passes no `size` prop and no class that fixes a box (`h-*`, `w-*`,
+ * `min-h-*`, `min-w-*`, `size-*`). Anything else falls through to the ordinary check, so a call site
+ * that pins a box - or that asks for a size the primitive does not grow - still has to prove itself.
+ */
+export function creditsPrimitive(tag: string, classes: string[]): boolean {
+  if (/(?:^|\s)size\s*=/.test(tag)) return false
+  return !classes.some((c) => /^(?:min-)?[hw]-/.test(c) || /^size-/.test(c))
+}
+
 /** Block comments inside an opening tag, blanked so their prose is not read as markup. */
 const COMMENT = /\/\*[\s\S]*?\*\//g
 
@@ -302,6 +316,12 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     const classes = stringLiterals(tag)
       .flatMap((s) => expandConsts(s, consts).split(/\s+/))
       .filter(Boolean)
+    // The kit primitive grows itself: IconButton emits [@media(pointer:coarse)]:h-11 and w-11 for
+    // every size but lg, so a call site that passes no size prop and no box class already reaches
+    // the coarse floor. Those classes are written inside the primitive, never at the call site, so
+    // reading the call site alone reported controls that had been 44px all along - and a baseline
+    // row for a control that can never be fixed is a lie in a ratchet.
+    if (m[1] === 'IconButton' && creditsPrimitive(tag, classes)) continue
     const { fine, coarse, min } = classTargetSize(classes)
     // A box that is not fixed on both axes is padding plus what it wraps: `p-2` around a single
     // `size-3.5` glyph is 30x30, not nothing.
