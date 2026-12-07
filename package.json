@@ -194,7 +194,10 @@
     "check:extensionless-imports": "node scripts/check-extensionless-imports.mjs",
     "check:extensionless-imports:test": "node --test scripts/check-extensionless-imports.test.mjs",
     "check:i18n-key-families": "tsx scripts/check-i18n-key-families.mjs",
-    "check:i18n-key-families:test": "node --test scripts/check-i18n-key-families.test.mjs"
+    "check:i18n-key-families:test": "node --test scripts/check-i18n-key-families.test.mjs",
+    "typecheck:bounded": "node scripts/typecheck-bounded.mjs",
+    "typecheck:bounded:changed": "node scripts/typecheck-bounded.mjs --changed-from origin/main",
+    "typecheck:bounded:self-test": "node scripts/typecheck-bounded.mjs --self-test"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
