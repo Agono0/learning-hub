@@ -322,7 +322,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('topology')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'topology'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -334,7 +334,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('scaffold')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'scaffold'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -346,7 +346,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('efficiency')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'efficiency'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -358,7 +358,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
