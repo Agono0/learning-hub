@@ -37,7 +37,11 @@ const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-routes-smoke-')), 'smoke.
 // The db package's ensureSchema() only patches an EXISTING schema (tables come
 // from drizzle-kit push) — seed the temp DB with the real repo DDL first,
 // the same trick packages/db/tests/review-service.test.ts uses via getRawDb().
-const repoDbFile = join(findRepoRoot(), 'data', 'learning-hub.db')
+// The DDL comes from a database that already has the schema: the harness's migrated temp database
+// (LEARNING_HUB_DB) when a test run provides one, and the repo's dev database otherwise. Reading only
+// the hard-coded path meant this suite could not load anywhere the dev database was absent, and a
+// suite whose module throws at import reports "no tests" - a green line for a suite that never ran.
+const repoDbFile = process.env.LEARNING_HUB_DB ?? join(findRepoRoot(), 'data', 'learning-hub.db')
 {
   const source = new Database(repoDbFile, { readonly: true, fileMustExist: true })
   const ddl = source
