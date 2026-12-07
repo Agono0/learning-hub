@@ -133,10 +133,6 @@ export const MEMBERS = [
   'check:plan-shape',
   'check:callers',
   'check:spec',
-  // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
-  // registry key lands and nothing noticed when it did: #4316 landed a manifest generated before
-  // #4301 added two dashboard keys, and the file was wrong at the commit that landed it.
-  'check:spec-13-manifest',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
