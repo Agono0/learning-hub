@@ -200,7 +200,15 @@ export function FormsWorkspace() {
         <SelectField
           label={t('s4.el.forms.workspace')}
           value={scope}
-          onChange={(e) => setScope(e.target.value)}
+          onChange={(e) => {
+            // The reader taking over the picker ends the link's say. Without this the pin outlives
+            // the place it named and the panel keeps showing the linked form under another
+            // database's picker.
+            target.current = null
+            setPinnedForm(null)
+            setFormMissing(null)
+            setScope(e.target.value)
+          }}
         >
           {workspaces.map((w) => (
             <option key={w.id} value={w.id}>
@@ -211,7 +219,12 @@ export function FormsWorkspace() {
         <SelectField
           label={t('s4.el.forms.database')}
           value={databaseId}
-          onChange={(e) => setDatabaseId(e.target.value)}
+          onChange={(e) => {
+            target.current = null
+            setPinnedForm(null)
+            setFormMissing(null)
+            setDatabaseId(e.target.value)
+          }}
         >
           {databases.map((d) => (
             <option key={d.id} value={d.id}>
