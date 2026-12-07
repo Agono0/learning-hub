@@ -392,14 +392,17 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
  * (`AppShell.tsx:137`, `ShareChannelsPanel.tsx:98`). A member who can join but cannot leave is
  * stuck by design, and a member who cannot sync receives nothing.
  *
- * Deliberately still owner-only, and this is a known gap rather than an oversight: `subscriptions`
- * (`ShareChannelsPanel.tsx:51`, `ChannelUpdatesBanner.tsx:28`, `UpdatesPanel.tsx:56`), `sync-all`
- * (`ChannelUpdatesBanner.tsx:81`), `sync-plan` (`UpdatesPanel.tsx:83`), `sync-records`
- * (`ShareChannelsPanel.tsx:119`) and `unsubscribe-undo`. Those are the member's own panel and its
- * bulk operations, so a member's updates panel answers 403 on them until they are added here
- * deliberately. `report-file` is owner-only twice over: it also calls `requirePrincipal(req)`
- * inside its own case, so a member cannot report a channel they receive - a real hole, recorded
- * here so it is fixed on purpose rather than discovered.
+ * `sync-all`, `sync-plan` and `sync-records` are the same subscriber-side work in the plural
+ * (`ChannelUpdatesBanner.tsx:81`, `UpdatesPanel.tsx:83`, `ShareChannelsPanel.tsx:119`): if a member
+ * can receive a channel at all, their updates panel has to be able to receive it in bulk, or the
+ * panel refuses every bulk action for exactly the people the feature exists for.
+ *
+ * Deliberately still owner-only, and a known gap rather than an oversight: `subscriptions`
+ * (`ShareChannelsPanel.tsx:51`, `ChannelUpdatesBanner.tsx:28`, `UpdatesPanel.tsx:56`) and
+ * `unsubscribe-undo`. `report-file` is owner-only twice over: it also calls `requirePrincipal(req)`
+ * inside its own case, so a member cannot report a channel they receive. That one is an
+ * abuse-workflow decision, not a permissions oversight, and it stays visible here rather than being
+ * quietly widened.
  */
 const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
   'check-access',
@@ -407,6 +410,9 @@ const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
   'subscribe',
   'unsubscribe',
   'sync',
+  'sync-all',
+  'sync-plan',
+  'sync-records',
   'import',
 ])
 
