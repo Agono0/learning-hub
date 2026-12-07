@@ -163,15 +163,20 @@ export function PrintView() {
         </a>
       </div>
       {error && (
-        <p dir="auto" role="alert" className="mb-3 text-rose-800 dark:text-rose-200">
+        <p dir="auto" role="alert" className="mb-3 text-rose-800 print:hidden dark:text-rose-200">
           {error}
         </p>
       )}
       {blocksFailed.length > 0 && (
-        <p dir="auto" role="alert" className="mb-3 text-amber-800 dark:text-amber-200">
+        <p dir="auto" role="alert" className="mb-3 text-amber-800 print:hidden dark:text-amber-200">
           {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}
+      {loaded.length === 0 && !error ? (
+        <p dir="auto" className="mb-3 text-sm print:hidden">
+          {t('a3.pages.printNothing')}
+        </p>
+      ) : null}
       <PrintSheets pages={loaded} locale={locale} links={pages} numerals={numerals} />
     </div>
   )

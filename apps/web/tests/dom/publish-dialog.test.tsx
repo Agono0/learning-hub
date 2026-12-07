@@ -34,7 +34,7 @@ if (!parsed.ok) throw new Error('fixture doc did not parse')
 const release: StoredRelease = { version: '1.0.0', createdAt: 1, hash: 'h', doc: parsed.doc }
 
 function mount(over: Partial<React.ComponentProps<typeof PublishDialog>> = {}) {
-  const onPublish = vi.fn(async () => ({ ok: true as const, channelId: 'ch-1', version: '1.0.0' }))
+  const onPublish = vi.fn(async () => ({ ok: true as const, channelId: 'ch-1', version: 1 }))
   const onClose = vi.fn()
   render(
     <PublishDialog

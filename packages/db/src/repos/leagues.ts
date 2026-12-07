@@ -9,6 +9,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, count, desc, eq, gt, lte, max, or, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   LEAGUES_SCHEMA,
   awardPoints,
@@ -400,7 +401,7 @@ export function syncLeaguePoints(
             // An undone review never happened: `revlog_undos` is the append-only tombstone the views
             // in client.ts exclude, and this count must exclude it too or an undone grade earns
             // league points (#5656).
-            sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+            notUndoneReview(revlog.id),
           ),
         )
         .get()?.c ?? 0

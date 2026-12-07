@@ -45,6 +45,12 @@ beforeAll(async () => {
     .values({ trackId: track.id, title: 'Theory' })
     .returning({ id: S.courses.id })
     .all()[0]!.id
+  // The work belongs to the course and only its learners hand it in: the account these requests act
+  // as is enrolled here, the way the enrolment route would enrol it.
+  const owner = await (await import('./helpers/owner-auth')).testOwnerId()
+  db.insert(S.enrollments)
+    .values({ courseId, userId: owner, state: 'active', enrolledAt: Date.now() })
+    .run()
   R = await import('../src/server/handlers/curriculum/submissions/route')
   A = await import('../src/server/handlers/curriculum/assignments/route')
 })

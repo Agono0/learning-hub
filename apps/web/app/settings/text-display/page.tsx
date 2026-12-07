@@ -16,16 +16,20 @@
 import React, { useMemo, useState } from 'react'
 import {
   buildProbeReport,
-  layoutMarks,
-  markContrastOk,
-  projectVocalization,
   selectTextFallbacks,
   textProbeDiagnostics,
-  WORST_CASE_MARK_SAMPLES,
   type TextCapabilityReadings,
+} from '@learning-hub/core/original-ideas/capability-probe'
+import {
+  layoutMarks,
+  markContrastOk,
+  WORST_CASE_MARK_SAMPLES,
+} from '@learning-hub/core/original-ideas/large-marks'
+import {
+  projectVocalization,
   type VocalizationDensity,
   type VocalizationOverlay,
-} from '@learning-hub/core'
+} from '@learning-hub/core/original-ideas/vocalization-density'
 import { layerCatalogs } from '@learning-hub/core/i18n'
 import { PageHeader, Slider, Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -105,16 +109,16 @@ export default function TextDisplaySettingsPage() {
   )
   const contrastOk = markContrastOk('#111111', '#ffffff')
 
-  const report = useMemo(
-    () =>
-      buildProbeReport(
-        measureCapabilities(),
-        typeof navigator === 'undefined' ? 'server' : navigator.userAgent,
-        new Date().toISOString(),
-      ),
-    // probeRun is the re-run trigger.
-    [probeRun],
-  )
+  const report = useMemo(() => {
+    // `probeRun` is the re-run trigger, and reading it here is what makes the list true: the probe
+    // is measured again when the button bumps the counter, and nothing else in this body changes.
+    void probeRun
+    return buildProbeReport(
+      measureCapabilities(),
+      typeof navigator === 'undefined' ? 'server' : navigator.userAgent,
+      new Date().toISOString(),
+    )
+  }, [probeRun])
   const diagnostics = textProbeDiagnostics(report)
   const fallbacks = selectTextFallbacks(report)
 

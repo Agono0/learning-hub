@@ -6,41 +6,201 @@
  * collection that carries one is refused rather than quietly stripped. And an item is a theme
  * reference and nothing else: a collection cannot hold a collection, so the model stays flat.
  */
-import { z } from 'zod'
-
 export const COLLECTION_MIN_ITEMS = 2
 export const COLLECTION_MAX_ITEMS = 20
 export const COLLECTION_TITLE_MAX = 80
 export const COLLECTION_DESCRIPTION_MAX = 400
 export const COLLECTION_NOTE_MAX = 140
 
+/** One validation problem: the field it belongs to, and what was wrong with it. */
+export interface CollectionIssue {
+  path: (string | number)[]
+  message: string
+}
+
+function typeName(raw: unknown): string {
+  if (raw === null) return 'null'
+  if (Array.isArray(raw)) return 'array'
+  return typeof raw
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function expectObject(
+  raw: unknown,
+  path: (string | number)[],
+  issues: CollectionIssue[],
+): raw is Record<string, unknown> {
+  if (isPlainObject(raw)) return true
+  issues.push({ path, message: `Invalid input: expected object, received ${typeName(raw)}` })
+  return false
+}
+
+function expectString(
+  raw: unknown,
+  path: (string | number)[],
+  issues: CollectionIssue[],
+  min: number,
+  max?: number,
+): string | undefined {
+  if (typeof raw !== 'string') {
+    issues.push({ path, message: `Invalid input: expected string, received ${typeName(raw)}` })
+    return undefined
+  }
+  if (raw.length < min) {
+    issues.push({ path, message: `Too small: expected string to have >=${min} characters` })
+    return undefined
+  }
+  if (max !== undefined && raw.length > max) {
+    issues.push({ path, message: `Too big: expected string to have <=${max} characters` })
+    return undefined
+  }
+  return raw
+}
+
+function expectKeys(
+  raw: Record<string, unknown>,
+  allowed: readonly string[],
+  path: (string | number)[],
+  issues: CollectionIssue[],
+): void {
+  const extra = Object.keys(raw).filter((key) => !allowed.includes(key))
+  if (extra.length === 0) return
+  const quoted = extra.map((key) => `"${key}"`).join(', ')
+  issues.push({
+    path,
+    message: `${extra.length === 1 ? 'Unrecognized key' : 'Unrecognized keys'}: ${quoted}`,
+  })
+}
+
 /** An item is a published theme reference, with the one line saying why it belongs. */
-export const collectionItemSchema = z
-  .object({
-    themeId: z.string().min(1),
-    note: z.string().max(COLLECTION_NOTE_MAX).optional(),
-  })
-  .strict()
+export interface CollectionItem {
+  themeId: string
+  note?: string
+}
 
-export const collectionOwnerSchema = z
-  .object({
-    kind: z.enum(['user', 'team']),
-    id: z.string().min(1),
-  })
-  .strict()
+export function validateCollectionItem(
+  raw: unknown,
+  path: (string | number)[] = [],
+): { data: CollectionItem } | { issues: CollectionIssue[] } {
+  const issues: CollectionIssue[] = []
+  if (!expectObject(raw, path, issues)) return { issues }
+  expectKeys(raw, ['themeId', 'note'], path, issues)
+  const themeId = expectString(raw.themeId, [...path, 'themeId'], issues, 1)
+  const note =
+    raw.note === undefined
+      ? undefined
+      : expectString(raw.note, [...path, 'note'], issues, 0, COLLECTION_NOTE_MAX)
+  if (issues.length > 0) return { issues }
+  return {
+    data:
+      note === undefined ? { themeId: themeId as string } : { themeId: themeId as string, note },
+  }
+}
 
-export const collectionSchema = z
-  .object({
-    id: z.string().min(1),
-    title: z.string().min(1).max(COLLECTION_TITLE_MAX),
-    description: z.string().max(COLLECTION_DESCRIPTION_MAX).optional(),
-    owner: collectionOwnerSchema,
-    items: z.array(collectionItemSchema).min(COLLECTION_MIN_ITEMS).max(COLLECTION_MAX_ITEMS),
-  })
-  .strict()
+export interface CollectionOwner {
+  kind: 'user' | 'team'
+  id: string
+}
 
-export type ThemeCollection = z.infer<typeof collectionSchema>
-export type CollectionItem = z.infer<typeof collectionItemSchema>
+export function validateCollectionOwner(
+  raw: unknown,
+  path: (string | number)[] = [],
+): { data: CollectionOwner } | { issues: CollectionIssue[] } {
+  const issues: CollectionIssue[] = []
+  if (!expectObject(raw, path, issues)) return { issues }
+  expectKeys(raw, ['kind', 'id'], path, issues)
+  const kind = raw.kind
+  if (kind !== 'user' && kind !== 'team') {
+    issues.push({
+      path: [...path, 'kind'],
+      message: 'Invalid option: expected one of "user"|"team"',
+    })
+  }
+  const id = expectString(raw.id, [...path, 'id'], issues, 1)
+  if (issues.length > 0) return { issues }
+  return { data: { kind: kind as 'user' | 'team', id: id as string } }
+}
+
+export interface ThemeCollection {
+  id: string
+  title: string
+  description?: string
+  owner: CollectionOwner
+  items: CollectionItem[]
+}
+
+/**
+ * Validate a collection from stored or submitted JSON. Strict, like the schema
+ * this replaced: an unknown key is refused by name rather than stripped, and the
+ * messages are the same ones, because `parseCollection` puts the first issue's
+ * path and message into its `invalid` detail.
+ */
+export function validateCollection(
+  raw: unknown,
+  path: (string | number)[] = [],
+): { data: ThemeCollection } | { issues: CollectionIssue[] } {
+  const issues: CollectionIssue[] = []
+  if (!expectObject(raw, path, issues)) return { issues }
+  expectKeys(raw, ['id', 'title', 'description', 'owner', 'items'], path, issues)
+
+  const id = expectString(raw.id, [...path, 'id'], issues, 1)
+  const title = expectString(raw.title, [...path, 'title'], issues, 1, COLLECTION_TITLE_MAX)
+  const description =
+    raw.description === undefined
+      ? undefined
+      : expectString(
+          raw.description,
+          [...path, 'description'],
+          issues,
+          0,
+          COLLECTION_DESCRIPTION_MAX,
+        )
+
+  const owner = validateCollectionOwner(raw.owner, [...path, 'owner'])
+  if ('issues' in owner) issues.push(...owner.issues)
+
+  let items: CollectionItem[] = []
+  const rawItems = raw.items
+  if (!Array.isArray(rawItems)) {
+    issues.push({
+      path: [...path, 'items'],
+      message: `Invalid input: expected array, received ${typeName(rawItems)}`,
+    })
+  } else {
+    if (rawItems.length < COLLECTION_MIN_ITEMS) {
+      issues.push({
+        path: [...path, 'items'],
+        message: `Too small: expected array to have >=${COLLECTION_MIN_ITEMS} items`,
+      })
+    }
+    if (rawItems.length > COLLECTION_MAX_ITEMS) {
+      issues.push({
+        path: [...path, 'items'],
+        message: `Too big: expected array to have <=${COLLECTION_MAX_ITEMS} items`,
+      })
+    }
+    items = []
+    rawItems.forEach((item, index) => {
+      const parsed = validateCollectionItem(item, [...path, 'items', index])
+      if ('issues' in parsed) issues.push(...parsed.issues)
+      else items.push(parsed.data)
+    })
+  }
+
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      id: id as string,
+      title: title as string,
+      ...(description === undefined ? {} : { description }),
+      owner: (owner as { data: CollectionOwner }).data,
+      items,
+    },
+  }
+}
 
 export type CollectionError =
   | { code: 'too_few_items'; min: number }
@@ -88,9 +248,9 @@ export function parseCollection(
     }
   }
 
-  const parsed = collectionSchema.safeParse(raw)
-  if (!parsed.success) {
-    const first = parsed.error.issues[0]
+  const parsed = validateCollection(raw)
+  if ('issues' in parsed) {
+    const first = parsed.issues[0]
     return {
       ok: false,
       error: {

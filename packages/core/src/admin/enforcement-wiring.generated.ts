@@ -4,8 +4,8 @@
  * For each control the compliance checklist can report, whether the export that enforces it is
  * imported by any production file outside the module that owns it. `wired: false` means the policy
  * can be stored and nothing reads it on a request path, so the checklist says partial rather than
- * on. Regenerate with `npx tsx scripts/enforcement-wiring.mjs`; a test fails when this file is
- * stale.
+ * on. Regenerate with `npx tsx scripts/enforcement-wiring.mjs`; `apps/web/tests/compliance-panel-module.test.ts`
+ * recomputes it and fails when this file is stale.
  */
 export interface EnforcementWiring {
   /** The checklist item this row answers for. */

@@ -6,13 +6,14 @@
  * automations only does not reach decks at all. A session is unchanged: the owner's session holds
  * `*`, and a member is refused here as before (this route has no per-workspace seat to check).
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { getDeckSummaries } from '@learning-hub/db/repos/stats'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
 const createDeckSchema = z.object({
   name: z.string().trim().min(1, 'name required'),
@@ -33,15 +34,25 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createDeckSchema)
   const name = body.name
-  const [existing] = await db.select().from(decks).where(eq(decks.name, name)).limit(1)
-  if (existing)
-    return Response.json({ error: 'deck name already exists', deck: existing }, { status: 409 })
+  // Names are unique inside a workspace, not across the install, and a conflict is answered without
+  // reading the other row back: the caller learns that the name is taken and nothing else.
+  const [existing] = await db
+    .select({ id: decks.id })
+    .from(decks)
+    .where(and(eq(decks.name, name), sameDeckWorkspace(principal.workspaceId)))
+    .limit(1)
+  if (existing) return Response.json({ error: 'deck name already exists', name }, { status: 409 })
   const [deck] = await db
     .insert(decks)
-    .values({ name, description: body.description ?? null, emoji: body.emoji ?? '📚' })
+    .values({
+      workspaceId: principal.workspaceId,
+      name,
+      description: body.description ?? null,
+      emoji: body.emoji ?? '📚',
+    })
     .returning()
   return Response.json({ ok: true, deck }, { status: 201 })
 })

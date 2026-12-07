@@ -191,10 +191,20 @@ const BOX_TONE = [
 /** Leitner box chip: the box number, tinted by maturity. */
 function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
   const t = useT()
+  // Five literal calls, not `t(`l7.decks.box.${box}`)`: a template is invisible to the lane-subset
+  // generator, which then drops the key and paints the raw dotted key in the chip's tooltip. A
+  // Record rather than an array so `labels[box]` is a string and not `string | undefined`.
+  const labels: Record<1 | 2 | 3 | 4 | 5, string> = {
+    1: t('l7.decks.box.1'),
+    2: t('l7.decks.box.2'),
+    3: t('l7.decks.box.3'),
+    4: t('l7.decks.box.4'),
+    5: t('l7.decks.box.5'),
+  }
   return (
     <span
       className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${BOX_TONE[box - 1]}`}
-      title={t('l7.decks.box.chipTitle', { box, label: t(`l7.decks.box.${box}`) })}
+      title={t('l7.decks.box.chipTitle', { box, label: labels[box] })}
     >
       {box}
     </span>
@@ -259,7 +269,7 @@ export default function DecksPage() {
       }
       setTimeout(() => setShareNote(null), 6000)
     },
-    onError: (err) => {
+    onError: () => {
       setShareNote(t('l7.decks.exportFailed'))
       setTimeout(() => setShareNote(null), 6000)
     },

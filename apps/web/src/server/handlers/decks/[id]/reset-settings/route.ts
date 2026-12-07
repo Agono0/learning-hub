@@ -21,6 +21,7 @@ import { deckSettingsUndos, decks } from '@learning-hub/db/schema/01-content'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const UNDO_WINDOW_MS = 10 * 60 * 1000
 
@@ -31,10 +32,11 @@ const parseId = (raw: string) => {
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // Access: the owner principal, first, before the deck is even looked up.
-  await requirePrincipal(req, { capability: 'content.create' })
+  const principal = await requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
+  requireDeckInWorkspace(deckId, principal.workspaceId)
 
   const deck = db.select().from(decks).where(eq(decks.id, deckId)).get()
   if (!deck) return Response.json({ error: 'not found' }, { status: 404 })
@@ -89,10 +91,11 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
 
 /** The newest reset's previous values, or nothing when the window has passed. */
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req, { capability: 'content.read' })
+  const principal = await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
+  requireDeckInWorkspace(deckId, principal.workspaceId)
   const row = latestUndo(deckId)
   return Response.json({ undoable: row !== null })
 })

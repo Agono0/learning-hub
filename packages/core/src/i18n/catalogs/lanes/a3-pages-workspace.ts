@@ -74,4 +74,5 @@ export const en: Record<string, string> = {
   'pagesWs.tree.collapse': 'Collapse',
   'pagesWs.tree.empty': 'No pages yet. Create one to begin.',
   'pagesWs.tree.noMatches': 'No matching pages.',
+  'a3.pages.printNothing': 'No page is selected, so there is nothing to print.',
 }

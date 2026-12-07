@@ -26,8 +26,10 @@ export const POST = withRoute(async (req: Request) => {
   // challenge whose session row is gone has nothing to act on, and an unknown id keeps
   // `resolveRegionChallenge`'s own answer so the route is not a probe for which ids exist.
   const challenge = getRegionChallenge(body.challengeId)
-  if (challenge && requireSessionOwner(principal, challenge.sessionId) === null) {
-    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
-  }
+  // `requireSessionOwner` throws when the session exists and belongs to someone else, and returns null
+  // when there is no such session row at all. A challenge whose session row is gone is left to
+  // `resolveRegionChallenge`'s own answer, as the comment above says: refusing it here would turn a
+  // missing row into a 403 and make the route a probe for which challenges exist.
+  if (challenge) requireSessionOwner(principal, challenge.sessionId)
   return Response.json(resolveRegionChallenge(body))
 })

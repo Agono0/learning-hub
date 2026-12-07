@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l13b_reminders_catchup } from '@learning-hub/core/i18n/catalogs/lanes/l13b-reminders-catchup'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l13b-reminders-catchup': en_l13b_reminders_catchup,
+  'failure-what': en_failure_what,
 })

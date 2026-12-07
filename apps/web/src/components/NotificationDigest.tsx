@@ -22,6 +22,7 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '@/ui/lane-catalogs/subsets/src-components--l4c-collab'
 
 /**
@@ -134,6 +135,13 @@ export function DigestPanel({
         {on && status?.held ? <Badge tone="warning">{t('notif.digest.held')}</Badge> : null}
       </div>
       <p className="text-sm text-tertiary">{t('notif.digest.description')}</p>
+      {statusQ.isError ? (
+        <LocalizedLoadFailure
+          error={statusQ.error}
+          what={t('failure.what.digestStatus')}
+          onRetry={() => void statusQ.refetch()}
+        />
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <SelectField
@@ -174,7 +182,7 @@ export function DigestPanel({
           </Button>
         ) : null}
       </div>
-      {on ? (
+      {on && !statusQ.isError ? (
         <div className="space-y-1" role="status" aria-live="polite">
           <p className="text-xs text-tertiary">
             {status?.nextAt
@@ -192,7 +200,7 @@ export function DigestPanel({
           ) : null}
         </div>
       ) : null}
-      {on ? (
+      {on && !statusQ.isError ? (
         status?.preview ? (
           <div className="rounded-xl bg-surface-sunken p-3">
             <p className="mb-1 text-xs font-medium text-secondary">

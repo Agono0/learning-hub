@@ -23,20 +23,35 @@
  *   node scripts/gen-lane-catalogs.mjs --check  # exit 1 when stale
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// LH_GATE_ROOT lets a test point this generator at a scratch tree.
+const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 const dir = join(root, 'packages/core/src/i18n/catalogs/lanes')
 const REGISTRY = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
 
-const lanes = readdirSync(dir)
-  .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts'))
-  .map((f) => f.slice(0, -3))
-  .filter((n) => !REGISTRY.has(n))
-  .sort()
-if (lanes.length === 0) throw new Error('no lane files found')
+// Exit 2 is this repo's could-not-run contract: nothing was compared, so this is not a verdict on
+// the tree. An unreadable directory or an empty scan used to throw and exit 1 with a stack, which
+// land-ready could only read as a crash by its shape rather than by the generator saying so.
+let lanes
+try {
+  lanes = readdirSync(dir)
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts'))
+    .map((f) => f.slice(0, -3))
+    .filter((n) => !REGISTRY.has(n))
+    .sort()
+} catch (error) {
+  console.error(
+    `${relative(root, dir)} could not be read (${error.code ?? error.message}); nothing was compared`,
+  )
+  process.exit(2)
+}
+if (lanes.length === 0) {
+  console.error(`no lane files in ${relative(root, dir)}; nothing was compared`)
+  process.exit(2)
+}
 
 const id = (lane, locale) => `${locale}_${lane.replace(/[^a-zA-Z0-9]/g, '_')}`
 const arFrom = (lane) => (existsSync(join(dir, `${lane}.ar.ts`)) ? `${lane}.ar` : lane)

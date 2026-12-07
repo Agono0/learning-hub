@@ -15,11 +15,12 @@ let R: Route
 let sourceId = 0
 let owner: TestOwner
 let foreignKey = ''
+let dbm: typeof import('@learning-hub/db')
 
 beforeAll(async () => {
   R = await import('@/server/handlers/reader/highlights/route')
   ownerHeaders()
-  const dbm = await import('@learning-hub/db')
+  dbm = await import('@learning-hub/db')
   owner = await makeTestOwner()
   sourceId = dbm.createSource({ title: 'Reading', content: block }).id
   const workspaceId = dbm.createWorkspace({
@@ -110,9 +111,12 @@ describe('highlights remain bound to the source workspace', () => {
     expect(patch.status).toBe(404)
     expect(((await patch.json()) as { code?: string }).code).toBe('not_found')
 
+    // A key cannot hold `content.delete` at all - no scope carries it - so the key's refusal here is
+    // its own missing capability, not the row's answer. That is not an existence leak: it says
+    // nothing about whether the source exists.
     const deletion = await R.DELETE(body('DELETE', { key: 'scope-check' }, foreignHeaders()))
-    expect(deletion.status).toBe(404)
-    expect(((await deletion.json()) as { code?: string }).code).toBe('not_found')
+    expect(deletion.status).toBe(403)
+    expect(((await deletion.json()) as { code?: string }).code).toBe('capability_missing')
 
     const ownerView = await readList()
     expect(ownerView.highlights.find((item) => item.key === 'scope-check')).toMatchObject({
@@ -123,6 +127,13 @@ describe('highlights remain bound to the source workspace', () => {
 })
 
 describe('highlights', () => {
+  // The block gets a source of its own, created once: its cases build on each other in order (the
+  // merge case extends the highlight the create case made), and the earlier block's highlight in the
+  // shared source used to land in the list and in the merge target.
+  beforeAll(() => {
+    sourceId = dbm.createSource({ title: 'Reading', content: block }).id
+  })
+
   it('creates one and lists it back', async () => {
     const res = await R.POST(body('POST', create('h1', 0, 7, { note: 'first' })))
     expect(res.status).toBe(201)

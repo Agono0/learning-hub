@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Every committed baseline file has to say what it counts and what measures it (#5213).
+ * Every committed baseline file has to say what it counts, what measured it, and how a check
+ * compares it (#5213).
  *
  * A baseline is a number a gate compares against. When the number cannot be traced to a quantity and
  * a measurement, nothing can tell a live baseline from a stale one, and the gate passes for the wrong
@@ -8,12 +9,27 @@
  * merged baseline), #5736 (a route-bytes baseline 35 hours and 334,545 KB out of date), and #4932
  * (a generated file counted by nobody).
  *
- * The registry is `scripts/baseline-quantities.json`: one entry per baseline file, naming the
- * quantity, its unit, the number of units recorded, the shape of the file, and the script or test
- * that produces it. This check enforces four things, each of which can fail:
+ * The registry is `scripts/baseline-quantities.json`, and every file in the tree whose name says
+ * baseline has to be in one of its three parts. Silence is the one thing this check does not accept:
  *
- *   1. every `scripts/*baseline*.json` on disk has an entry, and every entry's file exists
- *   2. the entry names a quantity and a unit, both non-empty
+ *   baselines     one entry per record - the quantity, its unit, the units the file holds, the shape
+ *                 of the file, the script or test that measures it, the command that re-measures it,
+ *                 the date the number was measured, and `compared`, which says how a check uses the
+ *                 record: `per-entry` (each entry against a fresh measurement), `aggregate` (one
+ *                 total or one ceiling per category), `both`, or `zero-tolerance` (an empty record
+ *                 that a check fails on any finding against).
+ *   unstated      a baseline that cannot state a quantity, with the reason and the issue holding it.
+ *                 Printed on every run and counted in the summary, never folded into a pass: a
+ *                 reader sees it, which is the whole point of naming it instead of leaving it silent.
+ *   notARatchet   a file whose name says baseline and which is not one - a migration, a vendored
+ *                 fixture, the program that writes a baseline. Listed with the reason so the next
+ *                 reader does not have to work it out again.
+ *
+ * The check enforces six things, each of which can fail:
+ *
+ *   1. every baseline file in the tree is registered, unstated, or named as not a ratchet, and every
+ *      one of those entries still names a file that exists
+ *   2. the entry names a quantity and a unit, both non-empty, and a `compared` this check knows
  *   3. `count` equals the number of units actually in the file, so an edited baseline that did not
  *      update its registry entry fails here rather than quietly moving a gate
  *   4. `measuredBy` is a path that exists
@@ -25,6 +41,10 @@
  *      The age in days is printed, because a number nobody re-measured is not wrong, it is
  *      unverified, and that is a different and faster diagnosis than "this baseline is wrong"
  *      (#5213).
+ *   6. where an entry records an `aggregate` - the total a map of rows adds up to - the sum of the
+ *      rows in the file is that number. This is the half of #5213 that per-entry checks cannot see:
+ *      294 rows can each sit under their own budget while the total they add up to describes a tree
+ *      that is not this one (route-bytes recorded 608,055,597 B against 336,332,446 B measured).
  *
  * It is deliberately not a style check: it cannot judge whether a quantity is the right one. It can
  * only refuse a baseline that will not say.
@@ -50,7 +70,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 // `LH_BASELINE_ROOT` lets the test run this script against a fixture tree, so the write path - the
 // one that records numbers - has cases of its own instead of being exercised only on the real tree.
@@ -58,39 +78,145 @@ const root = process.env.LH_BASELINE_ROOT
   ? resolve(process.env.LH_BASELINE_ROOT)
   : dirname(dirname(fileURLToPath(import.meta.url)))
 const REGISTRY = join(root, 'scripts/baseline-quantities.json')
+const REGISTRY_NAME = 'scripts/baseline-quantities.json'
+
+/**
+ * Directories the walk does not enter. Every one holds installed packages, build output, or a
+ * coverage report: a file named baseline in there was written by a tool this run, not by a person.
+ */
+const SKIP = new Set([
+  '.cache',
+  '.git',
+  '.next',
+  '.turbo',
+  '.unit-c8',
+  '.vercel',
+  '.worker7',
+  'coverage',
+  'dist',
+  'node_modules',
+  'out',
+])
+
+/**
+ * Directories whose path, not whose name, is build output: the Rust target tree and the Tauri
+ * project it generates are full of files a build wrote, and the vendored directory under
+ * `apps/web/public` is third-party code. A baseline in any of them would be an artefact of this
+ * run, not a record a person reviews.
+ */
+const SKIP_PATHS = new Set([
+  'apps/native/src-tauri/gen',
+  'apps/native/src-tauri/target',
+  'apps/web/public/vendor',
+])
+
+/** A file this check reads: its name says baseline and its extension says data, not a picture. */
+const NAMED_BASELINE = /baseline/i
+const DATA_FILE = /\.(json|ts|cjs|md)$/i
+
+/** Every baseline-shaped file under `dir`, relative to the root, sorted. */
+function discover(dir, found = []) {
+  let entries = []
+  try {
+    entries = readdirSync(dir, { withFileTypes: true })
+  } catch {
+    return found
+  }
+  for (const entry of entries) {
+    if (SKIP.has(entry.name)) continue
+    const path = join(dir, entry.name)
+    const relativePath = relative(root, path).split('\\').join('/')
+    if (entry.isDirectory() && SKIP_PATHS.has(relativePath)) continue
+    if (entry.isDirectory()) discover(path, found)
+    else if (NAMED_BASELINE.test(entry.name) && DATA_FILE.test(entry.name)) {
+      const file = relative(root, path).split('\\').join('/')
+      if (file !== REGISTRY_NAME) found.push(file)
+    }
+  }
+  return found.sort()
+}
+
+/**
+ * How a check compares the record with a fresh measurement. The registry has to pick one, because
+ * "recorded" and "compared" are different states: `recorded-only` is a number that states what it
+ * measured and that nothing re-measures any more, and it needs a `whyUncompared` beside it.
+ */
+const COMPARED = new Set(['per-entry', 'aggregate', 'both', 'zero-tolerance', 'recorded-only'])
+
 /** Metadata keys that are not units. Anything else in a map-shaped baseline counts as one unit. */
 const META = new Set([
-  'note',
+  '_why',
+  'acceptedFiles',
+  'acceptedFilesWhat',
+  'byShape',
   'ceiling',
   'ceilingRule',
+  'command',
+  'esbuild',
+  'filesWithFindings',
+  'generatedAt',
+  'literalOnlyLanes',
+  'literalOnlyLanesNote',
   'measured',
   'measuredAt',
   'measuredBy',
-  'generatedAt',
+  'measuredOn',
+  'multiMounted',
+  'note',
+  'occurrences',
+  'quantity',
+  'reasons',
+  'recordedAt',
   'schemaVersion',
   'scope',
-  'command',
-  '_why',
-  'byShape',
-  'filesWithFindings',
-  'literalOnlyLanes',
-  'literalOnlyLanesNote',
-  'occurrences',
-  'reasons',
-  'unreachable',
-  'multiMounted',
+  'shape',
   'testFacing',
   'testFacingWhat',
-  'acceptedFiles',
-  'acceptedFilesWhat',
-  'esbuild',
+  'unreachable',
+  'unit',
   'unitNote',
 ])
 
-const units = (data, shape) => {
-  switch (shape) {
+/** A dotted path into a loaded record. `''` is the record itself. */
+const at = (value, path) =>
+  path
+    ? path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), value)
+    : value
+
+const countKeys = (object) =>
+  object && typeof object === 'object'
+    ? Object.keys(object).filter((k) => !META.has(k)).length
+    : null
+
+/**
+ * The units a file holds, by the shape the registry says it has. A shape that does not read the
+ * file returns null, which is a finding: the registry is describing a different file.
+ */
+function units(data, entry) {
+  const path = entry.path
+  switch (entry.shape) {
     case 'array':
       return Array.isArray(data) ? data.length : null
+    case 'map':
+      return countKeys(at(data, path))
+    case 'number': {
+      const value = at(data, path ?? 'value')
+      return typeof value === 'number' ? value : null
+    }
+    case 'groups': {
+      const groups = at(data, path ?? 'entries')
+      if (!groups || typeof groups !== 'object' || Array.isArray(groups)) return null
+      return Object.values(groups).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0)
+    }
+    case 'ts-export': {
+      if (entry.countFrom === 'keys') return countKeys(data)
+      if (entry.countFrom === 'keysOf') return countKeys(at(data, entry.path))
+      if (entry.countFrom === 'value') {
+        const value = at(data, entry.path)
+        return typeof value === 'number' ? value : null
+      }
+      return null
+    }
     case 'entries':
     case 'routes':
     case 'accepted':
@@ -99,19 +225,41 @@ const units = (data, shape) => {
     case 'files':
     case 'keys':
     case 'missing':
-    case 'mutating':
+    case 'mutating': {
       if (Array.isArray(data)) return data.length
-      if (!data || typeof data[shape] !== 'object' || data[shape] === null) return null
-      return Array.isArray(data[shape])
-        ? data[shape].length
-        : Object.keys(data[shape]).filter((k) => !META.has(k)).length
-    case 'map':
-      return data && typeof data === 'object' && !Array.isArray(data)
-        ? Object.keys(data).filter((k) => !META.has(k)).length
-        : null
+      const value = at(data, path ?? entry.shape)
+      if (!value || typeof value !== 'object') return null
+      return Array.isArray(value) ? value.length : countKeys(value)
+    }
     default:
       return null
   }
+}
+
+/** The total a recorded map of rows adds up to, for an entry that records one. */
+function aggregateOf(data, entry) {
+  const rows = at(data, entry.aggregate.path)
+  if (!rows || typeof rows !== 'object' || Array.isArray(rows)) return null
+  const numbers = Object.values(rows).filter((v) => typeof v === 'number')
+  // An empty map is a zero, not a shape this cannot read: a baseline that records no rows records
+  // a total of nothing, and saying so is the difference between "measured zero" and "never measured".
+  return numbers.reduce((a, b) => a + b, 0)
+}
+
+/**
+ * The record a file holds: parsed JSON, or the export a TypeScript baseline writes its counts into.
+ * A `.ts` baseline is imported rather than parsed, because the number lives in the module and a
+ * regex over source is a second, worse implementation of the same read.
+ */
+async function load(file, entry) {
+  const path = join(root, file)
+  if (entry.shape === 'ts-export') {
+    const module = await import(pathToFileURL(path).href)
+    const value = module[entry.export]
+    if (value === undefined) throw new Error(`no export named ${entry.export}`)
+    return value
+  }
+  return JSON.parse(readFileSync(path, 'utf8'))
 }
 
 /** The day a number was measured, and today, both as `YYYY-MM-DD` in the same clock. */
@@ -127,57 +275,96 @@ const daysSince = (day) => {
 
 const doc = JSON.parse(readFileSync(REGISTRY, 'utf8'))
 const registry = doc.baselines ?? {}
-const onDisk = readdirSync(join(root, 'scripts'))
-  .filter(
-    (name) =>
-      name.endsWith('.json') && /baseline/i.test(name) && name !== 'baseline-quantities.json',
-  )
-  .map((name) => `scripts/${name}`)
+const unstated = doc.unstated ?? {}
+const notARatchet = doc.notARatchet ?? {}
+const onDisk = discover(root)
+const known = new Set([
+  ...Object.keys(registry),
+  ...Object.keys(unstated),
+  ...Object.keys(notARatchet),
+])
 
 const findings = []
 /** Rules that could not look: named, counted, and never a pass. */
 const unrunnable = []
+
 for (const file of onDisk) {
-  if (!registry[file])
-    findings.push(
-      `${file}: no entry in scripts/baseline-quantities.json - a baseline that does not say what it counts cannot be told from a stale one`,
-    )
+  if (known.has(file)) continue
+  findings.push(
+    `${file}: no entry in scripts/baseline-quantities.json - a baseline that does not say what it counts cannot be told from a stale one, and one that cannot say is named in "unstated" with the reason`,
+  )
 }
+for (const file of known) {
+  if (onDisk.includes(file)) continue
+  findings.push(`${file}: registered but not in the tree - remove the entry or restore the file`)
+}
+for (const [file, entry] of Object.entries({ ...unstated, ...notARatchet })) {
+  if (!entry.reason || typeof entry.reason !== 'string' || entry.reason.trim() === '')
+    findings.push(`${file}: named in the registry with no reason`)
+  if (!existsSync(join(root, file))) continue
+  if (entry.quantity !== undefined)
+    findings.push(`${file}: is in "unstated" or "notARatchet" and carries a quantity - register it`)
+}
+
+const ages = []
 for (const [file, entry] of Object.entries(registry)) {
   const path = join(root, file)
-  if (!existsSync(path)) {
-    findings.push(`${file}: registered but not in the tree - remove the entry or restore the file`)
-    continue
-  }
+  if (!existsSync(path)) continue
   if (!entry.quantity || typeof entry.quantity !== 'string') findings.push(`${file}: no quantity`)
   if (!entry.unit || typeof entry.unit !== 'string') findings.push(`${file}: no unit`)
+  if (!COMPARED.has(entry.compared))
+    findings.push(
+      `${file}: compared must be one of ${[...COMPARED].join(', ')} - how a check uses the record is the half that tells a live baseline from a stale one`,
+    )
   if (!ISO_DAY.test(entry.measured ?? ''))
     findings.push(
       `${file}: measured must be the date the number was measured, as YYYY-MM-DD - a commit sha cannot outlive a rebase`,
     )
   else if (daysSince(entry.measured) < 0)
     findings.push(`${file}: measured ${entry.measured} is in the future`)
-  if (!entry.command || typeof entry.command !== 'string' || entry.command.trim() === '')
-    findings.push(
-      `${file}: no command - a number nobody can re-run cannot be re-measured, and a baseline that cannot be re-measured is a number someone typed`,
-    )
-  if (!entry.measuredBy) findings.push(`${file}: no measuredBy`)
-  else if (!existsSync(join(root, entry.measuredBy)))
-    findings.push(`${file}: measuredBy ${entry.measuredBy} does not exist`)
+  const recordedOnly = entry.compared === 'recorded-only'
+  if (recordedOnly) {
+    if (!entry.whyUncompared || typeof entry.whyUncompared !== 'string')
+      findings.push(
+        `${file}: compared "recorded-only" needs a whyUncompared - a record nothing compares is a finding, and it is only acceptable when the reason is written down`,
+      )
+  } else {
+    if (!entry.command || typeof entry.command !== 'string' || entry.command.trim() === '')
+      findings.push(
+        `${file}: no command - a number nobody can re-run cannot be re-measured, and a baseline that cannot be re-measured is a number someone typed`,
+      )
+    if (!entry.measuredBy) findings.push(`${file}: no measuredBy`)
+    else if (!existsSync(join(root, entry.measuredBy)))
+      findings.push(`${file}: measuredBy ${entry.measuredBy} does not exist`)
+  }
   let data
   try {
-    data = JSON.parse(readFileSync(path, 'utf8'))
+    data = await load(file, entry)
   } catch (error) {
-    findings.push(`${file}: not JSON (${error.message})`)
+    findings.push(`${file}: cannot be read as ${entry.shape} (${error.message})`)
     continue
   }
-  const actual = units(data, entry.shape)
+  const actual = units(data, entry)
   if (actual === null)
     findings.push(
       `${file}: shape "${entry.shape}" does not read this file - fix the registry entry`,
     )
   else if (actual !== entry.count)
     findings.push(`${file}: registry says ${entry.count} ${entry.unit}, the file holds ${actual}`)
+  if (entry.aggregate) {
+    const total = aggregateOf(data, entry)
+    if (total === null)
+      findings.push(
+        `${file}: aggregate path "${entry.aggregate.path}" is not a map of numbers - fix the registry entry`,
+      )
+    else if (typeof entry.aggregate.recorded !== 'number')
+      findings.push(`${file}: aggregate has no recorded total`)
+    else if (total !== entry.aggregate.recorded)
+      findings.push(
+        `${file}: aggregate records ${entry.aggregate.recorded} ${entry.aggregate.unit ?? 'units'}, the rows add up to ${total} - a total that no longer describes the file is the failure this entry exists to catch (#5213)`,
+      )
+  }
+  ages.push({ file, age: daysSince(entry.measured ?? '') })
 }
 
 /** Entries a person says they re-measured today, named by `--restamp=<baseline file>`. */
@@ -200,6 +387,7 @@ if (process.argv.includes('--write') || restamp.length) {
     (f) =>
       f.includes('no entry in scripts/baseline-quantities.json') ||
       f.includes('no measuredBy') ||
+      f.includes('no command') ||
       f.includes('does not exist'),
   )
   if (structural.length) {
@@ -216,16 +404,17 @@ if (process.argv.includes('--write') || restamp.length) {
     if (!existsSync(path)) continue
     let data
     try {
-      data = JSON.parse(readFileSync(path, 'utf8'))
+      data = await load(file, entry)
     } catch {
-      console.log(`${file}: not JSON, left alone`)
+      console.log(`${file}: not readable as ${entry.shape}, left alone`)
       continue
     }
-    const actual = units(data, entry.shape)
+    const actual = units(data, entry)
     if (actual === null) {
       console.log(`${file}: shape "${entry.shape}" does not read this file, left alone`)
       continue
     }
+    if (entry.compared === 'recorded-only') continue
     if (!entry.command || typeof entry.command !== 'string' || entry.command.trim() === '') {
       unrunnable.push(
         `${file}: COULD-NOT-RUN - no command, so refreshing the number here would record a measurement nobody can re-run`,
@@ -250,7 +439,9 @@ if (process.argv.includes('--write') || restamp.length) {
   const refused = unrunnable.slice(couldNotRunBeforeWrite)
   if (refused.length) {
     for (const u of refused) console.log(u)
-    console.log(`baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written`)
+    console.log(
+      `baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written`,
+    )
     process.exit(1)
   }
   if (!changed.length) {
@@ -265,29 +456,36 @@ if (process.argv.includes('--write') || restamp.length) {
   process.exit(0)
 }
 
-const ages = Object.entries(registry)
-  .map(([file, entry]) => ({ file, age: daysSince(entry.measured ?? '') }))
-  .filter((a) => a.age !== null)
-  .sort((a, b) => b.age - a.age)
+const byFile = new Map(ages.map((a) => [a.file, a.age]))
 if (process.argv.includes('--list')) {
-  const byFile = new Map(ages.map((a) => [a.file, a.age]))
   for (const [file, entry] of Object.entries(registry)) {
     const age = byFile.get(file)
     const behind = age === undefined ? 'age unknown' : `${String(age).padStart(5)} days old`
+    const total = entry.aggregate ? `  [${entry.aggregate.recorded} ${entry.aggregate.unit}]` : ''
     console.log(
-      `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  ${behind}  <- ${entry.measuredBy}`,
+      `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  ${behind}  ${entry.compared}${total}  <- ${entry.measuredBy ?? 'nothing measures it'}`,
     )
   }
+  for (const [file, entry] of Object.entries(unstated))
+    console.log(`      unstated     ${file}  ${entry.reason}`)
+  for (const [file, entry] of Object.entries(notARatchet))
+    console.log(`   not a ratchet   ${file}  ${entry.reason}`)
 }
+for (const [file, entry] of Object.entries(unstated))
+  console.log(
+    `unstated: ${file} - ${entry.reason}${entry.trackedIn ? ` (#${entry.trackedIn})` : ''}`,
+  )
+for (const [file, entry] of Object.entries(registry))
+  if (entry.compared === 'recorded-only')
+    console.log(`not compared: ${file} - ${entry.whyUncompared ?? 'no reason recorded'}`)
 for (const f of findings) console.log(f)
 for (const u of unrunnable) console.log(u)
-if (ages.length) {
-  const oldest = ages[0]
+const dated = ages.filter((a) => a.age !== null).sort((a, b) => b.age - a.age)
+if (dated.length)
   console.log(
-    `baseline age: oldest ${oldest.age} day(s) since measurement (${oldest.file}), median ${ages[Math.floor(ages.length / 2)].age} of ${ages.length} known`,
+    `baseline age: oldest ${dated[0].age} day(s) since measurement (${dated[0].file}), median ${dated[Math.floor(dated.length / 2)].age} of ${dated.length} known`,
   )
-}
 console.log(
-  `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
+  `baseline quantities: ${onDisk.length} baseline file(s) in the tree, ${Object.keys(registry).length} registered, ${Object.keys(unstated).length} unstated, ${Object.keys(notARatchet).length} not a ratchet, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
 )
 process.exit(findings.length || unrunnable.length ? 1 : 0)

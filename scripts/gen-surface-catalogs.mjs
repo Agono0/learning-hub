@@ -42,7 +42,8 @@ import './lib/ts-extensionless.mjs'
 const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
 import { templateKeyStem } from './lib/i18n-key-args.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// LH_GATE_ROOT lets a test point this generator at a scratch tree.
+const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps/web')
 const OUT = join(WEB, 'src/ui/lane-catalogs/subsets')
 const ROOTS = [join(WEB, 'app'), join(WEB, 'src')]
@@ -76,7 +77,15 @@ for (const file of files) {
   if (!m) continue
   surfaces.set(dirname(file), [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]))
 }
-if (surfaces.size === 0) throw new Error('no surface manifests found')
+// Exit 2 is this repo's could-not-run contract: nothing was compared, so this is not a verdict on
+// the tree. A throw here would exit 1 with a stack, which land-ready would have to read as a crash
+// by its shape rather than by the generator saying so.
+if (surfaces.size === 0) {
+  console.error(
+    `no surface manifests found under ${ROOTS.filter(existsSync).map((r) => relative(root, r)).join(', ') || '(none of the roots exist)'}; nothing was compared`,
+  )
+  process.exit(2)
+}
 
 const owner = (file) => {
   for (let d = dirname(file); ; d = dirname(d)) {

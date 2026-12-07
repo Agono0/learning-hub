@@ -18,14 +18,23 @@
  * died with it. `db/client` and `db/schema` are the two modules this reader uses: the same program
  * is 579 MB, 1733 files, and completes. The runtime module graph is identical, because the
  * package's own `exports` map serves both specifiers from `src/`.
+ *
+ * The two lazy imports below name subpaths for the same reason, and this paragraph is here because
+ * the first version of them did not. A dynamic `import('@learning-hub/db')` is followed by TypeScript
+ * and by every bundler exactly like a static one, so the package root put the whole db type graph
+ * into the closure of this 60-line module: 3249 files and 20 MB of source, inherited by every AI
+ * route, because `apps/web/src/lib/ai.ts` registers this store at module load. The feynman grade
+ * handler's own typecheck was killed at 1756 MB because of it. With `db/client` and `db/schema` the
+ * same module is 671 files / 2192 KB, `@/lib/ai` is 1127 / 7491, and that handler is 1145 / 7715.
+ * A dynamic import defers loading at runtime; it does not keep a graph out of a typecheck.
  */
 import type { AISettings } from '../types'
 
 /** Reads the single user_settings row. The db package is loaded here, lazily, and only here. */
 export function createDbAISettingsStore(): () => Promise<AISettings | null> {
   return async (): Promise<AISettings | null> => {
-    const { db } = await import('@learning-hub/db')
-    const { userSettings } = await import('@learning-hub/db')
+    const { db } = await import('@learning-hub/db/client')
+    const { userSettings } = await import('@learning-hub/db/schema')
     const [row] = await db.select().from(userSettings).limit(1)
     if (!row) return null
     let headers: Record<string, string> | undefined

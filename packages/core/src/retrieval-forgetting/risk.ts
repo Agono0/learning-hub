@@ -10,6 +10,7 @@
 import { calculateRetrievability } from '../fsrs'
 import { RIF_DEFAULTS, clamp01, type RifBand, type RifCard, type RifReview } from './cues'
 import type { RifCluster } from './clusters'
+import { isCorrectGrade } from '../grades'
 
 export interface RifMemberRisk {
   cardId: number
@@ -58,7 +59,7 @@ export function practiceCounts(
     if (!Number.isFinite(t) || t < since || t > now.getTime()) continue
     const cur = out.get(r.cardId) ?? { successes: 0, reviews: 0 }
     cur.reviews += 1
-    if (r.rating >= 3) cur.successes += 1
+    if (isCorrectGrade(r.rating)) cur.successes += 1
     out.set(r.cardId, cur)
   }
   return out

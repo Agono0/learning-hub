@@ -9,23 +9,20 @@
  *   2. 'apkg_export': package-based offline exchange
  *   3. 'mirror_readonly': passive sync importing cards & schedules without mutating Anki
  */
-import { z } from 'zod'
+export type AnkiSyncMode = 'live_loopback' | 'apkg_export' | 'mirror_readonly'
 
-export const ankiSyncModeSchema = z.enum(['live_loopback', 'apkg_export', 'mirror_readonly'])
-export type AnkiSyncMode = z.infer<typeof ankiSyncModeSchema>
+/** A request to AnkiConnect. `version` is 6 in every builder. */
+export interface AnkiConnectRequest {
+  action: string
+  version: number
+  params?: Record<string, unknown>
+}
 
-export const ankiConnectRequestSchema = z.object({
-  action: z.string(),
-  version: z.number().default(6),
-  params: z.record(z.string(), z.unknown()).optional(),
-})
-export type AnkiConnectRequest = z.infer<typeof ankiConnectRequestSchema>
-
-export const ankiConnectResponseSchema = z.object({
-  result: z.unknown(),
-  error: z.string().nullable(),
-})
-export type AnkiConnectResponse = z.infer<typeof ankiConnectResponseSchema>
+/** An AnkiConnect reply: `error` is null when the call succeeded. */
+export interface AnkiConnectResponse {
+  result: unknown
+  error: string | null
+}
 
 export interface AnkiNotePayload {
   deckName: string

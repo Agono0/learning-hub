@@ -32,6 +32,19 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
 const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
+/**
+ * Screens whose copy is not a lane pair: a module in `packages/core` that carries the English and
+ * the Arabic for one screen side by side, because the screen has to render words before a catalog
+ * chunk can load (the crash screen is the case that forced it, `app/global-error.tsx`).
+ *
+ * A lane is found by its two files in the folder above; a module like this is invisible to that
+ * walk, so its Arabic was checked by nothing but its own field-by-field parity helper. That helper
+ * only catches a missing field, never a wrong word. Listing the module here puts its Arabic under
+ * the same rules as every lane value: no English prose in the Arabic, no number written into the
+ * sentence.
+ */
+const SIDE_BY_SIDE = ['packages/core/src/crash-client/index.ts']
+
 const ARABIC = /[\u0600-\u06FF]/
 /**
  * A word of three or more characters starting with a letter of any script (the caller has already
@@ -307,7 +320,6 @@ export function isInputSyntax(value) {
   return text.split(/\s+/).every((token) => /^[A-Za-z_][\w.-]*:\S+$/.test(token))
 }
 
-
 /** A generated file name: Latin, a {placeholder} somewhere, and a file extension at the end. */
 export function isFileName(text) {
   return /\{/.test(text) && /^[\w{}.+-]+\.(json|csv|txt|md|pdf|zip|ics)$/.test(text)
@@ -404,6 +416,40 @@ export async function loadLanes(dir = LANES) {
   )
 }
 
+/** A side-by-side module's two locale maps, flattened to `key` and `key.subkey` for the rules. */
+function flattenCopy(value, prefix = '', out = {}) {
+  for (const [k, v] of Object.entries(value ?? {})) {
+    const key = prefix ? `${prefix}.${k}` : k
+    if (typeof v === 'string') out[key] = v
+    else if (v && typeof v === 'object') flattenCopy(v, key, out)
+  }
+  return out
+}
+
+/**
+ * The side-by-side modules as rows of the same shape `loadLanes` returns, so `collectFindings`,
+ * `comparedCount` and `unpairedKeys` treat them like any other pair. A module that does not export
+ * the shape it is listed for is a failure, not a skip: a source that silently contributes nothing
+ * would make this list a decoration.
+ */
+export async function loadSideBySide(files = SIDE_BY_SIDE, base = root) {
+  const rows = []
+  for (const rel of files) {
+    const mod = await import(pathToFileURL(join(base, rel)).href)
+    const copy = mod.CRASH_COPY
+    if (!copy?.en || !copy?.ar) {
+      throw new Error(`${rel}: expected a CRASH_COPY with en and ar maps, found none`)
+    }
+    rows.push({ file: rel, en: flattenCopy(copy.en), ar: flattenCopy(copy.ar) })
+  }
+  return rows
+}
+
+/** Every source this check compares: the lane pairs and the side-by-side modules. */
+export async function loadSources() {
+  return [...(await loadLanes()), ...(await loadSideBySide())]
+}
+
 /**
  * Keys an Arabic map holds that its lane's English map does not.
  *
@@ -436,7 +482,7 @@ export function comparedCount(lanes) {
 
 /** All findings, keyed `file:key`, value is the reason. */
 export async function collectFindings(lanes) {
-  const rows = lanes ?? (await loadLanes())
+  const rows = lanes ?? (await loadSources())
   const out = {}
   for (const lane of rows) {
     // The union of both maps: a key present in `en` with no Arabic value is a finding, and
@@ -472,7 +518,7 @@ export async function runCheck({ lanes, baseline, log = console.error } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const lanes = await loadLanes()
+  const lanes = await loadSources()
   const current = await collectFindings(lanes)
   const ids = Object.keys(current)
   const unpaired = unpairedKeys(lanes)
@@ -515,7 +561,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
   } else {
     const baseline = requireBaseline(BASELINE, 'baseline')
-    const lanes = await loadLanes()
+    const lanes = await loadSources()
     const values = lanes.reduce((n, l) => n + Object.keys(l.ar).length, 0)
     if (values === 0) {
       console.error(
@@ -542,7 +588,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-arabic-quality: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-arabic-quality: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

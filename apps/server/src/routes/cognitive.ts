@@ -10,47 +10,60 @@ import {
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { db } from '@learning-hub/db/client'
 import {
-  addConceptDagEdge,
-  db,
-  cards,
-  deriveMeasuredBehavior,
-  getConceptDag,
-  getConceptDagNode,
   getRevlogTrialRows,
   reconstructCorrectionTrials,
+} from '@learning-hub/db/repos/cognitive-trials'
+import { deriveMeasuredBehavior } from '@learning-hub/db/repos/difficulty-audit'
+import {
+  addConceptDagEdge,
+  getConceptDag,
+  getConceptDagNode,
   updateNodeMasteries,
   upsertConceptDagNode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/gkt'
+import { cards } from '@learning-hub/db/schema/01-content'
 import {
-  createGenerationLadder,
-  evaluateGenerationTrial,
-  evaluateFeynmanExplanation,
-  generationTierEnum,
-  generationTrialInputSchema,
-  feynmanEvaluationInputSchema,
-  buildTonightPlan,
+  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
+  evaluateComprehensiveCognitiveLoad,
+} from '@learning-hub/core/cognitive-load/index'
+import {
   auditDesirableDifficulty,
   auditInterleaving,
   auditSpacing,
   SELF_REPORT_PROMPTS,
-  sessionTelemetrySchema,
-  sleepProfileSchema,
-  toConsolidationCandidates,
-  fragilityScore,
-  buildPretestQuestion,
-  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
-  evaluateComprehensiveCognitiveLoad,
-  evaluateFlowState,
-  analyzeDualCoding,
-  pretestRelatedness,
-  selectPretestCandidates,
+} from '@learning-hub/core/difficulty-audit/index'
+import { analyzeDualCoding } from '@learning-hub/core/dualcoding/index'
+import {
+  evaluateFeynmanExplanation,
+  feynmanEvaluationInputSchema,
+} from '@learning-hub/core/feynman/index'
+import { sessionTelemetrySchema, evaluateFlowState } from '@learning-hub/core/flow/index'
+import {
+  createGenerationLadder,
+  evaluateGenerationTrial,
+  generationTierEnum,
+  generationTrialInputSchema,
+} from '@learning-hub/core/generation/index'
+import {
   propagateGktBelief,
   topologicalSortGkt,
   wouldIntroduceCycle,
   type GktEdge,
   type GktNode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/gkt/index'
+import {
+  buildPretestQuestion,
+  pretestRelatedness,
+  selectPretestCandidates,
+} from '@learning-hub/core/pretesting/index'
+import {
+  buildTonightPlan,
+  sleepProfileSchema,
+  toConsolidationCandidates,
+  fragilityScore,
+} from '@learning-hub/core/tmr/index'
 import {
   evaluateHypercorrection,
   evaluateMetacognitiveProfile,

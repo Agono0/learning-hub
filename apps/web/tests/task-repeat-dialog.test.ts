@@ -83,19 +83,19 @@ describe('validateRepeatDraft', () => {
     expect(validateRepeatDraft({ ...draftFromCfg(null, TODAY), interval: '12' }).interval).toBe('')
   })
 
-  it('requires day-key shapes and end ≥ start', () => {
+  it('requires day-key shapes and end ≥ start, as keys', () => {
     const bad = validateRepeatDraft({
       ...draftFromCfg(null, TODAY),
       startDate: 'Nov 22',
       endDate: '2026-13-01',
     })
-    expect(bad.startDate).toContain('YYYY-MM-DD')
+    expect(bad.startDate).toBe('taskspanels.repeat-err-start')
     const reversed = validateRepeatDraft({
       ...draftFromCfg(null, TODAY),
       startDate: '2026-11-22',
       endDate: '2026-11-01',
     })
-    expect(reversed.endDate).toContain('must not be before')
+    expect(reversed.endDate).toBe('taskspanels.repeat-err-end-order')
     const emptyEnd = validateRepeatDraft({ ...draftFromCfg(null, TODAY), endDate: '' })
     expect(emptyEnd.endDate).toBe('') // no end = open-ended rule
   })
@@ -114,7 +114,7 @@ describe('dialog rendering', () => {
     expect(html).toContain('Weekly review')
     expect(html).toContain('Cycle')
     expect(html).toContain('Skip dates')
-    expect(html).toContain('2026-12-25')
+    expect(html).toContain('Dec 25, 2026')
     expect(html).toContain('re-anchor')
   })
 

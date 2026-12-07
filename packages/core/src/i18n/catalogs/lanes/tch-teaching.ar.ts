@@ -16,6 +16,8 @@ export const ar: Record<string, string> = {
   'tch.course.layer': 'المساق',
   'tch.override.layer': 'التجاوز',
   'tch.default.layer': 'الافتراضي',
+  'tch.profile.mechanisms': 'ما يفعله، وحدّ كل منها',
+  'tch.profile.notYet': 'ما لم يُبنَ بعد، وما يحتاجه كل منها أولًا',
   'tch.mine.title': 'تكييفك لهذا المساق',
   'tch.mine.hint':
     'أنت وحدك من يضبطه، وأنت وحدك من يراه. وهو يتقدّم على اختيار المساق عند الاختلاف.',

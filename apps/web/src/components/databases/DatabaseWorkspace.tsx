@@ -1,7 +1,7 @@
 'use client'
 import { formatDate } from '@learning-hub/core/i18n/format-dates'
 import { useConfirm } from '@/components/ui/use-confirm'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   findDuplicates,
   loadViewConfig,
@@ -53,7 +53,8 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { previousOffset } from '@/components/cards/pager'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -78,6 +79,12 @@ export function DatabaseWorkspace() {
   const [offset, setOffset] = useState(0),
     [search, setSearch] = useState(''),
     [error, setError] = useState(''),
+    // Each read on this page keeps its own failure, so a retry re-runs the read that failed rather
+    // than the whole panel. `error` stays the write-failure line.
+    [templatesError, setTemplatesError] = useState<unknown>(null),
+    [workspacesError, setWorkspacesError] = useState<unknown>(null),
+    [collectionsError, setCollectionsError] = useState<unknown>(null),
+    [databaseError, setDatabaseError] = useState<unknown>(null),
     [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
   const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
@@ -121,26 +128,32 @@ export function DatabaseWorkspace() {
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
   }, [])
+  const readRuns = useRef({ templates: 0, workspaces: 0, collections: 0 })
+  const loadTemplates = useCallback(async () => {
+    const run = ++readRuns.current.templates
+    setPendingRow(null)
+    setRowTemplates([])
+    if (!id || !scope) return
+    try {
+      const { templates } = await databaseRequest<{ templates: RowTemplate[] }>(
+        `databases/${id}/row-templates`,
+        scope,
+      )
+      if (readRuns.current.templates !== run) return
+      setRowTemplates(templates)
+      setTemplatesError(null)
+    } catch (e) {
+      if (readRuns.current.templates === run) setTemplatesError(e)
+    }
+  }, [id, scope])
+
   useEffect(() => {
     // A write elsewhere in this panel bumps the local revision counter and this read is one of the
     // things it refreshes, so the counter is read here rather than listed as a dependency the
     // effect never uses. Same shape as the database read below.
     void revision
-    setPendingRow(null)
-    setRowTemplates([])
-    if (!id || !scope) return
-    let live = true
-    databaseRequest<{ templates: RowTemplate[] }>(`databases/${id}/row-templates`, scope)
-      .then(({ templates }) => {
-        if (live) setRowTemplates(templates)
-      })
-      .catch((e) => {
-        if (live) setError(loadFailureText(e, 'failure.what.databaseRows'))
-      })
-    return () => {
-      live = false
-    }
-  }, [id, scope, revision])
+    void loadTemplates()
+  }, [loadTemplates, revision])
   const sequence = useRef(0)
   useEffect(() => {
     setSelection({ ids: [], anchor: null })
@@ -152,29 +165,28 @@ export function DatabaseWorkspace() {
     window.addEventListener('keydown', clear)
     return () => window.removeEventListener('keydown', clear)
   }, [])
-  useEffect(() => {
-    let alive = true
-    apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
-      .then((r) => {
-        if (alive) {
-          setWorkspaces(r.workspaces)
-          // A stored workspace that no longer exists must not silently become the first
-          // one: every request on this page is scoped by this id. Leave the picker empty
-          // so the reader chooses, and only default when nothing was ever stored.
-          const stored = readDeviceStorage('databases-active-workspace')
-          const remembered = stored ? r.workspaces.find((w) => w.id === stored)?.id : undefined
-          setScope(remembered ?? (stored ? '' : (r.workspaces[0]?.id ?? '')))
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(loadFailureText(e, 'failure.what.workspaces'))
-      })
-    return () => {
-      alive = false
+  const loadWorkspaces = useCallback(async () => {
+    const run = ++readRuns.current.workspaces
+    try {
+      const r = await apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
+      if (readRuns.current.workspaces !== run) return
+      setWorkspaces(r.workspaces)
+      // A stored workspace that no longer exists must not silently become the first
+      // one: every request on this page is scoped by this id. Leave the picker empty
+      // so the reader chooses, and only default when nothing was ever stored.
+      const stored = readDeviceStorage('databases-active-workspace')
+      const remembered = stored ? r.workspaces.find((w) => w.id === stored)?.id : undefined
+      setScope(remembered ?? (stored ? '' : (r.workspaces[0]?.id ?? '')))
+      setWorkspacesError(null)
+    } catch (e) {
+      if (readRuns.current.workspaces === run) setWorkspacesError(e)
     }
   }, [])
+
   useEffect(() => {
-    setError('')
+    void loadWorkspaces()
+  }, [loadWorkspaces])
+  const loadCollections = useCallback(async () => {
     setDatabase(null)
     setCollections([])
     setId('')
@@ -183,74 +195,74 @@ export function DatabaseWorkspace() {
     setSearch('')
     if (!scope) return
     writeDeviceStorage('databases-active-workspace', scope)
-    let alive = true
-    databaseRequest<{ databases: Summary[] }>('databases', scope)
-      .then((r) => {
-        if (alive) {
-          setCollections(r.databases)
-          setId(r.databases[0]?.id ?? '')
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(loadFailureText(e, 'failure.what.databases'))
-      })
-    return () => {
-      alive = false
+    const run = ++readRuns.current.collections
+    try {
+      const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
+      if (readRuns.current.collections !== run) return
+      setCollections(r.databases)
+      setId(r.databases[0]?.id ?? '')
+      setCollectionsError(null)
+    } catch (e) {
+      if (readRuns.current.collections === run) setCollectionsError(e)
     }
   }, [scope])
+
   useEffect(() => {
-    // the local revision counter is the trigger: a bump re-runs this read
-    void revision
+    void loadCollections()
+  }, [loadCollections])
+  const loadDatabase = useCallback(async () => {
     if (!scope || !id) {
       setDatabase(null)
       return
     }
-    let alive = true
     const n = ++sequence.current
     setLoading(true)
     // A new load supersedes the previous one's verdict: without this, a failed load leaves its
     // alert up while the retry is in flight, and a successful retry leaves it up for good.
-    setError('')
-    databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
-      .then(async ({ database: d }) => {
-        // A reply without a views list is a refused load, not a database to draw.
-        if (!d || !Array.isArray(d.views) || d.views.length === 0)
-          throw new Error('The collection did not load.')
-        const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
-        const savedView = d.views.find((v) => v.id === selected)!
-        const local = readViewDraft(
-          readDeviceStorage(viewDraftKey(scope, id, selected)),
-          d,
-          savedView,
-        )
-        const rows = await queryDatabaseDraft(
-          id,
-          scope,
-          selected,
-          local?.config ?? savedView.config,
-          { offset, limit: ROWS_PER_PAGE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
-        )
-        if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
-        if (alive && n === sequence.current) {
-          setDatabase(d)
-          setViewId(selected)
-          setResult(rows)
-          setDraft(local)
-        }
-      })
-      .catch((e: unknown) => {
-        // A refused row query is a state of this surface, not a blank grid: name it, in the
-        // reader's language, even when the rejection carries no message of its own.
-        const message = loadFailureText(e, 'failure.what.databaseRows')
-        if (alive && n === sequence.current) setError(message)
-      })
-      .finally(() => {
-        if (alive && n === sequence.current) setLoading(false)
-      })
-    return () => {
-      alive = false
+    setDatabaseError(null)
+    try {
+      const { database: d } = await databaseRequest<{ database: DatabaseState }>(
+        `databases/${id}`,
+        scope,
+      )
+      // A reply without a views list is a refused load, not a database to draw.
+      if (!d || !Array.isArray(d.views) || d.views.length === 0)
+        throw new Error('The collection did not load.')
+      const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
+      const savedView = d.views.find((v) => v.id === selected)!
+      const local = readViewDraft(
+        readDeviceStorage(viewDraftKey(scope, id, selected)),
+        d,
+        savedView,
+      )
+      const rows = await queryDatabaseDraft(
+        id,
+        scope,
+        selected,
+        local?.config ?? savedView.config,
+        { offset, limit: ROWS_PER_PAGE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+      )
+      if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
+      if (n === sequence.current) {
+        setDatabase(d)
+        setViewId(selected)
+        setResult(rows)
+        setDraft(local)
+      }
+    } catch (e: unknown) {
+      // A refused row query is a state of this surface, not a blank grid: name it, in the
+      // reader's language, even when the rejection carries no message of its own.
+      if (n === sequence.current) setDatabaseError(e)
+    } finally {
+      if (n === sequence.current) setLoading(false)
     }
-  }, [scope, id, viewId, offset, search, revision, locale])
+  }, [scope, id, viewId, offset, search, locale])
+
+  useEffect(() => {
+    // the local revision counter is the trigger: a bump re-runs this read
+    void revision
+    void loadDatabase()
+  }, [loadDatabase, revision])
   async function action(fn: () => Promise<void>) {
     setError('')
     setBusy(true)
@@ -491,6 +503,42 @@ export function DatabaseWorkspace() {
           </p>
         ) : null}
       </header>
+      {workspacesError ? (
+        <div className="mb-4">
+          <LoadFailure
+            error={workspacesError}
+            what="failure.what.workspaces"
+            onRetry={() => void loadWorkspaces()}
+          />
+        </div>
+      ) : null}
+      {collectionsError ? (
+        <div className="mb-4">
+          <LoadFailure
+            error={collectionsError}
+            what="failure.what.databases"
+            onRetry={() => void loadCollections()}
+          />
+        </div>
+      ) : null}
+      {databaseError ? (
+        <div className="mb-4">
+          <LoadFailure
+            error={databaseError}
+            what="failure.what.databaseRows"
+            onRetry={() => void loadDatabase()}
+          />
+        </div>
+      ) : null}
+      {templatesError ? (
+        <div className="mb-4">
+          <LoadFailure
+            error={templatesError}
+            what="failure.what.databaseRows"
+            onRetry={() => void loadTemplates()}
+          />
+        </div>
+      ) : null}
       {error && (
         <div
           role="alert"

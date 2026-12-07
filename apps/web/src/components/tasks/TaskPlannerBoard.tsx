@@ -21,6 +21,7 @@
  * feed caches are localStorage reads confined to effects.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CalendarDays } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -244,9 +245,13 @@ export function TaskPlannerBoard() {
       />
 
       {plannerQ.error !== null && (
-        <p role="alert" className="mt-2 text-sm text-danger-text">
-          The planner could not be loaded — try again.
-        </p>
+        <div className="mt-2">
+          <LocalizedLoadFailure
+            error={plannerQ.error}
+            what={t('failure.what.taskPlanner')}
+            onRetry={() => void plannerQ.refetch()}
+          />
+        </div>
       )}
 
       {/* Overdue row — SP's red "from previous days". */}

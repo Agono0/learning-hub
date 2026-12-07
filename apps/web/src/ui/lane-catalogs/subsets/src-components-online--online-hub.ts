@@ -41,8 +41,6 @@ registerLaneCatalogs({
     "online.hub.library.panel.insights.loading": "Loading your publisher insights…",
     "online.hub.library.panel.insights.noInstalls": "No installs in the window yet",
     "online.hub.library.panel.insights.title": "How your items are doing",
-    "online.hub.library.panel.insights.unavailable.body": "Your install numbers could not be read just now.",
-    "online.hub.library.panel.insights.unavailable.title": "Insights unavailable",
     "online.hub.library.panel.insights.underFive": "Installed on fewer than five devices",
     "online.hub.library.panel.insights.yesterday": "yesterday",
     "online.hub.library.panel.lic.ARR": "All rights reserved — kept on this device only",

@@ -164,3 +164,70 @@ test('branch mode is clean when the branch only adds', () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('queue mode reports the stale-snapshot signature and refuses nothing', () => {
+  const { dir, git } = repo()
+  try {
+    const kept = 'export const kept = 1 // a rule that took real work to get right'
+    write(
+      dir,
+      'a.ts',
+      `${kept}\nexport const one = 1 // the first rule, kept for the reader\nexport const two = 2 // the second rule, kept for the reader\nexport const three = 3 // the third rule, kept for the reader\nexport const four = 4 // the fourth rule, kept for the reader\n`,
+    )
+    const base = commit(git, 'base')
+    write(
+      dir,
+      'a.ts',
+      `${kept}\nexport const one = 1 // the first rule, kept for the reader\nexport const two = 2 // the second rule, kept for the reader\nexport const three = 3 // the third rule, kept for the reader\nexport const four = 4 // the fourth rule, kept for the reader\nexport const five = 5 // added by main after the branch point\n`,
+    )
+    commit(git, 'main adds a fifth rule')
+    // a branch cut at the base carrying an older tree: it drops three rules main still has
+    git('checkout', '-q', '-b', 'stale', base)
+    write(dir, 'a.ts', `${kept}\nexport const four = 4 // the fourth rule, kept for the reader\n`)
+    commit(git, 'older tree')
+    // a branch that drops one line main still has: an edit, not a snapshot
+    git('checkout', '-q', '-b', 'edit', base)
+    write(
+      dir,
+      'a.ts',
+      `${kept}\nexport const one = 1 // the first rule, kept for the reader\nexport const two = 2 // the second rule, kept for the reader\nexport const three = 3 // the third rule, kept for the reader\n`,
+    )
+    commit(git, 'drops one line')
+    git('checkout', '-q', 'main')
+    write(dir, 'refs.txt', 'stale\nedit\n')
+    const out = run(dir, ['--base', 'main', '--refs', join(dir, 'refs.txt')])
+    assert.equal(out.status, 0, 'a note, never a refusal: ' + out.stdout + out.stderr)
+    assert.match(
+      out.stdout,
+      /2 flagged by the coarse scan \(any file\), of which 1 carry a file with the stale-snapshot signature/,
+    )
+    assert.match(out.stdout, /stale a\.ts/)
+    assert.doesNotMatch(out.stdout, /edit a\.ts/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('queue mode does not call a reordered import block a stale snapshot', () => {
+  const { dir, git } = repo()
+  try {
+    const block = "import {\n  ALPHA,\n  BETA,\n} from './x'\nexport const a = 1\n"
+    write(dir, 'a.ts', block)
+    const base = commit(git, 'base')
+    write(dir, 'a.ts', "import { ALPHA, BETA } from './x'\nexport const a = 1\n")
+    commit(git, 'main rewrites the import block')
+    git('checkout', '-q', '-b', 'reorder', base)
+    write(dir, 'a.ts', "import {\n  BETA,\n  ALPHA,\n} from './x'\nexport const a = 1\n")
+    commit(git, 'branch rewrites the same block')
+    git('checkout', '-q', 'main')
+    write(dir, 'refs.txt', 'reorder\n')
+    const out = run(dir, ['--base', 'main', '--refs', join(dir, 'refs.txt')])
+    assert.equal(out.status, 0, out.stdout + out.stderr)
+    assert.match(
+      out.stdout,
+      /1 flagged by the coarse scan \(any file\), of which 0 carry a file with the stale-snapshot signature/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

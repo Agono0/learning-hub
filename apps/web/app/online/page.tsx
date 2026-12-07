@@ -94,17 +94,6 @@ import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
 import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { PresencePanel } from '@/components/PresencePanel'
-import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
-import { CourseGradingPanel } from '@/components/CourseGradingPanel'
-import { CourseMarkScalePanel } from '@/components/CourseMarkScalePanel'
-import { CourseModerationPanel } from '@/components/CourseModerationPanel'
-import { CourseResultPanel } from '@/components/CourseResultPanel'
-import { CourseGradebookPanel } from '@/components/CourseGradebookPanel'
-import { CourseAccommodationsPanel } from '@/components/CourseAccommodationsPanel'
-import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
-import { CourseSubmissionPanel } from '@/components/CourseSubmissionPanel'
-import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmissionsPanel'
-import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { GuildLeavePanel } from '@/components/GuildLeavePanel'
 import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
@@ -1473,7 +1462,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()) })}</span>
+                  <span>
+                    {t('rooms.guild.totalXp', {
+                      xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()),
+                    })}
+                  </span>
                   <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
@@ -1564,17 +1557,21 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <CourseEnrolmentPanel courseId={null} locale={locale} />
-      <CourseAssignmentPanel courseId={null} />
-      <CourseSubmissionPanel assignmentId={null} />
-      <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
-      <CourseGradingPanel submissionId={null} courseId={null} />
-      <CourseMarkScalePanel courseId={null} />
-      <CourseModerationPanel submissionId={null} assignmentId={null} />
-      <CourseResultPanel submissionId={null} />
-      <CourseGradebookPanel courseId={null} />
-      <CourseAccommodationsPanel courseId={null} locale={locale} />
-      <CourseLifecyclePanel courseId={null} />
+      {/*
+       * Eleven course panels used to be mounted here with null ids: an enrolment panel, the
+       * authoring panel, the submission composer, the teacher's submission list, grading, the mark
+       * scale, moderation, results, the gradebook, accommodations and the course lifecycle. Not one
+       * of them ever appeared. Each needs a course, an assignment or a submission to render, and this
+       * page has none of those - so the composer that a learner is supposed to hand work in with was
+       * unreachable from the whole app while this block read as if it were wired.
+       *
+       * They are mounted where that context exists, and no component was deleted:
+       *   /courses/assignments  authoring, teacher submissions, mark scale, grading (staff desk);
+       *                         the learner's published work and the composer (learner branch)
+       *   /courses/gradebook    gradebook, results, accommodations
+       *   /courses/moderation   moderation, grading
+       *   /courses/course       enrolment, course lifecycle
+       */}
       <GuildLeavePanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
@@ -1694,7 +1691,9 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()) })}
+                    {t('rooms.guild.memberXp', {
+                      xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()),
+                    })}
                   </span>
                 </div>
               ))}

@@ -4,7 +4,8 @@
  * App-side locale formatting (I18N-004/005, LAN-004): thin wrappers over the
  * core Intl helpers that resolve the active locale and calendar from the
  * settings store, so call sites never thread a locale prop through the tree.
- * Digits stay Latin in UI chrome (spec 13.11) via the core helpers.
+ * A quantity follows the reader's numerals preference and an identifier stays Latin (spec 13.11);
+ * the core helpers are what apply it.
  */
 
 import { formatNumber } from '@learning-hub/core/i18n/format-options'

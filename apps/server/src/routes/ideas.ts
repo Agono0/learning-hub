@@ -18,8 +18,8 @@ import {
   listIdeas,
   listIdeasToResurface,
   updateIdea,
-} from '@learning-hub/db'
-import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core'
+} from '@learning-hub/db/repos/ideas'
+import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core/ideas'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
@@ -90,7 +90,7 @@ const createIdeaLinkSchema = z.object({
   fromIdeaId: z.number().int().positive(),
   toIdeaId: z.number().int().positive(),
   type: z.enum(IDEA_LINK_TYPES).default('related'),
-  context: z.string().max(1000).optional(),
+  context: z.string().max(IDEA_LIMITS.linkContextMax).optional(),
 })
 
 /** POST /ideas {title, content?, tags?, stage?, linkedTo?} — capture an idea into the inbox (stage: seed by default). */

@@ -13,7 +13,7 @@ export default function Canvases() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <hr className="my-6 border-neutral-200 dark:border-neutral-700" />
       </div>
-      <CanvasWorkspace />
+      <CanvasWorkspace showBack={false} />
     </>
   )
 }

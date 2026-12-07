@@ -36,6 +36,14 @@ export function insertGeneratedCourse(
   parsed: GeneratedCourse,
   /** Who generated it, for the change log (LMS-167). Omitted by callers with no verified actor. */
   actorId?: string,
+  /**
+   * The language the author stated for this course, already normalised by the route that read it.
+   *
+   * Left out rather than guessed when nobody stated one: `contentDirection` falls back to the course
+   * language only for text with no letters of its own, so a wrong value misdirects exactly the
+   * content that cannot correct itself, while a missing one reads as "not stated" (#3306).
+   */
+  language?: string | null,
 ): InsertedCourseIds {
   return withTransaction((tx) => {
     const [track] = tx
@@ -55,6 +63,7 @@ export function insertGeneratedCourse(
         description: parsed.description ?? null,
         order: 0,
         ownerActorId: actorId ?? null,
+        language: language ?? null,
       })
       .returning()
       .all()

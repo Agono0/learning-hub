@@ -65,8 +65,8 @@ function ImmersiveFocusSceneCard({ running }: { running: boolean }) {
   const reducedMotion = useStillness()
   const chosen = useCurrentScene()
 
-  // The same key and request the scene page uses, with no retry: a failed load shows the
-  // "no scene" line rather than a spinner that never ends.
+  // The same key and request the scene page uses, with no retry: a failed load says so, with a
+  // retry, instead of the "no scene" line that used to stand in for it.
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
@@ -125,17 +125,28 @@ function ImmersiveFocusSceneCard({ running }: { running: boolean }) {
         </div>
       ) : null}
 
-      <p className="text-11 text-tertiary">
-        {plan.reason === 'off'
-          ? t('c4.immersive.off')
-          : plan.reason === 'no-scene'
-            ? t('c4.immersive.noScene')
-            : plan.reason === 'idle'
-              ? t('c4.immersive.idle')
-              : plan.motion === 'still'
-                ? t('c4.immersive.still')
-                : t('c4.immersive.sound')}
-      </p>
+      {list.isError && (
+        <p className="flex flex-wrap items-center gap-2 text-11 text-tertiary">
+          <span>{t('c4.immersive.loadFailed')}</span>
+          <button type="button" className="btn-ghost text-xs" onClick={() => void list.refetch()}>
+            {t('c4.failure.retry')}
+          </button>
+        </p>
+      )}
+
+      {!list.isError && (
+        <p className="text-11 text-tertiary">
+          {plan.reason === 'off'
+            ? t('c4.immersive.off')
+            : plan.reason === 'no-scene'
+              ? t('c4.immersive.noScene')
+              : plan.reason === 'idle'
+                ? t('c4.immersive.idle')
+                : plan.motion === 'still'
+                  ? t('c4.immersive.still')
+                  : t('c4.immersive.sound')}
+        </p>
+      )}
 
       {row !== null && (
         <Link

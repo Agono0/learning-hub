@@ -1,8 +1,10 @@
 /**
- * POST /api/admin/audit/verify { workspaceId, viewerMemberId } — walk the audit chain and report
+ * POST /api/admin/audit/verify { workspaceId } — walk the audit chain and report
  * the first break (PRM-043 rule 3). Needs `audit.read`. A break writes one `audit.chain_broken`
  * event; nothing is repaired. The answer states the cap (rule 5) and that the check is tamper
  * evidence, not tamper prevention (rule 6).
+ * The `viewerMemberId` field this route used to require is gone: nothing read it, and an id a
+ * caller names is not an identity - the member is the one the session resolves to (#2827).
  */
 import { z } from 'zod'
 import { verifyWorkspaceAuditChain } from '@learning-hub/db/repos/workspace-audit-trail'
@@ -11,7 +13,6 @@ import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().min(1).max(200),
 })
 
 export const POST = withRoute(async (req: Request) => {

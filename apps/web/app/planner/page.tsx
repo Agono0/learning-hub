@@ -65,6 +65,7 @@ import { focusBlockRunning } from '@/lib/focus-session-running'
 import { idleTimerState } from '@learning-hub/core/focus-timer'
 import { MotionSurface } from '@/motion'
 import './planner-lane-catalogs'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
@@ -77,6 +78,7 @@ interface PlannerData {
 }
 
 export default function PlannerPage() {
+  const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
   const { t } = useAppTranslator()
   // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
@@ -113,6 +115,8 @@ export default function PlannerPage() {
     status?: string | null
     /** Seconds actually run on the block, when it was started. */
     actualSeconds?: number | null
+    /** Seconds the block ran before it was paused, so an open block is the one with none of either. */
+    partialSeconds?: number | null
   }
   const { data: todayBlocks, isLoading: blocksLoading } = useQuery<{ blocks: DayBlockRow[] }>({
     queryKey: ['planner-blocks', todayKey],
@@ -469,8 +473,16 @@ export default function PlannerPage() {
           loading={blocksLoading}
           deletingId={deletingBlockId}
           onDelete={(block) => {
-            setDeletingBlockId(block.id)
-            deleteBlockMutation.mutate(block.id)
+            void ask({
+              title: t('destructive.planner.block.title'),
+              confirmLabel: t('destructive.confirm.delete'),
+              cancelLabel: t('destructive.confirm.cancel'),
+              destructive: true,
+            }).then((ok) => {
+              if (!ok) return
+              setDeletingBlockId(block.id)
+              deleteBlockMutation.mutate(Number(block.id))
+            })
           }}
         />
       </section>
@@ -626,6 +638,7 @@ export default function PlannerPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {confirmDialog}
     </div>
   )
 }

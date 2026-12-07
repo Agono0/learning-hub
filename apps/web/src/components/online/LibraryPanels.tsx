@@ -7,6 +7,7 @@
  * check in scripts/render-online-library.mjs does exactly that).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Plus, RefreshCw, Star } from 'lucide-react'
 import React, { useState } from 'react'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
@@ -236,7 +237,8 @@ export function LibraryRating({
         </span>
         <span>
           {data && data.count > 0
-            ? t('online.hub.library.panel.rating.summary', { max: 5,
+            ? t('online.hub.library.panel.rating.summary', {
+                max: 5,
                 score: data.score.toFixed(1),
                 count: data.count,
               })
@@ -327,7 +329,15 @@ export function InstalledThemesPanel() {
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.themes.intro')}</p>
       </div>
 
-      {themes.length === 0 ? (
+      {themesQuery.isError && (
+        <LocalizedLoadFailure
+          error={themesQuery.error}
+          what={t('failure.what.libraryThemes')}
+          onRetry={() => void themesQuery.refetch()}
+        />
+      )}
+
+      {!themesQuery.isError && themes.length === 0 ? (
         <p className="text-xs text-faint">{t('online.hub.library.panel.themes.empty')}</p>
       ) : (
         <ul className="space-y-3">
@@ -454,9 +464,11 @@ export function PublisherInsightsPanel() {
     return <Panel>{t('online.hub.library.panel.insights.loading')}</Panel>
   if (insightsQuery.isError) {
     return (
-      <Callout tone="danger" title={t('online.hub.library.panel.insights.unavailable.title')}>
-        {t('online.hub.library.panel.insights.unavailable.body')}
-      </Callout>
+      <LocalizedLoadFailure
+        error={insightsQuery.error}
+        what={t('failure.what.installNumbers')}
+        onRetry={() => void insightsQuery.refetch()}
+      />
     )
   }
 
@@ -678,6 +690,13 @@ export function GovernanceChecklistPanel() {
         <h3 className="font-bold">{t('online.hub.library.panel.gov.title')}</h3>
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.gov.intro')}</p>
       </div>
+      {listQuery.isError && (
+        <LocalizedLoadFailure
+          error={listQuery.error}
+          what={t('failure.what.libraryRows')}
+          onRetry={() => void listQuery.refetch()}
+        />
+      )}
       <ul className="space-y-2 text-sm">
         {rows.map((row) => {
           const answerKey = ROW_ANSWER[row.item] ?? null

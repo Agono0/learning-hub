@@ -26,11 +26,11 @@ const stored = (id: string, value: string) => store.set(id, JSON.stringify(value
 const d = new Date(2026, 0, 15, 9, 30)
 
 describe('app formatters honor language.numerals', () => {
-  it('default (auto) keeps Western digits in en and ar', () => {
+  it('default (auto) follows the reader: Western in en, Arabic-Indic in ar', () => {
     expect(formatAppNumber(1234)).toBe('1,234')
     expect(formatAppMinutes(95)).toBe('1:35')
     stored('language.locale', 'ar')
-    expect(formatAppMinutes(95)).toBe('1:35')
+    expect(formatAppMinutes(95)).toBe('١:٣٥')
   })
 
   it('arab switches numbers, minutes and dates to Arabic-Indic digits', () => {
