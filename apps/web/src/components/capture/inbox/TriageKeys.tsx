@@ -120,7 +120,7 @@ export function TriageKeys({
   if (ordered.length === 0) return null
 
   return (
-    <div className="rounded-[16px] border border-white/10 px-3 py-2">
+    <div className="rounded-[16px] border border-neutral-200 dark:border-white/10 px-3 py-2">
       <p className="text-xs text-tertiary">
         {t('l6.triage.keys.hint', {
           next: TRIAGE_KEYS.next.toUpperCase(),

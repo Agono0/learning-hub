@@ -43,6 +43,8 @@ function lookup(opts: {
   sessions?: Record<string, AuthSession>
   key?: KeyLookup
   belongs?: boolean
+  /** What the key holder's seat carries. Absent means the seat holds nothing. */
+  seat?: readonly string[]
 }): PrincipalLookup & { touched: string[] } {
   const touched: string[] = []
   return {
@@ -52,6 +54,7 @@ function lookup(opts: {
     authenticateKey: () => opts.key ?? { ok: false, reason: 'unknown' },
     ownerActorId: () => (opts.owner === undefined ? OWNER : opts.owner),
     actorOwnsOrBelongs: () => opts.belongs ?? true,
+    seatCapabilities: () => opts.seat ?? [],
   }
 }
 
@@ -194,12 +197,33 @@ describe('resolvePrincipal', () => {
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual([])
     })
-    it('never widen: a key of a non-owner gets no capability at all', () => {
+    it('never widen: a member key holds nothing when the seat holds nothing', () => {
       const l = lookup({
         key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['*'], keyId: 'k2' },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual([])
+    })
+    it('a member key holds what its scopes grant inside its seat (#2861)', () => {
+      // Before this, every non-owner key held nothing at all: the bound was owner-or-nothing, so a
+      // key holding `page:read` was refused for `content.read` with a message naming `page:read`.
+      const l = lookup({
+        seat: ['capture.read', 'content.edit', 'content.read'],
+        key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k2' },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
+      expect(r.ok && hasCapability(r.principal, 'content.read')).toBe(true)
+      // The seat is wider than the scopes, and the key still does not reach past its own scopes.
+      expect(r.ok && hasCapability(r.principal, 'content.edit')).toBe(false)
+    })
+    it('a member key cannot reach past its seat', () => {
+      const l = lookup({
+        seat: ['capture.read'],
+        key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k2' },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read'])
     })
     it('die with the seat: a removed principal is refused', () => {
       const l = lookup({

@@ -174,6 +174,14 @@ export type FilterOperator =
   | 'text.ends_with'
   | 'text.is_empty'
   | 'text.is_not_empty'
+  | 'contact.is'
+  | 'contact.is_not'
+  | 'contact.contains'
+  | 'contact.does_not_contain'
+  | 'contact.starts_with'
+  | 'contact.ends_with'
+  | 'contact.is_empty'
+  | 'contact.is_not_empty'
   | 'number.eq'
   | 'number.neq'
   | 'number.lt'
@@ -235,6 +243,13 @@ export type FilterOperator =
   | 'all'
   | 'empty'
   | 'not_empty'
+
+/**
+ * How a row's own date range relates to the operand window (DBS-115 rule 1). `overlaps` is the
+ * default, so a clause written before the modes existed matches exactly as it did.
+ */
+export type DateRangeMode = 'overlaps' | 'starts_within' | 'ends_within' | 'contains'
+
 export interface FilterCondition {
   propertyId: string
   operator: FilterOperator
@@ -251,6 +266,11 @@ export interface FilterCondition {
    * single day in `value`, which is why a one-day overlap clause stays a one-field clause.
    */
   value2?: CellValue
+  /**
+   * How a row's own range relates to the window for `date.overlaps` (DBS-115 rule 1). Omitted means
+   * `overlaps`, which is why adding the modes changed no saved filter.
+   */
+  mode?: DateRangeMode
   /** Per-clause matching option; off means folded and case-insensitive (DBS-125). */
   caseSensitive?: boolean
   /** Per-clause Arabic folding option (DBS-125). */

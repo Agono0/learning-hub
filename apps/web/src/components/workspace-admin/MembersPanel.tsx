@@ -321,7 +321,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
           <fieldset className="space-y-2">
             <legend className="label">{t('l7.admin.members.remove.branch')}</legend>
             {removalBranches().map((option) => (
-              <label key={option} className="flex items-start gap-2 text-sm">
+              <label key={option} className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="radio"
                   name="removal-branch"

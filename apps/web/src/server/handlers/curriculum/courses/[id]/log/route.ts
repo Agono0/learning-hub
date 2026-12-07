@@ -5,7 +5,7 @@
  * and exportable as CSV with the same fields. Rows are append-only: this route only reads, and
  * there is no write path that edits a row.
  *
- * Access: `requirePrincipal` with `courses.log.read`, so a principal with no grant gets nothing.
+ * Access: `requirePrincipal` with `content.read`, so a principal with no grant gets nothing.
  */
 import {
   authoringLogCsv,
@@ -19,7 +19,7 @@ import { requirePrincipal } from '@/lib/auth'
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'courses.log.read' })
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = (await ctx.params).id
   const courseId = Number(raw)
   if (!Number.isInteger(courseId) || courseId <= 0) {

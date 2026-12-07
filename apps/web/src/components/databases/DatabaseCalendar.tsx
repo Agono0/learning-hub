@@ -433,7 +433,7 @@ export function DatabaseCalendar({
             </summary>
             <p className="text-xs">{t('database.calendar.undatedLimit')}</p>
             <ul>
-              {result?.undated.map((row) => (
+              {result?.undated?.map((row) => (
                 <li key={row.id}>
                   <a
                     className="block min-h-11 underline"
@@ -490,12 +490,12 @@ export function DatabaseCalendar({
                 onChange={(e) => setChosen(e.target.value)}
               >
                 <option value="">{t('database.calendar.choose')}</option>
-                {result?.events.map((event) => (
+                {result?.events?.map((event) => (
                   <option key={event.row.id} value={event.row.id}>
                     {event.row.title || event.row.id}
                   </option>
                 ))}
-                {result?.undated.map((row) => (
+                {result?.undated?.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.title || row.id}
                   </option>
@@ -520,13 +520,13 @@ export function DatabaseCalendar({
                 !chosen ||
                 !day ||
                 !result ||
-                (!result.events.some((e) => e.row.id === chosen) &&
-                  !result.undated.some((r) => r.id === chosen))
+                (!result.events?.some((e) => e.row.id === chosen) &&
+                  !result.undated?.some((r) => r.id === chosen))
               }
               onClick={() =>
                 void run(async () => {
-                  const event = result?.events.find((e) => e.row.id === chosen)
-                  if (!event && !result?.undated.some((row) => row.id === chosen))
+                  const event = result?.events?.find((e) => e.row.id === chosen)
+                  if (!event && !result?.undated?.some((row) => row.id === chosen))
                     throw new Error(t('database.calendar.rowUnavailable'))
                   const next = event
                     ? operation === 'move'

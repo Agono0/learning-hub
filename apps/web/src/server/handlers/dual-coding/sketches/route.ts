@@ -21,13 +21,13 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cardId } = readQuery(req, querySchema)
   return Response.json({ sketch: getDualCodingSketchForCard(cardId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   return Response.json({ ok: true, sketch: saveDualCodingSketch(body) }, { status: 201 })
 })

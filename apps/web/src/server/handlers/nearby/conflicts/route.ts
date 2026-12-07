@@ -37,7 +37,7 @@ function present(rows: ReturnType<typeof syncConflictsRepo.listSyncConflicts>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const all = new URL(req.url).searchParams.get('all') === '1'
   const rows = syncConflictsRepo.listSyncConflicts({ unresolvedOnly: !all })
   return Response.json({
@@ -48,7 +48,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, resolveSchema)
   const row = syncConflictsRepo.resolveSyncConflict(body.id, body.resolution)
   if (!row) throw new ApiError(404, 'no such conflict')

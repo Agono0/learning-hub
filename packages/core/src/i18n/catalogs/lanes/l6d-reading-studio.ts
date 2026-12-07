@@ -6,7 +6,6 @@
  * this lane's alone; both locales are written here so parity is a property of one file.
  */
 export const en: Record<string, string> = {
-  'l6d.studio.title': 'Reading studio',
   'l6d.studio.description':
     'How you read: the shelf, your progress, the marks and words you keep, the page and the voice.',
   'l6d.studio.back': 'Back to reading',
@@ -247,7 +246,6 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'l6d.studio.title': 'استوديو القراءة',
   'l6d.studio.description':
     'كيف تقرأ: الرف، وتقدّمك، والعلامات والكلمات التي تحتفظ بها، والصفحة والصوت.',
   'l6d.studio.back': 'العودة إلى القراءة',

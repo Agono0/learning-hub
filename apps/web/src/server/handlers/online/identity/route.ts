@@ -26,7 +26,7 @@ const updateIdentitySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.read' })
   const identity = getOnlineIdentity()
   const prefs = getOnlinePrefs()
   const server = getDefaultOnlineServer()
@@ -47,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, updateIdentitySchema)
 
   const updates: Parameters<typeof updateOnlineIdentity>[0] = {}

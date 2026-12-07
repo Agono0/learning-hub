@@ -495,7 +495,7 @@ function OutcomesSection({
               <fieldset className="mt-2 flex flex-wrap gap-3">
                 <legend className="sr-only">{o.outcome}</legend>
                 {lessons.map((l) => (
-                  <label key={l.slug} className="flex items-center gap-1 text-sm">
+                  <label key={l.slug} className="flex items-center gap-1 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={chosen.has(l.slug)}
@@ -733,7 +733,7 @@ export function MergeAck({
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={verdict.ok}

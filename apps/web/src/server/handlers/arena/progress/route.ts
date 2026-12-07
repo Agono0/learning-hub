@@ -22,7 +22,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { days } = readQuery(req, querySchema)
   const tzOffset = tzOffsetFromQuery(req)
   const runs = listArenaRunsForExport({ limit: 5000 })

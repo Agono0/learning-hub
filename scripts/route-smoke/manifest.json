@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 289,
-    "api": 1058,
-    "total": 1347,
+    "page": 294,
+    "api": 1087,
+    "total": 1381,
     "dynamicPages": 6
   },
   "routes": [
@@ -958,6 +958,12 @@
       "probe": "/api/capture/sources/1/attach"
     },
     {
+      "path": "/api/capture/sources/[id]/restore",
+      "file": "apps/web/app/api/capture/sources/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/sources/1/restore"
+    },
+    {
       "path": "/api/capture/sources/bibliography",
       "file": "apps/web/app/api/capture/sources/bibliography/route.ts",
       "kind": "api"
@@ -1049,6 +1055,11 @@
     {
       "path": "/api/cards/bullet",
       "file": "apps/web/app/api/cards/bullet/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/from-note",
+      "file": "apps/web/app/api/cards/from-note/route.ts",
       "kind": "api"
     },
     {
@@ -1660,6 +1671,17 @@
       "kind": "api"
     },
     {
+      "path": "/api/database-templates",
+      "file": "apps/web/app/api/database-templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/database-templates/[templateId]",
+      "file": "apps/web/app/api/database-templates/[templateId]/route.ts",
+      "kind": "api",
+      "probe": "/api/database-templates/1"
+    },
+    {
       "path": "/api/databases",
       "file": "apps/web/app/api/databases/route.ts",
       "kind": "api"
@@ -1767,6 +1789,18 @@
       "probe": "/api/databases/1/relations"
     },
     {
+      "path": "/api/databases/[id]/row-templates",
+      "file": "apps/web/app/api/databases/[id]/row-templates/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/row-templates"
+    },
+    {
+      "path": "/api/databases/[id]/row-templates/[templateId]",
+      "file": "apps/web/app/api/databases/[id]/row-templates/[templateId]/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/row-templates/1"
+    },
+    {
       "path": "/api/databases/[id]/rows",
       "file": "apps/web/app/api/databases/[id]/rows/route.ts",
       "kind": "api",
@@ -1862,6 +1896,27 @@
     {
       "path": "/api/decks/doctor",
       "file": "apps/web/app/api/decks/doctor/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-requests",
+      "file": "apps/web/app/api/deletion-requests/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-requests/[id]/cancel",
+      "file": "apps/web/app/api/deletion-requests/[id]/cancel/route.ts",
+      "kind": "api",
+      "probe": "/api/deletion-requests/1/cancel"
+    },
+    {
+      "path": "/api/deletion-requests/record",
+      "file": "apps/web/app/api/deletion-requests/record/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-requests/run",
+      "file": "apps/web/app/api/deletion-requests/run/route.ts",
       "kind": "api"
     },
     {
@@ -2401,10 +2456,9 @@
       "probe": "/api/forms/1/versions/1/restore"
     },
     {
-      "path": "/api/forms/draft/[token]",
-      "file": "apps/web/app/api/forms/draft/[token]/route.ts",
-      "kind": "api",
-      "probe": "/api/forms/draft/1"
+      "path": "/api/forms/draft",
+      "file": "apps/web/app/api/forms/draft/route.ts",
+      "kind": "api"
     },
     {
       "path": "/api/forms/notices",
@@ -2924,6 +2978,11 @@
     {
       "path": "/api/me/reads",
       "file": "apps/web/app/api/me/reads/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me/workspaces",
+      "file": "apps/web/app/api/me/workspaces/route.ts",
       "kind": "api"
     },
     {
@@ -3812,8 +3871,18 @@
       "kind": "api"
     },
     {
+      "path": "/api/planner/export.ics",
+      "file": "apps/web/app/api/planner/export.ics/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/planner/history",
       "file": "apps/web/app/api/planner/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/import.ics",
+      "file": "apps/web/app/api/planner/import.ics/route.ts",
       "kind": "api"
     },
     {
@@ -3929,6 +3998,11 @@
     {
       "path": "/api/practice/successive-relearning",
       "file": "apps/web/app/api/practice/successive-relearning/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/preferences",
+      "file": "apps/web/app/api/preferences/route.ts",
       "kind": "api"
     },
     {
@@ -4090,6 +4164,12 @@
       "probe": "/api/reading/1/book"
     },
     {
+      "path": "/api/reading/[id]/literature-note",
+      "file": "apps/web/app/api/reading/[id]/literature-note/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1/literature-note"
+    },
+    {
       "path": "/api/reading/[id]/page/[ordinal]",
       "file": "apps/web/app/api/reading/[id]/page/[ordinal]/route.ts",
       "kind": "api",
@@ -4118,9 +4198,31 @@
       "kind": "api"
     },
     {
+      "path": "/api/reading/import-bookmarks",
+      "file": "apps/web/app/api/reading/import-bookmarks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/inbox",
+      "file": "apps/web/app/api/reading/inbox/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/inbox/[id]",
+      "file": "apps/web/app/api/reading/inbox/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/inbox/1"
+    },
+    {
       "path": "/api/reading/ingest",
       "file": "apps/web/app/api/reading/ingest/route.ts",
       "kind": "api"
+    },
+    {
+      "path": "/api/reading/notes/[noteId]/quotes",
+      "file": "apps/web/app/api/reading/notes/[noteId]/quotes/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/notes/1/quotes"
     },
     {
       "path": "/api/reading/prefs",
@@ -4515,6 +4617,11 @@
       "kind": "api"
     },
     {
+      "path": "/api/share/plan/group",
+      "file": "apps/web/app/api/share/plan/group/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/share/plan/invite",
       "file": "apps/web/app/api/share/plan/invite/route.ts",
       "kind": "api"
@@ -4889,6 +4996,34 @@
       "probe": "/api/tags/1"
     },
     {
+      "path": "/api/task-templates",
+      "file": "apps/web/app/api/task-templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/task-templates/[id]",
+      "file": "apps/web/app/api/task-templates/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/task-templates/1"
+    },
+    {
+      "path": "/api/task-templates/[id]/export",
+      "file": "apps/web/app/api/task-templates/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/task-templates/1/export"
+    },
+    {
+      "path": "/api/task-templates/[id]/use",
+      "file": "apps/web/app/api/task-templates/[id]/use/route.ts",
+      "kind": "api",
+      "probe": "/api/task-templates/1/use"
+    },
+    {
+      "path": "/api/task-templates/import",
+      "file": "apps/web/app/api/task-templates/import/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/tasks",
       "file": "apps/web/app/api/tasks/route.ts",
       "kind": "api"
@@ -5172,6 +5307,18 @@
       "kind": "api"
     },
     {
+      "path": "/api/templates/installs/[id]",
+      "file": "apps/web/app/api/templates/installs/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/templates/installs/1"
+    },
+    {
+      "path": "/api/templates/installs/[id]/rollback",
+      "file": "apps/web/app/api/templates/installs/[id]/rollback/route.ts",
+      "kind": "api",
+      "probe": "/api/templates/installs/1/rollback"
+    },
+    {
       "path": "/api/templates/installs/apply",
       "file": "apps/web/app/api/templates/installs/apply/route.ts",
       "kind": "api"
@@ -5195,6 +5342,12 @@
       "path": "/api/templates/releases",
       "file": "apps/web/app/api/templates/releases/route.ts",
       "kind": "api"
+    },
+    {
+      "path": "/api/templates/releases/[version]",
+      "file": "apps/web/app/api/templates/releases/[version]/route.ts",
+      "kind": "api",
+      "probe": "/api/templates/releases/1"
     },
     {
       "path": "/api/terms",
@@ -5257,6 +5410,11 @@
     {
       "path": "/api/usage/warnings/dismiss",
       "file": "apps/web/app/api/usage/warnings/dismiss/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/v1/telemetry/crash",
+      "file": "apps/web/app/api/v1/telemetry/crash/route.ts",
       "kind": "api"
     },
     {
@@ -5900,6 +6058,11 @@
       "kind": "page"
     },
     {
+      "path": "/courses/feedback",
+      "file": "apps/web/app/courses/feedback/page.tsx",
+      "kind": "page"
+    },
+    {
       "path": "/courses/gradebook",
       "file": "apps/web/app/courses/gradebook/page.tsx",
       "kind": "page"
@@ -6528,6 +6691,11 @@
       "kind": "page"
     },
     {
+      "path": "/reading/inbox",
+      "file": "apps/web/app/reading/inbox/page.tsx",
+      "kind": "page"
+    },
+    {
       "path": "/reading/lists",
       "file": "apps/web/app/reading/lists/page.tsx",
       "kind": "page"
@@ -6535,6 +6703,11 @@
     {
       "path": "/reading/pen",
       "file": "apps/web/app/reading/pen/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/review",
+      "file": "apps/web/app/reading/review/page.tsx",
       "kind": "page"
     },
     {
@@ -6656,6 +6829,11 @@
     {
       "path": "/settings/account",
       "file": "apps/web/app/settings/account/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/account-deletion",
+      "file": "apps/web/app/settings/account-deletion/page.tsx",
       "kind": "page"
     },
     {
@@ -6974,6 +7152,11 @@
     {
       "path": "/templates/learn",
       "file": "apps/web/app/templates/learn/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/templates/updates",
+      "file": "apps/web/app/templates/updates/page.tsx",
       "kind": "page"
     },
     {

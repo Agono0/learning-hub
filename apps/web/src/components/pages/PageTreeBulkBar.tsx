@@ -143,7 +143,7 @@ export function PageTreeBulkBar({
         </button>
       </div>
 
-      <label className="mt-2 flex items-center gap-2 text-xs">
+      <label className="mt-2 flex items-center gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={includeChildren}

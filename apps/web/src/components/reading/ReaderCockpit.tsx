@@ -28,9 +28,10 @@ import {
 import type { CockpitState } from '@learning-hub/core/reading/cockpit'
 import { autoScrollSpeeds, exitControlVisible } from '@learning-hub/core/reading/cockpit'
 import type { PageFlowMode } from '@learning-hub/core/reading/flow'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const chip =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/10 px-3 text-sm dark:border-white/15'
+  'inline-flex min-h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-full border border-black/10 px-3 text-sm dark:border-white/15'
 const chipOn = 'bg-black/5 font-semibold dark:bg-white/10'
 
 const FLOW_ICON = {
@@ -93,8 +94,10 @@ export function ReaderCockpit({
   const exitVisible = exitControlVisible(state)
 
   return (
-    <section
-      className="panel space-y-3"
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="p-4 space-y-3"
       role="toolbar"
       aria-label={labels.toolbar}
       aria-orientation="horizontal"
@@ -229,6 +232,6 @@ export function ReaderCockpit({
           </div>
         </>
       )}
-    </section>
+    </GlassPanel>
   )
 }

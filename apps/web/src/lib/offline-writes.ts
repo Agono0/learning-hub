@@ -35,7 +35,16 @@ function isUnreachable(err: unknown): boolean {
   return false
 }
 
-export type SendOutcome<T> = { queued: false; result: T } | { queued: true; entry: QueuedWrite }
+/**
+ * What became of a write.
+ *
+ * The queued arm carries `dropped`: the entries the queue's caps pushed out to make room for this
+ * one. That list is part of the outcome rather than an internal detail, because every entry in it
+ * is an edit the person made and believed was on its way, and only the caller can say so (#5036).
+ */
+export type SendOutcome<T> =
+  | { queued: false; result: T }
+  | { queued: true; entry: QueuedWrite; dropped: QueuedWrite[] }
 
 /** The call this module makes to the server; injectable so a test can fail it on purpose. */
 export type QueueTransport = (
@@ -62,11 +71,11 @@ export async function sendOrQueue<T>(
     return { queued: false, result }
   } catch (err) {
     if (!isUnreachable(err)) throw err
-    const { entries } = enqueueWrite({ path, method, body, label })
+    const { entries, dropped } = enqueueWrite({ path, method, body, label })
     announceQueueChange()
     const entry = entries[entries.length - 1]
     if (!entry) throw err
-    return { queued: true, entry }
+    return { queued: true, entry, dropped }
   }
 }
 

@@ -9,15 +9,18 @@
  * with the committed fixture, which is what the single-file `schema.ts` produced.
  *
  * Regenerate the fixture only when the schema really changed:
- *   npx tsx scripts/gen-schema-ddl-snapshot.ts
+ *   npx tsx scripts/gen-schema-ddl-snapshot.ts --write
+ *
+ * `npm run check:schema-ddl` is the read-only half of that pair: it renders the DDL,
+ * compares it with the fixture and prints the statements that moved.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { schemaIndexSql, schemaTableSql } from '../src/schema-ddl'
 
-const TABLE_COUNT = 619
-const INDEX_COUNT = 634
+const TABLE_COUNT = 620
+const INDEX_COUNT = 635
 
 function render(): string {
   const tables = schemaTableSql()
@@ -50,7 +53,8 @@ describe('schema DDL snapshot', () => {
         `  fixture: ${a[at] ?? '<end of file>'}`,
         `  now:     ${b[at] ?? '<end of file>'}`,
         `  fixture ${a.length} lines, now ${b.length} lines`,
-        'If the schema genuinely changed, regenerate with: npx tsx scripts/gen-schema-ddl-snapshot.ts',
+        'If the schema genuinely changed, regenerate with: npx tsx scripts/gen-schema-ddl-snapshot.ts --write',
+        'Read-only check, the one the gate runs: npm run check:schema-ddl',
       ].join('\n'),
     )
   })

@@ -1,5 +1,5 @@
 /** Key shape and literal t() calls shared by the surface gate and manifest generator. */
-export const SURFACE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
+export const SURFACE_KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 
 /** Fresh patterns per scan: callers never share mutable RegExp.lastIndex state. */
 export function calledSurfaceKeys(text) {
@@ -10,9 +10,11 @@ export function calledSurfaceKeys(text) {
 /**
  * Historical literal-only exclusions cannot veto a lane with a current call site.
  * A called key counts only when it has the gate's key shape (`SURFACE_KEY`), the same filter the gate
- * and the manifest test apply: a hyphenated namespace such as `bil-integrity.seller.error` is not a
- * surface key, so it names no lane for the surface. A lane the manifest already names (`named`) is
- * kept, as the manifest test keeps it.
+ * and the manifest test apply. The first segment allows a hyphen or an underscore, because lanes and
+ * key namespaces are written that way: `bil-integrity.seller.error` names lane `bil-integrity`, and
+ * while this filter refused the hyphen it named no lane at all, so a surface could paint a lane's keys
+ * and never be asked to carry it. A lane the manifest already names (`named`) is kept, as the
+ * manifest test keeps it.
  */
 export function deriveSurfaceLanes(
   mentioned,

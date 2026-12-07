@@ -40,7 +40,7 @@ const REFUSAL_STATUS: Record<string, { status: number; text: string }> = {
 
 export const POST = withRoute(async (req: Request) => {
   // Every handler this lane touches authenticates first, before it reads the body.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, bodySchema)
   const planned = planBulkTriage({ ids: body.ids, action: body.action, date: body.date })
   if (!planned.ok) {

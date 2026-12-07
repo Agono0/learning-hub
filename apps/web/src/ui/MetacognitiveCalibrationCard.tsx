@@ -87,17 +87,11 @@ export interface MetacognitiveCalibrationCardProps {
   deckName?: string
 }
 
-const SAMPLE_BENCHMARKS = [
-  { confidence: 0.9, outcome: 0, latencyMs: 1200 }, // Fluency illusion
-  { confidence: 0.8, outcome: 1, latencyMs: 1800 },
-  { confidence: 0.3, outcome: 0, latencyMs: 3400 },
-  { confidence: 0.6, outcome: 1, latencyMs: 2100 },
-  { confidence: 0.95, outcome: 0, latencyMs: 950 }, // Overconfidence slip
-  { confidence: 0.5, outcome: 1, latencyMs: 2500 },
-]
-
 export function MetacognitiveCalibrationCard({
-  initialJudgments = SAMPLE_BENCHMARKS,
+  // No samples: a card that draws a calibration curve from invented trials tells the reader their
+  // confidence is miscalibrated when nothing was measured. The caller passes real trials, or the
+  // card says it has none.
+  initialJudgments = [],
   onJudgmentAdded,
   className,
   deckName,

@@ -80,6 +80,13 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
   //
   // api-keys/_session.ts: requireSessionPrincipal calls requirePrincipal, then refuses a key (403
   // session_required). The key-management routes call it instead of requirePrincipal on purpose.
+  // api-keys/_session.ts: requireSessionOnly calls requirePrincipal and then refuses a key (403
+  // session_required), for an own-data route that names no capability to bound a key with. The
+  // reader's bookmarks DELETE and preferences/route.ts are its callers.
+  requireSessionOnly: {
+    file: 'server/handlers/api-keys/_session.ts',
+    seam: /function requireSessionOnly[\s\S]*?requirePrincipal\(/,
+  },
   requireSessionPrincipal: {
     file: 'server/handlers/api-keys/_session.ts',
     seam: /function requireSessionPrincipal(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,

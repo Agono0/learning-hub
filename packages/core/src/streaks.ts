@@ -26,6 +26,13 @@ const DAY_MS = 86_400_000
  * that at the call site instead of inheriting it.
  */
 export function localDayKey(d: Date, offsetMinutes: number): string {
+  // A required argument is only an invariant while something enforces it. Typecheck does not run on
+  // this box and no workflow runs on a head (#4467, #4981), so a caller that omits the offset would
+  // silently get the UTC bucket back - the #2905 bug, restored without a single test going red
+  // (#5103). This is the check that fails instead.
+  if (!Number.isFinite(offsetMinutes)) {
+    throw new TypeError('localDayKey needs the offset: omitting it silently returns a UTC day')
+  }
   return new Date(d.getTime() - offsetMinutes * 60_000).toISOString().slice(0, 10)
 }
 

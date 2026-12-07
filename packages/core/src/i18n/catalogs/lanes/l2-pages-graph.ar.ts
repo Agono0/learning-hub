@@ -271,6 +271,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
+  // الأنواع التي لا يغطيها أي نطاق (#5074)، تظهر في قسم ختامي داخل نظرة «الكل».
+  'search.scope.ungrouped': 'أخرى',
   'search.results.see-all':
     '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',
@@ -401,7 +403,6 @@ export const ar: Record<string, string> = {
   'collections.share.role.view': 'يمكنه عرض القائمة',
   'collections.share.title': 'مشاركة هذه القائمة',
   'collections.subtitle': 'قوائم ملاحظات مختارة ومرتبة يدويا. المجموعة لا تغيّر أي ملاحظة.',
-  'collections.title': 'المجموعات',
   'collections.trashed': 'في المهملات',
   'collections.trashed.hint': 'استعد الملاحظة فتعود إلى القائمة.',
   'related.collapse': 'طي {section}',
@@ -522,7 +523,8 @@ export const ar: Record<string, string> = {
   'insights.count.blocks': 'الكتل',
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
-  'insights.reading.minutes': '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'insights.reading.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',

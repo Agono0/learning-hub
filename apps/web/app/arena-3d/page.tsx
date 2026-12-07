@@ -21,7 +21,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
-import type { IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
 import {
   ARENA_FORMAT_INFO,
   ARENA_MODIFIER_INFO,

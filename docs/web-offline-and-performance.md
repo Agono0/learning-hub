@@ -53,7 +53,10 @@ Tests: `reachability.test.ts`.
 
 ## The offline write queue
 
-A write made while the server is unreachable is queued, not refused and not silently dropped.
+A page save made while the server is unreachable is queued, not refused, and the button says so. That is the one ordinary edit that survives a dead connection: `PageWorkspace` sends a page's whole-value PATCH through `sendOrQueue` (`src/lib/offline-writes.ts`), which keeps the write when the server does not answer and rethrows when the server answers with a refusal. `focus-session-settle` uses the same bridge for the end-of-session write. Everything else - a create, a delete, a settings change, every other `apiSend` caller - fails at the call site, and whether the person sees an error depends on whether that call site catches the throw.
+
+The queue is not a promise that nothing is lost either. The caps below drop the oldest entry when the count or the bytes pass their limit, and the 7 day limit discards entries that waited too long. `enqueueWrite` returns what it dropped; the page save does not read that value, so a dropped write is not announced.
+
 `src/lib/offline-queue.ts` owns the storage and the rules:
 
 - 50 entries maximum, oldest dropped first; 512 KB of stored bodies maximum, oldest dropped

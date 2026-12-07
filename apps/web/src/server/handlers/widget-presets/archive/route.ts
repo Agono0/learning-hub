@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 const postSchema = z.object({ presetId: z.string().min(1).max(80) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   try {
     archivePreset(body.presetId)

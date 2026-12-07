@@ -198,9 +198,10 @@ describe('capabilities (ADX-002)', () => {
     const checklist = roleChecklist()
     const listed = checklist.flatMap((g) => g.items.map((i) => i.id))
     // Every capability a role can hold is on the screen; an allowlist-only one is not, because a
-    // checkbox that cannot be saved would be a lie (rule 11).
+    // checkbox that cannot be saved would be a lie (rule 11), and an unlabelled one is not, because
+    // the screen asks an admin to subtract powers by name (#2736).
     expect(listed.sort()).toEqual(
-      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id))
+      CAPABILITIES.filter((c) => !isAllowlistOnly(c.id) && c.label)
         .map((c) => c.id)
         .sort(),
     )

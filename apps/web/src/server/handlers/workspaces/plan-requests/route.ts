@@ -13,7 +13,7 @@ import { z } from 'zod'
 import * as planRequestsRepo from '@learning-hub/db/repos/plan-requests'
 import { memberAskNotice } from '@learning-hub/core/billing/plan-requests'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const idPart = z.string().trim().min(1).max(200)
 const noStore = { 'cache-control': 'no-store' }
@@ -22,6 +22,7 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, z.object({ workspaceId: idPart }))
   requirePrincipal(req, { workspaceId })
+  requireKeyHolds(principal, 'billing.view')
   const requests = planRequestsRepo.listPlanRequests({ workspaceId, viewerId: principal.actorId })
   return Response.json({ ok: true, requests }, { headers: noStore })
 })
@@ -38,6 +39,7 @@ export const POST = withRoute(async (req: Request) => {
     }),
   )
   requirePrincipal(req, { workspaceId: body.workspaceId })
+  requireKeyHolds(principal, 'billing.manage')
   const { request, created } = planRequestsRepo.askForPlanChange({
     workspaceId: body.workspaceId,
     memberId: principal.actorId,

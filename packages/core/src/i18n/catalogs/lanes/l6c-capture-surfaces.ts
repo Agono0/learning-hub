@@ -4,7 +4,6 @@
  * nowhere else. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'l6c.title': 'Share and scan',
   'l6c.subtitle':
     'Save a shared link or text to your inbox, check a scanned code before you open it, and see what waits to send.',
   'l6c.share.save': 'Save to inbox',

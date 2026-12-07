@@ -544,7 +544,7 @@ export function PublishedForm({
                   {points.map((point) => (
                     <label
                       key={point}
-                      className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[12px] border border-neutral-200 px-2 dark:border-(--hub-panel-2)"
+                      className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[12px] border border-neutral-200 px-2 py-0.5 dark:border-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
                     >
                       <input
                         type="radio"
@@ -637,7 +637,7 @@ export function PublishedForm({
                   </p>
                 ) : null}
                 {f.type === 'checkbox' ? (
-                  <label className="flex min-h-11 items-center gap-2">
+                  <label className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       id={id}
                       type="checkbox"
@@ -651,7 +651,7 @@ export function PublishedForm({
                   f.options.map((o, i) => {
                     const chosen = Array.isArray(answers[f.id]) ? (answers[f.id] as string[]) : []
                     return (
-                      <label key={o.id} className="flex min-h-11 items-center gap-2">
+                      <label key={o.id} className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           id={i === 0 ? id : undefined}
                           type="checkbox"

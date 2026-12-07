@@ -80,6 +80,13 @@ export interface PrincipalLookup {
   ownerActorId(): string | null
   /** Whether this actor still has an active seat in the workspace (a removed member's key dies). */
   actorOwnsOrBelongs(actorId: string, workspaceId: string | null): boolean
+  /**
+   * What that seat carries: the capabilities the actor's role holds in that workspace, and `['*']`
+   * for the owner. Empty when the actor holds no seat there. A key's reach is its own scopes
+   * bounded by this, which is what makes "a key can never do more than the person who minted it"
+   * true rather than a sentence in a comment (#2861).
+   */
+  seatCapabilities(actorId: string, workspaceId: string | null): readonly string[]
 }
 
 export type PrincipalRefusal =
@@ -209,17 +216,24 @@ export function resolvePrincipal(
     if (!lookup.actorOwnsOrBelongs(key.actorId, key.workspaceId)) {
       return { ok: false, refusal: 'key_refused', detail: 'principal_removed' }
     }
-    // A key can only narrow what its owner could do, never widen it. What it holds is not its
+    // A key can only narrow what its holder could do, never widen it. What it holds is not its
     // scope strings: a route asks for a workspace capability (`content.edit`), so the scopes are
     // translated through `SCOPE_CAPABILITIES` first. Without that translation a key answered "no"
     // to every capability a route named, and no route could be gated by a scope at all.
-    const ownerCaps: readonly string[] = owner !== null && key.actorId === owner ? [CAP_ALL] : []
+    //
+    // The bound is the holder's SEAT, not owner-or-nothing. It used to be `[CAP_ALL]` for the owner
+    // and `[]` for everyone else, so every member's key held nothing and was refused for a scope it
+    // already had, which is #2861. The owner's seat is `*`, so an owner's key is unchanged.
+    const seat: readonly string[] =
+      owner !== null && constantTimeEqual(key.actorId, owner)
+        ? [CAP_ALL]
+        : lookup.seatCapabilities(key.actorId, key.workspaceId)
     return {
       ok: true,
       principal: {
         actorId: key.actorId,
         workspaceId: key.workspaceId,
-        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), ownerCaps),
+        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), seat),
         isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
         via: 'api_key',
         keyId: key.keyId,

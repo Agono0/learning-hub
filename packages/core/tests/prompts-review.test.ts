@@ -4,7 +4,7 @@ import { reviewSuggestion } from '../src/prompts/review'
 describe('review prompt (NDG-003)', () => {
   it('shows the count and opens a session', () => {
     const suggestion = reviewSuggestion(7, { enabled: true })
-    expect(suggestion.params).toEqual({ count: '7' })
+    expect(suggestion.params).toEqual({ count: 7 })
     expect(suggestion.action).toBe('start_review')
   })
 

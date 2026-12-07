@@ -10,7 +10,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface SubmissionView {
   id: number
@@ -79,7 +79,7 @@ export function VersionList({ versions, t }: { versions: VersionRow[]; t: Transl
 export function ReceiptCard({ receipt, t }: { receipt: ReceiptView; t: Translator }) {
   return (
     <div
-      className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="receipt"
     >
       <p className="text-sm font-medium">
@@ -211,7 +211,7 @@ export function CourseSubmissionPanel({
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
                 maxLength={20_000}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <p className="text-xs text-faint">
@@ -249,7 +249,7 @@ export function CourseSubmissionPanel({
               <input
                 value={lookup}
                 onChange={(e) => setLookup(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <Button type="submit" variant="secondary" disabled={!lookup.trim()}>

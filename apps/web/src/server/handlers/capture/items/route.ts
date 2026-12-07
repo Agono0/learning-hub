@@ -21,7 +21,7 @@ const query = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const params = new URL(req.url).searchParams
   const parsed = query.safeParse({
     state: params.get('state') ?? undefined,

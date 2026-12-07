@@ -7,13 +7,14 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { withdrawPlanShare } from '@learning-hub/db/repos/plan-shares'
 
 const bodySchema = z.object({ shareId: z.string().min(1).max(120) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.publish')
   const { shareId } = await readJson(req, bodySchema)
   const result = withdrawPlanShare({ shareId, actorId: principal.actorId })
   if (!result.ok) {

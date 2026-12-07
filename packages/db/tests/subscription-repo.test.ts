@@ -116,3 +116,27 @@ describe('notice marks', () => {
     expect(db.getWorkspaceSubscription('ws-a')?.resumeNoticedAt).toBe('2026-03-20T00:00:00.000Z')
   })
 })
+
+/**
+ * `listWorkspaceSubscriptions` has no caller outside the tests yet: the notice run it is written for
+ * is not on main. This pins what it does today - every workspace's row comes back, and the function
+ * takes no caller - so a route that wires it has to change this test on purpose, and a filter added
+ * without one fails here.
+ */
+describe('listWorkspaceSubscriptions, the caller-less read', () => {
+  it('returns every workspace row and takes no workspace argument', () => {
+    db.openSubscriptionPeriod({
+      workspaceId: 'ws-b',
+      planId: 'team',
+      billingPeriod: 'monthly',
+      periodStart: '2026-03-01T00:00:00.000Z',
+    })
+    expect(
+      db
+        .listWorkspaceSubscriptions()
+        .map((row) => row.workspaceId)
+        .sort(),
+    ).toEqual(['ws-a', 'ws-b'])
+    expect(db.listWorkspaceSubscriptions.length).toBe(0)
+  })
+})
