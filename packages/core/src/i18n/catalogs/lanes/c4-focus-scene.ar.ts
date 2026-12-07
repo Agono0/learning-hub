@@ -107,7 +107,6 @@ export const ar: Record<string, string> = {
   'focScene.handoff.failed': 'تعذّر تحميل المشهد.',
   'c4.failure.retry': 'أعد المحاولة',
   'c4.immersive.loadFailed': 'تعذّر تحميل المشهد.',
-  'focScene.handoff.none': 'لا مشهد على هذا الجهاز. اختر واحدا من صفحة المشهد.',
   // المشهد الغامر خلف صفحة وقت التركيز (المواصفة 08 ملف 46، AMB-046).
   'settings.focus.scene.immersive.label': 'المشهد أثناء التركيز',
   'settings.focus.scene.immersive.description':

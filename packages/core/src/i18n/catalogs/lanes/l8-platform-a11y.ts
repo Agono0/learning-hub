@@ -12,7 +12,7 @@ export const en: Record<string, string> = {
   'idle.later': 'Decide later',
   'idle.unknownGap':
     'The clock looked odd, so no idle time was counted. Your tracked time is unchanged.',
-  'idle.maxFocus': 'Idle detection is paused during a Max Focus session.',
+  'idle.maxFocus': 'Idle detection is paused during a locked session.',
   'update.fail.verification':
     'The update did not pass its safety check, so it was not installed. Your current version is untouched. Try again.',
   'update.fail.downgrade':

@@ -1,10 +1,8 @@
 export const ar: Record<string, string> = {
   'focus.block.title': 'مواقع تبتعد عنها',
-  'focus.block.subtitle':
-    'أثناء جلسة التركيز الأقصى تحكم قائمة السماح الخاصة بالجلسة. وفي بقية اليوم تحكم هذه القائمة.',
+  'focus.block.subtitle': 'أثناء الجلسة المقفلة تحدد قائمة السماح ما يبقى مفتوحا، وبقية اليوم تحدد هذه القائمة.',
   'focus.block.empty.title': 'المواقع التي تحظرها تظهر هنا',
-  'focus.block.empty.body':
-    'أضف موقعًا تفتحه بغير قصد. تتم المطابقة مع النطاقات الفرعية، فإدخال واحد يغطي الموقع كله.',
+  'focus.block.empty.body': 'أضف موقعا تفتحه بغير قصد. تتم المطابقة مع النطاقات الفرعية، فإدخال واحد يغطي الموقع كله.',
   'focus.block.add': 'أضف موقعًا',
   'focus.block.add.placeholder': 'example.com',
   'focus.block.add.note': 'السبب (اختياري)',

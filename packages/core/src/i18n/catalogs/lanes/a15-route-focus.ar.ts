@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'shell.skipNav': 'تخطَّ إلى التنقل',
-  'focusRoute.deviceOwner.title': 'تعيين مالك الجهاز — وضع التركيز الأقصى، المستوى الأول (أندرويد)',
+  'focusRoute.deviceOwner.title': 'إعداد مالك الجهاز لجلسة مقفلة (أندرويد)',
   'focusRoute.deviceOwner.body':
     'إعداد لمرة واحدة من حاسوب عبر ADB، على جهاز لا يحتوي على حساب Google بعد. يفعّل هذا وضع قفل المهام؛ وتفعيل مسؤول الجهاز وحده لا يمنح شيئًا.',
   'focusRoute.deviceOwner.copy': 'نسخ الأمر',

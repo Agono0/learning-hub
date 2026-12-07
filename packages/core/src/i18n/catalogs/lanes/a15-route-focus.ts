@@ -5,7 +5,7 @@
  */
 export const en: Record<string, string> = {
   'shell.skipNav': 'Skip to navigation',
-  'focusRoute.deviceOwner.title': 'Device Owner provisioning — Max Focus Tier 1 (Android)',
+  'focusRoute.deviceOwner.title': 'Device owner setup for a locked session (Android)',
   'focusRoute.deviceOwner.body':
     'One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.',
   'focusRoute.deviceOwner.copy': 'Copy command',

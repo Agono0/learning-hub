@@ -612,7 +612,7 @@ registerLaneCatalogs({
     "s4m.knownspace.47": "The curriculum graph satisfies Jordan-Hölder learning paths with zero circular dead-ends. Every lesson can be reached via incremental single-skill steps.",
     "s4m.knownspace.48": "Correct! Response Bayesian likelihood applied. Slip parameter β = {slip}.",
     "s4m.knownspace.49": "Incorrect. Guess parameter η = {guess}. Updating state distribution.",
-    "s4m.maxfocus.disclosures": "Max Focus permission disclosures",
+    "s4m.maxfocus.disclosures": "Locked session permission disclosures",
     "s4m.metacognitivejournal.01": "This reflection was not saved. Your answers are still here, so you can save again.",
     "s4m.reciprocal.01": "Reset Session",
     "s4m.reciprocal.02": "Core Causal Thesis",

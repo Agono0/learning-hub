@@ -80,6 +80,6 @@ registerLaneCatalogs({
     "c4.scene.window.variantNone": "This scene has one face, so it looks the same at any hour.",
     "focScene.handoff.current": "Scene: {name}",
     "focScene.handoff.failed": "The scene could not be loaded.",
-    "focScene.handoff.none": "This device has no scene. Choose one on the scene page.",
+    "focScene.handoff.none": "No scene chosen on this device yet.",
   },
 })

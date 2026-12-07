@@ -118,7 +118,6 @@ export const en: Record<string, string> = {
   'focScene.handoff.failed': 'The scene could not be loaded.',
   'c4.failure.retry': 'Try again',
   'c4.immersive.loadFailed': 'The scene could not be loaded.',
-  'focScene.handoff.none': 'This device has no scene. Choose one on the scene page.',
   // The immersive scene behind the Focus Time page (spec 08 file 46, AMB-046).
   'settings.focus.scene.immersive.label': 'Scene during focus',
   'settings.focus.scene.immersive.description':
