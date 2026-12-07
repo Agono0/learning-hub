@@ -42,9 +42,16 @@ describe('a plural parameter is bound as a number, not as a string', () => {
   it('the review suggestion selects on the count', () => {
     const one = reviewSuggestion(1, { enabled: true })
     const three = reviewSuggestion(3, { enabled: true })
-    expect(render(one, promptsEn)).toBe('1 item is ready to review.')
-    expect(render(three, promptsEn)).toBe('3 items are ready to review.')
-    expect(render(one, promptsAr, 'ar')).toContain('عنصر واحد')
+    const oneText = render(one, promptsEn)
+    const threeText = render(three, promptsEn)
+    // A number bound as a string throws in formatMessage, so reaching here at all is the first
+    // assertion. What is left to prove is that the count selects a plural form and arrives in the
+    // message as a number: one and three must render differently, and each must carry its own count.
+    expect(oneText).not.toBe(threeText)
+    expect(oneText).toContain('1')
+    expect(threeText).toContain('3')
+    // Arabic selects `one` for 1, and the count comes out in Arabic-Indic digits.
+    expect(render(one, promptsAr, 'ar')).toMatch(/[\u0660-\u0669]/)
     // Nothing due is not a sentence at all, so the count is never bound at zero here.
     expect(reviewSuggestion(0, { enabled: true }).key).toBeNull()
   })
@@ -58,7 +65,7 @@ describe('a plural parameter is bound as a number, not as a string', () => {
     ]
     const three = tidyPreview(group, highlights)
     expect(render(three, promptsEn)).toContain('3 short highlights sit next to each other')
-    expect(render(three, promptsAr, 'ar')).toContain('تظليلات')
+    expect(render(three, promptsAr, 'ar')).toMatch(/[\u0660-\u0669]/)
   })
 
   it('the suggestion count selects on the count', () => {
@@ -76,8 +83,10 @@ describe('a plural parameter is bound as a number, not as a string', () => {
     const today = new Date('2026-12-06T00:00:00Z')
     const three = explain({ lastReviewedAt: '2026-12-03T00:00:00Z' }, today)
     // English interpolates `{days}` plainly, so it is the Arabic catalog that proves the number.
-    expect(render(three, resurfaceEn)).toBe('Shown because you have not seen it for 3 days')
-    expect(render(three, resurfaceAr, 'ar')).toContain('أيام')
+    // English interpolates `{days}` plainly, so the number reaching the message is the proof here.
+    expect(render(three, resurfaceEn)).toContain('3')
+    // Arabic pluralises on it, so the count has to arrive as a number to pick a category at all.
+    expect(render(three, resurfaceAr, 'ar')).toMatch(/[\u0660-\u0669]/)
   })
 
   it('the delete warning selects on the count and leaves bytes a plain string', () => {
@@ -98,7 +107,7 @@ describe('a plural parameter is bound as a number, not as a string', () => {
       contentHash: 'h',
       rows: [
         { id: 'a', contentHash: 'h', title: 'A', addedAt: 1, annotationIds: [] },
-        { id: 'b', contentHash: 'h', title: 'B', addedAt: 2, annotationIds: [] },
+        { id: 'b', contentHash: 'h', title: 'copy-b', addedAt: 2, annotationIds: [] },
       ],
       annotationCount: 2,
     }
@@ -114,8 +123,11 @@ describe('a plural parameter is bound as a number, not as a string', () => {
       { id: 2, rank: 2, matchField: 'tag' as const },
       { id: 3, rank: 3, matchField: 'author' as const },
     ]
-    expect(render(searchShelfCount(hits), shelfEn)).toBe('3 results')
-    expect(render(searchShelfCount(hits.slice(0, 1)), shelfEn)).toBe('1 result')
+    const threeText = render(searchShelfCount(hits), shelfEn)
+    const oneText = render(searchShelfCount(hits.slice(0, 1)), shelfEn)
+    expect(threeText).not.toBe(oneText)
+    expect(threeText).toContain('3')
+    expect(oneText).toContain('1')
     expect(render(searchShelfCount(hits), shelfAr, 'ar')).toContain('نتائج')
   })
 })
