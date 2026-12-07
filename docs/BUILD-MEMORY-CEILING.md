@@ -1,5 +1,7 @@
 # Building and rendering this app on a small machine
 
+**On a 2 GB box, install with `bun install --frozen-lockfile --ignore-scripts` (4 seconds, 756 packages) and never with `npm ci` (killed at ~1.75 GB, leaving a tree that fails as a test-runner SIGBUS); build and serve the app on a machine with 4 GB.** Everything below is the measurement behind those two sentences.
+
 Measured on 2026-12-03 on a 2 GB RAM / 1 CPU container with no swap and no root (so no swapfile).
 Every number below is an `anon-rss` figure from the kernel's OOM killer in `dmesg`, not an estimate.
 
