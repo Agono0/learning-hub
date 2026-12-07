@@ -86,7 +86,7 @@ describe('the lifecycle repo', () => {
   })
 
   it('copies a retired course into a draft with its own deck and no learners', () => {
-    const copied = life.copyCourse(courseId, { by: 'owner', now })
+    const copied = life.copyCourse({ workspaceId: null }, courseId, { by: 'owner', now })
     expect('ok' in copied && copied.ok).toBe(true)
     if (!('ok' in copied) || !copied.ok) return
     expect(copied.lessons).toBe(3)

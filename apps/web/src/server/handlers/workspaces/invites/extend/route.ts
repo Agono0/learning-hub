@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { extendInvite } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -21,6 +22,8 @@ export const POST = withRoute(async (req: Request) => {
   // from it, so the body has to be the caller's own member: the same claim the resend route makes.
   // Without it the record of who extended an invite is whatever the client sent.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Extending an invite is new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   requireKeyHolds(principal, 'members.invite')
   return Response.json(extendInvite(body))
 })

@@ -29,7 +29,7 @@ describe('tasks when the initial read fails', () => {
         <TasksPage />
       </QueryClientProvider>,
     )
-    await screen.findByText('Tasks could not be loaded')
+    await screen.findByTestId('localized-load-failure')
     expect(screen.queryByTestId('add-task-bar')).toBeNull()
     expect(screen.queryByText('Your list is empty')).toBeNull()
   })

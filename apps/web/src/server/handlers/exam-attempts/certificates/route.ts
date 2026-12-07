@@ -49,6 +49,9 @@ export const POST = withRoute(async (req: Request) => {
     random: randomCodeBytes(16),
     issuedBy: principal.actorId,
   })
-  if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+  if (!result.ok) {
+    // Both fields: the transport reads `code` from `code`, and `error` keeps the string it always was.
+    return Response.json({ error: result.code, code: result.code }, { status: 409 })
+  }
   return Response.json({ certificate: result.certificate }, { status: 201 })
 })

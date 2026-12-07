@@ -421,7 +421,9 @@ export const POST = withRoute(async (req: Request) => {
   // Identity first, so an anonymous request is refused before its body is parsed. The member seat is
   // then granted only to the join-side actions, and refused in the same words the guard used, so a
   // member reaching a host action still reads `not_owner` and not a new kind of failure.
-  const principal = requirePrincipal(req, { allowMember: true })
+  // A key is bounded to the read scope here; the host actions below stay owner-only through
+  // `requireOwnerHandle`, which a key never passes.
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   const body = await readJson(req, postSchema)
   // The refusal is the guard's own, not a second copy of its words: `requireOwnerHandle` answers a
   // member with the same 403 `not_owner` body `requirePrincipal` used to answer with, so a client

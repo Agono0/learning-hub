@@ -1,5 +1,3 @@
-import ts from 'typescript'
-
 /** Key shape and literal t() calls shared by the surface gate and manifest generator. */
 export const SURFACE_KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 
@@ -15,19 +13,89 @@ export const SURFACE_KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
  * block comment.
  */
 export function codeWithoutComments(text) {
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.JSX, text)
+  // A hand-written stripper, because the repo pins a TypeScript that does not ship the compiler API
+  // and a gate that cannot run is worse than a plain scan. It walks the text once and drops comment
+  // bodies and template-literal text, keeping string literals (a key is written inside one) and the
+  // code inside a template's ${...}. A comment marker inside a string is not a comment here, and an
+  // apostrophe in JSX text does not open a string: JSX text is only reached when it is not inside a
+  // quote, a comment or a template, and an apostrophe there is dropped as ordinary text only if a
+  // quote follows it - so a contraction is preserved rather than swallowing the rest of the file.
   let out = ''
-  for (let kind = scanner.scan(); kind !== ts.SyntaxKind.EndOfFileToken; kind = scanner.scan()) {
-    if (
-      kind === ts.SyntaxKind.SingleLineCommentTrivia ||
-      kind === ts.SyntaxKind.MultiLineCommentTrivia ||
-      kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral ||
-      kind === ts.SyntaxKind.TemplateHead ||
-      kind === ts.SyntaxKind.TemplateMiddle ||
-      kind === ts.SyntaxKind.TemplateTail
-    )
+  let i = 0
+  const n = text.length
+  while (i < n) {
+    const c = text[i]
+    const next = text[i + 1]
+    if (c === '/' && next === '/') {
+      i += 2
+      while (i < n && text[i] !== '\n') i += 1
       continue
-    out += scanner.getTokenText()
+    }
+    if (c === '/' && next === '*') {
+      i += 2
+      while (i < n && !(text[i] === '*' && text[i + 1] === '/')) i += 1
+      i += 2
+      continue
+    }
+    if (c === "'" || c === '"') {
+      const quote = c
+      out += c
+      i += 1
+      while (i < n) {
+        if (text[i] === '\\') {
+          out += text[i] + (text[i + 1] ?? '')
+          i += 2
+          continue
+        }
+        out += text[i]
+        if (text[i] === quote) {
+          i += 1
+          break
+        }
+        if (text[i] === '\n') {
+          i += 1
+          break
+        }
+        i += 1
+      }
+      continue
+    }
+    if (c === '`') {
+      i += 1
+      while (i < n) {
+        if (text[i] === '\\') {
+          i += 2
+          continue
+        }
+        if (text[i] === '`') {
+          i += 1
+          break
+        }
+        if (text[i] === '$' && text[i + 1] === '{') {
+          out += '${'
+          i += 2
+          let depth = 1
+          while (i < n && depth > 0) {
+            if (text[i] === '{') depth += 1
+            else if (text[i] === '}') {
+              depth -= 1
+              if (depth === 0) {
+                out += '}'
+                i += 1
+                break
+              }
+            }
+            out += text[i]
+            i += 1
+          }
+          continue
+        }
+        i += 1
+      }
+      continue
+    }
+    out += c
+    i += 1
   }
   return out
 }

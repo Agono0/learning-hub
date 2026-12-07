@@ -63,6 +63,37 @@ describe('/api/platform/runtime', () => {
     expect(res.status).toBe(401)
   })
 
+  /**
+   * The mount read takes the reader's numerals (#5186 follow-up). The GET path passed an empty
+   * numerals argument, which the factory reads as "auto" - a guess by omission, and the one shape
+   * `check:translators` refuses on the server. It now goes through the same sanitizer the POST path
+   * uses.
+   *
+   * The finding, stated where it can be seen: this view carries no numeral today. Its label is
+   * `{key, params}` rendered by the screen, and the idle drain's summary and progress have no count,
+   * so all three numeral choices answer byte-identically. The plumbing is what changes: the moment
+   * one of those lines carries a quantity, the reader's choice reaches the translator instead of
+   * being dropped, and the assertions below fail on purpose if someone narrows it back.
+   */
+  it("takes the reader's numerals on the mount read, sanitized like the posted one", async () => {
+    const view = async (numerals: string) => {
+      const res = await H.get(
+        new Request(`${URL_}?action=outbox&connection=online&locale=ar&numerals=${numerals}`, {
+          headers: ownerHeaders(),
+        }),
+      )
+      expect(res.status).toBe(200)
+      return (await res.json()) as { view: { counts: { pending: number }; progress: string } }
+    }
+    const arab = await view('arab')
+    const latn = await view('latn')
+    const nonsense = await view('roman')
+    expect(arab.view.counts.pending).toBe(0)
+    // No numeral in this view yet, so the three agree; an unknown value is sanitized to "auto".
+    expect(JSON.stringify(arab.view)).toBe(JSON.stringify(latn.view))
+    expect(JSON.stringify(nonsense.view)).toBe(JSON.stringify(latn.view))
+  })
+
   // The body reaches the rule only if the route parses it: a route that hands `undefined` to the
   // outbox rule answers 400 to every POST, which is what a missing schema argument did here.
   it('answers about the queue the browser hands over', async () => {

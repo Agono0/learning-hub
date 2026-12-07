@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -28,6 +29,8 @@ export const POST = withRoute(async (req: Request) => {
   // console's other member-writing surfaces require; no scope grants it, so this stays
   // owner-session-only (#4824). Asked for after the body is parsed, like the sibling admin routes.
   requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // A transfer moves who owns the workspace: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   // And the caller must be the workspace's owner, not merely a member of it: a member row is what
   // `assertMemberClaim` proved, and an admin holding a session could otherwise hand the workspace
   // to a third person.

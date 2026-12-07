@@ -21,6 +21,9 @@ import {
 import { ElementInteractivityHUD } from '@/ui/ElementInteractivityHUD'
 import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   Activity,
@@ -38,6 +41,7 @@ import { MotionSurface } from '@/motion'
 type StudioTab = 'topology' | 'scaffold' | 'efficiency' | 'deck'
 
 export function ElementInteractivityStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('raft_consensus_protocol')
   const [activeTab, setActiveTab] = useState<StudioTab>('topology')
   const [currentPhase, setCurrentPhase] = useState<ScaffoldPhase>('isolated_elements')
@@ -241,10 +245,9 @@ export function ElementInteractivityStudio() {
 
   // Copy FSRS cards to clipboard
   const handleCopyDeck = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
       return
     }
     triggerToast('Copied decomposed FSRS deck JSON to clipboard!')
@@ -322,7 +325,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('topology')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'topology'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -334,7 +337,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('scaffold')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'scaffold'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -346,7 +349,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('efficiency')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'efficiency'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -358,7 +361,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'

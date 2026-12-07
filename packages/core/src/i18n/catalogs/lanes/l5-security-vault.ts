@@ -319,7 +319,7 @@ export const en: Record<string, string> = {
   'stepup.empty.body':
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
-    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.',
+    'As built: the window, the lock and the per-action rule are live, and a proof would be recorded here, but nothing in this build can verify a credential, so no proof can be taken. Step-up is out of 0.1 (#3127): the billing routes that settle, reverse, void, correct or change a subscription act on the workspace seat, the owner role and the confirmed yes, and they come back to this gate when a verifier exists. Any other route that needs a proof must call it.',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
     'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',

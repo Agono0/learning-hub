@@ -10,6 +10,7 @@
 import React, { useState } from 'react'
 import { Button, Callout, Modal } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--a8-vault-keys'
 
 export interface RecoveryKeyDialogProps {
@@ -53,7 +54,12 @@ export function RecoveryKeyDialog({
 
   const doCopy = async () => {
     try {
-      const write = onCopy ?? ((text: string) => navigator.clipboard.writeText(text))
+      const write =
+        onCopy ??
+        ((text: string) =>
+          writeClipboardText(text).then((ok) => {
+            if (!ok) throw new Error()
+          }))
       await write(recoveryKey)
       setCopy('done')
     } catch {

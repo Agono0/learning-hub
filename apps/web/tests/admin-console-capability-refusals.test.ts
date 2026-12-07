@@ -20,7 +20,7 @@
  * The key is minted for real (`mintRestrictedKey`): the refusal is the route refusing a credential
  * the app issued, not a stub standing in for authentication.
  */
-import { mkdtempSync, readdirSync, statSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -527,6 +527,31 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
 }
 
+/**
+ * Methods on a route that already has a driven row, which no row covers yet (#5224).
+ *
+ * These were invisible before the guard was keyed on the pair: `driven.has(id)` was satisfied by the
+ * route's first row, so a second method could go undriven with the completeness test still green.
+ * Nine methods sat that way. They are named here, one pair each, so the gap is countable instead of
+ * silent, and the guard still fails the moment a tenth appears. Each one is owed a refusal row; this
+ * map is bookkeeping, not coverage.
+ */
+const NOT_COVERED_METHODS: Readonly<Record<string, string>> = {
+  'POST admin/agreements': 'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
+  'GET admin/audit/filters': 'undriven: the route has a driven POST, its GET has no refusal row (#5224)',
+  'DELETE admin/audit/filters':
+    'undriven: the route has a driven POST, its DELETE has no refusal row (#5224)',
+  'POST admin/audit/retention':
+    'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
+  'PATCH admin/flags': 'undriven: the route has a driven GET, its PATCH has no refusal row (#5224)',
+  'POST admin/limit-warnings':
+    'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
+  'GET admin/roles': 'undriven: the route has a driven POST, its GET has no refusal row (#5224)',
+  'GET admin/settings': 'undriven: the route has a driven PATCH, its GET has no refusal row (#5224)',
+  'POST admin/workspace-rules':
+    'undriven: the route has a driven GET, its POST has no refusal row (#5224)',
+}
+
 const adminDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'server', 'handlers', 'admin')
 
 function adminRouteIds(dir = adminDir, out: string[] = []): string[] {
@@ -534,6 +559,34 @@ function adminRouteIds(dir = adminDir, out: string[] = []): string[] {
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) adminRouteIds(full, out)
     else if (entry === 'route.ts') out.push(relative(join(adminDir, '..'), dir).split(sep).join('/'))
+  }
+  return out
+}
+
+/**
+ * The methods each admin route file actually exports, as `<METHOD> <id>` pairs (#5224).
+ *
+ * The table below is a row per method, so one route can appear more than once (`admin/audit-export`
+ * has GET and POST). Keying the completeness guard on the id alone let a second method vanish with
+ * the guard still green: `driven.has(id)` was satisfied by the first row, and the assertion the
+ * second row carried disappeared without a failure. A pair cannot be satisfied twice.
+ */
+function adminRouteMethods(dir = adminDir, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) {
+      adminRouteMethods(full, out)
+      continue
+    }
+    if (entry !== 'route.ts') continue
+    const id = relative(join(adminDir, '..'), dir).split(sep).join('/')
+    const source = readFileSync(full, 'utf8')
+    const exported = new Set(
+      [...source.matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g)].map(
+        (m) => m[1]!,
+      ),
+    )
+    for (const method of exported) out.push(`${method} ${id}`)
   }
   return out
 }
@@ -584,8 +637,13 @@ beforeAll(async () => {
 
 describe('every admin route file is accounted for', () => {
   it('drives it here, or names it with a reason', () => {
-    const driven = new Set(DRIVEN.map((row) => row.id))
-    const unaccounted = adminRouteIds().filter((id) => !driven.has(id) && !NOT_COVERED[id])
+    // A row is one method, so the guard is keyed on the pair. With the id alone, a second method on
+    // a route was covered by the first row and could be deleted with the guard still green (#5224).
+    const driven = new Set(DRIVEN.map((row) => `${row.method} ${row.id}`))
+    const unaccounted = adminRouteMethods().filter((pair) => {
+      const id = pair.slice(pair.indexOf(' ') + 1)
+      return !driven.has(pair) && !NOT_COVERED[id] && !NOT_COVERED_METHODS[pair]
+    })
     expect(unaccounted).toEqual([])
   })
 })

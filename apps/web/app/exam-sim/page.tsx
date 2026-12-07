@@ -886,7 +886,7 @@ export default function ExamSimulatorPage() {
                   {gradedReport.practice.cardIds.length > 0 && (
                     <Link
                       href={`/review?cardIds=${gradedReport.practice.cardIds.join(',')}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 [@media(pointer:coarse)]:min-h-11"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       {t('exam.review.practice', { count: gradedReport.practice.cardIds.length })}
@@ -896,7 +896,7 @@ export default function ExamSimulatorPage() {
                     href={`/voice-tutor?topic=${encodeURIComponent(
                       `Missed exam questions remediation: ${gradedReport.missedCards[0]?.front ?? ''}`,
                     )}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Mic className="h-3.5 w-3.5" />
                     {t('examsim.misses.voiceDrill')}

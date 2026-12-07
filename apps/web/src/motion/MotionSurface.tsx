@@ -93,6 +93,10 @@ export interface MotionSurfaceProps {
    * surface is 10% inside the viewport, once, for blocks below the fold.
    */
   when?: 'mount' | 'view'
+  /** The element's language, for a surface whose text is not in the page's language. */
+  lang?: string
+  /** Test hook, forwarded to the rendered element. */
+  'data-testid'?: string
 }
 
 /**
@@ -110,6 +114,8 @@ export function MotionSurface({
   blur = 0,
   durationMs,
   when = 'mount',
+  lang,
+  'data-testid': testId,
 }: MotionSurfaceProps): ReactElement {
   const spec: MotionSurfaceSpec = MOTION_SURFACES[id]
   const capability = useMotionCapability()
@@ -169,6 +175,8 @@ export function MotionSurface({
       <Plain
         className={className}
         dir={dir}
+        lang={lang}
+        data-testid={testId}
         data-motion={id}
         data-motion-archetype={spec.archetype}
       >
@@ -186,6 +194,8 @@ export function MotionSurface({
       animate={controls}
       className={className}
       dir={dir}
+      lang={lang}
+      data-testid={testId}
       data-motion={id}
       data-motion-archetype={spec.archetype}
     >

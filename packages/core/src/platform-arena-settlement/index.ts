@@ -15,13 +15,6 @@
 
 export type SettlementRefusal = 'not-found' | 'not-in-queue' | 'in-progress' | 'altered-log'
 
-/** The status a refusal maps to, matching the shipped handler. */
-export function refusalStatus(refusal: SettlementRefusal): 400 | 404 | 409 {
-  if (refusal === 'not-found') return 404
-  if (refusal === 'not-in-queue') return 400
-  return 409
-}
-
 export interface SettlementRequest {
   dealt: readonly string[]
   reported: readonly string[]
