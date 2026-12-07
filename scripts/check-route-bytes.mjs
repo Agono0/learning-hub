@@ -251,8 +251,11 @@ export const TOTAL_TOLERANCE_KB = 512
  * The measured side is the whole tree, so a route the baseline does not record still counts there:
  * the tree got heavier by the route that was added, and the total is where that shows up. The
  * recorded side is the pinned total when there is one, otherwise the sum of the rows the baseline
- * records for the routes that are still measured. An accepted route counts at its accepted bytes,
- * which is the debt the baseline states for it.
+ * records for the routes that are still measured. A route counts at its row, accepted or not:
+ * `accepted.bytes` is only the fallback for a route the row map does not name, so the recorded side
+ * never reads looser than the rows it adds up. `/pages/designer` is the one route in both maps today
+ * (row 1,609,786, accepted 1,652,943) and the total counts it at its row; the accepted entry is what
+ * the per-route allowance uses, not the total (#6800).
  */
 export function totalDrift(
   rows,

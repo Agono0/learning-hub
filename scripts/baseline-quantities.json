@@ -247,7 +247,7 @@
         "path": "routes",
         "unit": "bytes",
         "recorded": 257338441,
-        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads, and the number check-route-bytes.mjs compares a fresh measurement against when the file carries no pinned total. It read 262120039 until ff4d820c9 (#6396) lowered twelve rows by 4,781,598 B for recording more than the tree measures, and the registry kept the pre-change total. Not headroom: this field is the sum of the rows, and it was the rows that moved. totalDrift() counts an accepted route at its row rather than at its accepted bytes, which is not what its docblock says - #6800."
+        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads, and the number check-route-bytes.mjs compares a fresh measurement against when the file carries no pinned total. It read 262120039 until ff4d820c9 (#6396) lowered twelve rows by 4,781,598 B for recording more than the tree measures, and the registry kept the pre-change total. Not headroom: this field is the sum of the rows, and it was the rows that moved. totalDrift() counts a route at its row, accepted or not; accepted.bytes is the fallback for a route the row map does not name (#6800)."
       }
     },
     "scripts/settings-device-key-baseline.json": {
