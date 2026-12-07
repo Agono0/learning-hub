@@ -115,5 +115,7 @@ export const en: Record<string, string> = {
   'failure.what.freeRecallScore': 'the score for this round',
   'failure.what.freeRecallHandoff': 'sending the gaps to the bank',
   'failure.what.relatedContent': 'related content',
+  'failure.what.examResult': 'your exam result',
+  'failure.what.examReview': 'your attempt review',
   'failure.what.courseStaff': 'the course staff',
 }

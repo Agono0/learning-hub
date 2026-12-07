@@ -13,6 +13,8 @@ registerLaneCatalogs({
     "failure.what.deckList": "your decks",
     "failure.what.drillSource": "your drill",
     "failure.what.exam": "your exam",
+    "failure.what.examResult": "your exam result",
+    "failure.what.examReview": "your attempt review",
     "failure.what.oralAnswers": "your oral answers",
   },
 })

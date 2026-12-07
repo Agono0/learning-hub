@@ -12,6 +12,7 @@
  * decision is the only thing that can move it, through its own route.
  */
 import React, { useMemo, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PaperScore } from '@learning-hub/core/exam-profiles'
@@ -95,7 +96,18 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     )
   }
   if (attemptQuery.isLoading) return <Skeleton className="m-4 h-64" />
-  if (attemptQuery.isError || !attemptQuery.data) {
+  if (attemptQuery.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={attemptQuery.error}
+        what={t('failure.what.examResult')}
+        onRetry={() => void attemptQuery.refetch()}
+      />
+    )
+  }
+  if (!attemptQuery.data) {
+    // An answered read with no attempt in it is not a failed read: a retry cannot mend it, so it
+    // keeps the panel's own sentence and offers no button.
     return <Callout tone="warning">{t('exam.result.loadFailed')}</Callout>
   }
 
