@@ -5,6 +5,24 @@
 // a pass here means something), a planted finding fails, and a baseline entry naming a file that does
 // not exist fails. The motion gate also has to fail on the other half of the same slack: a baseline
 // entry whose file still exists but no longer has a finding.
+//
+// Read the gate's rule set before writing a fixture. A gate that ignores what you believe is a
+// violation is not evidence of a defect until you have read its rules: `check-number-formatting`
+// polices `direct-intl`, `number-plus-noun`, `formatnumber-arity` and the locale rules, so a bare
+// JSX number is outside its remit and exiting 0 on one is correct behaviour. The first draft of this
+// file's number case was `<span>{1234.5}</span>`, which would have been written up as a gate that
+// cannot fail and would have been wrong. Anyone extending this harness hits that trap in the first
+// hour.
+//
+// Coverage when this file was extended: 35 `check:` scripts read a baseline file and 5 of them were
+// covered here. The set below grows one gate at a time, dict-of-allowances baselines first, because
+// an empty-looking top-level count can hide entries (`surface-lane-baseline.json`'s 20 allowances
+// live one level down, in `literalOnlyLanes`). A gate whose baseline is a dict of per-file counts is
+// the case where "0 rows" and "20 allowances" are the same file.
+//
+// `stale` is optional. A gate that documents "fewer than the baseline is a pass" has no stale half to
+// test, and asserting one would invent a contract the gate never claimed: `check-logical-direction`
+// and `check-mount-count` are both like that, and both print the slack instead.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -112,33 +130,105 @@ const GATES = [
     },
     stale: 'apps/web/src/lib/does-not-exist.tsx',
   },
+  {
+    // Per-file counts, keyed by repo-relative path: `{file: n}`.
+    name: 'check-logical-direction',
+    script: 'check-logical-direction.mjs',
+    baseline: [
+      'scripts/logical-direction-baseline.json',
+      (entries) => JSON.stringify(Object.fromEntries(entries.map((e) => [e, 1]))),
+    ],
+    clean: {
+      'apps/web/src/Ok.tsx': 'export const a = <div className="ms-2 pe-3 text-start" />\n',
+    },
+    planted: { 'apps/web/src/Bad.tsx': 'export const a = <div className="ml-4 pl-2" />\n' },
+    // No stale case: this gate's header says "fewer is fine: run with --update to lower the
+    // baseline", so an entry the tree no longer reaches is a pass by design, and the gate prints the
+    // slack rather than failing. Measured, not assumed.
+    stale: null,
+  },
+  {
+    // Per-file, per-rule counts: `{file: {rule: n}}`.
+    name: 'check-number-formatting',
+    script: 'check-number-formatting.mjs',
+    baseline: [
+      'scripts/number-formatting-baseline.json',
+      (entries) => JSON.stringify(Object.fromEntries(entries.map((e) => [e, { 'direct-intl': 1 }]))),
+    ],
+    clean: {
+      'apps/web/src/Ok.ts':
+        "import { formatAppNumber } from '@/lib/format'\nexport const a = formatAppNumber(1234)\n",
+    },
+    // `new Intl.NumberFormat('en-US')` is the `direct-intl` rule, which is what this gate polices.
+    // A bare `<span>{1234.5}</span>` is not: see the header.
+    planted: { 'apps/web/src/Bad.ts': "export const fmt = new Intl.NumberFormat('en-US')\n" },
+    // The stale half is real here: an allowance the tree no longer spends fails through
+    // `reportSlack`, because that is allowance a regression could spend unnoticed.
+    stale: 'apps/web/src/Ok.ts',
+    staleMatch: /gone: apps\/web\/src\/Ok\.ts/,
+  },
+  {
+    // Per-component records: `{components: {name: {def, lines, routes}}}`. The package script runs
+    // it with --strict, so the harness does too: without the flag this gate reports and exits 0.
+    name: 'check-mount-count',
+    script: 'check-mount-count.mjs',
+    args: ['--strict'],
+    baseline: [
+      'scripts/mount-count-baseline.json',
+      (entries) =>
+        JSON.stringify({
+          generatedAt: '2026-12-07',
+          multiMounted: entries.length,
+          components: Object.fromEntries(entries.map((e) => [e, { def: e, lines: 1, routes: [] }])),
+        }),
+    ],
+    clean: {
+      'apps/web/src/components/Panel.tsx':
+        "import { useState } from 'react'\nexport function Panel() {\n  const [n] = useState(0)\n  return <div>{n}</div>\n}\n",
+      'apps/web/app/alpha/page.tsx':
+        "import { Panel } from '@/components/Panel'\nexport default function Page() {\n  return <Panel />\n}\n",
+    },
+    // The same stateful component rendered by two routes: two copies, two pieces of state.
+    planted: {
+      'apps/web/app/beta/page.tsx':
+        "import { Panel } from '@/components/Panel'\nexport default function Page() {\n  return <Panel />\n}\n",
+    },
+    // No stale case: the gate prints "now single-mounted: 8" on this tree and exits 0 (measured
+    // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
   const [baselinePath, encode] = gate.baseline
+  const args = gate.args ?? []
   const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
 
   test(`${gate.name}: a clean tree passes (the control)`, () => {
     const root = build(gate.clean)
-    const { status, out } = run(gate.script, root)
+    const { status, out } = run(gate.script, root, args)
     rmSync(root, { recursive: true })
     assert.equal(status, 0, out)
   })
 
   test(`${gate.name}: a planted finding exits non-zero`, () => {
     const root = build({ ...gate.clean, ...gate.planted })
-    const { status, out } = run(gate.script, root)
+    const { status, out } = run(gate.script, root, args)
     rmSync(root, { recursive: true })
     assert.notEqual(status, 0, `the gate printed findings and exited 0:\n${out}`)
   })
 
-  test(`${gate.name}: a baseline entry naming a missing file exits non-zero`, () => {
-    const root = build(gate.clean, [gate.stale])
-    const { status, out } = run(gate.script, root)
-    rmSync(root, { recursive: true })
-    assert.notEqual(status, 0, `a stale baseline entry passed:\n${out}`)
-    assert.match(out, /does-not-exist/)
-  })
+  if (gate.stale) {
+    test(`${gate.name}: a baseline entry naming a missing file exits non-zero`, () => {
+      const root = build(gate.clean, [gate.stale])
+      const { status, out } = run(gate.script, root, args)
+      rmSync(root, { recursive: true })
+      assert.notEqual(status, 0, `a stale baseline entry passed:\n${out}`)
+      // What "stale" prints differs by gate: a missing file for the list-shaped baselines, an
+      // allowance the tree no longer spends for the per-rule ones.
+      assert.match(out, gate.staleMatch ?? /does-not-exist/)
+    })
+  }
 }
 
 test('check-motion-adoption: a baseline entry whose file has no finding exits non-zero', () => {
