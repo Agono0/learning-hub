@@ -104,5 +104,8 @@ registerLaneCatalogs({
     "l6.reader.zoom.fit-width": "Fit width",
     "l6.reader.zoom.level": "Zoom {percent}%",
     "l6.reader.zoom.reset": "Fit page",
+    "l6.related.empty": "No close neighbours yet.",
+    "l6.related.notFound": "The semantic index has not seen this item yet. Build it in Settings, under Semantic search index.",
+    "l6.related.title": "Related",
   },
 })

@@ -23,6 +23,7 @@ export const APP_SHELL_LANES = [
   'failure-what',
   'foc-week',
   'interference-page',
+  'l11b-card-reports',
   'l3-designer-settings',
   'l3-page-designer-layout',
   'l6-learning-capture',
