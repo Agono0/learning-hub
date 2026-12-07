@@ -10,6 +10,26 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l2-pages-graph": {
+    "comments.anchor.empty": "Select text to comment on.",
+    "comments.body.empty": "This comment is empty.",
+    "comments.body.limit": "A comment is at most {limit} characters.",
+    "comments.bulk.confirm": "Resolve {count, plural, zero {no threads} one {# thread} two {# threads} few {# threads} many {# threads} other {# threads}}?",
+    "comments.reopen.forbidden": "You cannot reopen threads on this page.",
+    "comments.reopen.not-resolved": "This thread is not resolved.",
+    "comments.resolve.already": "This thread is already resolved.",
+    "comments.resolve.forbidden": "You cannot resolve threads on this page.",
+    "comments.thread.limit": "A thread holds at most {limit} comments.",
+    "search.scope.all": "All",
     "search.scope.all-kinds": "All kinds overview",
+    "search.scope.captures": "Captures",
+    "search.scope.cards": "Cards",
+    "search.scope.notes": "Notes",
+    "search.scope.reading": "Reading",
+    "share.owner.level-fixed": "The owner always has full access. Transfer ownership instead.",
+    "share.row.unknown": "That person is no longer in the list.",
+    "share.rows.count": "People with access ({count, plural, zero {no one} one {# person} two {# people} few {# people} many {# people} other {# people}})",
+    "share.source.direct": "Direct",
+    "share.source.inherited": "Inherited from {title}",
+    "share.undo.expired": "Too late to undo that change.",
   },
 })
