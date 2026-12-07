@@ -748,7 +748,7 @@ export default function WorldPage() {
                   {!timerRunning ? (
                     <button
                       onClick={handleStartTimer}
-                      className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
+                      className="btn bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
                     >
                       <Play className="w-4 h-4 me-1.5" /> {t('s4.el.world.start')}
                     </button>
@@ -997,7 +997,7 @@ export default function WorldPage() {
                             <button
                               disabled={!canAfford || buying === item.id}
                               onClick={() => handlePurchase(item.id)}
-                              className="btn rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
+                              className="btn rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800 disabled:opacity-50"
                             >
                               {canAfford
                                 ? t('s4.el.world.buy')

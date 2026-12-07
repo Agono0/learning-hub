@@ -245,7 +245,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
               <button
                 type="button"
                 onClick={submitStudy}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
               >
                 <Eye className="h-4 w-4" /> I studied it — start the retest
               </button>
@@ -276,14 +276,14 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 <button
                   type="button"
                   onClick={() => submitRetest(retestMatches(retestInput, candidate.target))}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Correct recall
                 </button>
                 <button
                   type="button"
                   onClick={() => submitRetest(false)}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-500"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-rose-500"
                 >
                   <XCircle className="h-4 w-4" /> I missed it
                 </button>

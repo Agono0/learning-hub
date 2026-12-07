@@ -429,7 +429,7 @@ export function EpistemicNetworkStudio() {
           onClick={() => setActiveTab('network')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'network'
-              ? 'bg-emerald-600 text-white shadow-xs'
+              ? 'bg-emerald-700 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
           }`}
         >
@@ -451,7 +451,7 @@ export function EpistemicNetworkStudio() {
           onClick={() => setActiveTab('gaps')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'gaps'
-              ? 'bg-amber-600 text-white shadow-xs'
+              ? 'bg-amber-700 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
           }`}
         >

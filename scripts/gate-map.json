@@ -98,6 +98,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
@@ -176,6 +177,7 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -356,6 +358,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
@@ -434,6 +437,7 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -755,6 +759,13 @@
       "sha256": "1a2a8e505fc99ade36ec016a92a768b017d53eed96edec8b8f4074d31ea1ad8a",
       "directScriptReferences": [
         "check:i18n-parity"
+      ]
+    },
+    {
+      "path": "scripts/check-ink-on-fill.mjs",
+      "sha256": "12aece82712139865894688f761048b5dd08489e9085466287b052edfb3a333e",
+      "directScriptReferences": [
+        "check:ink-on-fill"
       ]
     },
     {
@@ -1789,6 +1800,18 @@
       ]
     },
     {
+      "name": "check:ink-on-fill",
+      "command": "node scripts/check-ink-on-fill.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:jsx-entities",
       "command": "node scripts/check-jsx-entities.mjs",
       "groups": [
@@ -2669,6 +2692,18 @@
     {
       "name": "test:hardcoded-white",
       "command": "node --test scripts/check-hardcoded-white.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:ink-on-fill",
+      "command": "node --test scripts/check-ink-on-fill.test.mjs",
       "groups": [
         "members"
       ],

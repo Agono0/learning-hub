@@ -21,9 +21,13 @@
  *  - a violation is a `text-white/<alpha>`, `bg-white/<alpha>` or `border-white/<alpha>` token, or a
  *    bare `text-white`, on an element that is NOT inside a dark surface and does not paint a solid
  *    surface of its own;
- *  - a solid surface is `bg-<hue>-<shade>` with shade 500 or darker (`bg-indigo-600`,
- *    `bg-neutral-900`, `bg-slate-950/80`) or `bg-black`: white on a brand colour is white on a
- *    colour, not on the page, and reads the same in both themes;
+ *  - a solid surface is an opaque `bg-<hue>-<shade>` (`bg-indigo-600`, `bg-neutral-900`,
+ *    `bg-slate-950/80`) or `bg-black`: white on a fill is white on a fill, not on the page, and reads
+ *    the same in both themes. Whether that fill can carry white ink is a ratio, not a shade - this
+ *    bullet used to answer it with "shade 500 or darker", which is how `bg-amber-600 text-white`
+ *    passed at 3.20:1 at 37 sites with every gate green. The contrast question is
+ *    `check-ink-on-fill.mjs`'s, measured in both palettes, failing under 4.5:1 (3.0:1 for large
+ *    text);
  *  - a token carrying a `dark:` variant is the correct idiom and is never a violation;
  *  - `bg-white` and `border-white` with no alpha are a deliberate solid light surface, not this
  *    gate's business.
@@ -65,8 +69,9 @@ const DARK_SURFACE = /^bg-(?:black|(?:black|slate|neutral|zinc|gray|stone)-(?:80
  *
  * `bg-white/5` and `bg-neutral-900/5` are washes over whatever is behind them; `bg-neutral-100` is a
  * light panel; `bg-black/30` is a grey chip in the light palette. None of them can carry white text.
- * A tint only counts as a surface once it is opaque enough to be one (alpha 50 or more) and dark
- * enough to be one (shade 500 or darker).
+ * A tint only counts as a surface once it is opaque enough to be one (alpha 50 or more). How dark it
+ * has to be to carry white ink is a measured ratio, and `check-ink-on-fill.mjs` owns it; a shade
+ * threshold here would be the same proxy that let 37 sites ship under AA.
  */
 function isNotASurface(token) {
   if (!token.startsWith('bg-')) return false

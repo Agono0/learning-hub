@@ -226,7 +226,7 @@ export function KnowledgeSpaceStudio() {
                 onClick={() => startSessionForDomain(sp.domainId)}
                 className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   selectedDomainId === sp.domainId
-                    ? 'bg-teal-600 text-white shadow-sm'
+                    ? 'bg-teal-700 text-white shadow-sm'
                     : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
                 }`}
               >

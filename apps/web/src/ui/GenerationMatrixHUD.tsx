@@ -249,7 +249,7 @@ export function GenerationMatrixHUD({
               <button
                 type="button"
                 onClick={onAdvanceTier}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-800"
               >
                 <span>{t('s4h.generationmatrixhud.10')}</span>
                 <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />

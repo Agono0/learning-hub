@@ -611,7 +611,7 @@ export function GenerationPracticeModal({
                     <button
                       type="button"
                       onClick={handleAdvanceTier}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs flex items-center gap-1.5 transition"
                     >
                       <span>Advance to Next Tier</span>
                       <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />

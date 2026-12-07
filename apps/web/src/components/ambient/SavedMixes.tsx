@@ -182,7 +182,7 @@ export function SavedMixes({
           <button
             type="button"
             onClick={saveCurrent}
-            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-11 font-medium text-white hover:bg-emerald-700"
+            className="rounded-lg bg-emerald-700 px-2.5 py-1 text-11 font-medium text-white hover:bg-emerald-800"
           >
             {t('l6.mix.save')}
           </button>

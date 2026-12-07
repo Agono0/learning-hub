@@ -207,7 +207,7 @@ export function ItemPreviewModal({
               ) : isUnlocked ? (
                 <button
                   onClick={() => onEquip(item.id)}
-                  className="btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-4 py-2 rounded-xl"
+                  className="btn text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-4 py-2 rounded-xl"
                 >
                   Equip
                 </button>
@@ -215,7 +215,7 @@ export function ItemPreviewModal({
                 <button
                   disabled={!canAfford}
                   onClick={() => onBuy(item.id)}
-                  className="btn text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
+                  className="btn text-xs bg-amber-700 hover:bg-amber-800 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
                 >
                   {canAfford
                     ? `Buy for ${item.priceCoins}`
