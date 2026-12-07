@@ -295,5 +295,16 @@
   "chunks.highlights.belongs": "a page number label (\"الصفحة {page}\"), not a count",
   "chunks.highlights.group": "a tally in parentheses after a name (\"{name} ({count})\")",
   "path.bottleneck-cycles": "a tally after a colon (\"داخل حلقة متطلبات: {count}\")",
-  "path.bottleneck-row": "the English shape reads \"{title} blocks {blocked} pages\" and \"blocks\" looks like a plural noun; {title} is a page title, and {blocked} selects on its own"
+  "path.bottleneck-row": "the English shape reads \"{title} blocks {blocked} pages\" and \"blocks\" looks like a plural noun; {title} is a page title, and {blocked} selects on its own",
+  "capture.i18n.templates.collision": "shape-rule false positive: English reads \"a template called {name} exists\", and \"exists\" is taken for a plural noun; {name} is a template name",
+  "capture.i18n.templates.statusPaid": "shape-rule false positive: English reads \"{name} needs a paid pack\", and \"needs\" is taken for a plural noun; {name} is a template name",
+  "capture.i18n.templates.statusUnknownVar": "shape-rule false positive: English reads \"{name} uses a variable\", and \"uses\" is taken for a plural noun; {name} is a template name",
+  "capture.mail.previousAddress": "shape-rule false positive: English reads \"{address} stops accepting mail\", and \"stops\" is taken for a plural noun; {address} is an address",
+  "design.printSet.from": "shape-rule false positive: English reads \"the print set {name} stores\", and \"stores\" is taken for a plural noun; {name} is a person",
+  "s39.dfp.rule": "a rule number label (\"{id} القاعدة {n}\"), not a count",
+  "s39.dfp.v.cores": "a bare number; its noun is the label beside it, so there is nothing here to agree with it",
+  "cognitive.steps.text": "a step index label (\"الخطوة {step} من {total}\"), as with a page number",
+  "design.preview.versionNew": "a version number label (\"الإصدار {n}\"), not a count",
+  "design.preview.versionSame": "a version number label (\"الإصدار {n}\"), not a count",
+  "habits.routine.next": "a step number label (\"الخطوة {n}\"); the minutes count beside it now selects on its own"
 }

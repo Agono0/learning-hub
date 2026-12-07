@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'ambient.preset.title': 'الخلفية',
   'ambient.preset.body':
-    'تُرسم على جهازك من بذرة، ولا تُنزَّل. الطبقة المتحركة محدودة بـ {fps} إطارًا في الثانية.',
+    'تُرسم على جهازك من بذرة، ولا تُنزَّل. الطبقة المتحركة محدودة بـ {fps, plural, zero {صفر إطار} one {إطار واحد} two {إطارين} few {# إطارات} many {# إطارًا} other {# إطار}} في الثانية.',
   'ambient.preset.close': 'إغلاق',
   'ambient.preset.save': 'استخدم هذه الخلفية',
   'ambient.preset.saving': 'جارٍ الحفظ',

@@ -14,7 +14,7 @@ export const ar: Record<string, string> = {
   'ambient.prefs.parallax': 'التباين الحركي',
   'ambient.prefs.parallaxHint': 'مغلق حتى تطلبه: يحرّك الطبقات بسرعات مختلفة.',
   'ambient.prefs.flashSafe': 'حدّ الوميض',
-  'ambient.prefs.flashHint': 'لا يزيد الوميض على {max} في الثانية. هذا حدّ صارم لا تفضيل.',
+  'ambient.prefs.flashHint': 'لا يزيد الوميض على {max, plural, zero {صفر ومضة} one {ومضة واحدة} two {ومضتين} few {# ومضات} many {# ومضة} other {# ومضة}} في الثانية. هذا حدّ صارم لا تفضيل.',
   'ambient.prefs.brightness': 'السطوع',
   'ambient.prefs.brightnessScope': 'يخصّ طبقة {scope} فقط. سطوع شاشتك لك.',
   'ambient.prefs.volume': 'سقف الصوت',
@@ -51,7 +51,7 @@ export const ar: Record<string, string> = {
   'ambient.shortcut.help': 'إظهار قائمة الاختصارات',
   'ambient.shortcut.exit-fullscreen': 'الخروج من ملء الشاشة',
   'ambient.quality.budget':
-    '{level}: {particles} جسيمًا، الطبقات {overlay} إطارًا/ث، الخلفية {background} إطارًا/ث',
+    '{level}: {particles, plural, zero {صفر جسيم} one {جسيم واحد} two {جسيمان} few {# جسيمات} many {# جسيمًا} other {# جسيم}}، الطبقات {overlay, plural, zero {صفر إطار} one {إطار واحد} two {إطارين} few {# إطارات} many {# إطارًا} other {# إطار}}/ث، الخلفية {background, plural, zero {صفر إطار} one {إطار واحد} two {إطارين} few {# إطارات} many {# إطارًا} other {# إطار}}/ث',
   'ambient.quality.level.full': 'جودة كاملة',
   'ambient.quality.level.saver': 'توفير الطاقة',
   'ambient.quality.level.poster': 'ملصق ساكن',

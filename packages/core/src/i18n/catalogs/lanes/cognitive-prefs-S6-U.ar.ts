@@ -13,6 +13,6 @@ export const ar: Record<string, string> = {
     'اقتراح آخر ألوان الوسوم التي استخدمتها وتعبئة الأحدث. تبقى على هذا الجهاز.',
   'cognitive.prefs.steps.label': 'إظهار عدد خطوات المهمة',
   'cognitive.prefs.steps.description': 'يذكر المسار الموجَّه عدد الخطوات المقصود لمهمته.',
-  'cognitive.prefs.steps.hintMet': 'عدد خطوات هذه المهمة: {budget} أو أقل.',
-  'cognitive.prefs.steps.hintOver': 'عدد الخطوات المقصود لهذه المهمة: {budget}، وهي هنا أكثر.',
+  'cognitive.prefs.steps.hintMet': 'عدد خطوات هذه المهمة: {budget, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}} أو أقل.',
+  'cognitive.prefs.steps.hintOver': 'عدد الخطوات المقصود لهذه المهمة: {budget, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}، وهي هنا أكثر.',
 }
