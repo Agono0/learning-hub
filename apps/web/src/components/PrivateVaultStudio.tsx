@@ -1098,7 +1098,7 @@ function LimitsPanel({ t }: { t: T }) {
         {t('privatevault.limits.heading')}
       </h2>
       <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-secondary">
-        {[1, 2, 3, 4, 5].map((n) => (
+        {[1, 2, 3, 4, 5, 6].map((n) => (
           <li key={n}>{t(`privatevault.limits.${n}`)}</li>
         ))}
       </ul>
