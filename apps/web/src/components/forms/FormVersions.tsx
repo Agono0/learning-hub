@@ -15,7 +15,7 @@ import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface VersionRow {
   id: string
@@ -40,6 +40,9 @@ export function FormVersions({
   const [confirm, setConfirm] = useState<string | null>(null)
   const [result, setResult] = useState<{ broken: string[]; state: string } | null>(null)
   const [error, setError] = useState('')
+  // The read that did not happen, as the error itself: `LoadFailure` owns the sentence, the tone
+  // and the retry. `error` stays the write path's string.
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const { t, dir } = useAppTranslator()
 
@@ -52,8 +55,9 @@ export function FormVersions({
       setVersions(v.versions)
       setCurrent(f.fields)
       setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -103,6 +107,9 @@ export function FormVersions({
       <h2 id="fv-title" className="text-lg font-semibold">
         {t('l7.forms.versions.title')}
       </h2>
+      {loadError ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {result ? (
         <Callout tone={result.broken.length ? 'warning' : 'success'}>

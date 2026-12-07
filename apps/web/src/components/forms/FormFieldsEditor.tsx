@@ -32,7 +32,7 @@ import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 export function FormFieldsEditor({
   formId,
@@ -76,17 +76,18 @@ export function FormFieldsEditor({
   const [prefill, setPrefill] = useState(false)
   // The builder's own loading and error states (the page error line is shared).
   const [loaded, setLoaded] = useState(false)
-  const [loadError, setLoadError] = useState(false)
+  // The read that failed, kept as the error itself: the component owns the sentence, the tone and
+  // the retry, and the retry is the read this file already knows how to repeat.
+  const [loadError, setLoadError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const r = await apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`)
       setFields(r.fields)
       setError('')
-      setLoadError(false)
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
-      setLoadError(true)
+      setLoadError(e)
     } finally {
       setLoaded(true)
     }
@@ -156,17 +157,15 @@ export function FormFieldsEditor({
       <h2 id="fe-title" className="text-lg font-semibold">
         Fields
       </h2>
+      {loadError ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {notice ? <Callout tone="success">{notice}</Callout> : null}
       {/* A read that failed is not a form with no fields: the list is empty
           because nothing arrived, and "add one below" would have the owner
           build on top of fields they never saw. */}
       {!loadError && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
-      {loadError ? (
-        <Button type="button" variant="secondary" onClick={() => void load()}>
-          {tr.t('s4.failure.retry')}
-        </Button>
-      ) : null}
       <ol className="space-y-2">
         {fields.map((f, i) => {
           const note = healthNote(f, properties)

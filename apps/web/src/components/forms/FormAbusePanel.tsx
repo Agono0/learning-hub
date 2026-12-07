@@ -15,7 +15,7 @@ import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface AbuseData {
   counts: { kind: string; day: string; count: number }[]
@@ -33,6 +33,10 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   const [preview, setPreview] = useState<{ sampleId: string; count: number } | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // The read that did not happen, kept as the error itself: `LoadFailure` names what did not
+  // load, says what to do and offers the retry, in the reader's language. The string below is
+  // the write path's, which is a different sentence.
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -46,8 +50,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setData(a)
       setBursts(b.suggestions)
       setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -99,8 +104,8 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   }
 
   if (!data)
-    return error ? (
-      <Callout tone="danger">{error}</Callout>
+    return loadError ? (
+      <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
     ) : (
       <p role="status">{t('l7.common.loading')}</p>
     )
