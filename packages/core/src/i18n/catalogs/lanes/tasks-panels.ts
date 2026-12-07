@@ -195,4 +195,18 @@ export const en: Record<string, string> = {
   'taskspanels.repeat-err-end-format': 'End date must be YYYY-MM-DD.',
   'taskspanels.repeat-err-end-order': 'End date must not be before the start.',
   'taskspanels.repeat-add': 'Add repeat',
+  'taskspanels.remind-me': 'Remind me',
+  'taskspanels.remind-me-label': 'Remind me about counters not logged today',
+  'taskspanels.trackreminder.title': 'Not tracked yet today',
+  'taskspanels.trackreminder.allclear':
+    'Everything on the list is logged for {day}. Nothing to chase.',
+  'taskspanels.trackreminder.hint':
+    'One tap logs the count for today, or dismiss what you are not tracking.',
+  'taskspanels.trackreminder.tap': '+1 tap',
+  'taskspanels.trackreminder.tap-label': 'Log one {label}',
+  'taskspanels.trackreminder.metrics': 'Metrics',
+  'taskspanels.trackreminder.not-today': 'Not today',
+  'taskspanels.trackreminder.dismiss-label': 'Dismiss {key} for today',
+  'taskspanels.trackreminder.close': 'Close',
+  'taskspanels.trackreminder.later': 'Later',
 }
