@@ -20,6 +20,7 @@ export const ar: Record<string, string> = {
   'principal.state.deleted': 'حساب محذوف',
   'principals.title': 'الأعضاء',
   'principals.failed': 'تعذّر تحميل قائمة الأعضاء. حاول مرة أخرى بعد قليل.',
+  'principals.retry': 'حاول مرة أخرى',
   'principals.usage': '{used} من {cap}',
   'principals.usage.label': 'المقاعد المستخدمة',
   'principals.showRemoved': 'إظهار المحذوفين',

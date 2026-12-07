@@ -304,4 +304,38 @@ export const ar: Record<string, string> = {
   's54.concept-schema.assimilation-body':
     'التعلم ذو المعنى يدمج المفاهيم في قضايا هرمية بدلاً من ارتباطات آلية.',
   's54.concept-schema.counts': '{nodes} مفهوم • {props} قضية',
+  's54.flowstate.title': 'جاهزية التدفّق',
+  's54.flowstate.minutes.label': 'دقائق التركيز في الجلسة دي',
+  's54.flowstate.minutes.aria': 'دقائق التركيز',
+  's54.flowstate.minutes.value': '{minutes} دقيقة',
+  's54.flowstate.accuracy.label': 'دقة آخر فترة',
+  's54.flowstate.accuracy.aria': 'نسبة الدقة',
+  's54.flowstate.notStated': 'لسه ما اتقالتش',
+  's54.flowstate.handSet': 'مبنية على القيم اللي في المنزلقين دول، مش على بيانات مراجعة مقيسة.',
+  's54.flowstate.nothingMeasured':
+    'لسه مفيش قياس. حدّد القيمتين اللي فوق والكارت ده هيقيّم الجلسة؛ لحد ساعتها مش هيعرض منطقة ولا درجة ولا توصية.',
+  's54.flowstate.phaseLine': 'طور الموجة فوق اليومية: {phase} · فاضل {minutes} دقيقة في الجلسة',
+  's54.flowstate.suggested': 'المقترح: {action}',
+  's54.flowstate.ratio': ' (نسبة التحدي للمهارة {ratio})',
+  's54.flowstate.strain': 'قيّم الإجهاد {strain}/5',
+  's54.flowstate.failed': 'تعذّر تحميل تقييم التدفّق — راجع الاتصال وحاول تاني.',
+  's54.flowstate.zone.flow': 'في التدفّق',
+  's54.flowstate.zone.boredom': 'أسهل من مستواك',
+  's54.flowstate.zone.anxiety': 'أصعب من مستواك',
+  's54.flowstate.zone.fatigue': 'مُرهِق',
+  's54.flowstate.phase.peak_focus': 'ذروة التركيز',
+  's54.flowstate.phase.sustained_effort': 'مجهود متواصل',
+  's54.flowstate.phase.restorative_break_due': 'الوقت مناسب لراحة',
+  's54.flowstate.action.continue': 'كمّل زي ما إنت',
+  's54.flowstate.action.increase_difficulty': 'زوّد الصعوبة',
+  's54.flowstate.action.ease_difficulty': 'خفّف الصعوبة',
+  's54.flowstate.action.take_rest': 'خد راحة',
+  's54.flowstate.recommend.rest-due':
+    'قعدت على الشغل ده كفاية والذاكرة العاملة بتمتلي. راحة ربع ساعة دلوقتي هتعمل للجلسة الجاية أكتر من إنك تكمّل بالعافية.',
+  's54.flowstate.recommend.ease-off':
+    'الشغل بيطلب أكتر من اللي تقدر تسترجعه دلوقتي. هدّي سرعة التدريبات، أو ارجع راجع الكروت اللي عارفها.',
+  's54.flowstate.recommend.ramp-up':
+    'بتجاوب بسرعة وصح، ومعنى ده إن الشغل ده بطّل يعلّمك. زوّد الصعوبة، أو اختبر نفسك في إنك تجمّع اللي اتعلمته.',
+  's54.flowstate.recommend.hold-flow':
+    'الصعوبة ومهارتك متساويين: دي الحالة اللي الحاجة بتثبت فيها. خليك عليها.',
 }

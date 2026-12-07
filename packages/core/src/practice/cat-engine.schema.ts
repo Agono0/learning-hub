@@ -2,57 +2,59 @@
  * Schemas and validators for `cat-engine` — split out so importing the
  * logic does not pull zod into every route that reaches it.
  */
-import { z } from 'zod'
-import { calculateItemInformation, calculateProbability3PL, thetaToPercentileRank } from './cat-engine'
+import {
+  calculateItemInformation,
+  calculateProbability3PL,
+  thetaToPercentileRank,
+} from './cat-engine'
 import type { AdministrationRecord, MasteryDecision, RemediationQueueItem } from './cat-engine'
 
-export const irtModelTypeSchema = z.enum(['1pl_rasch', '2pl_birnbaum', '3pl_lord'])
+export type IRTModelType = '1pl_rasch' | '2pl_birnbaum' | '3pl_lord'
 
-export type IRTModelType = z.infer<typeof irtModelTypeSchema>
+export type BloomCognitiveLevel = 'remember' | 'understand' | 'apply' | 'analyze' | 'evaluate'
 
-export const bloomCognitiveLevelSchema = z.enum([
-  'remember',
-  'understand',
-  'apply',
-  'analyze',
-  'evaluate',
-])
+export interface AdaptiveQuestionItem {
+  id: string
+  domain: string
+  bloomLevel: BloomCognitiveLevel
+  prompt: string
+  /** 2-6 options. */
+  options: string[]
+  /** 0 or more, below options.length. */
+  correctOptionIndex: number
+  distractorRationales?: string[]
+  explanation: string
+  /** Builders set []. */
+  conceptTags: string[]
+  /** IRT a-parameter, 0.1-3.5. Builders set 1.2. */
+  discrimination: number
+  /** IRT b-parameter on the theta scale, -3.5 to 3.5. Builders set 0. */
+  difficulty: number
+  /** IRT c-parameter, the pseudo-guessing floor, 0-0.5. Builders set 0.2. */
+  guessing: number
+}
 
-export type BloomCognitiveLevel = z.infer<typeof bloomCognitiveLevelSchema>
-
-export const adaptiveQuestionItemSchema = z.object({
-  id: z.string().min(1),
-  domain: z.string().min(1),
-  bloomLevel: bloomCognitiveLevelSchema,
-  prompt: z.string().min(1),
-  options: z.array(z.string().min(1)).min(2).max(6),
-  correctOptionIndex: z.number().int().min(0),
-  distractorRationales: z.array(z.string()).optional(),
-  explanation: z.string().min(1),
-  conceptTags: z.array(z.string()).default([]),
-  // IRT 3PL Parameters:
-  discrimination: z.number().min(0.1).max(3.5).default(1.2), // a-parameter (slope at inflection)
-  difficulty: z.number().min(-3.5).max(3.5).default(0.0), // b-parameter (point of inflection on theta scale)
-  guessing: z.number().min(0.0).max(0.5).default(0.2), // c-parameter (pseudo-guessing lower asymptote)
-})
-
-export type AdaptiveQuestionItem = z.infer<typeof adaptiveQuestionItemSchema>
-
-export const adaptiveExamConfigSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  domain: z.string().min(1),
-  passingThetaStandard: z.number().min(-3.0).max(3.0).default(0.5), // Threshold for certification pass
-  sprtConfidenceAlpha: z.number().min(0.001).max(0.1).default(0.05), // False positive rate
-  sprtConfidenceBeta: z.number().min(0.001).max(0.1).default(0.05), // False negative rate
-  minQuestions: z.number().int().min(5).max(30).default(8),
-  maxQuestions: z.number().int().min(10).max(100).default(25),
-  targetSem: z.number().min(0.15).max(0.6).default(0.28), // Stop when SEM <= targetSem (reliability ~ 0.92)
-  timeLimitSeconds: z.number().int().min(60).max(7200).default(1800), // 30 minutes default
-  successiveRelearningCriterion: z.number().int().min(1).max(4).default(2),
-})
-
-export type AdaptiveExamConfig = z.infer<typeof adaptiveExamConfigSchema>
+export interface AdaptiveExamConfig {
+  id: string
+  title: string
+  domain: string
+  /** Certification threshold on the theta scale, -3 to 3. Builders set 0.5. */
+  passingThetaStandard: number
+  /** SPRT false-positive rate, 0.001-0.1. Builders set 0.05. */
+  sprtConfidenceAlpha: number
+  /** SPRT false-negative rate, 0.001-0.1. Builders set 0.05. */
+  sprtConfidenceBeta: number
+  /** 5-30. Builders set 8. */
+  minQuestions: number
+  /** 10-100. Builders set 25. */
+  maxQuestions: number
+  /** Stop when SEM falls to this, 0.15-0.6. Builders set 0.28 (reliability ~0.92). */
+  targetSem: number
+  /** 60-7200 seconds. Builders set 1800. */
+  timeLimitSeconds: number
+  /** 1-4. Builders set 2. */
+  successiveRelearningCriterion: number
+}
 
 // ─── 2. IRT Mathematical Foundations (3PL Model) ───────────────────────────
 

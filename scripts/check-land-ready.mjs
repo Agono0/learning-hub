@@ -68,9 +68,19 @@ const failures = []
 const couldNotRun = []
 const lines = []
 
-function run(command, commandArgs) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8' })
+function run(command, commandArgs, options = {}) {
+  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
 }
+
+/**
+ * V8's default old-space ceiling on the worker box is smaller than `check-scope-order` needs: it
+ * scans 5,095 files under `apps/web` in one `tsc --noResolve` pass and peaks around 1.4 GB, which
+ * the default heap aborts on (SIGABRT, reported as COULD-NOT-RUN). Raising the ceiling lets the
+ * same single scan finish in about 25 s; nothing about what the gate proves changes.
+ */
+const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560']
+  .filter(Boolean)
+  .join(' ')
 
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
@@ -94,13 +104,23 @@ function checkGenerators() {
     const result = run(command, [script, '--check'])
     ran += 1
     if (result.status === 0) continue
-    const first = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    // A generator that died - missing module, missing binary, killed - prints a stack whose first
+    // line is a file position and says nothing. Quote the line that names the error instead, and
+    // say so when there was no verdict at all: a crash is not a finding.
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    const lines = output
       .split('\n')
       .map((line) => line.trim())
-      .find(Boolean)
-    failures.push(
-      `${generator.label}: ${first || `--check exited ${result.status}`} (${generator.script} --check)`,
-    )
+      .filter(Boolean)
+    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
+    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
+    const how = result.signal
+      ? `killed by ${result.signal}`
+      : result.status === null
+        ? 'did not exit'
+        : `exit ${result.status}`
+    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
+    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
@@ -139,7 +159,7 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    const result = run(process.execPath, [script])
+    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`

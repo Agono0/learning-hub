@@ -20,6 +20,7 @@ registerLaneCatalogs({
     "audit.error.retry": "Try again",
     "audit.error.title": "The log did not load",
     "audit.export.csv": "Export CSV",
+    "audit.export.failed": "The file did not download. Nothing was exported. Try again.",
     "audit.export.hint": "An export covers the whole range, not just the page on screen. It is recorded in the log.",
     "audit.export.json": "Export JSON",
     "audit.export.refused": "Exporting needs a role with the audit.read capability.",
