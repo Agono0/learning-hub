@@ -70,4 +70,48 @@ export const ar: Record<string, string> = {
     'بطاقة مرتبطة #{id}',
   's4.page.palace-3d.loci.noCard':
     'لا بطاقة مرتبطة',
+  's4.page.mindmap.title':
+    'الخرائط الذهنية',
+  's4.page.mindmap.subtitle':
+    'تصوّر بنية المفاهيم، واستكشف تسلسلات المعرفة، وولّد بطاقات مباشرة إلى قائمة مراجعتك.',
+  's4.page.mindmap.mode.studio':
+    'الاستوديو التفاعلي',
+  's4.page.mindmap.mode.classic':
+    'المحرّر الكلاسيكي',
+  's4.page.mindmap.list.empty':
+    'لا خرائط ذهنية محفوظة بعد.',
+  's4.page.mindmap.list.delete':
+    'حذف الخريطة',
+  's4.page.mindmap.editor.titlePlaceholder':
+    'عنوان الخريطة الذهنية…',
+  's4.page.mindmap.export.title':
+    'توليد بطاقات',
+  's4.page.mindmap.export.description':
+    'استخرج بطاقات تعريف عالية المردود وبطاقات استدعاء للفروع مباشرة إلى إحدى مجموعات التكرار المتباعد.',
+  's4.page.mindmap.export.deckLabel':
+    'اختر المجموعة الهدف:',
+  's4.page.mindmap.export.deckPlaceholder':
+    '-- اختر مجموعة --',
+  's4.page.mindmap.export.deckOption':
+    '{name} ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4.page.mindmap.export.close':
+    'إغلاق',
+  's4.page.mindmap.export.pending':
+    'جارٍ التوليد…',
+  's4.page.mindmap.export.action':
+    'ولّد البطاقات',
+  's4.page.mindmap.export.created':
+    'أُنشئت {n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في مجموعتك',
+  's4.page.mindmap.export.createdSkipped':
+    ' ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} موجودة بالفعل في هذه المجموعة وأُبقيت كما هي)',
+  's4.page.mindmap.export.none':
+    'لا بطاقات جديدة — كل {n, plural, zero {البطاقات} one {البطاقة الواحدة} two {البطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} موجودة بالفعل في هذه المجموعة.',
+  's4.page.mindmap.delete.title':
+    'حذف هذه الخريطة الذهنية؟',
+  's4.page.mindmap.delete.body':
+    'تُحذف الخريطة وعقدها نهائيًا. لا يمكن التراجع عن ذلك.',
+  's4.page.mindmap.delete.cancel':
+    'أبقِ الخريطة',
+  's4.page.mindmap.delete.confirm':
+    'حذف الخريطة',
 }

@@ -74,4 +74,48 @@ export const en: Record<string, string> = {
     'Linked card #{id}',
   's4.page.palace-3d.loci.noCard':
     'No card linked',
+  's4.page.mindmap.title':
+    'Mind Maps',
+  's4.page.mindmap.subtitle':
+    'Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue.',
+  's4.page.mindmap.mode.studio':
+    'Interactive Studio',
+  's4.page.mindmap.mode.classic':
+    'Classic Editor',
+  's4.page.mindmap.list.empty':
+    'No saved mind maps yet.',
+  's4.page.mindmap.list.delete':
+    'Delete map',
+  's4.page.mindmap.editor.titlePlaceholder':
+    'Mind map title…',
+  's4.page.mindmap.export.title':
+    'Generate Flashcards',
+  's4.page.mindmap.export.description':
+    'Extract high-yield definition cards and subtopic recall cards directly into one of your spaced repetition decks.',
+  's4.page.mindmap.export.deckLabel':
+    'Select target deck:',
+  's4.page.mindmap.export.deckPlaceholder':
+    '-- Choose deck --',
+  's4.page.mindmap.export.deckOption':
+    '{name} ({n, plural, one {# card} other {# cards}})',
+  's4.page.mindmap.export.close':
+    'Close',
+  's4.page.mindmap.export.pending':
+    'Generating…',
+  's4.page.mindmap.export.action':
+    'Generate Cards',
+  's4.page.mindmap.export.created':
+    'Created {n, plural, one {# flashcard} other {# flashcards}} in your deck',
+  's4.page.mindmap.export.createdSkipped':
+    ' ({n, plural, one {# card} other {# cards}} already in this deck were kept as-is)',
+  's4.page.mindmap.export.none':
+    'No new cards — all {n, plural, one {# card} other {# cards}} are already in this deck.',
+  's4.page.mindmap.delete.title':
+    'Delete this mind map?',
+  's4.page.mindmap.delete.body':
+    'The map and its nodes are permanently removed. This cannot be undone.',
+  's4.page.mindmap.delete.cancel':
+    'Keep map',
+  's4.page.mindmap.delete.confirm':
+    'Delete map',
 }
