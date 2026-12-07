@@ -635,6 +635,15 @@ export default function BackupPage() {
         }
       />
 
+      {/* #2383: the vault is the one thing this file has never held, and a person who clears the
+          browser finds that out too late if the page stays quiet about it. */}
+      <p className="text-sm text-secondary">
+        {t('s4.el.backup.vault.note')}{' '}
+        <Link href="/private-vault" className="underline">
+          {t('s4.el.backup.vault.link')}
+        </Link>
+      </p>
+
       {/* Free Serverless Cloud Sync */}
       <div className="panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

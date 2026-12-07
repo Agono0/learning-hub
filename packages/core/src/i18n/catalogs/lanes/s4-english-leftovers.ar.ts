@@ -299,6 +299,8 @@ export const ar: Record<string, string> = {
     'مزامنة سحابية مجانية متعددة الأجهزة، ودمج ذكي غير إتلافي، واستيراد Anki، ولقطات كاملة',
   's4.el.backup.download.preparing': 'جارٍ التحضير…',
   's4.el.backup.download': 'تنزيل النسخة الاحتياطية',
+  's4.el.backup.vault.note': 'خزنتك الخاصة ليست في هذا الملف. ملاحظاتها على الجهاز الذي أنشأها؛ افتح الخزنة لتصدير نسخة.',
+  's4.el.backup.vault.link': 'افتح الخزنة الخاصة',
   's4.el.backup.sync.title': 'المزامنة السحابية المجانية',
   's4.el.backup.sync.lastSynced': 'آخر مزامنة {when}',
   's4.el.backup.sync.notSynced': 'لم تُزامَن بعد — اختر مزودًا مجانيًا أدناه',

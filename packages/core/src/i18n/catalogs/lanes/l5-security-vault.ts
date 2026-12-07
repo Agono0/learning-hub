@@ -105,6 +105,15 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
+  'privatevault.limits.6':
+    'It is not in the workspace backup. Exporting is the only way to keep a copy outside this browser.',
+  'privatevault.export.heading': 'Take a copy',
+  'privatevault.export.hint':
+    'Writes every note to one file on this device as plain text. The file is not encrypted, so keep it where you trust it: it is the copy that survives this browser.',
+  'privatevault.export.action': 'Export notes',
+  'privatevault.export.working': 'Writing the file…',
+  'privatevault.export.done': 'Exported. The file is in your downloads.',
+  'privatevault.export.failed': 'The notes could not be read. Unlock the vault and try again.',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',

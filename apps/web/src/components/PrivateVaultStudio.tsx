@@ -43,6 +43,7 @@ import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import { downloadVaultExport } from '@/lib/private-vault-export'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultHistoryPanel } from './VaultHistoryPanel'
 import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
@@ -906,6 +907,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [ack, setAck] = useState(false)
   const [shredOpen, setShredOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportMsg, setExportMsg] = useState('')
   const { watermarkEnabled: watermarkOn, watermarkHandle: storedHandle } = ctl.settings()
   const [handle, setHandle] = useState(storedHandle)
 
@@ -918,6 +921,22 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           : t('privatevault.settings.minutes', { n: ms / 60_000 }),
     [t],
   )
+
+  // #2383: the notes exist on this device and nowhere else, so the file this writes is the only copy
+  // that survives a cleared browser. Plain text, and the hint above says so before anyone taps it.
+  const doExport = async () => {
+    setExporting(true)
+    setExportMsg('')
+    try {
+      const items = await ctl.list()
+      downloadVaultExport(items, Date.now())
+      setExportMsg(t('privatevault.export.done'))
+    } catch {
+      setExportMsg(t('privatevault.export.failed'))
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const change = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -1022,6 +1041,21 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           {t('privatevault.settings.changeAction')}
         </Button>
       </form>
+
+      <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
+        <h4 className="label">{t('privatevault.export.heading')}</h4>
+        <p className="text-sm text-tertiary">{t('privatevault.export.hint')}</p>
+        <Button
+          variant="secondary"
+          onClick={() => void doExport()}
+          disabled={exporting || ctl.status() !== 'unlocked'}
+        >
+          {exporting ? t('privatevault.export.working') : t('privatevault.export.action')}
+        </Button>
+        <div aria-live="polite" className="min-h-5 text-sm text-secondary">
+          {exportMsg}
+        </div>
+      </div>
 
       <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
         <h4 className="label">{t('privatevault.settings.destroy')}</h4>

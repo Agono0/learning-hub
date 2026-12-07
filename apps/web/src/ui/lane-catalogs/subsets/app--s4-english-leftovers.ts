@@ -172,6 +172,8 @@ registerLaneCatalogs({
     "s4.el.backup.sync.thisDevice": "this device",
     "s4.el.backup.sync.title": "Free Cloud Sync",
     "s4.el.backup.title": "Backup, Sync & Import/Export",
+    "s4.el.backup.vault.link": "Open the private vault",
+    "s4.el.backup.vault.note": "Your private vault is not in this file. Its notes live on the device that made them; open the vault to export a copy.",
     "s4.el.backup.webdav.password": "App password",
     "s4.el.backup.webdav.password.placeholder": "app-specific password",
     "s4.el.backup.webdav.url": "WebDAV target file URL",
