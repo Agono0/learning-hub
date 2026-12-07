@@ -67,6 +67,8 @@ export function GlassRimSurface({
   }
   // `?rim=solid` keeps the optics but makes the band itself carry more of its own light, so the page
   // behind it cannot show through the band as a smudge.
+  const hideBody = rimParam === 'nobody'
+  const hideLight = rimParam === 'nolight'
   const ringTint = rimParam === 'solid' ? 0.42 : rimParam === 'opaque' ? 1 : tint
   const rawId = useId().replace(/:/g, '')
   const ref = useRef<HTMLDivElement>(null)
@@ -159,6 +161,7 @@ export function GlassRimSurface({
           backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
           backdropFilter: bodyBackdrop,
           WebkitBackdropFilter: bodyBackdrop,
+          opacity: hideBody ? 0 : 1,
           ...maskStyle(masks.body),
         }}
       />
@@ -166,7 +169,7 @@ export function GlassRimSurface({
           the cut edge, a grade inward over ~12 CSS px, and a soft dark band inside that. Masked to a
           band that starts at the boundary and feathers out, so it is one profile applied round the
           whole perimeter - identical at the corners and along every straight edge. */}
-      {mode !== 'opaque' ? (
+      {mode !== 'opaque' && !hideLight ? (
         <div
           aria-hidden
           style={{
