@@ -111,6 +111,7 @@ export const en: Record<string, string> = {
   'database.workspace.propertyType.edited_time': 'Last edited time',
   'database.workspace.propertyType.formula': 'Formula',
   'database.workspace.propertyType.relation': 'Relation',
+  'database.workspace.propertyType.files': 'Files',
   'database.workspace.propertyType.rollup': 'Rollup',
   'database.workspace.propertyType.unique_id': 'Unique ID',
   'database.workspace.propertyType.auto_number': 'Auto number',
