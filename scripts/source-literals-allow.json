@@ -63,5 +63,80 @@
     "file": "apps/web/src/components/capture/CaptureSettingsPanel.tsx",
     "text": "...row(key, value, consequence, undefined, labelText),",
     "reason": "Not a sentence: the scanner matched a spread of the row(...) helper call inside the base() arrow in #5785. The visible strings in that call are parameters, not copy. Delete this entry when the line stops matching."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-found': 'workflow.error.not-found",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "unknown-status': 'workflow.error.unknown-status",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "review-open': 'workflow.error.review-open",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "already-open': 'workflow.error.already-open",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-reviewer': 'workflow.error.not-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-author': 'workflow.error.not-author",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "comment-too-long': 'workflow.error.comment-too-long",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-interval': 'workflow.error.bad-interval",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-days': 'workflow.error.bad-days",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "no-reviewers': 'workflow.error.no-reviewers",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "too-many-reviewers': 'workflow.error.too-many-reviewers",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "duplicate-reviewer': 'workflow.error.duplicate-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-reviewer': 'workflow.error.bad-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "note-too-long': 'workflow.error.note-too-long",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-due-date': 'workflow.error.bad-due-date",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
   }
 ]
