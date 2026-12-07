@@ -174,10 +174,9 @@ describe('every door that hands the principal back hands back the verified one',
 })
 
 describe('a capability the key does not hold', () => {
-  // `page:write` translates to `content.create`, `content.edit` and `capture.organize`
-  // (packages/core/src/publicapi/scopes.ts:92) and holds neither `content.read` nor `study.state`,
-  // so one real key shows both halves of the split: the doors that ask refuse it, and the door that
-  // leaves capabilities to its route lets it through.
+  // One real key with a narrow scope set. Every door in the table that asks for a capability this
+  // key does not hold must refuse it, and a door that names none must let it through: the split is
+  // a rule about doors, not about any one key.
   const pageWrite = () => mintRestrictedKey(owner, { scopes: ['page:write'] })
 
   it('is refused by every door that asks for one', async () => {
@@ -210,9 +209,9 @@ describe('a capability the key does not hold', () => {
 
 describe('a capability the key does hold', () => {
   it('is accepted by the same door, and the role comes from the capabilities', async () => {
-    // `deck:read` translates to `content.read` (packages/core/src/publicapi/scopes.ts:95), and no
-    // scope translates to `courses.staff`, so this key opens the door `page:write` could not and is
-    // still called a learner: the role is derived, never requested.
+    // The same rule from the other side: a key whose scopes do translate to the capability a door
+    // asks for is accepted by it, and the role comes from the capabilities rather than from the
+    // request.
     const key = mintRestrictedKey(owner, { scopes: ['deck:read'] })
     const actor = await curriculum.courseActor(keyed(key.headers), 'content.read')
     expect(actor.actorId).toBe(owner.actorId)

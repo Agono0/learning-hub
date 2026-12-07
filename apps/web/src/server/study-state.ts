@@ -38,10 +38,10 @@ export interface StudyStateBody<T> {
 /**
  * The caller, for a route whose record is the caller's own. Any signed-in learner (owner or member)
  * may read and write the record keyed by their own `actorId`; an anonymous caller is refused 401.
- * A member holds no capabilities, so none is asked of a session. A key must hold `study.state`, and
- * no scope in `SCOPE_CAPABILITIES` (`packages/core/src/publicapi/scopes.ts:86-106`) translates to one,
- * so as that table stands every key is refused here whatever its scopes. Widening that table is a
- * product decision, not a cleanup: a scope widens every key minted with it.
+ * A member holds no capabilities, so none is asked of a session. A key holds only the capabilities
+ * its scopes translate to, so a key reaches a plan only when a scope translates to `study.state`;
+ * a session is not touched. Widening `SCOPE_CAPABILITIES` is a product decision, not a cleanup: a
+ * scope widens every key minted with it.
  */
 export function requireLearner(req: Request) {
   const principal = requirePrincipal(req, { allowMember: true })
