@@ -1489,6 +1489,14 @@ export const en: Record<string, string> = {
   'settings.save.success.title': 'Settings saved',
   'settings.save.success.body': 'Provider, scheduler and reminder preferences updated.',
   'settings.save.fail.title': 'Save failed',
+  'settings.read.loading.title': 'Loading your settings',
+  'settings.read.loading.body': 'Saving is off until your stored settings have loaded.',
+  'settings.read.failed.title': "Couldn't load your settings",
+  'settings.read.failed.body':
+    'The values below are placeholders, not what is stored. Saving is off so they cannot overwrite your real settings.',
+  'settings.read.failed.retry': 'Try again',
+  'settings.read.blocked.loading': 'Waiting for your stored settings to load.',
+  'settings.read.blocked.failed': 'Saving is off: your stored settings could not be loaded.',
   'settings.lock.title': 'Settings are locked during Max Focus',
   'settings.lock.body':
     "A Max Focus session is running — this device's settings are frozen until it ends. Exit the session from Focus Studio to make changes.",
