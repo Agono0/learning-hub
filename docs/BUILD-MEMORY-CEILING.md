@@ -135,11 +135,18 @@ bun pm trust --all
 ```
 
 The last step is not redundant with `--ignore-scripts`. That flag also skips the postinstalls of the
-packages named in this repo's `trustedDependencies` - `onnxruntime-node` and `protobufjs` today - and
-`bun pm trust --all` runs exactly those and nothing else (2 scripts, about 5 s here). Without it both
-are installed but unbuilt. It also records what it trusted in the `trustedDependencies` array in
-`package.json`, so the step leaves a one-hunk diff in the tree - keep it out of an unrelated commit
-and let a lane that owns the dependency list decide whether it belongs in the repo.
+packages named in this repo's `trustedDependencies` - `esbuild`, `onnxruntime-node` and `protobufjs` -
+and `bun pm trust --all` runs exactly those and nothing else (3 scripts, 0.2 s here once the tree
+exists). Without it all three are installed but unbuilt, and esbuild is the one that shows up as a
+gate problem: its `install.js` is what leaves the platform binary in place (`esbuild --version` ->
+0.28.2 on this tree), so an untrusted install makes every esbuild-based gate fail in a way that looks
+like the gate.
+
+The array is committed, so the step now leaves no diff - which is the reason it is committed, because
+a required step that dirtied `package.json` on every run cost each lane either an unrelated hunk in
+its commit or a run spent working out why the tree was not clean. When a dependency with a blocked
+postinstall arrives later, `bun pm trust --all` adds it to the array; commit that hunk with the
+reason rather than carrying it.
 
 One correction, because this is the kind of causal chain that gets repeated once it is written down:
 `better-sqlite3` needs none of that. Version 13.2.0 has no `install` or `postinstall` script and ships
