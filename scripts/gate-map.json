@@ -937,7 +937,7 @@
     },
     {
       "path": "scripts/check-shim-exports.mjs",
-      "sha256": "1e322e2bcdd225760f672a04a6ab40d0e8f9c6bcb5dcaf22c2ffe8e5aa777916",
+      "sha256": "121d7e679a7b4542d11c6608a96f6b1bb94a2ff15e5be231aa3c20228747025a",
       "directScriptReferences": [
         "check:shim-exports"
       ]

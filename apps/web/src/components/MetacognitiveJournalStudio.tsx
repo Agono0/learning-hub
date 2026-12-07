@@ -11,9 +11,18 @@
  */
 import { useId, useMemo, useState } from 'react'
 import { BookOpen, Brain, CheckCircle2, Gauge, Plus, RefreshCw, Sparkles, Zap } from 'lucide-react'
-import { analyzeMetacognitiveCalibration, formatFrictionMarkdown, formatGibbsMarkdown, generateMetacognitiveActionCard, type FrictionAuditSteps, type GibbsReflectionSteps, type MetacognitiveFramework } from '@learning-hub/core/journal/metacognition'
+import {
+  analyzeMetacognitiveCalibration,
+  formatFrictionMarkdown,
+  formatGibbsMarkdown,
+  generateMetacognitiveActionCard,
+  type FrictionAuditSteps,
+  type GibbsReflectionSteps,
+  type MetacognitiveFramework,
+} from '@learning-hub/core/journal/metacognition'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface MetacognitiveJournalStudioProps {
   onSaveToJournal: (text: string) => Promise<void>
@@ -31,6 +40,7 @@ export function MetacognitiveJournalStudio({
   onCreateActionCard,
   weeklyStats,
 }: MetacognitiveJournalStudioProps) {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<MetacognitiveFramework | 'calibration'>('gibbs')
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
@@ -86,9 +96,7 @@ export function MetacognitiveJournalStudio({
     } catch {
       // Nothing was stored. The answers stay in the form, so Save is the retry.
       setSaveSuccess(null)
-      setWriteFailure(
-        'This reflection was not saved. Your answers are still here, so you can save again.',
-      )
+      setWriteFailure(t('s4m.metacognitivejournal.01'))
     } finally {
       setIsSaving(false)
     }

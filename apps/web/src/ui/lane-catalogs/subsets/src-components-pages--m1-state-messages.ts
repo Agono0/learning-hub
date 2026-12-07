@@ -12,5 +12,7 @@ registerLaneCatalogs({
   "m1-state-messages": {
     "common.copy.failed": "Could not copy. Select the text and copy it by hand.",
     "m1.links.pageNotCreated": "That page could not be created. A page with that title may already exist.",
+    "m1.share.changeNotSaved": "That change did not save. Nothing was changed.",
+    "m1.share.settingsNotLoaded": "The share settings could not be loaded.",
   },
 })

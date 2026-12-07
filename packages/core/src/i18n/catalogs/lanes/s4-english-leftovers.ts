@@ -951,4 +951,11 @@ export const en: Record<string, string> = {
   's4.el.world.rarity.epic': 'Epic',
   's4.el.world.rarity.legendary': 'Legendary',
   's4.el.metrics.value': '{value}',
+
+  // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
+  's4.el.interrogation.noFacts':
+    'No sentence-length facts found. Use full sentences of 8 to 40 words.',
+  's4.el.interrogation.extractionFailed': 'Extraction failed. Try again.',
+  's4.el.interrogation.gradingFailed': 'Grading failed. Try again.',
+  's4.el.interrogation.exportFailed': 'Export failed. Try again.',
 }

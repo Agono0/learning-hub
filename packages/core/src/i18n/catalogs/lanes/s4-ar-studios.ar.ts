@@ -1192,4 +1192,12 @@ export const ar: Record<string, string> = {
   's4m.categorization.kind.rule_boundary': 'حدّ القاعدة',
   's4m.selfexplanation.copied': 'تم نسخ JSON الشرح الذاتي إلى الحافظة!',
   's4m.selfexplanation.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
+
+  // ---- alert copy the studio failure paths say in the reader's language ----
+  's4m.difficultyaudit.13': 'لم تُرجع خدمة التدقيق تقريرًا — حاول مجددًا.',
+  's4m.difficultyaudit.14': 'تعذّر تشغيل التدقيق — تحقّق من اتصالك وحاول مجددًا.',
+  's4m.dualcodingcanvas.36': 'حُفظت البطاقة، لكن تعذّر تخزين الرسم.',
+  's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
+  's4m.metacognitivejournal.01':
+    'لم يُحفظ هذا التأمل. إجاباتك ما زالت هنا، لذا يمكنك الحفظ مرة أخرى.',
 }
