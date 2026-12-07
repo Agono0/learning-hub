@@ -37,6 +37,7 @@ export const en: Record<string, string> = {
   'l6.cardHistory.note':
     'A history is a record, not a control: an undo happens in the session, not here.',
   'l6.cardHistory.err': 'Could not load the history.',
+  'l6.cardHistory.retry': 'Try again',
   'l6.closeOut.once': 'Once a day is closed or skipped it stays that way on all your devices.',
   'l6.closeOut.error': 'Could not save this. Try again in a moment.',
   'l6.catchUp.title': 'Catch up on missed days',
