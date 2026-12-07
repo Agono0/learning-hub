@@ -557,7 +557,7 @@
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "01486fb00142c7320aee0ec860bff7181e13c2b1975a922ba7bf985852804aae",
+      "sha256": "ee8f4d60e22aaf6350900635092c5f1025a0d317766e6ae8c4a4bdb2c6d949f9",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]

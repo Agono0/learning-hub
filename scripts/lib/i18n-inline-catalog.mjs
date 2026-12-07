@@ -57,3 +57,15 @@ export function inlineCatalogKeys(text, isKey = (key) => INLINE_KEY.test(key)) {
 export function inlineDefinesKeyForEverySite(key, files, inlineKeys) {
   return [...files].every((file) => inlineKeys.get(file)?.has(key) === true)
 }
+
+/**
+ * Whether a surface catalog answers for every call site of `key`. A catalog answers for the files in
+ * its own directory and for a file that imports it (`fileDirs` holds both per file), so a test that
+ * asks a catalog for its own key is covered. Every, not some: a site that reaches for a key from a
+ * catalog it neither sits beside nor imports is a finding, even when another site is covered.
+ */
+export function surfaceCoversEverySite(key, files, fileDirs, surfaceKeys) {
+  return [...files].every((file) =>
+    [...(fileDirs.get(file) ?? [])].some((dir) => surfaceKeys.get(dir)?.has(key) === true),
+  )
+}
