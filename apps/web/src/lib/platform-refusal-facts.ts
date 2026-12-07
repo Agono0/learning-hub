@@ -86,13 +86,34 @@ import {
 /** Which question a line answers, so the panel can head it. */
 export type RefusalGroup = 'policy' | 'lockdown' | 'signin' | 'signing'
 
-/** One line of the answer: what was decided, and which rule decided it. */
+import { message, renderMessage, type Message } from '@learning-hub/core/i18n/message'
+
+/** The translator's key function, as a screen hands it in. */
+export type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/**
+ * One line of the answer: what was decided, and which rule decided it.
+ *
+ * Label and value are catalog messages: the file knows the rule and the flags, the screen knows the
+ * language. A token the rule names (`export.disabled`, `plugins`) stays as the rule writes it, in
+ * both languages, because the rule line under the answer repeats it.
+ */
 export interface RefusalFact {
   key: string
   group: RefusalGroup
-  label: string
-  value: string
+  label: Message
+  value: Message
   rule: string
+}
+
+/** The sentence a flag picks, so a new case is an entry rather than another branch. */
+function either(flag: boolean, yes: string, no: string): Message {
+  return message(flag ? yes : no)
+}
+
+/** A token the rule names, said as it is. */
+function token(value: string): Message {
+  return message('platform.refusal.token.literal', { token: value })
 }
 
 /** The case the panel asks about. Every field is something a person can set. */
@@ -200,203 +221,463 @@ export function refusalFacts(input: RefusalCase): RefusalFact[] {
     state: featureState(feature, mode),
   }))
   const coreStates = CORE_FLOWS.map((flow) => ({ flow, state: featureState(flow, mode) }))
+  const degraded = states.filter((entry) => entry.state !== 'available')
+
+  const switchWord = (state: 'unset' | 'on' | 'off'): Message =>
+    message(
+      state === 'unset'
+        ? 'platform.refusal.frag.unset'
+        : state === 'on'
+          ? 'platform.refusal.frag.on'
+          : 'platform.refusal.frag.off',
+    )
 
   return [
     {
       key: 'payload',
       group: 'policy',
-      label: 'The pushed payload',
+      label: message('platform.refusal.fact.payload.label'),
       value: payload.invalidJson
-        ? 'Not a JSON object: nothing is applied, and the last good values stay.'
-        : `${Object.keys(payload.values).length} key${Object.keys(payload.values).length === 1 ? '' : 's'} accepted, ${payload.rejected.length} rejected for a type mismatch, unknown keys dropped. The schema holds ${Object.keys(POLICY_SCHEMA).length} keys.`,
+        ? message('platform.refusal.fact.payload.value.invalid')
+        : message('platform.refusal.fact.payload.value.accepted', {
+            accepted: Object.keys(payload.values).length,
+            rejected: payload.rejected.length,
+            schema: Object.keys(POLICY_SCHEMA).length,
+          }),
       rule: 'platform-policy: parsePolicyPayload, PLAT-618',
     },
     ...POLICY_CONTROLLED_FEATURES.map((feature) => ({
       key: `feature-${feature}`,
       group: 'policy' as const,
-      label: `${feature}`,
+      label: token(feature),
       value: featureCodePathAllowed(feature, disabled)
-        ? 'Allowed: the code path runs, not just the interface.'
-        : `Refused at the code path, not only hidden. Data made with it stays ${existingDataReadable() ? 'readable' : 'unreadable'}, and nothing is deleted.`,
+        ? message('platform.refusal.fact.feature.value.allowed')
+        : message('platform.refusal.fact.feature.value.refused', {
+            readable: either(
+              existingDataReadable(),
+              'platform.refusal.frag.readable',
+              'platform.refusal.frag.unreadable',
+            ),
+          }),
       rule: 'platform-policy: featureCodePathAllowed, PLAT-272',
     })),
     {
       key: 'conflict',
       group: 'policy',
-      label: 'Cloud and device disagree on export',
+      label: message('platform.refusal.fact.conflict.label'),
       value: conflict.conflict
-        ? `Resolved to ${conflict.value ? 'on' : 'off'} - the restrictive value - and the conflict is logged.`
-        : `Resolved to ${conflict.value === undefined ? 'unset' : conflict.value ? 'on' : 'off'} with no conflict.`,
+        ? message('platform.refusal.fact.conflict.value.conflict', {
+            value: switchWord(conflict.value === undefined ? 'unset' : conflict.value ? 'on' : 'off'),
+          })
+        : message('platform.refusal.fact.conflict.value.plain', {
+            value: switchWord(conflict.value === undefined ? 'unset' : conflict.value ? 'on' : 'off'),
+          }),
       rule: 'platform-policy: resolveBooleanConflict, PLAT-619',
     },
     {
       key: 'sync',
       group: 'policy',
-      label: 'Local sync on this network',
+      label: message('platform.refusal.fact.sync.label'),
       value: sync.syncAllowed
-        ? 'Sync and discovery both run.'
-        : `Sync refused (${sync.reason}), discovery ${sync.discoveryAllowed ? 'still runs' : 'refused too'}.`,
+        ? message('platform.refusal.fact.sync.value.allowed')
+        : message('platform.refusal.fact.sync.value.refused', {
+            reason: sync.reason,
+            discovery: either(
+              sync.discoveryAllowed,
+              'platform.refusal.frag.discoveryStillRuns',
+              'platform.refusal.frag.discoveryRefused',
+            ),
+          }),
       rule: 'platform-policy: decideSyncPolicy, PLAT-624',
     },
     {
       key: 'timing',
       group: 'policy',
-      label: 'When a policy change lands',
-      value: `Disabling local sync takes effect ${policyApplyTiming('local-sync.disabled')}; disabling export applies ${policyApplyTiming('export.disabled')}; an enforced sign-out waits for the ${policyApplyTiming('sign-out.enforced')}.`,
+      label: message('platform.refusal.fact.timing.label'),
+      value: message('platform.refusal.fact.timing.value', {
+        localSync: policyApplyTiming('local-sync.disabled'),
+        export: policyApplyTiming('export.disabled'),
+        signOut: policyApplyTiming('sign-out.enforced'),
+      }),
       rule: 'platform-policy: policyApplyTiming, PLAT-620',
     },
     {
       key: 'event-log',
       group: 'policy',
-      label: 'What a policy event records',
-      value: `${policyEventFields().join(', ')} - never a value that could carry content.`,
+      label: message('platform.refusal.fact.eventLog.label'),
+      value: message('platform.refusal.fact.eventLog.value', {
+        fields: policyEventFields().map(token),
+      }),
       rule: 'platform-policy: policyEventFields, PLAT-620 rule 4',
     },
     {
       key: 'unenroll',
       group: 'policy',
-      label: 'When the device stops being managed',
-      value: `A setting the person chose is ${unenrollSetting({ userChose: true, policyForced: true })}; one policy forced and the person never chose is ${unenrollSetting({ userChose: false, policyForced: true })}.`,
+      label: message('platform.refusal.fact.unenroll.label'),
+      value: message('platform.refusal.fact.unenroll.value', {
+        chosen: unenrollSetting({ userChose: true, policyForced: true }),
+        forced: unenrollSetting({ userChose: false, policyForced: true }),
+      }),
       rule: 'platform-policy: unenrollSetting, PLAT-623',
     },
     {
       key: 'managed-line',
       group: 'policy',
-      label: 'A managed device in settings',
-      value: `${managedSettingsLine(true)}, naming the organization. An organization-bound network call is ${organizationEndpointAllowed() ? 'allowed' : 'not allowed in v1'}.`,
+      label: message('platform.refusal.fact.managedLine.label'),
+      value: message('platform.refusal.fact.managedLine.value', {
+        line: managedSettingsLine(true),
+        endpoint: either(
+          organizationEndpointAllowed(),
+          'platform.refusal.frag.endpointAllowed',
+          'platform.refusal.frag.endpointNotAllowed',
+        ),
+      }),
       rule: 'platform-policy: managedSettingsLine, PLAT-270, PLAT-273',
     },
     {
       key: 'managed-update',
       group: 'policy',
-      label: `Updates while managed (you chose ${input.userChannel})`,
-      value: `Effective channel ${channel}; checks are ${updateCheckAllowed(updatePolicy) ? 'allowed' : 'paused'}; a ${input.userChannel} build ${buildInstallAllowed({ channel: input.userChannel }, updatePolicy) ? 'may install' : 'may not install'}. A change takes effect at the ${policyEffectPoint()}, with no restart.`,
+      label: message('platform.refusal.fact.managedUpdate.label', { channel: input.userChannel }),
+      value: message('platform.refusal.fact.managedUpdate.value', {
+        effective: channel,
+        checks: either(
+          updateCheckAllowed(updatePolicy),
+          'platform.refusal.frag.checksAllowed',
+          'platform.refusal.frag.checksPaused',
+        ),
+        chosen: input.userChannel,
+        install: either(
+          buildInstallAllowed({ channel: input.userChannel }, updatePolicy),
+          'platform.refusal.frag.mayInstall',
+          'platform.refusal.frag.mayNotInstall',
+        ),
+        effectPoint: policyEffectPoint(),
+      }),
       rule: 'platform-policy: effectiveUpdateChannel, PLAT-271',
     },
     {
       key: 'hardened-mode',
       group: 'lockdown',
-      label: 'This device',
-      value: `${mode}: one of ${HARDENED_MODES.join(', ')}. A missing flag means standard, never a guess at a hardened mode.`,
+      label: message('platform.refusal.fact.hardenedMode.label'),
+      value: message('platform.refusal.fact.hardenedMode.value', {
+        mode,
+        modes: HARDENED_MODES.map(token),
+      }),
       rule: 'platform-lockdown: detectHardenedMode, PLAT-875 rule 1',
     },
     {
       key: 'core-flows',
       group: 'lockdown',
-      label: 'The core flows',
-      value: `${coreStates.map((entry) => `${entry.flow} ${entry.state}`).join(', ')}; none of them needs just-in-time compilation (${coreFlowNeedsJit() ? 'one does' : 'none does'}).`,
+      label: message('platform.refusal.fact.coreFlows.label'),
+      value: message('platform.refusal.fact.coreFlows.value', {
+        states: coreStates.map((entry) =>
+          message('platform.refusal.fact.coreFlows.entry', {
+            flow: entry.flow,
+            state: entry.state,
+          }),
+        ),
+        jit: either(
+          coreFlowNeedsJit(),
+          'platform.refusal.frag.jitOne',
+          'platform.refusal.frag.jitNone',
+        ),
+      }),
       rule: 'platform-lockdown: featureState, PLAT-028 rule 1',
     },
     {
       key: 'degraded-features',
       group: 'lockdown',
-      label: 'Features the mode affects',
+      label: message('platform.refusal.fact.degraded.label'),
       value:
-        states
-          .filter((entry) => entry.state !== 'available')
-          .map(
-            (entry) =>
-              `${entry.feature} ${entry.state} (needs ${FEATURE_REQUIREMENTS[entry.feature].join(', ')})`,
-          )
-          .join('; ') || 'None: every feature keeps working.',
+        degraded.length === 0
+          ? message('platform.refusal.fact.degraded.value.none')
+          : message('platform.refusal.fact.degraded.value', {
+              entries: degraded.map((entry) =>
+                message('platform.refusal.fact.degraded.entry', {
+                  feature: entry.feature,
+                  state: entry.state,
+                  requirements: FEATURE_REQUIREMENTS[entry.feature].map(token),
+                }),
+              ),
+            }),
       rule: 'platform-lockdown: featureState, PLAT-028 rule 1',
     },
     {
       key: 'explanation',
       group: 'lockdown',
-      label: 'How a degraded feature reports itself',
+      label: message('platform.refusal.fact.explanation.label'),
       // The sentence names the behaviour, not the message key. This panel is a settings page a reader
       // can open, and a key printed in it is the raw-key bug with a developer's sentence around it
       // (`scripts/check-prerender-raw-keys.mjs` caught exactly this one on /settings/policy). A reader
       // learns that the explanation is written in their own language; a developer who needs the key
       // itself has `degradationExplanationKey` and the diagnostics surface.
-      value: `${requiresExplanation('degraded') ? "Explained in the reader's own language" : 'Silent'}, at ${degradationSeverity()} level, failing as ${degradationFailureMode()}. Data loss: ${degradationLosesData() ? 'possible' : 'never'}.`,
+      value: message('platform.refusal.fact.explanation.value', {
+        explained: either(
+          requiresExplanation('degraded'),
+          'platform.refusal.frag.explained',
+          'platform.refusal.frag.silent',
+        ),
+        severity: degradationSeverity(),
+        failureMode: degradationFailureMode(),
+        dataLoss: either(
+          degradationLosesData(),
+          'platform.refusal.frag.dataLossPossible',
+          'platform.refusal.frag.dataLossNever',
+        ),
+      }),
       rule: 'platform-lockdown: degradationExplanationKey, PLAT-028 rule 2, PLAT-875 rule 3',
     },
     {
       key: 'discovery-prompts',
       group: 'lockdown',
-      label: 'Local discovery under a hardened mode',
-      value: `Still asks for its privileges: ${discoveryPromptRequired() ? 'yes, the mode does not remove the ask' : 'no'}.`,
+      label: message('platform.refusal.fact.discoveryPrompts.label'),
+      value: message('platform.refusal.fact.discoveryPrompts.value', {
+        answer: either(
+          discoveryPromptRequired(),
+          'platform.refusal.frag.askStays',
+          'platform.refusal.frag.noAsk',
+        ),
+      }),
       rule: 'platform-lockdown: discoveryPromptRequired, PLAT-028 rule 3',
     },
     {
       key: 'release-checks',
       group: 'lockdown',
-      label: 'The release checklist',
-      value: `${releaseChecklist().length} checks, including ${releaseChecklist().join(', ')}; a mode change ${needsRevalidation(mode, 'standard') ? 'revalidates every affected feature' : 'changes nothing'}.`,
+      label: message('platform.refusal.fact.releaseChecks.label'),
+      value: message('platform.refusal.fact.releaseChecks.value', {
+        count: releaseChecklist().length,
+        checks: releaseChecklist().map(token),
+        revalidation: either(
+          needsRevalidation(mode, 'standard'),
+          'platform.refusal.frag.revalidates',
+          'platform.refusal.frag.changesNothing',
+        ),
+      }),
       rule: 'platform-lockdown: releaseChecklist, PLAT-028 rule 4',
     },
     {
       key: 'signin-surface',
       group: 'signin',
-      label: `Signing in on ${input.authPlatform}`,
-      value: `${SIGNIN_SURFACE[input.authPlatform]}; the embedded webview ${webviewHostsSignIn() ? 'hosts sign-in' : 'never hosts sign-in'}, cancelling ${signInCancelShowsError() ? 'shows an error' : 'shows no error'}, and ${multiAccountSupported() ? 'several accounts are supported' : 'one account per install'} with the token in the ${sessionTokenStorage()}.`,
+      label: message('platform.refusal.fact.signinSurface.label', { platform: input.authPlatform }),
+      value: message('platform.refusal.fact.signinSurface.value', {
+        surface: SIGNIN_SURFACE[input.authPlatform],
+        webview: either(
+          webviewHostsSignIn(),
+          'platform.refusal.frag.webviewHosts',
+          'platform.refusal.frag.webviewNever',
+        ),
+        cancel: either(
+          signInCancelShowsError(),
+          'platform.refusal.frag.cancelShowsError',
+          'platform.refusal.frag.cancelNoError',
+        ),
+        accounts: either(
+          multiAccountSupported(),
+          'platform.refusal.frag.severalAccounts',
+          'platform.refusal.frag.oneAccount',
+        ),
+        storage: sessionTokenStorage(),
+      }),
       rule: 'platform-auth: SIGNIN_SURFACE, PLAT-330, PLAT-331',
     },
     {
       key: 'biometric',
       group: 'signin',
-      label: `${input.daysSinceBiometric} days since the last biometric unlock`,
-      value: `Biometric unlock is ${biometricUnlockAllowed(input.daysSinceBiometric) ? 'allowed' : 'refused, and the account credential is required'} (the limit is ${BIOMETRIC_REAUTH_DAYS} days); it ${biometricReplacesSignIn() ? 'replaces' : 'never replaces'} sign-in, a changed biometric set ${biometricSetChangeInvalidates() ? 'invalidates it' : 'does not'}, and no biometric data is ${biometricDataCached() ? 'cached' : 'ever cached'}.`,
+      label: message('platform.refusal.fact.biometric.label', { days: input.daysSinceBiometric }),
+      value: message('platform.refusal.fact.biometric.value', {
+        allowed: either(
+          biometricUnlockAllowed(input.daysSinceBiometric),
+          'platform.refusal.frag.biometricAllowed',
+          'platform.refusal.frag.biometricRefused',
+        ),
+        limit: BIOMETRIC_REAUTH_DAYS,
+        replaces: either(
+          biometricReplacesSignIn(),
+          'platform.refusal.frag.biometricReplaces',
+          'platform.refusal.frag.biometricNeverReplaces',
+        ),
+        invalidates: either(
+          biometricSetChangeInvalidates(),
+          'platform.refusal.frag.setChangeInvalidates',
+          'platform.refusal.frag.setChangeDoesNot',
+        ),
+        cached: either(
+          biometricDataCached(),
+          'platform.refusal.frag.dataCached',
+          'platform.refusal.frag.dataEverCached',
+        ),
+      }),
       rule: 'platform-auth: biometricUnlockAllowed, PLAT-332, PLAT-577',
     },
     {
       key: 'expiry',
       group: 'signin',
-      label: 'A session that expires mid-use',
-      value: `${expiryFirstResponse()}, then ${refreshFailedMode()}; re-authenticating ${reauthLosesWork() ? 'loses work' : 'never loses work'}.`,
+      label: message('platform.refusal.fact.expiry.label'),
+      value: message('platform.refusal.fact.expiry.value', {
+        first: expiryFirstResponse(),
+        mode: refreshFailedMode(),
+        reauth: either(
+          reauthLosesWork(),
+          'platform.refusal.frag.reauthLosesWork',
+          'platform.refusal.frag.reauthKeepsWork',
+        ),
+      }),
       rule: 'platform-auth: expiryFirstResponse, PLAT-570',
     },
     {
       key: 'refresh',
       group: 'signin',
-      label: input.definitiveInvalidGrant ? 'A definitive invalid grant' : 'A refresh that fails',
-      value: `${refreshFailureAction(input.definitiveInvalidGrant)}, backing off over ${REFRESH_BACKOFF_MS.map((ms) => `${ms / 1000}s`).join(', ')}; concurrent refreshes ${concurrentRefreshCollapses() ? 'collapse to one' : 'all run'}. Local sync during an outage is ${authOutageLocalSyncAffected() ? 'affected' : 'unaffected'}, and clock skew over ${CLOCK_SKEW_NOTICE_MS / 60000} minutes ${skewCausesSignOut() ? 'signs out' : 'shows a notice and never signs out'}.`,
+      label: message(
+        input.definitiveInvalidGrant
+          ? 'platform.refusal.fact.refresh.label.invalidGrant'
+          : 'platform.refusal.fact.refresh.label.fails',
+      ),
+      value: message('platform.refusal.fact.refresh.value', {
+        action: refreshFailureAction(input.definitiveInvalidGrant),
+        backoff: REFRESH_BACKOFF_MS.map((ms) => token(`${ms / 1000}s`)),
+        collapse: either(
+          concurrentRefreshCollapses(),
+          'platform.refusal.frag.refreshCollapses',
+          'platform.refusal.frag.refreshAllRun',
+        ),
+        localSync: either(
+          authOutageLocalSyncAffected(),
+          'platform.refusal.frag.localSyncAffected',
+          'platform.refusal.frag.localSyncUnaffected',
+        ),
+        minutes: CLOCK_SKEW_NOTICE_MS / 60000,
+        skew: either(
+          skewCausesSignOut(),
+          'platform.refusal.frag.skewSignsOut',
+          'platform.refusal.frag.skewNotices',
+        ),
+      }),
       rule: 'platform-auth: refreshFailureAction, PLAT-571, PLAT-573, PLAT-574',
     },
     {
       key: 'sign-out',
       group: 'signin',
-      label: 'Signing out',
-      value: `Waits for in-flight writes: ${signOutWaitsForWrites() ? 'yes' : 'no'}; a second sign-out is ${signOutIdempotent() ? 'idempotent' : 'an error'}, and signing in during it is ${signInDuringSignOut()}.`,
+      label: message('platform.refusal.fact.signOut.label'),
+      value: message('platform.refusal.fact.signOut.value', {
+        waits: either(
+          signOutWaitsForWrites(),
+          'platform.refusal.frag.yes',
+          'platform.refusal.frag.no',
+        ),
+        second: either(
+          signOutIdempotent(),
+          'platform.refusal.frag.idempotent',
+          'platform.refusal.frag.anError',
+        ),
+        during: signInDuringSignOut(),
+      }),
       rule: 'platform-auth: signOutWaitsForWrites, PLAT-575',
     },
     {
       key: 'passkey-fallback',
       group: 'signin',
-      label: 'A passkey that fails',
-      value: `Other enrolled factors are offered: ${passkeyFallback(['passkey', 'totp', 'recovery-code'], ['recovery-code']).join(', ')} - and a factor the person removed is never offered.`,
+      label: message('platform.refusal.fact.passkey.label'),
+      value: message('platform.refusal.fact.passkey.value', {
+        factors: passkeyFallback(['passkey', 'totp', 'recovery-code'], ['recovery-code']).map(token),
+      }),
       rule: 'platform-auth: passkeyFallback, PLAT-576',
     },
     {
       key: 'version-code',
       group: 'signing',
-      label: `Version code ${input.versionCodeCandidate} after ${input.previousMaxVersionCode}`,
-      value: `${versionCodeValid(input.versionCodeCandidate, input.previousMaxVersionCode) ? 'Accepted: it only increases, across every channel' : 'Refused: a version code never goes backwards'}. Direct-distribution APKs use ${directApkSigningKey()}, and a debug keystore is ${debugKeystoreShipped() ? 'shipped' : 'never shipped or committed'}.`,
+      label: message('platform.refusal.fact.versionCode.label', {
+        candidate: input.versionCodeCandidate,
+        previous: input.previousMaxVersionCode,
+      }),
+      value: message('platform.refusal.fact.versionCode.value', {
+        verdict: either(
+          versionCodeValid(input.versionCodeCandidate, input.previousMaxVersionCode),
+          'platform.refusal.frag.versionCodeAccepted',
+          'platform.refusal.frag.versionCodeRefused',
+        ),
+        key: directApkSigningKey(),
+        debug: either(
+          debugKeystoreShipped(),
+          'platform.refusal.frag.debugKeystoreShipped',
+          'platform.refusal.frag.debugKeystoreNever',
+        ),
+      }),
       rule: 'platform-signing: versionCodeValid, PLAT-230',
     },
     {
       key: 'entitlement',
       group: 'signing',
-      label: 'An entitlement with no justification',
-      value: `${entitlementJustified(input.entitlementComment) ? 'Accepted: the comment says why' : 'Refused: every entitlement carries a justification comment'}.`,
+      label: message('platform.refusal.fact.entitlement.label'),
+      value: message(
+        entitlementJustified(input.entitlementComment)
+          ? 'platform.refusal.fact.entitlement.value.accepted'
+          : 'platform.refusal.fact.entitlement.value.refused',
+      ),
       rule: 'platform-signing: entitlementJustified, PLAT-231 rule 4',
     },
     {
       key: 'distribution',
       group: 'signing',
-      label: 'What never reaches a user',
-      value: `Unsigned Windows builds ${unsignedBuildReachesUsers() ? 'reach users' : 'never do, betas included'}; the Windows store is ${windowsStoreInScope() ? 'in scope' : 'out of scope for v1'}; an unstapled macOS build ${unstapledBuildReleasable() ? 'is releasable' : 'fails the release'}; Gatekeeper ${supportedPathGatekeeperWarning() ? 'warns' : 'never warns on a supported path'}; ad-hoc iOS ${iosAdHocChannel() ? 'is a channel' : 'is not a channel'}. Linux v1 is ${LINUX_V1_FORMATS.join(' plus ')}; checksums ${checksumsPublished() ? 'publish with the notes' : 'do not publish'}, and a post-install step needs ${postInstallNeedsExtraRoot() ? 'extra root' : 'no root beyond what the format needs'}.`,
+      label: message('platform.refusal.fact.distribution.label'),
+      value: message('platform.refusal.fact.distribution.value', {
+        unsigned: either(
+          unsignedBuildReachesUsers(),
+          'platform.refusal.frag.unsignedReach',
+          'platform.refusal.frag.unsignedNever',
+        ),
+        store: either(
+          windowsStoreInScope(),
+          'platform.refusal.frag.storeInScope',
+          'platform.refusal.frag.storeOutOfScope',
+        ),
+        unstapled: either(
+          unstapledBuildReleasable(),
+          'platform.refusal.frag.unstapledReleasable',
+          'platform.refusal.frag.unstapledFails',
+        ),
+        gatekeeper: either(
+          supportedPathGatekeeperWarning(),
+          'platform.refusal.frag.gatekeeperWarns',
+          'platform.refusal.frag.gatekeeperSilent',
+        ),
+        adhoc: either(
+          iosAdHocChannel(),
+          'platform.refusal.frag.adhocChannel',
+          'platform.refusal.frag.adhocNotChannel',
+        ),
+        formatFirst: LINUX_V1_FORMATS[0],
+        formatSecond: LINUX_V1_FORMATS[1],
+        checksums: either(
+          checksumsPublished(),
+          'platform.refusal.frag.checksumsPublish',
+          'platform.refusal.frag.checksumsQuiet',
+        ),
+        root: either(
+          postInstallNeedsExtraRoot(),
+          'platform.refusal.frag.extraRoot',
+          'platform.refusal.frag.noExtraRoot',
+        ),
+      }),
       rule: 'platform-signing: PLAT-232, PLAT-233, PLAT-234',
     },
   ]
 }
 
-/** Every line, in one text block, for a support report the person copies themselves. */
-export function refusalSummary(input: RefusalCase): string {
+/**
+ * Every line, in one text block, for a support report the person copies themselves.
+ *
+ * Copied for a support report, so it is written in the reader's language: the caller hands in its
+ * translator rather than receiving English it cannot re-language.
+ */
+export function refusalSummary(input: RefusalCase, t: Translate): string {
   return [
-    'What this install refuses, and what still works',
-    ...refusalFacts(input).map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
+    t('platform.refusal.summary.title'),
+    ...refusalFacts(input).map((fact) =>
+      t('platform.refusal.summary.line', {
+        label: renderMessage(fact.label, t),
+        value: renderMessage(fact.value, t),
+        rule: fact.rule,
+      }),
+    ),
   ].join('\n')
 }

@@ -5,6 +5,9 @@
  * a closing window, a webview crash, and a link that leaves the app origin.
  */
 import { describe, expect, it } from 'vitest'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
+import '../src/components/shared-lane-catalogs'
 import {
   APP_ORIGIN,
   defaultSurfaceCase,
@@ -16,8 +19,20 @@ import {
 
 const base: SurfaceCase = defaultSurfaceCase()
 
-const value = (input: SurfaceCase, key: string): string =>
-  surfaceFacts(input).find((fact) => fact.key === key)?.value ?? ''
+/** The reader's language, built the way the panel builds it: the lane is loaded, English is asked for. */
+const t = createAppTranslator('en', 'auto')
+
+/** One fact's answer as the panel writes it. */
+const value = (input: SurfaceCase, key: string): string => {
+  const fact = surfaceFacts(input).find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
+
+/** One standing rule's answer as the panel writes it. */
+const ruleValue = (key: string): string => {
+  const fact = standingSurfaceRules().find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
 
 describe('surfaceFacts: layout', () => {
   it('moves from one pane to two at 840 logical pixels and to three at 1280', () => {
@@ -259,43 +274,45 @@ describe('surfaceFacts: inside the shell', () => {
 
 describe('standingSurfaceRules', () => {
   it('refuses a capability grant with no written reason', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'capability-files')
-    expect(rule?.value).toContain('refused')
+    const rule = ruleValue('capability-files')
+    expect(rule).toContain('refused')
   })
 
   it('allows plain HTTP in production only on loopback and paired LAN', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'plain-http')
-    expect(rule?.value).toContain('loopback passes')
+    const rule = ruleValue('plain-http')
+    expect(rule).toContain('loopback passes')
     expect(rule?.value).toContain('the open internet is refused')
   })
 
   it('routes downloads through the save dialog and keeps a lost origin on a local page', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'downloads')
-    expect(rule?.value).toContain('save-dialog')
+    const rule = ruleValue('downloads')
+    expect(rule).toContain('save-dialog')
     expect(rule?.value).toContain('local-error-page')
   })
 
   it('observes package names only and never enumerates share targets', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'automation')
-    expect(rule?.value).toContain('package-names')
+    const rule = ruleValue('automation')
+    expect(rule).toContain('package-names')
     expect(rule?.value).toContain('never enumerates targets')
     expect(rule?.value).toContain('queue-silently')
   })
 
   it('resolves an unqueryable status honestly, per platform', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'unqueryable')
-    expect(rule?.value).toContain('manual')
+    const rule = ruleValue('unqueryable')
+    expect(rule).toContain('manual')
     expect(rule?.value).toContain('unsupported')
   })
 })
 
 describe('surfaceSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = surfaceSummary(base)
+    const summary = surfaceSummary(base, t.t)
     const facts = [...surfaceFacts(base), ...standingSurfaceRules()]
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(
+        `${renderMessage(fact.label, t.t)}: ${renderMessage(fact.value, t.t)}`,
+      )
+      expect(renderMessage(fact.value, t.t).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)

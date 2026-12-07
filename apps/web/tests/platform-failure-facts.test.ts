@@ -5,6 +5,9 @@
  * it, and below it.
  */
 import { describe, expect, it } from 'vitest'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
+import '../src/components/shared-lane-catalogs'
 import {
   defaultFailureCase,
   failureFacts,
@@ -16,8 +19,20 @@ import {
 
 const base: FailureCase = defaultFailureCase('2026-12-03')
 
-const value = (input: FailureCase, key: string): string =>
-  failureFacts(input).find((fact) => fact.key === key)?.value ?? ''
+/** The reader's language, built the way the panel builds it: the lane is loaded, English is asked for. */
+const t = createAppTranslator('en', 'auto')
+
+/** One fact's answer as the panel writes it. */
+const value = (input: FailureCase, key: string): string => {
+  const fact = failureFacts(input).find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
+
+/** One standing rule's answer as the panel writes it. */
+const ruleValue = (key: string): string => {
+  const fact = standingFailureRules().find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
 
 describe('failureFacts', () => {
   it('escalates a refused permission once, then links to Settings, then goes quiet', () => {
@@ -125,36 +140,38 @@ describe('failureFacts', () => {
 
 describe('standingFailureRules', () => {
   it('offers a feature on capability and never on a user-agent string', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'capability-not-version')
-    expect(rule?.value).toContain('Follows what the platform can do')
+    const rule = ruleValue('capability-not-version')
+    expect(rule).toContain('Follows what the platform can do')
     expect(rule?.value).toContain('it may not')
   })
 
   it('explains an unsupported browser and a browser with JavaScript off', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'unsupported-browser')
-    expect(rule?.value).toContain('notice-with-download-links-core-reading')
+    const rule = ruleValue('unsupported-browser')
+    expect(rule).toContain('notice-with-download-links-core-reading')
     expect(rule?.value).toContain('explanation-page')
   })
 
   it('warns and runs on an unknown Linux distribution rather than refusing', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'unknown-linux')
-    expect(rule?.value).toContain('warn-and-run')
+    const rule = ruleValue('unknown-linux')
+    expect(rule).toContain('warn-and-run')
   })
 
   it('installs no system daemons and offers a setup card where mDNS is missing', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'system-services')
-    expect(rule?.value).toContain('None installed')
+    const rule = ruleValue('system-services')
+    expect(rule).toContain('None installed')
     expect(rule?.value).toContain('setup-card-with-fallback')
   })
 })
 
 describe('failureSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = failureSummary(base)
+    const summary = failureSummary(base, t.t)
     const facts = [...failureFacts(base), ...standingFailureRules()]
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(
+        `${renderMessage(fact.label, t.t)}: ${renderMessage(fact.value, t.t)}`,
+      )
+      expect(renderMessage(fact.value, t.t).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)

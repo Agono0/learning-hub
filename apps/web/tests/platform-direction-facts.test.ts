@@ -4,6 +4,9 @@
  * a plain one, and something that is not a number at all.
  */
 import { describe, expect, it } from 'vitest'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
+import '../src/components/shared-lane-catalogs'
 import {
   defaultDirectionCase,
   directionFacts,
@@ -13,8 +16,14 @@ import {
 
 const base: DirectionCase = defaultDirectionCase()
 
-const value = (input: DirectionCase, key: string): string =>
-  directionFacts(input).find((fact) => fact.key === key)?.value ?? ''
+/** The reader's language, built the way a panel builds it: the lane is loaded, English is asked for. */
+const t = createAppTranslator('en', 'auto')
+
+/** One fact's answer as the panel writes it. */
+const value = (input: DirectionCase, key: string): string => {
+  const fact = directionFacts(input).find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
 
 describe('directionFacts', () => {
   it('keeps entered digits, uses locale numerals for counters, and Latin digits for codes', () => {
@@ -27,7 +36,7 @@ describe('directionFacts', () => {
     expect(value({ ...base, context: 'code-or-id' }, 'digits')).toContain(
       'a code, an ID or a pairing string never changes shape',
     )
-    expect(value({ ...base, context: 'code-or-id' }, 'digits')).toContain('latin')
+    expect(value({ ...base, context: 'code-or-id' }, 'digits')).toContain('Latin')
   })
 
   it('mirrors chrome and not media, and audits against Arabic', () => {
@@ -39,7 +48,7 @@ describe('directionFacts', () => {
 
   it('falls back to English, ships no raw keys, and blocks a release on partial translation', () => {
     const missing = value(base, 'missing-string')
-    expect(missing).toContain('falls back to english')
+    expect(missing).toContain('falls back to English')
     expect(missing).toContain('never ships')
     expect(missing).toContain('blocks the release')
   })
@@ -52,9 +61,9 @@ describe('directionFacts', () => {
 
   it('stores dates as ISO Gregorian and starts the week by locale', () => {
     const dates = value(base, 'dates')
-    expect(dates).toContain('iso-gregorian')
+    expect(dates).toContain('ISO Gregorian')
     expect(dates).toContain('display only')
-    expect(dates).toContain('starts by locale')
+    expect(dates).toContain('starts by the locale')
   })
 
   it('normalizes diacritics and alef forms without touching stored content', () => {
@@ -77,11 +86,13 @@ describe('directionFacts', () => {
 
 describe('directionSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = directionSummary(base)
+    const summary = directionSummary(base, t.t)
     const facts = directionFacts(base)
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(
+        `${renderMessage(fact.label, t.t)}: ${renderMessage(fact.value, t.t)}`,
+      )
+      expect(renderMessage(fact.value, t.t).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)

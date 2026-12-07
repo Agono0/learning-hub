@@ -168,13 +168,34 @@ import {
 /** Which question a line answers, so the panel can head it. */
 export type SurfaceGroup = 'layout' | 'window' | 'desktop' | 'mobile' | 'webview' | 'shells'
 
-/** One line of the answer: what was decided, and which rule decided it. */
+import { message, renderMessage, type Message } from '@learning-hub/core/i18n/message'
+
+/** The translator's key function, as a screen hands it in. */
+export type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/**
+ * One line of the answer: what was decided, and which rule decided it.
+ *
+ * Label and value are catalog messages: this file knows the rule, the shell and the counters, the
+ * screen knows the language. A token the rule names (`corner-control`, `auto-reload`) stays as the
+ * rule writes it, in both languages, because the rule line under the answer repeats it.
+ */
 export interface SurfaceFact {
   key: string
   group: SurfaceGroup
-  label: string
-  value: string
+  label: Message
+  value: Message
   rule: string
+}
+
+/** The sentence a flag picks, so a new case is an entry rather than another branch. */
+function either(flag: boolean, yes: string, no: string): Message {
+  return message(flag ? yes : no)
+}
+
+/** A token the rule names, said as it is. */
+function token(value: string): Message {
+  return message('platform.surface.token.literal', { token: value })
 }
 
 /** The app origin the shell loads; anything else is somebody else's page. */
@@ -275,9 +296,9 @@ export function defaultSurfaceCase(): SurfaceCase {
 }
 
 const SECOND_LAUNCH_TEXT: Record<SecondLaunchAction, string> = {
-  'focus-and-forward': 'Focus the running window and forward the link to it.',
-  'queue-until-unlock': 'Queue the link until the app is unlocked.',
-  'start-fresh': 'Start a fresh instance and log the recovery.',
+  'focus-and-forward': 'platform.surface.fact.secondLaunch.focusAndForward',
+  'queue-until-unlock': 'platform.surface.fact.secondLaunch.queueUntilUnlock',
+  'start-fresh': 'platform.surface.fact.secondLaunch.startFresh',
 }
 
 /** The decisions that depend on the case in front of us. */
@@ -319,311 +340,741 @@ export function surfaceFacts(input: SurfaceCase): SurfaceFact[] {
     {
       key: 'panes',
       group: 'layout',
-      label: `${input.viewportWidth} logical pixels wide`,
-      value: `${layout}: ${TWO_PANE_MIN_WIDTH} brings a second pane, ${THREE_PANE_MIN_WIDTH} a third.`,
+      label: message('platform.surface.fact.panes.label', { width: input.viewportWidth }),
+      value: message('platform.surface.fact.panes.value', {
+        layout,
+        two: TWO_PANE_MIN_WIDTH,
+        three: THREE_PANE_MIN_WIDTH,
+      }),
       rule: 'platform-screens: paneLayout, PLAT-370 rule 1',
     },
     {
       key: 'rtl',
       group: 'layout',
-      label: 'A right-to-left locale',
-      value: rtlMirrorsPanes()
-        ? 'Both panes mirror; the content inside them does not.'
-        : 'Panes stay put.',
+      label: message('platform.surface.fact.rtl.label'),
+      value: message(
+        rtlMirrorsPanes()
+          ? 'platform.surface.fact.rtl.value.mirrors'
+          : 'platform.surface.fact.rtl.value.stay',
+      ),
       rule: 'platform-screens: rtlMirrorsPanes, PLAT-370 rule 3',
     },
     {
       key: 'posture',
       group: 'layout',
-      label: 'A fold, a rotation or a breakpoint change',
-      value: `${postureChangeLosesState() ? 'State is lost' : 'Nothing is lost'}; ${hingeAssumed() ? 'the layout assumes a hinge' : 'no layout assumes a hinge'}, and scenes restore ${sceneRestorationScope()}.`,
+      label: message('platform.surface.fact.posture.label'),
+      value: message('platform.surface.fact.posture.value', {
+        state: either(
+          postureChangeLosesState(),
+          'platform.surface.frag.stateLost',
+          'platform.surface.frag.stateKept',
+        ),
+        hinge: either(
+          hingeAssumed(),
+          'platform.surface.frag.hingeAssumed',
+          'platform.surface.frag.hingeNone',
+        ),
+        scope: sceneRestorationScope(),
+      }),
       rule: 'platform-screens: postureChangeLosesState, PLAT-370, PLAT-371',
     },
     {
       key: 'persistence',
       group: 'layout',
-      label: 'Asking the browser to keep data',
-      value: `${persistenceRequested(input.hasRealData, input.privateMode) ? 'Asked' : 'Not asked'} until real data exists${input.privateMode ? ', and never in private mode' : ''}; the states shown are ${EVICTION_STATES.join(', ')}.`,
+      label: message('platform.surface.fact.persistence.label'),
+      value: message(
+        input.privateMode
+          ? 'platform.surface.fact.persistence.value.private'
+          : 'platform.surface.fact.persistence.value.public',
+        {
+          asked: either(
+            persistenceRequested(input.hasRealData, input.privateMode),
+            'platform.surface.frag.asked',
+            'platform.surface.frag.notAsked',
+          ),
+          states: EVICTION_STATES.map(token),
+        },
+      ),
       rule: 'platform-screens: persistenceRequested, PLAT-401',
     },
     {
       key: 'quota',
       group: 'layout',
-      label: 'Storage near the quota',
-      value: `Remaining space is shown under ${Math.round(QUOTA_WARNING_RATIO * 100)}%; caching pauses first (${quotaPressurePauses().join(', ')}), and user data is ${quotaPressureTouchesUserData() ? 'paused too' : 'never touched'}.`,
+      label: message('platform.surface.fact.quota.label'),
+      value: message('platform.surface.fact.quota.value', {
+        percent: Math.round(QUOTA_WARNING_RATIO * 100),
+        pauses: quotaPressurePauses().map(token),
+        userData: either(
+          quotaPressureTouchesUserData(),
+          'platform.surface.frag.userDataPaused',
+          'platform.surface.frag.userDataUntouched',
+        ),
+      }),
       rule: 'platform-screens: quotaPressurePauses, PLAT-400',
     },
     {
       key: 'geometry',
       group: 'window',
-      label: input.savedWindowOffscreen
-        ? 'The saved position is off every display'
-        : 'The saved position is visible',
-      value: `The window opens at ${restored.x}, ${restored.y}, ${restored.width} by ${restored.height}.`,
+      label: message(
+        input.savedWindowOffscreen
+          ? 'platform.surface.fact.geometry.label.offscreen'
+          : 'platform.surface.fact.geometry.label.visible',
+      ),
+      value: message('platform.surface.fact.geometry.value', {
+        x: restored.x,
+        y: restored.y,
+        width: restored.width,
+        height: restored.height,
+      }),
       rule: 'platform-window: restoreGeometry, PLAT-240 rule 2, PLAT-562 rule 2',
     },
     {
       key: 'window-mode',
       group: 'window',
-      label: 'The saved window mode',
-      value:
+      label: message('platform.surface.fact.windowMode.label'),
+      value: message(
         mode === 'fullscreen'
-          ? 'Fullscreen is restored, because its display is still connected.'
+          ? 'platform.surface.fact.windowMode.value.restored'
           : input.savedFullscreen
-            ? 'Fullscreen falls back to a normal window, because its display is gone.'
-            : 'Normal window, restored as it was.',
+            ? 'platform.surface.fact.windowMode.value.fallsBack'
+            : 'platform.surface.fact.windowMode.value.normal',
+      ),
       rule: 'platform-window: restoreWindowMode, PLAT-562 rule 3',
     },
     {
       key: 'second-launch',
       group: 'window',
-      label: 'Launching a second time',
-      value: SECOND_LAUNCH_TEXT[secondLaunch(input.secondLaunchState)],
+      label: message('platform.surface.fact.secondLaunch.label'),
+      value: message(SECOND_LAUNCH_TEXT[secondLaunch(input.secondLaunchState)]),
       rule: 'platform-window: secondLaunch, PLAT-241',
     },
     {
       key: 'close',
       group: 'window',
-      label: input.keepRunningInBackground ? 'Close with the tray enabled' : 'Close, by default',
-      value: `${closeAction(input.keepRunningInBackground) === 'keep-in-tray' ? 'Keeps running in the tray' : 'Quits'}; the tray offers ${TRAY_ACTIONS.join(', ')}, and a system without a tray ${trayAvailable(false) ? 'still shows it' : 'simply has none'}.`,
+      label: message(
+        input.keepRunningInBackground
+          ? 'platform.surface.fact.close.label.tray'
+          : 'platform.surface.fact.close.label.default',
+      ),
+      value: message('platform.surface.fact.close.value', {
+        action: either(
+          closeAction(input.keepRunningInBackground) === 'keep-in-tray',
+          'platform.surface.frag.keepsRunning',
+          'platform.surface.frag.quits',
+        ),
+        tray: TRAY_ACTIONS.map(token),
+        availability: either(
+          trayAvailable(false),
+          'platform.surface.frag.trayShows',
+          'platform.surface.frag.trayNone',
+        ),
+      }),
       rule: 'platform-window: closeAction, PLAT-242',
     },
     {
       key: 'secondary-window',
       group: 'window',
-      label: 'A second window',
-      value: `Only a transient ${secondaryWindowAllowed()}; it ${sheetOutlivesParent() ? 'outlives' : 'never outlives'} its parent.`,
+      label: message('platform.surface.fact.secondaryWindow.label'),
+      value: message('platform.surface.fact.secondaryWindow.value', {
+        allowed: secondaryWindowAllowed(),
+        outlives: either(
+          sheetOutlivesParent(),
+          'platform.surface.frag.outlives',
+          'platform.surface.frag.neverOutlives',
+        ),
+      }),
       rule: 'platform-window: secondaryWindowAllowed, PLAT-243',
     },
     {
       key: 'display-sleep',
       group: 'window',
-      label: 'The display sleeps',
-      value: `Rendering ${onDisplaySleep() === 'pause-rendering' ? 'pauses' : 'continues'}, and waking ${wakePresentsStaleFrame() ? 'shows the last frame' : 'never shows a stale frame'}.`,
+      label: message('platform.surface.fact.displaySleep.label'),
+      value: message('platform.surface.fact.displaySleep.value', {
+        rendering: either(
+          onDisplaySleep() === 'pause-rendering',
+          'platform.surface.frag.renderingPauses',
+          'platform.surface.frag.renderingContinues',
+        ),
+        waking: either(
+          wakePresentsStaleFrame(),
+          'platform.surface.frag.wakingStale',
+          'platform.surface.frag.wakingFresh',
+        ),
+      }),
       rule: 'platform-window: onDisplaySleep, PLAT-564',
     },
     {
       key: 'escape',
       group: 'window',
-      label: input.modalOpen ? 'Esc with a modal open' : 'Esc in fullscreen',
-      value:
+      label: message(
+        input.modalOpen
+          ? 'platform.surface.fact.escape.label.modal'
+          : 'platform.surface.fact.escape.label.fullscreen',
+      ),
+      value: message(
         escInFullscreen(input.modalOpen) === 'consume'
-          ? 'The modal takes it; fullscreen stays.'
-          : 'Leaves fullscreen, keeping scroll and selection.',
+          ? 'platform.surface.fact.escape.value.modal'
+          : 'platform.surface.fact.escape.value.fullscreen',
+      ),
       rule: 'platform-window: escInFullscreen, PLAT-565 rule 4',
     },
     {
       key: 'shared-state',
       group: 'window',
-      label: 'Two windows on one vault',
-      value: `Vault state is ${vaultStateScope()}, scroll and selection are ${scrollStateScope()}; restore from minimize returns ${minimizeRestoreFidelity()}.`,
+      label: message('platform.surface.fact.sharedState.label'),
+      value: message('platform.surface.fact.sharedState.value', {
+        vault: vaultStateScope(),
+        scroll: scrollStateScope(),
+        restore: minimizeRestoreFidelity(),
+      }),
       rule: 'platform-window: vaultStateScope, PLAT-569, PLAT-568',
     },
     {
       key: 'desktop-install',
       group: 'desktop',
-      label: 'Installing on Windows',
-      value: `${windowsInstallMode()} install with no admin prompt; uninstall ${uninstallKeepsUserDataByDefault() ? 'keeps user data by default' : 'removes it'}; a signature failure ${unsignedUpdateFallback() ? 'falls back to unsigned' : 'refuses the update'}.`,
+      label: message('platform.surface.fact.desktopInstall.label'),
+      value: message('platform.surface.fact.desktopInstall.value', {
+        mode: windowsInstallMode(),
+        uninstall: either(
+          uninstallKeepsUserDataByDefault(),
+          'platform.surface.frag.uninstallKeeps',
+          'platform.surface.frag.uninstallRemoves',
+        ),
+        signature: either(
+          unsignedUpdateFallback(),
+          'platform.surface.frag.signatureUnsigned',
+          'platform.surface.frag.signatureRefuses',
+        ),
+      }),
       rule: 'platform-desktop: windowsInstallMode, PLAT-040, PLAT-041',
     },
     {
       key: 'desktop-close',
       group: 'desktop',
-      label: input.sessionOrSyncActive
-        ? 'Closing during a session or sync'
-        : 'Closing when nothing is running',
-      value: `${closeBehavior(input.sessionOrSyncActive) === 'hide-window' ? 'Hides the window and keeps working' : 'Quits'}; Quit ${quitAlwaysQuits() ? 'always quits' : 'may be refused'}. Window state ${windowStateSyncs() ? 'syncs' : 'stays on this device'}.`,
+      label: message(
+        input.sessionOrSyncActive
+          ? 'platform.surface.fact.desktopClose.label.active'
+          : 'platform.surface.fact.desktopClose.label.idle',
+      ),
+      value: message('platform.surface.fact.desktopClose.value', {
+        close: either(
+          closeBehavior(input.sessionOrSyncActive) === 'hide-window',
+          'platform.surface.frag.closeHides',
+          'platform.surface.frag.closeQuits',
+        ),
+        quit: either(
+          quitAlwaysQuits(),
+          'platform.surface.frag.quitAlways',
+          'platform.surface.frag.quitRefused',
+        ),
+        windowState: either(
+          windowStateSyncs(),
+          'platform.surface.frag.windowStateSyncs',
+          'platform.surface.frag.windowStateLocal',
+        ),
+      }),
       rule: 'platform-desktop: closeBehavior, PLAT-061 rule 4, PLAT-042',
     },
     {
       key: 'desktop-loopback',
       group: 'desktop',
-      label: 'The pairing server',
-      value: `Binds ${loopbackBindsTo()} on port ${LOOPBACK_PORT}, ${tokenComparison()} token compare, ${LOOPBACK_MAX_HEAD_BYTES} byte heads, ${LOOPBACK_MAX_CONNECTIONS} connections; the token ${pairingTokenSyncs() ? 'syncs' : 'never leaves this device'}.`,
+      label: message('platform.surface.fact.loopback.label'),
+      value: message('platform.surface.fact.loopback.value', {
+        binds: loopbackBindsTo(),
+        port: LOOPBACK_PORT,
+        compare: tokenComparison(),
+        head: LOOPBACK_MAX_HEAD_BYTES,
+        connections: LOOPBACK_MAX_CONNECTIONS,
+        token: either(
+          pairingTokenSyncs(),
+          'platform.surface.frag.tokenSyncs',
+          'platform.surface.frag.tokenStays',
+        ),
+      }),
       rule: 'platform-desktop: loopbackBindsTo, PLAT-047',
     },
     {
       key: 'desktop-hardening',
       group: 'desktop',
-      label: 'Task Manager hardening',
-      value: `${hardeningRegistryScope()} only, ${hardeningEnabledSilently() ? 'enabled silently' : 'opt-in per session'}, and restored by ${hardeningRestoreGuarantee()} rather than best effort.`,
+      label: message('platform.surface.fact.hardening.label'),
+      value: message('platform.surface.fact.hardening.value', {
+        scope: hardeningRegistryScope(),
+        enabled: either(
+          hardeningEnabledSilently(),
+          'platform.surface.frag.hardeningSilent',
+          'platform.surface.frag.hardeningOptIn',
+        ),
+        restore: hardeningRestoreGuarantee(),
+      }),
       rule: 'platform-desktop: hardeningRegistryScope, PLAT-046',
     },
     {
       key: 'desktop-idle',
       group: 'desktop',
-      label: 'Reading idle time',
-      value: `On failure it reports available=${idleReadFailure().available} with ${idleReadFailure().idleMs} ms, never a guess; dead time is ${idleTimeSilentlyAbsorbed() ? 'absorbed silently' : 'classified by the person'}, and on Linux the gate is ${linuxIdleGate()}.`,
+      label: message('platform.surface.fact.idle.label'),
+      value: message('platform.surface.fact.idle.value', {
+        available: idleReadFailure().available,
+        idleMs: idleReadFailure().idleMs,
+        deadTime: either(
+          idleTimeSilentlyAbsorbed(),
+          'platform.surface.frag.deadTimeAbsorbed',
+          'platform.surface.frag.deadTimeClassified',
+        ),
+        gate: linuxIdleGate(),
+      }),
       rule: 'platform-desktop: idleReadFailure, PLAT-043, PLAT-063',
     },
     {
       key: 'deep-link',
       group: 'desktop',
-      label: 'An unknown deep link',
-      value: `${unknownDeepLinkRoute()}; its payload ${deepLinkPayloadExecuted() ? 'runs' : 'never executes'}. Signing: ${macOsSigningRequired() ? 'required' : 'not required on macOS, with the Gatekeeper steps documented'}.`,
+      label: message('platform.surface.fact.deepLink.label'),
+      value: message('platform.surface.fact.deepLink.value', {
+        route: unknownDeepLinkRoute(),
+        payload: either(
+          deepLinkPayloadExecuted(),
+          'platform.surface.frag.payloadRuns',
+          'platform.surface.frag.payloadNever',
+        ),
+        signing: either(
+          macOsSigningRequired(),
+          'platform.surface.frag.signingRequired',
+          'platform.surface.frag.signingOptional',
+        ),
+      }),
       rule: 'platform-desktop: unknownDeepLinkRoute, PLAT-048, PLAT-060',
     },
     {
       key: 'haptics',
       group: 'mobile',
-      label: `Haptics on ${input.platform}`,
-      value: `${hapticsAvailable(input.platform) ? `Available (${HAPTIC_PATTERNS.light.join('/')} ms for a light tap)` : 'No-op silently'}; haptics ${hapticsShowErrors() ? 'show errors' : 'never surface an error'}.`,
+      label: message('platform.surface.fact.haptics.label', { platform: input.platform }),
+      value: message(
+        hapticsAvailable(input.platform)
+          ? 'platform.surface.fact.haptics.value.available'
+          : 'platform.surface.fact.haptics.value.noop',
+        {
+          pattern: HAPTIC_PATTERNS.light.join('/'),
+          errors: either(
+            hapticsShowErrors(),
+            'platform.surface.frag.errorsShown',
+            'platform.surface.frag.errorsNever',
+          ),
+        },
+      ),
       rule: 'platform-mobile: hapticsAvailable, PLAT-002',
     },
     {
       key: 'tier1',
       group: 'mobile',
-      label: 'Lock-task mode',
-      value: `${tier1Enabled(input.deviceOwner, input.lockTaskPermitted) ? 'Enabled' : 'Off'}: it needs device owner and lock-task permission, and the allowlist ${lockTaskAllowlistValid(['com.android.dialer'], 'com.android.dialer') ? 'carries the emergency dialer' : 'is missing it'}.`,
+      label: message('platform.surface.fact.tier1.label'),
+      value: message('platform.surface.fact.tier1.value', {
+        enabled: either(
+          tier1Enabled(input.deviceOwner, input.lockTaskPermitted),
+          'platform.surface.frag.enabled',
+          'platform.surface.frag.off',
+        ),
+        allowlist: either(
+          lockTaskAllowlistValid(['com.android.dialer'], 'com.android.dialer'),
+          'platform.surface.frag.allowlistHasDialer',
+          'platform.surface.frag.allowlistMissesDialer',
+        ),
+      }),
       rule: 'platform-mobile: tier1Enabled, PLAT-004, PLAT-005',
     },
     {
       key: 'sideload',
       group: 'mobile',
-      label: input.sideloadGrant ? 'Sideloading with the grant' : 'Sideloading without the grant',
+      label: message(
+        input.sideloadGrant
+          ? 'platform.surface.fact.sideload.label.grant'
+          : 'platform.surface.fact.sideload.label.noGrant',
+      ),
       value:
         'consentRequired' in sideloadResult
-          ? `The system consent screen opens; nothing installs silently. Supported on ${input.platform}: ${sideloadSupported(input.platform) ? 'yes' : 'no'}.`
-          : `Installs into session ${sideloadResult.sessionId}, only because the grant is present.`,
+          ? message('platform.surface.fact.sideload.value.consent', {
+              platform: input.platform,
+              supported: either(
+                sideloadSupported(input.platform),
+                'platform.surface.frag.yes',
+                'platform.surface.frag.no',
+              ),
+            })
+          : message('platform.surface.fact.sideload.value.installs', {
+              session: sideloadResult.sessionId,
+            }),
       rule: 'platform-mobile: sideload, PLAT-007, PLAT-024',
     },
     {
       key: 'back',
       group: 'mobile',
-      label: 'The back gesture',
-      value: `${BACK_ORDER.join(' -> ')}; during a focus session it ${backDuringFocusSession() === 'early-exit-gate' ? 'shows the early-exit gate' : 'exits'}.`,
+      label: message('platform.surface.fact.back.label'),
+      value: message('platform.surface.fact.back.value', {
+        order: BACK_ORDER.join(' -> '),
+        during: either(
+          backDuringFocusSession() === 'early-exit-gate',
+          'platform.surface.frag.backGate',
+          'platform.surface.frag.backExits',
+        ),
+      }),
       rule: 'platform-mobile: BACK_ORDER, PLAT-008',
     },
     {
       key: 'widgets',
       group: 'mobile',
-      label: 'Home-screen widgets',
-      value: `${WIDGET_KINDS.join(', ')}, counts only: they ${widgetShowsContent() ? 'show note content' : 'never show note content'}, and a stale link opens ${staleWidgetDeepLink()}.`,
+      label: message('platform.surface.fact.widgets.label'),
+      value: message('platform.surface.fact.widgets.value', {
+        kinds: WIDGET_KINDS.map(token),
+        content: either(
+          widgetShowsContent(),
+          'platform.surface.frag.widgetShowsContent',
+          'platform.surface.frag.widgetCountsOnly',
+        ),
+        stale: staleWidgetDeepLink(),
+      }),
       rule: 'platform-mobile: WIDGET_KINDS, PLAT-010, PLAT-025',
     },
     {
       key: 'honest-limits',
       group: 'mobile',
-      label: 'What the mobile builds will not claim',
-      value: `Hard lock is ${iosHardLockClaimed() ? 'claimed' : 'not claimed'} on iOS and leaving mid-session is ${midSessionPenalty() ? 'penalised' : 'not punished'}; a feature with no counterpart is ${missingCounterpartUi()}, and discovery ${iosDiscoveryRunsInBackground() ? 'runs in the background' : 'stops when the app leaves the foreground'}.`,
+      label: message('platform.surface.fact.honestLimits.label'),
+      value: message('platform.surface.fact.honestLimits.value', {
+        hardLock: either(
+          iosHardLockClaimed(),
+          'platform.surface.frag.hardLockClaimed',
+          'platform.surface.frag.hardLockNotClaimed',
+        ),
+        penalty: either(
+          midSessionPenalty(),
+          'platform.surface.frag.midSessionPenalised',
+          'platform.surface.frag.midSessionNotPunished',
+        ),
+        counterpart: missingCounterpartUi(),
+        discovery: either(
+          iosDiscoveryRunsInBackground(),
+          'platform.surface.frag.discoveryBackground',
+          'platform.surface.frag.discoveryForeground',
+        ),
+      }),
       rule: 'platform-mobile: iosHardLockClaimed, PLAT-020, PLAT-023, PLAT-026',
     },
     {
       key: 'navigation',
       group: 'webview',
-      label: input.linkUrl,
+      label: message('platform.surface.fact.navigation.label', { link: input.linkUrl }),
       value:
         navigation === 'app-origin'
-          ? 'Stays inside the shell.'
-          : `Opens in the system browser; window.open follows the same rule (${windowOpenDecision(input.linkUrl, APP_ORIGIN)}), and a blocked navigation logs ${blockedNavigationLog(input.linkUrl)} only.`,
+          ? message('platform.surface.fact.navigation.value.inside')
+          : message('platform.surface.fact.navigation.value.outside', {
+              open: windowOpenDecision(input.linkUrl, APP_ORIGIN),
+              log: blockedNavigationLog(input.linkUrl),
+            }),
       rule: 'platform-webview: navigationDecision, PLAT-132 rule 4, PLAT-581',
     },
     {
       key: 'csp',
       group: 'webview',
-      label: 'What the page may load',
-      value: `${Object.keys(TARGET_CSP).join(', ')}; unsafe-eval is ${cspAllowsUnsafeEval() ? 'allowed' : 'never allowed'}, and mixed content on the app origin is ${mixedContentAllowed(true) ? 'allowed' : 'blocked'}.`,
+      label: message('platform.surface.fact.csp.label'),
+      value: message('platform.surface.fact.csp.value', {
+        targets: Object.keys(TARGET_CSP).map(token),
+        unsafeEval: either(
+          cspAllowsUnsafeEval(),
+          'platform.surface.frag.unsafeEvalAllowed',
+          'platform.surface.frag.unsafeEvalNever',
+        ),
+        mixed: either(
+          mixedContentAllowed(true),
+          'platform.surface.frag.mixedAllowed',
+          'platform.surface.frag.mixedBlocked',
+        ),
+      }),
       rule: 'platform-webview: TARGET_CSP, PLAT-131, PLAT-582',
     },
     {
       key: 'webview-crash',
       group: 'webview',
-      label: `${input.webviewCrashes} webview crash${input.webviewCrashes === 1 ? '' : 'es'} in a minute`,
-      value: `${crashRecovery(input.webviewCrashes) === 'auto-reload' ? 'Reloads once automatically' : 'Shows the error view with manual retry'}; the shell ${crashKillsShell() ? 'goes down too' : 'stays up'}, and the lock ${lockSurvivesReload() ? 'survives the reload' : 'does not'}.`,
+      label: message('platform.surface.fact.webviewCrash.label', { count: input.webviewCrashes }),
+      value: message('platform.surface.fact.webviewCrash.value', {
+        recovery: either(
+          crashRecovery(input.webviewCrashes) === 'auto-reload',
+          'platform.surface.frag.autoReload',
+          'platform.surface.frag.errorView',
+        ),
+        shell: either(
+          crashKillsShell(),
+          'platform.surface.frag.shellDown',
+          'platform.surface.frag.shellUp',
+        ),
+        lock: either(
+          lockSurvivesReload(),
+          'platform.surface.frag.lockSurvives',
+          'platform.surface.frag.lockLost',
+        ),
+      }),
       rule: 'platform-webview: crashRecovery, PLAT-321, PLAT-578',
     },
     {
       key: 'memory-pressure',
       group: 'webview',
-      label: input.overMemoryBudget ? 'Over the memory budget' : 'Inside the memory budget',
-      value:
+      label: message(
+        input.overMemoryBudget
+          ? 'platform.surface.fact.memoryPressure.label.over'
+          : 'platform.surface.fact.memoryPressure.label.inside',
+      ),
+      value: message(
         memory === 'trim-caches'
-          ? 'Trims caches before anything else.'
-          : 'Crashes with an error view, because there is nothing left to trim.',
+          ? 'platform.surface.fact.memoryPressure.value.trim'
+          : 'platform.surface.fact.memoryPressure.value.crash',
+      ),
       rule: 'platform-webview: memoryPressureAction, PLAT-580 rule 1',
     },
     {
       key: 'webview-version',
       group: 'webview',
-      label: input.belowMinimumWebview ? 'A webview below the minimum' : 'A current webview',
-      value: `${webviewVersionAction(input.belowMinimumWebview) === 'update-prompt' ? 'Asks for an update' : 'No prompt'}; a mid-session update takes effect ${midSessionUpdateEffect()}, and the person is ${webviewUpdateNotifiesUser() ? 'notified' : 'not notified'}.`,
+      label: message(
+        input.belowMinimumWebview
+          ? 'platform.surface.fact.webviewVersion.label.below'
+          : 'platform.surface.fact.webviewVersion.label.current',
+      ),
+      value: message('platform.surface.fact.webviewVersion.value', {
+        action: either(
+          webviewVersionAction(input.belowMinimumWebview) === 'update-prompt',
+          'platform.surface.frag.updatePrompt',
+          'platform.surface.frag.noPrompt',
+        ),
+        effect: midSessionUpdateEffect(),
+        notified: either(
+          webviewUpdateNotifiesUser(),
+          'platform.surface.frag.notified',
+          'platform.surface.frag.notNotified',
+        ),
+      }),
       rule: 'platform-webview: webviewVersionAction, PLAT-579, PLAT-585',
     },
     {
       key: 'scaling',
       group: 'webview',
-      label: 'Size and scaling',
-      value: `Minimum window ${MIN_WINDOW_SIZE.width} by ${MIN_WINDOW_SIZE.height}; pinch zoom ${pinchZoomEnabled() ? 'is on' : 'is off'}, the shell ${shellAppliesOwnScaling() ? 'adds its own scaling' : 'adds no second scaling factor'}, and forced-colors modes ${shellOverridesForcedColors() ? 'are overridden' : 'pass through'}.`,
+      label: message('platform.surface.fact.scaling.label'),
+      value: message('platform.surface.fact.scaling.value', {
+        width: MIN_WINDOW_SIZE.width,
+        height: MIN_WINDOW_SIZE.height,
+        zoom: either(
+          pinchZoomEnabled(),
+          'platform.surface.frag.zoomOn',
+          'platform.surface.frag.zoomOff',
+        ),
+        scaling: either(
+          shellAppliesOwnScaling(),
+          'platform.surface.frag.ownScaling',
+          'platform.surface.frag.noSecondScaling',
+        ),
+        colors: either(
+          shellOverridesForcedColors(),
+          'platform.surface.frag.colorsOverridden',
+          'platform.surface.frag.colorsPassThrough',
+        ),
+      }),
       rule: 'platform-webview: MIN_WINDOW_SIZE, PLAT-322',
     },
     {
       key: 'shells',
       group: 'shells',
-      label: `The ${SHELLS.length} shells`,
-      value: `One session runs in ${SHELLS.join(', ')}: ${Object.keys(session).join(', ')} are the same in all three, and the record carries only a ${recordShellFields().join(', ')} label for the shell.`,
+      label: message('platform.surface.fact.shells.label', { count: SHELLS.length }),
+      value: message('platform.surface.fact.shells.value', {
+        shells: SHELLS.map(token),
+        fields: Object.keys(session).map(token),
+        record: recordShellFields().map(token),
+      }),
       rule: 'shells: SHELLS, sessionFields, recordShellFields, AMB-3600 rules 1, 2 and 5',
     },
     {
       key: 'shell-differences',
       group: 'shells',
-      label: 'Where the shells may differ',
-      value: `Only in ${DIFFERENCE_AREAS.join(', ')}, told as one table of ${differenceTable().rows} rows on one screen; a capability this shell lacks is ${statesUnavailable({ shell, feature: 'background audio' }).stated ? 'stated where you would look, never hidden' : 'hidden'}.`,
+      label: message('platform.surface.fact.shellDifferences.label'),
+      value: message('platform.surface.fact.shellDifferences.value', {
+        areas: DIFFERENCE_AREAS.map(token),
+        rows: differenceTable().rows,
+        missing: either(
+          statesUnavailable({ shell, feature: 'background audio' }).stated,
+          'platform.surface.frag.missingStated',
+          'platform.surface.frag.missingHidden',
+        ),
+      }),
       rule: 'shells: DIFFERENCE_AREAS, differenceTable, statesUnavailable, AMB-3600 rules 3, 4 and 6',
     },
     {
       key: 'shell-audio',
       group: 'shells',
-      label: `Background audio on the ${shell} shell`,
-      value: `${backgroundAudioLine(shell)} When the platform stops it, the session ${whenCannotContinue().pauses ? 'pauses rather than playing silence' : 'plays silence'}, says so once and ${onPlatformStop().offersResume ? 'offers to resume' : 'stays stopped'}.`,
+      label: message('platform.surface.fact.shellAudio.label', { shell }),
+      value: message('platform.surface.fact.shellAudio.value', {
+        line: backgroundAudioLine(shell),
+        pause: either(
+          whenCannotContinue().pauses,
+          'platform.surface.frag.pauses',
+          'platform.surface.frag.playsSilence',
+        ),
+        resume: either(
+          onPlatformStop().offersResume,
+          'platform.surface.frag.offersResume',
+          'platform.surface.frag.staysStopped',
+        ),
+      }),
       rule: 'shell-audio: backgroundAudioLine, whenCannotContinue, onPlatformStop, AMB-3603 rules 1 to 4',
     },
     {
       key: 'shell-audio-mix',
       group: 'shells',
-      label: 'The mix and the permission ask',
-      value: `The mix is the same in every shell (gain change ${shellGainChange(shell)}), and a background-audio permission is asked once at most${askPermission({ refusedBefore: true }).asks ? '' : ', never again after a refusal'}.`,
+      label: message('platform.surface.fact.shellAudioMix.label'),
+      value: message(
+        askPermission({ refusedBefore: true }).asks
+          ? 'platform.surface.fact.shellAudioMix.value.asks'
+          : 'platform.surface.fact.shellAudioMix.value.askedOnce',
+        { gain: shellGainChange(shell) },
+      ),
       rule: 'shell-audio: shellGainChange, askPermission, AMB-3603 rules 5 to 7',
     },
     {
       key: 'shell-fullscreen',
       group: 'shells',
-      label: 'Full screen',
-      value: `Chrome is ${screen.hidesChrome ? 'hidden' : 'kept'} and you leave with ${screen.leavesWith.join(' or the ')}; entering or leaving ${screenChange.pauses ? 'pauses the session' : 'never pauses'} and ${screenChange.changesBrightness ? 'changes brightness' : 'never touches brightness'}.${shell === 'tab' ? ` ${tabFullScreenHelp()}` : ''}`,
+      label: message('platform.surface.fact.shellFullscreen.label'),
+      value: message(
+        shell === 'tab'
+          ? 'platform.surface.fact.shellFullscreen.value.tab'
+          : 'platform.surface.fact.shellFullscreen.value.other',
+        {
+          chrome: either(
+            screen.hidesChrome,
+            'platform.surface.frag.chromeHidden',
+            'platform.surface.frag.chromeKept',
+          ),
+          leaveFirst: screen.leavesWith[0],
+          leaveSecond: screen.leavesWith[1],
+          pause: either(
+            screenChange.pauses,
+            'platform.surface.frag.fullScreenPauses',
+            'platform.surface.frag.fullScreenNeverPauses',
+          ),
+          brightness: either(
+            screenChange.changesBrightness,
+            'platform.surface.frag.brightnessChanges',
+            'platform.surface.frag.brightnessUntouched',
+          ),
+          help: tabFullScreenHelp(),
+        },
+      ),
       rule: 'shells/window-behaviour: fullScreen, onFullScreenChange, tabFullScreenHelp, AMB-3604 rules 1, 3 and 6',
     },
     {
       key: 'shell-tray-widget',
       group: 'shells',
-      label: shell === 'desktop' ? 'Minimised to the tray' : 'The tray and the widget',
-      value: `${tray.trayText ? `The tray reads "${tray.trayText}"` : 'No tray text on this shell'}; the widget shows "${homeWidget.text}", ${homeWidget.animates ? 'animated' : 'never animated'}, with ${widgetControlCalls().length + homeWidget.controls.length} session controls on it.`,
+      label: message(
+        shell === 'desktop'
+          ? 'platform.surface.fact.shellTrayWidget.label.desktop'
+          : 'platform.surface.fact.shellTrayWidget.label.other',
+      ),
+      value: message(
+        tray.trayText === null
+          ? 'platform.surface.fact.shellTrayWidget.value.noTray'
+          : 'platform.surface.fact.shellTrayWidget.value.tray',
+        {
+          tray: tray.trayText ?? token(''),
+          widget: homeWidget.text,
+          animation: either(
+            homeWidget.animates,
+            'platform.surface.frag.widgetAnimated',
+            'platform.surface.frag.widgetNeverAnimated',
+          ),
+          controls: widgetControlCalls().length + homeWidget.controls.length,
+        },
+      ),
       rule: 'shells/window-behaviour: minimised, widget, widgetControlCalls, AMB-3604 rules 2, 4, 5 and 7',
     },
     {
       key: 'shell-unavailable',
       group: 'shells',
-      label: 'What this shell cannot do',
-      value: `${unavailable.join('; ')}. A disabled control names the shell that has the feature and never says ${PROHIBITED_WORDING.map((wording) => `"${wording}"`).join(', ')}, a missing feature ${blocksSession() ? 'blocks other parts of the session' : 'blocks nothing else in the session'}, and every unavailable feature is ${coverage.ok ? 'in the table' : `missing from the table (${coverage.missing.join(', ')})`}.`,
+      label: message('platform.surface.fact.shellUnavailable.label'),
+      value: message(
+        coverage.ok
+          ? 'platform.surface.fact.shellUnavailable.value.covered'
+          : 'platform.surface.fact.shellUnavailable.value.missing',
+        {
+          list: unavailable.map(token),
+          prohibited: PROHIBITED_WORDING.map(token),
+          blocks: either(
+            blocksSession(),
+            'platform.surface.frag.blocksOthers',
+            'platform.surface.frag.blocksNothing',
+          ),
+          absent: coverage.missing.map(token),
+        },
+      ),
       rule: 'shells/unavailable: FEATURE_TABLE, shown, blocksSession, tableCovers, AMB-3605 rules 1, 3 and 7',
     },
     {
       key: 'shell-shortcuts',
       group: 'shells',
-      label: 'Shortcut remaps',
-      value: `A remap that clashes is refused with the conflict named${clash.conflict ? ` ("${clash.conflict}")` : ''}, remaps ${remapsSync() ? 'sync across devices' : 'stay on this device'}, a browser-reserved combination keeps a documented alternative ("${exampleMap[0]?.alternative}"), and a feature this shell lacks gets ${shortcutEntryFor('background-audio', shell) === null ? 'no entry in its shortcut map' : 'an entry anyway'}.`,
+      label: message('platform.surface.fact.shellShortcuts.label'),
+      value: message('platform.surface.fact.shellShortcuts.value', {
+        clash: clash.conflict
+          ? message('platform.surface.frag.clashNamed', { conflict: clash.conflict })
+          : '',
+        remaps: either(
+          remapsSync(),
+          'platform.surface.frag.remapsSync',
+          'platform.surface.frag.remapsLocal',
+        ),
+        alternative: exampleMap[0]?.alternative ?? '',
+        entry: either(
+          shortcutEntryFor('background-audio', shell) === null,
+          'platform.surface.frag.noShortcutEntry',
+          'platform.surface.frag.shortcutEntry',
+        ),
+      }),
       rule: 'shells/shortcuts: remap, remapsSync, withAlternative; shells/unavailable: shortcutEntryFor, AMB-3602 rules 3 to 5, AMB-3605 rule 5',
     },
     {
       key: 'shell-background-tab',
       group: 'shells',
-      label: 'A session in a background tab',
-      value: `The clock is monotonic (${tick.seconds} s recomputed from timestamps, so throttling cannot shift it), the app ${claimsBackgroundAudio() ? 'claims audio continues' : 'never claims audio continues'}, a suspended path is marked ${suspended.marked} and ${suspended.saysOnReturn ? 'said on return' : 'kept silent'}, returning resumes with ${back.catchUpFrames} catch-up frames, a due break is recorded at its ${due.usedScheduledTime ? 'scheduled time' : 'return time'}, and the tab ${asksToKeepTabFocused() || warnsAboutThrottling() ? 'nags about focus or throttling' : 'never nags about focus or throttling'}.`,
+      label: message('platform.surface.fact.backgroundTab.label'),
+      value: message('platform.surface.fact.backgroundTab.value', {
+        seconds: tick.seconds,
+        claims: either(
+          claimsBackgroundAudio(),
+          'platform.surface.frag.claimsAudio',
+          'platform.surface.frag.neverClaimsAudio',
+        ),
+        marked: suspended.marked,
+        said: either(
+          suspended.saysOnReturn,
+          'platform.surface.frag.saidOnReturn',
+          'platform.surface.frag.keptSilent',
+        ),
+        frames: back.catchUpFrames,
+        due: either(
+          due.usedScheduledTime,
+          'platform.surface.frag.dueScheduled',
+          'platform.surface.frag.dueReturn',
+        ),
+        nags: either(
+          asksToKeepTabFocused() || warnsAboutThrottling(),
+          'platform.surface.frag.nags',
+          'platform.surface.frag.neverNags',
+        ),
+      }),
       rule: 'shells/background-tab: elapsed, claimsBackgroundAudio, onAudioSuspended, onReturn, recordedAt, AMB-3601 rules 1 to 7',
     },
     {
       key: 'shell-parity',
       group: 'shells',
-      label: 'What parity does not mean',
-      value: `The statement above this table ${parity.clean ? 'avoids' : 'fails to avoid'} the prohibited phrasing (${PROHIBITED_PHRASES.join(', ')}), and the table is a ${describedAs().replace(/-/g, ' ')}, shown ${whereShown().replace(/-/g, ' ')}.`,
+      label: message('platform.surface.fact.shellParity.label'),
+      value: message('platform.surface.fact.shellParity.value', {
+        avoids: either(
+          parity.clean,
+          'platform.surface.frag.parityAvoids',
+          'platform.surface.frag.parityFails',
+        ),
+        phrases: PROHIBITED_PHRASES.map(token),
+        described: token(describedAs().replace(/-/g, ' ')),
+        where: token(whereShown().replace(/-/g, ' ')),
+      }),
       rule: 'shells/parity-statement: PARITY_STATEMENT, wordingCheck, describedAs, whereShown, AMB-3606 rules 1 to 5',
     },
   ]
@@ -635,67 +1086,137 @@ export function standingSurfaceRules(): SurfaceFact[] {
     {
       key: 'capability-files',
       group: 'webview',
-      label: 'Webview capabilities',
-      value: `Split across ${CAPABILITY_FILES.join(', ')}; a grant without a written reason is ${capabilityGrantValid({ name: 'geolocation', reason: '  ' }) ? 'accepted' : 'refused'}.`,
+      label: message('platform.surface.rule.capabilityFiles.label'),
+      value: message('platform.surface.rule.capabilityFiles.value', {
+        files: CAPABILITY_FILES.map(token),
+        reason: either(
+          capabilityGrantValid({ name: 'geolocation', reason: '  ' }),
+          'platform.surface.frag.grantAccepted',
+          'platform.surface.frag.grantRefused',
+        ),
+      }),
       rule: 'platform-webview: capabilityGrantValid, PLAT-129',
     },
     {
       key: 'plain-http',
       group: 'webview',
-      label: 'Plain HTTP',
-      value: `Allowed in production only for loopback and paired LAN sessions (${httpAllowed('http', true, false, true) ? 'loopback passes' : 'loopback is refused'}, ${httpAllowed('http', false, false, true) ? 'the open internet passes' : 'the open internet is refused'}).`,
+      label: message('platform.surface.rule.plainHttp.label'),
+      value: message('platform.surface.rule.plainHttp.value', {
+        loopback: either(
+          httpAllowed('http', true, false, true),
+          'platform.surface.frag.loopbackPasses',
+          'platform.surface.frag.loopbackRefused',
+        ),
+        internet: either(
+          httpAllowed('http', false, false, true),
+          'platform.surface.frag.internetPasses',
+          'platform.surface.frag.internetRefused',
+        ),
+      }),
       rule: 'platform-webview: httpAllowed, PLAT-130 rule 4',
     },
     {
       key: 'downloads',
       group: 'webview',
-      label: 'A download from the shell',
-      value: `Routes through the ${downloadRoute()}; a lost app origin shows a ${lostOriginView()}.`,
+      label: message('platform.surface.rule.downloads.label'),
+      value: message('platform.surface.rule.downloads.value', {
+        route: downloadRoute(),
+        lost: lostOriginView(),
+      }),
       rule: 'platform-webview: downloadRoute, PLAT-320',
     },
     {
       key: 'automation',
       group: 'mobile',
-      label: 'The accessibility watcher and shares',
-      value: `The watcher sees ${WATCHER_OBSERVES.join(', ')} and ${watcherCollectsContent() ? 'content' : 'no content or keystrokes'}; outbound shares use the system sheet (the app ${enumeratesShareTargets() ? 'enumerates targets' : 'never enumerates targets'}), and a share during a focus session ${shareDuringFocusSession()}.`,
+      label: message('platform.surface.rule.automation.label'),
+      value: message('platform.surface.rule.automation.value', {
+        observes: WATCHER_OBSERVES.map(token),
+        content: either(
+          watcherCollectsContent(),
+          'platform.surface.frag.watcherContent',
+          'platform.surface.frag.watcherNoContent',
+        ),
+        targets: either(
+          enumeratesShareTargets(),
+          'platform.surface.frag.enumeratesTargets',
+          'platform.surface.frag.neverEnumerates',
+        ),
+        share: shareDuringFocusSession(),
+      }),
       rule: 'platform-mobile: WATCHER_OBSERVES, PLAT-006, PLAT-009',
     },
     {
       key: 'unqueryable',
       group: 'mobile',
-      label: 'A status the platform will not answer',
-      value: `Android resolves it to ${unqueryableStatus('android')}, anything else to ${unqueryableStatus('other')}; a native call on the wrong host returns nothing rather than crashing.`,
+      label: message('platform.surface.rule.unqueryable.label'),
+      value: message('platform.surface.rule.unqueryable.value', {
+        android: unqueryableStatus('android'),
+        other: unqueryableStatus('other'),
+      }),
       rule: 'platform-mobile: unqueryableStatus, PLAT-003 rule 2',
     },
     {
       key: 'form-factor',
       group: 'mobile',
-      label: 'Phone-only or tablet-only features',
-      value: `${formFactorExclusiveFeatures() ? 'Exist' : 'None beyond platform-gated items'}; a feature failing under Lockdown Mode fails as ${lockdownFailureMode()}, never as data loss.`,
+      label: message('platform.surface.rule.formFactor.label'),
+      value: message('platform.surface.rule.formFactor.value', {
+        exclusive: either(
+          formFactorExclusiveFeatures(),
+          'platform.surface.frag.formFactorExist',
+          'platform.surface.frag.formFactorNone',
+        ),
+        mode: lockdownFailureMode(),
+      }),
       rule: 'platform-mobile: formFactorExclusiveFeatures, PLAT-027, PLAT-028',
     },
     {
       key: 'hotkeys',
       group: 'desktop',
-      label: 'Global hotkeys',
-      value: `Never fire during another app's exclusive fullscreen (${globalHotkeyInExclusiveFullscreen() ? 'they do' : 'they do not'}); a conflict with the OS is ${shortcutConflictHandling() === 'report' ? 'reported' : 'dropped'}, never dropped silently.`,
+      label: message('platform.surface.rule.hotkeys.label'),
+      value: message('platform.surface.rule.hotkeys.value', {
+        fullscreen: either(
+          globalHotkeyInExclusiveFullscreen(),
+          'platform.surface.frag.hotkeyFires',
+          'platform.surface.frag.hotkeyNeverFires',
+        ),
+        conflict: either(
+          shortcutConflictHandling() === 'report',
+          'platform.surface.frag.conflictReported',
+          'platform.surface.frag.conflictDropped',
+        ),
+      }),
       rule: 'platform-desktop: globalHotkeyInExclusiveFullscreen, PLAT-049',
     },
     {
       key: 'update-paths',
       group: 'desktop',
-      label: 'Shell and asset updates',
-      value: `${updatePathsCoordinate() ? 'Never race' : 'Can race'}: the shell updater and the web-asset slot coordinate.`,
+      label: message('platform.surface.rule.updatePaths.label'),
+      value: message(
+        updatePathsCoordinate()
+          ? 'platform.surface.rule.updatePaths.value.coordinate'
+          : 'platform.surface.rule.updatePaths.value.race',
+      ),
       rule: 'platform-desktop: updatePathsCoordinate, PLAT-041 rule 5',
     },
   ]
 }
 
-/** Every line, in one text block, for a support report the person copies themselves. */
-export function surfaceSummary(input: SurfaceCase): string {
+/**
+ * Every line, in one text block, for a support report the person copies themselves.
+ *
+ * Copied for a support report, so it is written in the reader's language: the caller hands in its
+ * translator rather than receiving English it cannot re-language.
+ */
+export function surfaceSummary(input: SurfaceCase, t: Translate): string {
   const facts = [...surfaceFacts(input), ...standingSurfaceRules()]
   return [
-    'How the app behaves on this screen and in this window',
-    ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
+    t('platform.surface.summary.title'),
+    ...facts.map((fact) =>
+      t('platform.surface.summary.line', {
+        label: renderMessage(fact.label, t),
+        value: renderMessage(fact.value, t),
+        rule: fact.rule,
+      }),
+    ),
   ].join('\n')
 }

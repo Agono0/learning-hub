@@ -3,13 +3,14 @@
  * can do, stated per shell, with no promise the platform controls.
  */
 
+import { message, type Message } from '../i18n/message'
 import type { Shell } from './shells'
 
 /** Rules 1 and 2: one line per shell, no promise beyond the platform. */
-export function backgroundAudioLine(shell: Shell): string {
-  if (shell === 'desktop') return 'The installed app can keep playing in the background.'
-  if (shell === 'tab') return 'A browser tab keeps playing only if your browser allows it.'
-  return 'The phone app keeps playing only if the system allows background audio.'
+export function backgroundAudioLine(shell: Shell): Message {
+  if (shell === 'desktop') return message('platform.surface.audio.line.desktop')
+  if (shell === 'tab') return message('platform.surface.audio.line.tab')
+  return message('platform.surface.audio.line.phone')
 }
 
 /** Rule 3: a shell that cannot continue pauses instead of playing silence. */

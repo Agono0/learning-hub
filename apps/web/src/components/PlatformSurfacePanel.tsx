@@ -24,6 +24,7 @@ import {
   type SurfaceCase,
   type SurfaceFact,
   type SurfaceGroup,
+  type Translate,
 } from '@/lib/platform-surface-facts'
 
 const GROUPS: Array<{ id: SurfaceGroup; titleKey: string }> = [
@@ -72,13 +73,13 @@ const NUMBERS: Array<{ key: keyof SurfaceCase; labelKey: string }> = [
   { key: 'webviewCrashes', labelKey: 'platform.surface.number.webviewCrashes' },
 ]
 
-function FactList({ facts }: { facts: SurfaceFact[] }) {
+function FactList({ facts, t }: { facts: SurfaceFact[]; t: Translate }) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dt className="text-tertiary">{renderMessage(fact.label, t)}</dt>
+          <dd>{renderMessage(fact.value, t)}</dd>
           <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
@@ -96,12 +97,12 @@ export function PlatformSurfacePanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(surfaceSummary(input))
+      await navigator.clipboard.writeText(surfaceSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -210,7 +211,7 @@ export function PlatformSurfacePanel() {
               {SHELL_PARITY_STATEMENT}
             </p>
           ) : null}
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group.id)} t={t} />
         </div>
       ))}
 
@@ -218,7 +219,7 @@ export function PlatformSurfacePanel() {
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           {t('platform.surface.standing')}
         </h3>
-        <FactList facts={standing} />
+        <FactList facts={standing} t={t} />
       </div>
 
       {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}

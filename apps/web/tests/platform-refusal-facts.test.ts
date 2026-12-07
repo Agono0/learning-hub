@@ -6,6 +6,9 @@
  * that goes backwards, and an entitlement with no comment.
  */
 import { describe, expect, it } from 'vitest'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
+import '../src/components/shared-lane-catalogs'
 import {
   defaultRefusalCase,
   disabledFeatures,
@@ -17,8 +20,14 @@ import {
 
 const base: RefusalCase = defaultRefusalCase()
 
-const value = (input: RefusalCase, key: string): string =>
-  refusalFacts(input).find((fact) => fact.key === key)?.value ?? ''
+/** The reader's language, built the way the panel builds it: the lane is loaded, English is asked for. */
+const t = createAppTranslator('en', 'auto')
+
+/** One fact's answer as the panel writes it. */
+const value = (input: RefusalCase, key: string): string => {
+  const fact = refusalFacts(input).find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
 
 describe('parsePayload', () => {
   it('accepts known keys and drops unknown ones silently', () => {
@@ -218,11 +227,13 @@ describe('refusalFacts: signing', () => {
 
 describe('refusalSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = refusalSummary(base)
+    const summary = refusalSummary(base, t.t)
     const facts = refusalFacts(base)
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(
+        `${renderMessage(fact.label, t.t)}: ${renderMessage(fact.value, t.t)}`,
+      )
+      expect(renderMessage(fact.value, t.t).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)

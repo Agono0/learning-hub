@@ -3,6 +3,7 @@
  * screen, a tray text, and a widget that only displays.
  */
 
+import { message, type Message } from '../i18n/message'
 import type { Shell } from './shells'
 
 /** Rule 1: full screen hides chrome and can be left with escape or a corner control. */
@@ -14,23 +15,30 @@ export function fullScreen(): { hidesChrome: true; leavesWith: string[] } {
 export function minimised(
   shell: Shell,
   remainingSeconds: number,
-): { keepsRunning: boolean; trayText: string | null } {
+): { keepsRunning: boolean; trayText: Message | null } {
   if (shell !== 'desktop') return { keepsRunning: true, trayText: null }
-  return { keepsRunning: true, trayText: `${Math.ceil(remainingSeconds / 60)} min left` }
+  return {
+    keepsRunning: true,
+    trayText: message('platform.surface.minutesLeft', { minutes: Math.ceil(remainingSeconds / 60) }),
+  }
 }
 
 /** Rule 3: the browser owns escape, and help says so. */
-export function tabFullScreenHelp(): string {
-  return 'Your browser handles leaving full screen; press escape or use its own control.'
+export function tabFullScreenHelp(): Message {
+  return message('platform.surface.fullScreenHelp')
 }
 
 /** Rules 4 and 5: the widget shows text, never animates, and controls nothing. */
 export function widget(remainingSeconds: number): {
-  text: string
+  text: Message
   animates: false
   controls: string[]
 } {
-  return { text: `${Math.ceil(remainingSeconds / 60)} min left`, animates: false, controls: [] }
+  return {
+    text: message('platform.surface.minutesLeft', { minutes: Math.ceil(remainingSeconds / 60) }),
+    animates: false,
+    controls: [],
+  }
 }
 
 /** Rule 6: entering or leaving full screen never pauses and never changes brightness. */

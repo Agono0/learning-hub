@@ -16,6 +16,7 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { renderMessage } from '@learning-hub/core/i18n/message'
 import {
   defaultFailureCase,
   failureFacts,
@@ -24,6 +25,7 @@ import {
   type FailureCase,
   type FailureFact,
   type FailureGroup,
+  type Translate,
 } from '@/lib/platform-failure-facts'
 import { readerTodayKey } from '@/lib/reader-day'
 
@@ -46,13 +48,13 @@ function todayIso(): string {
   return readerTodayKey()
 }
 
-function FactList({ facts }: { facts: FailureFact[] }) {
+function FactList({ facts, t }: { facts: FailureFact[]; t: Translate }) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dt className="text-tertiary">{renderMessage(fact.label, t)}</dt>
+          <dd>{renderMessage(fact.value, t)}</dd>
           <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
@@ -78,12 +80,12 @@ export function PlatformFailurePanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(failureSummary(input))
+      await navigator.clipboard.writeText(failureSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -192,7 +194,7 @@ export function PlatformFailurePanel() {
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {t(group.titleKey)}
           </h3>
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group.id)} t={t} />
         </div>
       ))}
 
@@ -200,7 +202,7 @@ export function PlatformFailurePanel() {
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           {t('platform.failure.standing')}
         </h3>
-        <FactList facts={standing} />
+        <FactList facts={standing} t={t} />
       </div>
 
       {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}

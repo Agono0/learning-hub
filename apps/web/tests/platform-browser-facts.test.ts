@@ -4,6 +4,9 @@
  * dismissal inside and outside the ninety-day hold, a development build, and an unpaired extension.
  */
 import { describe, expect, it } from 'vitest'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
+import '../src/components/shared-lane-catalogs'
 import {
   browserFacts,
   browserSummary,
@@ -14,26 +17,35 @@ import {
 
 const base: BrowserCase = defaultBrowserCase()
 
-const value = (input: BrowserCase, key: string): string =>
-  browserFacts(input).find((fact) => fact.key === key)?.value ?? ''
+/** The reader's language, built the way the panel builds it: the lane is loaded, English is asked for. */
+const t = createAppTranslator('en', 'auto')
+
+/** One fact's answer as the panel writes it. */
+const value = (input: BrowserCase, key: string): string => {
+  const fact = browserFacts(input).find((entry) => entry.key === key)
+  return fact === undefined ? '' : renderMessage(fact.value, t.t)
+}
+
+/** The install-prompt sentence alone, the way the panel writes it. */
+const reason = (input: BrowserCase): string => renderMessage(installPromptReason(input), t.t)
 
 describe('installPromptReason', () => {
   it('waits for the third visit', () => {
-    expect(installPromptReason({ ...base, visits: 2 })).toContain('it takes 3 visits')
-    expect(installPromptReason({ ...base, visits: 3 })).toContain('Allowed')
+    expect(reason({ ...base, visits: 2 })).toContain('it takes 3 visits')
+    expect(reason({ ...base, visits: 3 })).toContain('Allowed')
   })
 
   it('refuses once the app is installed', () => {
-    expect(installPromptReason({ ...base, visits: 9, installed: true })).toBe(
+    expect(reason({ ...base, visits: 9, installed: true })).toBe(
       'Refused: the app is already installed.',
     )
   })
 
   it('holds a dismissal for ninety days and releases it after that', () => {
-    expect(installPromptReason({ ...base, visits: 9, dismissedDaysAgo: 10 })).toContain(
+    expect(reason({ ...base, visits: 9, dismissedDaysAgo: 10 })).toContain(
       'a dismissal holds for 90 days',
     )
-    expect(installPromptReason({ ...base, visits: 9, dismissedDaysAgo: 90 })).toContain('Allowed')
+    expect(reason({ ...base, visits: 9, dismissedDaysAgo: 90 })).toContain('Allowed')
   })
 })
 
@@ -139,11 +151,13 @@ describe('browserFacts', () => {
 
 describe('browserSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = browserSummary(base)
+    const summary = browserSummary(base, t.t)
     const facts = browserFacts(base)
     for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
+      expect(summary).toContain(
+        `${renderMessage(fact.label, t.t)}: ${renderMessage(fact.value, t.t)}`,
+      )
+      expect(renderMessage(fact.value, t.t).trim()).not.toBe('')
       expect(fact.rule.trim()).not.toBe('')
     }
     const keys = facts.map((fact) => fact.key)

@@ -14,12 +14,14 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { renderMessage } from '@learning-hub/core/i18n/message'
 import {
   browserFacts,
   browserSummary,
   defaultBrowserCase,
   type BrowserCase,
   type BrowserFact,
+  type Translate,
 } from '@/lib/platform-browser-facts'
 
 const CHECKS: Array<{ key: keyof BrowserCase; labelKey: string }> = [
@@ -37,12 +39,12 @@ export function PlatformBrowserPanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(browserSummary(input))
+      await navigator.clipboard.writeText(browserSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -107,7 +109,7 @@ export function PlatformBrowserPanel() {
         ))}
       </div>
 
-      <FactList facts={facts} />
+      <FactList facts={facts} t={t} />
 
       {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
@@ -117,13 +119,13 @@ export function PlatformBrowserPanel() {
   )
 }
 
-function FactList({ facts }: { facts: BrowserFact[] }) {
+function FactList({ facts, t }: { facts: BrowserFact[]; t: Translate }) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dt className="text-tertiary">{renderMessage(fact.label, t)}</dt>
+          <dd>{renderMessage(fact.value, t)}</dd>
           <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}

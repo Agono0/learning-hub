@@ -15,6 +15,7 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { renderMessage } from '@learning-hub/core/i18n/message'
 import {
   defaultRefusalCase,
   refusalFacts,
@@ -22,6 +23,7 @@ import {
   type RefusalCase,
   type RefusalFact,
   type RefusalGroup,
+  type Translate,
 } from '@/lib/platform-refusal-facts'
 
 const GROUPS: Array<{ id: RefusalGroup; titleKey: string }> = [
@@ -47,13 +49,13 @@ const SWITCHES: Array<{ key: 'cloudSwitch' | 'deviceSwitch'; labelKey: string }>
   { key: 'deviceSwitch', labelKey: 'platform.refusal.switch.deviceSwitch' },
 ]
 
-function FactList({ facts }: { facts: RefusalFact[] }) {
+function FactList({ facts, t }: { facts: RefusalFact[]; t: Translate }) {
   return (
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
+          <dt className="text-tertiary">{renderMessage(fact.label, t)}</dt>
+          <dd>{renderMessage(fact.value, t)}</dd>
           <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
@@ -70,12 +72,12 @@ export function PlatformRefusalPanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(refusalSummary(input))
+      await navigator.clipboard.writeText(refusalSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -235,7 +237,7 @@ export function PlatformRefusalPanel() {
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {t(group.titleKey)}
           </h3>
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group.id)} t={t} />
         </div>
       ))}
 

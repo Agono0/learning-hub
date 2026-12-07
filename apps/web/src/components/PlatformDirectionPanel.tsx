@@ -21,6 +21,7 @@ import {
   type DirectionCase,
 } from '@/lib/platform-direction-facts'
 import type { DigitContext } from '@learning-hub/core/platform-rtl'
+import { renderMessage } from '@learning-hub/core/i18n/message'
 
 const CONTEXTS: Array<{ id: DigitContext; labelKey: string }> = [
   { id: 'user-content', labelKey: 'platform.direction.context.user-content' },
@@ -37,12 +38,12 @@ export function PlatformDirectionPanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(directionSummary(input))
+      await navigator.clipboard.writeText(directionSummary(input, t))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, t])
 
   return (
     <Panel
@@ -101,8 +102,8 @@ export function PlatformDirectionPanel() {
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         {facts.map((fact) => (
           <div key={fact.key} className="flex flex-col gap-0.5">
-            <dt className="text-tertiary">{fact.label}</dt>
-            <dd>{fact.value}</dd>
+            <dt className="text-tertiary">{renderMessage(fact.label, t)}</dt>
+            <dd>{renderMessage(fact.value, t)}</dd>
             <dd className="text-xs text-tertiary">{fact.rule}</dd>
           </div>
         ))}
