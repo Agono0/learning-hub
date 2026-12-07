@@ -24,10 +24,12 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(requirePrincipal(req), sourceId, 'content.read')
+  // The id is the client's: it resolves in the caller's own workspace or not at all, the same
+  // binding the note route already has.
+  sourceFor(principal, sourceId, 'content.read')
   const stored = getBook(sourceId)
   if (!stored) throw new ApiError(404, 'not a book', undefined, 'not_a_book')
 
