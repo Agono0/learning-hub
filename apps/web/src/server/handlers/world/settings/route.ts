@@ -21,8 +21,8 @@ const settingsPatchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const settings = getWorldSettings('default')
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const settings = getWorldSettings(principal.actorId)
   return Response.json({
     ok: true,
     settings,
@@ -30,9 +30,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, settingsPatchSchema)
-  const updated = updateWorldSettings('default', body)
+  const updated = updateWorldSettings(principal.actorId, body)
 
   return Response.json({
     ok: true,

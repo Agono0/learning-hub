@@ -14,9 +14,9 @@ const claimSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, claimSchema)
-  const result = claimDailyStudyGoal(body.dateKey, 'default')
+  const result = claimDailyStudyGoal(body.dateKey, principal.actorId)
   return Response.json({
     ok: true,
     dateKey: result.dateKey,
@@ -24,6 +24,6 @@ export const POST = withRoute(async (req: Request) => {
     met: !('unmet' in result),
     applied: result.applied,
     alreadyApplied: result.alreadyApplied,
-    balance: getCoinBalance('default'),
+    balance: getCoinBalance(principal.actorId),
   })
 })

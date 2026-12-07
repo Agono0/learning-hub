@@ -153,5 +153,10 @@
     "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
     "text": "sessions?: readonly PrimingSessionView[]",
     "reason": "A prop's type annotation, not copy: this is a field inside an interface, and the heuristic reads the colon and the capital letters as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/server/handlers/world/market/refund/route.ts",
+    "text": "That item was already refunded.",
+    "reason": "Pre-existing copy, not new: this sentence was already on this line on main, and the actor-id change (#5508) only replaces the balance argument beside it, which reflows the line into the diff. Keying the refusal sentences in this route is a separate copy task; this entry covers the one line that change reflowed and nothing else."
   }
 ]

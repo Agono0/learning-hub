@@ -18,7 +18,7 @@ const verifyFocusSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, verifyFocusSchema)
 
   const check = verifyFocusSessionForCoins({
@@ -28,13 +28,13 @@ export const POST = withRoute(async (req: Request) => {
     completedWithoutExit: body.completedWithoutExit,
   })
 
-  let newBalance = getCoinBalance('default')
+  let newBalance = getCoinBalance(principal.actorId)
   let credited = 0
   let alreadyCredited = false
 
   if (check.valid && check.coinsAwarded > 0) {
     const once = recordCoinTransactionOnce({
-      userId: 'default',
+      userId: principal.actorId,
       amount: check.coinsAwarded,
       reason: 'verified_focus_block',
       referenceId: `focus_${body.sessionId}`,
