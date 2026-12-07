@@ -476,7 +476,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "2525b0134f13a702d159f2ac9da4f2c4725fa4b5f4908d966d9c0964468d31e4",
+      "sha256": "6daf63a1161325f92e0faa98837cb39efdf5578161e88e58e2f824d2573fba97",
       "directScriptReferences": [
         "check:copy-literals"
       ]
