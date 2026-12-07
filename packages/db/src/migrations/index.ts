@@ -467,6 +467,7 @@ import { readingInboxMigration } from './720-reading-inbox'
 import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
+import { primingSessionsMigration } from './754-priming-sessions'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1119,6 +1120,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
   // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
   pageAssignmentsMigration,
+  // Finished paced-breathing sessions (the Coherence Priming write path). Number 754, the ledger's
+  // next free number. One table plus one index, additive and idempotent; no backfill, because the
+  // studio stored nothing before it and there is no session to invent.
+  primingSessionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

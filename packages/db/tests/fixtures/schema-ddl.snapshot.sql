@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 621 CREATE TABLE, 635 CREATE INDEX
+-- schema-ddl snapshot: 622 CREATE TABLE, 636 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4454,6 +4454,19 @@ CREATE TABLE IF NOT EXISTS `presence_sessions` (
   `last_seen_at` integer NOT NULL,
   `joined_at` integer NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `priming_sessions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `protocol` text NOT NULL,
+  `started_at` text NOT NULL,
+  `ended_at` text NOT NULL,
+  `local_date` text NOT NULL,
+  `planned_seconds` integer NOT NULL,
+  `practiced_seconds` integer NOT NULL,
+  `completed_cycles` integer NOT NULL,
+  `taps` integer NOT NULL DEFAULT 0,
+  `source` text NOT NULL DEFAULT 'physiology',
+  `created_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `projects` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `title` text NOT NULL,
@@ -7062,6 +7075,7 @@ CREATE INDEX IF NOT EXISTS `prep_plan_versions_exam_idx` ON `prep_plan_versions`
 CREATE INDEX IF NOT EXISTS `presence_beats_guild_idx` ON `presence_beats` (`guild_id`, `last_seen_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessions` (`page_id`, `user_id`, `device_id`, `tab_id`);
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
+CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
 CREATE INDEX IF NOT EXISTS `prototype_exemplar_sessions_created_idx` ON `prototype_exemplar_sessions` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `published_pages_token_hash_uq` ON `published_pages` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `published_pages_workspace_idx` ON `published_pages` (`workspace_id`, `revoked_at`);
