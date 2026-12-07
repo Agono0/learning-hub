@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { FatAudit } from '../src/session-fatigue/audit'
+import type { Knee } from '../src/session-fatigue/knee'
 import { summarizeFatigue } from '../src/session-fatigue/report'
 import { ar } from '../src/i18n/catalogs/lanes/t1-schedule-sitting.ar'
 import { en } from '../src/i18n/catalogs/lanes/t1-schedule-sitting'
@@ -49,7 +50,7 @@ function audit(over: Partial<FatAudit> = {}): FatAudit {
   }
 }
 
-const withKnee = (verdict: 'fatigue' | 'steady' | 'chance'): FatAudit =>
+const withKnee = (verdict: Knee['verdict']): FatAudit =>
   audit({
     usableSessions: 9,
     knee: {
@@ -65,7 +66,7 @@ const withKnee = (verdict: 'fatigue' | 'steady' | 'chance'): FatAudit =>
 
 describe('the fatigue card names its measure', () => {
   it('says good-or-better rather than accuracy in every verdict core can write', () => {
-    for (const verdict of ['fatigue', 'steady', 'chance'] as const) {
+    for (const verdict of ['fatigue', 'steady', 'inconclusive', 'insufficient'] as const) {
       const report = summarizeFatigue(withKnee(verdict))
       expect(report.headline, verdict).toMatch(/good-or-better rate/i)
       expect(report.headline, verdict).not.toMatch(/accuracy/i)
