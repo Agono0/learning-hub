@@ -6,7 +6,8 @@
  * else.
  */
 export const en: Record<string, string> = {
-  's60.section.focusedMinutes': 'Focused minutes per day, last 7 days',
+  's60.section.focusedMinutes':
+    'Focused minutes per day, last {count, plural, one {# day} other {# days}}',
   's60.section.focusMetrics': 'Focus metrics',
   's60.unit.percent': '%',
   's60.radar.adl': 'ADL',
