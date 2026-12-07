@@ -40,7 +40,7 @@ export const en: Record<string, string> = {
   'focPhone.block.endsAt': 'Ends {time}',
   'focPhone.block.more': 'Everything else on this page',
   'focPhone.page.tabStandard': 'Standard Focus',
-  'focPhone.page.tabMax': 'Max Focus',
+  'focPhone.page.tabMax': 'Locked session',
   'focPhone.page.hintStandard': 'One timed block. Once it starts, this page becomes the clock.',
   'focPhone.page.hintMax':
     'Only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
