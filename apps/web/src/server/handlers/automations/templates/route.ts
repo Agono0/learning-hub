@@ -11,11 +11,12 @@
  */
 import { RULE_TEMPLATES } from '@learning-hub/core/automations'
 import { withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requirePrincipal } from '@/lib/auth'
 
 export const access = { public: false, scope: 'workspace-member' } as const
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'automation.read' })
   return Response.json({
     templates: RULE_TEMPLATES.map((t) => ({
@@ -28,4 +29,4 @@ export const GET = withRoute(async (req: Request) => {
       sample: t.sample,
     })),
   })
-})
+}))

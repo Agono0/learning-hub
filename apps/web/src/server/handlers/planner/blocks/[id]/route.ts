@@ -45,6 +45,7 @@ import { getSessionRecord } from '@learning-hub/db/repos/sessions'
 import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
 import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff/write-back'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requirePrincipal } from '@/lib/auth'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -67,15 +68,17 @@ async function blockId(ctx: unknown): Promise<number> {
 }
 
 /** GET /api/planner/blocks/:id */
-export const GET = withRoute(async (req: Request, ctx?: unknown) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request, ctx?: unknown) => {
   requirePrincipal(req, { capability: 'content.read' })
   const block = getPlannedBlock(await blockId(ctx))
   if (!block) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block })
-})
+}))
 
 /** PATCH /api/planner/blocks/:id { status: 'in-progress' } */
-export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
+export const PATCH = withRoute(withAccess(access, async (req: Request, ctx?: unknown) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const id = await blockId(ctx)
   const body = await readJson(req, patchSchema)
@@ -141,15 +144,15 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
   const written = setPlannedBlockStatus(id, body.status)
   if (!written) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block: written.block, previousStatus: written.previousStatus })
-})
+}))
 
 /** DELETE /api/planner/blocks/:id — remove this one block, leaving the rest of its day alone. */
-export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
+export const DELETE = withRoute(withAccess(access, async (req: Request, ctx?: unknown) => {
   requirePrincipal(req, { capability: 'content.delete' })
   const removed = removePlannedBlock(await blockId(ctx))
   if (!removed) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, id: removed.id, date: removed.date })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

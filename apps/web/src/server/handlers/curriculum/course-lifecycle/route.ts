@@ -32,6 +32,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
@@ -95,14 +96,14 @@ const STATUS: Record<string, number> = {
   note_too_long: 400,
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   // The panel that calls this is signed in, and the reads below name courses and their counts,
   // so identity comes first; the management-only reads keep their own refusal on top.
   const params = new URL(req.url).searchParams
   // Every branch of this read sits behind a principal, the learner ones included: without this a
   // caller with no credential could name any learner and read their extension and certificate
   // state. `learnerIdFor` is the other half: naming somebody else is a staff read.
-  const actor = await courseActor(req, 'content.read')
+  const actor = await courseActor(req, 'courses.staff')
   /**
    * The learner a read is about. A request may name itself; naming somebody else needs course
    * staff. There is no default id: an unnamed learner is the caller, never a magic string.
@@ -172,10 +173,10 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ...base, learner: learnerRetirement(courseId, userId) })
   }
   return Response.json({ ok: true, discovery: discoverableCourses(null) })
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'content.read')
+export const POST = withRoute(withAccess(access, async (req: Request) => {
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
   const fail = (error: { code: string; detail?: string }) =>
@@ -207,7 +208,7 @@ export const POST = withRoute(async (req: Request) => {
     case 'copy': {
       const res = copyCourse(body.courseId, {
         by: body.by,
-        actorId: (await courseActor(req, 'content.read')).actorId,
+        actorId: (await courseActor(req, 'courses.staff')).actorId,
       })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
     }
@@ -234,13 +235,13 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true }) : fail(res)
     }
   }
-})
+}))
 
 /**
  * The one delete path (LMS-183). It takes a single course id, refuses when the course has a
  * certificate, a submission or an exam attempt, and names every reason in the refusal.
  */
-export const DELETE = withRoute(async (req: Request) => {
+export const DELETE = withRoute(withAccess(access, async (req: Request) => {
   const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? Number.NaN)
   return courseDeleteResponse(req, courseId)
-})
+}))

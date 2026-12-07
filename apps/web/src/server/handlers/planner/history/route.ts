@@ -11,6 +11,7 @@ import { planHistoryPage } from '@learning-hub/core/planner/history'
 import { listPlanHistory } from '@learning-hub/db/repos/plan-history'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const querySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
@@ -18,12 +19,14 @@ const querySchema = z.object({
 })
 
 /** GET /api/planner/history */
-export const GET = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const page = planHistoryPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
   return Response.json({ ok: true, ...page })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

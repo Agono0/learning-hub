@@ -16,6 +16,7 @@ import {
 import { isValidZone } from '@learning-hub/core/time-prefs/zone'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const bodySchema = z.object({
   zone: z.string().max(64),
@@ -42,7 +43,9 @@ const bodySchema = z.object({
 })
 
 /** POST /api/planner/deadlines */
-export const POST = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (!isValidZone(body.zone))
@@ -61,7 +64,7 @@ export const POST = withRoute(async (req: Request) => {
   }))
   const binding = bindingDeadline(list, now, body.zone)
   return Response.json({ ok: true, now, deadlines: items, bindingId: binding?.id ?? null })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

@@ -33,6 +33,7 @@ import { appendPlanHistoryRow, listPlanHistory } from '@learning-hub/db/repos/pl
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const WINDOW = { startMinute: 360, endMinute: 1380 }
@@ -49,7 +50,22 @@ const bodySchema = z.object({
 })
 
 /** POST /api/planner/rebalance */
-export const POST = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+/** Planned blocks from `from` to `to` as one row per day, for the ceiling report. */
+function plannedDays(blocks: readonly PlanStoredBlock[], from: string, to: string): PlannedDay[] {
+  const byDay = new Map<string, PlannedDay>()
+  for (const b of blocks) {
+    if (b.date < from || b.date > to) continue
+    const day = byDay.get(b.date) ?? { day: b.date, items: 0, minutes: 0 }
+    day.items += 1
+    day.minutes += b.minutes
+    byDay.set(b.date, day)
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
+}
+
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
@@ -140,20 +156,7 @@ export const POST = withRoute(async (req: Request) => {
     noRoom: placed.noRoom.length,
     preview,
   })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
 
-/** Planned blocks from `from` to `to` as one row per day, for the ceiling report. */
-function plannedDays(blocks: readonly PlanStoredBlock[], from: string, to: string): PlannedDay[] {
-  const byDay = new Map<string, PlannedDay>()
-  for (const b of blocks) {
-    if (b.date < from || b.date > to) continue
-    const day = byDay.get(b.date) ?? { day: b.date, items: 0, minutes: 0 }
-    day.items += 1
-    day.minutes += b.minutes
-    byDay.set(b.date, day)
-  }
-  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
-}

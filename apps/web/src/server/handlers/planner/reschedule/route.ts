@@ -28,6 +28,7 @@ import {
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 const minute = z.number().int().min(0).max(1440)
@@ -115,7 +116,9 @@ function store(day: string, blocks: PlanStoredBlock[]) {
 }
 
 /** POST /api/planner/reschedule */
-export const POST = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const stored = dayBlocks(body.date)
@@ -210,7 +213,7 @@ export const POST = withRoute(async (req: Request) => {
     undo: result.undo,
     blocks,
   })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

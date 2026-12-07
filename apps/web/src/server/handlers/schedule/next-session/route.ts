@@ -24,6 +24,7 @@ import {
 import { recentFatigueReviews } from '@learning-hub/db/repos/cards'
 import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import { withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requirePrincipal } from '@/lib/auth'
 
 /** Most reviews the audit reads; the audit's own defaults drop anything outside its 60-day window. */
@@ -31,7 +32,9 @@ const REVIEW_LIMIT = 5000
 /** Most due cards considered for one sitting. The queue itself is capped well below this. */
 const QUEUE_LIMIT = 200
 
-export const GET = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT })
   const audit = runFatigueAudit(reviews)
@@ -51,7 +54,7 @@ export const GET = withRoute(async (req: Request) => {
     reviews: audit.reviews,
     windowDays: audit.windowDays,
   })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

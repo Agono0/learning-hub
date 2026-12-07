@@ -33,13 +33,15 @@ import {
   teachingAdaptation,
 } from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.staff',
+  // A member reading their own teaching list needs only read; changing a course's system is staff.
+  capability: { default: 'courses.staff', GET: 'content.read' },
 }
 
 const patchSchema = z.record(z.string(), z.unknown())
@@ -87,7 +89,7 @@ function view(courseId: number, actorId: string) {
   }
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const params = new URL(req.url).searchParams
   const asked = Number(params.get('courseId'))
@@ -114,10 +116,10 @@ export const GET = withRoute(async (req: Request) => {
     profiles: TEACHING_PROFILES,
     default: DEFAULT_TEACHING_CONFIG,
   })
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req, 'content.read')
+export const POST = withRoute(withAccess(access, async (req: Request) => {
+  const actor = await courseActor(req, 'courses.staff')
   const body = await readJson(req, bodySchema)
   const staff = actor.role === 'publisher'
 
@@ -166,4 +168,4 @@ export const POST = withRoute(async (req: Request) => {
 
   clearTeachingAdaptation(body.courseId, actor.actorId)
   return Response.json({ ok: true, ...view(body.courseId, actor.actorId) })
-})
+}))

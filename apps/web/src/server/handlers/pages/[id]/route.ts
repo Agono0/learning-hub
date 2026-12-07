@@ -11,7 +11,25 @@ import {
 } from '@learning-hub/core/pages/identity'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { withAccess } from '@/server/route-access'
 import { pageAction, pageScope } from '../route'
+
+/**
+ * What one page operation needs (#2817). A read is not a write, so the declaration is per method;
+ * the page seat check in `pageScope` is still what decides for a member.
+ */
+export const access = {
+  visibility: 'page',
+  capability: { default: 'content.read', PATCH: 'content.edit', DELETE: 'content.delete' },
+}
+
+/**
+ * The three page operations, each guarded by the capability its method declares. A member reaches
+ * these routes; `pageScope` refuses the ones their seat does not carry.
+ */
+function page<C>(body: (req: Request, context: C) => Promise<Response>) {
+  return withRoute(withAccess(access, body, { allowMember: true }))
+}
 const patch = z
   .object({
     title: z.string().max(4096).optional(),
@@ -36,7 +54,7 @@ const patch = z
   })
   .strict()
 type Context = { params: Promise<{ id: string }> }
-export const GET = withRoute(async (req: Request, ctx: Context) => {
+export const GET = page(async (req: Request, ctx: Context) => {
   // The reader is named, not just admitted: the backlink list is filtered to the source pages this
   // person may open, so a page shared with a guest cannot be used to read the titles of the pages
   // that link to it (PRM-037 rule 1).
@@ -48,7 +66,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
     ),
   )
 })
-export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+export const PATCH = page(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     body = await readJson(req, patch)
@@ -71,7 +89,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     return Response.json({ page })
   })
 })
-export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+export const DELETE = page(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {

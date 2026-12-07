@@ -25,13 +25,14 @@ import { runsPerRuleSince } from '@learning-hub/db/repos/automation-usage'
 import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
 export const access = { public: false, scope: 'workspace-member' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'automation.read')
   const { workspaceId } = readQuery(req, querySchema)
@@ -65,4 +66,4 @@ export const GET = withRoute(async (req: Request) => {
       unreadable: cap.unreadable,
     },
   })
-})
+}))

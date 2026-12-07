@@ -25,6 +25,7 @@ import {
 } from '@learning-hub/db/repos/question-banks'
 import { exerciseSchema } from '@learning-hub/core/practice'
 import { ApiError, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { routeId, type IdContext } from '../../_shared'
 
@@ -71,12 +72,12 @@ async function ownBank(req: Request, ctx: IdContext) {
   return { id, actor, bank }
 }
 
-export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+export const GET = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const { bank } = await ownBank(req, ctx)
   return Response.json({ ok: true, bank })
-})
+}))
 
-export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+export const POST = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const { id, actor, bank } = await ownBank(req, ctx)
   const body = await readCourseJson(req, bodySchema, 'courses.staff')
   if (body.action === 'preview') {
@@ -97,4 +98,4 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const res = archiveBankItem(id, body.key, actor.actorId)
   if (!res.ok) throw refusal(res.error)
   return Response.json({ ok: true, version: res.version, versionBefore: bank.version })
-})
+}))
