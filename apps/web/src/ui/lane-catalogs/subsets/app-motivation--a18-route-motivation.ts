@@ -14,5 +14,9 @@ registerLaneCatalogs({
     "motivation.goal.done": "Mark done",
     "motivation.goal.reopen": "Reopen",
     "motivation.quest.markDone": "Mark done",
+    "motivation.reward.other": "Reward",
+    "motivation.reward.perk": "Perk",
+    "motivation.reward.sound": "Sound pack",
+    "motivation.reward.theme": "Theme",
   },
 })

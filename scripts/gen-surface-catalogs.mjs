@@ -137,6 +137,40 @@ function keyMapKeys(text) {
   return keys
 }
 
+/**
+ * Names a surface file binds to a translator, so `tIdle('l6.idle.summary')` counts as a call.
+ *
+ * A `CALLS` list of the names someone happened to write loses keys one alias at a time: the reading
+ * page binds `const { t: tIdle } = useAppTranslator(locale)`, and none of its idle keys reached a
+ * subset because the list knew `t(` and `t.t(` and nothing else. The names come from the file
+ * instead - a renamed `t` out of a translator hook, or a hook's return bound to a name - so a new
+ * alias needs no edit here.
+ *
+ * The bound name is only ever used to find keys that must also exist in a declared lane, so a false
+ * positive costs a subset entry, never a wrong key.
+ */
+const TRANSLATOR_HOOK = /(?:use\w*[tT]ranslator\w*|\w*[tT]ranslator\w*|createTranslator)/
+
+function translatorNames(text) {
+  const names = new Set()
+  const destructured = /\bconst\s*\{([^{}]*)\}\s*=\s*(use\w+)\s*\(/g
+  let m
+  while ((m = destructured.exec(text)) !== null) {
+    if (!TRANSLATOR_HOOK.test(m[2])) continue
+    for (const part of m[1].split(',')) {
+      const piece = part.trim()
+      const renamed = /^t\s*:\s*([A-Za-z_$][\w$]*)$/.exec(piece)
+      if (renamed) names.add(renamed[1])
+      else if (piece === 't') names.add('t')
+    }
+  }
+  const direct = /\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(use\w+)\s*\(/g
+  while ((m = direct.exec(text)) !== null) {
+    if (TRANSLATOR_HOOK.test(m[2])) names.add(m[1])
+  }
+  return names
+}
+
 function collectKeys(text, lanes, set) {
   const addKey = (key) => {
     for (const lane of lanes) {
@@ -167,6 +201,25 @@ function collectKeys(text, lanes, set) {
     re.lastIndex = 0
     let m
     while ((m = re.exec(text)) !== null) {
+      const spec = templateKeyStem(m[1])
+      if (!spec) continue
+      if (spec.kind === 'key') addKey(spec.value)
+      else addPrefix(spec.value)
+    }
+  }
+  for (const name of translatorNames(text)) {
+    if (name === 't') continue
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    for (const re of [
+      new RegExp('\\b' + escaped + '\\(\\s*\'([^\'\\\\]+)\'', 'g'),
+      new RegExp('\\b' + escaped + '\\(\\s*"([^"\\\\]+)"', 'g'),
+    ]) {
+      let m
+      while ((m = re.exec(text)) !== null) addKey(m[1])
+    }
+    const templated = new RegExp('\\b' + escaped + '\\(\\s*`([^`]*)`', 'g')
+    let m
+    while ((m = templated.exec(text)) !== null) {
       const spec = templateKeyStem(m[1])
       if (!spec) continue
       if (spec.kind === 'key') addKey(spec.value)

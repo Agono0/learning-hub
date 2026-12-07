@@ -62,5 +62,7 @@ registerLaneCatalogs({
     "boards.view.name": "View name",
     "boards.view.placeholder": "Exam sprint",
     "boards.view.save": "Save view",
+    "dashboard.header.subtitle": "{date} · Level {level} · {xp} XP earned today",
+    "dashboard.header.title": "Today",
   },
 })
