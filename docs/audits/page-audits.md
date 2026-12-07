@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 267. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Eight more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2892, #2584, #2936; the /pair section was code-read at `fc073e4db`). Headline findings are quoted from the audit, not rewritten.
+Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Eight more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2892, #2584, #2936; the /pair section was code-read at `fc073e4db`). Headline findings are quoted from the audit, not rewritten. Four more were appended on 6 December from their own issue bodies and re-checked at `d5b0caa7` (#2775, #2896, #2902, #2894).
 
 ## /courses/course (issue #2303)
 
@@ -2848,3 +2848,63 @@ Pages: 267. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** the uncalled GET, the secret field's missing attributes, the invisible submit gate and the error styling hold at `fc073e4db`. The dead success line and the dropped lockout wait do not: both are fixed, cited above.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2936
+
+
+## /scene (issue #2775)
+
+- **What the page is for:** the scene player, `apps/web/app/scene/page.tsx` (277 lines at `d5b0caa7`, 246 at the audit base): it restores the last scene from device storage, falls back to the first installed one, and then either shows a choose-a-scene state or runs the scene full screen behind four floating controls (switch, share, background, settings). It carries its own retry policy, its own privacy gate for online scenes, and its own empty and error copy.
+- **Headline findings:**
+  - **The scene library is install-wide, and an id is the only selector.** `src/server/handlers/scenes/route.ts` is 43 lines with no `actorId` and no `workspaceId`: `GET` calls `listScenes()` with no argument (`:16`), `POST` calls `saveScene(body)` (`:30`), `DELETE` calls `deleteScene(id)` with the id taken from the query string (`:40`). Any session past the owner gate can read, replace or delete any scene on the install by id alone. The 409 on a delete is English prose and covers two different outcomes, "no such scene" and "this one is built in and will not go" (`:41`).
+  - **A read that writes.** `GET` calls `ensureBuiltinScenes()` (`:15`), so a prefetch or a retry installs rows.
+  - **The third failed load leaves nothing to click.** The retry is offered only while `retryOffer(failures) === 'retry'` (`:171`), and both the open-list button and the switcher are suppressed while `list.isError`, so a persistent failure is recoverable only by reloading the app.
+  - **A screen reader is told the list is closed while it is open.** The control that opens it carries `aria-expanded={false}` as a literal (`:186`), and nothing sets it back; the floating switch control that opens the same panel has no `aria-expanded` at all.
+  - **Six raw `<button>` elements** in a page otherwise built from the kit, which is where the 44px target, the token colours and the focus ring stop being guaranteed.
+  - **The page has no way in.** `/scene` is not in `src/components/nav.ts`, and nothing in `app/` or `src/` links to it.
+  - **What is right here is worth recording**, because most of this audit is not this careful: the four floating controls are `min-h-11`, the empty state carries exactly one action, the retry is capped deliberately rather than looping, network backgrounds load only behind a stored setting, and the message uses `role={list.isError ? 'alert' : 'status'}`.
+- **Basis:** code read at `925a9e95`, with later passes at `0be22812` and `5e5615487`; `app/scene/page.tsx` and `handlers/scenes/route.ts` read in full (246 and 43 lines). Nothing rendered, no test written. Not checked: the six scene components the page imports, and the `@learning-hub/db` scene store behind the handler.
+- **Still open at the tip:** all of it at `d5b0caa7`. `aria-expanded={false}` is still at `:186`, the retry is still gated at `:171`, the six raw buttons and the missing nav entry are unchanged, and the handler is still 43 lines with no identity past the door. Draft PR #4064 did not take the install-wide scoping, because that one is an owner decision rather than a page fix.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2775
+
+## /tasks (issue #2896)
+
+- **What the page is for:** the task screen, `apps/web/app/tasks/page.tsx` (790 lines at `d5b0caa7`, 744 at the audit base), which composes the list, the add bar, the row, the detail panel, the archive and trash views and the view customiser. It is the surface where a reader writes, reorders and completes.
+- **Headline findings:**
+  - **A failed read said two contradictory things at once.** The page builds `loadError` from four queries and renders a failure callout, and the empty branch under it was not gated, so one screen said "Tasks could not be loaded" and, directly below, "Your list is empty ... Add the first task above", with a live add bar between them. The audit's first version of this finding ("the page never reads the query's error state") was wrong and corrected twice in the issue's own comments: `grep -c isError` returns 0 because the page reads `.error`, not `.isError`. A search for the identifier you expect is not a search for the behaviour.
+  - **The keyboard-shortcuts switch is ignored on the page that needs it most.** `taskKeyAction(event, loadShortcutOverrides())` passes two arguments (`:368`), and the third, `enabled`, defaults to true, so turning shortcuts off changes nothing here.
+  - **`pageError` is never cleared.** Twelve call sites set it and none sets it back to null, and the callout has no dismiss, so one failed write leaves a red panel for the rest of the session.
+  - **Reordering uses the fetch order, not the order on screen.** `ids` is `tasks.map((t) => t.id)` while the list renders `displayTasks`, so with a section present a move lands past a task that is not between them on screen.
+  - **The cheat sheet lists five of the seven bindings the page honours**, and **the section header is a `role="button"` that swallows Enter and Space and does nothing**.
+  - **The page was monolingual**: no translator and every string a literal, including the two undo labels and the bulk skip sentence, which are announced rather than only displayed.
+  - **The largest unread surface in this audit**: fourteen endpoints and no handler read, so the audit makes no claim about their gates, their scoping, or what `bulk` accepts in `op`.
+- **Basis:** code read at `925a9e95`, with correction passes at `30e2428079`, `5fb753b2` and `6657cf42`; `app/tasks/page.tsx` and `lib/task-keys.ts` read in full. Not read: the ten imported components and all fourteen route handlers. Nothing run.
+- **Still open at the tip:** the contradiction is fixed - `loadError` at `:402`, a failure component with a retry at `:452-455`, and the empty branch gated by `loadError === null` at `:469` and again through `readState` at `:489`. Still open at `d5b0caa7`: the empty state's own copy is literal English at `:493` and `:500`, and `taskKeyAction` still passes two arguments at `:368`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2896
+
+## /worklog (issue #2902)
+
+- **What the page is for:** the reader's tracked time for a range - a total, a per-day rollup, the session list and a CSV export, with a correction (delete) per session. `apps/web/app/worklog/page.tsx` is 359 lines at `d5b0caa7`, 282 at the audit base.
+- **Headline findings:**
+  - **No route here is gated only in the UI.** Four endpoints, all the one-argument `requirePrincipal` form. The audit's own warning is worth keeping: a grep for that form misses the capability form (`requirePrincipal(req, { capability: 'content.read' })`, as `/api/decks` uses), so quote whichever form the handler calls.
+  - **The CSV export is a formula-execution surface.** `csvField` quotes on `/[",\n]/` only (`handlers/tasks-worklog/export/route.ts:21-23`), so a task title starting with `=`, `+`, `-` or `@` lands in the file as a live formula for Excel, Sheets and LibreOffice, and quoting would not stop it. A lone CR is not quoted either, although the docblock two lines above claims RFC 4180 quoting on the title.
+  - **A failed rollup read said "No tracked time yet".** Both queries were bound as whole objects, the file read no error state on either, and the render took the empty branch because both sides of `hasActivity` were 0. A person with logged time whose read failed was told they had none.
+  - **Times and days were string slices.** `startedAt.slice(11, 16)` showed the time in whatever zone the string carried, and the day labels printed the raw ISO day in both locales.
+  - **The rest is presentation:** English only, `.panel` used directly instead of the kit `Panel`, a faint paragraph where a loading state belongs, and three `MotionSurface` wrappers sharing `id="worklog.page"`.
+- **Basis:** code read at `925a9e95` and `ac335f30` (line numbers identical at both), with later passes at `0be22812` and `02520e002e42`. `app/worklog/page.tsx` read in full and `handlers/tasks-worklog/export/route.ts` read; nothing rendered, no export run, no export file opened.
+- **Still open at the tip:** most of the register is fixed at `d5b0caa7` - the page translates, times and days go through the formatters, there is one `MotionSurface`, `Panel` and `Skeleton` are imported and used, and the read has its own failure branch (`rollup.isError || sessions.isError` at `:209`) rendered through `LoadFailure` (`:212`). Still open: `csvField` is unchanged at `:22`, so the formula and lone-CR gaps stand.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2902
+
+## /nearby (issue #2894)
+
+- **What the page is for:** `app/nearby/page.tsx` is a 5-line route that mounts `NearbyPanel` (`src/components/NearbyPanel.tsx`, 1,789 lines at `d5b0caa7`): pairing, the trusted-device list, sync health, sync history and the conflict list. Every nearby route goes through one owner-only seam, `nearby/access.ts`.
+- **Headline findings:** four instances of the #2854 class on one page - a failed or absent read drawn as a confident statement.
+  - **A failed sync-health read was drawn as an empty device list.** The catch set the rows to `[]`, the value a successful read with no rows returns, and the panel printed the sentence for "no session has finished yet" over it. Fixed on main: the section carries its own `failure` state and renders `LocalizedLoadFailure` with a retry.
+  - **A failed conflicts read hid the section**, which is exactly what "no conflicts" looks like, on the one list where a person looks for a disagreement they need to settle. Fixed on main: the catch sets `failure` and the render answers with the load-failure panel.
+  - **A failed history-storage read removed the section and left its siblings stale.** The catch reset `storage` only, so `gaps`, `attention` and `recent` kept the previous load's values, and `if (!storage) return null` drew the whole section as a device with no history storage. Fix in #5118.
+  - **A failed rename or revoke was reported as a failed load.** Both set the same `failed` flag the peers read uses, so a write that never reached the server rendered as "Nearby devices did not load" with a retry that reloaded the list, while the pairing stayed live and nothing on screen said so. Fix in #5118, through the `setSessionNotice` path `setSyncMode` already used.
+- **Basis:** code read at `925a9e95`, with later passes at `5fb753b2` and `13188e5e4`; `NearbyPanel.tsx` read in sections (the sync-health, history-storage, conflicts and peers paths) and the rest inventoried at its 21 catch sites. Nothing rendered, and no test was written at the time of the audit.
+- **Still open at the tip:** the health and conflicts instances are fixed on main; the history-storage and write-failure instances are fixed in #5118, unmerged at `d5b0caa7`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2894
