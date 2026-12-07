@@ -333,6 +333,28 @@ test('a key-value line is a property only inside an object literal', () => {
   )
 })
 
+test('a quoted key in a feature-detection map is a key, not copy', () => {
+  const src = [
+    'export function Page() {',
+    '  const support = {',
+    "    'bidi-isolates': null,",
+    "    'font-mark-positioning': measureMarkPositioning(),",
+    "    'input-composition-events': 'CompositionEvent' in window,",
+    '  }',
+    '  return (',
+    '    <p>',
+    '      Tip: Click the cross icon to strike through distractors.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [9],
+    'the quoted keys are properties and the JSX sentence on line 9 is still copy',
+  )
+})
+
 test('an object opened at the start of its own line is still an object', () => {
   const src = [
     'const rows = [',
