@@ -563,7 +563,7 @@ export function CognitiveLoadStudio() {
                       className={`py-2 text-xs font-mono font-bold rounded transition-colors ${
                         mentalEffort === rating
                           ? 'bg-indigo-600 text-white'
-                          : 'bg-white dark:bg-(--hub-panel) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-secondary'
+                          : 'bg-(--glass-bg) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-secondary'
                       }`}
                     >
                       {rating}
@@ -787,7 +787,7 @@ export function CognitiveLoadStudio() {
                   value={learnerAnswerInput}
                   onChange={(e) => setLearnerAnswerInput(e.target.value)}
                   placeholder={t('studios.clt.answerPlaceholder')}
-                  className="w-full p-3 rounded-lg text-xs bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                  className="w-full p-3 rounded-lg text-xs bg-(--glass-bg) border border-neutral-200 dark:border-(--hub-border) text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
                 />
               </div>
 

@@ -4,6 +4,10 @@ import {
   MAX_BATCH_STROKES,
   cleanPageSize,
   isInkOwnerType,
+  isInkSourceOwnerType,
+  parsePdfPageOwnerId,
+  pdfPageOwnerId,
+  sourceIdOfInkOwner,
   validateStrokeBatch,
 } from '../src/ink/page'
 
@@ -54,6 +58,31 @@ describe('owner types and page size', () => {
   it('knows its owner types', () => {
     expect(isInkOwnerType('note')).toBe(true)
     expect(isInkOwnerType('hacker')).toBe(false)
+  })
+  it('takes a page of a PDF as an owner (#5116)', () => {
+    expect(isInkOwnerType('pdf-page')).toBe(true)
+    expect(isInkSourceOwnerType('pdf-page')).toBe(true)
+    expect(isInkSourceOwnerType('source')).toBe(true)
+    expect(isInkSourceOwnerType('note')).toBe(false)
+    expect(isInkSourceOwnerType('page')).toBe(false)
+  })
+  it('builds and reads a PDF page owner id the same way', () => {
+    const id = pdfPageOwnerId(42, 7)
+    expect(id).toBe('42-7')
+    expect(parsePdfPageOwnerId(id)).toEqual({ sourceId: 42, page: 7 })
+    // The reader's pages are 1-based, so page 0 names no page of any document.
+    expect(parsePdfPageOwnerId('42-0')).toBeNull()
+    expect(parsePdfPageOwnerId('42')).toBeNull()
+    expect(parsePdfPageOwnerId('pdf-page-1')).toBeNull()
+    expect(parsePdfPageOwnerId('42-7-1')).toBeNull()
+  })
+  it('names the document an owner belongs to, and none for an owner that is not a document', () => {
+    expect(sourceIdOfInkOwner('pdf-page', '42-7')).toBe(42)
+    expect(sourceIdOfInkOwner('pdf-page', 'nope')).toBeNull()
+    expect(sourceIdOfInkOwner('source', '42')).toBe(42)
+    expect(sourceIdOfInkOwner('document', '0')).toBeNull()
+    expect(sourceIdOfInkOwner('note', 'n1')).toBeNull()
+    expect(sourceIdOfInkOwner('page', 'ink-main')).toBeNull()
   })
   it('cleans a page size', () => {
     expect(cleanPageSize(1000, 640)).toEqual({ width: 1000, height: 640 })

@@ -513,7 +513,7 @@ export function CounterfactualStudio() {
                 <select
                   value={treatmentVar}
                   onChange={(e) => setTreatmentVar(e.target.value)}
-                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)"
+                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)"
                 >
                   {Object.values(model.variables).map((v) => (
                     <option key={v.id} value={v.id}>
@@ -531,7 +531,7 @@ export function CounterfactualStudio() {
                 <select
                   value={outcomeVar}
                   onChange={(e) => setOutcomeVar(e.target.value)}
-                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)"
+                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)"
                 >
                   {Object.values(model.variables).map((v) => (
                     <option key={v.id} value={v.id}>
@@ -661,7 +661,7 @@ export function CounterfactualStudio() {
                             className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isSelected
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-strong font-medium'
-                                : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
+                                : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
                             }`}
                           >
                             {opt.text}

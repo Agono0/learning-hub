@@ -61,6 +61,7 @@ import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -277,7 +278,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
   const cp = useDashCopy()
   const { c } = cp
   return (
-    <section className="panel">
+    <GlassPanel as="section" radius={18} className="p-4">
       <SectionHeader
         title={c('dash.openLoops.title', 'Pick up where you left off')}
         count={d.openLoops.length}
@@ -335,7 +336,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
           </ul>
         </MotionSurface>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 
@@ -1006,10 +1007,10 @@ function PluginWidget({ def }: { def: PluginWidgetDef }) {
   )
 
   const inner = (
-    <section className="panel h-full">
+    <GlassPanel as="section" radius={18} className="p-4 h-full">
       <SectionHeader title={def.title} />
       {body}
-    </section>
+    </GlassPanel>
   )
   return def.href ? (
     <Link href={def.href} className="block">

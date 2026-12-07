@@ -269,6 +269,7 @@ import * as captureOrganizeDigestRoute from '../server/handlers/capture/organize
 import * as captureSourcesRoute from '../server/handlers/capture/sources/route'
 import * as captureSourceIdRoute from '../server/handlers/capture/sources/[id]/route'
 import * as captureSourceAttachRoute from '../server/handlers/capture/sources/[id]/attach/route'
+import * as captureSourceRestoreRoute from '../server/handlers/capture/sources/[id]/restore/route'
 import * as captureSourcesBibliographyRoute from '../server/handlers/capture/sources/bibliography/route'
 import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
 import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
@@ -1020,6 +1021,7 @@ add('capture/organize/digest', captureOrganizeDigestRoute)
 add('capture/sources', captureSourcesRoute)
 add('capture/sources/[id]', captureSourceIdRoute)
 add('capture/sources/[id]/attach', captureSourceAttachRoute)
+add('capture/sources/[id]/restore', captureSourceRestoreRoute)
 add('capture/sources/bibliography', captureSourcesBibliographyRoute)
 add('capture/auto-tags', captureAutoTagsRoute)
 add('capture/remove-tag', captureRemoveTagRoute)
