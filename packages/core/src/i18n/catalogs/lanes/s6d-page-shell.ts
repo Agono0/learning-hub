@@ -42,6 +42,10 @@ export const en: Record<string, string> = {
   's6d.bulk.undoWindow': 'Undo for {minutes} minutes',
   's6d.bulk.none': 'Select pages to act on them together',
   's6d.bulk.failed': 'The bulk action failed.',
+  's6d.bulk.needsConfirm':
+    'This many pages need the count typed before the action runs. Nothing was changed.',
+  's6d.bulk.confirmMismatch': 'The number typed does not match the count. Nothing was changed.',
+  's6d.bulk.targetInSelection': 'A page cannot be moved inside itself. Pick a different place.',
 
   's6d.surgery.title': 'Page surgery',
   's6d.surgery.open': 'Merge or split this page',
