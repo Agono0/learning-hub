@@ -69,10 +69,10 @@
       "quantity": "catalog keys nothing calls, accepted as standing",
       "unit": "keys",
       "shape": "keys",
-      "count": 17,
+      "count": 19,
       "measuredBy": "scripts/check-i18n-keys-used.mjs",
       "command": "npx tsx scripts/check-i18n-keys-used.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/key-route-ratchet-baseline.json": {
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
