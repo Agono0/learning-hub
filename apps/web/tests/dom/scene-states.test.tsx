@@ -82,7 +82,9 @@ beforeEach(async () => {
   battery = null
   reload.mockClear()
   // The page reloads from the capped failure state, and a test that really reloaded would leave the
-  // document it is asserting about.
+  // document it is asserting about. Patch the one property: replacing `window.location` wholesale
+  // breaks happy-dom's Location private fields ("Cannot read private member #url") and takes every
+  // case in the file with it, not just the one that needed the stub.
   Object.defineProperty(window.location, 'reload', {
     configurable: true,
     writable: true,
