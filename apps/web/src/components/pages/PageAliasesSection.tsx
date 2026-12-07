@@ -46,15 +46,20 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
   const [problem, setProblem] = useState<string | null>(null)
   const base = `/api/pages/${encodeURIComponent(pageId)}/aliases?workspaceId=${encodeURIComponent(workspaceId)}`
 
-  const load = useCallback(async () => {
-    try {
-      const body = await apiGet<AliasBody>(base)
-      setAliases(body.aliases)
-      setLimit(body.limit)
-    } catch {
-      setProblem(s.failed)
-    }
-  }, [base, s])
+  const load = useCallback(
+    async (options?: { quiet?: boolean }): Promise<boolean> => {
+      try {
+        const body = await apiGet<AliasBody>(base)
+        setAliases(body.aliases)
+        setLimit(body.limit)
+        return true
+      } catch {
+        if (!options?.quiet) setProblem(s.failed)
+        return false
+      }
+    },
+    [base, s],
+  )
 
   useEffect(() => {
     setNotice(null)
@@ -69,8 +74,7 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
       setNotice(null)
       try {
         await apiSend<{ alias: string }>(base, 'POST', { alias })
-        setNotice(s.added)
-        await load()
+        setNotice((await load({ quiet: true })) ? s.added : `${s.added} ${s.refreshFailed}`)
       } catch (error) {
         const refusal = error as Refusal
         if (refusal.code)
@@ -93,12 +97,11 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
           `${base}&alias=${encodeURIComponent(alias)}`,
           'DELETE',
         )
-        setNotice(
+        const removed =
           body.pendingTargets.length === 0
             ? s.removed
-            : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`,
-        )
-        await load()
+            : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`
+        setNotice((await load({ quiet: true })) ? removed : `${removed} ${s.refreshFailed}`)
       } catch {
         setProblem(s.failed)
       } finally {
