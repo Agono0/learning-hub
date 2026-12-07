@@ -94,6 +94,7 @@ registerLaneCatalogs({
     "cards.browser.total": "{n, plural, one {# card matches} other {# cards match}}",
     "cards.browser.totalFloor": "At least {n, plural, one {# card matches} other {# cards match}}. Narrow the filter to act on all of them.",
     "cards.browser.undo": "Undo",
+    "cards.browser.undo.lastChange": "The last change can still be undone.",
     "cards.browser.undo.refused.not-undoable": "A delete cannot be undone. Restore a backup to get those cards back.",
     "cards.browser.undo.refused.nothing-to-undo": "That change touched no card, so there is nothing to undo.",
     "cards.browser.undo.refused.reviewed-since": "A card here was reviewed after the change, so its new schedule would be lost. Undo refused.",

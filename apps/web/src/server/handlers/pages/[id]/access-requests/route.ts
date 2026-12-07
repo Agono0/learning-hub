@@ -65,7 +65,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       at: Date.now(),
       existing: listAccessRequests({ pageId }),
     })
-    if (!result.ok) conflict(result.key, result.key === 'access.request.note-too-long' ? 400 : 409)
+    if (!result.ok) {
+      conflict(result.key, result.key === 'access.request.note-too-long' ? 400 : 409, result.params)
+    }
     const saved = createAccessRequest({
       id: result.request.id,
       pageId,

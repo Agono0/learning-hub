@@ -129,6 +129,17 @@ describe('a key principal answers capability questions', () => {
     }
   })
 
+  it('refuses a key the export ability, which no scope grants', () => {
+    // `export` is a resource no key may hold at all (ADMIN_ONLY_RESOURCES), so the route that takes
+    // content out of the app asks `content.export`, and nothing in the scope table stands for it:
+    // this fails the day a scope is mapped to it, or the day the catalog loses the name.
+    expect(isCapabilityId('content.export')).toBe(true)
+    expect(scopesGranting('content.export')).toEqual([])
+    for (const info of SCOPE_CATALOG) {
+      expect(hasCapability(key([info.scope]), 'content.export'), info.scope).toBe(false)
+    }
+  })
+
   it('carries the automation, billing, usage and exam capabilities its scopes name', () => {
     expect(capabilitiesForScopes(['automation:write'])).toEqual([
       'automation.read',

@@ -18,6 +18,12 @@ describe('Successive Relearning & Ebbinghaus Savings Engine (Rawson & Dunlosky 2
     expect(calculateEbbinghausSavings(0, 2)).toBe(0)
   })
 
+  it('takes any one measure on both sides, not trials specifically (#5849)', () => {
+    // The API route and the CLI pass seconds of practice, not trials: 600 s relearned in 60 s.
+    expect(calculateEbbinghausSavings(600, 60)).toBe(90)
+    expect(calculateEbbinghausSavings(600, 300)).toBe(50)
+  })
+
   it('computes decelerating forgetting decay lambda over successive waves', () => {
     const l0 = calculateDeceleratedLambda(0)
     const l1 = calculateDeceleratedLambda(1)

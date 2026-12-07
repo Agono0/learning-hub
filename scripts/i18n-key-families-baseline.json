@@ -124,7 +124,7 @@
       "kind": "missing",
       "file": "apps/web/src/components/cards/CardScheduleStudio.tsx",
       "stem": "l6c.cs.err.",
-      "detail": "7 of 8 l6c-card-schedule key(s) under l6c.cs.err. are not in the src-components-cards--l6c-card-schedule subset, e.g. l6c.cs.err.nothing_to_forget, l6c.cs.err.card_is_new, l6c.cs.err.bad_date"
+      "detail": "9 of 10 l6c-card-schedule key(s) under l6c.cs.err. are not in the src-components-cards--l6c-card-schedule subset, e.g. l6c.cs.err.nothing_to_forget, l6c.cs.err.card_is_new, l6c.cs.err.bad_date"
     },
     {
       "id": "missing|apps/web/src/components/CertificatePanel.tsx|l9.cert.err.",
@@ -145,7 +145,7 @@
       "kind": "missing",
       "file": "apps/web/src/components/CourseTeachingSystemPanel.tsx",
       "stem": "tch.",
-      "detail": "13 of 37 tch-teaching key(s) under tch. are not in the src-components--tch-teaching subset, e.g. tch.profile.layer, tch.cleared, tch.heuristic"
+      "detail": "47 of 71 tch-teaching key(s) under tch. are not in the src-components--tch-teaching subset, e.g. tch.profile.layer, tch.system.layer, tch.course.layer"
     },
     {
       "id": "missing|apps/web/src/components/dashboard/systems/blocks.tsx|dash.widget.",
@@ -328,13 +328,6 @@
       "file": "apps/web/src/lib/interference-pair-copy.ts",
       "stem": "interference.kind.",
       "detail": "4 of 4 interference-page key(s) under interference.kind. are not in the src-lib--interference-page subset, e.g. interference.kind.same-cue-different-target, interference.kind.same-target-different-cue, interference.kind.lookalike"
-    },
-    {
-      "id": "missing|apps/web/src/lib/network-policy.ts|privacy.network.blocked.",
-      "kind": "missing",
-      "file": "apps/web/src/lib/network-policy.ts",
-      "stem": "privacy.network.blocked.",
-      "detail": "4 of 4 l5-security-vault key(s) under privacy.network.blocked. are not in the src-lib--l5-security-vault subset, e.g. privacy.network.blocked.ai, privacy.network.blocked.previews, privacy.network.blocked.media"
     },
     {
       "id": "missing|apps/web/src/lib/permission-copy.ts|permission.",

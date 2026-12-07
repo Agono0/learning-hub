@@ -583,7 +583,7 @@ export default function DecksPage() {
             disabled={!newDeckName.trim() || createDeck.isPending}
             onClick={() => createDeck.mutate()}
           >
-            Create
+            {t('l7.decks.create')}
           </Button>
         </div>
         {/* Deck chips cascade in (40ms steps, capped <300ms); StaggerItem is
@@ -601,7 +601,7 @@ export default function DecksPage() {
                 : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
+            <Layers className="h-3.5 w-3.5" aria-hidden /> {t('l7.decks.allDecks')}
           </button>
           {(decks.data?.decks ?? []).map((d, deckIdx) => (
             <MotionItem
@@ -627,12 +627,16 @@ export default function DecksPage() {
                   />
                 ) : null}
                 {d.emoji} {deckLabel(d.name)}
-                <span className="ms-2 text-xs text-tertiary">
-                  <bdi dir="ltr">
-                    {d.due}/{d.total}
-                  </bdi>{' '}
-                  due
-                </span>
+                {/* A deck whose counts have not arrived has nothing to say here; the row showed
+                    "/ due" until the numbers landed. */}
+                {typeof d.due === 'number' && typeof d.total === 'number' ? (
+                  <span className="ms-2 text-xs text-tertiary">
+                    <bdi dir="ltr">
+                      {d.due}/{d.total}
+                    </bdi>{' '}
+                    {t('l7.decks.due')}
+                  </span>
+                ) : null}
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {formatAppPercent(d.desiredRetention)}

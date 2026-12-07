@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { LayoutTemplate, Plus, Trash2 } from 'lucide-react'
+import { Eye, LayoutTemplate, Plus, Trash2 } from 'lucide-react'
 import {
   STARTERS,
   createStarter,
@@ -111,6 +111,12 @@ export function TemplateStudio() {
     existingId: string | null
   } | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  /**
+   * Whether the draft about to open opens in preview mode. A reader can look at a draft the way it
+   * renders before touching it, which is the difference between opening the editor's most powerful
+   * surface cold and opening it having seen the result (#2584).
+   */
+  const [openInPreview, setOpenInPreview] = useState(false)
   /** The learner's choice per deck or plan the pending release names (VTB-420). */
   const [mapping, setMapping] = useState<ContentMapping>({})
   const [deckOptions, setDeckOptions] = useState<DeckOption[]>([])
@@ -455,8 +461,9 @@ export function TemplateStudio() {
         {notices}
         {installSheet}
         <TemplateEditor
-          key={open.id}
+          key={`${open.id}:${openInPreview ? 'preview' : 'edit'}`}
           doc={open.doc}
+          initialPreview={openInPreview}
           releases={open.releases}
           onRelease={onRelease}
           onReleaseUpdate={onReleaseUpdate}
@@ -522,7 +529,10 @@ export function TemplateStudio() {
                 <button
                   type="button"
                   className="min-w-0 flex-1 text-start"
-                  onClick={() => setOpenId(d.id)}
+                  onClick={() => {
+                    setOpenInPreview(false)
+                    setOpenId(d.id)
+                  }}
                 >
                   <div dir="auto" className="truncate font-medium">
                     {d.doc.title}
@@ -531,6 +541,15 @@ export function TemplateStudio() {
                     {t('template.studio.updated', { when: fmt(d.updatedAt) })}
                   </div>
                 </button>
+                <IconButton
+                  label={t('template.canvas.previewToggle')}
+                  onClick={() => {
+                    setOpenInPreview(true)
+                    setOpenId(d.id)
+                  }}
+                >
+                  <Eye className="h-4 w-4" />
+                </IconButton>
                 <IconButton
                   label={t('template.studio.delete')}
                   onClick={() =>

@@ -12,7 +12,7 @@ registerLaneCatalogs({
   "s4-english-leftovers": {
     "s4.el.failure.problemCode": "Problem code: {code}",
     "s4.el.failure.recovery.conflict": "Refresh to see the newest version, then make your change again.",
-    "s4.el.failure.recovery.not_found": "Try again in a moment.",
+    "s4.el.failure.recovery.not_found": "Go back and refresh the list. If it keeps happening, the item may have been removed.",
     "s4.el.failure.recovery.offline": "Showing what was already loaded. Reconnect and retry — nothing was lost.",
     "s4.el.failure.recovery.rate_limited": "Wait a moment, then try again. It will retry by itself after the pause.",
     "s4.el.failure.recovery.server": "Wait a moment and try again. If it keeps failing, try again in a few minutes.",

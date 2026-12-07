@@ -48,6 +48,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
@@ -253,10 +255,10 @@ export function DualCodingStudio({
   // Copy FSRS JSON
   const handleCopyCards = async () => {
     hapticMedium()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
       return
     }
     setCopyStatus(t('studios.dual.action_0'))

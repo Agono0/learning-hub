@@ -16,7 +16,7 @@ export const cardTools: RegisteredTool[] = [
       deckName: z.string().default('Inbox'),
     },
     ({ text, deckName }) => {
-      const deck = findOrCreateDeck(deckName)
+      const deck = findOrCreateDeck({ workspaceId: null }, deckName)
       const { cardIds, skipped } = createBasicCards(deck.id, text, { source: 'mcp' })
       return json({ ok: true, deckId: deck.id, created: cardIds.length, skipped, cardIds })
     },

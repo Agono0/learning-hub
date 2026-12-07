@@ -181,6 +181,7 @@ export interface ConfirmImportResult {
  * create it twice (IPT-004 rule 9).
  */
 export function confirmImportJob(
+  scope: { readonly workspaceId: string | null },
   id: number,
   input: {
     fingerprint: string
@@ -190,6 +191,11 @@ export function confirmImportJob(
   opts: { db?: LearningHubDB; nowIso?: string } = {},
 ): ConfirmImportResult {
   const db = opts.db ?? getDb()
+  if (scope === undefined || scope === null)
+    throw new Error(
+      "confirmImportJob: a write needs a scope and the caller passed none (MIG-002, #2421). Pass { workspaceId } - null means the install's own content.",
+    )
+  const workspaceId = scope.workspaceId ?? null
   const now = opts.nowIso ?? new Date().toISOString()
   const job = getImportJob(id, { db })
   if (!job) throw new ValidationError(`import job ${id} not found`)
@@ -252,6 +258,7 @@ export function confirmImportJob(
       const [inserted] = tx
         .insert(notes)
         .values({
+          workspaceId,
           title,
           content: note.content,
           fields,
@@ -277,6 +284,7 @@ export function confirmImportJob(
         tx.insert(noteBullets)
           .values(
             parsedBullets.map((bullet) => ({
+              workspaceId,
               noteId,
               content: bullet.content,
               position: bullet.position,
@@ -348,6 +356,7 @@ export function confirmImportJob(
         tx.insert(noteBullets)
           .values(
             parsedBullets.map((bullet) => ({
+              workspaceId,
               noteId: existingNote.id,
               content: bullet.content,
               position: bullet.position,
@@ -379,7 +388,9 @@ export function confirmImportJob(
           .limit(1)
           .get()
         if (existingLink) continue
-        tx.insert(noteLinks).values({ fromNoteId: fromId, toNoteId: toId, type: 'related' }).run()
+        tx.insert(noteLinks)
+          .values({ workspaceId, fromNoteId: fromId, toNoteId: toId, type: 'related' })
+          .run()
         links += 1
       }
     }

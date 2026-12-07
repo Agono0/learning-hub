@@ -41,6 +41,7 @@ import {
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultHistoryPanel } from './VaultHistoryPanel'
@@ -59,7 +60,10 @@ let secretClipboard: SecretClipboard | null = null
 function getSecretClipboard(): SecretClipboard {
   if (!secretClipboard) {
     secretClipboard = new SecretClipboard({
-      write: (text) => navigator.clipboard.writeText(text),
+      write: (text) =>
+        writeClipboardText(text).then((ok) => {
+          if (!ok) throw new Error()
+        }),
       read: () => navigator.clipboard.readText(),
       sensitiveMarker: false,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),

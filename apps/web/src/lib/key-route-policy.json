@@ -3,1952 +3,1343 @@
   "counts": {
     "routes": 1089,
     "methods": 1740,
-    "refuse": 4,
+    "refuse": 1,
     "public": 1,
-    "scopes": 297,
-    "seat": 89,
-    "capability": 1218,
+    "scopes": 299,
+    "seat": 85,
+    "capability": 1223,
     "none": 131
   },
   "bounds": {
     "POST /api/ai/ask": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/assignments/[id]/submissions": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/assignments/[id]/submissions": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/audit": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/backup/due": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/backup/health": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/backup/health": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/backup/restore-plan": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/backup/run": {
       "need": "settings.workspace",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/backup/run": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/backup/schedule": {
       "need": "settings.workspace",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/backup/schedule": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/backup/workspace": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/backup/workspace": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/blocks/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/bookmarks/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/bookmarks/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/bookmarks/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/bookmarks/groups/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/bookmarks/groups": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/bookmarks": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/bookmarks": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/collections/[id]/cleanup": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/collections/[id]/items": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PATCH /api/collections/[id]/items": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/collections/[id]/items": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/collections/[id]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PATCH /api/collections/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/collections/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/collections/[id]/share": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/collections/[id]/share": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/collections/[id]/share": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/collections": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/collections": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/comments/[id]/hide": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "DELETE /api/comments/[id]/hide": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "GET /api/comments/[id]/reactions": {
       "need": "content.comment",
       "write": false,
-      "keyNeeds": [
-        "content.comment"
-      ]
+      "keyNeeds": ["content.comment"]
     },
     "POST /api/comments/[id]/reactions": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "POST /api/comments/[id]/report": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "DELETE /api/comments/[id]": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "POST /api/comments/inbox/read": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/comments/inbox": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "DELETE /api/graph/filters/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/graph/filters": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/graph/filters": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/graph/history/at": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/graph/history/clusters": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/graph/history/stats": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/graph/local": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/graph/presets/[id]/copy": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/graph/presets/[id]/default": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/graph/presets/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/graph/presets/[id]": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/graph/presets/[id]/scope": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/graph/presets": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/graph/presets": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/graph/query": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/home/landing": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/home/layout": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/home/layout": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/home/note": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PUT /api/home/note": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/home/note": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/home": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/link-index/diagnostics": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/link-index/diagnostics": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/links/ambiguous/resolve": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/links/ambiguous": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/backlinks": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/common": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/counts": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/health": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/query": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/stats": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/links/stats/vault": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/mentions/ignore": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/note-properties/[id]": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/note-properties/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PATCH /api/note-properties/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/note-properties/[id]": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "GET /api/note-properties": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/note-properties": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/note-properties": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "GET /api/note-search": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/note-tags": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/note-tags": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PATCH /api/note-tags": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/note-templates/[id]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/note-templates/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/note-templates": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/note-templates": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/notifications/digest/due": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/notifications/digest": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/notifications/digest": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/notifications/digest/settings": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/notifications/digest/settings": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/notifications/prefs": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/notifications/prefs": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/pages/[id]/access-requests/[requestId]/decide": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/access-requests": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/access-requests": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/aliases": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/aliases": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/aliases": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/anchors": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/apply-template": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/archive": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/audit": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/[id]/blocks": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/blocks": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PATCH /api/pages/[id]/blocks": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/changes": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/changes": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/comments": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/comments": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "POST /api/pages/[id]/copy": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/duplicate": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/external-links": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/external-links": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PUT /api/pages/[id]/freshness": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/grants": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/grants": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/pages/[id]/grants": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/pages/[id]/grants": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/graph": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/guests/[guestId]/resend": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/pages/[id]/guests/[guestId]": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/guests": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/guests": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/heading-anchors": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/heading-anchors": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/history/[version]/export": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/history/[version]/pin": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/history/[version]/pin": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/history/[version]/restore": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/history/[version]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/[id]/history/company": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/[id]/history/diff": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/history/repair": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/history/retention": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/history/retention": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/history": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/link-access/revoke": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/link-access": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/link-access": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/link-annotations": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PATCH /api/pages/[id]/link-annotations": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/links": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/mentions/link-all": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/mentions": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/mentions": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/mentions/scan": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/move": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/peer-reviews": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/peer-reviews": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/permissions": {
       "need": "sharing.invite",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/permissions": {
       "need": "sharing.invite",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/preview": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/[id]/publish": {
       "need": "sharing.publish",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/publish": {
       "need": "sharing.publish",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "PATCH /api/pages/[id]/publish": {
       "need": "sharing.publish",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/pages/[id]/publish": {
       "need": "sharing.publish",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/related/hidden": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/related/hidden": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/related/hidden": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/related": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/[id]/relations-view": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/relations": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/relations": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/renew": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/restore": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/reviews/[reviewId]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/reviews/[reviewId]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/reviews": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PATCH /api/pages/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "POST /api/pages/[id]/seen": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/[id]/slug": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/pages/[id]/slug": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/pages/[id]/status": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/suggestions/[suggestionId]/accept": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/suggestions/[suggestionId]/reject": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/suggestions": {
       "need": "content.comment",
       "write": false,
-      "keyNeeds": [
-        "content.comment"
-      ]
+      "keyNeeds": ["content.comment"]
     },
     "POST /api/pages/[id]/suggestions": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "GET /api/pages/[id]/surgery": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/surgery": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/[id]/threads/[threadId]/reopen": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "POST /api/pages/[id]/threads": {
       "need": "content.comment",
       "write": true,
-      "keyNeeds": [
-        "content.comment",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.comment", "content.edit"]
     },
     "GET /api/pages/[id]/unread": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/[id]/verify": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/pages/[id]/verify": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/[id]/workflow": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/bulk": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/daily": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/daily": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/daily/template": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/pages/daily/template": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/graph/bridges": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/broken-links": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/common": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/graph/common": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/graph/export": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/insights": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/metrics": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/orphans": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/pairs": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/path": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/graph/syntheses": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/pages/graph/syntheses": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/human-id": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/pages/human-id": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/learning-path/bottlenecks": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/learning-path": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/learning-path": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/new-settings": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/pages/new-settings": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/outdated": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/reviews": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/pages/slugs": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/pages/statuses": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/pages/statuses": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/pages/trash": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/pages/trash": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "DELETE /api/pages/trash": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "GET /api/periodic-notes": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/periodic-notes": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/periodic-notes": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/periodic-notes/template": {
       "need": "content.edit",
       "write": false,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PUT /api/periodic-notes/template": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/resurface/notes": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/resurface/notes": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "PATCH /api/reviews/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/reviews/approvals": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/reviews/approvals": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/reviews": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/reviews": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/reviews/rules": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/reviews/rules": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/settings/history": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PUT /api/settings/history": {
       "need": "settings.workspace",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "POST /api/share/bulk": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/submissions/[id]/withdraw": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "GET /api/templates/pack/export": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/templates/pack/import": {
       "need": "content.create",
       "write": true,
-      "keyNeeds": [
-        "content.create",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.create", "content.edit"]
     },
     "DELETE /api/templates/pack/import": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "GET /api/templates": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/templates": {
       "need": "content.read",
       "write": true,
-      "keyNeeds": [
-        "content.read",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.read", "content.edit"]
     },
     "DELETE /api/templates": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "GET /api/vault/canvases/[id]/export": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/vault/canvases/[id]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PATCH /api/vault/canvases/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/vault/canvases/[id]": {
       "need": "content.delete",
       "write": true,
-      "keyNeeds": [
-        "content.delete",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.delete", "content.edit"]
     },
     "POST /api/vault/canvases/import": {
       "need": "content.create",
       "write": true,
-      "keyNeeds": [
-        "content.create",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.create", "content.edit"]
     },
     "GET /api/vault/canvases": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/vault/canvases": {
       "need": "content.create",
       "write": true,
-      "keyNeeds": [
-        "content.create",
-        "content.edit"
-      ]
+      "keyNeeds": ["content.create", "content.edit"]
     },
     "GET /api/vault/export": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "GET /api/vault/files/[id]": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "PATCH /api/vault/files/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/vault/files/[id]": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "GET /api/vault/files": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     },
     "POST /api/vault/files": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "POST /api/vault/import": {
       "need": "content.edit",
       "write": true,
-      "keyNeeds": [
-        "content.edit"
-      ]
+      "keyNeeds": ["content.edit"]
     },
     "DELETE /api/vault/runs/[id]": {
       "need": null,
@@ -1958,9 +1349,7 @@
     "GET /api/vault/runs": {
       "need": "content.read",
       "write": false,
-      "keyNeeds": [
-        "content.read"
-      ]
+      "keyNeeds": ["content.read"]
     }
   },
   "routes": {
@@ -3249,7 +2638,7 @@
     },
     "/api/designs": {
       "GET": "capability:content.read",
-      "POST": "refuse"
+      "POST": "capability:content.create"
     },
     "/api/devices/pairing/relay": {
       "POST": "capability"
@@ -3473,7 +2862,7 @@
       "POST": "none"
     },
     "/api/f/[publicId]/submit": {
-      "POST": "seat:key-pin-check"
+      "POST": "refuse"
     },
     "/api/f/[publicId]/upload": {
       "POST": "none"
@@ -3948,7 +3337,7 @@
     },
     "/api/me": {
       "GET": "seat:requireWorkspaceMember",
-      "PATCH": "seat:requireWorkspaceMember"
+      "PATCH": "scopes:requireSessionOnly"
     },
     "/api/me/workspaces": {
       "GET": "capability:content.read"
@@ -4708,8 +4097,8 @@
       "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/pages/[page]/order": {
-      "GET": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/pages": {
       "GET": "capability:content.read",
@@ -5043,7 +4432,7 @@
       "POST": "capability:settings.write"
     },
     "/api/share-channels": {
-      "POST": "refuse"
+      "POST": "capability:content.read"
     },
     "/api/share/[token]": {
       "GET": "none"
@@ -5764,7 +5153,7 @@
     },
     "/api/workspaces/[id]/me": {
       "GET": "seat:requireWorkspaceMember",
-      "PATCH": "seat:requireWorkspaceMember"
+      "PATCH": "scopes:requireSessionOnly"
     },
     "/api/workspaces/[id]": {
       "POST": "capability:settings.workspace",
@@ -5819,7 +5208,7 @@
       "POST": "capability:settings.workspace"
     },
     "/api/workspaces/session-summary/end": {
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "capability:session.manage"
     },
     "/api/workspaces/session-summary": {
       "GET": "seat:requireWorkspaceMember"

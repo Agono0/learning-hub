@@ -17,10 +17,10 @@ import {
   calculatePIMetrics,
   generatePIFSRSCards,
   getCanonicalConcepTestSuites,
-  getConcepTestSuiteById,
 } from '@learning-hub/core/peer-instruction'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const PIActionSchema = z.object({
   action: z
@@ -49,7 +49,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, PIActionSchema)
-  const suite = getConcepTestSuiteById(body.suiteId) || getCanonicalConcepTestSuites()[0]
+  const suite = canonicalOr404(getCanonicalConcepTestSuites(), body.suiteId, 'concep test suite')
 
   if (body.action === 'get_dialogue') {
     return Response.json({

@@ -56,6 +56,12 @@ const SOURCES: Source[] = ROOTS.flatMap((root) => sources(root, join(here, '..')
  * `gate` is the handler that asks for the proof, relative to the web app, and `names` is the token
  * that names the action inside it. `null` means no route asks for that action yet, which is a
  * decision too: it says the action is in the catalog and nothing enforces it.
+ *
+ * The five money actions are `null` since #3127: step-up came out of 0.1 because nothing in this
+ * tree can verify a credential, so a gate in front of a money write could only ever refuse it. The
+ * writes ship on their capability checks instead (`resolveBillingWorkspace`'s seat and owner role,
+ * `requireKeyHolds(principal, 'billing.manage')`, `confirmed`, and the audit row). They come back
+ * to this table in the same change that brings the gate back, which needs a verifier.
  */
 const DECISIONS: Record<StepUpAction, { gate: string; names: string } | null> = {
   'sign-in.change': null,
@@ -64,11 +70,13 @@ const DECISIONS: Record<StepUpAction, { gate: string; names: string } | null> = 
   'data.export': null,
   'ownership.transfer': null,
   'token.write': null,
-  'billing.settle': { gate: 'src/server/handlers/billing/settlements/route.ts', names: 'MONEY_STEP_UP.settle' },
-  'billing.reverse': { gate: 'src/server/handlers/billing/settlements/route.ts', names: 'MONEY_STEP_UP.reverse' },
-  'billing.void': { gate: 'src/server/handlers/billing/records/route.ts', names: 'MONEY_STEP_UP.void' },
-  'billing.correct': { gate: 'src/server/handlers/billing/records/route.ts', names: 'MONEY_STEP_UP.correct' },
-  'billing.subscription': { gate: 'src/server/handlers/billing/subscription/route.ts', names: 'MONEY_STEP_UP.subscription' },
+  // Money state, unmounted for 0.1 (#3127). The catalog keeps the five names, per action, because a
+  // proof for a settlement must never authorize a void when the gate returns.
+  'billing.settle': null,
+  'billing.reverse': null,
+  'billing.void': null,
+  'billing.correct': null,
+  'billing.subscription': null,
 }
 
 describe('PRM-351 every step-up action has a gate or a stated reason it has none', () => {

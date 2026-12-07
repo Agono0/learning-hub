@@ -23,8 +23,5 @@ registerLaneCatalogs({
     "bil-integrity.seller.save": "Save the seller block",
     "bil-integrity.seller.saved": "The seller block was saved.",
     "bil-integrity.seller.title": "The seller block",
-    "bil-integrity.settle.proof.body": "Marking an invoice settled, or removing the mark, changes what the invoice says about money, so it needs a fresh proof for this action alone. A proof stands for five minutes.",
-    "bil-integrity.settle.proof.needed": "Nothing was recorded: this action needs a fresh proof.",
-    "bil-integrity.settle.proof.title": "Prove it is you before this is recorded",
   },
 })

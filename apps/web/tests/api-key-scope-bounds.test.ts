@@ -218,7 +218,10 @@ describe('a page:read key cannot read a workspace log through its owner seat', (
         asKey(pageKey, path, { method, body: method === 'GET' ? undefined : {} }),
       )
       expect(res.status, name).toBe(403)
-      expect(await code(res), name).toBe('key_route_ungated')
+      // The route refuses the key, and which refusal depends on where the check is written: a
+      // helper that reads the key's authority names the missing capability, and a route that reads
+      // nothing is refused at the end of the request by `withRoute` (#5718).
+      expect(['capability_missing', 'key_route_ungated'], name).toContain(await code(res))
     }
   })
 

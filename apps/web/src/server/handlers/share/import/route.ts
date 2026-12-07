@@ -162,7 +162,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const report = importCurriculum(parsed.course)
+  const report = importCurriculum({ workspaceId: null }, parsed.course)
   return Response.json({
     ok: true,
     type: 'course',

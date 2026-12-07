@@ -1432,7 +1432,7 @@ export function installStarterPack(
     const slugSet = new Set(requestedSlugs)
     for (const course of available) {
       if (slugSet.has(course.slug)) {
-        importedCourses.push(importCurriculum(course, conn))
+        importedCourses.push(importCurriculum({ workspaceId: null }, course, conn))
       }
     }
   }

@@ -129,12 +129,18 @@ export function removeShare(
 
 /** Studying a group deck creates the member's own deck with a credit line. */
 export function studySharedDeck(
+  scope: { readonly workspaceId: string | null },
   shareId: string,
   alias: string,
   now: number,
   database?: LearningHubDB,
 ) {
   const db = database ?? getDb()
+  if (scope === undefined || scope === null)
+    throw new Error(
+      "studySharedDeck: a write needs a scope and the caller passed none (MIG-002, #2421). Pass { workspaceId } - null means the install's own content.",
+    )
+  const workspaceId = scope.workspaceId ?? null
   const s = db.select().from(sharedDecks).where(eq(sharedDecks.id, shareId)).get()
   if (!s || s.removedAt !== null || !ctxFor(s.guildId, alias, db)) return null
   const have = db
@@ -147,6 +153,7 @@ export function studySharedDeck(
     const [deck] = tx
       .insert(decks)
       .values({
+        workspaceId,
         name: `${s.title} (from ${s.ownerAlias})`,
         description: `Shared by ${s.ownerAlias}`,
       })
@@ -156,6 +163,7 @@ export function studySharedDeck(
     for (const c of s.snapshot) {
       tx.insert(cards)
         .values({
+          workspaceId,
           deckId: deck!.id,
           type: 'basic',
           content: { basic: { front: c.front, back: c.back } },

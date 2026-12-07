@@ -133,6 +133,11 @@ export function createCardsFromHighlights(
   if (!deck) return null
   const due = (opts.now ?? new Date()).toISOString()
   return withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     const out: CreateHighlightCardsResult = { created: [], skippedLinked: [], skippedInvalid: [] }
     const seen = new Set<number>()
     for (const it of items) {
@@ -158,6 +163,7 @@ export function createCardsFromHighlights(
         .insert(cards)
         .values({
           deckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: 'basic',
           content: { basic: { front, back } },
           due,

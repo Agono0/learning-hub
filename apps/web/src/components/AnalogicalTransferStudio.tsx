@@ -40,6 +40,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -180,11 +182,10 @@ export function AnalogicalTransferStudio({
   // Copy FSRS cards
   const handleCopyCards = async () => {
     hapticMedium()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    } catch {
-      // A refused clipboard makes no copy, and this studio has no words for that, so it claims
-      // nothing: the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
       return
     }
     setCopyStatus('Copied Analogical FSRS JSON to clipboard!')

@@ -208,6 +208,8 @@ export const en: Record<string, string> = {
   'l7.decks.fsrsPresetTitle': 'Deck FSRS-6 preset',
   'l7.decks.globalDefault': 'Global default',
   'l7.decks.allDecks': 'All decks',
+  'l7.decks.create': 'Create',
+  'l7.decks.due': 'due',
   'l7.decks.tagFilter': 'tag filter (comma-sep)',
   'l7.decks.state': 'State',
   'l7.decks.state.any': 'any state',

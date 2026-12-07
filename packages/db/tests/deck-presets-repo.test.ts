@@ -75,27 +75,27 @@ describe('a preset a learner names', () => {
 
 describe('what a deck schedules by', () => {
   it('uses its own columns when it points at no preset', () => {
-    const deck = findOrCreateDeck('Own options deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Own options deck', { db })
     expect(deck.presetId ?? null).toBeNull()
     const own = effectiveDeckOptions(deck, db)
     expect(own).toEqual(deckOwnOptions(deck))
   })
 
   it('uses the preset once the deck is pointed at one, not a copy of its values', () => {
-    const deck = findOrCreateDeck('Following deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Following deck', { db })
     const preset = createDeckPreset('Followed', OPTIONS, db)
     attachDeckToPreset(deck.id, preset.id, db)
-    const attached = findOrCreateDeck('Following deck', { db })
+    const attached = findOrCreateDeck({ workspaceId: null }, 'Following deck', { db })
     expect(attached.presetId).toBe(preset.id)
     expect(effectiveDeckOptions(attached, db)).toEqual(OPTIONS)
   })
 
   it('goes back to its own columns when the preset is cleared', () => {
-    const deck = findOrCreateDeck('Detached deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Detached deck', { db })
     const preset = createDeckPreset('Temporary', OPTIONS, db)
     attachDeckToPreset(deck.id, preset.id, db)
     attachDeckToPreset(deck.id, null, db)
-    const detached = findOrCreateDeck('Detached deck', { db })
+    const detached = findOrCreateDeck({ workspaceId: null }, 'Detached deck', { db })
     expect(detached.presetId ?? null).toBeNull()
     expect(effectiveDeckOptions(detached, db)).toEqual(deckOwnOptions(detached))
   })
@@ -103,7 +103,7 @@ describe('what a deck schedules by', () => {
 
 describe('a deck row with missing values', () => {
   it('answers the shipped defaults rather than null', () => {
-    const deck = findOrCreateDeck('Defaults deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Defaults deck', { db })
     const own = deckOwnOptions(deck)
     expect(typeof own.newCardsIgnoreReviewCap).toBe('boolean')
     expect(own.siblingHoldDays).toBeGreaterThanOrEqual(0)

@@ -9,6 +9,11 @@
  */
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { invisibleFamilyTemplates } from './lib/i18n-key-families.mjs'
 
 /** The catalog the gate would be backed by, small enough to reason about. */
@@ -74,5 +79,32 @@ describe('invisibleFamilyTemplates', () => {
       'const value = t(key)',
     ].join('\n')
     assert.deepEqual(invisibleFamilyTemplates(text, hasKeysUnder), [])
+  })
+})
+
+/**
+ * The gate's own exit path. A baseline entry the tree no longer produces is allowance a real finding
+ * can spend without the gate noticing, so it fails rather than printing a line under a green board.
+ * The baseline path is overridden so this case does not depend on the committed baseline's contents.
+ */
+describe('the gate on a baseline with an entry that cannot fire', () => {
+  it('exits 1 and names the entry', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'key-families-gone-'))
+    const baseline = join(dir, 'baseline.json')
+    writeFileSync(
+      baseline,
+      JSON.stringify({
+        entries: [{ id: 'missing|apps/web/src/lib/no-such-file.ts|no.such.family.', why: 'gone' }],
+        measuredAt: '2026-12-07',
+      }),
+    )
+    const gate = join(dirname(fileURLToPath(import.meta.url)), 'check-i18n-key-families.mjs')
+    const res = spawnSync(process.execPath, ['--import', 'tsx', gate], {
+      env: { ...process.env, KEY_FAMILIES_BASELINE: baseline },
+      encoding: 'utf8',
+    })
+    assert.equal(res.status, 1, res.stderr)
+    assert.match(res.stderr, /1 baselined entr\(ies\) are gone/)
+    assert.match(res.stderr, /GONE {2}missing\|/)
   })
 })

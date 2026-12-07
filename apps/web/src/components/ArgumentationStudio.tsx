@@ -124,9 +124,13 @@ export function ArgumentationStudio() {
   }, [currentDebate, selectedClaimId])
 
   // Handle Debate Switch
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleDebateChange = (newDebateId: string) => {
+    const newDebate = debates.find((d) => d.id === newDebateId)
+    if (!newDebate) return
     setSelectedDebateId(newDebateId)
-    const newDebate = debates.find((d) => d.id === newDebateId) ?? debates[0]!
     const next = startStateFor(newDebate)
     setSelectedClaimId(next.selectedClaimId)
     setClaimStatement(next.claimStatement)

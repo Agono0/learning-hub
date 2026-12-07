@@ -47,3 +47,30 @@ test('the gate runs under plain node, not only under tsx (#5185)', () => {
   assert.doesNotMatch(out, /ERR_MODULE_NOT_FOUND/, out)
   assert.match(out, /touch targets/)
 })
+
+test('IconButton is credited for its own coarse sizing only when the call site leaves it alone', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-iconbutton-'))
+  // Padding only: the primitive's own [@media(pointer:coarse)]:h-11 w-11 is what makes this 44px,
+  // so a finding here would put a permanent baseline row on a control that is already compliant.
+  writeFileSync(
+    join(dir, 'bare.tsx'),
+    'export const A = () => <IconButton label="x" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A size prop: the primitive emits no coarse classes for lg, so the call site has to prove itself.
+  writeFileSync(
+    join(dir, 'lg.tsx'),
+    'export const B = () => <IconButton label="x" size="lg" className="p-1.5"><ArrowUp className="h-3 w-3" /></IconButton>\n',
+  )
+  // A box pinned at the call site: the primitive's coarse classes cannot be credited either.
+  writeFileSync(
+    join(dir, 'pinned.tsx'),
+    'export const C = () => <IconButton label="x" className="h-6 w-6">x</IconButton>\n',
+  )
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found)
+      .map((path) => path.split('/').pop())
+      .sort(),
+    ['lg.tsx', 'pinned.tsx'],
+  )
+})

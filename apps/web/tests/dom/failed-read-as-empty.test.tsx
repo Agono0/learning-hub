@@ -93,17 +93,32 @@ function mount(ui: React.ReactElement) {
 }
 
 describe('a failed read is not an empty answer', () => {
+  // The fourth column is where that surface marks itself. Three of these fail through the shared
+  // component. The reading library has its own block since a0984ff01 (5972): the catalog carries
+  // this state's words and its own action, and the generic component dropped the action, so the
+  // panel stopped using it (#5152). Same requirement - name the failure, offer the read again -
+  // marked in its own place.
   it.each([
-    ['exam dates', '/api/exam-dates', <ExamDatesStudio key="e" />],
-    ['the widget preview', '/api/dashboard', <WidgetSettingsPanel key="w" />],
-    ['the tutor pause', '/api/social/tutor-attendance', <TutorStatementsNote key="t" />],
-    ['the reading library', '/api/reading', <ReadingWelcome key="r" />],
-  ])('%s says the read failed, and offers it again', async (_name, path, ui) => {
+    ['exam dates', '/api/exam-dates', <ExamDatesStudio key="e" />, 'localized-load-failure'],
+    [
+      'the widget preview',
+      '/api/dashboard',
+      <WidgetSettingsPanel key="w" />,
+      'localized-load-failure',
+    ],
+    [
+      'the tutor pause',
+      '/api/social/tutor-attendance',
+      <TutorStatementsNote key="t" />,
+      'localized-load-failure',
+    ],
+    ['the reading library', '/api/reading', <ReadingWelcome key="r" />, 'welcome-library-failed'],
+  ])('%s says the read failed, and offers it again', async (_name, path, ui, testId) => {
     fails = (p) => p === path
     mount(ui)
-    const failure = await screen.findByTestId('localized-load-failure')
+    const failure = await screen.findByTestId(testId)
     expect(failure.textContent ?? '').not.toContain('boom')
-    expect(within(screen.getByTestId('localized-load-failure')).getByRole('button')).toBeTruthy()
+    expect(within(screen.getByTestId(testId)).getByRole('button')).toBeTruthy()
   })
 
   it('the quick switcher says the read failed instead of finding nothing', async () => {
