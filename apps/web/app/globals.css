@@ -1377,6 +1377,14 @@ html.theme-e-ink .panel {
   filter: blur(72px) saturate(1.35);
   opacity: 0.88;
 }
+/* The field moves only where a person is pointing with a mouse. It is a fixed, viewport-sized
+   layer, and every glass pane above it re-samples it on every frame it changes: on a phone the
+   drift buys nothing a thumb can see and costs the page frames. Measured on the dashboard at
+   390x844, DPR 3, 6x CPU throttle, idle and touch-scrolling (apps/web/render-preview/
+   dashboard-shell.html with this field mounted): the three washes drifting held 7.6 fps idle /
+   7.5 fps scrolling, the same field still held 60 fps / 51 fps. The still field is the same
+   picture: same washes, colours, blur and grain, and the pointer pool still follows the pointer. */
+
 .glass-field__wash--1 {
   width: 46vmax;
   height: 46vmax;
@@ -1388,7 +1396,6 @@ html.theme-e-ink .panel {
     color-mix(in oklab, var(--aura-1) 34%, transparent) 52%,
     transparent 74%
   );
-  animation: glass-field-drift-1 46s ease-in-out infinite alternate;
 }
 .glass-field__wash--2 {
   width: 40vmax;
@@ -1402,7 +1409,8 @@ html.theme-e-ink .panel {
     transparent 76%
   );
   opacity: 0.74;
-  animation: glass-field-drift-2 61s ease-in-out infinite alternate;
+  /* The still frame the drift started from: the second wash began 4% larger. */
+  transform: scale(1.04);
 }
 .glass-field__wash--3 {
   width: 30vmax;
@@ -1416,7 +1424,6 @@ html.theme-e-ink .panel {
     transparent 78%
   );
   opacity: 0.58;
-  animation: glass-field-drift-3 74s ease-in-out infinite alternate;
 }
 /* The pointer pool: one soft light, eased in the component. It is the layer that makes the glass
    answer the pointer, because it is what moves underneath the pane. */
@@ -1453,22 +1460,6 @@ html.theme-e-ink .panel {
     transform: translate3d(6vmax, 4vmax, 0) scale(1.08);
   }
 }
-@keyframes glass-field-drift-2 {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.04);
-  }
-  to {
-    transform: translate3d(-7vmax, -5vmax, 0) scale(1);
-  }
-}
-@keyframes glass-field-drift-3 {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3vmax, -6vmax, 0) scale(1.1);
-  }
-}
 /* Dark mode: the same field at lower strength. The pane's body tint is white (the library's
    `tint`), so over a bright patch of the field light text loses contrast faster than it does in
    light mode. Measured on /access: at full strength the faint body text dropped to 2.6:1 over the
@@ -1488,6 +1479,13 @@ html.dark .glass-field__pool {
 }
 /* Reduced motion: the drift stops and the component never attaches the pointer listener, so the
    field is one still wash in its default position. Nothing else changes. */
+/* The drift, for a fine pointer only: the one place the field's motion is a desktop nicety
+   instead of a per-frame cost on a phone. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .glass-field__wash--1 {
+    animation: glass-field-drift-1 46s ease-in-out infinite alternate;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .glass-field__wash {
     animation: none;
