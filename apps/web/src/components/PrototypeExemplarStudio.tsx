@@ -1021,7 +1021,7 @@ export function CategorizationDiagnosticsPanel({
                     band: fuzzinessBandLabel(t, row.fuzzinessBand),
                     predicted: row.predictedRatingRosch,
                   })}
-                  {row.learnerRating === null
+                  {row.learnerRating === null || row.ratingGap === null
                     ? t('s4m.categorization.diag.notRated')
                     : t('s4m.categorization.diag.youRated', {
                         rating: row.learnerRating,
