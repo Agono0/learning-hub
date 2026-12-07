@@ -1296,7 +1296,7 @@ export const en: Record<string, string> = {
   's4m.threshold.24': 'Connected Competencies:',
   's4m.threshold.25': 'Pedagogical Diagnostic Notes:',
   's4m.threshold.26': 'Mean drift of the confidence-to-performance gap across',
-  's4m.threshold.27': 'attempts. Settled at zero, turbulent at one.',
+  's4m.threshold.27': 'attempts. 0.00 is settled, 1.00 is turbulent.',
   's4m.threshold.28': 'Mastering this single portal unblocks comprehension across the following advanced curriculum domains:',
   's4m.threshold.29': 'Novices survive standard exams by mimicking textbook formulas. Altering the boundary conditions exposes whether their understanding is ritualized or truly transformed.',
   's4m.threshold.30': 'No active probes for this concept yet. Select Memory Indirection or Opportunity Cost.',
