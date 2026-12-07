@@ -105,16 +105,15 @@ export default function TextDisplaySettingsPage() {
   )
   const contrastOk = markContrastOk('#111111', '#ffffff')
 
-  const report = useMemo(
-    () =>
-      buildProbeReport(
-        measureCapabilities(),
-        typeof navigator === 'undefined' ? 'server' : navigator.userAgent,
-        new Date().toISOString(),
-      ),
-    // probeRun is the re-run trigger.
-    [probeRun],
-  )
+  const report = useMemo(() => {
+    // probeRun is the re-run trigger; reading it here is what keeps the dependency honest.
+    void probeRun
+    return buildProbeReport(
+      measureCapabilities(),
+      typeof navigator === 'undefined' ? 'server' : navigator.userAgent,
+      new Date().toISOString(),
+    )
+  }, [probeRun])
   const diagnostics = textProbeDiagnostics(report)
   const fallbacks = selectTextFallbacks(report)
 

@@ -217,6 +217,8 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [undo, setUndo] = useState<ScheduleUndo | null>(null)
 
   useEffect(() => {
+    // decksReload is the retry counter: bumping it re-runs this read.
+    void decksReload
     let live = true
     apiGet<{ decks: DeckRow[] }>('/api/decks', { offsetMinutes })
       .then((res) => {
