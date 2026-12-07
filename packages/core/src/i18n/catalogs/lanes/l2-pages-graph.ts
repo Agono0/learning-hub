@@ -382,6 +382,9 @@ export const en: Record<string, string> = {
   'workflow.error.bad-reviewer': 'A reviewer name is not valid.',
   'workflow.error.note-too-long': 'The note is too long.',
   'workflow.error.bad-due-date': 'That due day is not valid.',
+  'workflow.error.invalid-body':
+    'The request was not in a shape this page understands. Reload the page and try again.',
+  'workflow.error.invalid-json': 'The request could not be read. Reload the page and try again.',
   'copy.title': 'Copy and duplicate',
   'copy.action.link': 'Copy link',
   'copy.action.page-link': 'Copy page link',
