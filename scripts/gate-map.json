@@ -1,18 +1,22 @@
 {
   "schemaVersion": 1,
   "disclaimer": "Structural references only. No gate was executed by this generator. Source inventory includes scripts/**/check-* entry files only, not their transitive imports. Workflow references do not prove scheduling, reachability, enforcement, failure detection or a green verdict.",
-  "workflowReferenceMethod": "Lexical explicit package-manager run calls and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.",
+  "workflowReferenceMethod": "Lexical explicit package-manager run calls, bare node scripts/*.mjs invocations, and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.",
   "workflows": [
     {
       "path": ".github/workflows/boards-shell.yml",
       "sha256": "059f2ae4497f3208f62b8c271c8a0584cee08cbd9a30b0c03cf134016e2585f6",
       "directScripts": [],
+      "directScriptPaths": [
+        "scripts/browser-render.mjs"
+      ],
       "scriptClosure": []
     },
     {
       "path": ".github/workflows/cards-proof.yml",
       "sha256": "7acc1fd296b34989729f3b4a36ed2099133b9524e54f647983435964960bddc5",
       "directScripts": [],
+      "directScriptPaths": [],
       "scriptClosure": []
     },
     {
@@ -29,6 +33,16 @@
         "next",
         "test:dom",
         "typecheck"
+      ],
+      "directScriptPaths": [
+        "scripts/build-hub-worker.mjs",
+        "scripts/check-render-manifest.mjs",
+        "scripts/ci-changes.mjs",
+        "scripts/ci-gate.mjs",
+        "scripts/flatten-barrels.mjs",
+        "scripts/format-check-changed.mjs",
+        "scripts/run-checks.mjs",
+        "scripts/static-check-verdict.mjs"
       ],
       "scriptClosure": [
         "--filter",
@@ -156,12 +170,16 @@
       "path": ".github/workflows/commit-identity.yml",
       "sha256": "b354dde5bc135417a73dafbe8352bab79e1f31d412d5ab2d674cd931bdb9fd6c",
       "directScripts": [],
+      "directScriptPaths": [
+        "scripts/check-commit-identity.mjs"
+      ],
       "scriptClosure": []
     },
     {
       "path": ".github/workflows/native-check.yml",
       "sha256": "d5a7cd347fdf687da272b38bc3b3eb0d8e7479795c4aa31e55548235b6bda2ca",
       "directScripts": [],
+      "directScriptPaths": [],
       "scriptClosure": []
     },
     {
@@ -172,6 +190,7 @@
         "app:build",
         "web:tauri"
       ],
+      "directScriptPaths": [],
       "scriptClosure": [
         "--filter",
         "android:build",
@@ -187,6 +206,9 @@
         "app:build",
         "web:tauri"
       ],
+      "directScriptPaths": [
+        "scripts/update-manifest.mjs"
+      ],
       "scriptClosure": [
         "--filter",
         "android:build",
@@ -198,12 +220,18 @@
       "path": ".github/workflows/pr-checks.yml",
       "sha256": "5872b275388a4dc6b866db2fd2027e900f7a6d3563f04ae7a231375d5eab9fe4",
       "directScripts": [],
+      "directScriptPaths": [
+        "scripts/check-commit-identity.mjs",
+        "scripts/check-render-manifest.mjs",
+        "scripts/check-route-bytes.mjs"
+      ],
       "scriptClosure": []
     },
     {
       "path": ".github/workflows/promote.yml",
       "sha256": "9d2a010ba979a9e10805379a84e70b29ef01e103eb159c0740fde6561cd4e947",
       "directScripts": [],
+      "directScriptPaths": [],
       "scriptClosure": []
     },
     {
@@ -213,6 +241,9 @@
         "build",
         "db:push",
         "db:seed"
+      ],
+      "directScriptPaths": [
+        "scripts/readme-shots.mjs"
       ],
       "scriptClosure": [
         "--filter",
@@ -236,6 +267,15 @@
         "test",
         "test:dom",
         "typecheck"
+      ],
+      "directScriptPaths": [
+        "scripts/build-hub-worker.mjs",
+        "scripts/check-prerender-raw-keys.mjs",
+        "scripts/check-render-manifest.mjs",
+        "scripts/ci-changes.mjs",
+        "scripts/flatten-barrels.mjs",
+        "scripts/ui-shard-plan.mjs",
+        "scripts/ux-shots.mjs"
       ],
       "scriptClosure": [
         "--filter",
@@ -370,6 +410,10 @@
         "db:seed",
         "start"
       ],
+      "directScriptPaths": [
+        "scripts/check-shot-manifest.mjs",
+        "scripts/ux-shots.mjs"
+      ],
       "scriptClosure": [
         "--filter",
         "build",
@@ -384,6 +428,11 @@
       "directScripts": [
         "build"
       ],
+      "directScriptPaths": [
+        "scripts/route-smoke/manifest.mjs",
+        "scripts/route-smoke/run.mjs",
+        "scripts/route-smoke/summary.mjs"
+      ],
       "scriptClosure": [
         "--filter",
         "build"
@@ -396,6 +445,7 @@
         "db:push",
         "db:seed"
       ],
+      "directScriptPaths": [],
       "scriptClosure": [
         "--filter",
         "db:push",
@@ -410,6 +460,10 @@
         "db:seed",
         "next",
         "test:ui"
+      ],
+      "directScriptPaths": [
+        "scripts/build-hub-worker.mjs",
+        "scripts/flatten-barrels.mjs"
       ],
       "scriptClosure": [
         "--filter",
@@ -1264,6 +1318,7 @@
       "groups": [],
       "exclusionReason": "is the runner, build group",
       "workflowReferences": [
+        ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
     },
@@ -1507,7 +1562,10 @@
       "command": "node scripts/check-commit-identity.mjs",
       "groups": [],
       "exclusionReason": "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
-      "workflowReferences": []
+      "workflowReferences": [
+        ".github/workflows/commit-identity.yml",
+        ".github/workflows/pr-checks.yml"
+      ]
     },
     {
       "name": "check:jsx-scope",
@@ -1840,6 +1898,7 @@
       "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
+        ".github/workflows/pr-checks.yml",
         ".github/workflows/release-ci.yml"
       ]
     },
@@ -1864,6 +1923,7 @@
       "exclusionReason": null,
       "workflowReferences": [
         ".github/workflows/ci.yml",
+        ".github/workflows/pr-checks.yml",
         ".github/workflows/release-ci.yml"
       ]
     },
