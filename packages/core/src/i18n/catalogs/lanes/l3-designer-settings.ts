@@ -2061,6 +2061,8 @@ export const en: Record<string, string> = {
   'dash.action.review.detail': 'Your queue is ready. A short session keeps them fresh.',
   'dash.action.review.cta': 'Start review',
   'dash.action.continue.meta': 'Picked up where you stopped',
+  'dash.action.continue.metaMinutes':
+    '{count, plural, one {# minute in} other {# minutes in}}',
   'dash.action.continue.cta': 'Continue',
   'dash.rail.also': 'Also on today',
   'dash.mark.chosen': 'Chosen',

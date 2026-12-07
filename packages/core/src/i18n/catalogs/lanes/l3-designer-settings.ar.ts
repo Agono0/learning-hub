@@ -2042,6 +2042,8 @@ export const ar: Record<string, string> = {
   'dash.action.review.detail': 'قائمتك جاهزة. جلسة قصيرة بتخليها طازة.',
   'dash.action.review.cta': 'ابدأ المراجعة',
   'dash.action.continue.meta': 'كمّلت من حيث وقفت',
+  'dash.action.continue.metaMinutes':
+    '{count, plural, zero {كمّلت من حيث وقفت} one {كمّلت دقيقة واحدة} two {كمّلت دقيقتين} few {كمّلت # دقايق} many {كمّلت # دقيقة} other {كمّلت # دقيقة}}',
   'dash.action.continue.cta': 'كمّل',
   'dash.rail.also': 'كمان النهارده',
   'dash.mark.chosen': 'مختار',
