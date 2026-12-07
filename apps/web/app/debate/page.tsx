@@ -16,6 +16,7 @@ import React from 'react'
  */
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
@@ -327,6 +328,14 @@ export default function DebateArenaPage() {
           {!debate ? (
             detail.isLoading ? (
               <Skeleton className="h-48" />
+            ) : detail.isError ? (
+              // A failed read is not an empty arena: without this the page told the person their
+              // case had nothing in it and offered nothing to do about it.
+              <LocalizedLoadFailure
+                error={detail.error}
+                what={tr('failure.what.debate')}
+                onRetry={() => void detail.refetch()}
+              />
             ) : (
               <EmptyState icon={<Scale className="h-6 w-6" />} title={tr('debate.case.noneTitle')}>
                 {tr('debate.case.noneBody')}
