@@ -33,10 +33,5 @@
     "file": "apps/web/src/server/handlers/webhooks/inbound/[id]/route.ts",
     "text": "Deleting a webhook is not a key action",
     "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
-  },
-  {
-    "file": "apps/web/src/server/handlers/habits/checkin/route.ts",
-    "text": "s: `today` is built from the server clock and the client",
-    "reason": "A code comment, not copy: the line is the tail of a comment explaining that the day boundary comes from the server clock. The heuristic reads it as a JSX text node because of the colon and the backticked word."
   }
 ]
