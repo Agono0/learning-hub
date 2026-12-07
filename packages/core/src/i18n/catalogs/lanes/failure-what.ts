@@ -165,4 +165,5 @@ export const en: Record<string, string> = {
   'failure.what.ankiMapping': 'the Anki mapping',
   'failure.what.unscheduledTasks': 'the unscheduled tasks',
   'failure.what.examCertificate': 'your exam certificate',
+  'failure.what.printSet': 'the print set',
 }
