@@ -720,7 +720,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "cb29b05d29385dcdb2419970c4cd1259a437877f7b7b6229cb86a02d5bf9c9e3",
+      "sha256": "b438fd0f78fea72e1020a01c7adb49234f9e53339b8de42d18c80aae4490afbe",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1192,7 +1192,7 @@
     },
     {
       "name": "check:client-graph",
-      "command": "node scripts/check-client-graph.mjs",
+      "command": "node scripts/check-client-graph.mjs --strict",
       "groups": [
         "members"
       ],

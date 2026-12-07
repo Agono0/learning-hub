@@ -143,7 +143,7 @@
     "perf:record": "tsx scripts/perf-record.ts",
     "perf:run": "node scripts/perf/run.mjs",
     "perf:compare": "node scripts/perf/compare.mjs",
-    "check:client-graph": "node scripts/check-client-graph.mjs",
+    "check:client-graph": "node scripts/check-client-graph.mjs --strict",
     "check:shim-exports": "node scripts/check-shim-exports.mjs",
     "check:client-graph:test": "node --test scripts/check-client-graph.test.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
