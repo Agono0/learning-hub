@@ -77,6 +77,45 @@ partition that reaches the access module reports that error before a web file is
   `node:dns` -> `packages/core/src/node/pinned-fetch.ts` -> `src/server/pinned-fetch-node.ts`.
   The app is Turbopack-only.
 
+## What runs here, and what does not
+
+The ceiling above is about a served Next server and a Next build. It is not a claim about the box's
+ability to run anything, and the difference has cost a lane a night before, so it is written out
+here.
+
+**Runs on a 1993 MB box:** `node --test` over the repo's own `.mjs` suites; `bun test` over plain
+TypeScript with no DOM; `esbuild` and `tsx` once Node 24 is on `PATH`; `git`, `rg`, and any gate
+that is pure file reading. The 28-test harness suite in `scripts/ux-shots.test.mjs` is `node --test`
+and runs in about a second.
+
+**Does not run here, and why it is not the same reason:**
+
+| what | outcome | cause |
+| --- | --- | --- |
+| `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB | server memory, measured above |
+| `scripts/typecheck-web.sh` | exit 137 at ~1.70 GB | program closure, measured above |
+| `vitest run` (any file, any pool) | exit 135, SIGBUS, in under a second | not memory, not resolution: see below |
+
+**The vitest SIGBUS is already on the record and is not this box's memory.** Measured 2026-12-07:
+`npx vitest run tests/dom/<one file> --no-file-parallelism` exits 135 in ~0.6 s, before a single
+test is collected, and `--pool=forks` does the same. `/dev/shm` is 997 MB free, so it is not a shared
+memory shortage. `node_modules` at the repo root is a real directory whose `@learning-hub/*` entries
+are symlinks into *this* checkout (`core -> ../../packages/core`), so it is not the symlinked-
+`node_modules` resolution problem that makes esbuild measure another checkout. The repo records the
+same failure independently: `docs/motion-summary.md` (vitest 5 exits with `Bus error` under both
+Node 22 and a downloaded Node 24, while esbuild and `tsx` work once Node 24 is on `PATH`), and
+`scripts/verify-changed.mjs` classes a SIGBUS run as `did-not-fit` on purpose.
+
+So a worktree-local `node_modules` farm does not change the vitest outcome on this box. A farm is
+still the right fix for a gate that fails *because* its `node_modules` is a symlink to another
+checkout - that failure is a resolution failure and looks identical from the outside. Separate them
+before writing either into a doc: if `esbuild` resolves and only `vitest` dies in under a second, it
+is this table's third row.
+
+Consequence for a lane: a vitest-based suite on a box this size is `did-not-fit` - not a failure of
+the branch and never a pass. Where the test is plain TypeScript, run it through `node --test` or
+`bun test` and say which; where it needs a DOM, write it as unrun and name the file.
+
 ## Running a server across shell calls
 
 A backgrounded process started with a plain `cmd &` is killed when the shell call that started it
