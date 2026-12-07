@@ -74,5 +74,8 @@ describe('guild invites API', () => {
     expect(no.status).toBe(409)
     const yes = await post(M.route, { action: 'leave', alias: 'lea', successor: 'sam' })
     expect(yes.status).toBe(200)
+    // PLN-233 rule 3: the answer names the shares still live so the leaving screen can offer the
+    // withdrawal. This guild has none, and an empty list is the honest answer.
+    expect(await yes.json()).toEqual({ ok: true, liveGroupShares: [] })
   })
 })

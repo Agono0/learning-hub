@@ -20,6 +20,7 @@ import {
   groupPlanShares,
   guildMembers,
   guilds,
+  leaveGuildChecked,
   lessons,
   ownerHandle,
   planShares,
@@ -27,6 +28,7 @@ import {
   studyPlans,
   tracks,
   units,
+  withdrawPlanShare,
 } from '@learning-hub/db'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
@@ -39,6 +41,7 @@ let guildId = 0
 let otherGuildId = 0
 
 const FRIEND = 'friend@example.com'
+const STAYS = 'stays@example.com'
 
 beforeAll(async () => {
   const { initDb } = await import('@learning-hub/db')
@@ -173,5 +176,38 @@ describe('a plan shared into a group', () => {
     expect(groupPlanShares({ guildId, handle: FRIEND }).ok).toBe(false)
     expect(groupPlanShares({ guildId, handle: ownerHandle({ db: getDb() }) }).ok).toBe(false)
     expect(groupPlanShares({ guildId: otherGuildId, handle: 'someone@example.com' }).ok).toBe(true)
+  })
+
+  it('tells a leaver which of their group shares are still live, and the withdrawal ends the link', () => {
+    const db = getDb()
+    const leavingGuild = db
+      .insert(guilds)
+      .values({ name: 'Leaving group', tag: 'LV' })
+      .returning()
+      .all()[0]!.id
+    const handle = ownerHandle({ db })
+    db.insert(guildMembers).values({ guildId: leavingGuild, alias: handle, role: 'member' }).run()
+    db.insert(guildMembers).values({ guildId: leavingGuild, alias: STAYS, role: 'leader' }).run()
+    const made = createPlanShare({
+      planId,
+      actorId: owner.actorId,
+      visibility: 'link',
+      groupId: leavingGuild,
+    })
+    if (!made.ok) throw new Error(made.refusal)
+
+    // PLN-233 rule 3: leaving does not delete the share, and the leaver is told it is still live.
+    expect(leaveGuildChecked(handle, undefined, db)).toEqual({
+      ok: true,
+      liveGroupShares: [{ shareId: made.share.id, guildId: leavingGuild, planId: String(planId) }],
+    })
+
+    // Still open to the members who stayed, which is what the offer to withdraw is about.
+    expect(view(made.token, STAYS).found).toBe(true)
+
+    // The withdrawal the leaving screen offers is the existing one, and it ends the link.
+    const withdrawn = withdrawPlanShare({ shareId: made.share.id, actorId: owner.actorId })
+    expect(withdrawn.ok).toBe(true)
+    expect(view(made.token, STAYS).found).toBe(false)
   })
 })
