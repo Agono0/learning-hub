@@ -24,11 +24,13 @@ import { CALIBRATED_SUCCESSIVE_SUITES, type RelearningAuditReport, type Relearni
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
 import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
 export function SuccessiveRelearningStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('distributed_systems')
   const [activeTab, setActiveTab] = useState<TabMode>('recall')
   const [isAnswerRevealed, setIsAnswerRevealed] = useState(false)
@@ -124,7 +126,7 @@ export function SuccessiveRelearningStudio() {
       setIsAnswerRevealed(false)
 
       if (justMetCriterion) {
-        showToast(`Criterion met! "${updatedItem.conceptCluster}" dropped out of active session.`)
+        showToast(t('s4m.successiverelearning.36', { name: updatedItem.conceptCluster }))
       }
 
       // Persist asynchronously
@@ -148,7 +150,10 @@ export function SuccessiveRelearningStudio() {
       setPlan(updatedPlan)
       setIsAnswerRevealed(false)
       showToast(
-        `Wave ${sessionSummary.sessionIndex} completed! Advanced to Relearning Wave ${updatedPlan.currentSessionIndex}.`,
+        t('s4m.successiverelearning.37', {
+          done: sessionSummary.sessionIndex,
+          next: updatedPlan.currentSessionIndex,
+        }),
       )
 
       await apiSend('/api/practice/successive-relearning', 'POST', {
@@ -164,13 +169,13 @@ export function SuccessiveRelearningStudio() {
   const handleCopyDeck = useCallback(() => {
     const json = JSON.stringify(synthesizedCards, null, 2)
     navigator.clipboard?.writeText(json)
-    showToast('FSRS-calibrated cards copied to clipboard.')
+    showToast(t('s4m.successiverelearning.38'))
   }, [synthesizedCards, showToast])
 
   const handleResetSession = useCallback(() => {
     setPlan(initialPlan)
     setIsAnswerRevealed(false)
-    showToast('Session reset to initial acquisition state.')
+    showToast(t('s4m.successiverelearning.17'))
   }, [initialPlan, showToast])
 
   return (
@@ -197,7 +202,7 @@ export function SuccessiveRelearningStudio() {
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
           <label htmlFor="sr-suite-select" className="text-xs font-medium text-secondary">
-            Cohort:
+            {t('s4m.successiverelearning.01')}
           </label>
           <select
             id="sr-suite-select"
@@ -212,7 +217,7 @@ export function SuccessiveRelearningStudio() {
             ))}
           </select>
 
-          <Button variant="ghost" onClick={handleResetSession} title="Reset session">
+          <Button variant="ghost" onClick={handleResetSession} title={t('s4m.successiverelearning.02')}>
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
@@ -245,7 +250,7 @@ export function SuccessiveRelearningStudio() {
           }`}
         >
           <Brain className="h-4 w-4" />
-          Criterion Recall Queue ({queueState.activeQueueItemIds.length} Remaining)
+          {t('s4m.successiverelearning.18', { n: queueState.activeQueueItemIds.length })}
         </button>
         <button
           type="button"
@@ -257,7 +262,7 @@ export function SuccessiveRelearningStudio() {
           }`}
         >
           <LineChart className="h-4 w-4" />
-          Ebbinghaus Savings Curve ({auditReport.ebbinghausSavingsCurve.length} Waves)
+          {t('s4m.successiverelearning.19', { n: auditReport.ebbinghausSavingsCurve.length })}
         </button>
         <button
           type="button"
@@ -269,7 +274,7 @@ export function SuccessiveRelearningStudio() {
           }`}
         >
           <AlertCircle className="h-4 w-4" />
-          High-Attrition Item Radar ({auditReport.highAttritionItems.length})
+          {t('s4m.successiverelearning.20', { n: auditReport.highAttritionItems.length })}
         </button>
         <button
           type="button"
@@ -281,7 +286,7 @@ export function SuccessiveRelearningStudio() {
           }`}
         >
           <Layers className="h-4 w-4" />
-          FSRS Spacing Bridge ({synthesizedCards.length} Cards)
+          {t('s4m.successiverelearning.21', { n: synthesizedCards.length })}
         </button>
       </div>
 
@@ -295,24 +300,24 @@ export function SuccessiveRelearningStudio() {
                 <div className="flex items-center gap-2">
                   <Badge tone="neutral">{currentItem.conceptCluster}</Badge>
                   <span className="text-xs text-secondary">
-                    Target Criterion: {currentItem.acquisitionCriterion} consecutive correct
+                    {t('s4m.successiverelearning.22', { n: currentItem.acquisitionCriterion })}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-secondary">
-                  <span>Current Streak:</span>
+                  <span>{t('s4m.successiverelearning.03')}</span>
                   <span className="font-bold text-status-success-text dark:text-status-success-text">
                     <bdi dir="ltr">
                       {currentItem.sessionConsecutiveStreak} / {currentItem.acquisitionCriterion}
                     </bdi>
                   </span>
-                  <span>• Trials this session: {currentItem.trialsInCurrentSession}</span>
+                  <span>{t('s4m.successiverelearning.23', { n: currentItem.trialsInCurrentSession })}</span>
                 </div>
               </div>
 
               {/* Prompt Card */}
               <div className="space-y-3">
                 <span className="text-xs uppercase tracking-wider text-secondary font-semibold">
-                  Retrieval Challenge:
+                  {t('s4m.successiverelearning.04')}
                 </span>
                 <p className="text-base sm:text-lg font-medium text-strong leading-relaxed">
                   {currentItem.prompt}
@@ -320,7 +325,7 @@ export function SuccessiveRelearningStudio() {
                 {currentItem.mnemonicCue && (
                   <div className="flex items-center gap-1.5 text-xs text-ac-text dark:text-indigo-400 pt-1">
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>Mnemonic Anchor: {currentItem.mnemonicCue}</span>
+                    <span>{t('s4m.successiverelearning.24', { cue: currentItem.mnemonicCue })}</span>
                   </div>
                 )}
               </div>
@@ -330,7 +335,7 @@ export function SuccessiveRelearningStudio() {
                 {isAnswerRevealed ? (
                   <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
                     <span className="text-xs font-semibold text-status-success-text dark:text-status-success-text block">
-                      Target Master Answer:
+                      {t('s4m.successiverelearning.05')}
                     </span>
                     <p className="text-sm font-medium text-strong leading-relaxed">
                       {currentItem.targetAnswer}
@@ -343,7 +348,7 @@ export function SuccessiveRelearningStudio() {
                     className="w-full flex items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-4 text-xs font-medium text-secondary hover:text-strong hover:bg-neutral-50 dark:hover:bg-(--hub-sunken) transition-colors"
                   >
                     <Eye className="h-4 w-4" />
-                    Reveal Target Answer to Verify Recall
+                    {t('s4m.successiverelearning.06')}
                   </button>
                 )}
               </div>
@@ -376,15 +381,13 @@ export function SuccessiveRelearningStudio() {
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <h3 className="text-lg font-bold text-strong">
-                Session Criterion Achieved for All Items!
+                {t('s4m.successiverelearning.07')}
               </h3>
               <p className="text-xs text-secondary max-w-md mx-auto">
-                Every target concept has been verified to the required acquisition criterion of{' '}
-                {plan.targetCriterion} correct recalls. Advance to schedule the next distributed
-                relearning session.
+                {t('s4m.successiverelearning.25', { n: plan.targetCriterion })}
               </p>
               <Button variant="primary" onClick={handleAdvanceWave}>
-                Advance to Next Relearning Wave{' '}
+                {t('s4m.successiverelearning.26')}{' '}
                 <ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -402,8 +405,7 @@ export function SuccessiveRelearningStudio() {
                 Empirical Ebbinghaus Savings Projection (Ebbinghaus 1885; Rawson 2012)
               </h3>
               <p className="text-xs text-secondary mt-0.5">
-                Quantifies the reduction in trials required to relearn material across spaced waves:
-                Savings = ((T₁ - Tₙ) / T₁) × 100%.
+                {t('s4m.successiverelearning.27')}
               </p>
             </div>
 
@@ -411,12 +413,12 @@ export function SuccessiveRelearningStudio() {
               <table className="w-full text-start text-xs">
                 <thead>
                   <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary uppercase tracking-wider text-11">
-                    <th className="py-2.5 px-3">Wave Index</th>
-                    <th className="py-2.5 px-3">Spacing Interval</th>
-                    <th className="py-2.5 px-3">Mean Trials to Criterion</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.08')}</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.09')}</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.10')}</th>
                     <th className="py-2.5 px-3">Savings (%)</th>
                     <th className="py-2.5 px-3">Decay Constant (λ)</th>
-                    <th className="py-2.5 px-3">State</th>
+                    <th className="py-2.5 px-3">{t('s4m.successiverelearning.11')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
@@ -456,7 +458,7 @@ export function SuccessiveRelearningStudio() {
                         </td>
                         <td className="py-3 px-3">
                           <Badge tone={isPassed ? 'success' : isCurrent ? 'accent' : 'neutral'}>
-                            {isPassed ? 'Completed' : isCurrent ? 'Active Now' : 'Projected'}
+                            {isPassed ? t('s4m.successiverelearning.28') : isCurrent ? t('s4m.successiverelearning.29') : t('s4m.successiverelearning.30')}
                           </Badge>
                         </td>
                       </tr>
@@ -479,8 +481,7 @@ export function SuccessiveRelearningStudio() {
                 High-Attrition Outlier Radar (Nelson &amp; Leonesio 1988)
               </h3>
               <p className="text-xs text-secondary mt-0.5">
-                Items requiring disproportionate trials to reach criterion are flagged with targeted
-                cognitive remediation anchors.
+                {t('s4m.successiverelearning.31')}
               </p>
             </div>
 
@@ -492,7 +493,7 @@ export function SuccessiveRelearningStudio() {
                     className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-strong text-sm">Item ID: {item.itemId}</span>
+                      <span className="font-bold text-strong text-sm">{t('s4m.successiverelearning.32', { id: item.itemId })}</span>
                       <Badge tone="warning">
                         {item.trialsToCriterion} trials ({item.baselineRatio}× baseline)
                       </Badge>
@@ -500,7 +501,7 @@ export function SuccessiveRelearningStudio() {
                     <p className="text-strong font-medium">{item.prompt}</p>
                     <div className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) p-3 text-secondary leading-relaxed border border-neutral-200 dark:border-(--hub-border)">
                       <span className="font-semibold text-strong block mb-1">
-                        Pedagogical Remediation Directive:
+                        {t('s4m.successiverelearning.12')}
                       </span>
                       {item.remediationRecommendation}
                     </div>
@@ -510,8 +511,8 @@ export function SuccessiveRelearningStudio() {
             ) : (
               <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-6 text-center text-xs text-secondary space-y-2">
                 <CheckCircle2 className="h-5 w-5 text-status-success-text mx-auto" />
-                <p className="font-medium text-strong">Zero High-Attrition Outliers Detected</p>
-                <p>All items in this cohort reached criterion within normal trial variance.</p>
+                <p className="font-medium text-strong">{t('s4m.successiverelearning.13')}</p>
+                <p>{t('s4m.successiverelearning.14')}</p>
               </div>
             )}
           </Panel>
@@ -525,17 +526,16 @@ export function SuccessiveRelearningStudio() {
             <div>
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <History className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                FSRS-6 Calibrated Spaced Repetition Cards ({synthesizedCards.length} Cards)
+                {t('s4m.successiverelearning.33', { n: synthesizedCards.length })}
               </h3>
               <p className="text-xs text-secondary">
-                Stability S₀ and Difficulty D calibrated directly from empirical successive
-                relearning trials.
+                {t('s4m.successiverelearning.34')}
               </p>
             </div>
 
             <Button variant="ghost" onClick={handleCopyDeck}>
               <Copy className="h-4 w-4 me-1.5" />
-              Copy Deck JSON
+              {t('s4m.successiverelearning.15')}
             </Button>
           </div>
 
@@ -549,7 +549,7 @@ export function SuccessiveRelearningStudio() {
                   <div className="flex items-center justify-between">
                     <Badge tone="neutral">{card.conceptCluster}</Badge>
                     <span className="font-bold text-strong">
-                      Stability S₀: {card.calibratedStability}d • Diff: {card.calibratedDifficulty}
+                      {t('s4m.successiverelearning.35', { stab: card.calibratedStability, diff: card.calibratedDifficulty })}
                     </span>
                   </div>
                   <p className="font-medium text-strong whitespace-pre-line">{card.prompt}</p>
@@ -557,7 +557,7 @@ export function SuccessiveRelearningStudio() {
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1 text-secondary">
                   <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text block">
-                    Answer:
+                    {t('s4m.successiverelearning.16')}
                   </span>
                   <p className="text-11 leading-relaxed">{card.targetAnswer}</p>
                 </div>
