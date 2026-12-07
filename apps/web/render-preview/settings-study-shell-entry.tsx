@@ -26,6 +26,7 @@ const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
 const state = params.get('state') === 'changed' ? 'changed' : 'default'
 const focus = params.get('focus')
+const size = params.get('size')
 const pointer = params.get('pointer')
 
 /** The six ids the studio writes, seeded the way the app stores them: JSON under the setting id. */
@@ -45,6 +46,7 @@ try {
       window.localStorage.setItem(id, JSON.stringify(value))
     }
   }
+  if (size) window.localStorage.setItem('appearance.font-scale', JSON.stringify(size))
 } catch {
   /* a document without storage still draws the defaults */
 }
