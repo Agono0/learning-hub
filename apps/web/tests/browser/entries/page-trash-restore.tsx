@@ -12,6 +12,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ensureCatalog } from '@learning-hub/core/i18n'
 import { PageTrash } from '../../../src/components/pages/PageTrash'
 
 const WORKSPACE = 'ws-1'
@@ -70,8 +71,12 @@ const partial = {
     { id: 'p-anon', title: 'Shared scratch pad', reason: 'anonymised' },
     { id: 'p-gone', title: 'Missing page', reason: 'not-found' },
   ],
+  // What the route sends: the English sentence, the key it also lives under, and the window. The
+  // screen renders the key in the reader's language and falls back to the sentence.
   statement:
     'This restores pages deleted in the last 30 days. Decks, cards and notes are not restored: those tables keep no record of when a row was deleted, so there is nothing to measure a window against and nothing to bring back.',
+  statementKey: 'ptrash.restore.notCovered',
+  windowDays: 30,
 }
 
 const refused = {
@@ -82,6 +87,8 @@ const refused = {
     { id: 'p-gone', title: 'Missing page', reason: 'not-found' },
   ],
   statement: partial.statement,
+  statementKey: partial.statementKey,
+  windowDays: partial.windowDays,
 }
 
 let restoreAnswer: 'partial' | 'refused' = 'partial'
@@ -131,7 +138,7 @@ declare global {
   interface Window {
     trashHarness: {
       restore: (answer: 'partial' | 'refused') => void
-      locale: (locale: 'en' | 'ar') => void
+      locale: (locale: 'en' | 'ar') => Promise<void>
     }
   }
 }
@@ -140,8 +147,14 @@ window.trashHarness = {
   restore: (answer) => {
     restoreAnswer = answer
   },
-  locale: (locale) => {
+  /**
+   * Switch the language the way the app does: store the locale, load its catalog chunk (the shell's
+   * `LocaleBootstrap` does this in the app; without it the translator falls back to English and an
+   * "Arabic" frame is an English one with `dir="rtl"`), then remount.
+   */
+  locale: async (locale) => {
     window.localStorage.setItem('language.locale', JSON.stringify(locale))
+    if (locale !== 'en') await ensureCatalog(locale)
     root?.unmount()
     root = null
     mount()

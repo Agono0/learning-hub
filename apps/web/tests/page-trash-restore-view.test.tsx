@@ -26,6 +26,8 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   return { ...original, apiGet: stub.get, apiSend: stub.send }
 })
 
+import { formatMessage } from '@learning-hub/core/i18n'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/p4-page-trash'
 import { PageTrash } from '@/components/pages/PageTrash'
 
 const ENTRY = {
@@ -40,6 +42,13 @@ const ENTRY = {
   restoreTo: 'original',
   missingParentId: null,
 }
+
+/** The catalog's own sentence, rendered: the assertion cannot drift from the copy. */
+const summary = (restored: number, left: number) =>
+  formatMessage(en['ptrash.restore.summary'], { restored, left }, 'en')
+const reason = (kind: string) => formatMessage(en[`ptrash.restore.reason.${kind}`], { days: 30 }, 'en')
+/** The row shows the page's title and the reason together, so the reason is matched inside the row. */
+const containing = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
 
 const STATEMENT =
   'This restores pages deleted in the last 30 days. Decks, cards and notes are not restored.'
@@ -90,16 +99,16 @@ describe('page trash restore with a workspace open', () => {
       expect(stub.send).toHaveBeenCalledWith('/api/deletion-restore', 'POST', { workspaceId: 'ws-1' }),
     )
     expect(await screen.findByText(STATEMENT)).toBeTruthy()
-    expect(await screen.findByText('2 restored, 2 left in the trash')).toBeTruthy()
-    expect(await screen.findByText('older-than-window')).toBeTruthy()
-    expect(await screen.findByText('anonymised')).toBeTruthy()
+    expect(await screen.findByText(summary(2, 2))).toBeTruthy()
+    expect(await screen.findByText(containing(reason('older-than-window')))).toBeTruthy()
+    expect(await screen.findByText(containing(reason('anonymised')))).toBeTruthy()
   })
 
   it('says plainly when nothing came back', async () => {
     stub.send.mockResolvedValue(answer(0))
     mount()
     fireEvent.click(await screen.findByRole('button', { name: /restore/i }))
-    expect(await screen.findByText('0 restored, 2 left in the trash')).toBeTruthy()
+    expect(await screen.findByText(summary(0, 2))).toBeTruthy()
     expect(await screen.findByText(STATEMENT)).toBeTruthy()
   })
 })

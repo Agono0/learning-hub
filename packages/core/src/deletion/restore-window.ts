@@ -100,6 +100,9 @@ export function planContentRestore(input: {
 export const NOT_COVERED_KINDS = ['decks', 'cards', 'notes'] as const
 
 /** The sentence the response carries, generated from the window rather than typed beside it. */
+/** The catalog key the sentence lives under, so a screen can show it in the reader's language. */
+export const CONTENT_RESTORE_STATEMENT_KEY = 'ptrash.restore.notCovered'
+
 export function contentRestoreStatement(windowDays: number = CONTENT_RESTORE_WINDOW_DAYS): string {
   return `This restores pages deleted in the last ${windowDays} days. Decks, cards and notes are not restored: those tables keep no record of when a row was deleted, so there is nothing to measure a window against and nothing to bring back.`
 }

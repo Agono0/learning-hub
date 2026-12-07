@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCcw, Search, Trash2 } from 'lucide-react'
 import type { PageTrashEntry } from '@learning-hub/core/pages/trash'
 import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
+import { CONTENT_RESTORE_WINDOW_DAYS } from '@learning-hub/core/deletion/restore-window'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -45,6 +46,8 @@ export function PageTrash() {
     restored: { id: string; title: string }[]
     notRestored: { id: string; title: string; reason: string }[]
     statement: string
+    /** The catalog key for `statement`, when the route sends one (#5781). */
+    statementKey?: string
   } | null>(null)
   const [typed, setTyped] = useState('')
   useEffect(() => setWorkspaceId(activeWorkspace()), [])
@@ -90,6 +93,7 @@ export function PageTrash() {
         restored: { id: string; title: string }[]
         notRestored: { id: string; title: string; reason: string }[]
         statement: string
+        statementKey?: string
       }>('/api/deletion-restore', 'POST', { workspaceId }),
     onSuccess: (result) => {
       setRecent(result)
@@ -98,6 +102,16 @@ export function PageTrash() {
     },
     onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),
   })
+  /**
+   * The reason a page stayed gone, in the reader's language (#3811). A reason the catalogs do not
+   * know is shown as the server sent it rather than as a missing key.
+   */
+  const restoreSkipReason = (reason: string): string => {
+    const known = ['older-than-window', 'not-found', 'anonymised', 'restore-failed']
+    return known.includes(reason)
+      ? t(`ptrash.restore.reason.${reason}`, { days: CONTENT_RESTORE_WINDOW_DAYS })
+      : reason
+  }
   const entries = list.data?.entries ?? []
   const emptyAll = useMutation({
     mutationFn: () => apiSend(base, 'POST', { confirm: typed.trim() }),
@@ -178,27 +192,29 @@ export function PageTrash() {
             </form>
 
             {recent ? (
-              <Callout tone="info" title={t('ptrash.restore')}>
+              <Callout tone="info" title={t('ptrash.restore.result')}>
                 {/*
                   The statement is the server's sentence, in its own language: `dir="auto"` lets it
                   run the way its first strong character says, so an English sentence keeps its full
                   stop at the end instead of the bidi algorithm moving it to the front in an RTL page.
+                  It is English in every locale until the sentence moves into the catalog (#5781).
                 */}
-                <p dir="auto">{recent.statement}</p>
-                {/*
-                  One string in an explicitly left-to-right line: separate text nodes, and even one
-                  string in an RTL block, let bidi move the leading count to the end, which rendered
-                  as "restored, 3 left in the trash 2" in Arabic. The sentence is English, so the
-                  direction that matches its own words is the honest one.
-                */}
-                <p dir="ltr">
-                  {`${recent.restored.length} restored, ${recent.notRestored.length} left in the trash`}
+                <p dir={recent.statementKey ? undefined : 'auto'}>
+                  {recent.statementKey
+                    ? t(recent.statementKey, { days: CONTENT_RESTORE_WINDOW_DAYS })
+                    : recent.statement}
+                </p>
+                <p>
+                  {t('ptrash.restore.summary', {
+                    restored: recent.restored.length,
+                    left: recent.notRestored.length,
+                  })}
                 </p>
                 {recent.notRestored.length > 0 ? (
                   <ul className="mt-1 list-disc ps-5">
                     {recent.notRestored.map((row) => (
                       <li key={row.id}>
-                        {row.title || row.id} (<bdi dir="ltr">{row.reason}</bdi>)
+                        {row.title || row.id} ({restoreSkipReason(row.reason)})
                       </li>
                     ))}
                   </ul>

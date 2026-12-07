@@ -32,39 +32,43 @@ export default {
         await page.getByText('Biology notes').first().waitFor()
         const dir = await page.evaluate(() => document.documentElement.dir)
         check(dir === 'rtl', `the document direction is ${dir}, expected rtl`)
-        const restore = page.getByRole('button', { name: 'Restore' }).first()
-        check(await restore.isVisible(), 'the restore control is not visible with a workspace open')
-        check(await restore.isEnabled(), 'the restore control is disabled with a workspace open')
+        // The catalog chunk, not just the direction: the page's own words are Arabic.
         check(
-          await page.getByText('Old syllabus').first().isVisible(),
-          'the trash list did not render its rows',
+          await page.getByText('سلة المحذوفات').first().isVisible(),
+          'the page title is not Arabic: the catalog chunk did not load',
         )
+        const restore = page.getByRole('button', { name: 'استرجاع' }).first()
+        check(await restore.isVisible(), 'the Arabic restore control is not visible')
       },
     },
     {
-      name: 'a restore that brings some back and leaves some behind',
+      name: 'a restore that brings some back and leaves some behind (Arabic)',
       run: async ({ page, check }) => {
         await page.evaluate(() => window.trashHarness.restore('partial'))
-        await page.getByRole('button', { name: /Restore|استعادة/ }).first().click()
-        await page.getByText(NOT_COVERED).first().waitFor()
+        await page.getByRole('button', { name: 'استرجاع' }).first().click()
+        await page.getByText('ما عاد من المحذوف').first().waitFor()
         check(
-          await page.getByText('2 restored, 3 left in the trash').first().isVisible(),
-          'the counts do not say what came back and what did not',
+          await page.getByText(/استُعيدت/).first().isVisible(),
+          'the counts are not Arabic',
         )
         check(
-          await page.getByText('older-than-window').first().isVisible(),
-          'a page that stayed gone does not name its reason',
+          await page.getByText(/حُذفت قبل أكثر من/).first().isVisible(),
+          'a page that stayed gone does not name its reason in Arabic',
+        )
+        check(
+          await page.getByText(/لا تُستعاد المجموعات والبطاقات والملاحظات/).first().isVisible(),
+          'the not-covered sentence is not Arabic',
         )
       },
     },
     {
-      name: 'a restore where every page requested was refused',
+      name: 'a restore where every page requested was refused (Arabic)',
       run: async ({ page, check }) => {
         await page.evaluate(() => window.trashHarness.restore('refused'))
-        await page.getByRole('button', { name: /Restore|استعادة/ }).first().click()
-        await page.getByText('0 restored, 3 left in the trash').first().waitFor()
+        await page.getByRole('button', { name: 'استرجاع' }).first().click()
+        await page.getByText('لم تُستعد صفحة').first().waitFor()
         check(
-          await page.getByText('0 restored, 3 left in the trash').first().isVisible(),
+          await page.getByText('لم تُستعد صفحة').first().isVisible(),
           'a refused restore does not say plainly that nothing came back',
         )
       },

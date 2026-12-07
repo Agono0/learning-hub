@@ -45,11 +45,11 @@ export default {
         await page.getByRole('button', { name: 'Restore' }).first().click()
         await page.getByText(NOT_COVERED).first().waitFor()
         check(
-          await page.getByText('2 restored, 3 left in the trash').first().isVisible(),
+          await page.getByText('2 pages restored, 3 pages left in the trash').first().isVisible(),
           'the counts do not say what came back and what did not',
         )
         check(
-          await page.getByText('older-than-window').first().isVisible(),
+          await page.getByText(/deleted more than 30 days ago/).first().isVisible(),
           'a page that stayed gone does not name its reason',
         )
       },
@@ -59,9 +59,9 @@ export default {
       run: async ({ page, check }) => {
         await page.evaluate(() => window.trashHarness.restore('refused'))
         await page.getByRole('button', { name: 'Restore' }).first().click()
-        await page.getByText('0 restored, 3 left in the trash').first().waitFor()
+        await page.getByText('0 pages restored, 3 pages left in the trash').first().waitFor()
         check(
-          await page.getByText('0 restored, 3 left in the trash').first().isVisible(),
+          await page.getByText('0 pages restored, 3 pages left in the trash').first().isVisible(),
           'a refused restore does not say plainly that nothing came back',
         )
       },
