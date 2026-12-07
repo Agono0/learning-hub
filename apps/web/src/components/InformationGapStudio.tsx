@@ -316,9 +316,14 @@ export function InformationGapStudio() {
     ]
   }, [mystery, metrics.memoryFacilitationMultiplier])
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied FSRS Epistemic Curiosity cards to clipboard!')
   }
 
