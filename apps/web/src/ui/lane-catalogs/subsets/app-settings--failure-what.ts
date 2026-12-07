@@ -11,5 +11,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "failure-what": {
     "failure.what.encryptionSetting": "your encryption setting",
+    "failure.what.onlineIdentity": "your online identity",
   },
 })

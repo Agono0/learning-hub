@@ -166,6 +166,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './settings-lane-catalogs'
 
 const PROVIDERS: {
@@ -1846,7 +1847,7 @@ const ANKI_MODE_KEY = 'lh-anki-mode'
 const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
-function OnlineIdentitySection() {
+export function OnlineIdentitySection() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
@@ -1870,6 +1871,16 @@ function OnlineIdentitySection() {
         server: string
       }>('/api/online/identity'),
   })
+
+  /**
+   * A read that has not answered is not an identity.
+   *
+   * The form's state starts at defaults: offline, an empty alias, both preferences on. Drawing
+   * the form anyway and letting Update send it writes those defaults over whatever is stored —
+   * a failed read that loses the reader's identity instead of only misleading them. So the
+   * failure takes the form's place: no fields, no Update button, and the read offered again.
+   */
+  const identityFailed = identityQuery.isError
 
   const [mode, setMode] = useState<IdentityMode>('offline')
   const [alias, setAlias] = useState('')
@@ -1923,77 +1934,89 @@ function OnlineIdentitySection() {
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={Globe} size="sm" />
           <span className="min-w-0 grow break-words">{t('settings.online.heading')}</span>
-          <Badge
-            tone={mode === 'device_key' ? 'success' : mode === 'offline' ? 'neutral' : 'accent'}
-          >
-            {mode === 'device_key'
-              ? t('settings.online.badge.deviceKey')
-              : mode === 'offline'
-                ? t('settings.online.badge.offline')
-                : t('settings.online.badge.magicLink')}
-          </Badge>
+          {identityFailed ? null : (
+            <Badge
+              tone={mode === 'device_key' ? 'success' : mode === 'offline' ? 'neutral' : 'accent'}
+            >
+              {mode === 'device_key'
+                ? t('settings.online.badge.deviceKey')
+                : mode === 'offline'
+                  ? t('settings.online.badge.offline')
+                  : t('settings.online.badge.magicLink')}
+            </Badge>
+          )}
         </span>
       </AccordionTrigger>
       <AccordionContent>
-        <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
-
-          <div className="space-y-3 pt-2">
-            {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
-            <ChipPicker<IdentityMode>
-              label={t('settings.online.mode.label')}
-              value={mode}
-              onChange={setMode}
-              items={IDENTITY_MODES.map((opt) => ({
-                value: opt.id,
-                label: t(opt.titleKey),
-                hint: t(opt.descKey),
-              }))}
+        {identityFailed ? (
+          <div className="pt-3">
+            <LocalizedLoadFailure
+              error={identityQuery.error}
+              what={t('failure.what.onlineIdentity')}
+              onRetry={() => void identityQuery.refetch()}
             />
+          </div>
+        ) : (
+          <div className="space-y-4 pt-3">
+            <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label={t('settings.online.alias.label')}
-                type="text"
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                placeholder={t('settings.online.alias.placeholder')}
-                maxLength={40}
+            <div className="space-y-3 pt-2">
+              {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
+              <ChipPicker<IdentityMode>
+                label={t('settings.online.mode.label')}
+                value={mode}
+                onChange={setMode}
+                items={IDENTITY_MODES.map((opt) => ({
+                  value: opt.id,
+                  label: t(opt.titleKey),
+                  hint: t(opt.descKey),
+                }))}
               />
-              <TextField
-                label={t('settings.online.server.label')}
-                type="url"
-                className="[&_input]:font-mono [&_input]:text-xs"
-                value={serverUrl}
-                onChange={(e) => setServerUrl(e.target.value)}
-                placeholder="https://learning-hub-engagement.workers.dev"
-              />
-            </div>
 
-            <div className="space-y-2 pt-1">
-              <Toggle
-                checked={showLeaderboard}
-                onChange={setShowLeaderboard}
-                label={t('settings.online.leaderboard')}
-              />
-              <Toggle
-                checked={allowBuddies}
-                onChange={setAllowBuddies}
-                label={t('settings.online.buddies')}
-              />
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField
+                  label={t('settings.online.alias.label')}
+                  type="text"
+                  value={alias}
+                  onChange={(e) => setAlias(e.target.value)}
+                  placeholder={t('settings.online.alias.placeholder')}
+                  maxLength={40}
+                />
+                <TextField
+                  label={t('settings.online.server.label')}
+                  type="url"
+                  className="[&_input]:font-mono [&_input]:text-xs"
+                  value={serverUrl}
+                  onChange={(e) => setServerUrl(e.target.value)}
+                  placeholder="https://learning-hub-engagement.workers.dev"
+                />
+              </div>
 
-            <div className="pt-2 flex items-center gap-3">
-              <Button
-                variant="ghost"
-                loading={saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {t('settings.online.update')}
-              </Button>
+              <div className="space-y-2 pt-1">
+                <Toggle
+                  checked={showLeaderboard}
+                  onChange={setShowLeaderboard}
+                  label={t('settings.online.leaderboard')}
+                />
+                <Toggle
+                  checked={allowBuddies}
+                  onChange={setAllowBuddies}
+                  label={t('settings.online.buddies')}
+                />
+              </div>
+
+              <div className="pt-2 flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  loading={saveMutation.isPending}
+                  onClick={() => saveMutation.mutate()}
+                >
+                  {t('settings.online.update')}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </AccordionContent>
     </AccordionItem>
   )
