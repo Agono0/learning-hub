@@ -12,7 +12,6 @@ registerLaneCatalogs({
   "l3-designer-settings": {
     "ambient.background.videoTitle": "Embedded video background",
     "ambient.scenes.empty": "No scenes installed yet.",
-    "ambient.scenes.error": "Scenes could not be loaded.",
     "ambient.scenes.label": "Scenes",
     "ambient.scenes.loading": "Loading scenes",
     "ambient.scenes.sounds": "{count, plural, one {# sound} other {# sounds}}",
