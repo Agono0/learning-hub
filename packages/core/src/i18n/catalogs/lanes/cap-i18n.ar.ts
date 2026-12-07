@@ -346,7 +346,6 @@ export const ar: Record<string, string> = {
     'أزل {count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'capture.i18n.voice.retention':
     '{statement}: بيان الاحتفاظ في {link} غير مُتحقَّق منه حتى يقرأه أحد.',
-  'capture.i18n.voice.rewind': 'ارجع 10 ثوانٍ',
   'capture.i18n.voice.runsDevice': 'يجري التفريغ على هذا الجهاز؛ ولا يخرج الصوت منه.',
   'capture.i18n.voice.saveNote': 'احفظ الملاحظة',
   'capture.i18n.voice.saved':

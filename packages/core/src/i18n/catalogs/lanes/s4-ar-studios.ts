@@ -1061,8 +1061,6 @@ export const en: Record<string, string> = {
   's4l.audio-commute.grade.3': 'Good',
   's4l.audio-commute.grade.4': 'Easy',
   's4l.audio-commute.beat.none': 'No beats',
-  's4l.audio-commute.beat.gamma_40hz': '40 Hz gamma (focus)',
-  's4l.audio-commute.beat.alpha_10hz': '10 Hz alpha (calm)',
   's4l.audio-commute.cardOf': 'Card {index} of {total}',
   's4l.audio-commute.deckFallback': 'Deck review',
   's4l.audio-commute.start': 'Start audio commute',

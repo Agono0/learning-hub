@@ -37,7 +37,6 @@ registerLaneCatalogs({
     "ambient.share.invalid": "This is not a scene we can read.",
     "ambient.share.locked": "Locked by your limits",
     "ambient.share.note.image-not-attached": "The image is not attached. It shows only where the same image exists.",
-    "ambient.share.note.image-too-large": "The image is over 2 MB, so a gradient from its colors is used.",
     "ambient.share.note.video-not-included": "The video is not included. Its still frame is kept.",
     "ambient.share.nothingPlays": "Nothing plays and no timer starts when you import.",
     "ambient.share.nothingToReview": "Nothing needs your attention.",
