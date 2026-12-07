@@ -878,6 +878,7 @@ registerLaneCatalogs({
     "l9.rec.window.readable": "Your own work stays readable until {date}. {days} days left.",
     "l9.rec.zone": "Dates are in UTC.",
     "l9.recert.batches": "{total} certificates, {batches} batches at most.",
+    "l9.recert.batches.unknown": "This run does not record how many certificates or batches it produced.",
     "l9.recert.count.current": "Already current",
     "l9.recert.count.fail": "Would fail the audit",
     "l9.recert.count.reissue": "Would re-issue",

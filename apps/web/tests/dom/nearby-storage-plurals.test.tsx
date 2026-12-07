@@ -31,13 +31,14 @@ describe('the nearby storage lines', () => {
     )
   })
 
-  it('does not print a non-numeric count through the English sentence', () => {
-    // Before the fix the English line interpolated whatever it was handed: "many events and few
-    // sessions". A plural block cannot do that: it refuses the value (FMT-004 rule 3, plural.ts),
-    // and the refusal names the key so the caller is one line from fixing it. A sentence that
-    // printed "many events" would look translated and hide the caller's mistake.
-    expect(() => en().t('nearby.historyStorage.line', { events: 'many', sessions: 'few' })).toThrow(
-      /needs a finite number.*nearby\.historyStorage\.line/,
-    )
+  it('renders the sentence without the figures when the count is not a number', () => {
+    // The English line used to interpolate whatever it was handed ("many events and few
+    // sessions"), and the plural block then refused the value outright (FMT-004 rule 3). The
+    // refusal blanked the Arabic page while English rendered the same payload (#5891), so the
+    // block now falls back to the `other` form with the figure left out. The reader gets a
+    // sentence, and the caller's bad value never reaches the screen.
+    const line = en().t('nearby.historyStorage.line', { events: 'many', sessions: 'few' })
+    expect(line).not.toMatch(/many|few|NaN|\{events\}|\{sessions\}/)
+    expect(line.trim().length).toBeGreaterThan(0)
   })
 })
