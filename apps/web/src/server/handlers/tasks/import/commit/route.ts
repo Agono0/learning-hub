@@ -53,7 +53,7 @@ const commitSchema = z
 
 /** POST /api/tasks/import/commit — 201 with the batch and what it changed. */
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, commitSchema, { maxBytes: MAX_CSV_BODY_BYTES })
   const existing = existingFromTasks(
     listTaskItems({ parentId: 'any', includeDone: true, limit: EXISTING_LIMIT }),

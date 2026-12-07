@@ -68,7 +68,6 @@ registerLaneCatalogs({
     "planShare.view.noBlocks": "This plan has no blocks yet.",
     "planShare.view.publishedAt": "Shared {date}",
     "planShare.view.readOnly": "You are reading. Nothing you do here changes the owner’s plan, and they cannot see that you opened it.",
-    "planShare.view.title": "A shared study plan",
     "workspaceWelcome.checklist.title": "Three things to try",
     "workspaceWelcome.dismiss": "Hide this list",
     "workspaceWelcome.dismissNote": "It does not come back, on this device or any other.",

@@ -343,7 +343,7 @@ function isLocalNetworkHost(host: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   admission.prune(now)
   syncHealth.prune(now)
@@ -360,7 +360,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   admission.prune(now)

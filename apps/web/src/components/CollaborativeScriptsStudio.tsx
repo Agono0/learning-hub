@@ -246,7 +246,7 @@ export function CollaborativeScriptsStudio() {
               className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 shadow-xs'
-                  : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                  : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
               }`}
             >
               <div className="flex items-center justify-between text-11 font-medium text-tertiary">
@@ -333,7 +333,7 @@ export function CollaborativeScriptsStudio() {
               {activeScenario.competingPerspectives.map((persp) => (
                 <div
                   key={persp.id}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-strong">{persp.label}</span>
@@ -397,7 +397,7 @@ export function CollaborativeScriptsStudio() {
             </div>
 
             {/* King Stems Toolbar */}
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-2">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-2">
               <span className="text-11 font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1">
                 <HelpCircle className="h-3 w-3 text-ac-text" />
                 Alison King (1997) &quot;ASK to THINK - TEL WHY&quot; Question Stems
@@ -410,7 +410,7 @@ export function CollaborativeScriptsStudio() {
                     className={`px-2.5 py-1 rounded text-xs border transition-colors ${
                       selectedKingStem === stem.id
                         ? 'border-indigo-500 bg-indigo-500/15 text-strong font-medium'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated text-secondary'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated text-secondary'
                     }`}
                   >
                     [{stem.category}] &quot;{stem.stem}&quot;
@@ -442,7 +442,7 @@ export function CollaborativeScriptsStudio() {
                       className={`max-w-[85%] rounded-lg p-3 text-xs leading-relaxed ${
                         isLearner
                           ? 'border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 text-strong'
-                          : 'border border-neutral-200 dark:border-(--hub-border) bg-surface text-secondary'
+                          : 'border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary'
                       }`}
                     >
                       {turn.text}
@@ -461,7 +461,7 @@ export function CollaborativeScriptsStudio() {
                 <select
                   value={selectedSpeechAct}
                   onChange={(e) => setSelectedSpeechAct(e.target.value as TransactiveAct)}
-                  className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong"
+                  className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong"
                 >
                   <option value="transactive_critique">
                     {t('s4m.chrome.transactiveCritique')}
@@ -486,7 +486,7 @@ export function CollaborativeScriptsStudio() {
                   onChange={(e) => setCurrentLearnerMessage(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendTurn()}
                   placeholder={t('studios.cscri.partnerPlaceholder')}
-                  className="flex-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                  className="flex-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                 />
                 <Button onClick={handleSendTurn} variant="primary">
                   <Send className="h-3.5 w-3.5 me-1" /> Send
@@ -524,7 +524,7 @@ export function CollaborativeScriptsStudio() {
               {activeScenario.invariantsForSynthesis.map((inv) => (
                 <div
                   key={inv.id}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs space-y-1"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs space-y-1"
                 >
                   <span className="font-semibold text-strong flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-ac-text" />
@@ -571,7 +571,7 @@ export function CollaborativeScriptsStudio() {
               {t('studios.cscri.internalizationHint')}
             </p>
 
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2 text-xs">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2 text-xs">
               <span className="font-semibold text-strong">
                 Transfer Prompt: Novel Domain Generalization
               </span>
@@ -638,7 +638,7 @@ export function CollaborativeScriptsStudio() {
                   {fsrsDeck.cards.map((card) => (
                     <div
                       key={card.id}
-                      className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1"
+                      className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                         <span className="uppercase text-ac-text">

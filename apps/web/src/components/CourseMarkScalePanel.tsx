@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface Band {
   from: number
@@ -55,7 +55,7 @@ export function ScaleLine({ line, t }: { line: string | null; t: Translator }) {
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 export function CourseMarkScalePanel({
   courseId,
@@ -329,12 +329,12 @@ export function CourseMarkScalePanel({
               </select>
               <span className="block text-xs text-faint">{t.t('l9.scale.threshold.hint')}</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-faint">
+            <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={halfMarks}
                 onChange={(e) => setHalfMarks(e.target.checked)}
-                className="size-4 rounded-md border border-white/10 bg-white/5"
+                className="size-4 rounded-md border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5"
               />
               {t.t('l9.scale.half')}
             </label>
@@ -348,7 +348,7 @@ export function CourseMarkScalePanel({
                 e.preventDefault()
                 void saveRubric()
               }}
-              className="space-y-2 border-t border-white/10 pt-3"
+              className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-3"
             >
               <p className="text-xs font-medium">{t.t('l9.scale.rubric')}</p>
               <p className="text-xs text-faint">{t.t('l9.scale.rubric.hint')}</p>

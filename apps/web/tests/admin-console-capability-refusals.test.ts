@@ -72,6 +72,48 @@ const bundleRows = () =>
     .all()
     .filter((row) => row.workspaceId === workspaceId).length
 
+const workspaceName = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaces)
+    .all()
+    .find((row) => row.id === workspaceId)?.name
+
+/** Every audit row in the workspace; an export appends one (`audit.exported`, AEX-003). */
+const auditRows = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceAuditLog)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
+const settingValue = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceSettings)
+    .all()
+    .find((row) => row.workspaceId === workspaceId && row.key === 'defaultLanguage')?.value
+
+const roleCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceRoles)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
+/** Saved audit filters on the owner's own seat; a refused save adds none (PRM-045 rule 5). */
+const savedFilterCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.auditSavedFilters)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId && row.principalId === ownerMemberId).length
+
 const req = (c: Ctx, path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
@@ -245,6 +287,223 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/audit/summary',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/summary/route')
+      return m.GET(
+        req(
+          c,
+          `/api/admin/audit/summary?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`,
+        ),
+      )
+    },
+  },
+  {
+    id: 'admin/audit/verify',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/verify/route')
+      return m.POST(
+        req(c, '/api/admin/audit/verify', 'POST', {
+          workspaceId: c.workspaceId,
+          viewerMemberId: ownerMemberId,
+        }),
+      )
+    },
+  },
+  {
+    id: 'admin/flags',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/flags/route')
+      return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/audit',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/route')
+      return m.GET(req(c, `/api/admin/audit?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/audit-export',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit-export/route')
+      return m.GET(req(c, `/api/admin/audit-export?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/audit-export',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit-export/route')
+      return m.POST(
+        req(c, '/api/admin/audit-export', 'POST', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          from: '2026-11-01',
+          to: '2026-12-01',
+        }),
+      )
+    },
+    untouched: () => auditRows(),
+  },
+  {
+    id: 'admin/workspace/identity',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspace/identity/route')
+      return m.PATCH(
+        req(c, `/api/admin/workspace/identity?workspaceId=${c.workspaceId}`, 'PATCH', {
+          name: 'Refused rename',
+        }),
+      )
+    },
+    untouched: () => workspaceName(),
+  },
+  {
+    id: 'admin/settings',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/settings/route')
+      return m.PATCH(
+        req(c, '/api/admin/settings', 'PATCH', {
+          workspaceId: c.workspaceId,
+          key: 'defaultLanguage',
+          value: 'ar',
+        }),
+      )
+    },
+    untouched: () => settingValue(),
+  },
+  {
+    id: 'admin/roles',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/roles/route')
+      return m.POST(
+        req(c, '/api/admin/roles', 'POST', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          name: 'Refused role',
+          baseRole: 'member',
+          capabilities: [],
+        }),
+      )
+    },
+    untouched: () => roleCount(),
+  },
+  {
+    id: 'admin/audit/filters',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/filters/route')
+      return m.POST(
+        req(c, '/api/admin/audit/filters', 'POST', {
+          workspaceId: c.workspaceId,
+          name: 'Refused filter',
+          filter: { action: 'delete' },
+        }),
+      )
+    },
+    untouched: () => savedFilterCount(),
+  },
+  {
+    id: 'admin/audit/export',
+    method: 'GET',
+    // The export writes `audit.exported` into the log before it returns the file, so the refusal
+    // has to leave the log as it was, not only answer 403.
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/export/route')
+      return m.GET(req(c, `/api/admin/audit/export?workspaceId=${c.workspaceId}&format=json`))
+    },
+    untouched: () => auditRows(),
+  },
+  {
+    id: 'admin/audit/retention',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/retention/route')
+      return m.GET(
+        req(c, `/api/admin/audit/retention?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/export-context',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-context/route')
+      return m.GET(
+        req(c, `/api/admin/export-context?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspaces',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspaces/route')
+      return m.GET(
+        req(c, `/api/admin/workspaces?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/compliance',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/compliance/route')
+      return m.GET(
+        req(c, `/api/admin/compliance?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/agreements',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/agreements/route')
+      return m.GET(
+        req(c, `/api/admin/agreements?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/limit-warnings',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/limit-warnings/route')
+      return m.GET(
+        req(c, `/api/admin/limit-warnings?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspace-rules',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspace-rules/route')
+      return m.GET(
+        req(c, `/api/admin/workspace-rules?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/health',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/health/route')
+      return m.GET(
+        req(c, `/api/admin/health?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
 ]
 
 /**
@@ -253,36 +512,19 @@ const DRIVEN: Row[] = [
  * purpose, with its reason, before it can land.
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
-  'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
-  'admin/audit': 'not yet driven: no fixture written',
-  'admin/audit-export': 'not yet driven: no fixture written',
-  'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
-  'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/audit/retention': 'not yet driven: no fixture written',
-  'admin/audit/summary': 'not yet driven: no fixture written',
-  'admin/audit/verify': 'not yet driven: no fixture written',
-  'admin/compliance': 'not yet driven: no fixture written',
-  'admin/export-context': 'not yet driven: no fixture written',
-  'admin/flags': 'not yet driven: no fixture written',
-  'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
-  'admin/limit-warnings': 'not yet driven: no fixture written',
   'admin/members': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
-  'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
-  'admin/storage': 'not yet driven: no fixture written',
-  'admin/workspace-rules': 'not yet driven: no fixture written',
+  'admin/storage':
+    'broken, not refused: answers 500 for the owner too (#4978) — add the row when it answers',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
-  'admin/workspace/identity': 'not yet driven: no fixture written',
-  'admin/workspaces': 'not yet driven: no fixture written',
 }
 
 const adminDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'server', 'handlers', 'admin')
@@ -380,4 +622,32 @@ describe('the owner, whose session holds every capability', () => {
     )
     expect(created.status).toBe(201)
   })
+})
+
+/**
+ * The negative control for every read-only row. A refusal row alone cannot tell a gate that asks
+ * for the capability from a route that refuses everybody (a wrong path, a body that never parses,
+ * a handler that throws first): both answer 403 to the key. The owner's session holds `*`, so the
+ * same request through the same `run` must get past the gate. A real key cannot stand in here:
+ * no scope in SCOPE_CAPABILITIES carries audit.read, members.* or settings.*, so there is no key that
+ * holds these capabilities. Write rows are not repeated as the owner because a success would change
+ * the shared fixture (a role, a seat, the owner); the two owner writes above cover that shape.
+ */
+const OWNER_REACHES: Record<string, number> = {
+  // The id names no bundle in this fixture: the owner gets past the gate and the lookup says 404.
+  'admin/export-bundles/[id]/download': 404,
+}
+
+describe('the owner session on each read-only row', () => {
+  for (const row of DRIVEN.filter((r) => r.method === 'GET')) {
+    it(`gets past the gate of GET /api/${row.id}`, async () => {
+      const ctx: Ctx = {
+        workspaceId,
+        ownerMemberId,
+        keyHeaders: { cookie: owner.cookie, host: new URL(ORIGIN).host, 'sec-fetch-site': 'same-origin' },
+      }
+      const res = await row.run(ctx)
+      expect(res.status).toBe(OWNER_REACHES[row.id] ?? 200)
+    })
+  }
 })

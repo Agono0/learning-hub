@@ -36,7 +36,7 @@ const ContrastingActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     sets: CANONICAL_CONTRASTING_SETS,
@@ -44,7 +44,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ContrastingActionSchema)
   const caseSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId)
   if (!caseSet) throw new ApiError(404, `Unknown contrasting set: ${body.setId}`)

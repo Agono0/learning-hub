@@ -68,7 +68,6 @@ describe('the reading rails', () => {
         onDecide: () => {},
         onAdd: () => {},
         libraryCount: 4,
-        suggestions: [],
       }),
     )
 

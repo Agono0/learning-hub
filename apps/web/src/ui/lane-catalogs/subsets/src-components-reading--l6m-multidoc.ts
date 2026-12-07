@@ -48,7 +48,6 @@ registerLaneCatalogs({
     "l6m.split.offset": "Offset {value}%",
     "l6m.split.offsetDown": "Nudge the link down",
     "l6m.split.offsetUp": "Nudge the link up",
-    "l6m.split.pageTitle": "Side by side",
     "l6m.split.pairs": "Pairs you kept",
     "l6m.split.paneEmpty": "Empty pane",
     "l6m.split.pick": "Pick a document",

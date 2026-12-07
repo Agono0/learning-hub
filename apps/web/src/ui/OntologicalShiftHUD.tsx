@@ -82,7 +82,7 @@ export function OntologicalShiftHUD({
 
   return (
     <Panel
-      className={`p-4 sm:p-5 border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 sm:p-5 border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header telemetry summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">

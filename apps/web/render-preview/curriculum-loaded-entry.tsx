@@ -15,9 +15,10 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ToastProvider } from '@/ui/Toast'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
+import { Providers } from '@/components/Providers'
+import { AppShell } from '@/components/AppShell'
+import { AmbientAura } from '@/components/ui/card-aura'
 import CurriculumPage from '../app/curriculum/page'
 import '../app/curriculum/curriculum-lane-catalogs'
 
@@ -142,6 +143,8 @@ const sources = [
 
 window.fetch = (async (input: RequestInfo | URL) => {
   const url = typeof input === 'string' ? input : input.toString()
+  if (url.includes('/api/sync'))
+    return json({ ok: true, sync: { provider: 'local', pending: 0 } })
   const path = url.split('?')[0]!
   if (path.endsWith('/api/curriculum/skills')) return json({ skills, radar, recommendations })
   if (path.endsWith('/api/curriculum/exam')) return json({ exam, plan })
@@ -168,13 +171,18 @@ window.fetch = (async (input: RequestInfo | URL) => {
   })
 }) as typeof window.fetch
 
+// globals.css puts the surface on <body>, so the shell shot needs it there too (SHELL-FRAMES.md).
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <ToastProvider>
-      <LocaleBootstrap />
+  <Providers>
+    <LocaleBootstrap />
+    <AmbientAura />
+    <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <CurriculumPage />
       </div>
-    </ToastProvider>
-  </QueryClientProvider>,
+    </AppShell>
+  </Providers>,
 )

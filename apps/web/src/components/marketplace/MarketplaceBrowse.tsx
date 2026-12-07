@@ -89,7 +89,12 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
     }
   }
 
-  const items = useMemo(() => (data ? [...data.items, ...extra] : []), [data, extra])
+  // `data.items` is spread and then mapped, so a body that carries the key without a list would
+  // throw before the empty state could render.
+  const items = useMemo(
+    () => (data ? [...(Array.isArray(data.items) ? data.items : []), ...extra] : []),
+    [data, extra],
+  )
   const set = <K extends keyof BrowseFilters>(key: K, value: BrowseFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }))
 
@@ -238,14 +243,14 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
         )}
       </div>
 
-      <p className="text-xs text-secondary" aria-live="polite">
-        {data
-          ? t('marketplace.results.count', {
-              count: data.total,
-              sort: t(`marketplace.sort.${data.sort}`),
-            })
-          : ''}
-      </p>
+      {data && data.total > 0 ? (
+        <p className="text-xs text-secondary" aria-live="polite">
+          {t('marketplace.results.count', {
+            count: data.total,
+            sort: t(`marketplace.sort.${data.sort}`),
+          })}
+        </p>
+      ) : null}
 
       {loading && !data ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

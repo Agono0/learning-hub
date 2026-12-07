@@ -30,7 +30,7 @@ const startSchema = maxFocusStartSchema.extend({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const lock = getActiveFocusLock()
   // Optional signed proof for the companion extension's web fallback. The nonce is validated
   // before anything is signed; the pairing token is only read (never created) and never returned.
@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, startSchema)
   try {
     const result = startMaxFocusSession(body)

@@ -14,7 +14,7 @@
 import React, { useState } from 'react'
 import { MoonStar, Undo2 } from 'lucide-react'
 import { adherence, carryOver, replan, unfinishedItems } from '@learning-hub/core/planner/adherence'
-import { type PlanItem } from '@learning-hub/core'
+import type { PlanItem } from '@learning-hub/core/planner/adherence'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'

@@ -25,7 +25,7 @@ import {
   type CopyState,
 } from '@/lib/transport-feedback'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--transport-panel'
 
 interface AiStatus {
   provider: string

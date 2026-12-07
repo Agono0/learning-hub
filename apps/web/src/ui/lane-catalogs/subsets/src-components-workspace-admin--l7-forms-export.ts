@@ -117,7 +117,6 @@ registerLaneCatalogs({
     "l7.admin.ownership.title": "Ownership transfer",
     "l7.admin.page.subtitle": "Members, ownership, domain join, plan limits and the danger zone for one workspace.",
     "l7.admin.page.tabs": "Admin sections",
-    "l7.admin.page.title": "Workspace admin",
     "l7.admin.plan.changes.none": "No limit has changed yet.",
     "l7.admin.plan.changes.reduction": "lowered",
     "l7.admin.plan.changes.title": "Limit changes",

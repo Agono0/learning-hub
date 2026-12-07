@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-collab": {
+    "collab.orphan.where": "Where to put it back",
     "comments.inbox.assigned-pending": "Assignments arrive with review requests.",
     "comments.inbox.clear": "Mark all read",
     "comments.inbox.comments": "{count, plural, zero {no comments} one {# comment} two {# comments} few {# comments} many {# comments} other {# comments}}",
@@ -17,6 +18,5 @@ registerLaneCatalogs({
     "comments.inbox.resolved": "Resolved",
     "comments.inbox.unread": "{count, plural, zero {nothing unread} one {# unread} two {# unread} few {# unread} many {# unread} other {# unread}}",
     "comments.inbox.unread-one": "Unread",
-    "route.title.comments": "Comments",
   },
 })

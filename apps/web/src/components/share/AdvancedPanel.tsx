@@ -118,21 +118,21 @@ export function AdvancedPanel() {
         <div className="grid gap-2 sm:grid-cols-3">
           <input
             className="input"
-            aria-label="Channel id"
+            lang="en" aria-label="Channel id"
             placeholder="Channel id"
             value={channelId}
             onChange={(e) => setChannelId(e.target.value)}
           />
           <input
             className="input"
-            aria-label="Title"
+            lang="en" aria-label="Title"
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <input
             className="input"
-            aria-label="Your public handle"
+            lang="en" aria-label="Your public handle"
             placeholder="Your public handle"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}

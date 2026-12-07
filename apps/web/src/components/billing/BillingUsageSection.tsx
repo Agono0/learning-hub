@@ -250,6 +250,9 @@ export function BillingUsageSection({ workspaceId }: { workspaceId?: string } = 
                           <p>
                             {t('billing.usage.automation.enabled', {
                               count: automation.enabled.count,
+                              // `cap` is an ICU plural in the catalog, so it takes a number: a
+                              // pre-formatted string ("5,000") cannot select a category and the
+                              // formatter throws, which is what blanked this section (#5202).
                               cap: automation.enabled.cap,
                             })}
                           </p>

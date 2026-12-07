@@ -11,7 +11,7 @@ import Link from 'next/link'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface PinView {
   bankId: number
@@ -165,7 +165,7 @@ export function CourseBankPinPanel({
           <div className="flex flex-wrap items-center gap-2">
             <select
               id="bank-pick"
-              className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current [@media(pointer:coarse)]:min-h-11"
+              className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current [@media(pointer:coarse)]:min-h-11"
               value={pick}
               onChange={(e) => setPick(e.target.value)}
             >

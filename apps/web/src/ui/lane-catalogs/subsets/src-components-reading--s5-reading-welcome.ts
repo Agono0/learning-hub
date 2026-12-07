@@ -37,6 +37,7 @@ registerLaneCatalogs({
     "wlc.sample.keep": "Keep a copy in my library",
     "wlc.sample.note": "Our own short text, kept in the app. It works offline.",
     "wlc.sample.title": "Try it on a sample",
+    "wlc.title": "Start reading",
     "wlc.tour.back": "Back",
     "wlc.tour.done": "Done",
     "wlc.tour.next": "Next",

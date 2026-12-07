@@ -24,7 +24,7 @@ import {
 
 /** GET /api/embodied-learning — the scenario library plus studio phase order. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ scenarios: listEmbodiedScenarios(), phases: STUDIO_PHASE_ORDER })
 })
 
@@ -54,7 +54,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/embodied-learning { action, ... } — run one engine step. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'evaluate-plan':

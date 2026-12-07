@@ -46,7 +46,6 @@ export const ar: Record<string, string> = {
   'planShare.panel.loadFailed': 'تعذّرت قراءة مشاركاتك.',
 
   // ── مشاركة الخطة: صفحة القارئ ───────────────────────────────────────────────────────────────
-  'planShare.view.title': 'خطة دراسة مشتركة',
   'planShare.view.publishedAt': 'شورِكت في {date}',
   'planShare.view.mode.plan': 'الخطة',
   'planShare.view.mode.countdown': 'العدّ التنازلي فقط',

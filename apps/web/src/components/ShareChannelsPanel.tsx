@@ -11,7 +11,8 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Badge, Button, Callout, EmptyState, LoadFailure, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, EmptyState, Panel, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   legacyMigrationDone,
   markLegacyMigrated,
@@ -328,7 +329,7 @@ export function ShareChannelsPanel() {
                         <p className="text-sm font-medium">{leaveConfirm.confirm.title}</p>
                         <p className="text-xs text-secondary">{leaveConfirm.confirm.intro}</p>
                         <p className="text-xs text-secondary">{leaveConfirm.confirm.historyNote}</p>
-                        <label className="flex items-start gap-2 text-xs">
+                        <label className="flex items-start gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                           <input
                             type="radio"
                             name={`outcome-${row.channelId}`}
@@ -341,7 +342,7 @@ export function ShareChannelsPanel() {
                             <span className="text-secondary">{leaveConfirm.confirm.keepNote}</span>
                           </span>
                         </label>
-                        <label className="flex items-start gap-2 text-xs">
+                        <label className="flex items-start gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                           <input
                             type="radio"
                             name={`outcome-${row.channelId}`}

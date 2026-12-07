@@ -17,7 +17,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const today = new Date()
   const rows = listIdeasToResurface(today, q.limit ?? 5)

@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "p1-designer-panels": {
     "designerPanels.subtitle": "Place widgets, change their settings, check the layout and print it.",
-    "designerPanels.title": "Layout designer",
   },
 })

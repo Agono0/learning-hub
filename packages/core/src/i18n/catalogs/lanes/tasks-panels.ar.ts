@@ -3,6 +3,8 @@
  * indicator badges, view options, saved-view bar, archive and trash lists.
  */
 export const ar: Record<string, string> = {
+  'taskspanels.evaluation.energy': 'الطاقة اليوم',
+  'taskspanels.evaluation.impact': 'الأثر اليوم',
   'taskspanels.addbar-label': 'أضف مهمة',
   'taskspanels.addbar-placeholder': 'مسودة التقرير #work 1h @tom p1',
   'taskspanels.addbar-hint':
@@ -75,6 +77,8 @@ export const ar: Record<string, string> = {
   'taskspanels.sv-saved': 'حُفظ «{name}»',
   'taskspanels.sv-another': 'حفظ عرض آخر',
   'taskspanels.sv-name-aria': 'اسم عرض المرشحات الحالية',
+  'taskspanels.sv-list-title': 'العروض المحفوظة',
+  'taskspanels.sv-delete': 'احذف «{name}»',
   'taskspanels.archive-young': 'أُرشفت مؤخرًا',
   'taskspanels.archive-old': 'التخزين العميق',
   'taskspanels.archive-loading': 'جارٍ تحميل الأرشيف…',

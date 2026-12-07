@@ -10,7 +10,8 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
-import { Badge, Button, Callout, EmptyState, LoadFailure, TextField } from '@/ui'
+import { Badge, Button, Callout, EmptyState, TextField } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   copyToClipboard,
   newInviteSecret,

@@ -18,7 +18,7 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
   }
   const claimed = url.searchParams.get('learnerId')
-  const learnerId = (await courseActor(req)).actorId
+  const learnerId = (await courseActor(req, 'content.read')).actorId
   if (claimed !== null && claimed !== learnerId) {
     return Response.json({ ok: false, error: 'actor_mismatch' }, { status: 403 })
   }

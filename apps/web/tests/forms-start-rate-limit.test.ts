@@ -25,6 +25,8 @@ const Req = (u: string | URL, init: RequestInit = {}) =>
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-start-rate-')), 'start-rate.db')
 process.env.LEARNING_HUB_DB = tempDbFile
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 const url = (p: string) => `http://localhost${p}`
 const post = (body: unknown) => ({

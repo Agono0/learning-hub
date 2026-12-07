@@ -42,7 +42,6 @@ registerLaneCatalogs({
     "l6u.lists.name": "Title",
     "l6u.lists.note": "Note",
     "l6u.lists.noteHint": "Optional. It travels with the list when you export it.",
-    "l6u.lists.pageTitle": "Reading lists",
     "l6u.lists.pages": "{read} of {total} pages",
     "l6u.lists.pickDoc": "Pick a document",
     "l6u.lists.remove": "Remove",

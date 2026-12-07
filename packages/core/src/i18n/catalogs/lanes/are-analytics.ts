@@ -3,7 +3,6 @@
  * locales, and nowhere else; keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'exam.statistics.title': 'Exam statistics',
   'exam.statistics.subtitle': 'What your sittings say about your weak topics',
   'exam.statistics.profile': 'Exam',
   'exam.statistics.retry': 'Try again',

@@ -13,7 +13,7 @@ const MAX_BYTES = 8 * 1024 * 1024
 const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   let form: FormData
   try {
     form = await req.formData()

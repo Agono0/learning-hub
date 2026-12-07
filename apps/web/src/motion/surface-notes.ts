@@ -206,6 +206,43 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'reading.sample': {
+    purpose: 'static',
+    note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
+  },
+  'access.header': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the page heading and its subtitle rise once on arrival, so the screen reads as opening rather than appearing; the text is in the DOM at its final position from the first frame.',
+  },
+  'access.overview': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the workspace rows land in sequence, once, so the eye takes them in order; each row is complete and in place when it lands, and under off the whole list is simply present.',
+  },
+  'access.powers': {
+    purpose: 'guide attention',
+    cue: 'content-in-place',
+    note: 'AccessOverviewView.tsx: the two panels below the rows arrive when they are scrolled into view, once, so nothing animates unseen above the fold.',
+  },
+  'settings.readingSegmentStar': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'toggle-group.tsx (SegmentedPill): one light travels round the chosen segment only, as a masked conic ring so no segment box changes; it holds a fixed angle under reduced motion.',
+    implementedIn: 'src/components/ui/toggle-group.tsx',
+  },
+  'settings.resetMagnet': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'Magnet.tsx: the section Reset button leans a few pixels toward a pointer that comes close and springs back; the wrapper is inline-flex so the header does not reflow, and it does not lean at all under reduced motion.',
+    implementedIn: 'src/components/reactbits/Magnet/Magnet.tsx',
+  },
+  'settings.readingTypography': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'ReadingTypographyStudio.tsx: the selected pill morphs between the choices of one control (layoutId, duration.micro), the shared hint line crossfades, and the sample settles once per change rather than on every render.',
+    implementedIn: 'src/components/settings/ReadingTypographyStudio.tsx',
+  },
   'settings.shortcuts': {
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
@@ -1384,5 +1421,23 @@ export const SURFACE_NOTES = {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
     note: 'The journal page settles in once on arrival, moved off the legacy ClayIn; opacity and a short rise, instant under reduced motion.',
+  },
+  'ui.reveal.section': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'The one entrance: Magic UI BlurFade (unmodified) behind a thin Reveal that renders plain children under stillness. Used on the access overview cards, staggered 70ms, never on body copy.',
+    implementedIn: 'apps/web/src/components/ui/reveal.tsx',
+  },
+  'settings.unsaved-mark': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'React Bits Status Mark beside the unsaved-changes sentence: the ring carries saved/pending state so the sentence is not the only signal. Static surface; the glyph morphs in place and rests on its final frame under reduced motion.',
+    implementedIn: 'apps/web/src/components/settings/UnsavedChanges.tsx',
+  },
+  'notifications.arriving-row': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'A row in the notification history that arrived while the panel was open: Magic UI BlurFade through Reveal, once, on that row only. Rows already on screen when the panel first painted render plain (useArrivals), so a refetch never re-animates the list; instant under reduced motion.',
+    implementedIn: 'apps/web/src/components/NotificationCenter.tsx',
   },
 } as const satisfies Record<MotionSurfaceId, MotionSurfaceNote>

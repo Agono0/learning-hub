@@ -288,7 +288,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                       href={item.url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex min-h-9 items-center px-1.5 text-tertiary hover:text-secondary"
+                      className="inline-flex min-h-9 items-center px-1.5 text-tertiary hover:text-secondary h-6 [@media(pointer:coarse)]:min-h-11"
                       title={t('l18.inbox.open')}
                     >
                       <ExternalLink aria-hidden className="size-3.5" />

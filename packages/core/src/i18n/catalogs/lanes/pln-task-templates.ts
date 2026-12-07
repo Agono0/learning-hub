@@ -19,6 +19,7 @@ export const en: Record<string, string> = {
   'pln.templates.use': 'Use',
   'pln.templates.export': 'Copy JSON',
   'pln.templates.delete': 'Delete',
+  'pln.templates.deleteTitle': 'Delete the template "{name}"?',
   'pln.templates.new': 'New template',
   'pln.templates.fillField': 'Fill {name}',
   'pln.templates.createTask': 'Create task',

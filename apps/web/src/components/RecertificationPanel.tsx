@@ -18,7 +18,7 @@ import { Button, Panel } from '@/ui'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from './LocalizedLoadFailure'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface RunRow {
   id: number
@@ -42,7 +42,7 @@ export function PreviewSheet({ p, t }: { p: RecertPreview; t: Translator }) {
             ['current', p.alreadyCurrent],
           ] as const
         ).map(([k, n]) => (
-          <div key={k} className="rounded-2xl border border-white/10 p-3">
+          <div key={k} className="rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
             <dt className="text-xs text-faint">{t.t(`l9.recert.count.${k}`)}</dt>
             <dd className="text-lg font-semibold" data-testid={`recert-${k}`}>
               {n}

@@ -74,7 +74,6 @@ export const ar: Record<string, string> = {
     'مساحة التخزين محجوبة، لذا تعرض هذه الشاشة القيم الافتراضية بدلًا من القيم التي حفظتها.',
   'storage.failure.write':
     'المساحة ممتلئة أو محجوبة، لذا يسري التغيير الذي أجريته الآن في هذه الزيارة فقط ولن يبقى بعد إعادة التحميل.',
-  'route.title.settings.shortcuts': 'الاختصارات',
   'platform.storage.title': 'التخزين على هذا الجهاز',
   'platform.storage.usage': 'استُخدم {used} من نحو {quota}',
   'platform.storage.level.ok': 'المساحة كافية',
@@ -102,7 +101,6 @@ export const ar: Record<string, string> = {
     'قد لا تجد المزامنة القريبة أجهزة أخرى؛ ومع ذلك يطلب المجلد الإذن أولًا.',
   'platform.lockdown.feature.background-sync': 'قد تنتظر المزامنة في الخلفية حتى تفتح التطبيق.',
   'platform.lockdown.feature.push-reminders': 'قد تصل التذكيرات أثناء فتح التطبيق فقط.',
-  'route.title.settings.device': 'هذا الجهاز',
   'platform.device.section.motion.title': 'الحركة',
   'platform.device.section.motion.subtitle':
     'ما يتحرك على هذا الجهاز، ومدى التعاقب المسموح، وما يحدث حين تُطفأ الحركة.',

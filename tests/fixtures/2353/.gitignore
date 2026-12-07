@@ -1,0 +1,4 @@
+# old-shape.db is generated from old-shape.sql by tools/fixture-2353/materialise-fixture.sh.
+# The root .gitignore already excludes *.db (line 8); this file keeps the rule local and says why the
+# database is not committed: it is 7.3 MB of pages for the same shape a 347 KB dump carries.
+old-shape.db

@@ -17,6 +17,10 @@ import {
 } from '../src/lib/task-view-settings'
 import { TaskViewCustomizer } from '../src/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '../src/components/tasks/SaveViewBar'
+import {
+  SavedViewsList,
+  TASK_VIEWS_KEY,
+} from '../src/components/tasks/SavedViewsList'
 import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 import { en as en_l6u_reading_lists } from '@learning-hub/core/i18n/catalogs/lanes/l6u-reading-lists'
@@ -92,8 +96,6 @@ describe('TaskViewCustomizer rendering', () => {
           viewName: en_legacy['notes.props.today'],
           settings,
           onSettingsChange: () => {},
-          onSaveView: () => {},
-          filter: {},
         }),
       ),
     )
@@ -102,23 +104,62 @@ describe('TaskViewCustomizer rendering', () => {
     expect(html).toContain('Show project')
     expect(html).toContain(en_p1_designer_panels['designerPanels.field.sortBy'])
     expect(html).toContain(en_legacy['database.chart.group'])
-    expect(html).toContain('Save as view')
   })
 
-  it('renders the save flow only after it opens (one primary action)', () => {
+  it('is settings only: five switches, the sort/group selects, and no name field to save a view with', () => {
     const html = clean(
       renderToString(
         React.createElement(TaskViewCustomizer, {
           viewName: en_legacy['notes.props.today'],
           settings,
           onSettingsChange: () => {},
-          onSaveView: () => {},
-          filter: { priority: ['high'] },
         }),
       ),
     )
-    expect(html).not.toContain(en_l6u_reading_lists['l6u.views.name'])
-    expect(html).toContain('Save as view')
+    // The named-view capture lives in SaveViewBar; this panel must not grow a second one.
+    expect(html.match(/role="switch"/g) ?? []).toHaveLength(5)
+    expect(html.match(/<select/g) ?? []).toHaveLength(2)
+    expect(html).not.toContain('<input')
+  })
+})
+
+describe('SavedViewsList rendering (S3-17)', () => {
+  const views = [
+    { id: 7, name: 'Roadmap', kind: 'custom', filter: {}, sortBy: 'priority', groupBy: 'project' },
+    { id: 9, name: 'Errands', kind: 'custom', filter: {}, sortBy: null, groupBy: null },
+  ]
+
+  it('lists a row per saved view with a delete control, and marks the applied one', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    client.setQueryData(TASK_VIEWS_KEY, { views })
+    const html = clean(
+      renderToString(
+        React.createElement(
+          QueryClientProvider,
+          { client },
+          React.createElement(SavedViewsList, { activeId: 7, onApply: () => {} }),
+        ),
+      ),
+    )
+    expect(html.match(/<li /g) ?? []).toHaveLength(2)
+    expect(html.match(/aria-pressed="true"/g) ?? []).toHaveLength(1)
+    expect(html.match(/aria-label="Delete/g) ?? []).toHaveLength(2)
+    expect(html).toContain('Roadmap')
+  })
+
+  it('renders nothing when no view was saved yet', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    client.setQueryData(TASK_VIEWS_KEY, { views: [] })
+    const html = clean(
+      renderToString(
+        React.createElement(
+          QueryClientProvider,
+          { client },
+          React.createElement(SavedViewsList, { activeId: null, onApply: () => {} }),
+        ),
+      ),
+    )
+    expect(html).toBe('')
   })
 })
 

@@ -7,11 +7,18 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-hl-')), 'api.db')
 
+const block = 'Reading is a conversation. Reading is a conversation with a book.'
+
 type Route = typeof import('@/server/handlers/reader/highlights/route')
 let R: Route
+/** A real source row: the route checks the caller's seat in the source's workspace first. */
+let sourceId = 0
 
 beforeAll(async () => {
   R = await import('@/server/handlers/reader/highlights/route')
+  ownerHeaders()
+  const dbm = await import('@learning-hub/db')
+  sourceId = dbm.createSource({ title: 'Reading', content: block }).id
 })
 
 const url = (q = '') => `http://localhost/api/reader/highlights${q}`
@@ -21,18 +28,18 @@ const body = (method: string, json: unknown, headers: Record<string, string> = o
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(json),
   })
-const block = 'Reading is a conversation. Reading is a conversation with a book.'
 const create = (key: string, start: number, end: number, extra: Record<string, unknown> = {}) => ({
   key,
-  sourceId: 7,
+  sourceId,
   blockPath: 'p1',
   blockText: block,
   start,
   end,
   ...extra,
 })
-const list = (q = '?sourceId=7') => R.GET(new Request(url(q), { headers: ownerHeaders() }))
-const readList = async (q = '?sourceId=7') =>
+const list = (q = `?sourceId=${sourceId}`) =>
+  R.GET(new Request(url(q), { headers: ownerHeaders() }))
+const readList = async (q = `?sourceId=${sourceId}`) =>
   (await (await list(q)).json()) as {
     highlights: { key: string; quote: string; note: string | null; color: string }[]
   }
