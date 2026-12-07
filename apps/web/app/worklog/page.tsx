@@ -37,7 +37,13 @@ export interface WorklogRollup {
   to: string
   totalMs: number
   perDay: Array<{ day: string; totalMs: number }>
-  perTask: Array<{ taskId: number; title: string | null; totalMs: number }>
+  perTask: Array<{
+    taskId: number
+    title: string | null
+    projectId: number | null
+    parentId: number | null
+    totalMs: number
+  }>
   logCount: number
 }
 

@@ -23,6 +23,7 @@ type Modules = {
   exportRoute: typeof import('../app/api/tasks-worklog/export/route')
   finishDay: typeof import('../app/api/tasks-finish-day/route')
   tasks: typeof import('../app/api/tasks/route')
+  projects: typeof import('../app/api/tasks-projects/route')
   tasksId: typeof import('../app/api/tasks/[id]/route')
   complete: typeof import('../app/api/tasks/[id]/complete/route')
   bulk: typeof import('../app/api/tasks/bulk/route')
@@ -55,6 +56,7 @@ beforeAll(async () => {
     exportRoute: await import('../app/api/tasks-worklog/export/route'),
     finishDay: await import('../app/api/tasks-finish-day/route'),
     tasks: await import('../app/api/tasks/route'),
+    projects: await import('../app/api/tasks-projects/route'),
     tasksId: await import('../app/api/tasks/[id]/route'),
     complete: await import('../app/api/tasks/[id]/complete/route'),
     bulk: await import('../app/api/tasks/bulk/route'),
@@ -176,7 +178,12 @@ describe('GET /api/tasks-time + DELETE corrections', () => {
 
 describe('GET /api/tasks-worklog — rollups', () => {
   it('rolls sessions up per day and per task over a window', async () => {
-    const a = await createTask({ title: 'Worklog A' })
+    const projectRes = await M.projects.POST(
+      req('/api/tasks-projects', 'POST', { title: 'Worklog project' }),
+    )
+    expect(projectRes.status).toBe(201)
+    const projectId = (await projectRes.json()).project.id as number
+    const a = await createTask({ title: 'Worklog A', projectId })
     const b = await createTask({ title: 'Worklog B' })
     await M.tick.POST(
       req('/api/tasks-time/tick', 'POST', {
@@ -208,7 +215,15 @@ describe('GET /api/tasks-worklog — rollups', () => {
       { day: '2026-02-01', totalMs: 5_400_000 },
       { day: '2026-02-02', totalMs: 900_000 },
     ])
-    expect(body.perTask[0]).toEqual({ taskId: a, title: 'Worklog A', totalMs: 4_500_000 })
+    // #6495: a row carries the task's project and parent, so a per-project sum has a bucket to
+    // land in and the leaf-only math can tell a parent row from a leaf.
+    expect(body.perTask[0]).toEqual({
+      taskId: a,
+      title: 'Worklog A',
+      projectId,
+      parentId: null,
+      totalMs: 4_500_000,
+    })
   })
 })
 
