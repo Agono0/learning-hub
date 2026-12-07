@@ -73,3 +73,51 @@ describe("the owner's own session", () => {
     expect(await codeOf(res)).not.toBe('capability_missing')
   })
 })
+
+/**
+ * The same refusal on every route in the family.
+ *
+ * The case above proves the capability is real on one route. This proves it is on the others: each
+ * route is called with the same `page:write` key, and every one of them consults the principal
+ * before it reads the body, so an empty body is enough to reach the gate.
+ *
+ * Each row here was checked by removing that route's `ai:invoke` line and watching this test name
+ * fail, so a row that is in the table is a row whose refusal comes from `ai:invoke`.
+ *
+ * `GET` and `POST /api/tutor/voice-session` are deliberately absent. They ask for `tutor.practice`
+ * first (route line 132), no scope in `packages/core/src/publicapi/scopes.ts` maps to it, so a key
+ * is refused there before `ai:invoke` is ever consulted: removing either tutor gate leaves this
+ * test green. A row that stays green when its gate is removed is a row that proves nothing, and
+ * putting one in the table would make the table's claim weaker than it looks.
+ */
+const FAMILY: Array<{ label: string; path: string; method: 'GET' | 'POST'; load: () => Promise<Route> }> = [
+  { label: 'POST /api/ai/ask', path: '/api/ai/ask', method: 'POST', load: async () => (await import('@/server/handlers/ai/ask/route')) as unknown as Route },
+  { label: 'POST /api/ai/chat', path: '/api/ai/chat', method: 'POST', load: async () => (await import('@/server/handlers/ai/chat/route')) as unknown as Route },
+  { label: 'POST /api/ai/chat/summary', path: '/api/ai/chat/summary', method: 'POST', load: async () => (await import('@/server/handlers/ai/chat/summary/route')) as unknown as Route },
+  { label: 'POST /api/ai/feynman/grade', path: '/api/ai/feynman/grade', method: 'POST', load: async () => (await import('@/server/handlers/ai/feynman/grade/route')) as unknown as Route },
+  { label: 'POST /api/ai/rubric', path: '/api/ai/rubric', method: 'POST', load: async () => (await import('@/server/handlers/ai/rubric/route')) as unknown as Route },
+  { label: 'POST /api/ideas/council', path: '/api/ideas/council', method: 'POST', load: async () => (await import('@/server/handlers/ideas/council/route')) as unknown as Route },
+]
+
+describe('every route that spends the AI credit', () => {
+  for (const route of FAMILY) {
+    it(`refuses the same page:write key on ${route.label}`, async () => {
+      const handler = await route.load()
+      const fn = route.method === 'GET' ? handler.GET : handler.POST
+      const res = await fn!(
+        new Request(new URL(route.path, ORIGIN), {
+          method: route.method,
+          headers: {
+            host: 'localhost:3000',
+            origin: ORIGIN,
+            'content-type': 'application/json',
+            ...contentKey.headers,
+          },
+          body: route.method === 'GET' ? undefined : JSON.stringify({}),
+        }),
+      )
+      expect(res.status, route.label).toBe(403)
+      expect(await codeOf(res), route.label).toBe('capability_missing')
+    })
+  }
+})
