@@ -205,7 +205,7 @@
       "quantity": "catalog keys whose plural forms break a CLDR rule",
       "unit": "keys",
       "shape": "map",
-      "count": 205,
+      "count": 201,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
       "measured": "2026-12-07",
