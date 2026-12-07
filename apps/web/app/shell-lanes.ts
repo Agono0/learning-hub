@@ -32,6 +32,7 @@ export const APP_SHELL_LANES = [
   's4-ar-studios',
   's4-english-leftovers',
   's4-page-titles',
+  's4-page-chrome',
   's4-s50',
   's6j-product-areas',
   'share-recipient-pages-S52',
