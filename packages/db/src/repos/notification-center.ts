@@ -81,6 +81,7 @@ export function listNotificationLog(
     .limit(Math.min(Math.max(limit, 1), 200))
     .all()
   return rows.map((row) => ({
+    id: row.id,
     channel: row.channel as NotificationChannelId,
     title: row.title,
     body: row.body,

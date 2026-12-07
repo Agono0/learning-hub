@@ -65,7 +65,7 @@ function newId(): string {
  * Anything added to this response beyond those two numbers needs a binding check first.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   await callerAlias(req)
   const url = new URL(req.url)
   const tutor = url.searchParams.get('tutor')
@@ -76,7 +76,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(await withSessionAlias(req), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()

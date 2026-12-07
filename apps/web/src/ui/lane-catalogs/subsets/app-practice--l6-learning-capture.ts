@@ -29,6 +29,5 @@ registerLaneCatalogs({
     "l6.practice.retry": "Try again",
     "l6.practice.show": "Show the answer",
     "l6.practice.subtitle": "Run these cards for feedback only. Nothing is saved.",
-    "l6.practice.title": "Practice",
   },
 })

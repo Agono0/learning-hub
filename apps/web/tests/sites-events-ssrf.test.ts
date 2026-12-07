@@ -9,6 +9,8 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
 import { siteEventSender } from '../src/server/handlers/sites/events'
+import { inboundWebhookSender } from '../src/server/handlers/hooks/[pathToken]/route'
+import { attemptDigestDelivery } from '../src/server/platform/digest-run'
 import { getPinnedSender, setPinnedSender } from '../src/server/pinned-sender'
 import { createPinnedNodePost } from '../src/server/pinned-fetch-node'
 
@@ -21,11 +23,25 @@ const delivery = (url: string) => ({
 
 afterEach(() => setPinnedSender(null))
 
+const inboundDelivery = {
+  url: 'https://hooks.example.com/deliver',
+  headers: { 'content-type': 'application/json' },
+  body: '{}',
+  timeoutMs: 2_000,
+}
+
 describe('with nothing registered the send is refused, not sent with global fetch', () => {
   it('reports blocked', async () => {
     expect(getPinnedSender()).toBeNull()
     const result = await siteEventSender(delivery('https://hooks.example.com/deliver'))
     expect(result).toEqual({ error: 'blocked', durationMs: expect.any(Number) })
+    expect(await inboundWebhookSender(inboundDelivery)).toEqual({
+      error: 'blocked',
+      durationMs: expect.any(Number),
+    })
+    expect(await attemptDigestDelivery('https://hooks.example.com/deliver')).toEqual({
+      error: expect.any(Error),
+    })
   })
 })
 
@@ -40,6 +56,8 @@ describe('a hostname that resolves to a private address is refused at delivery t
     const result = await siteEventSender(delivery('https://hooks.example.com/deliver'))
     expect(result.error).toBe('blocked')
     expect(result.status).toBeUndefined()
+    expect((await inboundWebhookSender(inboundDelivery)).error).toBe('blocked')
+    expect((await attemptDigestDelivery('https://hooks.example.com/deliver')).status).toBeUndefined()
   })
 
   it('refuses private literals without consulting DNS', async () => {
@@ -121,7 +139,20 @@ describe('a public destination still delivers', () => {
         timeoutMs: 2_000,
       })
       expect(result.status).toBe(202)
-      expect(seen).toEqual([{ method: 'POST', body: '{"event":"site.published"}' }])
+      expect(
+        await inboundWebhookSender({
+          ...inboundDelivery,
+          url: `http://hooks.example.com:${port}/inbound`,
+        }),
+      ).toMatchObject({ status: 202 })
+      expect(
+        (await attemptDigestDelivery(`http://hooks.example.com:${port}/digest`)).status,
+      ).toBe(202)
+      expect(seen).toEqual([
+        { method: 'POST', body: '{"event":"site.published"}' },
+        { method: 'POST', body: '{}' },
+        { method: 'POST', body: '{"kind":"weekly-digest"}' },
+      ])
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()))
     }

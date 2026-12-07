@@ -31,6 +31,7 @@ import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annota
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 interface Highlight {
@@ -238,8 +239,10 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
@@ -278,7 +281,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         <span className="flex items-center gap-1 text-sm">
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, -1))}
             aria-label={t('l6.epub.smallerText')}
             data-testid="epub-text-smaller"
@@ -288,7 +291,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, 1))}
             aria-label={t('l6.epub.biggerText')}
             data-testid="epub-text-bigger"
@@ -327,7 +330,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
             <option value="night">{t('l6.epub.theme.night')}</option>
           </select>
         </label>
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div

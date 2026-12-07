@@ -121,6 +121,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -316,6 +318,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -411,7 +415,7 @@
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "3b9b98c138121c7b37c2c6a5520cc24755b69f81f767b8545c491c310f4ed06a",
+      "sha256": "e5c43416541e5686471ce656d111194bf930af42d1a538c124798b9d025def1c",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -472,7 +476,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "2525b0134f13a702d159f2ac9da4f2c4725fa4b5f4908d966d9c0964468d31e4",
+      "sha256": "6daf63a1161325f92e0faa98837cb39efdf5578161e88e58e2f824d2573fba97",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -622,7 +626,7 @@
     },
     {
       "path": "scripts/check-motion-numbers.mjs",
-      "sha256": "fce2ac797b5fa485a1790258463cd2f258efae9355c277d72590d4507c62a8a5",
+      "sha256": "f8ce17efddecf6700e02b4986e0fc53a913aefea545ae187023a3e38b7eb321c",
       "directScriptReferences": [
         "check:motion-numbers"
       ]
@@ -747,7 +751,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "23d306a638897a36ec4261712f0fb1ce65c1842249d19206279fe1acd0428e6f",
+      "sha256": "265dac7e246aac54727646e7d2cebb633df1cb637b67761fe39c2396f87ffb30",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -775,7 +779,7 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "e54f36de75ff351585b9518cd2c6dc212ffdde5cd42bf5876907d35f9da3de17",
+      "sha256": "624129b91e5d40b2d1b512a8e61ef9fb4ddb5239e4c41933bfb2d12183db3933",
       "directScriptReferences": [
         "check:surface-lanes"
       ]
@@ -783,7 +787,9 @@
     {
       "path": "scripts/check-test-collection.mjs",
       "sha256": "7a6779ea9eb5e4e32d7d5d8914f37a54d752314b9704f83df014c60c0bdaf60a",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "test:e2e"
+      ]
     },
     {
       "path": "scripts/check-test-hygiene.mjs",
@@ -1852,7 +1858,7 @@
     },
     {
       "name": "check:tooling",
-      "command": "node --test scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs",
+      "command": "node --test scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/spec-13-manifest-coverage.test.mjs",
       "groups": [
         "members"
       ],
@@ -1961,6 +1967,30 @@
     {
       "name": "check:upsert-scope:test",
       "command": "node --test scripts/check-upsert-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored",
+      "command": "node scripts/gen-vendored-index.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored:test",
+      "command": "node --test scripts/gen-vendored-index.test.mjs",
       "groups": [
         "members"
       ],

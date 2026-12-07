@@ -44,7 +44,7 @@ const syncActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const params = new URL(req.url).searchParams
   // ?view=merge-reports: the device-local merge report log (counts only), newest first.
   if (params.get('view') === 'merge-reports') {
@@ -79,7 +79,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, syncConfigSchema)
   saveSyncConfig(body)
   return Response.json({
@@ -89,7 +89,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, syncActionSchema)
   // Device-local status record (HIS-033): every attempt leaves a trace, and a failed status
   // write never fails or hides the sync itself.

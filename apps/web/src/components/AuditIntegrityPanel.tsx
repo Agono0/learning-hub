@@ -12,7 +12,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { AuditFilterState } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5c-permissions-audit'
 
 interface Summary {
   retentionDays: number
@@ -118,8 +119,8 @@ export function AuditIntegrityPanel(props: {
         })
 
   return (
-    <section
-      className="glass space-y-4 rounded-3xl p-4 sm:p-5"
+    <GlassPanel as="section"
+      radius={24} className="space-y-4 p-4 sm:p-5"
       aria-label={t('auditTrail.integrity.heading')}
     >
       {summary.denials.count > 0 && (
@@ -148,7 +149,7 @@ export function AuditIntegrityPanel(props: {
       </div>
       {error === 'verify' && <Callout tone="danger">{t('auditTrail.integrity.failed')}</Callout>}
 
-      <div className="space-y-2 border-t border-white/10 pt-4">
+      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-4">
         <h3 className="label">{t('auditTrail.filters.heading')}</h3>
         {saved.length === 0 ? (
           <p className="text-xs text-faint">{t('auditTrail.filters.empty')}</p>
@@ -157,7 +158,7 @@ export function AuditIntegrityPanel(props: {
             {saved.map((f) => (
               <li
                 key={f.id}
-                className="flex items-center gap-1 rounded-full border border-white/15 ps-3"
+                className="flex items-center gap-1 rounded-full border border-neutral-200 dark:border-white/15 ps-3"
               >
                 <button
                   type="button"
@@ -194,6 +195,6 @@ export function AuditIntegrityPanel(props: {
         </div>
         {error === 'filter' && <Callout tone="danger">{t('auditTrail.filters.failed')}</Callout>}
       </div>
-    </section>
+    </GlassPanel>
   )
 }

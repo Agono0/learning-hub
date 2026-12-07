@@ -686,7 +686,6 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {يفتح بعد أقل من ساعة} one {يفتح بعد ساعة واحدة} two {يفتح بعد ساعتين} few {يفتح بعد # ساعات} many {يفتح بعد # ساعة} other {يفتح بعد # ساعة}}',
   'l7.forms.opening.toGo.days':
     '{n, plural, zero {يفتح بعد أقل من يوم} one {يفتح بعد يوم واحد} two {يفتح بعد يومين} few {يفتح بعد # أيام} many {يفتح بعد # يومًا} other {يفتح بعد # يوم}}',
-  'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
     'الأعضاء والملكية والانضمام بالدومين وحدود الخطة ومنطقة الخطر لمساحة عمل واحدة.',
   'l7.admin.page.tabs': 'أقسام الإدارة',

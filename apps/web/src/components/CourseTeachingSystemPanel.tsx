@@ -23,7 +23,7 @@ import {
   systemCopyKey,
 } from '@learning-hub/core/teaching-systems/copy-keys'
 import { teachingCopy } from './teaching-copy'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--tch-teaching'
 
 const API = '/api/courses/teaching'
 
@@ -365,7 +365,7 @@ export function CourseTeachingSystemPanel({
               <option value="blocked">{copy('tch.value.blocked', 'Blocked')}</option>
             </select>
           </label>
-          <label className="flex items-center gap-2 self-end text-sm">
+          <label className="flex items-center gap-2 self-end text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={recognition}

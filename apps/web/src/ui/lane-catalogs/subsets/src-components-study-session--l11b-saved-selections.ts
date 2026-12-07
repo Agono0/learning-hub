@@ -10,7 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-saved-selections": {
+    "l11b.selection.cancel": "Cancel",
     "l11b.selection.delete": "Delete",
+    "l11b.selection.deleteTitle": "Delete \"{name}\"?",
     "l11b.selection.empty": "\"{name}\" matches no cards now. Edit its filters or delete it; nothing was opened.",
     "l11b.selection.explain": "A saved selection keeps the filters, not the cards. Opening it picks again from whatever matches now, and no card moves.",
     "l11b.selection.name": "Name this selection",

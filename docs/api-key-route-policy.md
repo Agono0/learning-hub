@@ -36,8 +36,11 @@ returns for a session and calls `hasCapability` for a key, so a route that gates
 `capability:<name>` line naming the argument its call site passes, and a wrapper that reaches one a
 level down is a capability line for the same reason. A helper that bounds a key without naming a
 single capability stays `scopes`: `pageScope` asks for the page need plus a `content.edit` floor that
-the method decides, and `requireSessionPrincipal` refuses every key rather than asking one for a
-capability it could hold. A capability handed in as a constant reads `capability` with no name.
+the method decides (the pair is in `bounds`, below), and `requireSessionPrincipal` refuses every key
+rather than asking one for a capability it could hold. A capability handed in as a constant is
+followed to its name when one import, one `const NAME = ...` and one `OBJ.prop` reach it -
+`COURSE_STAFF_CAPABILITY` reads `capability:courses.staff` - and reads `capability` with no name
+when they do not.
 
 At main `a576c0cbf`:
 
@@ -54,6 +57,30 @@ At main `a576c0cbf`:
 `seat` class is the one to keep distinct: `requireWorkspaceMember` and `databaseScope` check that the
 key is pinned to the workspace the request names, which reads the key's _pin_ and not its _scopes_,
 so a `page:read` key reaches `/api/databases` exactly as its owner does.
+
+## The page bound, as a pair
+
+A `scopes:pageScope` line says a key's capabilities are read, and stops there. The bound it stands
+for is two capabilities, not one: the page need the call site names, judged as `content.read` when it
+is one of `LEGACY_KEY_NEED_FLOOR`'s sharing needs, plus `KEY_WRITE_CAPABILITY` whenever the method
+writes. `requireKeyCapability` (`apps/web/src/server/handlers/pages/route.ts:234`) asks for both and
+refuses the key if either is missing, so naming only the need would understate every write route.
+
+The table carries the pair in `bounds`, keyed `METHOD /path`:
+
+```json
+"POST /api/pages/[id]/permissions": {
+  "need": "sharing.invite",
+  "write": true,
+  "keyNeeds": ["content.read", "content.edit"]
+}
+```
+
+`need` is the page's requirement as the call site writes it, `write` says whether the operation floor
+applies, and `keyNeeds` is what a key is actually judged on, in the order the code asks. A call site
+whose need is a variable or a ternary records `need: null` and no `keyNeeds` rather than a name the
+generator cannot read; one method is in that state today, `DELETE /api/vault/runs/[id]`, whose need
+is `force ? 'settings.workspace' : 'content.delete'`.
 
 ## Why the fail-closed default is not in this change
 

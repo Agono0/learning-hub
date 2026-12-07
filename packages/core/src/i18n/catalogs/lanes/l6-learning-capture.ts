@@ -303,7 +303,6 @@ export const en: Record<string, string> = {
   'l6.reader.noBookmarks': 'No bookmarks yet.',
   'l6.reader.removeBookmark': 'Remove bookmark',
   'l6.reader.bookmarkBroken': 'past the last page in this version',
-  'route.title.reading.source': 'Reading a source',
   'l6.reader.outline': 'Document outline',
   'l6.reader.outlineFlattened':
     'This outline is deeper than four levels, so it is shown as one list.',
@@ -407,7 +406,6 @@ export const en: Record<string, string> = {
     '{n, plural, one {# note type is not supported} other {# note types are not supported}}: {names}.',
   'l6.importPreview.newDeck': 'A new deck will be created: {name}',
   // Study timer page (spec 18, PLN-131 and PLN-132)
-  'l6.studyTimer.title': 'Study timer',
   'l6.studyTimer.subtitle':
     'Work in intervals with short breaks. Break time is never counted as study time.',
   'l6.studyTimer.workField': 'Work minutes',
@@ -448,7 +446,6 @@ export const en: Record<string, string> = {
   'l6.studyTimer.openFor.hours': '{n} hours',
   'l6.studyTimer.openFor.days': '{n} days',
   // Inbox automation: auto tags, usage and weekly review (spec 17.25 RLS-003, RLS-004, RLS-005)
-  'l6.automation.title': 'Inbox automation',
   'l6.automation.subtitle': 'Auto tags, capture limits and your weekly review.',
   'l6.automation.loading': 'Loading…',
   'l6.automation.retry': 'Try again',
@@ -513,7 +510,6 @@ export const en: Record<string, string> = {
   'l6.footnotes.empty': 'Note {label} has no text.',
   'l6.footnotes.missing': '{count} notes have no marker in the text.',
   // Spec 10.56 (PRC-001/002): practising a card without changing its schedule.
-  'l6.practice.title': 'Practice',
   'l6.practice.subtitle': 'Run these cards for feedback only. Nothing is saved.',
   'l6.practice.badge': 'Practice',
   'l6.practice.progress': '{done} of {total}',
@@ -809,7 +805,8 @@ export const en: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'Delete question',
   'l6.rpage.answerPlaceholder': 'Capture the concise answer in your own words…',
   'l6.rpage.mintPlaceholder': 'Write or refine the answer before minting card…',
-  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after {days} days?',
+  'l6.rpage.questionPlaceholder':
+    'e.g. Why does spacing outperform massed practice after {days} days?',
   'l6.rpage.recitePlaceholder':
     'Summarize the core mechanisms, examples, and connections from memory…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',

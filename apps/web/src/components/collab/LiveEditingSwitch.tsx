@@ -25,7 +25,7 @@ export function LiveEditingSwitch({
         aria-label={t('collab.live.title')}
         className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
       >
-        <label className="flex items-start gap-3">
+        <label className="flex items-start gap-3 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             className="mt-1"

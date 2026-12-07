@@ -16,6 +16,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BellOff, Moon, SendHorizontal, Timer } from 'lucide-react'
+import { Reveal } from '@/components/ui/reveal'
+import { useArrivals } from '@/motion/use-arrivals'
 import {
   DND_PRESETS,
   NOTIFICATION_CATEGORIES,
@@ -27,18 +29,14 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import {
-  Badge,
-  Button,
-  Callout,
-  Panel,
-  SelectField,
-  TextField,
-  Toggle,
-  useAnnounce,
-} from '@/ui'
+import { Badge, Button, Callout, Panel, SelectField, TextField, Toggle, useAnnounce } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import {
+  channelDescription as catalogChannelDescription,
+  channelTitle as catalogChannelTitle,
+} from '@/lib/notification-channel-copy'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
@@ -47,7 +45,7 @@ import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
 import { type NotificationLogEntry } from '@learning-hub/core/notification-center'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface PrefsPayload {
   ok: boolean
@@ -69,6 +67,8 @@ interface LogPayload {
   /** The words for each decision, in both app languages, from the one source the server reads. */
   reasons?: { en: Record<string, string>; ar: Record<string, string> }
   entries: Array<{
+    /** The ledger row id, so a row keeps its identity across a refetch. */
+    id?: number
     channel: NotificationChannelId
     title: string
     body: string
@@ -85,10 +85,8 @@ export function NotificationCenter() {
     const v = t(key)
     return v === key ? fallback : v
   }
-  const channelTitle = (id: NotificationChannelId) =>
-    copy(`notif.channel.${id}.title`, NOTIFICATION_CHANNELS[id].title)
-  const channelDescription = (id: NotificationChannelId) =>
-    copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
+  const channelTitle = (id: NotificationChannelId) => catalogChannelTitle(t, id)
+  const channelDescription = (id: NotificationChannelId) => catalogChannelDescription(t, id)
   const formatDecision = (decision: string): string => {
     const fromServer = reasonWords(decision)
     if (fromServer) return fromServer
@@ -111,6 +109,29 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+  // A 200 is not a payload: `entries` is what this panel lists, so a body without it (a proxy, a
+  // partial deploy, a handler answering `{}`) is a failed read that says so, instead of throwing on
+  // `entries.length` one render later. The `?.` on the query data guarded the data, not the field.
+  const logEntries = Array.isArray(logQ.data?.entries) ? logQ.data.entries : null
+
+  // The history rows, keyed by the ledger row's own id. That is the identity the database already
+  // gives each entry (`notification_log.id`), so a refetch that re-renders the list finds every row
+  // it already had, and a row that appears while the panel is open is the only new key. The
+  // composite fallback is for an entry that arrives without an id - older payloads, or a caller
+  // building one client-side - and it is a guess: two entries can share a second, a channel and a
+  // title, and then one of them would not animate.
+  const rows = useMemo(
+    () =>
+      (logQ.data?.entries ?? []).slice(0, 20).map((entry) => ({
+        entry,
+        key:
+          entry.id !== undefined
+            ? `log:${entry.id}`
+            : `${entry.createdAt}|${entry.channel}|${entry.title}`,
+      })),
+    [logQ.data],
+  )
+  const arrived = useArrivals(rows.map((row) => row.key))
 
   /**
    * How the delivery promise stands over the rows this feed just read. Below the stated sample
@@ -421,35 +442,44 @@ export function NotificationCenter() {
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
           </div>
-        ) : (logQ.data?.entries.length ?? 0) === 0 ? (
+        ) : logQ.isError || logEntries === null ? (
+          <LocalizedLoadFailure
+            error={logQ.error ?? new Error('the log read answered without entries')}
+            what={t('notif.history.title')}
+            onRetry={() => void logQ.refetch()}
+          />
+        ) : logEntries.length === 0 ? (
           <p className="text-sm text-tertiary">{t('notif.history.empty')}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
-            {logQ.data!.entries.slice(0, 20).map((entry, i) => (
-              <li
-                key={`${entry.createdAt}-${i}`}
-                className="flex flex-wrap items-center gap-2 py-2 text-sm"
-              >
-                <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
-                  {formatDecision(entry.decision)}
-                </Badge>
-                <span className="min-w-0 flex-1 truncate">{entry.title}</span>
-                <time className="text-xs text-tertiary" dateTime={entry.createdAt}>
-                  {new Date(entry.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </time>
-                {entry.decision === 'deliver' ? (
-                  <div className="basis-full">
-                    <SnoozeButtons
-                      channel={entry.channel}
-                      title={entry.title}
-                      body={entry.body ?? ''}
-                      actionUrl={null}
-                    />
-                  </div>
-                ) : null}
+            {rows.map(({ entry, key }) => (
+              <li key={key}>
+                {/* The row's own classes moved onto the wrapper so the markup is unchanged: the li
+                    is a bare block and the flex row is the Reveal. A row that was already there when
+                    the panel first painted renders plain; only a row that arrived while it was open
+                    gets the entrance. */}
+                <Reveal animate={arrived(key)} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                  <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
+                    {formatDecision(entry.decision)}
+                  </Badge>
+                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+                  <time className="text-xs text-tertiary" dateTime={entry.createdAt}>
+                    {new Date(entry.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </time>
+                  {entry.decision === 'deliver' ? (
+                    <div className="basis-full">
+                      <SnoozeButtons
+                        channel={entry.channel}
+                        title={entry.title}
+                        body={entry.body ?? ''}
+                        actionUrl={null}
+                      />
+                    </div>
+                  ) : null}
+                </Reveal>
               </li>
             ))}
           </ul>

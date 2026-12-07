@@ -44,6 +44,13 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
+// The lane this studio paints, not the shared registry: `./shared-lane-catalogs` registers ninety
+// lanes at module scope, and this file uses two keys from one of them - `s4m.interleaving.category`
+// and `s4m.interleaving.targetDeck`, lane `s4-ar-studios`. Every page mounting the studio carried
+// every lane's English copy for the sake of those two. `@/ui/lane-catalogs/s4-ar-studios` is the
+// one-lane module, the same shape as `s57-hud-keys` next door.
+import '@/ui/lane-catalogs/s4-ar-studios'
 
 export interface InterleavingStudioProps {
   initialCategories?: ProblemCategory[]
@@ -93,6 +100,7 @@ export function InterleavingStudio({
   deckId,
   onCardsSaved,
 }: InterleavingStudioProps) {
+  const { t } = useAppTranslator()
   const [session, setSession] = useState(
     () => new StructuralInvarianceSession(initialCategories, CALIBRATED_INVARIANCE_PROBLEMS),
   )
@@ -213,6 +221,30 @@ export function InterleavingStudio({
     void handleCopyDeck()
   }
 
+  /**
+   * Writes the learner's own session order for the course this deck belongs to, when it does.
+   *
+   * A course's exercise cards live in one deck (`courses.deckId`), so the deck names the course and
+   * the learner's own adaptation for it is what the review route resolves. The deck's cards are
+   * saved either way; this is the extra that makes the session serve interleaved instead of the
+   * order the queue would have chosen. A deck that belongs to no course writes nothing.
+   */
+  const applyOrderToCourse = async (deck: number) => {
+    try {
+      const found = await apiGet<{ ok: boolean; courseId?: number | null }>(
+        `/api/courses/teaching?deckId=${deck}`,
+      )
+      if (!found.courseId) return
+      await apiSend('/api/courses/teaching', 'POST', {
+        action: 'adaptation',
+        courseId: found.courseId,
+        teaching: { order: 'interleaved' },
+      })
+    } catch {
+      // A course the learner cannot adapt refuses; the deck's cards are already saved.
+    }
+  }
+
   /** Persists the identify-the-invariant deck through `PUT /api/cards?bulk=1`. */
   const handleSaveDeck = async () => {
     const pending = deckCards.filter((c) => !savedCardIds.has(c.id))
@@ -232,6 +264,9 @@ export function InterleavingStudio({
       setSavedCardIds((prev) => new Set([...prev, ...pending.map((c) => c.id)]))
       hapticMedium()
       onCardsSaved?.(pending.length)
+      // Only a deck the learner picked by hand names a course they meant. The default deck is a
+      // guess, and a guess must not change how their sessions are served.
+      if (selectedDeckId !== '') await applyOrderToCourse(selectedDeckId)
     } catch {
       // offline fallback: the copy-to-clipboard export remains available
     } finally {
@@ -359,7 +394,7 @@ export function InterleavingStudio({
                 <div
                   className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                   role="group"
-                  lang="en" aria-label="Choose the structural category"
+                  aria-label={t('s4m.interleaving.category')}
                 >
                   {categories.map((cat) => {
                     const isChosen = feedback?.chosenCategoryId === cat.id
@@ -578,7 +613,7 @@ export function InterleavingStudio({
                   <select
                     value={effectiveDeckId}
                     onChange={(e) => setSelectedDeckId(Number(e.target.value))}
-                    lang="en" aria-label="Target deck for saved cards"
+                    aria-label={t('s4m.interleaving.targetDeck')}
                     className="panel-inset px-2 py-1.5 text-xs font-medium text-strong"
                   >
                     {decks.map((d) => (

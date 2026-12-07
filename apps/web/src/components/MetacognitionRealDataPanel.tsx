@@ -18,7 +18,7 @@ import { type MetacognitiveCalibrationProfile } from '@learning-hub/core/metacog
 import { Badge, Callout, Panel, ProgressBar, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a11-metacognition'
 
 export interface CruciblePreview {
   id: number

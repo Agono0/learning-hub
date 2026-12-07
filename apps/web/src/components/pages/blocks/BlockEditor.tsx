@@ -1354,7 +1354,7 @@ export function BlockEditor({
           } ${type === 'code' ? 'overflow-x-auto rounded bg-neutral-100 p-2 dark:bg-neutral-800/60' : ''}`}
         >
           {type === 'to_do' ? (
-            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={checked}

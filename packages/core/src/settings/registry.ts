@@ -251,7 +251,9 @@ export const SETTINGS_REGISTRY = defineRegistry(
       labelKey: 'settings.study.readingMeasure.label',
       descriptionKey: 'settings.study.readingMeasure.description',
       type: 'enum',
-      options: ['full', 'narrow', 'normal', 'wide'],
+      // One direction: 58ch, 68ch, 80ch, then the unbounded choice last. `full` was first, which read
+      // as a scale that starts at its largest step, drops, and climbs again.
+      options: ['narrow', 'normal', 'wide', 'full'],
       default: 'full',
       scope: 'device',
       apply: 'live',
@@ -717,6 +719,20 @@ export const SETTINGS_REGISTRY = defineRegistry(
       type: 'enum',
       options: ['review', 'automatic', 'off'],
       default: 'review',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      // What this device may send while the app is working (spec 27.17, ENC-164 rule 4). A per-device
+      // choice like the crash mode: one person's laptop is not another's. `off` means no request
+      // leaves the device at all, not a request without identifiers.
+      id: 'privacy.analytics.mode',
+      section: 'privacy',
+      labelKey: 'settings.privacy.analyticsMode.label',
+      descriptionKey: 'settings.privacy.analyticsMode.description',
+      type: 'enum',
+      options: ['on', 'off'],
+      default: 'on',
       scope: 'device',
       apply: 'live',
     },

@@ -199,6 +199,12 @@ export function resolveRegionChallenge(
     .all()[0]
   if (!row) throw new ValidationError('that check does not exist')
   const current = toChallenge(row)
+  // A challenge left unanswered past its window is expired, not pending (#5040). The stored state
+  // still reads `pending` because nothing writes `expired`, so the window is what decides: an
+  // answer that arrives after it is refused rather than resolving a check the person can no longer
+  // act on.
+  if (challengeState(current, nowMs) === 'expired')
+    throw new ValidationError('that check has expired')
   if (current.state !== 'pending') throw new ValidationError('that check was already answered')
   const result = challengeOutcome({ outcome: input.outcome, nowMs })
   db.update(sessionRegionChallenges)

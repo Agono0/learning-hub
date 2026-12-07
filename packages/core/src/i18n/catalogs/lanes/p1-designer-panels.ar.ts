@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'designerPanels.title': 'مصمّم التخطيط',
   'designerPanels.subtitle': 'ضع الأدوات، وغيّر إعداداتها، وافحص التخطيط واطبعه.',
   'designerPanels.list.title': 'التخطيطات',
   'designerPanels.list.empty': 'لا يوجد تخطيط بعد.',

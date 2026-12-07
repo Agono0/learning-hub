@@ -94,7 +94,7 @@ export function PlatformBrowserPanel() {
 
       <div className="grid gap-2 text-sm sm:grid-cols-2">
         {CHECKS.map((check) => (
-          <label key={check.key} className="flex items-center gap-2">
+          <label key={check.key} className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={Boolean(input[check.key])}
