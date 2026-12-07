@@ -150,7 +150,7 @@
       "quantity": "files formatting a number with a hand-rolled call instead of formatAppNumber",
       "unit": "files",
       "shape": "map",
-      "count": 18,
+      "count": 15,
       "measuredBy": "scripts/check-number-formatting.mjs",
       "command": "node scripts/check-number-formatting.mjs",
       "measured": "2026-12-06"
