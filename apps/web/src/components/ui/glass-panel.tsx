@@ -61,6 +61,38 @@ export interface GlassPanelOwnProps {
   children?: ReactNode
 }
 
+
+/**
+ * The surface on its own: the library component, positioned as a layer behind whatever it is mounted
+ * in, with nothing else. `GlassPanel` mounts it behind a call site's element; a component that is
+ * already the card - a motion section that owns a hover lift, say - mounts this directly and gets the
+ * same material without a second box or a motion prop travelling through a wrapper's types.
+ *
+ * The host has to be `isolate relative` (or positioned), which is what keeps the layer behind its
+ * content and above the page; the caller owns that, because the caller owns the element.
+ */
+export function GlassLayer({
+  radius = 24,
+  tint = 0.14,
+  bevelDepth,
+  scale,
+  aberration,
+  frost,
+}: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'>) {
+  return (
+    <LiquidGlass
+      aria-hidden
+      radius={radius}
+      tint={tint}
+      bevelDepth={bevelDepth}
+      scale={scale}
+      aberration={aberration}
+      frost={frost}
+      style={{ position: 'absolute', inset: 0, zIndex: -1 }}
+    />
+  )
+}
+
 export type GlassPanelProps<T extends ElementType = 'div'> = GlassPanelOwnProps &
   Omit<ComponentPropsWithoutRef<T>, keyof GlassPanelOwnProps>
 
@@ -93,15 +125,13 @@ export function GlassPanel<T extends ElementType = 'div'>({
        * inline style rather than a class because LiquidGlass ships `relative` in its own className and
        * our `cn` is a plain joiner, not a conflict resolver.
        */}
-      <LiquidGlass
-        aria-hidden
+      <GlassLayer
         radius={radius}
         tint={tint}
         bevelDepth={bevelDepth}
         scale={scale}
         aberration={aberration}
         frost={frost}
-        style={{ position: 'absolute', inset: 0, zIndex: -1 }}
       />
       {children}
     </Tag>

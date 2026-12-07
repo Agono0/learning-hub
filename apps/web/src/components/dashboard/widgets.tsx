@@ -61,7 +61,8 @@ import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
-import { GlassPanel } from '@/components/ui/glass-panel'
+import { GlassLayer, GlassPanel } from '@/components/ui/glass-panel'
+import { cn } from '@/lib/utils'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -126,7 +127,14 @@ export function HoverLiftSection({
 }) {
   const reduced = useReducedMotion()
   return (
-    <motion.section whileHover={reduced ? undefined : TILE_LIFT} className={className}>
+    // The section is the card, so the glass is mounted inside it rather than around it: a wrapper
+    // would add a box between the grid item and its content, and a motion prop would have to travel
+    // through GlassPanel's types to get the lift back.
+    <motion.section
+      whileHover={reduced ? undefined : TILE_LIFT}
+      className={cn('isolate relative', className)}
+    >
+      <GlassLayer radius={18} />
       {children}
     </motion.section>
   )
@@ -356,7 +364,7 @@ function QuoteWidget({ data: d }: WidgetProps) {
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader icon={QuoteIcon} title={c('dash.quote.title', 'Daily quote')} />
       {d.quote ? (
         <blockquote className="mt-3">
@@ -395,7 +403,7 @@ function QuoteWidget({ data: d }: WidgetProps) {
 function AgendaWidget({ data: d }: WidgetProps) {
   const { c, tUser } = useDashCopy()
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         title={c('dash.agenda.title', "Today's agenda")}
         count={d.agenda.length > 0 ? d.agenda.length : undefined}
@@ -552,7 +560,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
   const entries = data?.entries ?? []
   const visible = expanded ? entries : entries.slice(0, TIMELINE_COLLAPSED_ROWS)
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Activity}
         title={c('dash.timeline.title', 'Activity')}
@@ -650,7 +658,7 @@ function InsightsWidget(_props: WidgetProps) {
   })
   const top = (data?.insights ?? []).find((i) => i.r != null && Math.abs(i.r) >= 0.3)
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Telescope}
         title={c('dash.insights.title', 'What helps you')}
@@ -714,7 +722,7 @@ function UntestedMaterialWidget(_props: WidgetProps) {
   })
   const items = data?.items ?? []
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={BookOpen}
         title={c('dash.untested.title', 'Read but never tested')}
@@ -863,7 +871,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
   const last = data?.lastSession ?? null
 
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Shapes}
         title={c('dash.cat.title', 'Categorization')}

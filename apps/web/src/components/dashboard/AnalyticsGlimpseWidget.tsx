@@ -138,7 +138,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
   const forecastMax = Math.max(1, ...forecast.map((f) => f.count))
 
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Activity}
         title={c('dash.widget.analytics-glimpse', 'Momentum')}
