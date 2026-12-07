@@ -45,7 +45,7 @@ export const en: Record<string, string> = {
   'exam.dispute.code.illegal_transition': 'This dispute cannot move that way from where it is.',
   'exam.dispute.code.already_decided': 'This dispute is already decided. Appeal it instead.',
   'exam.dispute.code.same_decider': 'A second review needs a different person.',
-  'exam.dispute.code.bad_credit': 'Credit has to be between 0 and 1.',
+  'exam.dispute.code.bad_credit': 'Credit has to be between {min} and {max}.',
   'exam.dispute.code.bad_flag_kind': 'That is not one of the flag kinds.',
   'exam.dispute.code.actor_required': 'Someone has to be signed in to do that.',
   'exam.disputeQueue.failed': 'The queue did not load.',

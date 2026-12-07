@@ -188,7 +188,14 @@ export interface FlagInput {
   nowMs: number
 }
 
-export type FlagResult = { ok: true; flag: QuestionFlag } | { ok: false; code: DisputeRefusal }
+/** A refusal, carrying the numbers its sentence names when it has any (#3946). */
+export type DisputeRefusalResult = {
+  ok: false
+  code: DisputeRefusal
+  params?: Record<string, string | number>
+}
+
+export type FlagResult = { ok: true; flag: QuestionFlag } | DisputeRefusalResult
 
 /**
  * Flag a question (ARE-166). Allowed while the sitting runs and after it closed: a learner who
@@ -231,7 +238,7 @@ export interface OpenDisputeInput {
   nowMs: number
 }
 
-export type OpenDisputeResult = { ok: true; dispute: Dispute } | { ok: false; code: DisputeRefusal }
+export type OpenDisputeResult = { ok: true; dispute: Dispute } | DisputeRefusalResult
 
 /**
  * Open a dispute on one question of a closed sitting (ARE-167, ARE-330 rule 2).
@@ -294,7 +301,7 @@ export interface DecisionInput {
 
 export type DecideResult =
   | { ok: true; dispute: Dispute; decision: DisputeDecision | null }
-  | { ok: false; code: DisputeRefusal }
+  | DisputeRefusalResult
 
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0)
 
@@ -359,8 +366,12 @@ export function applyAction(
         return { ok: false, code: 'illegal_transition' }
       }
       if (input.reason.trim() === '') return { ok: false, code: 'reason_required' }
-      if (!Number.isFinite(input.credit) || input.credit < CREDIT_MIN || input.credit > CREDIT_MAX) {
-        return { ok: false, code: 'bad_credit' }
+      if (
+        !Number.isFinite(input.credit) ||
+        input.credit < CREDIT_MIN ||
+        input.credit > CREDIT_MAX
+      ) {
+        return { ok: false, code: 'bad_credit', params: { min: CREDIT_MIN, max: CREDIT_MAX } }
       }
       // A second review is a different person: ARE-554.
       const first = dispute.decisions[0]

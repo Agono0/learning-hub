@@ -62,7 +62,7 @@ describe('the opt-in', () => {
       state: 'lossy',
     })
     expect(off.kept).toBe(false)
-    expect(readCaptureSnapshot(1, new Date().toISOString())).toBeNull()
+    expect(readCaptureSnapshot({ captureId: 1, workspaceId: 'local', now: new Date().toISOString() })).toBeNull()
 
     const turnedOn = await send({ action: 'set-keep', keepSource: true })
     expect(turnedOn.status).toBe(200)
@@ -129,7 +129,7 @@ describe('deleting earlier, and the thirty day purge', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.deleted).toBe(true)
-    expect(readCaptureSnapshot(1, new Date().toISOString())).toBeNull()
+    expect(readCaptureSnapshot({ captureId: 1, workspaceId: 'local', now: new Date().toISOString() })).toBeNull()
     const audit = listSnapshotPurges(1)
     expect(audit.length).toBe(1)
     expect(audit[0].reason).toBe('person')

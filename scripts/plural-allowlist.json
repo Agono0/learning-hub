@@ -200,6 +200,7 @@
   "s4q.eq.score": "a score with a scale (\"{n} (0=perfect)\"); no counted noun",
   "s4q.stab": "a multiplier (\"{n}x\"); no counted noun",
   "s4q.stabMult": "a multiplier (\"{n}x\"); no counted noun",
+  "s5.reading-callers.error.code.file_too_large": "an abbreviated unit (\"{mb} MB\" / \"{mb} ميغابايت\"); the unit name is invariable, so no category changes the wording",
   "s54.adaptive-exam.converged": "a percentage score; no counted noun",
   "s54.adaptive-exam.percentile": "a percentile rank; the number is an ordinal position, no noun follows",
   "s54.adaptive-exam.predicted-success": "a percentage score; no counted noun",
