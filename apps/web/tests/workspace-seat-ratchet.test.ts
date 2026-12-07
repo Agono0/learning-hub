@@ -86,6 +86,20 @@ it('says what the rule says: flags the unguarded handler, passes the guarded one
   }
   expect(scanSeatViolations(good)).toHaveLength(0)
 
+  // A self-only read names a workspace to filter by and passes the caller's own member row as the
+  // other column, so the named id cannot widen what comes back.
+  const selfOnly = {
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request) => {',
+      '  const principal = requirePrincipal(req, { allowMember: true })',
+      '  const { workspaceId } = readQuery(req, querySchema)',
+      '  return Response.json(queryWorkspaceAudit({ workspaceId, selfOnly: true }))',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(selfOnly)).toHaveLength(0)
+
   const pinned = {
     'demo/route.ts': [
       'export const GET = withRoute(async (req: Request) => {',

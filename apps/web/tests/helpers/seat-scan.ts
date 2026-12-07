@@ -89,11 +89,18 @@ export function scanSeatViolations(files: Record<string, string>): Violation[] {
       if (!READS_REQUEST.test(block)) continue
       // The id has to reach something: a bare mention in a comment or a schema is not a use.
       if (!/workspaceId\s*[:,)]/.test(block)) continue
+      // Per handler, not per file: `src.includes(c)` let one seat check anywhere in a file
+      // discharge every handler in it, which is how a file with one guarded route hid the rest.
       const discharged =
-        SEAT_CHECKS.some((c) => block.includes(c) || src.includes(c)) ||
+        SEAT_CHECKS.some((c) => block.includes(c)) ||
         helpers.some((h) => new RegExp(`\\b${h}\\s*\\(`).test(block)) ||
         // A requirePrincipal that is handed the workspace id uses a key's pin.
         /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block) ||
+        // A self-only read filters on the caller's own member row (`selfOnly: true`), so the
+        // workspace the request names cannot widen it: the answer is the caller's rows in that
+        // workspace or none. `me/audit` is the case that showed this - its schema does not even
+        // accept a member id, so a named workspace buys nothing but the filter's other column.
+        /selfOnly:\s*true/.test(block) ||
         // The id from the request is only a fallback behind the principal's own workspace, and a key
         // always carries one, so a key can never name another workspace through this shape.
         /principal\.workspaceId\s*\?\?\s*[^\n]*(?:workspaceId|LOCAL_WORKSPACE_ID|['"]local['"])/.test(
