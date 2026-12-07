@@ -110,12 +110,46 @@
                 readOnly: false,
                 rules: {},
               },
+              // A number with a scale: `FormResponses` draws its rating summary card only for a
+              // field of this shape (`propertyType === 'number' && typeof rules.scale === 'number'`),
+              // so without one that card can never appear in a frame.
+              {
+                id: 'fl3',
+                propertyId: 'p3',
+                propertyType: 'number',
+                label: 'How would you rate the site?',
+                help: '',
+                required: false,
+                readOnly: false,
+                rules: { scale: 5 },
+              },
             ],
           },
         ],
         [/^\/api\/forms\/f1\/embed$/, { embed: EMBED }],
         [/^\/api\/forms\/f1\/abuse$/, ABUSE],
         [/^\/api\/forms\/f1\/purge-burst$/, { suggestions: [{ sampleId: 's-9f2', count: 12 }] }],
+        // The responses tab. Without this the read lands as `{}`, `r.rows` is undefined and the
+        // panel throws on `.length` - which is how this shell first shot the tab as a blank frame
+        // with a pageerror. One row, so the card is drawn with a response in it rather than only
+        // in its empty state.
+        [
+          /^\/api\/forms\/f1\/responses(\?|$)/,
+          {
+            rows: [
+              {
+                id: 'r1',
+                status: 'new',
+                values: { p1: 'The east meadow', p2: null },
+                createdAt: '2026-12-05T10:12:00Z',
+                prefill: { p1: { changed: false } },
+                partial: 0,
+              },
+            ],
+            nextCursor: null,
+            counts: { complete: 1, partial: 0 },
+          },
+        ],
       ]
       window.fetch = async function (url, init) {
         const path = String(url).replace(/^https?:\/\/[^/]+/, '')
