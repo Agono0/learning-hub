@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1086,
     "methods": 1736,
-    "refuse": 17,
+    "refuse": 13,
     "scopes": 277,
     "seat": 87,
-    "capability": 1228,
-    "none": 127
+    "capability": 1229,
+    "none": 130
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -2833,7 +2833,7 @@
       "GET": "capability:content.read"
     },
     "/api/courses/[id]": {
-      "DELETE": "none"
+      "DELETE": "capability:courses.staff"
     },
     "/api/courses/shared/[token]/enrol": {
       "POST": "capability:content.edit"
@@ -5861,12 +5861,12 @@
       "POST": "capability:content.edit"
     },
     "/capture/share-target": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "none",
+      "POST": "none",
+      "DELETE": "none"
     },
     "/offline": {
-      "GET": "refuse"
+      "GET": "none"
     },
     "/share/channels/[channelId]/manifest": {
       "GET": "none"
