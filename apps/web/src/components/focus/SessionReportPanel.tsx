@@ -11,6 +11,7 @@
  * generated locally.
  */
 import { useMemo, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { Download, FileJson, FileText } from 'lucide-react'
 import {
@@ -127,9 +128,11 @@ export function SessionReportPanel() {
           <Skeleton className="h-10" />
         </div>
       ) : query.isError ? (
-        <Callout tone="danger" title={t('c4b.long.report')}>
-          {t('c4b.long.empty')}
-        </Callout>
+        <LocalizedLoadFailure
+          error={query.error}
+          what={t('c4b.long.report')}
+          onRetry={() => void query.refetch()}
+        />
       ) : sessions.length === 0 ? (
         <EmptyState icon={<FileText className="h-6 w-6" aria-hidden />} title={t('c4b.long.empty')}>
           {t('c4b.long.subtitle')}

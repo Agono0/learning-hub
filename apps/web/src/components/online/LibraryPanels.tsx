@@ -7,6 +7,7 @@
  * check in scripts/render-online-library.mjs does exactly that).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Plus, RefreshCw, Star } from 'lucide-react'
 import React, { useState } from 'react'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
@@ -236,7 +237,8 @@ export function LibraryRating({
         </span>
         <span>
           {data && data.count > 0
-            ? t('online.hub.library.panel.rating.summary', { max: 5,
+            ? t('online.hub.library.panel.rating.summary', {
+                max: 5,
                 score: data.score.toFixed(1),
                 count: data.count,
               })
@@ -454,9 +456,11 @@ export function PublisherInsightsPanel() {
     return <Panel>{t('online.hub.library.panel.insights.loading')}</Panel>
   if (insightsQuery.isError) {
     return (
-      <Callout tone="danger" title={t('online.hub.library.panel.insights.unavailable.title')}>
-        {t('online.hub.library.panel.insights.unavailable.body')}
-      </Callout>
+      <LocalizedLoadFailure
+        error={insightsQuery.error}
+        what={t('failure.what.installNumbers')}
+        onRetry={() => void insightsQuery.refetch()}
+      />
     )
   }
 

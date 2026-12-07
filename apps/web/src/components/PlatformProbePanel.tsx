@@ -15,9 +15,9 @@
  * that looks like it can issue requests will eventually be believed to have issued one.
  */
 import { useEffect, useState, type ReactNode } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
-import { Callout } from '@/ui/Feedback'
 import { Scroller } from '@/ui/Scroller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -230,7 +230,13 @@ export function PlatformProbePanel() {
         />
       </div>
 
-      {report.isError ? <Callout tone="danger">{t('s4.el.probe.error')}</Callout> : null}
+      {report.isError ? (
+        <LocalizedLoadFailure
+          error={report.error}
+          what={t('failure.what.probeResult')}
+          onRetry={() => void report.refetch()}
+        />
+      ) : null}
 
       {probes ? (
         <div className="space-y-4">
