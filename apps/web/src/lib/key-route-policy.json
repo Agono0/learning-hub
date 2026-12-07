@@ -5,9 +5,9 @@
     "methods": 1740,
     "refuse": 4,
     "public": 1,
-    "scopes": 297,
+    "scopes": 298,
     "seat": 89,
-    "capability": 1218,
+    "capability": 1217,
     "none": 131
   },
   "bounds": {
@@ -5537,7 +5537,7 @@
       "DELETE": "capability:content.delete"
     },
     "/api/templates/installs/[id]/rollback": {
-      "POST": "capability:content.edit"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/templates/installs/[id]": {
       "GET": "capability:content.read",

@@ -27,7 +27,7 @@ import { requirePrincipal } from '@/lib/auth'
  */
 export function requireSessionOnly(
   req: Request,
-  opts: { workspaceId?: string; allowMember?: boolean } = {},
+  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const principal = requirePrincipal(req, opts)
   if (principal.via === 'api_key')

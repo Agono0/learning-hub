@@ -18,12 +18,16 @@ import {
 } from '@learning-hub/db/repos/template-updates'
 import { planRollback, restoreSnapshot, snapshotInstall } from '@learning-hub/core/template-package'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 const bodySchema = z.object({ now: z.number().int().positive().optional() }).strict().default({})
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  // A template install is content, so the word stays `content.edit`: the route asks for what it
+  // edits. What a key cannot have is this route at all. Restoring a copy over the install rewrites
+  // it, pins the version and marks an update undone, with nobody present to answer for it, so the
+  // owner's session is the only caller - `requireSessionOnly` answers a key 403 `session_required`.
+  requireSessionOnly(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, bodySchema).catch(() => ({
     now: undefined as number | undefined,
