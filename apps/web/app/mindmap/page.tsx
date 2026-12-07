@@ -29,6 +29,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 interface MindmapRow {
@@ -62,6 +63,7 @@ const DEFAULT_MARKDOWN = `# Human Memory Architecture
     - Procedural: Motor skills`
 
 export default function MindmapPage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [title, setTitle] = useState('New Mind Map')
@@ -72,6 +74,7 @@ export default function MindmapPage() {
   const [selectedDeckId, setSelectedDeckId] = useState<number | null>(null)
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   const [exportResult, setExportResult] = useState<string | null>(null)
+  const [exportOk, setExportOk] = useState(true)
   // Mindmap id awaiting destructive confirmation (AlertDialog) — null = none.
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
 
@@ -171,16 +174,18 @@ export default function MindmapPage() {
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
       const skipped = res.skippedCount
-        ? ` (${res.skippedCount} already in this deck were kept as-is)`
+        ? t('s4.page.mindmap.export.createdSkipped', { n: res.skippedCount })
         : ''
       setExportResult(
         res.importedCount > 0 || !skipped
-          ? `Created ${res.importedCount} flashcards in your deck${skipped}.`
-          : `No new cards — all ${res.skippedCount} are already in this deck.`,
+          ? t('s4.page.mindmap.export.created', { n: res.importedCount }) + skipped + '.'
+          : t('s4.page.mindmap.export.none', { n: res.skippedCount }),
       )
+      setExportOk(true)
     },
     onError: (err) => {
       setExportResult(writeFailureText(err, 'failure.what.change'))
+      setExportOk(false)
     },
   })
 
@@ -211,8 +216,8 @@ export default function MindmapPage() {
     return (
       <MotionSurface id="mindmap.page" as="div" className="space-y-5">
         <PageHeader
-          title="Mind Maps"
-          subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
+          title={t('s4.page.mindmap.title')}
+          subtitle={t('s4.page.mindmap.subtitle')}
         />
         <LoadFailure
           error={mindmaps.error}
@@ -227,8 +232,8 @@ export default function MindmapPage() {
     <MotionSurface id="mindmap.page" as="div" className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
-          title="Mind Maps"
-          subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
+          title={t('s4.page.mindmap.title')}
+          subtitle={t('s4.page.mindmap.subtitle')}
           actions={
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleNew}>
@@ -272,7 +277,7 @@ export default function MindmapPage() {
             }`}
           >
             <Move3d className="h-3.5 w-3.5" />
-            <span>Interactive Studio</span>
+            <span>{t('s4.page.mindmap.mode.studio')}</span>
           </button>
           <button
             type="button"
@@ -284,7 +289,7 @@ export default function MindmapPage() {
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Classic Editor</span>
+            <span>{t('s4.page.mindmap.mode.classic')}</span>
           </button>
         </div>
       </div>
@@ -406,7 +411,7 @@ export default function MindmapPage() {
                       {m.title}
                     </span>
                     <IconButton
-                      label="Delete map"
+                      label={t('s4.page.mindmap.list.delete')}
                       onClick={(e) => {
                         e.stopPropagation()
                         setConfirmDeleteId(m.id)
@@ -420,7 +425,7 @@ export default function MindmapPage() {
               })}
 
               {(!mindmapsData?.mindmaps || mindmapsData.mindmaps.length === 0) && (
-                <p className="px-2 py-4 text-xs text-tertiary">No saved mind maps yet.</p>
+                <p className="px-2 py-4 text-xs text-tertiary">{t('s4.page.mindmap.list.empty')}</p>
               )}
             </div>
           </Panel>
@@ -433,7 +438,7 @@ export default function MindmapPage() {
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Mind map title…"
+                  placeholder={t('s4.page.mindmap.editor.titlePlaceholder')}
                   className="input text-base font-semibold max-w-sm"
                 />
 
@@ -564,26 +569,25 @@ export default function MindmapPage() {
         <DialogContent>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             <Sparkles className="h-5 w-5 text-status-warning-text" />
-            Generate Flashcards
+            {t('s4.page.mindmap.export.title')}
           </DialogTitle>
           <DialogDescription className="text-xs text-faint">
-            Extract high-yield definition cards and subtopic recall cards directly into one of your
-            spaced repetition decks.
+            {t('s4.page.mindmap.export.description')}
           </DialogDescription>
 
           <div className="space-y-2">
             <label className="text-xs font-semibold text-secondary block">
-              Select target deck:
+              {t('s4.page.mindmap.export.deckLabel')}
             </label>
             <select
               className="input text-xs"
               value={selectedDeckId ?? ''}
               onChange={(e) => setSelectedDeckId(Number(e.target.value) || null)}
             >
-              <option value="">-- Choose deck --</option>
+              <option value="">{t('s4.page.mindmap.export.deckPlaceholder')}</option>
               {decksData?.decks?.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name} ({d.cardCount} cards)
+                  {t('s4.page.mindmap.export.deckOption', { name: d.name, n: d.cardCount })}
                 </option>
               ))}
             </select>
@@ -592,7 +596,7 @@ export default function MindmapPage() {
           {exportResult && (
             <p
               className={`text-xs p-2 rounded-lg ${
-                exportResult.includes('Success')
+                exportOk
                   ? 'bg-emerald-500/10 text-status-success-text border border-emerald-500/30'
                   : 'bg-rose-500/10 text-danger-text border border-rose-500/30'
               }`}
@@ -603,14 +607,14 @@ export default function MindmapPage() {
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setIsExportModalOpen(false)}>
-              Close
+              {t('s4.page.mindmap.export.close')}
             </Button>
             <Button
               variant="primary"
               disabled={!selectedDeckId || exportCardsMutation.isPending}
               onClick={() => exportCardsMutation.mutate()}
             >
-              {exportCardsMutation.isPending ? 'Generating…' : 'Generate Cards'}
+              {exportCardsMutation.isPending ? t('s4.page.mindmap.export.pending') : t('s4.page.mindmap.export.action')}
             </Button>
           </div>
         </DialogContent>
@@ -624,13 +628,13 @@ export default function MindmapPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this mind map?</AlertDialogTitle>
+            <AlertDialogTitle>{t('s4.page.mindmap.delete.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              The map and its nodes are permanently removed. This cannot be undone.
+              {t('s4.page.mindmap.delete.body')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep map</AlertDialogCancel>
+            <AlertDialogCancel>{t('s4.page.mindmap.delete.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -638,7 +642,7 @@ export default function MindmapPage() {
                 setConfirmDeleteId(null)
               }}
             >
-              Delete map
+              {t('s4.page.mindmap.delete.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
