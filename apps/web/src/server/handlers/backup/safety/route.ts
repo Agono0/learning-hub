@@ -31,7 +31,10 @@ export const POST = withRoute(async (req: Request) => {
   }
   if (!isSnapshotId(id)) throw new ApiError(400, 'unknown safety copy', undefined, 'unknown_safety_copy')
   if (typeof confirm !== 'string' || !undoConfirmed(confirm)) {
-    throw new ApiError(400, 'type UNDO to put this copy back', undefined, 'restore_needs_undo')
+    // The code is the message here on purpose: the client renders `restore_needs_undo` from its own
+    // catalog, so an English sentence in this field would be a second answer that can disagree with
+    // the first, and a caller reading JSON gets the same token either way.
+    throw new ApiError(400, 'restore_needs_undo', undefined, 'restore_needs_undo')
   }
   const envelope = await readSafety(id)
   if (envelope === null) throw new ApiError(404, 'that safety copy is gone', undefined, 'safety_copy_gone')
