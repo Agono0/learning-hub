@@ -20,6 +20,7 @@
 import { useEffect, useState } from 'react'
 import { BatteryLow, CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One ended-session report. */
 export interface MaxFocusReportData {
@@ -46,6 +47,7 @@ export function reportDurationMinutes(data: MaxFocusReportData): number | null {
 }
 
 export function MaxFocusReportCard() {
+  const t = useAppTranslator()
   const [report, setReport] = useState<MaxFocusReportData | null>(null)
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function MaxFocusReportCard() {
   return (
     <section
       role="status"
-      lang="en" aria-label="Max Focus session ended"
+      aria-label={t('focEnd.report.aria')}
       className="panel relative p-4 pe-10"
     >
       <div className="flex items-start gap-3">

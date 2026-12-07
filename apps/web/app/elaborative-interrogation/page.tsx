@@ -23,6 +23,7 @@ import type {
   EiSummary,
   FactIssue,
 } from '@learning-hub/core/elaborative-interrogation'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const KEY = 'lh.ei.v1'
 const API = '/api/elaborative-interrogation'
@@ -45,6 +46,7 @@ function load(): Saved {
 }
 
 export default function ElaborativeInterrogationPage() {
+  const t = useAppTranslator()
   const [saved, setSaved] = useState<Saved>({ facts: [], states: [] })
   const [ready, setReady] = useState(false)
   const [text, setText] = useState('')
@@ -387,7 +389,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              lang="en" aria-label="Exported Markdown"
+              aria-label={t('l6.elaborative.exportedMarkdown.aria')}
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

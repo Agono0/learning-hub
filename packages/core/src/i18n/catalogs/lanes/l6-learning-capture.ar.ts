@@ -1025,4 +1025,10 @@ export const ar: Record<string, string> = {
   'l6.related.kind.palace': 'قصر الذاكرة',
   'l6.related.kind.goal': 'هدف',
   'l6.related.kind.capture': 'التقاط',
+  'l6.elaborative.exportedMarkdown.aria': 'ماركداون مُصدَّر',
+  'l6.graph.concept.aria': 'المفهوم المراد فحصه',
+  'l6.palace.movement.aria': 'أدوات الحركة',
 }
+
+
+

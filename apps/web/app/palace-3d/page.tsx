@@ -71,6 +71,7 @@ import {
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { MotionSurface } from '@/motion'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PalaceListResponse {
   palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>
@@ -114,6 +115,7 @@ const COLORS: Record<
 const errorText = (e: unknown) => writeFailureText(e, 'failure.what.change')
 
 export default function Palace3dPage() {
+  const t = useAppTranslator()
   const queryClient = useQueryClient()
   const mountRef = useRef<HTMLDivElement>(null)
   const sceneHandleRef = useRef<PalaceWalkHandle | null>(null)
@@ -416,7 +418,7 @@ export default function Palace3dPage() {
                 ) : null}
                 <div
                   className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
-                  lang="en" aria-label="Movement controls"
+                  aria-label={t('l6.palace.movement.aria')}
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
                     <RotateCcw className="h-4 w-4" />

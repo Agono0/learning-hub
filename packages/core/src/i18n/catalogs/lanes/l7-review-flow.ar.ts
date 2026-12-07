@@ -370,4 +370,6 @@ export const ar: Record<string, string> = {
   'l7.decks.error.save': 'الكارت ما اتحفظش. جرب تاني.',
   'l7.review.insights': 'ما قاسته هذه الجلسة',
   'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
+  'l7.pretest.guess.aria': 'تخمينك قبل الاختبار',
 }
+

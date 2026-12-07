@@ -1029,4 +1029,10 @@ export const en: Record<string, string> = {
   'l6.related.kind.palace': 'Palace',
   'l6.related.kind.goal': 'Goal',
   'l6.related.kind.capture': 'Capture',
+  'l6.elaborative.exportedMarkdown.aria': 'Exported Markdown',
+  'l6.graph.concept.aria': 'Concept to check',
+  'l6.palace.movement.aria': 'Movement controls',
 }
+
+
+

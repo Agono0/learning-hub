@@ -25,6 +25,7 @@ import {
 import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -103,6 +104,7 @@ export interface TonightConsolidationPanelProps {
  * the hypnogram is drawn from the model segments (never invented client-side).
  */
 export function TonightConsolidationPanel({
+  const t = useAppTranslator()
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
@@ -183,7 +185,7 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              lang="en" aria-label="Chronotype"
+              aria-label={t('l11b.consolidation.chronotype.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>

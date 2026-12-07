@@ -30,6 +30,7 @@ import {
 import { cx } from '../ui/cx'
 import { hapticHeavy, hapticLight, hapticWarning } from '../platform/haptics'
 import { retestMatches } from '../lib/pretest-retest'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PretestCandidate {
   cardId: number
@@ -55,6 +56,7 @@ const CONFIDENCE_STEPS = [0.1, 0.3, 0.5, 0.7, 0.9]
  * machine; this component mirrors it for rendering.
  */
 export function PretestingLab({ candidates, className }: PretestingLabProps) {
+  const t = useAppTranslator()
   const sessionRef = useRef<PretestingSession | null>(null)
   const [sessionId, setSessionId] = useState(0)
   const [sessionState, setSessionState] = useState(() => {
@@ -186,7 +188,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 }}
                 placeholder="Guess — wrong answers make the study episode stick"
                 rows={2}
-                lang="en" aria-label="Your pretest guess"
+                aria-label={t('l7.pretest.guess.aria')}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="flex flex-wrap items-center gap-2">
