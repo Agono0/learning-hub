@@ -406,6 +406,16 @@ export function toggleViewKey(title: string, earlierSameTitle: number): string {
   return `${earlierSameTitle}:${title.trim().toLowerCase()}`
 }
 
+/**
+ * Per-user view state key for a tabs block (BLK-270): its labels, in order, lower-cased. The active
+ * tab is view state and is never written into the document, so it is remembered per reader the same
+ * way a toggle's open state is. Two tabs blocks with the same labels on one page share a key, which
+ * is the one case where remembering the wrong index cannot show the wrong content.
+ */
+export function tabsViewKey(labels: readonly string[]): string {
+  return labels.map((label) => label.trim().toLowerCase()).join('\u0000')
+}
+
 /** The override wins when present, so reading a shared page never rewrites the shared state. */
 export function resolveToggleOpen(shared: boolean, override: boolean | undefined): boolean {
   return override ?? shared
