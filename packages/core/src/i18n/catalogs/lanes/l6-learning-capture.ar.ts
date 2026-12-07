@@ -180,10 +180,7 @@ export const ar: Record<string, string> = {
   'l6.ink.download': 'تنزيل SVG',
   'l6.ink.clear': 'مسح الصفحة',
   'l6.ink.cleared': 'تم مسح الصفحة',
-<<<<<<< HEAD
   'l6.ink.undoClear': 'تراجع',
-=======
->>>>>>> origin/main
   'l6.ink.pen': 'قلم',
   'l6.ink.highlighter': 'قلم تظليل',
   'l6.ink.strokeEraser': 'مسح الخط كاملاً',
