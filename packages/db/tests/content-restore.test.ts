@@ -17,6 +17,7 @@ import { createStoredPage, changeStoredPageTree, getStoredPage } from '../src/re
 import { createPageWorkspace } from '../src/repos/workspaces'
 import { restoreDeletedPages, planPageRestore } from '../src/repos/content-restore'
 import {
+  CONTENT_RESTORE_WINDOW_DAYS,
   contentRestoreStatement,
   NOT_COVERED_KINDS,
   planContentRestore,
@@ -45,7 +46,7 @@ const trashed = (workspaceId: string, id: string) =>
 
 describe('the 30-day window', () => {
   it('restores a page deleted 29 days ago, and it leaves the trash', () => {
-    const w = createPageWorkspace('Recent', db)
+    const w = createPageWorkspace('Restore fixture one', db)
     const id = trashedPage(w.id, 'Still mine', 29 * DAY)
     const outcome = restoreDeletedPages(w.id, { now: NOW }, db)
     expect(outcome.restored.map((row) => row.id)).toEqual([id])
@@ -94,7 +95,7 @@ describe('what stays gone', () => {
   })
 
   it('restores only the ids asked for', () => {
-    const w = createPageWorkspace('Chosen', db)
+    const w = createPageWorkspace('Restore fixture two', db)
     const wanted = trashedPage(w.id, 'Wanted', 1 * DAY)
     const other = trashedPage(w.id, 'Not wanted', 1 * DAY)
     const outcome = restoreDeletedPages(w.id, { ids: [wanted], now: NOW }, db)
@@ -106,7 +107,7 @@ describe('what stays gone', () => {
 describe('what the policy cannot cover', () => {
   it('says in words that decks, cards and notes are not restorable', () => {
     const sentence = contentRestoreStatement().toLowerCase()
-    expect(sentence).toContain('30 days')
+    expect(sentence).toContain(`${CONTENT_RESTORE_WINDOW_DAYS} days`)
     for (const kind of ['decks', 'cards', 'notes']) expect(sentence).toContain(kind)
     expect([...NOT_COVERED_KINDS]).toEqual(['decks', 'cards', 'notes'])
   })
