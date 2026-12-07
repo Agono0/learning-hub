@@ -39,9 +39,13 @@ import './focus-lane-catalogs'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 
 /**
- * The digits this card uses: the reader's own preference, and Latin when they have not chosen one,
- * which is what the app already does for every other number (`language.numerals` 'auto' writes a
- * number the way `String()` does). One card, one system, whichever they picked.
+ * The digits this card uses: the reader's own preference, and Latin when they have not chosen one.
+ *
+ * That fallback is this card's own rule, not the app's. Since #6352 the app resolves digits through
+ * `resolveNumberingSystem` (`packages/core/src/i18n/format-options.ts:34-41`), which gives an Arabic
+ * base language Arabic-Indic digits when the preference is 'auto' or unset. So a reader with no
+ * preference sees Arabic-Indic everywhere except here. Aligning this card is a behaviour change with
+ * its own review, not a comment fix (#6352).
  */
 function digitsFor(numerals: string): 'arab' | 'latn' {
   return numerals === 'arab' ? 'arab' : 'latn'
@@ -80,7 +84,11 @@ export function FocusPlanStrip({
   plan: FocusPlan
   t: Translate
   locale: string
-  /** The reader's `language.numerals` preference; 'auto' and anything unknown read as Latin. */
+  /**
+   * The reader's `language.numerals` preference. 'arab' reads Arabic-Indic and every other value,
+   * including 'auto' and a setting still loading, reads Latin in this card - see `digitsFor` above
+   * for why that differs from the app-wide resolver.
+   */
   numerals: string
   /** Pre-fill the start screen from this block. The learner still starts the session themselves. */
   onStart: (view: PlanBlockView) => void
