@@ -15,6 +15,24 @@ import { courses } from './04-curriculum'
 import { workspacePages } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { examAttempts, examProfiles } from './51-exam-system-profiles-spec-24-01-are-001'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
+import type {
+  ExamPaper,
+  ExamProfileConfig,
+  OralRetention,
+  OralRubric,
+  OralRubricMark,
+} from '@learning-hub/core/exam-profiles'
+import type { ExamPackState } from '@learning-hub/core/exam-packs'
+import type {
+  ExamPassageFootnote,
+  ExamPassageLanguage,
+  ExamQuestionLevel,
+  ExamQuestionPayload,
+  ExamQuestionType,
+  ExamTextDirection,
+} from '@learning-hub/core/exam-corpus'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 
 // ─── Offline exam packs (spec 24/07 ARE-086 to ARE-090) ─────────────────────
 
@@ -193,6 +211,12 @@ export const studySessions = table(
     startedAt: text('started_at').notNull(),
     endedAt: text('ended_at'),
     plannedMinutes: integer('planned_minutes').notNull().default(0),
+    /**
+     * The break length this sitting was run at, in minutes: a fact about the session, written once at
+     * start. NULL means no break was offered (the block was too short) or the row predates the column,
+     * which cannot be told apart and is never filled in from today's setting.
+     */
+    breakMinutes: integer('break_minutes'),
     minutes: integer('minutes').notNull().default(0),
     cardsDone: integer('cards_done').notNull().default(0),
     intervalCount: integer('interval_count').notNull().default(0),
@@ -282,8 +306,14 @@ export const plannedBlocks = table(
     /** Exam the block is planned toward, when the plan was built for one. */
     examId: integer('exam_id'),
     label: text('label').notNull(),
-    /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
+    /** Who placed it: 'study-plan' (the weekly template), 'exam-prep' (a plan accepted for an exam) or 'import'. */
     source: text('source').notNull().default('study-plan'),
+    /**
+     * The UID the event carried in the file this block was imported from (spec 19.8 PLN-171), or null
+     * for a block the app placed. Unique when set, so importing the same file twice finds the block it
+     * made last time instead of adding a second one.
+     */
+    sourceUid: text('source_uid'),
     /** How the block went (F13): null reads as planned; 'in-progress', 'done' and the like are set by write-back. */
     status: text('status'),
     /** Seconds banked on the block by a session that ended early. Null = none. */
@@ -294,7 +324,10 @@ export const plannedBlocks = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
+  (t) => [
+    uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute),
+    uniqueIndex('planned_blocks_source_uid_idx').on(t.sourceUid),
+  ],
 )
 export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
 
@@ -544,6 +577,8 @@ export const platformIntakeLog = table(
   'platform_intake_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The principal the row belongs to (migration 750). Null only on rows older than the column. */
+    ownerId: text('owner_id'),
     at: text('at').notNull(),
     kind: text('kind').notNull(),
     outcome: text('outcome').notNull(),
@@ -561,6 +596,8 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  */
 export const importManifests = table('import_manifests', {
   batchId: text('batch_id').primaryKey(),
+  /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
+  ownerId: text('owner_id'),
   manifest: text('manifest').notNull(),
   startedAt: text('started_at').notNull(),
   updatedAt: text('updated_at').notNull(),
@@ -1835,6 +1872,29 @@ export const pageTurnIns = table('page_turn_ins', {
   reopenedAt: integer('reopened_at'),
 })
 export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
+/**
+ * An assignment a page can be turned in to (issue #5695): the row that owns who the teachers are
+ * and when the work is due. A turn in reads both from here and never from its own request, so the
+ * person handing work in cannot choose who grades it or move the deadline.
+ */
+export const pageAssignments = table(
+  'page_assignments',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    id: text('id').notNull(),
+    title: text('title').notNull().default(''),
+    /** The people who open, reopen and split the turn ins; set by a workspace admin. */
+    teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    dueAt: integer('due_at'),
+    closesAt: integer('closes_at'),
+    zone: text('zone'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.id] })],
+)
+export type PageAssignmentRow = typeof pageAssignments.$inferSelect
 
 /** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
 export const pageWorkspacePresence = table(

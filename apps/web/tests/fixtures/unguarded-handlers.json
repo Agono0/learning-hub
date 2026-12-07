@@ -4,7 +4,6 @@
   "backup/run",
   "backup/schedule",
   "courses/[id]",
-  "templates",
   "templates/pack/export",
   "templates/pack/import",
   "vault/canvases",

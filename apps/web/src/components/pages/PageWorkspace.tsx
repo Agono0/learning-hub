@@ -1,7 +1,9 @@
 'use client'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { writeClipboardText } from '@/lib/clipboard'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
+import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
 import { PageTree } from './PageTree'
 import { PageTreeBulkBar } from './PageTreeBulkBar'
 import { useTreeSelection } from './useTreeSelection'
@@ -29,6 +31,7 @@ import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
+import { PublishControl, PublishedBadge } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -42,7 +45,7 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
-import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { GraphMetricsPanel, type GraphReportKind } from './GraphMetricsPanel'
 import { PathFinderPanel } from './PathFinderPanel'
 import { CommonContextPanel } from './CommonContextPanel'
 import { SynthesisPanel } from './SynthesisPanel'
@@ -89,6 +92,7 @@ import {
   closeTab,
   openSplit,
   openTab,
+  adoptRemoteTabs,
   parseTabs,
   pruneTabs,
   serializeTabs,
@@ -106,7 +110,7 @@ import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSettingHydrated } from '@/lib/settings-store'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
   pageLink,
@@ -200,6 +204,14 @@ function selectionInBody(
   return { start: at, end: at + text.length }
 }
 
+/** The report each insight card was computed from, as the metrics panel names it. */
+const INSIGHT_REPORT: Record<string, GraphReportKind> = {
+  'graph/bridges': 'bridges',
+  'graph/orphans': 'orphans',
+  'graph/pairs': 'pairs',
+  'graph/broken-links': 'broken-links',
+}
+
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
   const confirmRef = useRef(ask)
@@ -212,6 +224,25 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  // The graph insight cards' actions open the panels that already own those surfaces: a report in the
+  // metrics panel, a pair in the common context panel. Neither is rebuilt here.
+  const [insightReport, setInsightReport] = useState<{ kind: GraphReportKind; at: number } | null>(
+    null,
+  )
+  const [insightPair, setInsightPair] = useState<{ from: string; to: string; at: number } | null>(
+    null,
+  )
+  const openInsightAction = (card: InsightCard) => {
+    if (card.type === 'pair-to-connect') {
+      const other = typeof card.params.other === 'string' ? card.params.other : ''
+      if (card.pageId && other !== '') {
+        setInsightPair({ from: card.pageId, to: other, at: Date.now() })
+      }
+      return
+    }
+    const kind = INSIGHT_REPORT[card.reportRoute]
+    if (kind) setInsightReport({ kind, at: Date.now() })
+  }
   const [coverDraft, setCoverDraft] = useState<string | null>(null)
   const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -252,13 +283,24 @@ export function PageWorkspace() {
   const [pages, setPages] = useState<Page[]>([]),
     [trash, setTrash] = useState<Page[]>([]),
     [detail, setDetail] = useState<StoredPageDetail | null>(null)
+  // The pages the server says are live. One list read carries them (GET pages answers
+  // `publishedPageIds`), so the tree marks every row it shows without a request per page, and the
+  // publish control adds or removes one here as soon as it knows.
+  const [publishedIds, setPublishedIds] = useState<ReadonlySet<string>>(new Set())
   const [title, setTitle] = useState(''),
     [markdown, setMarkdown] = useState(''),
     [parentId, setParentId] = useState('')
   const [error, setError] = useState(''),
-    [notice, setNotice] = useState(''),
+    // A notice is either a message or a message with a tone. Most call sites pass the message
+    // alone; the state used to require the object, so a string notice rendered an empty box with
+    // the words dropped (#5710). Both shapes are accepted and read through one pair of values.
+    [notice, setNotice] = useState<string | { text: string; alert: boolean } | null>(null),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
+  // Both notice shapes read through one pair, so the words are never dropped and the tone is only
+  // an alert when a call site asked for one.
+  const noticeText = typeof notice === 'string' ? notice : (notice?.text ?? '')
+  const noticeAlert = typeof notice === 'string' || notice === null ? false : notice.alert
   // With the block surface mounted, the body lives in blocks and markdown is only written when a
   // markdown-only tool (template insert, embed insert, wiki-link insert) changed it.
   const [markdownTouched, setMarkdownTouched] = useState(false),
@@ -277,9 +319,9 @@ export function PageWorkspace() {
   // Note system commands from the shared command catalog. They only apply while a page is open
   // (template insert, properties); a handler that returns false tells the palette "not here".
   const hasPageRef = useRef(false)
-  hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  hasPageRef.current = Boolean(detail?.page && !detail.legacyNoteId)
   // The review facts the page's own session published. Reading them opens nothing.
-  const collabReview = useCollabReview(workspaceId, detail?.page.id ?? '')
+  const collabReview = useCollabReview(workspaceId, detail?.page?.id ?? '')
   // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
   const [backlinksHidden, setBacklinksHidden] = useState(false)
   const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
@@ -372,8 +414,8 @@ export function PageWorkspace() {
   const menus = useEditorMenus({
     workspaceId,
     translator,
-    currentPageId: detail?.page.id,
-    readOnly: Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt),
+    currentPageId: detail?.page?.id,
+    readOnly: Boolean(detail?.legacyNoteId || detail?.page?.locked || detail?.page?.deletedAt),
   })
   dirtyRef.current = dirty
   const pendingScroll = useRef<{
@@ -384,27 +426,32 @@ export function PageWorkspace() {
     resolveRefSpan(span, {
       pages: new Map(pages.map((p) => [p.id, p])),
       workspaceId,
-      currentPageId: detail?.page.id ?? '',
+      currentPageId: detail?.page?.id ?? '',
       blocks: [],
     })
   // Embedded pages are read once per page id and kept until this page is saved or the workspace
-  // changes, so a long page with many embeds does not refetch on every keystroke.
+  // changes, so a long page with many embeds does not refetch on every keystroke. The key is built
+  // from those three inputs and compared here, in the render that first sees them: an effect would
+  // only clear the cache after the children that read it had already rendered against the old one.
   const embedCache = useRef(new Map<string, Promise<string | null>>())
-  useEffect(() => {
-    embedCache.current.clear()
-  }, [workspaceId, detail?.page.id, dirty])
+  const embedCacheKey = `${workspaceId}\u0000${detail?.page?.id ?? ''}\u0000${dirty}`
+  const embedCacheAt = useRef(embedCacheKey)
+  if (embedCacheAt.current !== embedCacheKey) {
+    embedCacheAt.current = embedCacheKey
+    embedCache.current = new Map()
+  }
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
     embed: async (span: RefSpan) => {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return null
       // A page that embeds itself would only show a copy of what is already on screen.
-      if (r.page.id === detail?.page.id && !span.parsed.heading && !span.parsed.blockId) return null
+      if (r.page.id === detail?.page?.id && !span.parsed.heading && !span.parsed.blockId) return null
       const id = r.page.id
       let pending = embedCache.current.get(id)
       if (!pending) {
         pending =
-          id === detail?.page.id
+          id === detail?.page?.id
             ? Promise.resolve(markdown)
             : pagesRequest<{ markdown: string }>(`pages/${id}`, workspaceId)
                 .then((p) => p.markdown)
@@ -423,7 +470,7 @@ export function PageWorkspace() {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return
       const target = { heading: span.parsed.heading, blockId: span.parsed.blockId }
-      if (r.page.id === detail?.page.id) {
+      if (r.page.id === detail?.page?.id) {
         const at = scrollTargetOffset(markdown, target)
         if (at !== null) editorRef.current?.scrollToOffset(at)
         return
@@ -433,7 +480,7 @@ export function PageWorkspace() {
       navigatePage(r.page.id)
     },
   }
-  const loadedId = detail?.page.id
+  const loadedId = detail?.page?.id
   function storeRecents(next: RecentPage[]) {
     setRecents(next)
     writeDeviceStorage(`pages-recents:${workspaceId}`, JSON.stringify(next))
@@ -444,7 +491,7 @@ export function PageWorkspace() {
     const timer = setTimeout(() => {
       const key = `pages-recents:${workspaceId}`
       const next = recordRecentPage(
-        readRecentPages(localStorage.getItem(key)),
+        readRecentPages(readDeviceStorage(key)),
         loadedId,
         Date.now(),
       )
@@ -463,9 +510,13 @@ export function PageWorkspace() {
   const classes =
     'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-600'
   async function refresh(scope: string) {
-    const all = await pagesRequest<{ pages: Page[] }>('pages?trash=1', scope)
+    const all = await pagesRequest<{ pages: Page[]; publishedPageIds?: string[] }>(
+      'pages?trash=1',
+      scope,
+    )
     setPages(all.pages.filter((p) => p.deletedAt === null))
     setTrash(all.pages.filter((p) => p.deletedAt !== null))
+    setPublishedIds(new Set(all.publishedPageIds ?? []))
   }
   useEffect(() => {
     let current = true
@@ -481,7 +532,7 @@ export function PageWorkspace() {
           ])
           const remembered = resolveRememberedWorkspace(
             r.workspaces,
-            localStorage.getItem('pages-active-workspace'),
+            readDeviceStorage('pages-active-workspace'),
           )
           if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
             setWorkspaceGone(remembered.kind)
@@ -502,18 +553,19 @@ export function PageWorkspace() {
     if (!workspaceId) return
     writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
-    setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
+    setTabsState(parseTabs(readDeviceStorage(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
-    setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
+    setRecents(readRecentPages(readDeviceStorage(`pages-recents:${workspaceId}`)))
     setSearch('')
     let current = true
     setDirty(false)
     setError('')
-    pagesRequest<{ pages: Page[] }>('pages?trash=1', workspaceId)
+    pagesRequest<{ pages: Page[]; publishedPageIds?: string[] }>('pages?trash=1', workspaceId)
       .then((r) => {
         if (current) {
           setPages(r.pages.filter((p) => p.deletedAt === null))
           setTrash(r.pages.filter((p) => p.deletedAt !== null))
+          setPublishedIds(new Set(r.publishedPageIds ?? []))
           setPagesReady(true)
         }
       })
@@ -562,17 +614,28 @@ export function PageWorkspace() {
     if (tabsFor && tabsFor === workspaceId)
       writeDeviceStorage(tabsStorageKey(workspaceId), serializeTabs(tabsState))
   }, [tabsState, tabsFor, workspaceId])
+  // Another window on this workspace wrote its tabs: take its list, keep this window's page.
+  useEffect(() => {
+    if (!tabsFor || tabsFor !== workspaceId) return
+    const key = tabsStorageKey(workspaceId)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key) return
+      setTabsState((s) => adoptRemoteTabs(s, e.newValue))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [tabsFor, workspaceId])
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
   }, [pagesReady, pages])
-  const openedId = detail?.page.id
+  const openedId = detail?.page?.id
   useEffect(() => {
     if (openedId && tabsFor === workspaceId) setTabsState((s) => openTab(s, openedId))
   }, [openedId, tabsFor, workspaceId])
   const tabItems = tabsState.tabs.map((id) => ({
     id,
-    title: id === detail?.page.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
-    dirty: id === detail?.page.id && dirty,
+    title: id === detail?.page?.id ? title : (pages.find((p) => p.id === id)?.title ?? ''),
+    dirty: id === detail?.page?.id && dirty,
   }))
   async function closeTabById(id: string) {
     const closingActive = id === routePageId
@@ -597,7 +660,7 @@ export function PageWorkspace() {
   async function action(fn: () => Promise<void>) {
     setBusy(true)
     setError('')
-    setNotice('')
+    setNotice(null)
     try {
       await fn()
     } catch (e) {
@@ -608,7 +671,7 @@ export function PageWorkspace() {
   }
   /** Trash the open page, keeping the row it deleted so the undo bar can bring it back. */
   async function trashPage() {
-    if (!detail) return
+    if (!detail || !detail.page) return
     const id = detail.page.id
     const name = detail.page.title
     if (!(await mayLeave())) return
@@ -657,7 +720,7 @@ export function PageWorkspace() {
     setDirty(false)
     await refresh(workspaceId)
   }
-  const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  const readOnly = Boolean(detail?.legacyNoteId || detail?.page?.locked || detail?.page?.deletedAt)
   /**
    * A restore from history replaces the whole body, so co-editing is held off for its duration and the
    * page says why (COL-010 rule 8). The switch itself is the workspace's; this is the page-level hold.
@@ -725,9 +788,13 @@ export function PageWorkspace() {
             : tr('pagesWs.workspaceUnavailable')}
         </p>
       )}
-      {notice && (
-        <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
-          {notice}
+      {noticeText !== '' && (
+        <p
+          role={noticeAlert ? 'alert' : 'status'}
+          data-testid="page-notice"
+          className="mb-4 rounded-xl border p-3 text-sm"
+        >
+          {noticeText}
         </p>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -913,17 +980,18 @@ export function PageWorkspace() {
             }
             onVisibleRows={treeSelection.setVisibleRows}
             pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
+            publishedIds={publishedIds}
             onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
             workspaceId={workspaceId}
-            selectedId={detail?.page.id}
+            selectedId={detail?.page?.id}
             onOpen={async (id) => {
               if (await mayLeave()) openPage(id)
             }}
             {...pageTreeActions({
               pages,
               workspaceId,
-              openId: detail?.page.id,
+              openId: detail?.page?.id,
               action,
               refresh,
               mayLeave,
@@ -935,6 +1003,7 @@ export function PageWorkspace() {
                 setDirty(false)
               },
               setNotice,
+              setError,
               tr,
             })}
           />
@@ -1091,7 +1160,7 @@ export function PageWorkspace() {
           )}
           <div className={tabsState.splitId && detail ? 'mt-4 grid gap-6 md:grid-cols-2' : 'mt-4'}>
             <div className="min-w-0">
-              {!detail ? (
+              {!detail || !detail.page ? (
                 <div className="py-14">
                   <h2 className="text-xl font-medium">{tr('pagesWs.emptyTitle')}</h2>
                   <p className="mt-3 text-sm opacity-70">{tr('pagesWs.emptyBody')}</p>
@@ -1134,10 +1203,11 @@ export function PageWorkspace() {
                       disabled={busy}
                       onClick={() =>
                         void action(async () => {
-                          await navigator.clipboard.writeText(
+                          const ok = await writeClipboardText(
                             new URL(pageLink(detail.page.id), window.location.origin).href,
                           )
-                          setNotice(tr('pagesWs.copied'))
+                          if (ok) setNotice(tr('pagesWs.copied'))
+                          else setError(tr('clipboard.copyFailed'))
                         })
                       }
                     >
@@ -1266,9 +1336,12 @@ export function PageWorkspace() {
                       className="mt-4"
                     />
                   )}
-                  <label htmlFor="page-title" className="block text-sm font-medium">
-                    {tr('pagesWs.titleLabel')}
-                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label htmlFor="page-title" className="block text-sm font-medium">
+                      {tr('pagesWs.titleLabel')}
+                    </label>
+                    {publishedIds.has(detail.page.id) && <PublishedBadge t={tr} />}
+                  </div>
                   <input
                     id="page-title"
                     dir="auto"
@@ -1415,12 +1488,19 @@ export function PageWorkspace() {
                       disabled={busy || readOnly || !dirty}
                       onClick={() =>
                         void action(async () => {
-                          const seq = queueEdit(detail.page.id, markdown)
+                          const seq = queueEdit(detail.page.id, markdown, Date.now(), {
+                            kind: 'edit',
+                            label: title,
+                          })
                           // The page body is the one save that survives a dead connection: it is a
                           // whole-value PATCH, so a later retry writes the same body rather than
                           // replaying an effect. Creates and every other write still fail loudly.
                           const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
                           let queued = false
+                          // Entries the queue's caps pushed out to make room for this save. Each one
+                          // is an edit that did not reach the server, so the notice has to say it
+                          // rather than call this save simply queued (#5036).
+                          let dropped = 0
                           try {
                             const outcome = await sendOrQueue<unknown>(
                               target,
@@ -1433,6 +1513,7 @@ export function PageWorkspace() {
                               `page:${detail.page.id}`,
                             )
                             queued = outcome.queued
+                            if (outcome.queued) dropped = outcome.dropped.length
                           } catch (err) {
                             noteSaveFailure(err)
                             throw err
@@ -1446,7 +1527,17 @@ export function PageWorkspace() {
                           if (!queued) setBodyRevision((n) => n + 1)
                           if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
+                          let noticeText = tr('pagesWs.saved')
+                          let noticeAlert = false
+                          if (queued) {
+                            if (dropped > 0) {
+                              noticeText = tr('pagesWs.savedQueuedDropped', { count: dropped })
+                              noticeAlert = true
+                            } else {
+                              noticeText = tr('pagesWs.savedQueued')
+                            }
+                          }
+                          setNotice({ text: noticeText, alert: noticeAlert })
                         })
                       }
                     >
@@ -1566,12 +1657,12 @@ export function PageWorkspace() {
                         aria-expanded={!backlinksHidden}
                         onClick={() => setBacklinksHidden((h) => !h)}
                       >
-                        {tr('pagesWs.backlinks', { count: detail.backlinks.length })}
+                        {tr('pagesWs.backlinks', { count: detail.backlinks?.length ?? 0 })}
                       </button>
                     </h2>
-                    {backlinksHidden ? null : detail.backlinks.length ? (
+                    {backlinksHidden ? null : detail.backlinks?.length ? (
                       <ul>
-                        {detail.backlinks.map((b, i) => (
+                        {(detail.backlinks ?? []).map((b, i) => (
                           <li key={i}>
                             <button
                               className="min-h-11 text-start text-sm underline"
@@ -1588,7 +1679,24 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+                    {/* Per-page publishing (spec 04 PGS-290…295). The dialog was written and
+                        never mounted: /p/[token] served what it published, but nothing in the
+                        app could turn publishing on. */}
+                    <PublishControl
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      t={(key, params) => translator.t(key, params)}
+                      onRequestShare={() => setShareOpen(true)}
+                      onPublishedChange={(id, published) =>
+                        setPublishedIds((previous) => {
+                          const next = new Set(previous)
+                          if (published) next.add(id)
+                          else next.delete(id)
+                          return next
+                        })
+                      }
+                    />
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}
@@ -1631,11 +1739,13 @@ export function PageWorkspace() {
                   />
                   <GraphInsightsPanel
                     workspaceId={workspaceId}
+                    onAction={openInsightAction}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
                     onOpenPage={(id) => void openPage(id)}
+                    requestedReport={insightReport}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PathFinderPanel
@@ -1646,6 +1756,7 @@ export function PageWorkspace() {
                   <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
+                    pair={insightPair}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <SynthesisPanel

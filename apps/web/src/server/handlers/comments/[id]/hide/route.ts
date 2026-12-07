@@ -7,9 +7,9 @@ import {
   getCommentPage,
   getCommentWorkspace,
   hideComment,
-  pageAccessFor,
   unhideComment,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comment-moderation'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../../pages/_collab'
@@ -19,7 +19,7 @@ type Context = { params: Promise<{ id: string }> }
 async function scopedCommentId(req: Request, ctx: Context): Promise<string> {
   const { id } = await ctx.params
   if (!id) notFound('Comment')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   if (getCommentWorkspace(id) !== workspaceId) notFound('Comment')
   return id
 }

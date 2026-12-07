@@ -1,10 +1,11 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SuccessiveRelearningHUDProps {
   currentSessionIndex: number
@@ -51,7 +52,7 @@ export function SuccessiveRelearningHUD({
               className="shrink-0 whitespace-nowrap"
             >
               {isAcquisition
-                ? t('s57.successiverelearninghud.02')
+                ? t('s57.successiverelearninghud.02', { n: 0 })
                 : t('s57.successiverelearninghud.03', {
                     current: currentSessionIndex,
                     total: totalSessions,
@@ -108,7 +109,7 @@ export function SuccessiveRelearningHUD({
           </div>
           <ProgressBar value={isAcquisition ? 0.05 : ebbinghausSavingsPercent / 100} />
           <div className="flex justify-between text-11 text-secondary">
-            <span>{t('s57.successiverelearninghud.13')}</span>
+            <span>{t('s57.successiverelearninghud.13', { n: 0 })}</span>
             <span className="text-secondary font-medium">
               {isAcquisition
                 ? t('s57.successiverelearninghud.14')
@@ -139,7 +140,7 @@ export function SuccessiveRelearningHUD({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s57.successiverelearninghud.19')}</span>
             <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">
-              {Math.round(estimatedRetention * 100)}%
+              {formatAppPercent(estimatedRetention)}
             </span>
           </div>
           <ProgressBar value={estimatedRetention} />

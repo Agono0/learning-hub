@@ -9,11 +9,14 @@
  * stored record, which is what the device reconciles against.
  */
 import { z } from 'zod'
-import { getStudyState, putStudyState, type StudySurface } from '@learning-hub/db'
-import { hasCapability } from '@learning-hub/core/auth/principal'
+import {
+  getStudyState,
+  putStudyState,
+  type StudySurface,
+} from '@learning-hub/db/repos/learner-study-state'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 /** Largest stored record. A plan is text; a megabyte is far past any real one. */
 export const STUDY_STATE_MAX_BYTES = 1_000_000
@@ -35,14 +38,14 @@ export interface StudyStateBody<T> {
 /**
  * The caller, for a route whose record is the caller's own. Any signed-in learner (owner or member)
  * may read and write the record keyed by their own `actorId`; an anonymous caller is refused 401.
- * A member holds no capabilities, so none is asked of a session. A key, which may be scoped to
- * something narrower, must hold `study.state` (an owner key's `*` does) before it may touch a plan.
+ * A member holds no capabilities, so none is asked of a session. A key holds only the capabilities
+ * its scopes translate to, so a key reaches a plan only when a scope translates to `study.state`;
+ * a session is not touched. Widening `SCOPE_CAPABILITIES` is a product decision, not a cleanup: a
+ * scope widens every key minted with it.
  */
 export function requireLearner(req: Request) {
   const principal = requirePrincipal(req, { allowMember: true })
-  if (principal.via === 'api_key' && !hasCapability(principal, ROUTE_CAPABILITIES.studyState)) {
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
-  }
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   return principal
 }
 

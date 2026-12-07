@@ -1,14 +1,26 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
-import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
-import { dayKey } from '@learning-hub/core/src/streaks'
-import { getHabitLink, offerSession } from '@learning-hub/core'
+import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/habits'
+import { dayKey } from '@learning-hub/core/streaks'
+import { getHabitLink, offerSession } from '@learning-hub/core/habits/scene-link'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
+import {
+  Callout,
+  EmptyState,
+  IconButton,
+  PageHeader,
+  Skeleton,
+  Bidi,
+  SelectField,
+  TextField,
+  useToast,
+} from '@/ui'
+import { HABIT_DELETE_BODY, habitDeleteResult } from '@/lib/habit-delete-copy'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -30,6 +42,7 @@ import { loadSessionState } from '@/lib/focus-session-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
+import { CounterStatsSection } from '@/components/tasks/CounterStatsSection'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -80,6 +93,7 @@ const EMPTY_FORM = {
 
 export default function HabitsPage() {
   const qc = useQueryClient()
+  const { toast } = useToast()
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState<string | null>(null)
   const [celebrated, setCelebrated] = useState<number | null>(null)
@@ -91,6 +105,12 @@ export default function HabitsPage() {
   const [offer, setOffer] = useState<{ habitId: number; name: string; minutes: number } | null>(
     null,
   )
+  // The counters' day key. Read after mount so the server render and the device agree, and the
+  // streak math and the 14-day window use the device's calendar rather than the server's.
+  const [today, setToday] = useState<string | null>(null)
+  useEffect(() => {
+    setToday(dayKey(new Date(), new Date().getTimezoneOffset()))
+  }, [])
   const locale = useStoredSetting<string>('language.locale')
   const habitsT = useAppTranslator(locale)
   const practiceEnabled = useStoredSetting<boolean>('practice.enabled')
@@ -152,8 +172,12 @@ export default function HabitsPage() {
 
   const removeHabit = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.habit'),
-    mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
+    mutationFn: (habitId: number) =>
+      apiSend<{ ok: boolean; archived: boolean }>(`/api/habits/${habitId}`, 'DELETE'),
+    onSuccess: (res) => {
+      toast({ title: habitDeleteResult(res) })
+      void qc.invalidateQueries({ queryKey: ['habits'] })
+    },
   })
 
   // 90-day column dates (oldest → today)
@@ -199,9 +223,11 @@ export default function HabitsPage() {
             <Skeleton className="h-10" />
           </div>
         ) : habitsQ.isError ? (
-          <Callout tone="danger" title="Couldn't load habits">
-            {loadFailureText(habitsQ.error, 'failure.what.habits')}
-          </Callout>
+          <LoadFailure
+            error={habitsQ.error}
+            what="failure.what.habits"
+            onRetry={() => void habitsQ.refetch()}
+          />
         ) : habits.length === 0 ? (
           <EmptyState
             icon={<CalendarCheck className="h-6 w-6" aria-hidden />}
@@ -340,14 +366,14 @@ export default function HabitsPage() {
       <div className="panel space-y-3">
         <SectionHeader icon={Plus} title="New habit (the full loop)" />
         <div className="grid gap-2 sm:grid-cols-2">
-          <input
-            className="input"
+          <TextField
+            label="Name"
             placeholder="Name — e.g. Read 1 page"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <select
-            className="input"
+          <SelectField
+            label="Cue type"
             value={form.cueType}
             onChange={(e) => setForm({ ...form, cueType: e.target.value })}
           >
@@ -356,33 +382,36 @@ export default function HabitsPage() {
                 {t} cue
               </option>
             ))}
-          </select>
-          <input
-            className="input"
+          </SelectField>
+          <TextField
+            label="Cue"
+            required
             placeholder="Cue — when/where (required)"
             value={form.cue}
             onChange={(e) => setForm({ ...form, cue: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Craving"
             placeholder="Craving — the feeling you want"
             value={form.craving}
             onChange={(e) => setForm({ ...form, craving: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Response"
+            required
             placeholder="Response — the two-minute version (required)"
             value={form.response}
             onChange={(e) => setForm({ ...form, response: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Reward"
             placeholder="Reward — immediate satisfaction"
             value={form.reward}
             onChange={(e) => setForm({ ...form, reward: e.target.value })}
           />
-          <input
-            className="input sm:col-span-2"
+          <TextField
+            label="Anchor"
+            className="sm:col-span-2"
             placeholder="Anchor — 'After [existing habit]' for stacking"
             value={form.anchor}
             onChange={(e) => setForm({ ...form, anchor: e.target.value })}
@@ -441,9 +470,7 @@ export default function HabitsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The habit and its 90-day log are permanently removed. This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{HABIT_DELETE_BODY}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep habit</AlertDialogCancel>
@@ -460,9 +487,12 @@ export default function HabitsPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* S3-31: SP simple counters — free-floating tap counters with
-          streaks, under the habits loop (habits stay untouched). */}
-      <SimpleCounters today={null} />
+      {/* S3-31: SP simple counters - free-floating tap counters with
+          streaks, under the habits loop (habits stay untouched). The stats
+          section under them is the sparkline panel, which carries no buttons of
+          its own: the cards above own the write. */}
+      <SimpleCounters today={today} />
+      <CounterStatsSection today={today} />
     </MotionSurface>
   )
 }

@@ -18,17 +18,50 @@
  * A Node built-in that is not aliased, or a name the shim does not export, fails this script with
  * the importing file and line. That is the check that used to be a 30-minute build.
  *
- *   node scripts/build-hub-worker.mjs           write the asset
- *   node scripts/build-hub-worker.mjs --check    bundle in memory, write nothing, exit 1 on failure
+ * Only the targets that run the worker need this asset: the Tauri webview and the static export
+ * (`LEARNING_HUB_TARGET=tauri`, which is what sets `NEXT_PUBLIC_LEARNING_HUB_TARGET`). The web
+ * target serves `/api` from Next's route handlers and never constructs the Worker, so a web build
+ * that bundles it publishes ~20 MB of static files nobody fetches - 45 of them now that the worker
+ * is an entry plus chunks. `--only-tauri` makes the npm `prebuild`/`predev` hooks skip it there;
+ * `scripts/tauri-web.mjs` still calls this script directly, and CI's build jobs call it explicitly,
+ * so the native targets keep it either way.
+ *
+ *   node scripts/build-hub-worker.mjs                write the asset
+ *   node scripts/build-hub-worker.mjs --check        bundle in memory, write nothing, exit 1 on failure
+ *   node scripts/build-hub-worker.mjs --only-tauri   do nothing unless LEARNING_HUB_TARGET=tauri
  */
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HUB_WORKER_OUT } from './lib/hub-worker-aliases.mjs'
 import { writeHubWorker } from './lib/hub-worker-stamp.mjs'
 import { bundleHubWorker } from './lib/hub-worker-bundle.mjs'
+import { copySqliteWasm } from './vendor-sqlite-wasm.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const checkOnly = process.argv.includes('--check')
+const onlyTauri = process.argv.includes('--only-tauri')
+
+if (onlyTauri && process.env.LEARNING_HUB_TARGET !== 'tauri') {
+  console.log(
+    '[hub-worker] skipped: LEARNING_HUB_TARGET is not tauri, and only the Tauri target and the static export run the worker',
+  )
+  process.exit(0)
+}
+
+// The worker cannot boot without the vendored sqlite-wasm build: its import of
+// /vendor/sqlite-wasm/index.mjs fails at runtime, and the screen then shows "Couldn't load today's
+// dashboard" - the same screen a real regression produces, which is how a missing deploy step gets
+// read as a bug we already fixed. The step used to live only in the deploy notes; here it runs
+// itself, so the build that needs it cannot forget it. `--check` writes nothing, so it skips it.
+if (!checkOnly) {
+  try {
+    copySqliteWasm(root)
+    console.log('[hub-worker] vendored sqlite-wasm into apps/web/public/vendor/sqlite-wasm')
+  } catch (err) {
+    console.error(`[hub-worker] could not vendor sqlite-wasm: ${err.message}`)
+    process.exit(1)
+  }
+}
 
 let bundle
 try {

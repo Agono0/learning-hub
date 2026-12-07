@@ -19,7 +19,7 @@
  *   checks alone. Feeds can still be added, listed and removed there; refreshing them is not.
  * Errors are short codes, never the address.
  */
-import { MAX_FEED_BYTES, checkFeedUrl } from '@learning-hub/core'
+import { MAX_FEED_BYTES, checkFeedUrl } from '@learning-hub/core/time-prefs/feeds'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
 export const FEED_FETCH_TIMEOUT_MS = 15_000

@@ -1,0 +1,24 @@
+{
+  "/api/reader/documents/1/position": { "position": null },
+  "/api/reader/documents/1/pages": {
+    "pages": [
+      {
+        "page": 1,
+        "text": "The River and Its Delta\n\nRivers carry sediment downstream and build deltas where they meet the sea. The load a river carries is set by its gradient and by what its banks will give it, and the delta is the record of everything it dropped on the way.\n\nA delta grows where the current slows. Its shape is the shape of the floods that made it: the levees, the abandoned channels and the fans of sand each say how the water arrived.",
+        "words": null,
+        "state": "text",
+        "confidence": 1
+      },
+      {
+        "page": 2,
+        "text": "Field notes\n\nMeasure the bank at the same stake every year and the change is the river telling you what it carried.\n\nThe stake at the north bend moved four metres between the first survey and the second, and the sandbar below it grew by the same amount. Nothing in the record says the river changed its mind; it says the flood season did.",
+        "words": null,
+        "state": "text",
+        "confidence": 1
+      }
+    ]
+  },
+  "/api/reader/documents/1/bookmarks": { "bookmarks": [] },
+  "/api/reader/highlights": { "highlights": [] },
+  "/api/reader/documents/1/outline": { "outline": null }
+}

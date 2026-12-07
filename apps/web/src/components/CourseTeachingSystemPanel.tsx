@@ -23,7 +23,7 @@ import {
   systemCopyKey,
 } from '@learning-hub/core/teaching-systems/copy-keys'
 import { teachingCopy } from './teaching-copy'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--tch-teaching'
 
 const API = '/api/courses/teaching'
 
@@ -160,7 +160,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         teaching,
-        presentation: view?.adaptation?.presentation ?? {},
         label: view?.adaptation?.label ?? null,
       })
       setView(data)
@@ -181,7 +180,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         profile: profileId,
-        presentation: view?.adaptation?.presentation ?? {},
       })
       setView(data)
       const mine = data.adaptation?.teaching ?? {}
@@ -221,7 +219,9 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p className="text-sm text-danger-text">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-danger-text">
+          {t.t('tch.error')}
+        </p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )
@@ -365,7 +365,7 @@ export function CourseTeachingSystemPanel({
               <option value="blocked">{copy('tch.value.blocked', 'Blocked')}</option>
             </select>
           </label>
-          <label className="flex items-center gap-2 self-end text-sm">
+          <label className="flex items-center gap-2 self-end text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={recognition}

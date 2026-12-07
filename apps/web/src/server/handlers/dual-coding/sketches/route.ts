@@ -5,7 +5,10 @@
  * POST stores `{ cardId?, concept, elements }` and answers 201.
  */
 import { z } from 'zod'
-import { getDualCodingSketchForCard, saveDualCodingSketch } from '@learning-hub/db'
+import {
+  getDualCodingSketchForCard,
+  saveDualCodingSketch,
+} from '@learning-hub/db/repos/dual-coding-sketches'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -18,13 +21,13 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cardId } = readQuery(req, querySchema)
   return Response.json({ sketch: getDualCodingSketchForCard(cardId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   return Response.json({ ok: true, sketch: saveDualCodingSketch(body) }, { status: 201 })
 })

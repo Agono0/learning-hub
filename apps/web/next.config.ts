@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import type { NextConfig } from 'next'
+import { EMBED_PROVIDERS, type EmbedProvider } from '@learning-hub/core/embeds/hosts'
 
 /**
  * App version baked into the bundle for Settings > Updates (O1-14). Read from
@@ -130,16 +131,39 @@ const browserAliases: Record<string, { browser: string }> = {
 }
 
 /**
+ * The `frame-src` the app sends: `'self'` plus one origin per embed provider host, read from the
+ * same EMBED_PROVIDERS list `decideEmbed` uses. One source for both, so a provider cannot be
+ * frameable in the editor and blocked by the header, or the reverse.
+ *
+ * A `*.host` pattern stays a wildcard: CSP matches subdomains for it but NOT the bare host, which is
+ * why every provider lists both. Pure and exported so a test can read the exact string the server
+ * would emit, since `next build` cannot run on these boxes.
+ */
+export function frameSrcDirective(providers: readonly EmbedProvider[] = EMBED_PROVIDERS): string {
+  const origins: string[] = []
+  for (const provider of providers) {
+    for (const host of provider.hosts) {
+      const origin = `https://${host}`
+      if (!origins.includes(origin)) origins.push(origin)
+    }
+  }
+  return ["'self'", ...origins].join(' ')
+}
+
+/**
  * Response headers for the Node web target (`next build`; a static export has no
- * server to send them). The CSP here is frame-ancestors ONLY, so it blocks
- * clickjacking without restricting scripts, styles or connections: the app's
- * inline hydration scripts, sqlite-wasm workers and user-chosen AI endpoints are
- * untouched.
+ * server to send them). The CSP here is frame-ancestors and frame-src ONLY, so it
+ * blocks clickjacking and restricts what the app may frame without restricting
+ * scripts, styles or connections: the app's inline hydration scripts, sqlite-wasm
+ * workers and user-chosen AI endpoints are untouched.
  */
 export const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+  {
+    key: 'Content-Security-Policy',
+    value: `frame-ancestors 'none'; frame-src ${frameSrcDirective()}`,
+  },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'geolocation=(), payment=(), usb=()' },
 ]
@@ -181,7 +205,7 @@ const nextConfig: NextConfig = {
   // better-sqlite3 is auto-externalized, but be explicit (harmless)
   serverExternalPackages: ['better-sqlite3', 'unpdf'],
   // Transpile the workspace TS packages (no build step needed)
-  transpilePackages: ['@learning-hub/core', '@learning-hub/db'],
+  transpilePackages: ['@learning-hub/core', '@learning-hub/db', '@learning-hub/ai-adapters'],
   devIndicators: false,
   /**
    * The build does not type-check, and that is deliberate.

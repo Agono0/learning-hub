@@ -35,6 +35,7 @@ import {
   type UpcomingView,
 } from '@/lib/l7-api'
 import './automations-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 const RUN_TONE: Record<string, 'success' | 'danger' | 'warning' | 'neutral'> = {
   success: 'success',
@@ -67,6 +68,7 @@ export function RulesPanel({
   const [enableRefusal, setEnableRefusal] = useState<string | null>(null)
 
   const load = useCallback(() => {
+    setError(false)
     l7.rules(workspaceId).then(setRules, () => setError(true))
     // The counts are an extra: a failed usage read leaves the list as it was, with no counts.
     fetchAutomationUsage(workspaceId).then(setUsage, () => setUsage(null))
@@ -115,9 +117,20 @@ export function RulesPanel({
     const view = await l7.upcoming(workspaceId, r.id).catch(() => ({ zone: null, fires: [] }))
     setUpcoming((m) => ({ ...m, [r.id]: view }))
   }
+  const [runsFailed, setRunsFailed] = useState<Record<string, unknown>>({})
   const showRuns = async (r: RuleView) => {
-    const list = await l7.runs(workspaceId, r.id).catch(() => [])
-    setRuns((m) => ({ ...m, [r.id]: list }))
+    try {
+      const list = await l7.runs(workspaceId, r.id)
+      setRuns((m) => ({ ...m, [r.id]: list }))
+      setRunsFailed((m) => {
+        const next = { ...m }
+        delete next[r.id]
+        return next
+      })
+    } catch (err) {
+      // A failed read used to arrive as an empty list, and the row then said there were no runs.
+      setRunsFailed((m) => ({ ...m, [r.id]: err }))
+    }
   }
 
   return (
@@ -134,8 +147,8 @@ export function RulesPanel({
           <span data-testid="automation-enable-refusal">
             {enableRefusal === 'automation_limit'
               ? t('automation.usage.enableRefused', {
-                  count: usage?.enabled.count ?? 0,
-                  cap: usage?.enabled.cap ?? 0,
+                  count: usage?.enabled?.count ?? 0,
+                  cap: usage?.enabled?.cap ?? 0,
                 })
               : t('automation.usage.enableUnreadable')}
           </span>
@@ -169,7 +182,7 @@ export function RulesPanel({
                 <div className="truncate font-medium" dir="auto">
                   {r.name}
                 </div>
-                <div className="text-xs text-tertiary" dir="ltr">
+                <div className="text-xs text-tertiary" dir="auto">
                   {r.triggerKind === 'date_field'
                     ? t('l7.date.kind.label')
                     : r.triggerEvent || r.triggerKind}
@@ -207,7 +220,14 @@ export function RulesPanel({
               </Button>
             </div>
             {upcoming[r.id] && <UpcomingList t={t} view={upcoming[r.id]!} />}
-            {runs[r.id] && (
+            {runsFailed[r.id] ? (
+              <LocalizedLoadFailure
+                error={runsFailed[r.id]}
+                what={t('l7.rules.runs')}
+                onRetry={() => void showRuns(r)}
+              />
+            ) : null}
+            {!runsFailed[r.id] && runs[r.id] && (
               <ul className="mt-2 space-y-1 text-sm">
                 {runs[r.id]!.length === 0 && (
                   <li className="text-tertiary">{t('l7.rules.runs.none')}</li>
@@ -822,7 +842,7 @@ function TemplateSheet({
               <TextField
                 key={ph.key}
                 label={t(ph.labelKey)}
-                hint={t(ph.hintKey)}
+                hint={t(ph.hintKey, ph.hintParams)}
                 type={ph.kind === 'number' ? 'number' : 'text'}
                 min={ph.min}
                 max={ph.max}
@@ -1007,7 +1027,7 @@ function RunSteps({ t, steps }: { t: Translator['t']; steps: RunStepView[] }) {
           <li key={step.index} className="flex flex-wrap items-center gap-2">
             <span>{t(ACTION_LABEL[step.type] ?? 'l7.rules.action')}</span>
             {step.outcome === 'failed' ? (
-              <span className="text-rose-600 dark:text-rose-400">
+              <span role="alert" className="text-rose-600 dark:text-rose-400">
                 {step.message ?? t('l7.run.failed')}
               </span>
             ) : step.outcome === 'not-run' ? (

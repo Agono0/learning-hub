@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/system-dynamics'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -38,7 +39,7 @@ const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     scenarios: CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
@@ -46,13 +47,15 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSystemDynamicsBodySchema)
 
   if (body.action === 'evaluate') {
-    const scenario =
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.hypothesis.scenarioId) ??
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+    const scenario = canonicalOr404(
+      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+      body.hypothesis.scenarioId,
+      'system dynamics scenario',
+    )
     const evaluation = evaluateLearnerModel(scenario, body.hypothesis)
     const deck = generateSystemDynamicsFSRSDeck(scenario, evaluation)
     return Response.json({
@@ -64,9 +67,11 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'simulate') {
-    const scenario =
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+    const scenario = canonicalOr404(
+      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+      body.scenarioId,
+      'system dynamics scenario',
+    )
     const run = runEulerSimulation(scenario, body.stepsCount, body.dt, {
       flowRateMultipliers: body.policyMultipliers,
     })
@@ -78,9 +83,11 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'deck') {
-    const scenario =
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === body.scenarioId) ??
-      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+    const scenario = canonicalOr404(
+      CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+      body.scenarioId,
+      'system dynamics scenario',
+    )
     const mockEvaluation = {
       sfdr: body.sdiBaseline,
       flia: body.sdiBaseline,

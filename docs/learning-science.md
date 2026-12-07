@@ -11,6 +11,24 @@ Status legend:
 - 🚧 **partial** — the mechanism exists in one form; a planned extension is noted
 - 📋 **planned** — on the roadmap (the cognitive expansion milestones; see [docs/plan-M19-M21.md](plan-M19-M21.md))
 
+Reading the ✅ label: ✅ means the code exists and is reachable, not that a session
+changes. The honest status each entry should carry is one of: **engine** (the
+scheduler does it), **deck setting** (stored per deck and honoured), **studio** (a
+page that demonstrates it and changes nothing in a session), **unwired** (code
+exists, nothing calls it), or **not implemented**.
+
+An entry whose own description names which of these it is carries that word in
+parentheses after the mark, e.g. `✅ (engine)`. The word is read off the entry's own
+"In Learning HUB" line, not from a fresh code check: an entry that names only a
+helper, a table or a prompt without saying what acts on it keeps the plain ✅, and
+those entries still need their code path checked before they can be labelled.
+
+Every entry now carries a label. An entry whose code exists but has no caller is marked
+`🚧 (unwired)`, and one whose named files do not exist is marked `📋 (not implemented)`,
+so the mark follows the label. Each of those entries has a **Proof** line naming the
+code path and the test. A **Proof** line also says where the "In Learning HUB" line
+above it claims more than the code does.
+
 ---
 
 ## 1. Antiquity (300 BC – 100 AD)
@@ -20,12 +38,13 @@ Status legend:
 First systematized in the _Rhetorica ad Herennium_ (c. 86–82 BC); Cicero and
 Quintilian teach it as the orator's standard equipment.
 
-- **Evidence:** g≈0.65 for paired associates; loci training moves free recall
-  26 → 62 words with durable neural change after only 6 weeks (Dresler 2017, _Neuron_).
+- **Evidence:** loci training moves free recall 26 → 62 words with durable neural
+  change after only 6 weeks (Dresler 2017, _Neuron_). No effect size is quoted here:
+  no source in this catalog states a g for paired associates.
 - **In Learning HUB:** memory-palace builder with walk ordering and loci
   rehearsal — `packages/core/src/memory.ts`, pages `apps/web/app/palace/`,
   API `apps/web/app/api/palace/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Socratic questioning — Socrates, 5th c. BC
 
@@ -38,7 +57,7 @@ _Theaetetus_).
   escalation ladder (no answer before an attempt) — `packages/core/src/ai/prompts.ts`,
   page `apps/web/app/tutor/`. The lesson player also hides key terms until
   tapped (retrieval before reveal).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Association of ideas — Aristotle, c. 350 BC
 
@@ -49,7 +68,8 @@ contrast, contiguity.
   matters" context (Zettelkasten pattern, below), plus the knowledge graph —
   `packages/core/src/notes.ts` (`extractBacklinks`, `wikilinkParse`),
   `apps/web/src/server/handlers/graph/route.ts`, page `apps/web/app/graph/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/notes.ts` (`extractBacklinks`, `wikilinkParse`); page `apps/web/app/graph/`. Test: `packages/core/tests/notes.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Structure + imitation before invention — Quintilian, c. 95 AD
 
@@ -59,7 +79,7 @@ piece by piece before composing on their own.
 - **In Learning HUB:** worked examples revealed step by step, then faded —
   `packages/core/src/review.ts` (`workedExampleFade`); lesson `workedExamples`
   in the LHCF format (`packages/core/src/curriculum/lhcf/schema.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ---
 
@@ -84,7 +104,8 @@ outperforms purely concrete or purely abstract teaching.
   `embodied_*` MCP tools, `learning-hub embodied-learning` CLI command, and
   `/cognitive/embodied/*` headless routes; rendered in the
   /embodied-learning studio.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/embodied-learning/engine.ts`; page `apps/web/app/embodied-learning/`. Test: `packages/core/tests/embodied-learning.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Implementation Intentions & Habit Formation — Gollwitzer (1999); Lally et al. (2009); Oettingen & Gollwitzer (2010)
 
@@ -92,7 +113,7 @@ outperforms purely concrete or purely abstract teaching.
 
 - **Evidence:** Gollwitzer & Sheeran's (2006) meta-analysis reports d ≈ 0.65 for goal attainment; Lally et al. (2009) found a median of 66 days to 95% automaticity (range 18-254), with single missed opportunities not disrupting formation; MCII outperforms either technique alone.
 - **In Learning HUB:** the Implementation Intentions Studio — if-then plan builder with a transparent quality rubric, Lally-curve automaticity projection, MCII obstacle library, and an FSRS-6 bridge deck. Core `packages/core/src/implementation-intentions/`, page `apps/web/app/implementation-intentions/`, API `apps/web/app/api/implementation-intentions/`, MCP `ii_*` tools, CLI `ii-*` commands, server `/discipline/ii/*`; docs [implementation-intentions.md](implementation-intentions.md).
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ## 2. Early modern (1600 – 1900)
 
@@ -100,14 +121,17 @@ outperforms purely concrete or purely abstract teaching.
 
 The first illustrated textbook; Paivio (1971) later formalized why it works.
 
-- **Evidence:** drawing effect g=0.63 (Maddox 2024 meta-analysis).
+- **Evidence:** drawing effect, Wammes, Meade & Fernandes (2016), seven free-recall
+  experiments. No effect size is quoted: the g=0.63 figure attributed to Maddox 2024
+  could not be traced to a source, so it is not repeated here.
 - **In Learning HUB:** image occlusion cards today — `occlusion` content in
   `packages/core/src/types.ts`, rect editor on `apps/web/app/decks/`,
   renderer in `apps/web/app/review/page.tsx`.
 - **In Learning HUB (extended):** basic cards accept an attached image
   (`basic.imageId`, editor + renderer) — `packages/core/src/types.ts`,
   attach UI on `apps/web/app/decks/`, render in `apps/web/app/review/page.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `apps/web/app/review/page.tsx` renders `occlusion` and `basic.imageId` cards in a session. Test: no test renders the occlusion or image card in a review session. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Forgetting curve & savings — Hermann Ebbinghaus, 1885
 
@@ -119,7 +143,7 @@ _Über das Gedächtnis_: retention decays predictably; relearning is faster.
   scheduler `packages/db/src/review-service.ts` (`executeReview` is the single
   grading path, with per-deck retention/weight presets and append-only
   `revlog_undos`); retrievability shown in analytics (`packages/core/src/analytics.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ---
 
@@ -133,7 +157,8 @@ Interrupted tasks stay in memory better than finished ones.
   in-progress lessons and upcoming exams, from
   `lesson_progress.status = 'in_progress'` + `exam_dates`
   (`apps/web/src/server/handlers/dashboard/route.ts`).
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `apps/web/src/server/handlers/dashboard/route.ts`. Test: no test pins the in-progress lesson read. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Yerkes–Dodson law — 1908
 
@@ -141,7 +166,8 @@ Performance peaks at moderate arousal; the optimum drops as tasks get harder.
 
 - **In Learning HUB:** `yerkesDodsonZone` in `packages/core/src/physio.ts`,
   feeding difficulty tuning — `adjustDifficulty` in `packages/core/src/review.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `yerkesDodsonZone` reaches the app only through `arousalReading` in `packages/db/src/repos/physio.ts` (physiology page insight). `adjustDifficulty` in `packages/core/src/review.ts` has no caller and does not use it. Test: `packages/core/tests/physio.test.ts` (zone and `arousalReading`), `packages/core/tests/review.test.ts` (`adjustDifficulty` on its own). Checked on main d5b0caa7c (6 Dec 2026).
 
 ### SQ3R — Francis Robinson, 1946
 
@@ -152,7 +178,8 @@ Survey → Question → Read → Recite → Review for textbook study.
   (`extractSurveyHeadings` in `packages/core/src/ingest.ts`, persistent
   `sq3r_sessions` via `apps/web/src/server/handlers/reading/sq3r/route.ts`,
   closed-book Recite, and 1-click FSRS card minting on `apps/web/app/reading/page.tsx`).
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `apps/web/src/server/handlers/reading/sq3r/route.ts`, `extractSurveyHeadings` in `packages/core/src/ingest.ts`, page `apps/web/app/reading/`. Test: `packages/core/tests/ingest.test.ts` (`extractSurveyHeadings`); no test drives the sq3r route. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Cornell notes — Walter Pauk, Cornell, 1940s
 
@@ -161,7 +188,8 @@ Page split into cues / notes / summary; cues drive later self-testing.
 - **In Learning HUB:** the `CORNELL` supertag seeds the page layout
   (notes area, cue column, summary block) — `cornellLayout` in
   `packages/core/src/notes.ts`, picker on `apps/web/app/notes/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `cornellLayout` in `packages/core/src/notes.ts`, picker on `apps/web/app/notes/`. Test: `packages/core/tests/notes.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Chunking — George Miller, 1956
 
@@ -171,7 +199,8 @@ chunks, not items.
 - **In Learning HUB:** digit chunking for number practice and PAO images —
   `packages/core/src/memory.ts`; multi-step procedures are decomposed into
   ordering/parsons exercises (`packages/core/src/practice/`).
-- **Status:** ✅
+- **Status:** 🚧 (unwired)
+- **Proof:** code path: `chunkDigits` in `packages/core/src/language.ts` and `splitPao` in `packages/core/src/memory.ts` have no caller outside their own file. Ordering and parsons exercise types exist in `packages/core/src/practice/schema.ts`. Test: `packages/core/tests/language.test.ts`, `packages/core/tests/memory.test.ts` (each tests the function alone). Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Dual coding theory — Allan Paivio, 1971
 
@@ -187,7 +216,8 @@ Language acquisition runs on input one step beyond current level.
 
 - **In Learning HUB:** i+1 sentence checking, grammar cards, number practice —
   `packages/core/src/language.ts`.
-- **Status:** ✅
+- **Status:** 🚧 (unwired)
+- **Proof:** code path: `checkOneT`, `buildGrammarCard`, `chunkDigits` in `packages/core/src/language.ts` have no caller outside the file. Test: `packages/core/tests/language.test.ts` (tests the function alone). Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -203,7 +233,7 @@ problem solving.
 - **In Learning HUB:** `workedExampleFade` (step-by-step reveal, then fade),
   `proof_step` card format, theorem→card decomposition —
   `packages/core/src/review.ts`, `packages/core/src/math.ts` (`theoremToCards`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Self-explanation — Michelene Chi, 1989
 
@@ -214,7 +244,8 @@ Explaining steps to yourself beats reading them, even with no feedback.
   (`lesson_progress.reflections`, `apps/web/app/courses/lesson/` — Reflect
   panel) and the "why is this the answer?" prompt after every exercise
   (`apps/web/src/ui/exercises/ExercisePractice.tsx`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `apps/web/src/ui/exercises/ExercisePractice.tsx` (prompt after each exercise). Test: `apps/web/tests/dom/exercise-difficulty-ar.test.tsx` imports the component; no test asserts the prompt text. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Deliberate practice — K. Anders Ericsson, 1993
 
@@ -225,7 +256,7 @@ feedback — not from hours alone.
   detection (`leechCandidates` in `packages/core/src/fsrs.ts`), per-skill
   BKT/Elo mastery (`packages/core/src/bkt.ts`, `elo.ts`), plus the
   cross-metric insights engine (`packages/core/src/insights.ts`, M18).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Desirable difficulties — Robert Bjork, 1994
 
@@ -237,7 +268,7 @@ improve long-term retention.
   `packages/core/src/review.ts` (`adjustDifficulty`); per-card varied
   phrasings (`pickCardPrompt` in `packages/core/src/cards.ts`, editable on
   `/decks` across basic/typein/mcq, dynamic rotation & indicator badge on `/review`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Hypercorrection — Butterfield & Metcalfe, 2001
 
@@ -248,7 +279,7 @@ feedback — so they deserve the fastest retry.
   `buildSession` (`isConfidentWrong`) in `packages/core/src/review.ts`,
   fed by `revlog.confidence` (per-review confidence is stored at grading
   time in `packages/db/src/review-service.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Elaborative interrogation — Pressley et al., 1987
 
@@ -256,7 +287,7 @@ Asking and answering "why?" about facts deepens processing.
 
 - **In Learning HUB:** the post-answer "why?" prompt on every exercise
   (`ExercisePractice.tsx`); elaboration is left to the learner, never graded.
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Generation effect — Slamecka & Graf, 1978
 
@@ -265,7 +296,8 @@ Answers you generate are remembered better than answers you read.
 - **In Learning HUB:** exercise formats demand generation: typein, cloze,
   freetext, code (`packages/core/src/practice/schema.ts` — 12 types); the
   practice catalog labels what each trains (`catalog.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `packages/core/src/practice/schema.ts` exercise types used by the practice session. Test: `packages/core/tests/practice.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Pretesting effect — Kornell, Hays & Bjork, 2009
 
@@ -273,7 +305,7 @@ Failing a test _before_ studying improves subsequent learning.
 
 - **In Learning HUB:** `pretest` session mode surfaces never-reviewed cards
   first (`buildSession`, `packages/core/src/review.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Testing effect / retrieval practice — Roediger & Karpicke 2006; Karpicke & Roediger 2008
 
@@ -287,7 +319,7 @@ Testing _is_ studying: retrieval changes memory more than restudy.
   sources and notes consumed but never mined into cards (query:
   `packages/db/src/repos/retrieval.ts`, ranking: `packages/core/src/retrieval.ts`,
   widget: `apps/web/src/components/dashboard/widgets.tsx`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Successive relearning — Rawson & Dunlosky, 2011
 
@@ -298,7 +330,7 @@ counting something learned — worth roughly a letter grade.
   until the retrieval criterion (1–4, default 1) is met — the pure fold lives
   in `packages/core/src/practice/successive-relearning.ts`, the session
   bookkeeping in `apps/web/app/review/page.tsx` (criterion picker on setup).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Retrieval-induced forgetting — Anderson, Bjork & Bjork, 1994
 
@@ -306,32 +338,36 @@ Retrieving some items under a shared cue suppresses related, unpractised items.
 
 - **Evidence:** a robust laboratory effect that saturates after a few retrievals, depends on the cue, and is reduced by integration or independent-cue testing.
 - **In Learning HUB:** competitor clusters, suppression risk, rescue queue with reverse probes and balanced sessions: `packages/core/src/retrieval-forgetting/`, page `apps/web/app/retrieval-forgetting/`, [docs/retrieval-forgetting.md](retrieval-forgetting.md).
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Interleaving — Rohrer & Taylor 2007; Rohrer 2020
 
 Mixing problem types beats blocking them, even though it feels worse.
 
-- **Evidence:** d=0.83; Rohrer 2020 RCT: 61 % vs 38 % on delayed test.
+- **Evidence:** d = 0.83 (Rohrer, Dedrick, Hartwig & Cheung 2020, a pre-registered cluster randomized trial in 54 seventh-grade classes: 61 % vs 38 % on an unannounced test one month later).
 - **In Learning HUB:** deck round-robin in every session
   (`roundRobinByDeck`, `packages/core/src/review.ts`), `interleaveQueue`
   (`packages/core/src/cards.ts`), problem-set interleaving
   (`packages/core/src/math.ts`), interleaved review lessons generated by the
   LHCF prompts (`packages/core/src/curriculum/lhcf/prompts.ts`). "Mixed practice" on the
   course page builds a whole-course session interleaved across lessons.
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Optimal gap — Cepeda et al., 2006 / 2008
 
-The best first review gap is 10–20 % of the retention interval; cramming
-collapses at long delays.
+The best first review gap is a moving fraction of the retention interval: about
+20–40 % of a one-week interval, falling to about 5–10 % of a one-year one
+(Cepeda et al. 2008). Cramming collapses at long delays.
+
+- **Evidence:** Cepeda et al. (2008, _Psychol. Sci._) taught more than 1,350 people a set of facts, gave the review after a gap of up to 3.5 months, and tested up to a year later: the optimal gap gave a 64 % increase in final recall (d = 1.1) over a zero-day gap, and the optimal gap as a share of the test delay fell from about 20–40 % at a one-week delay to about 5–10 % at a one-year delay.
 
 - **In Learning HUB:** honest cram mode exists (`buildSession` mode `cram`);
   the optimal-gap exam scheduler is a planned M3 item (there is already
   `examCountdownPlan` in `packages/core/src/curriculum/pedagogy.ts` and an
   `exam_dates` table) — the countdown plan now exposes the Cepeda window
   (`optimalGapDays`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `optimalGapDays` in `packages/core/src/curriculum/pedagogy.ts`, read by `packages/core/src/course-path/schedule.ts`; `examCountdownPlan` read by the curriculum exam route. Test: `packages/core/tests/pedagogy.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Calibration — Dunlosky & Metcalfe (2000s)
 
@@ -344,7 +380,7 @@ study time.
   nudge in `packages/core/src/weekly.ts`). The calibration trainer lists
   confident-wrong cards for immediate re-drill (`calibrationByCard`, analytics
   page panel).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Desirable-Difficulty Audit — Dunlosky et al. (2013)
 
@@ -366,7 +402,8 @@ substitution plan with exact utility deltas.
   `difficulty_audit` MCP tool, `learning-hub difficulty audit` CLI command,
   and `GET/POST /cognitive/difficulty-audit` (headless server); rendered on
   `/difficulty` via `DifficultyAuditStudio.tsx` and `DesirableDifficultyHUD`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/difficulty-audit`, `/api/cognitive/difficulty-audit`, `DifficultyAuditStudio.tsx`. Test: `apps/web/tests/cognitive-difficulty-audit-api.test.ts`, `apps/web/tests/difficulty-audit-page.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -379,7 +416,8 @@ _So lernt man lernen_: physical boxes schedule reviews by box level.
 - **In Learning HUB:** a box view over the FSRS state — histogram + per-card
   chips on the decks page (`leitnerBox`/`leitnerHistogram` in
   `packages/core/src/fsrs.ts`, `apps/web/app/decks/`).
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `leitnerBox`, `leitnerHistogram` in `packages/core/src/fsrs.ts`, read by `apps/web/app/decks/page.tsx`. Test: `packages/core/tests/fsrs.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### 20 Rules of Formulating Knowledge — Piotr Wozniak, 1999
 
@@ -388,7 +426,8 @@ Minimum-information cards beat encyclopedic ones.
 - **In Learning HUB:** an automated card linter (W1 minimum information, W2
   no sets, W3 short answers, W6 interference, W10 imagery, W11 cloze, W14
   context, W18 date rot, W19 priority) — `packages/core/src/linter.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/linter.ts`, read by `doctor.ts`, `curriculum/authoring/exercise-lint.ts` and a web route. Test: `packages/core/tests/linter.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Zettelkasten — Niklas Luhmann, from the 1950s
 
@@ -398,7 +437,8 @@ idea network.
 - **In Learning HUB:** atomic bullets→cards (`parseBullets`,
   `bulletSyncPlan`), typed note links with "why" context, backlinks —
   `packages/core/src/notes.ts`, page `apps/web/app/notes/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `parseBullets`, `bulletSyncPlan` in `packages/core/src/notes.ts`, used by `packages/db/src/repos/notes.ts`. Test: `packages/core/tests/notes.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Feynman technique / teach-back — after Richard Feynman; protégé effect
 
@@ -408,7 +448,7 @@ Explaining in simple words exposes fake understanding.
 - **In Learning HUB:** dedicated Feynman page with XP for teach-backs —
   `apps/web/app/feynman/`, XP source `teachback` (`packages/core/src/xp.ts`,
   `ACHIEVEMENTS` in `packages/core/src/motivation.ts`).
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Major system & PAO — Hérigone 1634 / von Wennsshein 1648; modern memory sport
 
@@ -416,18 +456,21 @@ Digits→consonants→images; person-action-object triples chunk numbers.
 
 - **In Learning HUB:** `MAJOR_SYSTEM`, `MAJOR_FAMILIES`, PAO helpers and
   palace walk ordering — `packages/core/src/memory.ts`.
-- **Status:** ✅
+- **Status:** 🚧 (unwired)
+- **Proof:** code path: `MAJOR_SYSTEM`, `MAJOR_FAMILIES`, `wordToMajorDigits`, `splitPao`, `buildPaoEntry` in `packages/core/src/memory.ts` have no caller outside the file; `majorToWord` and `palaceWalkOrder` are used by the palace routes and page. Test: `packages/core/tests/memory.test.ts` (tests the functions alone); `palaceWalkOrder` also in `packages/db/tests/mnemonic-repo.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Cornell → Anki lineage — Pauk 1940s; Anki 2006; FSRS 2022–
 
 Paper method → open SRS → modern scheduling.
 
 - **Evidence:** FSRS-6 beats SM-2 for 99.5 % of users with 20–30 % fewer
-  reviews; default desired retention 0.9 (awesome-fsrs, Expertium benchmarks).
+  reviews — vendor-reported benchmark figures (awesome-fsrs, Expertium's public
+  benchmarks), not a peer-reviewed study. Default desired retention 0.9.
 - **In Learning HUB:** FSRS-6 via ts-fsrs (`packages/core/src/fsrs.ts`), Anki
   text/JSON export (`packages/core/src/anki-export.ts`), desired retention in
   settings.
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `packages/core/src/fsrs.ts` (the scheduler), `packages/core/src/anki-export.ts` (export route). Test: `packages/core/tests/anki-export-math.test.ts`, `packages/core/tests/fsrs.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -443,7 +486,8 @@ Paper method → open SRS → modern scheduling.
   `apps/web/src/server/handlers/goals/`. The goals editor coaches the frame
   with structured `ifCondition`/`thenAction` halves (≤ 200 chars each) on the
   `goals` table.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `validateWoopGoal` in `packages/core/src/motivation.ts`, used by the goals routes. Test: `packages/core/tests/motivation.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### WOOP / mental contrasting — Gabriele Oettingen, 2000s
 
@@ -451,7 +495,8 @@ Wish, Outcome, Obstacle, Plan beats positive fantasy.
 
 - **In Learning HUB:** goals are WOOP-validated on creation —
   `packages/core/src/motivation.ts`, page `apps/web/app/motivation/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `validateWoopGoal` in `packages/core/src/motivation.ts`, page `apps/web/app/motivation/`. Test: `packages/core/tests/motivation.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Self-Determination Theory — Deci & Ryan, 1985
 
@@ -475,7 +520,8 @@ Temporal landmarks (new week/month) make restarts more likely to stick.
   streak breaks (≤ 7 days old), `nextFreshStart` +
   `streakBrokeWithinDays` in `packages/core/src/freshStart.ts` add a one-line
   nudge naming the next landmark.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/freshStart.ts`, `apps/web/app/page.tsx`. Test: `packages/core/tests/freshStart.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Small wins / progress principle — Teresa Amabile, 2011
 
@@ -484,36 +530,45 @@ The biggest daily motivator is visible progress on meaningful work.
 - **In Learning HUB:** daily small-wins journal + daily quests —
   `packages/core/src/journal.ts`, `generateDailyQuests` in
   `packages/core/src/motivation.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `generateDailyQuests` in `packages/core/src/motivation.ts`, used by `packages/db/src/repos/quests.ts`. Test: `packages/core/tests/motivation.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Streaks & loss aversion — Kahneman & Tversky 1979; Duolingo practice
 
 Streaks make the habit's value salient; freezes prevent rage-quits.
 
-- **Evidence:** 7-day streak ≈ 3.6× retention (Duolingo).
+- **Evidence:** a 7-day streak ≈ 3.6× retention — a company-reported Duolingo
+  figure, not a published study. Read it as a product claim, not a measurement.
 - **In Learning HUB:** streaks with freezes and an "amulet" —
   `packages/core/src/streaks.ts`, dashboard panel.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/streaks.ts`, dashboard panel. Test: `packages/core/tests/streaks.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Friction gates — Grüning 2023 (PNAS field study)
 
 A short delay + breathing before a distraction cuts app openings 57 % —
 the strongest single mechanic in the repo's research base.
 
+- **Evidence:** Grüning, Riedel & Lorenz-Spreen (2023, _PNAS_): in a six-week field study (N = 280), 36 % of attempts to open a target app were dismissed once the intervention appeared, and attempts fell 37 % from the first week, for 57 % fewer actual openings by week six.
+
 - **In Learning HUB:** friction-gate focus flow, phone-protocol checklist,
   Pomodoro presets — `packages/core/src/focus.ts` (`createFrictionGate`,
   `POMODORO_PRESETS`), page `apps/web/app/focus/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `createFrictionGate` in `packages/core/src/focus.ts`, used by `apps/web/app/focus/page.tsx`. `POMODORO_PRESETS` has no caller. Test: `packages/core/tests/focus.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Habit loops & solidification — Duhigg/canonical loop; Singh 2024
 
-Habits form in ~59–66 days median (not 21); self-monitoring is among the
-most replicated behavior-change effects.
+Habits form in a median of 66 days (range 18–254), not the 21 days of
+folklore; self-monitoring is among the most replicated behavior-change effects.
+
+- **Evidence:** Lally et al. (2009): a median of 66 days to reach 95 % automaticity (range 18–254), with single missed days not derailing the curve.
 
 - **In Learning HUB:** habit validation, stacking order, solidifying
   thresholds (21/60 days), dopamine menu — `packages/core/src/habits.ts`,
   page `apps/web/app/habits/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/habits.ts`, used by `packages/db/src/repos/habits.ts`. `dopamineSuggestion` has no caller. Test: `packages/core/tests/habits.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -526,23 +581,30 @@ makes relearning faster ("sleep makes perfect").
 
 - **In Learning HUB:** sleep-vs-retention insight — `sleepVsRetention` in
   `packages/core/src/physio.ts`, page `apps/web/app/physiology/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `sleepVsRetention` in `packages/core/src/physio.ts`, used by `packages/db/src/repos/physio.ts`. Test: `packages/core/tests/physio.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Exercise timing — van Dongen 2016
 
 Exercise ~4 h after learning boosts 2-day recall.
 
+- **Evidence:** van Dongen et al. (2016, _Curr. Biol._): 72 people learned 90 picture-location pairs; the group that did 35 minutes of interval exercise four hours later retained more at 48 hours than the groups that exercised immediately or not at all.
+
 - **In Learning HUB:** `exerciseNudge` (+`EXERCISE_OPTIMAL_HOURS_AFTER = 4`) —
   `packages/core/src/physio.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `exerciseNudge` in `packages/core/src/physio.ts`, used by `packages/db/src/repos/physio.ts`. Test: `packages/core/tests/physio.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Caffeine cutoff — Drake et al. 2013
 
-Caffeine within ~8 h of bed measurably cuts sleep quality, which cuts
+Caffeine as little as 6 h before bed measurably cuts sleep quality, which cuts
 consolidation.
 
+- **Evidence:** Drake et al. (2013, _J. Clin. Sleep Med._): 400 mg of caffeine taken 0, 3 or 6 hours before habitual bedtime disturbed sleep at all three intervals, the 6-hour dose included.
+
 - **In Learning HUB:** `caffeineCutoffAdvice` — `packages/core/src/physio.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `caffeineCutoffAdvice` in `packages/core/src/physio.ts`, used by `packages/db/src/repos/physio.ts`. Test: `packages/core/tests/physio.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -559,7 +621,8 @@ itself shouldn't.
   (`packages/core/src/curriculum/pedagogy.ts`); soft prerequisite locks on
   lessons (`packages/core/src/curriculum/progress.ts`, threshold 0.7 pKnown);
   BKT mastery per skill (`packages/core/src/bkt.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `BLOOM_VERBS` in `packages/core/src/curriculum/pedagogy.ts`; lesson locks in `packages/core/src/curriculum/progress.ts`; `packages/core/src/bkt.ts`. Test: `packages/core/tests/pedagogy.test.ts`, `packages/core/tests/bkt.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Zone of Proximal Development — Lev Vygotsky, 1934
 
@@ -568,7 +631,7 @@ Learning happens between what I can do alone and what I can do with help.
 - **In Learning HUB:** difficulty band tuning keeps practice inside the ZPD
   (`adjustDifficulty`, `packages/core/src/review.ts`); lesson locks gate by
   demonstrated mastery rather than sequence alone.
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Backward design — Wiggins & McTighe, 1998
 
@@ -579,7 +642,8 @@ Design from outcomes → evidence → activities (not activities → outcomes).
   `packages/core/src/curriculum/pedagogy.ts`; course exams at
   `apps/web/app/courses/exam/`, certificates via `certificateEligibility`
   (`packages/core/src/curriculum/progress.ts`).
-- **Status:** ✅
+- **Status:** 🚧 (unwired)
+- **Proof:** code path: `backwardDesign` in `packages/core/src/curriculum/pedagogy.ts` has no caller. `buildMockExam`, `examCountdownPlan` and `certificateEligibility` are used by the exam route and the learning repo. Test: `packages/core/tests/pedagogy.test.ts` (tests `backwardDesign` alone), `packages/core/tests/curriculum-progress.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Expressive writing before exams — Ramirez & Beilock 2011
 
@@ -587,7 +651,8 @@ Ten minutes of writing about test anxiety protects working memory.
 
 - **In Learning HUB:** `expressiveWritingPrompt()` is scheduled the day
   before an exam by `examCountdownPlan`.
-- **Status:** ✅
+- **Status:** 🚧 (unwired)
+- **Proof:** code path: `expressiveWritingPrompt` in `packages/core/src/curriculum/pedagogy.ts` has no caller, and `examCountdownPlan` does not call it. Test: `packages/core/tests/pedagogy.test.ts` (tests the function alone). Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -598,11 +663,13 @@ Ten minutes of writing about test anxiety protects working memory.
 The SAME AI tutor taught 2× in less time with "learning guardrails" and
 _hurt_ exam scores without them.
 
+- **Evidence:** Kestin et al. (2025, _Sci. Rep._): a randomized crossover trial (N = 316) where the AI tutor's median learning gains were more than double those of in-class active learning, in less time.
+
 - **In Learning HUB:** iron rule — no answer before a retrieval attempt.
   `SOCRATIC_SYSTEM` escalation ladder (`packages/core/src/ai/prompts.ts`);
   key terms hidden before reveal; every AI feature has a manual mode
   (test-enforced, `packages/core/src/ai/manual.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### AI study media — NotebookLM-style artifacts (2024)
 
@@ -610,7 +677,8 @@ Two-host audio dialogues and briefing docs from your own material.
 
 - **In Learning HUB:** lesson→podcast dialogue and FAQ/briefing study guide
   with manual-mode fallbacks — `packages/core/src/media.ts`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/media.ts`, used by a web route. Test: `packages/core/tests/media.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### AI-generated curricula (LHCF) — Learning HUB, 2026
 
@@ -620,7 +688,8 @@ the learner's hands.
 - **In Learning HUB:** LHCF v1 schema, normalizer, prompts, import wizard —
   `packages/core/src/curriculum/lhcf/`, `docs/curriculum/PROMPT.md`,
   `apps/web/app/courses/new/`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/curriculum/lhcf/`, page `apps/web/app/courses/new/`. Test: `apps/web/tests/course-authoring.test.ts`, `apps/web/tests/curriculum-api.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -633,7 +702,8 @@ Replaying acoustic cues (earcons) during non-REM slow-wave sleep reactivates neu
 - **Evidence:** Meta-analysis by Hu et al. (2020, _Psychol. Bull._) establishes an overall effect size of Hedges' $g \approx 0.29$ for cue-specific memory consolidation.
 - **Honest Evidence Boundary:** Consumer devices without EEG polysomnography (PSG) cannot detect real-time NREM sleep stages. Learning HUB pairs unique synthesized earcons during wake review and triggers low-volume cues on a post-sleep onset timer (30–90 min post-sleep), providing accessible acoustic priming while noting clinical PSG limitations.
 - **In Learning HUB:** `packages/core/src/circadian.ts`, `apps/web/src/server/handlers/audio/tmr/cues/route.ts`, table `tmr_cues`. The sleep-architecture planner (`packages/core/src/tmr/sleep-architecture.ts`) models tonight's hypnogram (Process-S debt rebound, chronotype redistribution, Carskadon-Dement SWS decay), extracts delta-weighted SWS blocks, and schedules FSRS-fragile cards into them via `/api/cognitive/tmr` (web), `/cognitive/tmr/plan` (headless server), the `sleep_consolidation_plan` MCP tool, and `audio tmr-plan` (CLI); rendered on `/sleep-tmr` in `TonightConsolidationPanel.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/circadian/`, `packages/core/src/tmr/sleep-architecture.ts`, `apps/web/src/server/handlers/audio/tmr/cues/route.ts`, `/api/cognitive/tmr`. Test: `packages/core/tests/sleep-architecture.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Pretesting Effect — Richland, Kornell, & Kao (2009); Little & Bjork (2016)
 
@@ -642,7 +712,7 @@ Attempting to answer questions _prior_ to studying material produces retrieval-p
 - **Evidence:** Failing a pretest generates semantic curiosity and highlights conceptual gaps, priming the brain's attention during subsequent study.
 - **Integrity Rule (AGENTS.md Rule 7):** Pretests must never penalize the learner's Elo rating or Bayesian Knowledge Tracing (BKT) mastery probabilities.
 - **In Learning HUB:** `isPretest: true` parameter in `/api/curriculum/practice` and lesson player priming component (`apps/web/app/courses/lesson/page.tsx`). The dedicated protocol engine (`packages/core/src/pretesting`) builds deterministic pretest questions for young, fragile cards, gates them with the Little & Bjork solid-pretest relatedness check, enforces feedback-after-error (Butler & Roediger 2008) and prompt-study compliance, tracks successive-relearning criteria (Rawson & Dunlosky 2011), and surfaces confident wrong guesses as hypercorrection targets; `/api/cognitive/pretesting` (web), the `pretesting_protocol` MCP tool, `learning-hub pretest questions` CLI command, and `GET /cognitive/pretesting` (headless server); rendered on `/pretest` via `PretestingLab.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (engine)
 
 ### Incidental Vocabulary Acquisition & Krashen $i+1$ — Krashen (1985); Nation (2001); Webb (2007)
 
@@ -650,7 +720,7 @@ Acquiring technical terminology and vocabulary naturally through ambient reading
 
 - **Evidence:** Laufer (1989) & Nation (2001) demonstrate that 95%–98% lexical coverage of running text is the critical threshold for optimal incidental acquisition ($i+1$). Below 95%, comprehension collapses; above 98%, text is effortless. Waring & Nation (2004) and Webb (2007) show that 5 to 16 spaced encounters across $\ge 3$ distinct sessions are necessary for durable acquisition.
 - **In Learning HUB:** `packages/core/src/exposure.ts`, append-only table `exposure_events` (migration 026), `/api/reading/exposure`, and the Vocabulary Ledger in `apps/web/app/reading/page.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Spaced Repetition Workload Balancer & Load Smoothing
 
@@ -658,7 +728,7 @@ Eliminating review spikes and backlog overload without compromising the FSRS ret
 
 - **Mechanism:** Applies a safe fuzz window bounded by $\pm \min(\text{interval} \times 0.05, 2\text{d})$ to smooth due spikes onto adjacent days, respects weekly easy days (e.g., weekends), and reschedules overdue backlogs prioritized by lowest stability first to salvage fading traces. Card memory parameters (stability, difficulty, reps) remain untouched (Rule 7).
 - **In Learning HUB:** `packages/core/src/workload.ts`, `/api/workload`, and `WorkloadBalancerModal.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Metacognitive Calibration & Brier Score — Murphy (1973); Lichtenstein et al. (1982)
 
@@ -666,7 +736,7 @@ Measuring the exact alignment between predicted memory retention and empirical r
 
 - **Evidence:** Learners suffer from severe overconfidence bias (Dunning-Kruger effect). The Brier score ($BS = \frac{1}{N}\sum (p_i - o_i)^2$) strictly quantifies calibration error ($0.0 = \text{perfect}$, $0.25 = \text{uninformative}$).
 - **In Learning HUB:** `computeBrierScore` and `computeCalibrationMetrics` in `packages/core/src/analytics.ts`, reliability diagram in `apps/web/app/analytics/page.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Element Interactivity & Paas Efficiency — Sweller (1988); Paas & Van Merriënboer (1994)
 
@@ -684,7 +754,8 @@ overwhelves novices but compresses into single chunks for experts.
   (2 suites); the `element_interactivity` MCP tool, `learning-hub
 interactivity analyze` CLI command, and `POST /cognitive/interactivity`
   headless route; rendered in the /interactivity studio.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/interactivity/element-interactivity-engine.ts`, `ElementInteractivityStudio.tsx`. Test: `packages/core/tests/element-interactivity-engine.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Analogical Transfer & Schema Induction — Gick & Holyoak (1980/1983); Gentner (1983)
 
@@ -702,7 +773,8 @@ onto the target and induce the convergence schema.
   the `analogical_transfer` MCP tool, `learning-hub analogy plan` CLI
   command, and `POST /cognitive/analogy` headless route; rendered in the
   analogy studio.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/analogy/structure-mapping-engine.ts`, `AnalogicalTransferStudio.tsx`. Test: `packages/core/tests/structure-mapping-engine.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Cognitive Flexibility Theory & Criss-Crossing — Spiro et al. (1988); De Bono (1985)
 
@@ -720,7 +792,8 @@ knowledge, and reductive biases must be surfaced explicitly.
   (2 suites); the `cognitive_flexibility` MCP tool, `learning-hub
 flexibility plan` CLI command, and `POST /cognitive/flexibility` headless
   route; rendered in the /flexibility studio.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/flexibility/cognitive-flexibility-engine.ts`, `CognitiveFlexibilityStudio.tsx`. Test: `packages/core/tests/cognitive-flexibility-engine.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Reflective Equilibrium & Epistemic Calibration — Rawls (1971); Goodman (1955); Tetlock (2005)
 
@@ -740,7 +813,8 @@ graded by Brier calibration against resolved outcomes.
   MCP tool, `learning-hub equilibrium evaluate` CLI command, and `POST
 /cognitive/equilibrium` headless route; rendered in the /equilibrium
   studio.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/equilibrium/reflective-equilibrium-engine.ts`, `ReflectiveEquilibriumStudio.tsx`. Test: `packages/core/tests/reflective-equilibrium-engine.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Nelson–Narens Monitoring vs Control & Goodman–Kruskal γ — Nelson & Narens (1990); Nelson (1984)
 
@@ -756,7 +830,8 @@ fragility rather than fluency).
   `evaluateStudioReport` in `packages/core/src/metacognition/hypercorrection-engine.ts`;
   `/api/cognitive/metacognition` (real revlog-derived γ, `revlog.confidence` ×
   grade); the `/metacognition` studio's dual-slider JOL drill and control panel.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `goodmanKruskalGamma` in `packages/core/src/metacognition/hypercorrection-engine.schema.ts`, shown by the calibration panels. `evaluateControlSensitivity` and `evaluateStudioReport` do not exist in the repo. Test: `apps/web/tests/metacognition-real-data.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Hypercorrection Effect — Butterfield & Metcalfe (2001, 2006)
 
@@ -774,7 +849,8 @@ produces disproportionate retention gains.
   `/api/cognitive/hypercorrection` (reconstructs miss→retest pairs from
   revlog, queues uncorrected confident misses); the crucible tab in
   `MetacognitionStudio.tsx`; confident-wrong drill list on `/metacognition`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
+- **Proof:** code path: `packages/core/src/metacognition/correction-crucible.ts`, `/api/cognitive/hypercorrection`. Test: `tests/e2e/tier4-scenarios/cross-host-parity.test.ts` only; `correction-crucible.ts` has no unit test. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Procedural Focus Soundscape & Acoustic Masking
 
@@ -782,7 +858,8 @@ Dynamic brown/pink noise generation combined with isochronic tempo pulses.
 
 - **Evidence Calibration:** Acoustic steady noise provides broadband masking that reduces cognitive disruption from conversational distractors. While popular claims of magical brainwave entrainment via binaural beats are largely unproven in meta-analyses, steady acoustic masking and predictable rhythmic pacing reliably support sustained attention.
 - **In Learning HUB:** `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`.
-- **Status:** ✅
+- **Status:** 📋 (not implemented)
+- **Proof:** code path: `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx` do not exist. The nearest code is the ambient mixer under `apps/web/src/components/ambient/` and a terminal chime plugin, `plugins/pomodoro-soundscape`. Test: none. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Calm Sensory Interaction & E-Ink Zen Mode — Mark Weiser (1991)
 
@@ -790,7 +867,8 @@ Ambient, low-friction sensory interfaces reduce cognitive fatigue and eye strain
 
 - **Evidence:** Weiser's calm technology paradigm demonstrates that tools which inhabit the periphery of attentional focus minimize unnecessary cognitive arousal. In daylight or on reflective displays (e-ink), 1-bit high-contrast styling and zero animations prevent visual fatigue and battery drain. Tactile haptic feedback (calibrated 12–50ms micro-pulses) provides instant confirmation of retrieval accuracy without visual clutter.
 - **In Learning HUB:** E-Ink Zen Mode (`html.theme-e-ink` in `apps/web/app/globals.css`), `ThemeSync.tsx`, and calibrated tactile haptics (`@/platform/haptics.ts`).
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `html.theme-e-ink` in `apps/web/app/globals.css`, `ThemeSync.tsx`, `apps/web/src/platform/haptics.ts` (called from the review and exam-sim pages). Test: `apps/web/tests/calm-sensory.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ### Real-Time Cognitive Load Telemetry & Flow Balancing — Yerkes & Dodson (1908); Sweller (1988)
 
@@ -798,7 +876,8 @@ Dynamic detection of working memory saturation and flow disruption during review
 
 - **Evidence:** High hesitation variance, prolonged latency spikes, and frequent backspace churn reliably signal working memory overload before catastrophic error cascades occur (Yerkes-Dodson inverted-U). Non-intrusive breathing pauses and step-down interventions restore attentional bandwidth.
 - **In Learning HUB:** `/api/cognitive/load`, `evaluateCognitiveLoad` in `packages/core/src/cognitive-load/`, and real-time flow alerts in `apps/web/app/review/page.tsx`.
-- **Status:** ✅
+- **Status:** ✅ (engine)
+- **Proof:** code path: `CognitiveLoadMeter` on `apps/web/app/review/page.tsx`, `evaluateCognitiveLoad`, `/api/cognitive/load`. Test: `packages/core/tests/cognitive-load.test.ts`, `apps/web/tests/cognitive-load-studio-integration.test.ts`. Checked on main d5b0caa7c (6 Dec 2026).
 
 ---
 
@@ -808,7 +887,7 @@ Feedback answers three questions (Where am I going? How am I going? Where to nex
 
 - **Evidence:** Kluger & DeNisi's (1996, _Psychol. Bull._) meta-analysis of 3,000+ observations found mean effect d ≈ 0.41, but over a third of feedback interventions _reduced_ performance when they pulled attention to the self. Shute (2008) distills formative feedback into enforceable guidelines (specific, nonevaluative, manageable, scaffolded, process- and self-regulation-oriented).
 - **In Learning HUB:** the Feedback Studio — transparent cue classifier for the four levels, FIT self-focus risk detection, Shute guideline audit, misconception-tagged formative scenarios with three-level exemplar feedback, hypercorrection flagging, and an FSRS-6 bridge deck. Core `packages/core/src/feedback-studio/`, page `apps/web/app/feedback-studio/` (computed in the browser from core), MCP `feedback_*` tools, CLI `feedback-*` commands, server `/cognitive/feedback/*`; docs [feedback-studio.md](feedback-studio.md).
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ## Planned items summary (current expansion)
 
@@ -836,11 +915,11 @@ Feedback answers three questions (Where am I going? How am I going? Where to nex
 Similar items compete at recall, and the more facts hang on one cue the slower and less accurate recall becomes. Spacing competing items apart and practising what differs between them reduces the damage.
 
 - **In Learning HUB:** Interference & Lookalikes (`/interference`, CLI `interf`, MCP `interf_*`) finds confusable cards by wording, checks whether failures follow the lookalike, offers a discrimination drill, and reorders a review queue to keep lookalikes apart. Observational; it never changes a schedule. See `docs/interference.md`.
-- **Status:** ✅
+- **Status:** ✅ (studio)
 
 ### Encoding specificity and context variability — Tulving & Thomson, 1973; Smith, Glenberg & Bjork, 1978
 
 Recall is better when the retrieval context matches the encoding context, and studying in more than one context makes memory less tied to any one of them. The effect is real but modest (Smith & Vela, 2001).
 
 - **In Learning HUB:** the Context Variability Studio (`/context-variability`, CLI `ctxv`, MCP `ctxv_*`) logs study sessions by place, compares recall at home and away, flags cards reviewed in one context only, and prepares for a performance place. It is observational and never changes a schedule. See `docs/context-variability.md`.
-- **Status:** ✅
+- **Status:** ✅ (studio)

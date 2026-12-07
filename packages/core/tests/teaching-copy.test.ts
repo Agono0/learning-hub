@@ -83,7 +83,6 @@ describe('resolvedValueKey', () => {
   it('maps a word to its value key', () => {
     expect(resolvedValueKey('blocked')).toBe('tch.value.blocked')
     expect(resolvedValueKey('interleaved')).toBe('tch.value.interleaved')
-    expect(resolvedValueKey('auto')).toBe('tch.value.auto')
   })
 
   it('maps yes and no to their keys', () => {
@@ -101,13 +100,10 @@ describe('resolvedValueKey', () => {
     expect(resolvedValueKey(0.85)).toBeNull()
   })
 
-  it('has an English and an Arabic value for every value key it can produce', () => {
-    for (const value of ['blocked', 'interleaved', 'auto']) {
-      const key = resolvedValueKey(value) as string
-      expect(en[key], key).toBeTruthy()
-      expect(ar[key], key).toMatch(ARABIC_LETTERS)
-    }
-    for (const key of ['tch.value.yes', 'tch.value.no', 'tch.value.unset']) {
+  it('has an English and an Arabic value for every value key in the catalog', () => {
+    const valueKeys = Object.keys(en).filter((key) => key.startsWith('tch.value.'))
+    expect(valueKeys).toContain('tch.value.unset')
+    for (const key of valueKeys) {
       expect(en[key], key).toBeTruthy()
       expect(ar[key], key).toMatch(ARABIC_LETTERS)
     }

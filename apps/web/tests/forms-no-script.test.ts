@@ -7,8 +7,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-noscript-')), 'ns.db')
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 const url = (p: string) => `http://localhost${p}`
 const owner = (p: string, body: unknown) =>
@@ -30,6 +33,9 @@ let publicId = ''
 let nameField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-ns')
   h = {
     forms: await import('@/server/handlers/forms/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
@@ -61,6 +67,9 @@ beforeAll(async () => {
   const pub = await h.publish.POST(
     owner(`/api/forms/${form.id}/publish`, { actorId: ownerActorId() }),
   )
+  // A refusal here used to be silent: the suite read `.publicId` off the refusal body and failed
+  // twenty lines later on a 404 built from an empty id. The status is asserted where the call is.
+  expect(pub.status).toBe(200)
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 

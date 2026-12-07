@@ -25,6 +25,11 @@ export interface OutboxItem {
   queuedAt: number
   tries: number
   state: 'waiting' | 'sending' | 'failed'
+  /**
+   * Why the last attempt failed, as a code the console turns into plain words (CST-007). Null or
+   * absent when nothing has failed yet, and cleared when an item goes back to waiting.
+   */
+  code?: string | null
 }
 
 /** The minimal storage the outbox needs. */
@@ -75,7 +80,11 @@ export async function enqueueCapture(
   return { ok: true, item }
 }
 
-export type SendOutcome = 'sent' | 'retry' | 'failed'
+/**
+ * What a send attempt did. `failed` is a failure with no code to show; `{ failed: code }` is the
+ * same outcome with the reason a row can say in plain words.
+ */
+export type SendOutcome = 'sent' | 'retry' | 'failed' | { failed: string }
 
 export interface DrainResult {
   sent: number
@@ -112,11 +121,12 @@ export async function drainOutbox(
     if (outcome === 'sent') {
       await store.remove(item.clientId)
       result.sent += 1
-    } else if (outcome === 'failed') {
-      await store.put({ ...item, state: 'failed', tries: item.tries + 1 })
+    } else if (outcome === 'failed' || typeof outcome === 'object') {
+      const code = typeof outcome === 'object' ? outcome.failed : (item.code ?? null)
+      await store.put({ ...item, state: 'failed', tries: item.tries + 1, code })
       result.failed += 1
     } else {
-      await store.put({ ...item, state: 'waiting', tries: item.tries + 1 })
+      await store.put({ ...item, state: 'waiting', tries: item.tries + 1, code: null })
       result.retry += 1
     }
   }
@@ -128,7 +138,7 @@ export async function retryFailed(store: OutboxStore, accountId: string): Promis
   let n = 0
   for (const item of await store.list()) {
     if (item.accountId === accountId && item.state === 'failed') {
-      await store.put({ ...item, state: 'waiting', tries: 0 })
+      await store.put({ ...item, state: 'waiting', tries: 0, code: null })
       n += 1
     }
   }

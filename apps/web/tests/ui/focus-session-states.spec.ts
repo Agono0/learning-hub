@@ -141,9 +141,10 @@ async function open(page: Page, look: Look, api: FocusApi, savedState?: unknown)
 const summaryOf = (page: Page): Locator =>
   page.locator('section.panel', { has: page.locator('button.order-last') }).first()
 
-/** The running bar: break, discard and notes, in that order. */
-const runningBar = (page: Page): Locator =>
-  page.locator('div.flex-wrap.justify-center:has(> button.border-rose-300)')
+/** The running bar: break, discard and notes, in that order. It is found by its test id, not by a
+ * colour: the discard button's `border-rose-300` became `border-danger-strong` in the token
+ * migration, and a selector that named a palette stopped seeing a bar that was still there. */
+const runningBar = (page: Page): Locator => page.getByTestId('focus-running-bar')
 
 async function startSession(page: Page) {
   await summaryOf(page).locator('button.order-last').click()

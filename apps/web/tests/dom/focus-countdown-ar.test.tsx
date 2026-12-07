@@ -10,7 +10,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { stripBidi } from '../helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const said: string[] = []
 
@@ -31,11 +31,11 @@ afterEach(() => vi.clearAllMocks())
 describe('the Arabic countdown announcement', () => {
   it('speaks the few form for 3 seconds', () => {
     render(<CountdownOverlay remainingSeconds={3} onSkip={() => {}} locale="ar" />)
-    expect(said.map(stripBidi)).toContain('يبدأ بعد 3 ثوانٍ')
+    expect(said.map(stripIsolates)).toContain('يبدأ بعد 3 ثوانٍ')
   })
 
   it('speaks the dual for 2 seconds', () => {
     render(<CountdownOverlay remainingSeconds={2} onSkip={() => {}} locale="ar" />)
-    expect(said.map(stripBidi)).toContain('يبدأ بعد ثانيتين')
+    expect(said.map(stripIsolates)).toContain('يبدأ بعد ثانيتين')
   })
 })

@@ -1,61 +1,109 @@
+/**
+ * The deletion registry (spec 22.17, REL-1902): one plan read by the screen and by the run, the
+ * three actions, and the gap check that keeps a table out of a deletion it was never registered for.
+ *
+ * The registry itself is data over the real schema (`packages/db/src/deletion-inventory.ts`), so its
+ * coverage is proved there; this file proves the decisions taken over whatever registry it is given.
+ */
 import { describe, expect, it } from 'vitest'
 
 import {
   DELETION_ACTIONS,
-  DELETION_REGISTRY,
   deletionPlan,
+  planLines,
+  planTables,
+  planTotals,
   registryGaps,
-  runDeletion,
+  type RegistryEntry,
 } from '../src/deletion/registry'
 
-const COUNTS = Object.fromEntries(DELETION_REGISTRY.map((entry) => [entry.table, 3]))
+const REGISTRY: readonly RegistryEntry[] = [
+  { table: 'notes', key: 'user_id', action: 'delete', reason: 'Your notes are removed.' },
+  {
+    table: 'lesson_progress',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your progress is removed.',
+  },
+  {
+    table: 'review_votes',
+    key: 'user_id',
+    action: 'anonymise',
+    reason: 'Kept with your identifier replaced, because a vote counts in someone else’s score.',
+  },
+  {
+    table: 'certificates',
+    key: 'user_id',
+    action: 'keep_for_retention',
+    reason: 'Kept because a certificate is a record issued to you.',
+  },
+]
+
+const COUNTS = Object.fromEntries(REGISTRY.map((entry) => [entry.table, 3]))
 
 describe('REL-1902 what is deleted and what is kept', () => {
-  it('names the four actions', () => {
+  it('names the four actions, and only the four', () => {
     expect(DELETION_ACTIONS).toEqual(['delete', 'anonymise', 'keep_total', 'keep_for_retention'])
   })
 
-  it('lists personal records as deleted and totals as kept', () => {
-    const plan = deletionPlan(COUNTS)
-    const deleted = plan.deletes.map((line) => line.table)
-    const kept = plan.keeps.map((line) => line.table)
-    expect(deleted).toContain('profiles')
-    expect(deleted).toContain('journal_entries')
-    expect(kept).toContain('daily_delivery_counts')
-    expect(kept).toContain('guild_scores')
+  it('puts each table in the group its action names', () => {
+    const plan = deletionPlan(COUNTS, REGISTRY)
+    expect(plan.deletes.map((line) => line.table)).toEqual(['notes', 'lesson_progress'])
+    expect(plan.anonymises.map((line) => line.table)).toEqual(['review_votes'])
+    expect(plan.keeps.map((line) => line.table)).toEqual(['certificates'])
   })
 
-  it('keeps audit and support rows with the identifier replaced', () => {
-    const plan = deletionPlan(COUNTS)
-    expect(plan.anonymises.map((line) => line.table)).toEqual([
-      'audit_log',
-      'moderation_records',
-      'support_tickets',
-    ])
+  it('carries the key column each line is reached by, so the run cannot guess one', () => {
+    const plan = deletionPlan(COUNTS, REGISTRY)
+    expect(planLines(plan).every((line) => line.key === 'user_id')).toBe(true)
   })
 
   it('keeps a certificate for its own retention window and says why', () => {
-    const plan = deletionPlan(COUNTS)
-    const certificate = plan.keeps.find((line) => line.table === 'certificates')
+    const certificate = deletionPlan(COUNTS, REGISTRY).keeps.find(
+      (line) => line.table === 'certificates',
+    )
     expect(certificate?.reason).toContain('record issued to you')
   })
 
-  it('reads the same registry the screen reads', () => {
-    const plan = deletionPlan(COUNTS)
-    const total = plan.deletes.length + plan.anonymises.length + plan.keeps.length
-    expect(total).toBe(DELETION_REGISTRY.length)
+  it('reads one registry for the screen and the run, so the totals add up', () => {
+    const plan = deletionPlan(COUNTS, REGISTRY)
+    expect(planLines(plan)).toHaveLength(REGISTRY.length)
+    expect(planTotals(plan)).toEqual({ deleted: 6, anonymised: 3, kept: 3 })
+  })
+
+  it('states zero for a registered table the account has nothing in, rather than hiding it', () => {
+    const plan = deletionPlan({ notes: 2 }, REGISTRY)
+    expect(plan.deletes.find((line) => line.table === 'lesson_progress')?.count).toBe(0)
+  })
+
+  it('touches every delete and anonymise table and no kept one', () => {
+    expect(planTables(deletionPlan(COUNTS, REGISTRY))).toEqual([
+      'notes',
+      'lesson_progress',
+      'review_votes',
+    ])
   })
 
   it('fails when a table the run knows about is not registered', () => {
-    const known = [...DELETION_REGISTRY.map((entry) => entry.table), 'brand_new_table']
-    expect(registryGaps(known)).toEqual(['brand_new_table'])
+    const known = [...REGISTRY.map((entry) => entry.table), 'brand_new_table']
+    expect(registryGaps(known, REGISTRY)).toEqual(['brand_new_table'])
+    expect(
+      registryGaps(
+        REGISTRY.map((entry) => entry.table),
+        REGISTRY,
+      ),
+    ).toEqual([])
+  })
+})
+
+describe('a required registry is enforced, not only typed', () => {
+  it('refuses a gap check with no registry, instead of checking against every kind', () => {
+    const oneArgument = registryGaps as unknown as (known: readonly string[]) => readonly string[]
+    expect(() => oneArgument(['pages'])).toThrow(/needs the registry/)
   })
 
-  it('leaves the deleted set empty and the totals unchanged after a run', () => {
-    const result = runDeletion(deletionPlan(COUNTS))
-    expect(result.deletedSetEmpty).toBe(true)
-    expect(result.totalsUnchanged).toBe(true)
-    expect(result.kept['guild_scores']).toBe(3)
-    expect(result.deleted['profiles']).toBe(0)
+  it('refuses a plan with no registry, instead of planning nothing', () => {
+    const oneArgument = deletionPlan as unknown as (counts: Record<string, number>) => unknown
+    expect(() => oneArgument({})).toThrow(/needs the registry/)
   })
 })

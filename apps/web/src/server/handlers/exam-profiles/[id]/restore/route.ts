@@ -2,7 +2,7 @@
  * POST /api/exam-profiles/[id]/restore - bring an archived profile back into
  * the picker and the list (spec 24/01 ARE-019 rule 3).
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { withRoute } from '@/lib/api'
 import { examProfileId, examRequest, type IdContext } from '../../_shared'
 

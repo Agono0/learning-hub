@@ -17,6 +17,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
+import { databaseRefusalText } from '@/lib/database-refusal'
 import { writeFailureText } from '@/lib/write-failure'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
@@ -83,6 +84,8 @@ export function DatabaseCalendar({
     from = settings.mode === 'month' ? days[0] : focus,
     until = settings.mode === 'month' ? addCalendarDays(days[41], 1) : addCalendarDays(focus, 30)
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     setResult(null)
     if (!property) return
     let alive = true
@@ -145,17 +148,22 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(writeFailureText(e, 'failure.what.change'))
+      setActionError(databaseRefusalText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
   }
+  // A month cell is 40-50px wide at 360, so an event chip that grows with its title turns one day
+  // into a column of single characters and pushes every later week down the page. The chip keeps
+  // two lines and clips the rest; the day panel and the row page carry the whole title.
   const eventLink = (event: CalendarEvent) => (
     <a
-      className="block min-h-8 break-words rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
+      className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi>{event.row.title || t('database.calendar.untitled')}</bdi>
+      <bdi className="line-clamp-2 break-words">
+        {event.row.title || t('database.calendar.untitled')}
+      </bdi>
     </a>
   )
   return (
@@ -308,11 +316,15 @@ export function DatabaseCalendar({
             </ul>
           ) : (
             <div className="max-w-full overflow-x-auto" aria-label={t('database.calendar.grid')}>
-              <div className="min-w-[630px]">
+              <div className="w-full">
                 <div className="grid grid-cols-7">
                   {days.slice(0, 7).map((date) => (
-                    <div key={date} className="p-2 text-center text-xs font-semibold">
-                      {label(date, { weekday: 'short' })}
+                    <div key={date} className="p-1 text-center font-semibold sm:p-2 sm:text-xs">
+                      {/* Seven columns at 360 leaves 50px per day, too narrow for "الجمعة", and a
+                          clipped weekday is worse than a short one: Arabic narrow weekdays are the
+                          distinct letters ح ن ث ر خ ج س, which is how Arabic calendars print them. */}
+                      <span className="sm:hidden">{label(date, { weekday: 'narrow' })}</span>
+                      <span className="hidden sm:inline">{label(date, { weekday: 'short' })}</span>
                     </div>
                   ))}
                 </div>
@@ -362,23 +374,38 @@ export function DatabaseCalendar({
                             aria-label={`${t('database.calendar.day')} ${date}`}
                           >
                             {label(date, { day: 'numeric' })}
+                            {/* Under 640 the seven columns are 40-50px wide, too narrow for a title
+                                chip, so the day carries dots and the day panel carries the titles.
+                                The cell itself is the target, which keeps the grid free of 12px
+                                links on a phone. */}
+                            <span aria-hidden="true" className="mt-1 flex gap-0.5 sm:hidden">
+                              {lanes
+                                .filter((lane) => lane.event.startDay === date)
+                                .slice(0, 3)
+                                .map((lane) => (
+                                  <span
+                                    key={lane.event.row.id}
+                                    className="block h-1.5 w-1.5 rounded-full bg-current"
+                                  />
+                                ))}
+                            </span>
                           </button>
                         ))}
                       </div>
-                      <div className="grid grid-cols-7 gap-y-1 pb-1">
+                      <div className="hidden grid-cols-7 gap-y-1 pb-1 sm:grid">
                         {lanes
                           .filter((e) => e.lane < 4)
                           .map(({ event, start, end, lane }) => (
                             <div
                               key={event.row.id}
-                              className="min-w-0 px-1"
+                              className="min-w-0 overflow-hidden px-1"
                               style={{ gridColumn: `${start + 1} / ${end + 2}`, gridRow: lane + 1 }}
                             >
                               {eventLink(event)}
                             </div>
                           ))}
                       </div>
-                      <div className="grid grid-cols-7">
+                      <div className="hidden grid-cols-7 sm:grid">
                         {weekDays.map((date, index) => {
                           const hidden = lanes.filter(
                             (e) => e.lane >= 4 && e.start <= index && e.end >= index,
@@ -430,7 +457,7 @@ export function DatabaseCalendar({
             </summary>
             <p className="text-xs">{t('database.calendar.undatedLimit')}</p>
             <ul>
-              {result?.undated.map((row) => (
+              {result?.undated?.map((row) => (
                 <li key={row.id}>
                   <a
                     className="block min-h-11 underline"
@@ -487,12 +514,12 @@ export function DatabaseCalendar({
                 onChange={(e) => setChosen(e.target.value)}
               >
                 <option value="">{t('database.calendar.choose')}</option>
-                {result?.events.map((event) => (
+                {result?.events?.map((event) => (
                   <option key={event.row.id} value={event.row.id}>
                     {event.row.title || event.row.id}
                   </option>
                 ))}
-                {result?.undated.map((row) => (
+                {result?.undated?.map((row) => (
                   <option key={row.id} value={row.id}>
                     {row.title || row.id}
                   </option>
@@ -517,13 +544,13 @@ export function DatabaseCalendar({
                 !chosen ||
                 !day ||
                 !result ||
-                (!result.events.some((e) => e.row.id === chosen) &&
-                  !result.undated.some((r) => r.id === chosen))
+                (!result.events?.some((e) => e.row.id === chosen) &&
+                  !result.undated?.some((r) => r.id === chosen))
               }
               onClick={() =>
                 void run(async () => {
-                  const event = result?.events.find((e) => e.row.id === chosen)
-                  if (!event && !result?.undated.some((row) => row.id === chosen))
+                  const event = result?.events?.find((e) => e.row.id === chosen)
+                  if (!event && !result?.undated?.some((row) => row.id === chosen))
                     throw new Error(t('database.calendar.rowUnavailable'))
                   const next = event
                     ? operation === 'move'

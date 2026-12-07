@@ -21,48 +21,8 @@ export const en: Record<string, string> = {
   's5.reading-callers.error.status.413': 'That file is too big to upload.',
   's5.reading-callers.error.status.422': 'The server could not read that content.',
   's5.reading-callers.error.status.502': 'The site could not be reached.',
-  's5.reading-callers.error.code.not_found': 'That item is gone or was never here.',
-  's5.reading-callers.error.code.source_not_found': 'That source is gone.',
-  's5.reading-callers.error.code.source_or_card_not_found': 'That source or card is gone.',
-  's5.reading-callers.error.code.card_not_found': 'That card is gone.',
-  's5.reading-callers.error.code.deck_not_found': 'That deck is gone.',
-  's5.reading-callers.error.code.not_a_book': 'That source is not a book.',
-  's5.reading-callers.error.code.page_not_found': 'That page does not exist in this book.',
-  's5.reading-callers.error.code.invalid_id': 'That link points to a source that does not exist.',
-  's5.reading-callers.error.code.invalid_page': 'That page number is not valid.',
-  's5.reading-callers.error.code.invalid_query': 'That search or filter is not valid.',
-  's5.reading-callers.error.code.invalid_snooze': 'Pick 7, 30 or 90 days.',
-  's5.reading-callers.error.code.id_required': 'Choose which source first.',
-  's5.reading-callers.error.code.source_id_required': 'Choose which source first.',
-  's5.reading-callers.error.code.file_required': 'Choose a file first.',
-  's5.reading-callers.error.code.unsupported_file_type':
-    'Only PDF, EPUB, Markdown and text files can be added.',
-  's5.reading-callers.error.code.malformed_form': 'The upload did not arrive whole. Try again.',
-  's5.reading-callers.error.code.empty_text_file': 'That text file is empty.',
-  's5.reading-callers.error.code.invalid_epub': 'That EPUB file is damaged or not valid.',
-  's5.reading-callers.error.code.invalid_youtube_url': 'That is not a YouTube video link.',
-  's5.reading-callers.error.code.file_too_large': 'That file is over the 50 MB limit.',
-  's5.reading-callers.error.code.page_too_large':
-    'That page is too large to import. Paste the text instead.',
+  's5.reading-callers.error.code.invalid_snooze': 'Pick {days} days.',
+  's5.reading-callers.error.code.file_too_large': 'That file is over the {mb} MB limit.',
   's5.reading-callers.error.code.chapter_too_large':
     'A chapter in this book is too large to import. Split the book or paste the text instead.',
-  's5.reading-callers.error.code.fetch_too_large': 'That page is too large to import.',
-  's5.reading-callers.error.code.fetch_blocked': 'That address was refused for safety.',
-  's5.reading-callers.error.code.fetch_failed': 'The site did not answer. Try again later.',
-  's5.reading-callers.error.code.no_readable_text':
-    'That page has no readable text. Paste the article text instead.',
-  's5.reading-callers.error.code.captions_unavailable':
-    'This video has no captions to import. Paste its transcript instead.',
-  's5.reading-callers.error.code.captions_empty':
-    'The captions had no text. Paste the transcript instead.',
-  's5.reading-callers.error.code.token_empty': 'That word has no letters or digits.',
-  's5.reading-callers.error.code.card_exists': 'You already have a card for that word.',
-  's5.reading-callers.error.code.no_sq3r_session': 'There is no SQ3R session for this source yet.',
-  's5.reading-callers.error.code.restore_window_closed':
-    'The time to restore that highlight has passed.',
-  's5.reading-callers.error.code.restore_not_found': 'That highlight is no longer in the trash.',
-  's5.reading-callers.error.code.restore_source_gone':
-    'The source of that highlight is gone, so it cannot come back.',
-  's5.reading-callers.error.code.restore_duplicate': 'That highlight is already back.',
-  's5.reading-callers.error.default': 'Something went wrong with reading. Try again.',
 }

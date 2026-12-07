@@ -40,13 +40,19 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
   useEffect(() => {
     l7.exportContext().then(
       (list) => {
+        // A 200 is not a payload: the cards below render `ctx` as a list of workspaces, so a body
+        // that is not that list (a proxy, a partial deploy, a handler answering `{}`) is a failed
+        // read and takes the error card, not `ctx.length` on an object.
+        if (!Array.isArray(list)) {
+          setError(true)
+          return
+        }
         setCtx(list)
         const first = list[0]
         if (first) {
           setWorkspaceId(first.id)
-          setActorId(
-            first.members.find((m) => m.role === 'owner')?.id ?? first.members[0]?.id ?? '',
-          )
+          const members = Array.isArray(first.members) ? first.members : []
+          setActorId(members.find((m) => m.role === 'owner')?.id ?? members[0]?.id ?? '')
         }
       },
       () => setError(true),
@@ -54,7 +60,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
   }, [])
 
   const ws = ctx?.find((w) => w.id === workspaceId)
-  const actor = ws?.members.find((m) => m.id === actorId)
+  const actor = ws?.members?.find((m) => m.id === actorId)
 
   if (error) return <Callout tone="danger">{t('l7.common.error')}</Callout>
   if (ctx === null) return <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
@@ -76,7 +82,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
             const next = ctx.find((w) => w.id === e.target.value)
             setWorkspaceId(e.target.value)
             setActorId(
-              next?.members.find((m) => m.role === 'owner')?.id ?? next?.members[0]?.id ?? '',
+              next?.members?.find((m) => m.role === 'owner')?.id ?? next?.members?.[0]?.id ?? '',
             )
           }}
         >
@@ -91,7 +97,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
           value={actorId}
           onChange={(e) => setActorId(e.target.value)}
         >
-          {ws?.members.map((m) => (
+          {ws?.members?.map((m) => (
             <option key={m.id} value={m.id}>
               {m.displayName} ({m.role})
             </option>
@@ -128,9 +134,9 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 /** Plain-language message for a failed export, from the server's stable code. */
 function failure(t: Translator['t'], err: unknown): string {
   if (err instanceof L7Error && err.code) {
-    const key = `l7.export.err.${err.code}`
-    const text = t(key)
-    if (text !== key) return text
+    // Written inside the call so the surface subset generator sees the family.
+    const text = t(`l7.export.err.${err.code}`)
+    if (!text.startsWith('l7.export.err.')) return text
   }
   return t('l7.common.error')
 }

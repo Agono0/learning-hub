@@ -12,10 +12,5 @@ export const en: Record<string, string> = {
   'capture.share.failed': 'That share did not save: {reason}.',
   'capture.share.retry.alreadySaved': 'This item already saved. There is nothing to retry.',
   'capture.share.refuse.tooManyFiles': 'Share up to {limit} files at a time.',
-  'capture.share.refuse.unsupported': 'This app shared something Learning Hub cannot save.',
   'capture.share.handoff.dropped': '{count} shares could not be kept. Save them again.',
-  'capture.share.kind.link': 'Link',
-  'capture.share.kind.image': 'Image',
-  'capture.share.kind.file': 'File',
-  'capture.share.kind.text': 'Text',
 }

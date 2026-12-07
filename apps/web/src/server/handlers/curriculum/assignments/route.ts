@@ -5,29 +5,31 @@
  */
 import { z } from 'zod'
 import {
-  countAssignmentSubmissions,
   createAssignment,
   getAssignment,
-  listAssignmentSubmissions,
   deleteAssignment,
-  extensionFor,
   getAssignmentForLearner,
+  listAssignments,
+  publishAssignment,
+  updateAssignment,
+} from '@learning-hub/db/repos/assignments'
+import {
+  countAssignmentSubmissions,
+  listAssignmentSubmissions,
+  extensionFor,
   grantExtension,
   latePolicyOf,
-  listAssignments,
   markGradedVersion,
-  publishAssignment,
   reopenAssignment,
   setLatePolicy,
-  updateAssignment,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/submissions'
 import {
   latePolicyLine,
   policyChangeAllowed,
   policyLockedStatement,
 } from '@learning-hub/core/courses'
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
@@ -99,7 +101,7 @@ function readerLocale(req: Request, url: URL): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -125,6 +127,11 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
+    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
+    // the course-staff capability is refused here (#2816).
+    if (actor.role !== 'publisher') {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })
@@ -153,7 +160,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

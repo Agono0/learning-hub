@@ -16,9 +16,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 
 type Mode = 'countdown' | 'plan'
 type Visibility = 'link' | 'invite'
+
+/** A checkbox row's hit box: 24px on a fine pointer, the coarse floor on a touch screen. */
+const checkboxRowPad = 'py-0.5 [@media(pointer:coarse)]:min-h-11'
 
 interface InviteFact {
   id: string
@@ -47,6 +51,22 @@ interface ShareList {
   shares: OwnerShare[]
   planId: number | null
   handle: string
+}
+
+/**
+ * A row is not a payload either. The card maps over `included`, `excluded`, `accepted` and `invites`
+ * on each share, so a row that carries an id but not those lists would throw inside the map even
+ * though the list itself passed the guard. A row the server did not describe is dropped rather than
+ * given a card of its own: there is nothing to show about it.
+ */
+function isShareRow(share: OwnerShare | null | undefined): share is OwnerShare {
+  return Boolean(
+    share &&
+      Array.isArray(share.included) &&
+      Array.isArray(share.excluded) &&
+      Array.isArray(share.accepted) &&
+      Array.isArray(share.invites),
+  )
 }
 
 interface CreatedShare {
@@ -79,6 +99,11 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     retry: false,
   })
 
+  // A 200 is not a payload: the panel renders `data.shares`, so a body without that list (a proxy,
+  // a partial deploy, a handler answering `{}`) is the load failure below, not a throw on
+  // `data.shares.length`.
+  const shapeFailed = data !== undefined && !Array.isArray(data?.shares)
+
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['plan-shares'] })
   }
@@ -96,6 +121,8 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         allowCopy: false,
       }),
     onSuccess: (share) => {
+      // A plan share is a link, which is the only channel this panel makes.
+      void trackEvent('share.created', '/share/plan', { channel: 'link' })
       setCreated(share)
       setCopied(false)
       refresh()
@@ -136,7 +163,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     onError: () => setActionError(t('planShare.action.failed')),
   })
 
-  if (isError) {
+  if (isError || shapeFailed) {
     return (
       <Panel title={t('planShare.panel.title')}>
         <Callout tone="danger">{t('planShare.panel.loadFailed')}</Callout>
@@ -144,6 +171,9 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     )
   }
   if (!data) return null
+
+  // The rows this panel can actually render (see `isShareRow`).
+  const shares = data.shares.filter(isShareRow)
 
   const linkFor = (token: string) =>
     typeof window === 'undefined' ? '' : `${window.location.origin}/share/plan/${token}`
@@ -169,7 +199,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
             <fieldset className="space-y-1.5">
               <legend className="label">{t('planShare.panel.mode')}</legend>
               {(['plan', 'countdown'] as const).map((value) => (
-                <label key={value} className="flex items-start gap-2 text-sm">
+                <label key={value} className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm">
                   <input
                     type="radio"
                     name="plan-share-mode"
@@ -184,7 +214,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
             </fieldset>
 
             <div className="space-y-1.5">
-              <label className="flex items-start gap-2 text-sm">
+              <label className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm">
                 <input
                   type="checkbox"
                   checked={includeExamDate}
@@ -197,7 +227,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
                 className={
                   mode === 'countdown'
                     ? 'flex items-start gap-2 text-sm opacity-60'
-                    : 'flex items-start gap-2 text-sm'
+                    : `flex items-start gap-2 text-sm ${checkboxRowPad}`
                 }
               >
                 <input
@@ -214,7 +244,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
             <fieldset className="space-y-1.5">
               <legend className="label">{t('planShare.panel.visibility')}</legend>
               {(['link', 'invite'] as const).map((value) => (
-                <label key={value} className="flex items-start gap-2 text-sm">
+                <label key={value} className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm">
                   <input
                     type="radio"
                     name="plan-share-visibility"
@@ -257,10 +287,10 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         )}
       </Panel>
 
-      {data.shares.length > 0 ? (
+      {shares.length > 0 ? (
         <Panel title={t('planShare.panel.included')}>
           <ul className="space-y-3">
-            {data.shares.map((share) => (
+            {shares.map((share) => (
               <li key={share.shareId} className="space-y-1.5 border-t border-neutral-500/20 pt-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={share.active ? 'success' : 'neutral'}>
@@ -333,7 +363,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
                         onChange={(e) => setHandle(e.target.value)}
                         dir="auto"
                       />
-                      <label className="flex items-start gap-2 text-xs">
+                      <label className="flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-xs">
                         <input
                           type="checkbox"
                           checked={confirmed}

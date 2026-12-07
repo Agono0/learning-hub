@@ -10,6 +10,8 @@
  * - FSRS-6 Epistemic Stability Bridge
  */
 
+import { formatAppPercent } from '@/lib/format'
+import { writeClipboardText } from '@/lib/clipboard'
 import React, { useMemo, useState } from 'react'
 import {
   CALIBRATED_EQUILIBRIUM_SUITES,
@@ -22,7 +24,8 @@ import {
   ReflectiveEquilibriumSuite,
   TriadResolutionStrategy,
 } from '@learning-hub/core/equilibrium/reflective-equilibrium-engine'
-import { Badge, Button, Panel, ReflectiveEquilibriumHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { ReflectiveEquilibriumHUD } from '@/ui/ReflectiveEquilibriumHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -83,6 +86,7 @@ export function ReflectiveEquilibriumStudio({
   const [userPredictions, setUserPredictions] = useState<CalibratedProbabilityPrediction[]>([])
   const [currentConfidenceInput, setCurrentConfidenceInput] = useState<number>(0.8)
   const [copiedCardId, setCopiedCardId] = useState<string | null>(null)
+  const [copyFailedCardId, setCopyFailedCardId] = useState<string | null>(null)
 
   const session = useMemo(() => {
     return new ReflectiveEquilibriumSession(suiteKey)
@@ -144,11 +148,15 @@ export function ReflectiveEquilibriumStudio({
     })
   }
 
-  const handleCopyCard = (card: FSRSEpistemicCard) => {
+  const handleCopyCard = async (card: FSRSEpistemicCard) => {
     const text = `# ${card.suiteName} (${card.domain})\n\n${card.conflictPrompt}\n\n---\n\n${card.equilibriumResolution}\n\n${card.calibrationTip}`
-    void navigator.clipboard.writeText(text)
-    setCopiedCardId(card.id)
-    setTimeout(() => setCopiedCardId(null), 2000)
+    const ok = await writeClipboardText(text)
+    setCopiedCardId(ok ? card.id : null)
+    setCopyFailedCardId(ok ? null : card.id)
+    setTimeout(() => {
+      setCopiedCardId(null)
+      setCopyFailedCardId(null)
+    }, 2000)
   }
 
   const handleResetSession = () => {
@@ -527,7 +535,7 @@ export function ReflectiveEquilibriumStudio({
                   className="h-2 w-48 cursor-pointer rounded-lg bg-neutral-200 dark:bg-slate-800 accent-(--ac-strong)"
                 />
                 <span className="font-mono text-xs font-bold text-status-info-text">
-                  {Math.round(currentConfidenceInput * 100)}%
+                  {formatAppPercent(currentConfidenceInput)}
                 </span>
               </div>
             </div>
@@ -555,7 +563,7 @@ export function ReflectiveEquilibriumStudio({
                         }
                       >
                         {pred.actualOutcome ? t('s4q.refle.005') : t('s4q.refle.006')} (Your Conf:{' '}
-                        {Math.round(recorded.subjectiveConfidence * 100)}%)
+                        {formatAppPercent(recorded.subjectiveConfidence)})
                       </Badge>
                     )}
                   </div>
@@ -655,10 +663,16 @@ export function ReflectiveEquilibriumStudio({
                     <Button
                       variant="ghost"
                       className="text-xs px-2 py-1"
-                      onClick={() => handleCopyCard(card)}
+                      onClick={() => void handleCopyCard(card)}
                     >
                       <Copy className="me-1.5 h-3.5 w-3.5" />
-                      <span>{isCopied ? t('s4q.refle.007') : t('s4q.refle.008')}</span>
+                      <span>
+                        {isCopied
+                          ? t('s4q.refle.007')
+                          : copyFailedCardId === card.id
+                            ? t('clipboard.copyFailed')
+                            : t('s4q.refle.008')}
+                      </span>
                     </Button>
                   </div>
                 </div>

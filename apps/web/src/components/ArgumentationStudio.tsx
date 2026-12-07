@@ -25,7 +25,8 @@ import {
   generateCERFSRSDeck,
 } from '@learning-hub/core/argumentation'
 import { apiSend } from '@/lib/transport'
-import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { ArgumentationHUD } from '@/ui/ArgumentationHUD'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -123,9 +124,13 @@ export function ArgumentationStudio() {
   }, [currentDebate, selectedClaimId])
 
   // Handle Debate Switch
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleDebateChange = (newDebateId: string) => {
+    const newDebate = debates.find((d) => d.id === newDebateId)
+    if (!newDebate) return
     setSelectedDebateId(newDebateId)
-    const newDebate = debates.find((d) => d.id === newDebateId) ?? debates[0]!
     const next = startStateFor(newDebate)
     setSelectedClaimId(next.selectedClaimId)
     setClaimStatement(next.claimStatement)
@@ -260,7 +265,7 @@ export function ArgumentationStudio() {
                   aria-label={t('s4m.argumentation.28')}
                   value={selectedDebateId}
                   onChange={(e) => handleDebateChange(e.target.value)}
-                  className="w-full min-w-0 sm:w-auto sm:max-w-[14rem] sm:shrink-0 truncate rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="w-full min-w-0 sm:w-auto sm:max-w-[14rem] sm:shrink-0 truncate rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 >
                   {debates.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -297,6 +302,14 @@ export function ArgumentationStudio() {
                     const isSelected = selectedClaimId === claim.id
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={claim.id}
                         onClick={() => {
                           setSelectedClaimId(claim.id)
@@ -305,7 +318,7 @@ export function ArgumentationStudio() {
                         className={`cursor-pointer rounded-lg border p-3.5 space-y-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs">
@@ -342,7 +355,7 @@ export function ArgumentationStudio() {
                   value={claimStatement}
                   onChange={(e) => setClaimStatement(e.target.value)}
                   placeholder={t('s4m.argumentation.29')}
-                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 />
               </div>
 
@@ -381,12 +394,20 @@ export function ArgumentationStudio() {
                 const isSelected = selectedEvidenceIds.includes(ev.id)
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={ev.id}
                     onClick={() => toggleEvidence(ev.id)}
                     className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex flex-col justify-between ${
                       isSelected
                         ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                     }`}
                   >
                     <div className="space-y-1.5">
@@ -442,7 +463,7 @@ export function ArgumentationStudio() {
                 value={userEvidenceSynthesis}
                 onChange={(e) => setUserEvidenceSynthesis(e.target.value)}
                 placeholder={t('s4m.argumentation.30')}
-                className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
               />
             </div>
 
@@ -479,12 +500,20 @@ export function ArgumentationStudio() {
                   const isSelected = selectedPrincipleIds.includes(pr.id)
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={pr.id}
                       onClick={() => togglePrinciple(pr.id)}
                       className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
-                          : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                          : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs font-semibold text-strong">
@@ -538,7 +567,7 @@ export function ArgumentationStudio() {
                 value={userReasoningStatement}
                 onChange={(e) => setUserReasoningStatement(e.target.value)}
                 placeholder={t('s4m.argumentation.31')}
-                className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
               />
             </div>
 
@@ -555,7 +584,7 @@ export function ArgumentationStudio() {
                 <p className="font-medium text-strong">
                   Opposing Position ({counterArg.counterTheorist}):
                 </p>
-                <p className="italic bg-surface/80 p-2.5 rounded border border-neutral-200 dark:border-(--hub-border)">
+                <p className="italic bg-white/80 dark:bg-(--hub-panel)/80 p-2.5 rounded border border-neutral-200 dark:border-(--hub-border)">
                   "{counterArg.rebuttalChallenge}"
                 </p>
               </div>
@@ -569,7 +598,7 @@ export function ArgumentationStudio() {
                   value={userRebuttalStatement}
                   onChange={(e) => setUserRebuttalStatement(e.target.value)}
                   placeholder={t('s4m.argumentation.32')}
-                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 />
               </div>
             </div>
@@ -626,7 +655,7 @@ export function ArgumentationStudio() {
                 {calibratedDeck.cards.map((card) => (
                   <div
                     key={card.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-4 space-y-3 flex flex-col justify-between"
+                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-4 space-y-3 flex flex-col justify-between"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">

@@ -4,6 +4,10 @@
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
 import { safeMessage } from '../errors'
+import { ApiError } from '@/lib/api'
+import { getForm } from '@learning-hub/db/repos/forms'
+import type { Principal } from '@learning-hub/core/auth/index'
+import { requireWorkspaceMember } from '@/lib/auth'
 import { clientAddress } from '../../public-limits'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
@@ -31,11 +35,25 @@ export function publicIdParam(req: Request): string {
   return safeDecode(segments[segments.indexOf('f') + 1] ?? '')
 }
 
-/** Path helper for /api/forms/submission/:token and /api/forms/draft/:token. */
+/** Path helper for /api/forms/submission/:token. A draft token is never read
+ * from a path: the resume route takes it in the body (see forms/draft/route.ts). */
 export function tokenParam(req: Request): string {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
   return decodeURIComponent(segments[segments.length - 1] ?? '')
+}
+
+/** Resolve a private form id only within the caller's workspace. */
+export function getOwnedForm(principal: Principal, id: string) {
+  const form = getForm(id)
+  if (!form) return null
+  try {
+    requireWorkspaceMember(principal, form.workspaceId)
+    return form
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'wrong_workspace') return null
+    throw error
+  }
 }
 
 export function notFound(): Response {
@@ -70,26 +88,20 @@ export const rateSecret = Array.from(globalThis.crypto.getRandomValues(new Uint8
   b.toString(16).padStart(2, '0'),
 ).join('')
 
-/** A salted hash of the caller's address, or null when none is usable (then
- * only the per-link limit applies, so nobody is blocked on a guess). The
- * salt rotates daily; no raw address is kept anywhere. */
 /**
- * How many proxies in front of this server append to X-Forwarded-For. ASSUMES exactly one (the
- * platform edge, which appends the address it saw), so the visitor is the RIGHTMOST entry: a
- * client can prepend entries of its own, never replace the one the edge adds. If a second proxy is
- * ever put in front, this changes to 2 (the entry the first proxy appended is then second from the
- * right). When LH_TRUSTED_PROXIES is set, that install's own list decides instead.
+ * A salted hash of the caller's address, or null when the install cannot tell callers apart - and
+ * then only the global cap applies, so nobody is blocked on a guess. The salt rotates daily; no raw
+ * address is kept anywhere.
+ *
+ * The address is read from `X-Forwarded-For` only when the install says a proxy stands in front of
+ * it, through `LH_TRUSTED_PROXIES` (`clientAddress` in ../../public-limits). This used to fall back
+ * to the rightmost header entry unconditionally, so on an install with no proxy configured the
+ * header was the whole answer: a caller could send a different address on every request and get a
+ * fresh per-address bucket each time, which is the same as having no per-address limit. The header
+ * is a claim by the caller; only a configured proxy makes it evidence.
  */
-export const TRUSTED_PROXY_HOPS = 1
-
 export function clientHashOf(req: Request): string | null {
-  const configured = clientAddress(req)
-  const chain = (req.headers.get('x-forwarded-for') ?? '')
-    .split(',')
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0)
-  const fromChain = chain[Math.max(0, chain.length - TRUSTED_PROXY_HOPS)]
-  const address = configured ?? fromChain ?? req.headers.get('x-real-ip')?.trim()
+  const address = clientAddress(req)
   if (!address) return null
   return hashClient(`${rateSecret}|${new Date().toISOString().slice(0, 10)}`, address)
 }

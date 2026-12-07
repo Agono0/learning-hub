@@ -8,13 +8,13 @@
  * DELETE /api/session-notes/:id — tombstone.
  */
 import { z } from 'zod'
-import { NOTE_MAX_CHARS } from '@learning-hub/core'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
 import {
   deleteSessionNote,
   editSessionNote,
   restoreSessionNote,
   setSessionNoteSubject,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/session-notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -34,7 +34,7 @@ const patchSchema = z.object({
 type Params = { params: Promise<{ id: string }> }
 
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await (ctx as Params).params
   const body = await readJson(req, patchSchema)
   try {
@@ -49,7 +49,7 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await (ctx as Params).params
   deleteSessionNote(id)
   return new Response(null, { status: 204 })

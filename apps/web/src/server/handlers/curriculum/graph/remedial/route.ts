@@ -6,7 +6,9 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { evaluateRemedialPause, type ConceptNode } from '@learning-hub/core/knowledge-graph'
-import { db, listConceptDependencies, mastery, skills } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listConceptDependencies } from '@learning-hub/db/repos/knowledge-graph'
+import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -26,7 +28,7 @@ const checkRemedialSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, checkRemedialSchema)
 
   const edges = listConceptDependencies().map((d) => ({
@@ -35,20 +37,27 @@ export const POST = withRoute(async (req: Request) => {
     strength: d.strength,
   }))
 
+  // A caller that sends no nodes gets one stand-in node, and the response says so: a learner
+  // scored against an invented 0.5 mastery must not read as a measurement.
+  const defaultsApplied: string[] = []
   const nodes: ConceptNode[] = body.nodes ?? [
     { id: body.conceptId, title: body.conceptId, mastery: 0.5, lapses: 0 },
   ]
+  if (body.nodes === undefined) {
+    defaultsApplied.push(`nodes=${body.conceptId}:mastery-0.5,lapses-0`)
+  }
 
   const result = evaluateRemedialPause(body.conceptId, nodes, edges, body.threshold)
 
   return Response.json({
     ok: true,
     result,
+    defaultsApplied,
   })
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const conceptId = url.searchParams.get('conceptId')
   if (!conceptId) {

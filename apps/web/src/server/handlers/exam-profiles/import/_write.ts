@@ -3,13 +3,11 @@
  * together or not at all: a question that the corpus refuses rolls the profile back, so a
  * failed import never leaves a half-built paper behind.
  */
-import {
-  createExamPassage,
-  createExamQuestion,
-  db,
-  examProfilesRepo,
-  type LearningHubDB,
-} from '@learning-hub/db'
+import { db, type LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { createExamQuestion } from '@learning-hub/db/repos/exam-corpus'
+import { createExamPassage } from '@learning-hub/db/repos/exam-passages'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import type {
   ExamProfileDraft,
   PortablePassage,
@@ -27,7 +25,7 @@ export function writeImportedProfile(
   },
   workspaceId: string,
 ) {
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     const profile = input.presetLink
       ? examProfilesRepo.createExamProfile(input.draft, {
@@ -44,7 +42,7 @@ export function writeImportedProfile(
       createExamQuestion(profile.id, portableQuestionToDraft(question), { db: handle })
     }
     return profile
-  })
+  }, db)
 }
 
 /** Add confirmed question drafts to a profile that already exists, all or none. */
@@ -52,9 +50,9 @@ export function writeImportedQuestions(
   profileId: number,
   drafts: readonly ExamQuestionDraft[],
 ): number {
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     for (const draft of drafts) createExamQuestion(profileId, draft, { db: handle })
     return drafts.length
-  })
+  }, db)
 }

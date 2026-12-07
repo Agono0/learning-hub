@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
+import type { FrictionTrigger } from '@learning-hub/core/types'
 
 // ─── Addiction helper ───────────────────────────────────────────────────────
 
@@ -22,6 +23,8 @@ export const focusSessions = table(
     actualMinutes: real('actual_minutes'),
     type: text('type').notNull().default('pomodoro'), // pomodoro|deep|custom
     task: text('task'),
+    /** #2311: the pre-session phone-protocol ticks recorded when the block began. */
+    protocol: text('protocol', { mode: 'json' }).$type<Record<string, boolean>>(),
     leaks: integer('leaks').notNull().default(0), // tab-switches away (Page Visibility)
     completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
     mood: integer('mood'),

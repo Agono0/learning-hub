@@ -4,7 +4,7 @@
  * already ended session returns it unchanged.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../../errors'
@@ -21,7 +21,7 @@ const endSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, endSchema)
   const session = studySessionsRepo.endSession(id, body)

@@ -2,9 +2,13 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { ensurePluginsLoaded } from '@/lib/plugins'
-import { awardXp, focusSessions, withTransaction, updateStreakInTx } from '@learning-hub/db'
-import { XP_REWARDS, eventBus } from '@learning-hub/core'
-import { readJson, withRoute } from '@/lib/api'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { updateStreakInTx } from '@learning-hub/db/review-service'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { eventBus } from '@learning-hub/core/events'
+import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
@@ -19,6 +23,8 @@ const endSessionSchema = z.object({
   // the end moves, the record's length follows, and the session stays open.
   plannedMinutes: z.number().int().min(1).max(600).optional(),
   task: z.string().max(200).optional(),
+  // Where the caller is, for the streak day this completion records (#5654).
+  tzOffset: tzOffsetSchema,
 })
 
 /**
@@ -31,7 +37,7 @@ const endSessionSchema = z.object({
  * or a new task label must not stamp `endedAt`, or the block would end the moment it was extended.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const { id } = await params
   const sessionId = Number.parseInt(id, 10)
@@ -78,8 +84,8 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
         meta: { sessionId, plannedMinutes: existing.plannedMinutes, task: existing.task },
       })
       xpAwarded = XP_REWARDS.focusSession
-      // focus work counts toward the streak
-      updateStreakInTx(tx, new Date())
+      // focus work counts toward the streak, in the caller's own day (#5654)
+      updateStreakInTx(tx, new Date(), body.tzOffset)
     }
 
     return { row, xpAwarded }

@@ -49,6 +49,3 @@ export const READING_ERROR_CODES = [
 
 export type ReadingErrorCode = (typeof READING_ERROR_CODES)[number]
 
-export function isReadingErrorCode(value: unknown): value is ReadingErrorCode {
-  return typeof value === 'string' && (READING_ERROR_CODES as readonly string[]).includes(value)
-}

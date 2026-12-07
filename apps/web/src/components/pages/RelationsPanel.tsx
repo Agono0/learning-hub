@@ -161,6 +161,8 @@ export function RelationsPanel({
   const [edges, setEdges] = useState<RelationEdgeRow[]>([])
   const [failed, setFailed] = useState(false)
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     if (!workspaceId || !pageId) return
     let live = true
     apiGet<{ rows: RelationViewRow[]; edges: RelationEdgeRow[] }>(

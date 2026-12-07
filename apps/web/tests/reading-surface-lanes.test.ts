@@ -21,6 +21,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -33,8 +34,16 @@ import { READING_LANES } from '../src/components/reading/reading-lanes'
 const SURFACE = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components', 'reading')
 const SOURCE = /\.(ts|tsx)$/
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage'])
-/** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+/**
+ * The surface gate's key pattern, copied from `scripts/check-surface-lanes.mjs` character for
+ * character: that file decides what a key is at the call site, and this test holds the other
+ * direction against the same shape. Change both or neither.
+ *
+ * The camelCase segments are load-bearing. `l6.sourceTrash.title` is a key, and a lowercase-only
+ * pattern reads it as a string no lane paints, which is how this test once reported the trash lane
+ * as both underived and unused while two files painted it.
+ */
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 
@@ -67,9 +76,12 @@ const record = (into: Map<string, string[]>, key: string, where: string) => {
 }
 for (const file of sources(SURFACE)) {
   const text = readFileSync(file, 'utf8')
+  // A docstring that shows the shape of a key is not a call (#6037); a lane named in a comment is
+  // still a lane the surface mentions, so only the call scan reads the stripped text.
+  const code = codeWithoutComments(text)
   const where = relative(join(SURFACE, '..', '..', '..'), file)
   for (const pattern of CALLS) {
-    for (const match of text.matchAll(pattern)) record(called, match[1], where)
+    for (const match of code.matchAll(pattern)) record(called, match[1], where)
   }
   for (const pattern of LITERALS) {
     for (const match of text.matchAll(pattern)) {

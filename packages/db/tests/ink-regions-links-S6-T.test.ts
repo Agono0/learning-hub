@@ -25,8 +25,8 @@ beforeEach(async () => {
     },
     { now },
   )
-  noteA = String(createNote({ title: 'Membrane' }).note.id)
-  noteB = String(createNote({ title: 'Osmosis' }).note.id)
+  noteA = String(createNote({ workspaceId: null }, { title: 'Membrane' }).note.id)
+  noteB = String(createNote({ workspaceId: null }, { title: 'Osmosis' }).note.id)
 })
 
 const link = (noteId: string, regionId = 'r1') =>

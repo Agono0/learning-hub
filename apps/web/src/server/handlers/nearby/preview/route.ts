@@ -6,21 +6,21 @@
  * POST  { incoming } predicts one merge against the peer's change set: inserts, updates, and the
  *       prose conflicts the merge would surface. Nothing is written and nothing is sent.
  */
-import { previewMerge, summarizeChangeSet } from '@learning-hub/core'
-import { backupAll } from '@learning-hub/db'
+import { previewMerge, summarizeChangeSet } from '@learning-hub/core/local-sync/merge-preview'
+import { backupAll } from '@learning-hub/db/backup'
 import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 const previewSchema = z.object({ incoming: z.unknown() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, local: summarizeChangeSet(backupAll()) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, previewSchema)
   const preview = previewMerge(backupAll(), body.incoming)
   return Response.json({ ok: true, preview })

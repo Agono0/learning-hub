@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
+import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 
 // ─── Curriculum ─────────────────────────────────────────────────────────────
 
@@ -63,6 +64,11 @@ export const courses = table(
     retiredAt: integer('retired_at'),
     retiredReason: text('retired_reason'),
     retiredBy: text('retired_by'),
+    /**
+     * The verified account that created the course (REL-1908). NULL means unowned and unresolved,
+     * never 'nobody': every course made before this column has NULL, and nothing guesses one.
+     */
+    ownerActorId: text('owner_actor_id'),
     /** The course this one was copied from, so a repeated run is visible (LMS-177). */
     copiedFromId: integer('copied_from_id'),
 
@@ -93,7 +99,11 @@ export const courses = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('courses_track_idx').on(t.trackId), uniqueIndex('courses_slug_idx').on(t.slug)],
+  (t) => [
+    index('courses_track_idx').on(t.trackId),
+    uniqueIndex('courses_slug_idx').on(t.slug),
+    index('courses_owner_idx').on(t.ownerActorId),
+  ],
 )
 
 /**
@@ -389,10 +399,32 @@ export const courseExamAttempts = table(
       .references(() => courses.id, { onDelete: 'cascade' }),
     /** 0..1 fraction of points earned. */
     score: real('score').notNull(),
-    passed: integer('passed', { mode: 'boolean' }).notNull(),
+    /**
+     * The result against the mark in force when the attempt was sat, or null when the course states
+     * no pass mark: LMS-225 rule 7 says such an attempt shows a score only and is never a pass or a
+     * fail. Nullable because "no result" is a state the rule requires, and `decidePassed` returns it.
+     */
+    passed: integer('passed', { mode: 'boolean' }),
     /** Per-question score, in exam order. */
     results: text('results', { mode: 'json' }).$type<number[]>().notNull().default([]),
     takenAt: text('taken_at').notNull(),
+    /**
+     * The learner who sat the attempt. Null on a row written before this column existed: those were
+     * recorded under the old one-learner-per-database assumption and cannot be attributed, so a scoped
+     * read still shows them and only rows written since are kept to their own learner.
+     */
+    learnerId: text('learner_id'),
+    /**
+     * When the learner deleted this attempt (LMS-228), or null. A delete is a mark, not a row removal:
+     * the learner has ten seconds to take it back, so the row and its id stay and every read leaves it
+     * out. Nothing purges these rows here; a purge is the retention job's business, not a learner's.
+     */
+    deletedAt: text('deleted_at'),
+    /**
+     * What the learner answered, per question in exam order (LMS-226 rule 3), or null on a row written
+     * before this column existed. The learner's own text: read only with its own attempt's review.
+     */
+    answers: text('answers', { mode: 'json' }).$type<unknown[]>(),
     /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
     bankId: integer('bank_id'),
     bankVersion: integer('bank_version'),

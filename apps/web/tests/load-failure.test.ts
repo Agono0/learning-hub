@@ -5,9 +5,28 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { inboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
+import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { ar as failureWhatAr } from '@learning-hub/core/i18n/catalogs/lanes/failure-what.ar'
+import { en as routePlannerEn } from '@learning-hub/core/i18n/catalogs/lanes/a17-route-planner'
+import { ar as routePlannerAr } from '@learning-hub/core/i18n/catalogs/lanes/a17-route-planner.ar'
 import { loadFailureNotice, loadFailureText } from '../src/lib/load-failure'
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8')
+
+/**
+ * The screen names what failed with a catalog key, and that key has words in both languages.
+ *
+ * The nouns used to be literals in the screens (`what="your inbox"`); #3571 moved them into
+ * `failure.what.*` and `loadFailureNotice` resolves the key. Asserting the noun now asserts a
+ * sentence the screen no longer writes, and asserting the key alone would pass on a key no catalog
+ * defines: `t()` hands back the key itself, and the reader gets "Couldn't load
+ * failure.what.inbox." So both halves are checked here.
+ */
+const namesWhat = (source: string, key: string) => {
+  expect(source, key).toContain(`what="${key}"`)
+  expect(failureWhatEn[key], `${key} in en`).toBeTypeOf('string')
+  expect(failureWhatAr[key], `${key} in ar`).toBeTypeOf('string')
+}
 
 describe('loadFailureNotice', () => {
   it('names what did not load and keeps the recovery wording', () => {
@@ -45,12 +64,12 @@ describe('a failed load is not an empty page', () => {
     expect(emptyBranch).toBeGreaterThan(0)
     // The failure branch is reached first, so the empty-deck line can only mean empty.
     expect(errorBranch).toBeLessThan(emptyBranch)
-    expect(page).toContain('what="this review session"')
+    namesWhat(page, 'failure.what.reviewSession')
   })
 
   it('the schedule does not read as a free week when the load failed', () => {
     const page = read('../app/schedule/page.tsx')
-    expect(page).toContain('what="your schedule"')
+    namesWhat(page, 'failure.what.schedule')
     const errorBranch = page.indexOf('scheduleQ.isError || tasksQ.isError')
     const emptyBranch = page.indexOf('days.every((d) => d.blocks.length === 0)')
     expect(errorBranch).toBeGreaterThan(0)
@@ -60,7 +79,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the inbox does not read as empty when the load failed', () => {
     const page = read('../app/inbox/page.tsx')
-    expect(page).toContain('what="your inbox"')
+    namesWhat(page, 'failure.what.inbox')
     // The empty state comes from inboxEmptyState(), so the anchor is a call to the imported
     // function, not a copy of any sentence it ends up showing. Both anchors must exist: an
     // indexOf of -1 would make the ordering check below pass or fail for no reason.
@@ -78,7 +97,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the focus metrics section does not report zero minutes when the read failed', () => {
     const section = read('../src/components/metrics/FocusMetricsSection.tsx')
-    expect(section).toContain('what="your focus time"')
+    namesWhat(section, 'failure.what.focusTime')
     // The first read of the zero-defaulted total is what renders "0 min" over a failure.
     const errorBranch = section.indexOf('focus.isError')
     const todayTotal = section.indexOf('data?.totals.todayMinutes')
@@ -89,7 +108,7 @@ describe('a failed load is not an empty page', () => {
 
   it('exam packs does not say none are installed when the list never loaded', () => {
     const studio = read('../src/components/exam-profiles/ExamPacksStudio.tsx')
-    expect(studio).toContain('what="your exam packs"')
+    namesWhat(studio, 'failure.what.examPacks')
     expect(studio.indexOf('packsQ.isError')).toBeLessThan(studio.indexOf('exam.packs.empty.title'))
   })
 
@@ -105,13 +124,22 @@ describe('a failed load is not an empty page', () => {
 
   it('the planner does not read as nothing planned when the study plan never loaded', () => {
     const page = read('../app/planner/page.tsx')
-    expect(page).toContain('what="your study plan"')
+    // The planner hands the noun over already translated, from its own lane's key rather than
+    // `failure.what.studyPlan`; the notice then builds its frame with the translator the screen
+    // passes it (load-failure.ts). Both halves are still checked.
+    expect(page).toContain("what={t('planner.failure.what')}")
+    expect(routePlannerEn['planner.failure.what'], 'planner.failure.what in en').toBeTypeOf(
+      'string',
+    )
+    expect(routePlannerAr['planner.failure.what'], 'planner.failure.what in ar').toBeTypeOf(
+      'string',
+    )
     expect(page.indexOf('isError &&')).toBeLessThan(page.indexOf('<CatchUpCard'))
   })
 
   it('finish-day does not say the day is still open when the tasks never loaded', () => {
     const page = read('../app/tasks/finish-day/page.tsx')
-    expect(page).toContain('what="today\'s tasks"')
+    namesWhat(page, 'failure.what.todayTasks')
     const errorBranch = page.indexOf('tasksQ.isError')
     const openDayBranch = page.indexOf('result === null')
     expect(errorBranch).toBeGreaterThan(0)
@@ -131,7 +159,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the workload studio does not tell someone to import cards when the forecast failed', () => {
     const studio = read('../src/components/WorkloadStudio.tsx')
-    expect(studio).toContain('what="your workload forecast"')
+    namesWhat(studio, 'failure.what.workloadForecast')
     // The component exposes the empty state only as an <EmptyState title="..."> literal, so the
     // anchor is the element, the first one in the file.
     const errorBranch = studio.indexOf('workloadQ.isError')
@@ -143,7 +171,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the metrics screen does not say "no tracked time yet" when the load failed', () => {
     const page = read('../app/metrics/page.tsx')
-    expect(page).toContain('what="your metrics"')
+    namesWhat(page, 'failure.what.metrics')
     const errorBranch = page.indexOf('sessions.isError || reviews.isError')
     const emptyBranch = page.indexOf('trackedDays.length === 0')
     expect(errorBranch).toBeGreaterThan(0)

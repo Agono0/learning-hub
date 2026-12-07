@@ -15,7 +15,7 @@
  * changing it here changes it for the whole app rather than for this panel.
  */
 import { useState } from 'react'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import {
   MAX_TRANSITION_MS,
   NO_PARALLAX,
@@ -42,6 +42,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const REDUCED_ID = 'appearance.reduced-motion'
 
@@ -66,7 +67,12 @@ export function MotionSection() {
   const routes = dismissalRoutes()
 
   return (
-    <section id="settings-motion" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-motion"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.motion.heading')} />
       <p className="text-sm text-tertiary">{t('settings.motion.intro')}</p>
 
@@ -127,7 +133,7 @@ export function MotionSection() {
               type="button"
               aria-pressed={pageTurn === style}
               onClick={() => setPageTurn(style)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium [@media(pointer:coarse)]:min-h-11 ${
                 pageTurn === style
                   ? 'border-hub-accent text-ac-text'
                   : 'border-hub-border text-secondary'
@@ -169,6 +175,6 @@ export function MotionSection() {
           : t('settings.motion.budgetBad', { ids: over.join(', ') })}
         {NO_PARALLAX ? ` ${t('settings.motion.noParallax')}` : ''}
       </p>
-    </section>
+    </GlassPanel>
   )
 }

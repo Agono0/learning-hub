@@ -4,7 +4,7 @@
  * GET /api/pages/[id]/audit?workspaceId=&limit=&before=
  */
 import { z } from 'zod'
-import { listPageAudit } from '@learning-hub/db'
+import { listPageAudit } from '@learning-hub/db/repos/page-audit'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -21,7 +21,7 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   const { limit, before } = readQuery(req, query)
   return Response.json({ entries: listPageAudit(id, { limit, before }) })
 })

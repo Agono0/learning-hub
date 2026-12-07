@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { HtmlTooLargeError } from '../src/html-scan'
 import {
   HTML_LIMIT_MESSAGES,
-  HTML_LIMIT_STATUS,
   htmlLimitRefusal,
   messageEchoesContent,
   offersPartialImport,
@@ -13,7 +12,6 @@ describe('HTML import size refusal (PLAT-965)', () => {
   it('maps an oversized chapter to the chapter message with 422 (rules 2, 5)', () => {
     const refusal = htmlLimitRefusal(new HtmlTooLargeError('chapter', 4_000_000, 1_000_000))
     expect(refusal).toEqual({ status: 422, message: HTML_LIMIT_MESSAGES.chapter })
-    expect(HTML_LIMIT_STATUS).toBe(422)
   })
 
   it('maps an oversized pasted page to the page message (rule 2)', () => {

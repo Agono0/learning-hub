@@ -56,7 +56,6 @@ export const en: Record<string, string> = {
   'capture.intake.source.mail': 'Mail',
   'capture.intake.source.audio': 'Audio',
   'capture.intake.source.drop': 'Drop',
-  'capture.camera.heading': 'Scan a page',
   'capture.camera.hint':
     'Photos stay on this device unless you turn on upload. Pages keep their order.',
   'capture.camera.add': 'Add photos',
@@ -67,8 +66,6 @@ export const en: Record<string, string> = {
   'capture.camera.moveDown': 'Move later',
   'capture.camera.remove': 'Remove',
   'capture.camera.engineDevice': 'Recognition runs on this device, so the photo never leaves it.',
-  'capture.camera.engineNone':
-    'This browser has no on-device recognition, so nothing is recognised here. The photo is still saved and you can type the text.',
   'capture.camera.text': 'Language on the page',
   'capture.camera.textHint':
     'Fix anything the recogniser got wrong. The machine version is kept, so the difference can be measured.',
@@ -82,7 +79,6 @@ export const en: Record<string, string> = {
   'capture.handwriting.hint':
     'The photo stays the capture. The text is a suggestion you can promote, and only a promoted text is searchable.',
   'capture.handwriting.promote': 'Use this text',
-  'capture.files.heading': 'Import a folder',
   'capture.files.hint':
     'Text and Markdown files become captures. Files are copied, never moved or changed.',
   'capture.files.choose': 'Choose a folder',

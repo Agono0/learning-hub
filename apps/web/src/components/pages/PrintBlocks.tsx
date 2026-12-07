@@ -17,6 +17,10 @@ import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
+import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
+import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
+import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
+import { safeMediaSrc, formatFileSize } from '@learning-hub/core/blocks/media'
 import { Equation } from '@/ui/Equation'
 
 function words(block: Block): string {
@@ -98,13 +102,15 @@ function BlockBody({
     case 'to_do':
       return (
         <p className="my-0.5 flex items-start gap-2">
-          <input
-            type="checkbox"
-            className="mt-1 shrink-0"
-            checked={block.props.checked === true}
-            readOnly
-            aria-hidden
-          />
+          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <input
+              type="checkbox"
+              className="mt-1 shrink-0"
+              checked={block.props.checked === true}
+              readOnly
+              aria-hidden
+            />
+          </label>
           {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
           <span dir="auto">
             {'\u00A0'}
@@ -260,6 +266,79 @@ function BlockBody({
         </ul>
       )
     }
+    case 'column_list':
+    case 'column':
+      // Columns print stacked in reading order: the sheet draws their children under them.
+      return null
+    case 'tabs':
+      // Print shows every tab expanded (BLK-270): each tab prints its label, then its blocks.
+      return null
+    case 'tab': {
+      const label = cleanTabLabel(block.props.label)
+      return label ? (
+        <h3 className="mt-2 text-base font-semibold" dir="auto">
+          {label}
+        </h3>
+      ) : null
+    }
+    case 'embed': {
+      // Paper cannot play a frame: it prints the provider and the address.
+      const raw = typeof block.props.url === 'string' ? block.props.url : ''
+      const target = resolveEmbed(raw)
+      const url = target ? target.url : safeBookmarkUrl(raw)
+      if (!url) return null
+      return (
+        <p className="my-1" dir="auto">
+          {target ? target.provider : bookmarkHost(url)}
+          {'\u00A0'}
+          <bdi dir="ltr" className="text-xs">
+            {url}
+          </bdi>
+        </p>
+      )
+    }
+    case 'bookmark': {
+      const url = typeof block.props.url === 'string' ? safeBookmarkUrl(block.props.url) : null
+      if (!url) return null
+      const title = typeof block.props.title === 'string' ? block.props.title.trim() : ''
+      return (
+        <p className="my-1" dir="auto">
+          {title || bookmarkHost(url)}
+          {'\u00A0'}
+          <bdi dir="ltr" className="text-xs">
+            {url}
+          </bdi>
+        </p>
+      )
+    }
+    case 'video':
+    case 'audio':
+    case 'pdf':
+    case 'file': {
+      // Paper cannot play or open anything: it prints what the block is called, its size and,
+      // for a web address, the address, so a reader can find it again.
+      const src = typeof block.props.src === 'string' ? safeMediaSrc(block.props.src) : null
+      if (!src) return null
+      const name =
+        typeof block.props.name === 'string' && block.props.name.trim() !== ''
+          ? block.props.name.trim()
+          : (src.split('/').pop() ?? src)
+      const caption = typeof block.props.caption === 'string' ? block.props.caption.trim() : ''
+      return (
+        <p className="my-1" dir="auto">
+          {caption || name}
+          {typeof block.props.size === 'number' ? ` (${formatFileSize(block.props.size)})` : ''}
+          {/^https?:/i.test(src) ? (
+            <>
+              {'\u00A0'}
+              <bdi dir="ltr" className="text-xs">
+                {src}
+              </bdi>
+            </>
+          ) : null}
+        </p>
+      )
+    }
     case 'card_embed': {
       // The block points at a card by id and holds no text of its own, so a printed sheet cannot
       // resolve the id: the author's own words win when they exist, and when they do not the sheet
@@ -334,11 +413,11 @@ function SheetBlocks({
 /** One page's printed body: visible blocks in their own order, nothing invented. */
 export function PrintBlocks({
   blocks,
-  locale = 'en',
+  locale,
   t,
 }: {
   blocks: readonly Block[]
-  locale?: string
+  locale: string
   /** The page's own translator, passed down rather than built here: one translator per tree. */
   t: (key: string) => string
 }) {

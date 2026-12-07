@@ -34,11 +34,7 @@ beforeAll(async () => {
   const db = getDb()
   const deckId = db.insert(decks).values({ name: 'Mock deck' }).returning().all()[0]!.id
   const rightSkill = db.insert(skills).values({ name: 'Groups under addition' }).returning().get()
-  const wrongSkill = db
-    .insert(skills)
-    .values({ name: 'Groups under multiplication' })
-    .returning()
-    .get()
+  const wrongSkill = db.insert(skills).values({ name: 'Groups under multiplication' }).returning().get()
   const insert = (skillId: number, question: string) =>
     db
       .insert(cards)
@@ -57,9 +53,7 @@ beforeAll(async () => {
 
 describe('the mock paper', () => {
   it('carries no answer and no correct index', async () => {
-    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
+    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
     expect(body.ok).toBe(true)
     expect(body.exam.questions.length).toBeGreaterThan(0)
     for (const q of body.exam.questions) {
@@ -72,9 +66,7 @@ describe('the mock paper', () => {
   })
 
   it('still carries what the taker needs to answer', async () => {
-    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
+    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
     const q = body.exam.questions.find((x: { cardId: number }) => x.cardId === rightCardId)
     expect(q.prompt.length).toBeGreaterThan(0)
     expect(q.options).toEqual(['N', 'Z', 'Q+'])
@@ -118,23 +110,15 @@ describe('a card edited between issue and submit', () => {
     // This is the documented behaviour of rebuilding the question from the stored card: the score
     // follows the card, not the copy the taker was shown. Pinned here so it is a decision on the
     // record rather than something a learner discovers.
-    const paper = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
-    expect(paper.exam.questions.some((q: { cardId: number }) => q.cardId === rightCardId)).toBe(
-      true,
-    )
+    const paper = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
+    expect(paper.exam.questions.some((q: { cardId: number }) => q.cardId === rightCardId)).toBe(true)
 
     // The author fixes a mistake in the card: 'N' becomes the right answer, 'Z' the wrong one.
     getDb()
       .update(cards)
       .set({
         content: {
-          mcq: {
-            question: 'Which is a group under +?',
-            options: ['N', 'Z', 'Q+'],
-            correctIndex: 0,
-          },
+          mcq: { question: 'Which is a group under +?', options: ['N', 'Z', 'Q+'], correctIndex: 0 },
         } as never,
       })
       .where(eq(cards.id, rightCardId))

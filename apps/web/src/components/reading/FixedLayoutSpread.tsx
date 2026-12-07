@@ -16,29 +16,9 @@ import React, {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import {
-  FIT_VIEW,
-  PAGE_MAX_ZOOM,
-  PAGE_MIN_ZOOM,
-  clampScale,
-  firstPageSide,
-  pageCounter,
-  panBy,
-  pinchScale,
-  prefetchPages,
-  swipeDirection,
-  swipeTurnsPage,
-  toggleZoom,
-  zoomAt,
-  spreadAt,
-  turnFrom,
-  type FixedPage,
-  type PageSide,
-  type ZoomBox,
-  type ZoomPoint,
-  type ZoomState,
-} from '@learning-hub/core'
-import type { BookDirection } from '@learning-hub/core'
+import { FIT_VIEW, PAGE_MAX_ZOOM, PAGE_MIN_ZOOM, clampScale, panBy, pinchScale, prefetchPages, swipeDirection, swipeTurnsPage, toggleZoom, zoomAt, type ZoomBox, type ZoomPoint, type ZoomState } from '@learning-hub/core/reading/reader-zoom'
+import { firstPageSide, pageCounter, spreadAt, turnFrom, type FixedPage, type PageSide } from '@learning-hub/core/reading/reader-fixed'
+import { type BookDirection } from '@learning-hub/core/reading/reader-direction'
 
 export interface FixedLayoutSpreadProps {
   title: string

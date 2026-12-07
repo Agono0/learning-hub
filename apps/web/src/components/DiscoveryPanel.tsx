@@ -14,13 +14,9 @@
  * the note above the list says so.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type {
-  DiscoveredPeer,
-  DiscoveryController,
-  DiscoveryState,
-  LanSessionHost,
-  StartedSession,
-} from '@learning-hub/core'
+import { type DiscoveredPeer } from '@learning-hub/core/discovery/peers'
+import { type DiscoveryController, type DiscoveryState } from '@learning-hub/core/discovery/controller'
+import { type LanSessionHost, type StartedSession } from '@learning-hub/core/local-sync/lan-session-host'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -28,7 +24,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
 
 /**
  * How often the controller's own schedule is advanced: it owns the timings (query backoff, probes,

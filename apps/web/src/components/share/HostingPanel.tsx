@@ -8,6 +8,7 @@
  * subscribers pick it up on their next check. The merge rules never touch a
  * subscriber's notes, progress or schedule.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useStoredSetting } from '@/lib/settings-store'
@@ -15,6 +16,7 @@ import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
 import { InviteManager } from './InviteManager'
+import { PublisherReportQueue } from './PublisherReportQueue'
 import type { ChannelManifestView, DeckOptionView, HostedChannelView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
@@ -46,7 +48,7 @@ interface AnalyticsView {
   }
 }
 
-type Mode = 'invites' | 'proposals' | 'analytics' | 'update' | 'close' | null
+type Mode = 'invites' | 'proposals' | 'analytics' | 'reports' | 'update' | 'close' | null
 
 export function HostingPanel() {
   const locale = useStoredSetting<string>('language.locale')
@@ -236,11 +238,11 @@ export function HostingPanel() {
   }
 
   if (hosted === null)
-    return <p className="text-sm text-tertiary">{t('studios.hosting.loading')}</p>
+    return <p className="text-sm text-tertiary">{t.t('studios.hosting.loading')}</p>
   if (hosted.length === 0) {
     return (
       <Panel title="Hosting">
-        <p className="text-sm text-secondary">{t('studios.hosting.none')}</p>
+        <p className="text-sm text-secondary">{t.t('studios.hosting.none')}</p>
       </Panel>
     )
   }
@@ -273,7 +275,7 @@ export function HostingPanel() {
                   </Button>
                   {!channel.closedAt && (
                     <Button variant="secondary" onClick={() => open(channel.channelId, 'update')}>
-                      {t('studios.hosting.publishUpdate')}
+                      {t.t('studios.hosting.publishUpdate')}
                     </Button>
                   )}
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'proposals')}>
@@ -281,6 +283,9 @@ export function HostingPanel() {
                   </Button>
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'analytics')}>
                     Analytics
+                  </Button>
+                  <Button variant="secondary" onClick={() => open(channel.channelId, 'reports')}>
+                    Reports
                   </Button>
                   {!channel.closedAt && (
                     <Button variant="secondary" onClick={() => open(channel.channelId, 'close')}>
@@ -292,12 +297,18 @@ export function HostingPanel() {
                     disabled={busy}
                     onClick={() => void unhost(channel.channelId)}
                   >
-                    {t('studios.hosting.stop')}
+                    {t.t('studios.hosting.stop')}
                   </Button>
                 </div>
               </div>
 
               {openHere && mode === 'invites' && <InviteManager channelId={channel.channelId} />}
+
+              {/* The queue a publisher acts on: one page of open reports, with the channel's total
+                  stated beside it so a paged view never looks like the whole queue. */}
+              {openHere && mode === 'reports' && (
+                <PublisherReportQueue channelId={channel.channelId} />
+              )}
 
               {openHere && mode === 'update' && (
                 <div className="space-y-3">
@@ -310,17 +321,17 @@ export function HostingPanel() {
                     label="Changelog"
                     value={changelog}
                     onChange={(e) => setChangelog(e.target.value)}
-                    placeholder={t('studios.hosting.changedPlaceholder')}
+                    placeholder={t.t('studios.hosting.changedPlaceholder')}
                   />
                   {/* The one line a subscriber's log shows above the counts (UPN-001): optional,
                       capped, and refused at publish when it carries a link. */}
                   <TextField
-                    label={t('studios.hosting.noteLabel')}
-                    hint={t('studios.hosting.noteHint')}
+                    label={t.t('studios.hosting.noteLabel')}
+                    hint={t.t('studios.hosting.noteHint')}
                     value={note}
                     maxLength={140}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder={t('studios.hosting.notePlaceholder')}
+                    placeholder={t.t('studios.hosting.notePlaceholder')}
                   />
                   <Button disabled={!deck || busy} onClick={() => void publishUpdate(channel)}>
                     {busy ? 'Publishing…' : 'Publish next version'}
@@ -352,7 +363,7 @@ export function HostingPanel() {
               {openHere && mode === 'proposals' && (
                 <div className="space-y-2">
                   {proposals.length === 0 ? (
-                    <p className="text-sm text-tertiary">{t('studios.hosting.noProposals')}</p>
+                    <p className="text-sm text-tertiary">{t.t('studios.hosting.noProposals')}</p>
                   ) : (
                     <ul className="space-y-2">
                       {proposals.map((proposal) => (
@@ -404,14 +415,14 @@ export function HostingPanel() {
                         Lifetime: {analytics.lifetime.added} added, {analytics.lifetime.changed}{' '}
                         changed, {analytics.lifetime.removed} removed
                       </li>
-                      <li>Churn: {(analytics.churnRate * 100).toFixed(1)}%</li>
+                      <li>Churn: {formatAppPercent(analytics.churnRate, { fractionDigits: 1 })}</li>
                       <li>
                         Proposals: {analytics.proposals.open} open, {analytics.proposals.accepted}{' '}
                         accepted, {analytics.proposals.declined} declined
                       </li>
                     </ul>
                   ) : (
-                    <p className="text-tertiary">{t('studios.hosting.noAnalytics')}</p>
+                    <p className="text-tertiary">{t.t('studios.hosting.noAnalytics')}</p>
                   )}
                 </div>
               )}

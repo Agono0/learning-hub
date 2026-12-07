@@ -3,9 +3,9 @@
  * Oldest first, opaque cursor, 7 day retention. A bad cursor is a 422, never a odd page.
  */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -15,8 +15,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const q = readQuery(req, querySchema)
+  requireSeat(principal, q.workspaceId)
   const res = webhooksRepo.readEvents(q.workspaceId, {
     ...(q.cursor ? { cursor: q.cursor } : {}),
     limit: q.limit,

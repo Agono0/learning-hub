@@ -15,7 +15,9 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './metrics-lane-catalogs'
 
 interface FocusMetrics {
   range: number
@@ -60,6 +62,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export function FocusMetricsSection() {
+  const { t } = useAppTranslator()
   // Hydration-safe: the timezone offset is a client-only value, so it is
   // effect-set like the page's `today`/`rangeStart` and the queries stay
   // pending until it lands (SSR renders the honest empty shell).
@@ -79,11 +82,18 @@ export function FocusMetricsSection() {
   })
 
   const data = focus.data
-  const maxMinutes = Math.max(1, ...(data?.series.map((p) => p.minutes) ?? [1]))
+  // A 200 is not a payload: `series` and `totals` are what this section prints, so a body without
+  // them (a proxy, a partial deploy, a handler answering `{}`) is the same failure as a rejected
+  // read and takes the branch below, instead of throwing on `series.map` here.
+  const shapeOk =
+    data === undefined ||
+    (Array.isArray(data?.series) && typeof data?.totals?.todayMinutes === 'number')
+  const series = shapeOk && data ? data.series : []
+  const maxMinutes = Math.max(1, ...series.map((p) => p.minutes), 1)
   const cmp = data?.comparison
 
   return (
-    <section className="panel space-y-4" aria-label="Focus metrics">
+    <section className="panel space-y-4" aria-label={t('s60.section.focusMetrics')}>
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
           <Timer className="h-4 w-4" aria-hidden /> Focus time
@@ -91,20 +101,20 @@ export function FocusMetricsSection() {
         <span className="text-xs text-tertiary">from session records</span>
       </div>
 
-      {focus.isError && (
+      {(focus.isError || !shapeOk) && (
         <LoadFailure
-          error={focus.error}
-          what="your focus time"
+          error={focus.error ?? new Error('the focus read answered without its series')}
+          what="failure.what.focusTime"
           onRetry={() => void focus.refetch()}
         />
       )}
 
-      {!focus.isError && (
+      {!focus.isError && shapeOk && (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="Today" value={fmtMin(data?.totals.todayMinutes ?? 0)} />
-            <Stat label="This week" value={fmtMin(data?.totals.weekMinutes ?? 0)} />
-            <Stat label="This month" value={fmtMin(data?.totals.monthMinutes ?? 0)} />
+            <Stat label="Today" value={fmtMin(data?.totals?.todayMinutes ?? 0)} />
+            <Stat label="This week" value={fmtMin(data?.totals?.weekMinutes ?? 0)} />
+            <Stat label="This month" value={fmtMin(data?.totals?.monthMinutes ?? 0)} />
           </div>
 
           {/* FocusChart: one bar per day, empty days stay visible at zero. */}
@@ -112,7 +122,7 @@ export function FocusMetricsSection() {
             <div
               className="flex h-24 items-end gap-1"
               role="img"
-              aria-label="Focused minutes per day, last 7 days"
+              aria-label={t('s60.section.focusedMinutes', { count: (data?.series?.length ?? 0) || 7 })}
             >
               {(data?.series ?? []).map((p) => (
                 <div key={p.date} className="flex flex-1 flex-col items-center gap-1">
@@ -155,7 +165,7 @@ export function FocusMetricsSection() {
       {streak.isError && (
         <LoadFailure
           error={streak.error}
-          what="your streak"
+          what="failure.what.streak"
           onRetry={() => void streak.refetch()}
         />
       )}

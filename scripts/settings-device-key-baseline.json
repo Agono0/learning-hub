@@ -25,5 +25,7 @@
   "study.new-cards-per-day": "The setting is the intent and the surface is missing: the queue builder uses its own cap instead of this value. Stays until the queue reads it.",
   "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does.",
   "sync.backup-reminder": "The setting is the intent and the surface is missing: nothing schedules the reminder yet. Stays until something does.",
-  "sync.session-budget-bytes": "The setting is the intent and the consumer is missing: no session reads the budget yet, so the value is stored and unused. Stays until the session applies it."
+  "sync.session-budget-bytes": "The setting is the intent and the consumer is missing: no session reads the budget yet, so the value is stored and unused. Stays until the session applies it.",
+  "reading.pen": "The pen curve a reader set at /reading/pen: pressure, smoothing and the stroke width. Stays until the pen profile is stored per account.",
+  "appearance.numeric-keypad-type": "Read by the settings surface's own number rows (app/settings/sections/rows.tsx: the inputMode a whole-number field asks for), which this scan excludes on purpose so that a write is never mistaken for a read. No content screen asks for a keypad yet, so the only reader is the surface. Stays until a field outside the settings surface asks for it."
 }

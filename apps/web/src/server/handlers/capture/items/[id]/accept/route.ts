@@ -3,7 +3,7 @@
  * 200 with { item }; 404 for an unknown capture; the other statuses are in repos/capture-inbox.ts.
  */
 import { z } from 'zod'
-import { acceptCapture } from '@learning-hub/db'
+import { acceptCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -26,7 +26,7 @@ const bodySchema = z.discriminatedUnion('destination', [
 ])
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

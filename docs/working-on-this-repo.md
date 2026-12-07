@@ -261,6 +261,18 @@ A title may reuse the page header's own key rather than a new one. Titles must b
 
 `npm run check:callers` (part of `check:members`) fails on a module with no reader that the baseline does not list, on a baseline line for a module that now has a reader, and on a baseline that grew against its base. A PR that wires or deletes modules runs `npx tsx scripts/module-callers.mjs --ratchet --prune-baseline` on the head it merges, because the file changes under every merge to main. On a conflict in the baseline, take main's file and prune again.
 
+Growth has one way in, and it is written down. When a change makes many true lines appear at once (a barrel stops re-exporting a domain, a landing brings modules nobody wired yet), the same PR adds them to `modules` and records the cause in the file's `reasons`:
+
+```json
+{
+  "at": "7bbf5573",
+  "prefixes": ["packages/core/src/audio/"],
+  "why": "the root barrel stopped re-exporting this domain"
+}
+```
+
+`prefixes` covers a module exactly or, ending in `/`, everything under that directory. A grown line that no reason covers still fails the gate, and a reason with an empty `why` covers nothing, so the exception is a sentence someone wrote and a reviewer can read, never a silent bump. `--write-baseline` keeps the reasons it finds; a rewrite does not erase the record.
+
 ### A merge is not resolved until `check:conflict-markers` is green
 
 `npm run check:conflict-markers` reads every tracked file and fails on a line that still holds a
@@ -322,10 +334,12 @@ dark:bg-red-900` fails the design-law test.
 An entry needs an owner, a reason worth reading, a deadline that has not passed, and a file that
 still exists. The same check fails on a fixture that carries a real mail-provider address.
 
-### `docs/product-spec/**` and `npm run check:spec` — counts have to be real
+### `docs/spec-inventory.md` — the spec folder is gone
 
-An entry id is defined once across the whole tree, and a folder README that states its file and
-entry counts states the real ones.
+`docs/product-spec` was removed before the 0.1 alpha. The record is `docs/spec-inventory.md`: every
+path the folder named that the tree does not contain, with the pages that name it and the nearest
+same-name file. `check:spec` and `scripts/spec-status-census.mjs` were retired with the folder; a
+gate that measures zero folders is a green light over nothing.
 
 ### `.github/pull_request_template.md` — the merge path a lane actually walks
 

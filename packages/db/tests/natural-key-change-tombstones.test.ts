@@ -31,6 +31,9 @@ import { createIdea, updateIdea } from '../src/repos/ideas'
 import { createPalace, updatePalace } from '../src/repos/memory'
 import { computeRecordNaturalKey } from '../src/sync'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 function freshDb(): LearningHubDB {
   const sqlite = new Database(':memory:')
   const raw = sqlite as unknown as RawSqliteHandle
@@ -73,9 +76,9 @@ const EDITABLE_KEY_TABLES: {
   {
     table: 'notes',
     edit: (db) => {
-      const row = createNote({ title: 'Original note', content: 'Body' } as never, { db })
+      const row = createNote({ workspaceId: null }, { title: 'Original note', content: 'Body' } as never, { db })
       const oldKey = storedKey(db, 'notes', row.note.id)
-      updateNote(row.note.id, { title: 'Renamed note' }, { db })
+      updateNote({ workspaceId: null }, row.note.id, { title: 'Renamed note' }, { db })
       return { oldKey }
     },
   },
@@ -102,7 +105,7 @@ const EDITABLE_KEY_TABLES: {
     edit: (db) => {
       const row = createSource({ title: 'Original source', content: 'Body' }, { db })
       const oldKey = storedKey(db, 'sources', row.id)
-      updateSource(row.id, { title: 'Renamed source' }, { db })
+      updateSource(row.id, { title: 'Renamed source' }, { workspaceId: WS, db })
       return { oldKey }
     },
   },

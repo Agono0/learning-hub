@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  formatCompact,
   formatDate,
   formatMinutes,
   formatNumber,
@@ -24,6 +23,19 @@ describe('numeral preference (LAN-006)', () => {
     expect(withNumberingSystem('ar', 'arab')).toBe('ar-u-nu-arab')
     expect(isNumeralPreference('arab')).toBe(true)
     expect(isNumeralPreference('x')).toBe(false)
+  })
+
+  it('falls back to the default locale when the locale has not resolved yet (#5121)', () => {
+    // A stored setting that is still loading hands these formatters `undefined`. Interpolating it
+    // built `undefined-u-nu-latn`, which Intl rejects with a RangeError that blanks the surface.
+    expect(withNumberingSystem(undefined as unknown as string)).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('')).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('undefined')).toBe('en-u-nu-latn')
+    expect(withNumberingSystem('   ', 'arab')).toBe('en-u-nu-arab')
+    expect(formatNumber(1234, undefined as unknown as string)).toBe('1,234')
+    expect(formatDate(d, undefined as unknown as string)).toBe('January 15, 2026')
+    // `und` would resolve the extension away, so it is not the fallback.
+    expect(new Intl.NumberFormat('und-u-nu-arab').resolvedOptions().numberingSystem).toBe('latn')
   })
 
   it('keeps the output recorded from the previous formatters when no preference is given', () => {
@@ -62,11 +74,5 @@ describe('numeral preference (LAN-006)', () => {
     expect(formatDate(d, 'ar', { calendar: 'islamic-umalqura' }, 'arab')).toBe('٢٦ رجب ١٤٤٧ هـ')
     expect(formatDate(d, 'en', undefined, 'arab')).toContain('٢٠٢٦')
     expect(formatTime(d, 'en', undefined, 'arab')).toContain('٠٩')
-  })
-
-  it('compact numbers follow locale and numerals', () => {
-    expect(formatCompact(1234, 'en')).toBe('1.2K')
-    expect(spaced(formatCompact(1500000, 'ar'))).toBe('1.5 مليون')
-    expect(spaced(formatCompact(1200, 'ar', 'arab'))).toBe('١٫٢ ألف')
   })
 })

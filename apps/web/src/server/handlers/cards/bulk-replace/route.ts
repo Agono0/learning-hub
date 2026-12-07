@@ -12,12 +12,9 @@
  */
 import { z } from 'zod'
 import { planReplace, replaceLogLine, writeField } from '@learning-hub/core/cards/find-replace'
-import {
-  applyCardReplace,
-  cardsForReplace,
-  recordCardVersion,
-  recordDeckChange,
-} from '@learning-hub/db'
+import { applyCardReplace, cardsForReplace } from '@learning-hub/db/repos/card-replace'
+import { recordCardVersion } from '@learning-hub/db/repos/card-versions'
+import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -36,7 +33,7 @@ const replaceSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, replaceSchema)
   const cards = cardsForReplace({ deckId: body.deckId ?? null, limit: body.limit })
   const plan = planReplace(cards, {

@@ -55,16 +55,18 @@ export function ContrastingCasesStudio() {
 
   // Learner input state
   const [selectedDimensionIds, setSelectedDimensionIds] = useState<string[]>([])
-  const [inventedMetricName, setInventedMetricName] = useState<string>('My Invented Rule')
+  const [inventedMetricName, setInventedMetricName] = useState<string>(
+    t('s4m.contrastingcases.prefill.metric'),
+  )
   const [formulaDescription, setFormulaDescription] = useState<string>(
-    'Divide mass by volume to see how tightly packed each unit of space is.',
+    t('s4m.contrastingcases.prefill.formula'),
   )
   const [orderedVariantIds, setOrderedVariantIds] = useState<string[]>(
     activeSet.variants.map((v) => v.id),
   )
   const [impasseEncountered, setImpasseEncountered] = useState<boolean>(true)
   const [reflectionNotes, setReflectionNotes] = useState<string>(
-    'Comparing the extremes shows that heavy objects like large oak blocks can float if they occupy enough volume, while tiny lead sinks instantly.',
+    t('s4m.contrastingcases.prefill.notes'),
   )
 
   // Evaluation & Deck states
@@ -85,12 +87,15 @@ export function ContrastingCasesStudio() {
   const [transferSubmitted, setTransferSubmitted] = useState<boolean>(false)
   const [fsrsDeck, setFsrsDeck] = useState<CalibratedContrastingDeck | null>(null)
 
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleSelectSet = (setId: string) => {
+    const nextSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId)
+    if (!nextSet) return
     setSelectedSetId(setId)
-    const nextSet =
-      CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) ?? CANONICAL_CONTRASTING_SETS[0]!
     setSelectedDimensionIds([])
-    setInventedMetricName('My Invariant Rule')
+    setInventedMetricName(t('s4m.contrastingcases.prefill.metric'))
     setFormulaDescription('')
     setOrderedVariantIds(nextSet.variants.map((v) => v.id))
     setTellingRevealed(false)
@@ -170,7 +175,7 @@ export function ContrastingCasesStudio() {
               className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap transition-colors ${
                 selectedSetId === set.id
                   ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 font-semibold'
-                  : 'bg-surface hover:bg-surface-elevated text-secondary border border-neutral-200 dark:border-(--hub-border)'
+                  : 'bg-(--glass-bg) hover:bg-surface-elevated text-secondary border border-neutral-200 dark:border-(--hub-border)'
               }`}
             >
               {set.title.split('&')[0]?.trim()}
@@ -185,7 +190,7 @@ export function ContrastingCasesStudio() {
       <div className="flex border-b border-neutral-200 dark:border-(--hub-border) gap-2 text-xs overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => setActiveTab('variants')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'variants'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -197,7 +202,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('invention')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'invention'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -209,7 +214,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('telling')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'telling'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -221,7 +226,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('transfer')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'transfer'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -254,7 +259,7 @@ export function ContrastingCasesStudio() {
             {activeSet.variants.map((variant) => (
               <div
                 key={variant.id}
-                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2"
+                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-xs text-strong">{variant.label}</span>
@@ -297,12 +302,20 @@ export function ContrastingCasesStudio() {
                 const isSelected = selectedDimensionIds.includes(dim.id)
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={dim.id}
                     onClick={() => toggleDimension(dim.id)}
                     className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -355,7 +368,7 @@ export function ContrastingCasesStudio() {
                     id="impasse-check"
                     checked={impasseEncountered}
                     onChange={(e) => setImpasseEncountered(e.target.checked)}
-                    className="rounded border-neutral-300 dark:border-(--hub-border)"
+                    className="rounded h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 border-neutral-300 dark:border-(--hub-border)"
                   />
                   <label htmlFor="impasse-check" className="text-xs text-secondary cursor-pointer">
                     {t('s4m.contrastingcases.17')}
@@ -372,7 +385,7 @@ export function ContrastingCasesStudio() {
                 value={formulaDescription}
                 onChange={(e) => setFormulaDescription(e.target.value)}
                 rows={3}
-                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
+                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong"
                 placeholder={t('s4m.contrastingcases.03')}
               />
             </div>
@@ -385,7 +398,7 @@ export function ContrastingCasesStudio() {
                 value={reflectionNotes}
                 onChange={(e) => setReflectionNotes(e.target.value)}
                 rows={2}
-                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
+                className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-2 text-xs text-strong"
                 placeholder={t('s4m.contrastingcases.04')}
               />
             </div>
@@ -406,7 +419,7 @@ export function ContrastingCasesStudio() {
                 return (
                   <div
                     key={variant.id}
-                    className="flex items-center justify-between rounded border border-neutral-200 dark:border-(--hub-border) p-2 bg-surface text-xs"
+                    className="flex items-center justify-between rounded border border-neutral-200 dark:border-(--hub-border) p-2 bg-(--glass-bg) text-xs"
                   >
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-secondary w-5">#{idx + 1}</span>
@@ -532,7 +545,7 @@ export function ContrastingCasesStudio() {
               {activeSet.transferChallenge.description}
             </p>
 
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-3">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-3">
               <p className="text-xs font-medium text-strong">
                 {activeSet.transferChallenge.question}
               </p>
@@ -540,12 +553,20 @@ export function ContrastingCasesStudio() {
               <div className="space-y-1.5">
                 {activeSet.transferChallenge.options.map((opt, idx) => (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => !transferSubmitted && setSelectedTransferOption(idx)}
                     className={`cursor-pointer rounded border p-2.5 text-xs transition-colors ${
                       selectedTransferOption === idx
                         ? 'border-indigo-500 bg-indigo-500/10 text-strong font-medium'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated text-secondary'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated text-secondary'
                     } ${
                       transferSubmitted && idx === activeSet.transferChallenge.correctOptionIndex
                         ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-status-success-text'
@@ -611,7 +632,7 @@ export function ContrastingCasesStudio() {
                   {fsrsDeck.cards.map((card) => (
                     <div
                       key={card.id}
-                      className="rounded border border-neutral-200 dark:border-(--hub-border) p-2.5 bg-surface text-xs space-y-1"
+                      className="rounded border border-neutral-200 dark:border-(--hub-border) p-2.5 bg-(--glass-bg) text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between">
                         <Badge tone="accent">{card.cardType}</Badge>

@@ -27,5 +27,4 @@ export const ar: Record<string, string> = {
   'capture.permission.allSites':
     'قراءة وتغيير كل بياناتك في جميع المواقع. يحتاج الحاجب هذا لحجب أي موقع تضيفه.',
   'capture.permission.blockedPage': 'يمكن فتح صفحة الحجب من أي موقع.',
-  'highlight.pageChanged': 'تغيّرت الصفحة منذ أن أضفت هذا التظليل.',
 }

@@ -29,7 +29,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, ProductiveFailureHUD, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,
   ArrowRight,
@@ -298,7 +299,7 @@ export function ProductiveFailureStudio() {
               setSelectedScenarioId(e.target.value)
               handleResetScenario()
             }}
-            className="text-xs font-medium rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-500"
+            className="text-xs font-medium rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-amber-500"
           >
             {canonicalScenarios.map((sc) => (
               <option key={sc.id} value={sc.id}>
@@ -416,7 +417,7 @@ export function ProductiveFailureStudio() {
                       className={`p-4 rounded-xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                         isAdopted
                           ? 'border-indigo-500/50 bg-indigo-50/20 dark:bg-indigo-950/20'
-                          : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                          : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                       }`}
                       onClick={() => handleLoadExemplar(rep)}
                     >
@@ -676,7 +677,7 @@ export function ProductiveFailureStudio() {
                       className={`p-2.5 rounded-lg border text-start text-xs transition-colors flex items-center gap-2 ${
                         isChecked
                           ? 'border-indigo-500/50 bg-indigo-50/30 dark:bg-indigo-950/20 text-strong font-medium'
-                          : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300'
+                          : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:border-neutral-300'
                       }`}
                     >
                       <div
@@ -1122,7 +1123,7 @@ export function ProductiveFailureStudio() {
                       {probe.options.map((opt) => {
                         const isSelected = selectedOptionId === opt.id
                         let optionStyle =
-                          'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                          'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                         if (isSubmitted) {
                           if (opt.isCorrect) {
                             optionStyle =
@@ -1137,6 +1138,14 @@ export function ProductiveFailureStudio() {
 
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={opt.id}
                             onClick={() => handleSelectTransferOption(probe.probeId, opt.id)}
                             className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
@@ -1222,6 +1231,14 @@ export function ProductiveFailureStudio() {
                 const isFlipped = flippedCardIdx === idx
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
                     className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"

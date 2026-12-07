@@ -3,6 +3,7 @@
  * Property tests use fast-check with a fixed seed so a failure reproduces.
  */
 import { describe, expect, it } from 'vitest'
+import { num, str } from '../src/blocks/props-coercers'
 import fc from 'fast-check'
 import {
   BUILTIN_SPECS,
@@ -252,7 +253,7 @@ describe('registry (BLK-002, BLK-003)', () => {
       label: 'Fake',
       icon: 'x',
       keywords: ['fake'],
-      propsSchema: z.object({ n: z.number() }),
+      coerce: { n: num() },
       defaultProps: { n: 1 },
       holdsText: false,
       allowsChildren: false,
@@ -292,7 +293,7 @@ describe('registry (BLK-002, BLK-003)', () => {
       label: 'm',
       icon: 'm',
       keywords: [],
-      propsSchema: z.object({ title: z.string() }),
+      coerce: { title: str() },
       defaultProps: { title: '' },
       holdsText: false,
       allowsChildren: false,

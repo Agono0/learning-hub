@@ -17,6 +17,7 @@ import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatAppDateTime } from '@/lib/format'
 import { SessionCard } from './SessionCard'
 import {
   DUE_WINDOWS,
@@ -106,7 +107,9 @@ export function StudySessionStudio() {
       qc.setQueryData(['study-session', 'preview', applied], fresh)
       setChanged(true)
     } catch {
-      setStartError(t('m1.study.listNotChecked'))
+      // This screen's own lane carries the sentence, including what to do next: the cards may have
+      // changed since the preview. The generic state-message key said less.
+      setStartError(t('l7.study.startError'))
     } finally {
       setChecking(false)
     }
@@ -184,7 +187,7 @@ export function StudySessionStudio() {
             >
               {DUE_WINDOWS.map((w) => (
                 <option key={w.value} value={w.value}>
-                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value]) : w.label}
+                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value], { days: Number(w.value) }) : w.label}
                 </option>
               ))}
             </SelectField>
@@ -214,11 +217,11 @@ export function StudySessionStudio() {
               {STATE_NAMES.map((name, i) => (
                 <label
                   key={name}
-                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-0.5 text-sm transition-colors ${
                     isOn(i)
                       ? 'border-transparent bg-(--ac-strong) font-medium text-white shadow-sm'
                       : 'border-black/15 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5'
-                  }`}
+                  } [@media(pointer:coarse)]:min-h-11`}
                 >
                   <span className="relative inline-flex shrink-0 items-center">
                     <input
@@ -304,7 +307,13 @@ export function StudySessionStudio() {
                     selected: data.selected,
                     matched: data.matched,
                     scanned: data.scanned,
-                    time: data.asOf.slice(0, 16).replace('T', ' '),
+                    // The count beside this goes through the translator's number formatting, so the
+                    // moment goes through the app's date formatter rather than an ISO slice: the
+                    // slice put Latin "2026-12-05 04:54" in an otherwise translated sentence.
+                    time: formatAppDateTime(new Date(data.asOf), {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
                   })}
                 </p>
               )}

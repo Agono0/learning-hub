@@ -15,6 +15,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatAppNumber } from '@/lib/format'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { Button, Panel, SelectField, TextArea } from '@/ui'
 import {
   SPEECH_CONTROLS,
@@ -67,7 +68,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [supported, setSupported] = useState(true)
   const [rate, setRate] = useState(1)
-  const [includeAnnotations, setIncludeAnnotations] = useState(false)
+  const [includeAnnotations] = useState(false)
   const [annotationText, setAnnotationText] = useState('')
   const from = useRef(0)
 
@@ -100,7 +101,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
         ),
       )
     }
-    const stored = speechRate(window.localStorage.getItem(RATE_KEY))
+    const stored = speechRate(readDeviceStorage(RATE_KEY))
     setRate(stored)
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setSupported(false)
@@ -169,7 +170,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
   const changeRate = (value: number) => {
     const clamped = clampSpeed(value)
     setRate(clamped)
-    window.localStorage.setItem(RATE_KEY, String(clamped))
+    writeDeviceStorage(RATE_KEY, String(clamped))
     setTts((current) => (current === null ? current : setSpeed(current, clamped)))
     if (tts !== null && tts.status === 'playing') {
       window.speechSynthesis.cancel()
@@ -214,7 +215,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
       ) : null}
       {supported && !hasVoice ? (
         <p className="text-sm text-status-danger-text" role="alert">
-          {t('l6z.speak.noVoice')}
+          {t('l6z.speak.noVoice', { lang: language })}
         </p>
       ) : null}
 
@@ -282,7 +283,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
       {speech.text !== '' ? (
         <div className="space-y-1" data-testid="read-aloud-text">
           <p className="text-xs text-tertiary">
-            {t('l6d.speak.sentences', { n: String(speech.sentences.length) })}
+            {t('l6d.speak.sentences', { n: speech.sentences.length })}
           </p>
           <p className="max-h-40 overflow-y-auto text-sm" dir="auto">
             {highlight === null ? (

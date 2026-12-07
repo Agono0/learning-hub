@@ -13,11 +13,8 @@
  */
 import { z } from 'zod'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
-import {
-  getWorkspaceSettings,
-  listInvoicesForWorkspace,
-  setWorkspaceSetting,
-} from '@learning-hub/db'
+import { listInvoicesForWorkspace } from '@learning-hub/db/repos/invoices'
+import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'

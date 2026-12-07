@@ -187,7 +187,9 @@ export function useInkRegions(opts: {
     void (async () => {
       try {
         const body = await apiGet<{ regions: Region[] }>(url, { page: pageNo })
-        if (alive) apply(body.regions)
+        // A body that parses but carries no array (an error envelope, a redirect, an empty
+        // response) must not reach the panel: every consumer below iterates this value.
+        if (alive) apply(Array.isArray(body?.regions) ? body.regions : [])
       } catch {
         if (alive) setError(t('l6.ink.regions.loadError'))
       } finally {
@@ -808,7 +810,7 @@ function KindOptions({ t }: { t: Translate }) {
 
 export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translate }) {
   const [query, setQuery] = useState('')
-  const { regions, mode, filter, draft, selectedId } = state
+  const { regions = [], mode, filter, draft, selectedId } = state
   const hits = useMemo(
     () => (query.trim() ? searchRegions(regions, query) : null),
     [regions, query],
@@ -1042,7 +1044,7 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
         )}
 
         <div className="space-y-2 border-t border-black/10 pt-3 dark:border-white/10">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={state.suggestionsOn}

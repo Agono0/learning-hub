@@ -1,13 +1,13 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import {
-  getJournalAiConsent,
   getJournalEntry,
   listJournalEntriesSince,
-  setJournalAiConsent,
   setJournalAiInsight,
-} from '@learning-hub/db'
-import { dayKey, journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core'
+} from '@learning-hub/db/repos/journal'
+import { getJournalAiConsent, setJournalAiConsent } from '@learning-hub/db/repos/journal-ai-consent'
+import { dayKey } from '@learning-hub/core/streaks'
+import { journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core/journal/ai-consent'
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
  * for a day (never calls the provider; instant, offline-friendly).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const date = url.searchParams.get('date') ?? dayKey(new Date(), tz)
@@ -43,7 +43,7 @@ const consentSchema = z.object({ journalText: z.boolean() }).strict()
  * learner turns it on per install, and it is stored without any journal text.
  */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, consentSchema)
   return Response.json({
     ok: true,
@@ -93,7 +93,8 @@ function manualReflection(
  * 'manual' }); configured providers get the AI-coach text ({ mode: 'ai' }).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, postInsightSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
 

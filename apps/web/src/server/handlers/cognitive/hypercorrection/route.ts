@@ -11,18 +11,24 @@
  */
 import { z } from 'zod'
 import {
-  correctionTrialSchema,
   epistemicShockOf,
   evaluateHypercorrection,
   predictedCorrectionProbability,
   prioritizeRelearningQueue,
-  relearnPrioritySchema,
   type RelearnCandidate,
   type RelearnPriorityItem,
-} from '@learning-hub/core'
-import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
+} from '@learning-hub/core/metacognition/correction-crucible'
+
+import {
+  getRevlogTrialRows,
+  reconstructCorrectionTrials,
+} from '@learning-hub/db/repos/cognitive-trials'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import {
+  correctionTrialSchema,
+  relearnPrioritySchema,
+} from '@learning-hub/core/metacognition/correction-crucible.schema'
 
 const hypercorrectionInputSchema = z.object({
   corrections: z.array(correctionTrialSchema),
@@ -39,7 +45,7 @@ const hypercorrectionInputSchema = z.object({
 
 /** GET /api/cognitive/hypercorrection — crucible report + relearn queue from revlog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // Shared repo query: undone reviews excluded, cards joined for FSRS state;
   // reconstruction goes through the canonical core walk (one definition for
   // web, the headless server and MCP — see packages/db repos/cognitive-trials).
@@ -60,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/hypercorrection — evaluate explicit crucible trials. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { corrections, candidates } = await readJson(req, hypercorrectionInputSchema)
   const normalized: RelearnCandidate[] = candidates.map((c) => ({
     ...c,

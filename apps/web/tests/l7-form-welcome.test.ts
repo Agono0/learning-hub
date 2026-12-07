@@ -10,6 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -65,6 +66,9 @@ const properties = [
 
 /** A published form with `questionCount` fields and the given welcome screen. */
 async function makeForm(questionCount: number, welcome: Record<string, unknown> | null) {
+  // The create and publish check the caller's seat in the workspace, and an id with no row
+  // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+  seatWorkspace('ws-welcome')
   const created = await readJson(
     await H.forms.POST(
       Req(
@@ -98,11 +102,13 @@ async function makeForm(questionCount: number, welcome: Record<string, unknown> 
     )
     expect(saved.status).toBe(200)
   }
-  const published = await readJson(
-    await H.publish.POST(
-      Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
-    ),
+  const publishedRes = await H.publish.POST(
+    Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
   )
+  // A refusal here used to be silent: the fixture read `.publicId` off the refusal body and every
+  // test failed later on a 404 built from an empty id.
+  expect(publishedRes.status).toBe(200)
+  const published = await readJson(publishedRes)
   return { formId, publicId: published.publicId as string, fieldIds }
 }
 

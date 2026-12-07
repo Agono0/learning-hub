@@ -13,7 +13,9 @@
  * so an answer cannot be shown without the list of what it read.
  */
 import { z } from 'zod'
-import { getStoredPage, pageAccessFor, principalLookup } from '@learning-hub/db'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { roleRank } from '@learning-hub/core/access'
 import { createAppTranslator } from '@/lib/app-translator'
 import { searchContextFor, searchContextFooter } from '@learning-hub/core/ai/search-context'
@@ -50,7 +52,7 @@ function localeFor(req: Request, asked?: string): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, schema)
   const t = createAppTranslator(localeFor(req, body.locale), 'latn').t

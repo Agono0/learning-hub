@@ -15,7 +15,7 @@
  * `state: 'no_sittings'`, which the screen states rather than showing zeros.
  */
 import { z } from 'zod'
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { buildExamStatistics } from '@learning-hub/core/exam-profiles'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { examRequest } from '../../exam-profiles/_shared'

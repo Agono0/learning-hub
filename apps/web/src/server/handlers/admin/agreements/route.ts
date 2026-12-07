@@ -13,7 +13,7 @@ import {
   listMembers,
   memberIdForActor,
   setWorkspaceSetting,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
 import {
   AGREEMENT_LATEST_VERSION,
   AGREEMENT_VERSIONS,
@@ -24,6 +24,7 @@ import {
 import { workspaceNameOf } from '@/server/admin-console'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -74,6 +75,8 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   // Accepting writes the workspace setting, which is a settings.workspace act, not a read.
   requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // Agreeing the workspace's terms is a change to the workspace itself: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
 
   const memberId = memberIdForActor(body.workspaceId, principal.actorId)
   if (!memberId)

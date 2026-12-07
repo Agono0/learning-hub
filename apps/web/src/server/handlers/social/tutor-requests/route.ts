@@ -4,7 +4,12 @@
  * instead of reading as a refusal, and there is no price, rating or score anywhere.
  */
 import { z } from 'zod'
-import { answerRequest, askForTutor, learnerDeclineTimes, requestsFor } from '@learning-hub/db'
+import {
+  answerRequest,
+  askForTutor,
+  learnerDeclineTimes,
+  requestsFor,
+} from '@learning-hub/db/repos/tutor-requests'
 import { DECLINE_REASONS, suggestsCourseMaterial } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

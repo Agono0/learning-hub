@@ -10,7 +10,7 @@ import { TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface CheckView {
   completedAt: number
@@ -40,13 +40,7 @@ export function checkStateKey(state: 'done' | 'expired' | 'missing'): string {
   return 'l9.safety.checkMissing'
 }
 
-export function SafeguardingPanel({
-  alias,
-  locale: requestedLocale,
-}: {
-  alias: string
-  locale?: string
-}) {
+export function SafeguardingPanel({ locale: requestedLocale }: { locale?: string }) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [view, setView] = useState<SafetyView | null>(null)
@@ -65,7 +59,7 @@ export function SafeguardingPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')
@@ -114,7 +108,7 @@ export function SafeguardingPanel({
                 return (
                   <li
                     key={check}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
                     data-testid="safety-check"
                   >
                     <span>{t.t(`l9.safety.check.${check}`)}</span>
@@ -161,7 +155,7 @@ export function SafeguardingPanel({
                 <input
                   value={sessionId}
                   onChange={(e) => setSessionId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -170,11 +164,11 @@ export function SafeguardingPanel({
                 <input
                   value={other}
                   onChange={(e) => setOther(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-faint">
+              <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={includeText}
@@ -211,7 +205,7 @@ export function SafeguardingPanel({
                 {view.links.map((l) => (
                   <li
                     key={l.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2 text-sm backdrop-blur"
                     data-testid="guardian-link"
                   >
                     <span className="truncate">{l.id}</span>

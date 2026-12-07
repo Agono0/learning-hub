@@ -27,25 +27,11 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  CANONICAL_ATTRIBUTE_CATALOG,
-  CANONICAL_PPRIM_CATALOG,
-  calculateConceptualChangeReadiness,
-  calculateOntologicalDiscrepancyGap,
-  detectSyntheticCompromiseRisk,
-  generateFSRSConceptualShiftCards,
-  OntologicalBranchSchema,
-  OntologicalDiagnosisResultSchema,
-  PosnerConditionsSchema,
-  ProcessAttributeCategorySchema,
-  ProcessAttributeSchema,
-  type ConceptualMisconceptionScenario,
-  type MentalModelStage,
-  type OntologicalDiagnosisResult,
-} from '@learning-hub/core/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, CANONICAL_ATTRIBUTE_CATALOG, CANONICAL_PPRIM_CATALOG, calculateConceptualChangeReadiness, type ConceptualMisconceptionScenario, type MentalModelStage, type OntologicalDiagnosisResult } from '@learning-hub/core/conceptual-change'
+
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { OntologicalBranchSchema, OntologicalDiagnosisResultSchema, PosnerConditionsSchema, ProcessAttributeCategorySchema, ProcessAttributeSchema, calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -106,7 +92,7 @@ function neutralDiagnosis(scenario: ConceptualMisconceptionScenario): Ontologica
  * catalog (static content).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -121,7 +107,7 @@ export const GET = withRoute(async (req: Request) => {
  * (FSRS-6 conceptual-shift flashcards for a scenario).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postConceptualChangeBodySchema)
 
   if (body.action === 'diagnose') {

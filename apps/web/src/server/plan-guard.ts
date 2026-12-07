@@ -18,14 +18,11 @@
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
 import { isPubliclyVisible } from '@learning-hub/core/forms'
-import {
-  listFormsByWorkspace,
-  listLivePublishedPages,
-  resolveWorkspaceEntitlements,
-  setLevelMeter,
-  sitesRepo,
-  workspaceStorageBytes,
-} from '@learning-hub/db'
+import { listFormsByWorkspace } from '@learning-hub/db/repos/forms'
+import { resolveWorkspaceEntitlements, setLevelMeter } from '@learning-hub/db/repos/plans-usage'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
+import { workspaceStorageBytes } from '@learning-hub/db/repos/storage-usage'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { ApiError } from '@/lib/api'
 import { currentCycleByLimit } from '@/server/usage-readings'
 
@@ -86,20 +83,34 @@ export function guardHostedWrite(input: HostedWriteCheck): void {
  * - a live site costs its live page count, with a floor of one, because a live site with no pages is
  *   still a hosted address;
  * - a page that is both published alone and inside a live site is one hosted page and is counted
- *   once, which is why the ids are unioned rather than the counts added.
+ *   once, which is why the ids are unioned rather than the counts added;
+ * - a site whose include list is about to change is counted by the list it will have when the caller
+ *   says so, so the route that sets that list measures the level its own write creates.
  *
  * Everything this counts is guarded by a route and everything guarded is counted here, so the number
  * the usage screen shows and the number a refusal is measured against are the same number. Forms
  * join this count when their publish route is guarded.
  */
-export function publishedPageLevel(workspaceId: string, now: number): number {
+export function publishedPageLevel(
+  workspaceId: string,
+  now: number,
+  /**
+   * The site whose include list this call should count as it will be after the write. The route that
+   * sets the list passes the ids it is about to set, because that write raises the level and the
+   * guard has to measure the level it creates, not the one it replaces.
+   */
+  prospective?: { siteId: string; pageIds: readonly string[] },
+): number {
   const hosted = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
   const liveSites = sitesRepo
     .listSites(workspaceId)
     .filter((site) => site.publishedAt !== null && site.unpublishedAt === null)
   let floor = 0
   for (const site of liveSites) {
-    const ids = sitesRepo.sitePageIds(site.id)
+    const ids =
+      prospective && prospective.siteId === site.id
+        ? prospective.pageIds
+        : sitesRepo.sitePageIds(site.id)
     if (ids.length === 0) floor += 1
     for (const id of ids) hosted.add(id)
   }

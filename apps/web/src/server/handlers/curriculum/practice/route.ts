@@ -12,7 +12,9 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
-import { cards, executeReview, lessonIdForCard, recordLessonAttempt } from '@learning-hub/db'
+import { lessonIdForCard, recordLessonAttempt } from '@learning-hub/db/repos/learning'
+import { executeReview } from '@learning-hub/db/review-service'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { restoreAnswer } from '@/server/exam-public'
@@ -28,7 +30,7 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, practiceSchema)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise

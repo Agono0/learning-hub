@@ -14,20 +14,16 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  DND_PRESETS,
-  canSnooze,
-  detectDeviceZone,
-  type DndPreset,
-  type NotificationChannelId,
-} from '@learning-hub/core'
+import { DND_PRESETS, type DndPreset, type NotificationChannelId } from '@learning-hub/core/notification-center'
+import { canSnooze } from '@learning-hub/core/notification-center/gate'
+import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface Snooze {
   id: number
@@ -84,7 +80,7 @@ export function SnoozeButtons({
           disabled={snooze.isPending}
           onClick={() => snooze.mutate(p)}
         >
-          {t(`notifications.snooze.${p}`)}
+          {t(`notifications.snooze.${p}`, p === '3h' ? { hours: 3 } : undefined)}
         </Button>
       ))}
       {msg ? (

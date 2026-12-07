@@ -69,15 +69,58 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [creating, loadPages])
   // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
   // shipped for each one, so the dialog only has to show it.
+  // `run` returns its request so the dialog can stay open until the answer lands (#2794): closing
+  // on the click made a refused delete look exactly like a done one, and the rejection went nowhere.
   const [confirm, setConfirm] = useState<{
     title: string
     description: string
     label: string
-    run: () => void
+    fail: string
+    run: () => Promise<unknown>
   } | null>(null)
+  const [confirmPending, setConfirmPending] = useState(false)
+  const [confirmError, setConfirmError] = useState<string | null>(null)
+  // Every ask starts from the question, never from the previous action's failure.
+  const askConfirm = (next: NonNullable<typeof confirm>) => {
+    setConfirmError(null)
+    setConfirm(next)
+  }
+  // Failures raised inside the publish sheet are drawn in the sheet. The list-level banner sits on
+  // the page behind an inert, open sheet, so nobody ever read it (#2794).
+  const [sheetError, setSheetError] = useState<string | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
+  /**
+   * The action whose request is in flight. A second tap while one is running sends a second
+   * request, and on this page that is not cosmetic: a second rotate replaces the public id the
+   * first one had just made valid. Every async control is disabled until the request settles
+   * (#6027).
+   */
+  const [pending, setPending] = useState<string | null>(null)
+  /**
+   * Which action failed and why. One boolean for fourteen failures said "something did not land"
+   * and left the reader to guess which of a dozen controls to retry (#6028); the label names the
+   * action and `writeFailureText` says what happened to it.
+   */
+  const [failure, setFailure] = useState<{ label: string; err: unknown } | null>(null)
+  const fail = useCallback((label: string, err: unknown) => setFailure({ label, err }), [])
+  const busy = pending !== null
+  const run = useCallback(
+    async (id: string, action: () => Promise<unknown>) => {
+      if (pending !== null) return
+      setFailure(null)
+      setPending(id)
+      try {
+        await action()
+      } finally {
+        setPending(null)
+      }
+    },
+    [pending],
+  )
   const [editorsText, setEditorsText] = useState('')
+  const [copied, setCopied] = useState(false)
 
   const load = useCallback(() => {
     setError(false)
@@ -93,21 +136,34 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }
 
   const create = async () => {
-    const site = await sitesApi.create({ workspaceId, rootPageId: rootPageId.trim(), title })
-    setCreating(false)
-    setRootPageId('')
-    setTitle('')
-    refresh(site)
+    setCreateError(null)
+    try {
+      const site = await sitesApi.create({ workspaceId, rootPageId: rootPageId.trim(), title })
+      setCreating(false)
+      setRootPageId('')
+      setTitle('')
+      refresh(site)
+    } catch {
+      // The sheet keeps the fields the reader typed, and says the create did not run.
+      setCreateError(t('l7.sites.create.failed'))
+    }
   }
 
   // With no sites, the empty state carries the one action that adds the first site (#2268), so the
   // top-right button is not repeated above it. Loading and failed reads keep the top-right button.
   const isEmpty = list !== null && list.length === 0
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-empty-page={isEmpty ? '' : undefined}>
       {!isEmpty && (
         <div className="flex justify-end">
-          <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
+          <Button
+            onClick={() => {
+              setCreateError(null)
+              setCreating(true)
+            }}
+          >
+            {t('l7.sites.new')}
+          </Button>
         </div>
       )}
       {error && (
@@ -117,10 +173,19 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           </div>
         </Callout>
       )}
+      {failure && (
+        <Callout tone="danger" title={t(failure.label)}>
+          <p className="mt-1 text-sm">{writeFailureText(failure.err, 'failure.what.change')}</p>
+        </Callout>
+      )}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
       {isEmpty && (
         <EmptyState
           title={t('l7.sites.empty.title')}
+          // With the background scatter gone the page is only this panel, so the panel takes a
+          // share of the viewport and centres its content instead of leaving the rest of the
+          // screen blank under a thin band.
+          className="min-h-[min(58vh,460px)] justify-center"
           action={<Button onClick={() => setCreating(true)}>{t('l7.sites.empty.add')}</Button>}
         >
           {t('l7.sites.empty.body')}
@@ -132,7 +197,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-xl border border-subtle p-3 text-start"
-              onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
+              onClick={() => sitesApi.detail(site.id).then(refresh, (err) => fail('l7.sites.list.failed', err))}
             >
               <span className="space-y-1">
                 <span dir="auto" className="block font-medium">
@@ -140,7 +205,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </span>
                 <span className="block text-xs text-tertiary">
                   {site.publicId ? `/s/${site.publicId}` : t('l7.sites.notPublished')} ·{' '}
-                  {site.pageCount} {t('l7.sites.pages.label')}
+                  {t('l7.sites.pages.count', { count: site.pageCount })}
                 </span>
               </span>
               <Badge>{t(`l7.sites.mode.${site.mode}`)}</Badge>
@@ -155,7 +220,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         title={t('l7.sites.new')}
         footer={
           <Button
-            onClick={create}
+            onClick={() => void create()}
             disabled={rootPageId.trim().length === 0 || title.trim().length === 0}
           >
             {t('l7.common.create')}
@@ -163,6 +228,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         }
       >
         <div className="space-y-3">
+          {createError && (
+            <Callout tone="danger" title={t('l7.sites.sheet.failed')}>
+              {createError}
+            </Callout>
+          )}
           <TextField
             label={t('l7.sites.title.label')}
             value={title}
@@ -197,6 +267,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         onClose={() => {
           setOpen(null)
           setWaiting(null)
+          setSheetError(null)
         }}
         title={open?.title ?? ''}
         footer={
@@ -204,15 +275,21 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <div className="flex flex-wrap gap-2">
               {open.publicId === null ? (
                 <Button
+                  disabled={busy}
                   onClick={() => {
                     setWaiting(null)
-                    sitesApi.publish(open.id).then(
-                      (r) => refresh(r.site),
-                      (err: unknown) => {
-                        const pages = waitingPages(err)
-                        if (pages) setWaiting(pages)
-                        else setError(true)
-                      },
+                    void run('publish', () =>
+                      sitesApi.publish(open.id).then(
+                        (r) => refresh(r.site),
+                        (err: unknown) => {
+                          const pages = waitingPages(err)
+                          if (pages) setWaiting(pages)
+                          else {
+                            fail('l7.sites.publish', err)
+                            setSheetError(t('l7.sites.action.failed'))
+                          }
+                        },
+                      ),
                     )
                   }}
                 >
@@ -220,16 +297,32 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </Button>
               ) : (
                 <>
-                  <Button onClick={() => navigator.clipboard?.writeText(`/s/${open.publicId}`)}>
-                    {t('l7.sites.link.copy')}
+                  <Button
+                    onClick={() => {
+                      // #2794: this copied `/s/<id>`, a path, so a reader who pasted it into a
+                      // message sent something that resolves nowhere for the recipient, and nothing
+                      // said the copy happened. Copy the absolute address and say so.
+                      const written = navigator.clipboard?.writeText(
+                        `${window.location.origin}/s/${open.publicId}`,
+                      )
+                      if (!written) return
+                      void written.then(() => {
+                        setCopied(true)
+                        window.setTimeout(() => setCopied(false), 2000)
+                      })
+                    }}
+                  >
+                    {t(copied ? 'l7.common.copied' : 'l7.sites.link.copy')}
                   </Button>
                   <Button
                     onClick={() =>
-                      setConfirm({
+                      askConfirm({
                         title: t('l7.sites.rotate'),
                         description: t('l7.sites.rotate.warn'),
                         label: t('l7.sites.rotate'),
-                        run: () => void sitesApi.rotate(open.id).then((r) => refresh(r.site)),
+                        fail: t('l7.sites.rotate.failed'),
+                        run: () =>
+                          run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
                       })
                     }
                   >
@@ -237,11 +330,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   </Button>
                   <Button
                     onClick={() =>
-                      setConfirm({
+                      askConfirm({
                         title: t('l7.sites.unpublish'),
                         description: t('l7.sites.unpublish.confirm'),
                         label: t('l7.sites.unpublish'),
-                        run: () => void sitesApi.unpublish(open.id).then(refresh),
+                        fail: t('l7.sites.unpublish.failed'),
+                        run: () => run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
                       })
                     }
                   >
@@ -255,6 +349,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       >
         {open && (
           <MotionSurface id="sites.publish-sheet" className="space-y-4">
+            {sheetError && (
+              <Callout tone="danger" title={t('l7.sites.sheet.failed')}>
+                {sheetError}
+              </Callout>
+            )}
             {open.publicId && <p className="text-xs text-tertiary">/s/{open.publicId}</p>}
             {waiting && waiting.length > 0 && (
               <Callout tone="warning" title={t('l7.sites.waiting.title')}>
@@ -282,7 +381,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   return
                 }
                 setPendingView(false)
-                sitesApi.update(open.id, { mode: next }).then(refresh, () => setError(true))
+                void run('mode', () =>
+                  sitesApi.update(open.id, { mode: next }).then(refresh, (err) => {
+                    fail('l7.sites.mode.label', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  }),
+                )
               }}
             >
               <option value="view">{t('l7.sites.mode.view')}</option>
@@ -294,10 +398,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 <p>{t('l7.sites.mode.switch.warn')}</p>
                 <div className="mt-2 flex gap-2">
                   <Button
+                    disabled={busy}
                     onClick={() =>
-                      sitesApi
-                        .update(open.id, { mode: 'view', confirmSwitchToView: true })
-                        .then(refresh, () => setError(true))
+                      void run('mode', () =>
+                        sitesApi
+                          .update(open.id, { mode: 'view', confirmSwitchToView: true })
+                          .then(refresh, (err) => {
+                            fail('l7.sites.mode.label', err)
+                            setSheetError(t('l7.sites.action.failed'))
+                          }),
+                      )
                     }
                   >
                     {t('l7.sites.mode.switch.confirm')}
@@ -321,15 +431,21 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 {t('l7.sites.editors.current')}: {open.editors.join(', ') || '—'}
               </p>
               <Button
+                disabled={busy}
                 onClick={() =>
-                  sitesApi
-                    .update(open.id, {
-                      editors: editorsText
-                        .split(',')
-                        .map((id) => id.trim())
-                        .filter((id) => id.length > 0),
-                    })
-                    .then(refresh, () => setError(true))
+                  void run('editors', () =>
+                    sitesApi
+                      .update(open.id, {
+                        editors: editorsText
+                          .split(',')
+                          .map((id) => id.trim())
+                          .filter((id) => id.length > 0),
+                      })
+                      .then(refresh, (err) => {
+                        fail('l7.sites.editors.save', err)
+                        setSheetError(t('l7.sites.action.failed'))
+                      }),
+                  )
                 }
               >
                 {t('l7.sites.editors.save')}
@@ -339,14 +455,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               label={t('l7.sites.index.label')}
               description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
               checked={open.indexable}
-              onChange={(next) => sitesApi.update(open.id, { indexable: next }).then(refresh)}
+              onChange={(next) =>
+                sitesApi
+                  .update(open.id, { indexable: next })
+                  .then(refresh, () => setSheetError(t('l7.sites.action.failed')))
+              }
             />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.pages.label')}</h3>
               <p className="text-xs text-tertiary">{t('l7.sites.pages.hint')}</p>
               {open.newPages > 0 && (
                 <p className="text-xs text-secondary">
-                  {open.newPages} {t('l7.sites.pages.new')}
+                  {t('l7.sites.pages.newCount', { count: open.newPages })}
                 </p>
               )}
               <p className="text-xs text-tertiary">{t('l7.sites.tree.hint')}</p>
@@ -375,26 +495,35 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               : undefined
                         }
                         checked={row.included}
-                        disabled={isRoot || row.coveredByAncestor}
+                        disabled={busy || isRoot || row.coveredByAncestor}
                         onChange={(next) =>
                           sitesApi
                             .setPages(
                               open.id,
                               ticksWith(open, row.pageId, next, row.includeChildren),
                             )
-                            .then(refresh, () => setError(true))
+                            .then(refresh, (err) => {
+                              fail('l7.sites.tree.subpages', err)
+                              setSheetError(t('l7.sites.action.failed'))
+                            })
                         }
                       />
                       {row.included && !isRoot && !row.coveredByAncestor && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .setPages(
-                                open.id,
-                                ticksWith(open, row.pageId, true, !row.includeChildren),
-                              )
-                              .then(refresh, () => setError(true))
+                            void run('subpages', () =>
+                              sitesApi
+                                .setPages(
+                                  open.id,
+                                  ticksWith(open, row.pageId, true, !row.includeChildren),
+                                )
+                                .then(refresh, (err) => {
+                                  fail('l7.sites.tree.subpages', err)
+                                  setSheetError(t('l7.sites.action.failed'))
+                                }),
+                            )
                           }
                         >
                           {t(
@@ -407,11 +536,17 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       {row.included && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .verify(open.id, row.pageId)
-                              .then(() => sitesApi.detail(open.id).then(refresh))
-                              .catch(() => setError(true))
+                            void run('verify', () =>
+                              sitesApi
+                                .verify(open.id, row.pageId)
+                                .then(() => sitesApi.detail(open.id).then(refresh))
+                                .catch((err) => {
+                                  fail('l7.sites.verify', err)
+                                  setSheetError(t('l7.sites.action.failed'))
+                                }),
+                            )
                           }
                         >
                           {t('l7.sites.verify')}
@@ -429,31 +564,64 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 sitesApi
                   .verify(open.id, pageId)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => {
+                    fail('l7.sites.verify', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  })
               }
               onSetInterval={(pageId, days) =>
                 sitesApi
                   .setReviewInterval(open.id, pageId, days)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => {
+                    fail('l7.sites.verify', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  })
               }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
-            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
+            <DatabasesSection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
+            <ThirdPartySection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
+            <AssetsSection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
             <Button
               variant="danger"
               onClick={() =>
-                setConfirm({
+                askConfirm({
                   title: t('l7.sites.delete.title'),
                   description: t('l7.sites.delete.body'),
                   label: t('l7.common.delete'),
+                  fail: t('l7.sites.delete.failed'),
                   run: () =>
-                    void sitesApi.remove(open.id).then(() => {
-                      setOpen(null)
-                      load()
-                    }),
+                    run('delete', () =>
+                      sitesApi.remove(open.id).then(() => {
+                        setOpen(null)
+                        load()
+                      }),
+                    ),
                 })
               }
             >
@@ -467,16 +635,35 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       <ConfirmDialog
         open={confirm !== null}
         title={confirm?.title ?? ''}
-        description={confirm?.description ?? ''}
+        // A failure replaces the question with what happened, in the dialog the reader is on.
+        description={confirmError ?? confirm?.description ?? ''}
         confirmLabel={confirm?.label ?? ''}
         cancelLabel={t('l7.common.cancel')}
         destructive
+        pending={confirmPending}
         onConfirm={() => {
-          const run = confirm?.run
-          setConfirm(null)
-          run?.()
+          const current = confirm
+          if (!current) return
+          setConfirmPending(true)
+          setConfirmError(null)
+          current.run().then(
+            () => {
+              setConfirmPending(false)
+              setConfirm(null)
+            },
+            () => {
+              // The dialog stays open on the failure, so the sentence lands where the reader is
+              // looking and the sheet behind it keeps the site it was acting on.
+              setConfirmPending(false)
+              setConfirmError(current.fail)
+            },
+          )
         }}
-        onCancel={() => setConfirm(null)}
+        onCancel={() => {
+          if (confirmPending) return
+          setConfirm(null)
+          setConfirmError(null)
+        }}
       />
     </div>
   )
@@ -707,11 +894,15 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
         }}
         onCancel={() => setConfirmRemove(null)}
       />
-      <input
-        type="file"
-        className="text-xs text-secondary"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      />
+      {/* #2794: the file input had no label, so a screen reader announced an unnamed control. */}
+      <label className="text-xs text-secondary">
+        {t('l7.sites.assets.add')}
+        <input
+          type="file"
+          className="mt-1 block text-xs text-secondary"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </label>
       <TextField
         label={t('l7.sites.assets.licence')}
         hint={t('l7.sites.assets.licence.hint')}

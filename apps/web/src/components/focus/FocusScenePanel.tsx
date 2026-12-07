@@ -94,6 +94,8 @@ export function FocusScenePanel({
   // One second of the panel's own, only while something moves: the dimming restore
   // window after a touch, or a session that needs its elapsed minutes recomputed.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void tick
     if (lastTouch.current === null && session === null) return
     const id = window.setInterval(() => setTick((n) => n + 1), 1000)
     return () => window.clearInterval(id)
@@ -193,7 +195,7 @@ export function FocusScenePanel({
         style={{ backgroundColor: SCENE_BG, opacity: Math.max(0.25, scene.brightness) }}
       >
         {scene.clock.text === null ? (
-          <p className="px-4 text-center text-xs text-slate-300">
+          <p className="px-4 text-center text-xs text-tertiary dark:text-slate-300">
             {mounted ? t('c4.scene.clock.none') : ''}
           </p>
         ) : (
@@ -270,7 +272,7 @@ export function FocusScenePanel({
               {t(`c4.scene.dim.${rate}`)}
             </button>
           ))}
-          <label className="ms-1 flex items-center gap-1.5 text-xs text-tertiary">
+          <label className="ms-1 flex items-center gap-1.5 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={pinned}
@@ -281,7 +283,7 @@ export function FocusScenePanel({
         </div>
         <p className="text-11 text-tertiary">
           {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
-          {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
+          {t('c4.scene.dim.restored', { seconds: RESTORE_SECONDS })}
         </p>
       </div>
 
@@ -363,12 +365,12 @@ export function FocusScenePanel({
                   onClick={() => addExtension(minutes)}
                   className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs text-secondary dark:border-(--hub-border)"
                 >
-                  {t('c4.scene.extend.minutes', { minutes: formatAppNumber(minutes) })}
+                  {t('c4.scene.extend.minutes', { minutes: minutes })}
                 </button>
               ))}
             </div>
             <p className="text-11 text-tertiary">
-              {t('c4.scene.extend.planned', { minutes: formatAppNumber(plannedMinutes) })}
+              {t('c4.scene.extend.planned', { minutes: plannedMinutes })}
             </p>
             {extensions.length > 0 && (
               <p className="text-11 text-tertiary">
@@ -377,8 +379,8 @@ export function FocusScenePanel({
             )}
             <p className="text-11 text-tertiary">
               {t('c4.scene.extend.max', {
-                count: formatAppNumber(MAX_EXTENSIONS),
-                minutes: formatAppNumber(MAX_TOTAL_MINUTES),
+                count: MAX_EXTENSIONS,
+                minutes: MAX_TOTAL_MINUTES,
               })}
             </p>
             {refusal !== null && (
@@ -401,7 +403,7 @@ export function FocusScenePanel({
               <li key={slice.day}>
                 {t('c4.scene.daySplit.line', {
                   day: slice.day,
-                  minutes: formatAppNumber(slice.minutes),
+                  minutes: slice.minutes,
                 })}
               </li>
             ))}
@@ -453,7 +455,7 @@ export function FocusDayTotals({
             <li key={day} className="flex items-center justify-between gap-3">
               <span>{day}</span>
               <span className="tabular-nums">
-                {t('c4.scene.dayTotals.row', { minutes: formatAppNumber(minutes) })}
+                {t('c4.scene.dayTotals.row', { minutes: minutes })}
               </span>
             </li>
           ))}

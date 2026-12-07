@@ -8,16 +8,29 @@
  * may not open all answer the same not-found body, so a probe learns nothing from the difference;
  * a path that was renamed answers its stored redirect instead.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import {
-  buildNavMenu,
-  pageDocCount,
-  searchEnabled,
-  siteCsp,
-  siteMeta,
-} from '@learning-hub/core/sites'
+import './public-site-lane-catalogs'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
+import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
+import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
+
+/** The same neutral shape the other public readers answer with, for a caller that reads too fast. */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    {
+      status: 429,
+      headers: {
+        'referrer-policy': 'no-referrer',
+        'cache-control': 'no-store',
+        'x-robots-tag': 'noindex, nofollow',
+        'retry-after': '60',
+      },
+    },
+  )
+}
 
 function publicHeaders(
   indexable: boolean,
@@ -40,6 +53,8 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const path = url.searchParams.get('path')
   const now = Date.now()
+  // A read is counted before the address is looked up, so a wrong guess costs the same as a hit.
+  if (!allowRead(clientKey(clientAddress(req)), now)) return throttled()
   // The visitor's language is a query, never a redirect: a page with no
   // counterpart in that language is served as it is and says it fell back.
   const language = url.searchParams.get('lang')
@@ -61,11 +76,12 @@ export const GET = withRoute(async (req: Request) => {
   })
   // Rule 9: the box is offered only when the site is big enough to have an index worth using.
   const row = sitesRepo.siteByPublicId(publicId)
-  // The box and the answer have to agree: the index is refreshed here too, so a page added or
-  // removed since the last publish changes whether search is offered, not only what it returns.
-  if (row) siteNavRepo.ensureSearchIndexFresh(row.id, Date.now())
+  // The read only reads the index. Publishing writes it, and the search answer refreshes it, so a
+  // page view no longer rewrites the index every time it is loaded.
   const search = {
-    enabled: row !== null && searchEnabled(pageDocCount(siteNavRepo.listSearchDocs(row.id))),
+    // Rule 9's question is a count, so it is asked as one: `listSearchDocs` reads every document's
+    // body, and this answer goes to an anonymous visitor on every view (#2391).
+    enabled: row !== null && searchEnabled(siteNavRepo.countSearchPageDocs(row.id)),
   }
   return Response.json(
     { site, meta, search },

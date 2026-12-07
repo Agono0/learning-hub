@@ -5,7 +5,7 @@
  * DIA-708: a debate previously had no export and no shareable record.
  */
 import { z } from 'zod'
-import { getDialecticDebate } from '@learning-hub/db'
+import { getDialecticDebate } from '@learning-hub/db/repos/dialectic'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -14,7 +14,7 @@ const exportQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = readQuery(req, exportQuerySchema)
   const debate = getDialecticDebate(id)
   if (!debate) throw new ApiError(404, 'Debate not found')

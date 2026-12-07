@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/v1/telemetry/crash':
+    'PUBLIC_BY_DESIGN: a crash report is sent by the app that just crashed, before or without any session - the page may never have had one, and the report is the only thing that outlives it. The route reads no session, answers 204 to every request, forwards nothing but the payload the client already redacted, and is rate-limited per address. It answers no workspace or learner data.',
   'api/platform/manifest':
     'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
@@ -58,14 +60,16 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/capture/mail/inbound':
     'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the provider shared secret, compared in constant time (the per-address header only repeats the local part of the recipient and adds no credential), and a refusal is a code with no content',
+  'capture/share-target':
+    'PUBLIC_BY_DESIGN: the installed app shares into this route from the operating system, which posts multipart and cannot attach an Authorization header, and the app may be signed out at the moment of the share. It reads no session and answers no workspace or learner data: it writes only into a bounded temp handoff store and returns a redirect. The handoff id it mints is bound to a random owner cookie the response sets, and GET and DELETE refuse an id presented without it, so an id alone is not a capability',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/start':
     'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
-  'api/forms/draft/[token]':
-    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet',
+  'api/forms/draft':
+    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet. The token travels in the request body, never in the URL, so it cannot reach an access log or a referrer header',
   'api/forms/submission/[token]':
     'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
   'api/forms/submission/[token]/deletion-request':
@@ -111,7 +115,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':
-    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client. It never requires a principal. It does read a session when one is sent, for one question only - does this reader hold a seat in the publishing workspace - and only to answer a read: a member is served the page, a reader with no seat is served only when the workspace allows guest sessions and otherwise gets that same neutral 404. Nothing on this route writes or changes state.',
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client. It never requires a principal. It does read a session when one is sent, for one question only - does this reader hold a seat in the publishing workspace - and only to answer a read: a member is served the page, a reader with no seat is served only when the workspace allows guest sessions and otherwise gets that same neutral 404. It is not read-only: each read sweeps expired publications and rewrites the published-pages level meter for the workspaces they belonged to, and a read of one page past its date rewrites that meter too. Nothing else on this route writes.',
   'api/public/pages/[token]/report':
     'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
   'api/invites/[token]':
@@ -133,6 +137,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/preferences':
+    'own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person\'s preferences',
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
@@ -143,6 +149,14 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
+  'api/scenes':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/[id]':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/order':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/slots':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
   'api/admin/members/import':
     'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
   'api/admin/members/import/commit':
@@ -165,6 +179,8 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409',
   'api/nearby/preview':
     "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device's own sync state",
+  'api/review/practice':
+    'per-capability: the handler calls requirePrincipal with content.read before it reads the card, which refuses a caller with no principal (401) and a principal that does not hold content.read (403 capability_missing); the answer is one card, read-only, and a key reaches it only through a page, row, deck, form or event scope',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

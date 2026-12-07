@@ -6,11 +6,12 @@
  * the controls in the order the panel lists them.
  */
 import React, { useRef } from 'react'
-import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core/settings/registry'
 import { buildQuickAccess, nextQuickIndex } from '@learning-hub/core/discover/quick'
 import { RegistryRow } from './RegistryRow'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function QuickAccessPanel() {
   const { t } = useAppTranslator()
@@ -36,7 +37,12 @@ export function QuickAccessPanel() {
   }
 
   return (
-    <section aria-labelledby="quick-access-title" className="panel space-y-3" data-quick-access>
+    <GlassPanel
+      as="section"
+      aria-labelledby="quick-access-title" data-quick-access
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <h2 id="quick-access-title" className="text-base font-semibold">
         {t('s6a.quick.title')}
       </h2>
@@ -48,6 +54,6 @@ export function QuickAccessPanel() {
           </div>
         ))}
       </div>
-    </section>
+    </GlassPanel>
   )
 }

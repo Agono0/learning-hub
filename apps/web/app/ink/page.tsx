@@ -71,6 +71,9 @@ export default function InkPage() {
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [padKey, setPadKey] = useState(0)
+  /** What the last clear removed, so the person can take it back. */
+  const lastCleared = useRef<InkStroke[] | null>(null)
+  const [cleared, setCleared] = useState(false)
   const latest = useRef<InkStroke[]>([])
   /** id -> JSON of the payload the server has. */
   const server = useRef<Map<string, string>>(new Map())
@@ -244,10 +247,29 @@ export default function InkPage() {
   }
 
   const clearAll = () => {
+    lastCleared.current = latest.current
+    setCleared(latest.current.length > 0)
     latest.current = []
     setStrokes([])
     setPadKey((k) => k + 1)
     if (timer.current) clearTimeout(timer.current)
+    setSaveState('saving')
+    void flush()
+  }
+
+  /**
+   * Put the cleared strokes back. They merge with anything drawn since the clear rather than
+   * replacing it, and the save that already ran picks them up as appends on its next pass.
+   */
+  const undoClear = () => {
+    const back = lastCleared.current
+    if (!back) return
+    lastCleared.current = null
+    setCleared(false)
+    const merged = [...back, ...latest.current]
+    latest.current = merged
+    setStrokes(merged)
+    setPadKey((k) => k + 1)
     setSaveState('saving')
     void flush()
   }
@@ -277,6 +299,14 @@ export default function InkPage() {
         }
       />
       {error && <Callout tone="warning">{error}</Callout>}
+      {cleared && (
+        <Callout tone="info">
+          <span className="mr-2">{t('l6.ink.cleared')}</span>
+          <Button variant="secondary" onClick={undoClear}>
+            {t('l6.ink.undoClear')}
+          </Button>
+        </Callout>
+      )}
       {strokes && presets ? (
         <VectorInkPad
           key={padKey}

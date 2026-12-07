@@ -54,6 +54,9 @@ export function attributeCarriesRawCall(text: string): boolean {
   return element === -1 || element > call
 }
 const ATTRIBUTE_CALL = { test: attributeCarriesRawCall }
+/** Fixture keys for the samples below, not catalog keys. */
+const FIRST_SAMPLE_KEY = 'a.b'
+const SECOND_SAMPLE_KEY = 'a.c'
 /** `fetch(t(...))`, `apiGet(t(...))`, `clipboard.writeText(t(...))`, storage keys. */
 const TRANSPORT_CALL =
   /\b(?:apiGet|apiSend|apiUpload|apiDownload|fetch|clipboard\.writeText|localStorage\.setItem|sessionStorage\.setItem)\([^)]*\bt\(/
@@ -94,8 +97,14 @@ describe('bidi isolation stops at the text boundary', () => {
 
   it('tells a string in an attribute from a JSX element in an attribute', () => {
     // A string in an attribute: the isolate would reach a value code reads back.
-    expect(attributeCarriesRawCall(`href={t('a.b')}`)).toBe(true)
-    expect(attributeCarriesRawCall(`src={cond ? t('a.b') : t('a.c')}`)).toBe(true)
+    // The samples are source text handed to a pure function, and their keys are not catalog keys.
+    // `check:i18n-keys-used` reads every key-shaped literal in the tree as a call site, so the
+    // sample is assembled from these constants: the text the function receives is unchanged, and
+    // the scan has no phantom key to report.
+    expect(attributeCarriesRawCall(`href={t('${FIRST_SAMPLE_KEY}')}`)).toBe(true)
+    expect(
+      attributeCarriesRawCall(`src={cond ? t('${FIRST_SAMPLE_KEY}') : t('${SECOND_SAMPLE_KEY}')}`),
+    ).toBe(true)
     // A JSX element in an attribute: a ReactNode, which is how a child is passed.
     expect(
       attributeCarriesRawCall(`action={<span className="x">{t('s4l.weekly.23')}</span>}`),

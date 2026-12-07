@@ -1,8 +1,8 @@
 /** GET /api/automations/:id/runs?workspaceId=&limit= : recent runs with their step logs. */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'
 
 const querySchema = z.object({
@@ -12,6 +12,7 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.read')
   const { id } = await ctx.params
   const { workspaceId, limit } = readQuery(req, querySchema)
   const rule = automationsRepo.getRule(id)

@@ -19,9 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l11b_consistency } from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
-import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'failure-what': en_failure_what,
   'l11b-consistency': en_l11b_consistency,
 })

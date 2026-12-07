@@ -8,6 +8,9 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import type { SourceKind } from '@learning-hub/core/types'
+import type { HighlightTriage } from '@learning-hub/core/types'
+import type { ReadingReason } from '@learning-hub/core/reading/inbox'
 
 // ─── Reading pipeline ───────────────────────────────────────────────────────
 
@@ -105,10 +108,15 @@ export const sourceTrash = table(
     highlightCount: integer('highlight_count').notNull().default(0),
     deletedAt: text('deleted_at').notNull(),
     expiresAt: text('expires_at').notNull(),
+    // The workspace the source was in when it was trashed (migration 728). The snapshot keeps the
+    // same value inside its JSON, where it is unindexed and not guaranteed to be present; this is
+    // the column a listing filters on.
+    workspaceId: text('workspace_id').notNull().default('local'),
   },
   (t) => [
     index('source_trash_expires_idx').on(t.expiresAt),
     index('source_trash_source_idx').on(t.sourceId),
+    index('source_trash_workspace_idx').on(t.workspaceId),
   ],
 )
 export type SourceTrashRow = typeof sourceTrash.$inferSelect
@@ -275,3 +283,34 @@ export const readingPrefs = table('reading_prefs', {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
 })
+
+/**
+ * The reading inbox (spec 18/06 RWF-009, migration 720): what to read later, and why.
+ *
+ * One row per thing saved. `url` is the address as the person saved it and `urlKey` is its normalized
+ * form (CLP-007), which is what a duplicate is decided on; a row that points at a source carries
+ * `sourceId` instead. `reason` is one of the four fixed reasons or null, and `readAt` is set when the
+ * item is done rather than deleting it. `folder` keeps the bookmarks folder an import came from, for
+ * display only.
+ */
+export const readingQueue = table(
+  'reading_queue',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    title: text('title').notNull(),
+    url: text('url'),
+    urlKey: text('url_key'),
+    sourceId: integer('source_id'),
+    reason: text('reason').$type<ReadingReason | null>(),
+    folder: text('folder'),
+    addedAt: text('added_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    readAt: text('read_at'),
+    workspaceId: text('workspace_id').notNull().default('local'),
+  },
+  (t) => [
+    index('reading_queue_reason_idx').on(t.reason),
+    uniqueIndex('reading_queue_workspace_url_key_idx').on(t.workspaceId, t.urlKey),
+  ],
+)

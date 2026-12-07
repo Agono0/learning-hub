@@ -16,7 +16,10 @@ import { cx } from '@/ui/cx'
 import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { bucketCount, bucketSeconds } from '@learning-hub/core/telemetry'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import { trackEvent } from '@/lib/analytics'
+import Link from 'next/link'
 
 export interface QuickReviewWidgetProps {
   className?: string
@@ -76,6 +79,15 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
     staleTime: 60_000,
   })
 
+  const cards = q.data?.cards ?? []
+
+  /** When the first card in this queue was graded, so the session's length is its own span. */
+  const firstGradeAt = useRef<number | null>(null)
+  /** How many this queue has graded, and how big it is: the callback reads refs, not a stale render. */
+  const gradedCount = useRef(0)
+  const queueSize = useRef(0)
+  queueSize.current = cards.length
+
   const gradeMutation = useMutation({
     onError: (err) => reportWriteFailure(err, 'your review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
@@ -88,6 +100,20 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       }),
     onSuccess: (_data, input) => {
       setDone((d) => d + 1)
+      // The queue is what a session is here, so the event fires when its last card is graded, with
+      // a count and a duration band: the per-card detail already lives in the database. The refs
+      // are what make that reliable, because this callback outlives the render that made it.
+      const started = firstGradeAt.current ?? Date.now()
+      firstGradeAt.current = started
+      gradedCount.current += 1
+      if (gradedCount.current >= queueSize.current) {
+        void trackEvent('review.session.ended', '/dashboard', {
+          cards: bucketCount(gradedCount.current),
+          durationS: bucketSeconds(Math.round((Date.now() - started) / 1000)),
+        })
+        gradedCount.current = 0
+        firstGradeAt.current = null
+      }
       setRevealed(false)
       setGradedIds((prev) => new Set(prev).add(input.cardId))
       void qc.invalidateQueries({ queryKey: ['hud-quick-review'] })
@@ -101,7 +127,6 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
     },
   })
 
-  const cards = q.data?.cards ?? []
   const card = pickCurrent(cards, gradedIds)
   const progress = progressOf(cards, gradedIds)
   const cardId = card?.id
@@ -130,21 +155,27 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       {q.isLoading ? (
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {c('dash.quick.error', 'Could not load due cards.')}
         </p>
       ) : cards.length === 0 || !card ? (
-        <p className="text-xs text-tertiary dark:text-faint">
-          {done > 0
-            ? c(
-                'dash.quick.allDone',
-                'All done for this minute. Check back after your next session.',
-              )
-            : c(
-                'dash.quick.clear',
-                'Nothing due — the queue is clear. Check back after your next session.',
-              )}
-        </p>
+        <div className="space-y-2">
+          <p className="text-xs text-tertiary dark:text-faint">
+            {done > 0
+              ? c(
+                  'dash.quick.allDone',
+                  'All done for this minute. Check back after your next session.',
+                )
+              : c(
+                  'dash.quick.clear',
+                  'Nothing due — the queue is clear. Check back after your next session.',
+                )}
+          </p>
+          {/* The empty strip gives a next step, not only a status line. */}
+          <Link href="/decks" className="text-xs font-semibold underline underline-offset-2">
+            {c('dash.quick.addDeck', 'Add a deck or import cards to start reviewing.')}
+          </Link>
+        </div>
       ) : (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
@@ -195,7 +226,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                     timeMs: elapsedMs(shownAt.current, Date.now()),
                   })
                 }
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               >
                 <XCircle className="h-4 w-4" /> {c('dash.quick.missed', 'Missed')}
               </button>
@@ -208,7 +239,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                     timeMs: elapsedMs(shownAt.current, Date.now()),
                   })
                 }
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               >
                 <CheckCircle2 className="h-4 w-4" /> {c('dash.quick.recalled', 'Recalled')}
               </button>

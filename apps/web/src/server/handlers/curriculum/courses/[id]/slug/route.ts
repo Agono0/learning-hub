@@ -10,7 +10,9 @@
  * rather than an omission.
  */
 import { and, eq, ne } from 'drizzle-orm'
-import { getDb, courses, enrollments } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { enrollments } from '@learning-hub/db/schema/48-community-library-items-lane-l9-migration-15'
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -19,7 +21,7 @@ import { z } from 'zod'
 const bodySchema = z.object({ slug: z.string().min(1) })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'courses.staff' })
   const { id } = await ctx.params
   const courseId = Number(id)
   if (!Number.isInteger(courseId) || courseId <= 0)

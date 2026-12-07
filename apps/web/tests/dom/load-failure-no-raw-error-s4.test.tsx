@@ -10,6 +10,24 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import TriagePage from '../../app/triage/page'
+import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+
+// The screen names what failed with a catalog key (`what="failure.what.highlights"`) and the
+// sentence resolves through the catalog, so the DOM run needs the lane the key lives in: without
+// it the reader - and this test - get the key itself, which is what "Couldn't load
+// failure.what.highlights." looks like.
+vi.mock('@/lib/use-app-translator', async () => {
+  const merged = await import('@learning-hub/core/i18n/catalogs/en')
+  const lane = await import('@learning-hub/core/i18n/catalogs/lanes/failure-what')
+  const frame = await import('@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers')
+  const table: Record<string, string> = {
+    ...(merged.en as Record<string, string>),
+    ...frame.en,
+    ...lane.en,
+  }
+  const { createTranslator } = await import('@learning-hub/core/i18n')
+  return { useAppTranslator: () => createTranslator('en', { en: table }) }
+})
 
 const RAW = 'RAW-SERVER-FRAGMENT <html>502 upstream</html>'
 
@@ -27,7 +45,14 @@ describe('triage when the highlights request fails', () => {
       }),
     )
     const { container } = render(React.createElement(TriagePage))
-    await waitFor(() => expect(screen.getByText(/Couldn't load your highlights\./)).toBeTruthy())
+    // The words come from the catalog, not from this file: the screen passes the key, and the
+    // sentence a person reads is that key resolved. Asserting the typed English sentence would pass
+    // on a key no catalog defines, because `t()` hands back the key itself.
+    await waitFor(() =>
+      expect(
+        screen.getByText(`Couldn't load ${failureWhatEn['failure.what.highlights']}.`),
+      ).toBeTruthy(),
+    )
     expect(container.textContent).not.toContain('RAW-SERVER-FRAGMENT')
   })
 })

@@ -8,12 +8,27 @@
  *                      recipient, 409 when the template is already installed on this device
  *                      (the body names the existing copy), 400 for a malformed choice. Updates to
  *                      an existing copy id, and device copies synced without a recipient, skip
- *                      these checks (VTB-435, VTB-440).
+ *                      these checks (VTB-435, VTB-440). A new copy whose release needs a newer
+ *                      app answers 422 `update-the-app` (VTB-420). `contentMapping` is cut to the
+ *                      references the release declares.
  * DELETE `?id=`        removes the copy and its update history, 404 when it is gone.
  */
 import { z } from 'zod'
-import { listTemplateInstalls, removeTemplateInstall, saveTemplateInstall } from '@learning-hub/db'
-import { planInstall, type InstalledTemplate } from '@learning-hub/core/template-package'
+import {
+  listTemplateInstalls,
+  removeTemplateInstall,
+  saveTemplateInstall,
+} from '@learning-hub/db/repos/template-builder'
+import {
+  TEMPLATE_APP_VERSION,
+  checkInstallable,
+  computeNeeds,
+  currentAppOffer,
+  planInstall,
+  pruneMapping,
+  type InstalledTemplate,
+} from '@learning-hub/core/template-package'
+import { parseTemplateDocument } from '@learning-hub/core/template-doc'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -30,12 +45,12 @@ const REFUSAL_STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ installs: listTemplateInstalls() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const install = body.install as InstalledTemplate
   const existing = listTemplateInstalls()
@@ -63,12 +78,32 @@ export const POST = withRoute(async (req: Request) => {
     toSave = { ...install, recipient: { level: plan.level, licence: plan.licence } }
   }
 
+  // VTB-420: a copy the app cannot draw is refused with the update-the-app state, and a content
+  // mapping only keeps references the release names, so a stored copy cannot reach a deck the
+  // template never declared.
+  const parsedDoc = parseTemplateDocument(toSave?.doc)
+  if (parsedDoc.ok) {
+    const { needs } = computeNeeds(parsedDoc.doc)
+    if (isNewCopy) {
+      const fit = checkInstallable(needs, currentAppOffer(TEMPLATE_APP_VERSION))
+      if (!fit.ok)
+        throw new ApiError(
+          422,
+          'this template needs a newer app',
+          { missing: fit.missing },
+          fit.state,
+        )
+    }
+    if (toSave.contentMapping)
+      toSave = { ...toSave, contentMapping: pruneMapping(needs, toSave.contentMapping) }
+  }
+
   const record = saveTemplateInstall(body.id, toSave)
   return Response.json({ ok: true, install: record }, { status: isNewCopy ? 201 : 200 })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = readQuery(req, deleteSchema)
   if (!removeTemplateInstall(id)) throw new ApiError(404, 'installed copy not found')
   return Response.json({ ok: true })

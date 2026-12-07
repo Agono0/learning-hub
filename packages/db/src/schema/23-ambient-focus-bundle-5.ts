@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Ambient focus (bundle 5) ─────────────────────────────────────────────── */
 
 import { sqliteTable as table, index, integer, text } from 'drizzle-orm/sqlite-core'
+import type { Scene } from '@learning-hub/core/ambient/scene'
 
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 

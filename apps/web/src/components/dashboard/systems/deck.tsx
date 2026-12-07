@@ -21,6 +21,7 @@ import {
   widgetTitle,
 } from './blocks'
 import type { DashboardSystem, SystemRenderProps } from './types'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: SystemRenderProps) {
   const cp = useDashCopy()
@@ -36,25 +37,25 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
 
   return (
     <div>
-      <p className="-mt-1 mb-3 text-[13px] leading-relaxed text-secondary">
+      <p className="-mt-1 mb-3 text-13 leading-relaxed text-secondary">
         {c('dash.deck.lede', 'One thing at a time. Flip when you are done.')}
       </p>
 
       {active ? (
-        <div className="panel p-4">
+        <GlassPanel radius={18} className="p-4">
           <div className="flex items-center gap-2 text-ac-text">
             {active.icon}
-            <span className="text-[12px] font-medium">
+            <span className="text-12 font-medium">
               {activeId === pinned[0]
                 ? c('dash.deck.ready', 'Ready for you')
                 : c('dash.deck.also', 'Also waiting')}
             </span>
           </div>
-          <h2 className="mt-2.5 text-[21px] font-semibold leading-tight text-strong">
+          <h2 className="mt-2.5 text-21 font-semibold leading-tight text-strong">
             {active.title}
           </h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-secondary">{active.detail}</p>
-          <p className="mt-2.5 text-[11px] text-tertiary">{active.meta}</p>
+          <p className="mt-1.5 text-13 leading-relaxed text-secondary">{active.detail}</p>
+          <p className="mt-2.5 text-11 text-tertiary">{active.meta}</p>
           <div className="mt-3.5 flex items-center gap-2">
             <Link href={active.href} className="btn h-11 flex-1 text-sm">
               {active.cta}
@@ -64,17 +65,17 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
               <button
                 type="button"
                 onClick={() => setIndex((index + 1) % actions.length)}
-                className="btn-ghost h-11 rounded-xl border border-(--hub-border) px-3 text-sm"
+                className="btn-ghost h-11 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm"
               >
                 {c('dash.deck.notNow', 'Not now')}
               </button>
             )}
           </div>
-        </div>
+        </GlassPanel>
       ) : (
-        <p className="panel p-4 text-[13px] text-secondary">
+        <GlassPanel as="p" radius={18} className="p-4 text-13 text-secondary">
           {c('dash.deck.none', 'Everything is hidden. Use the edit control to bring a card back.')}
-        </p>
+        </GlassPanel>
       )}
 
       {actions.length > 1 && (
@@ -91,7 +92,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                 role="tab"
                 aria-selected={i === Math.min(index, actions.length - 1)}
                 onClick={() => setIndex(i)}
-                className={`flex-1 rounded-full px-2 py-1.5 text-[11px] transition-colors ${
+                className={`flex-1 rounded-full px-2 py-1.5 text-11 transition-colors ${
                   i === Math.min(index, actions.length - 1)
                     ? 'bg-[color-mix(in_oklab,var(--ac-mid)_18%,transparent)] font-medium text-ac-text ring-1 ring-[var(--ac-mid)]'
                     : 'bg-neutral-100 text-tertiary hover:text-secondary dark:bg-(--hub-panel-2)'
@@ -115,9 +116,9 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           type="button"
           onClick={() => setAlso((v) => !v)}
           aria-expanded={also}
-          className="panel-inset flex w-full items-center justify-between px-3.5 py-3 text-left"
+          className="panel-inset flex w-full items-center justify-between px-3.5 py-3 text-start"
         >
-          <span className="text-[13px] text-secondary">
+          <span className="text-13 text-secondary">
             {c('dash.deck.alsoToday', 'Also on today')}
           </span>
           <ChevronDown

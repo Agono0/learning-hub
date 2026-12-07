@@ -8,9 +8,9 @@
 import {
   classifyOutputLabel,
   parseOutputProfiles,
-  type OutputKind,
   type OutputProfiles,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio/volume-safety'
+import { type OutputKind } from '@learning-hub/core/audio'
 import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'ambient.output-profiles.v1'
@@ -18,7 +18,12 @@ const KEY = 'ambient.output-profiles.v1'
 /** Stored profiles, or null when the user has never set a level. */
 export function loadOutputProfiles(): OutputProfiles | null {
   if (typeof window === 'undefined') return null
-  const raw = window.localStorage.getItem(KEY)
+  let raw: string | null
+  try {
+    raw = window.localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
   return raw ? parseOutputProfiles(raw) : null
 }
 

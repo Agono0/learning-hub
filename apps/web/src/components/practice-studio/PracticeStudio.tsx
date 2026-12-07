@@ -9,6 +9,7 @@
  * from keys, in English and Arabic, and the root carries the interface direction so layout mirrors. Layout
  * classes are logical (start, end, ms, me), never left or right.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dumbbell } from 'lucide-react'
 import {
@@ -19,7 +20,6 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Panel, SelectField, TextField } from '@/ui'
 import { reasonCode, studioTranslator } from './strings'
-import '../shared-lane-catalogs'
 
 const API = '/api/practice-studio/sessions'
 
@@ -61,7 +61,7 @@ function toInt(value: string, fallback: number): number {
 }
 
 function percent(value: number): string {
-  return `${Math.round(value * 100)}%`
+  return `${formatAppPercent(value)}`
 }
 
 export function PracticeStudio() {
@@ -177,7 +177,7 @@ export function PracticeStudio() {
   }
 
   const done = session?.status === 'completed'
-  const total = session?.effective.itemCount ?? 0
+  const total = session?.effective?.itemCount ?? 0
   const answered = session?.attempts.length ?? 0
   const full = session !== null && answered >= total
   const evaluation = session?.evaluation ?? null

@@ -8,7 +8,6 @@ export const en: Record<string, string> = {
   'l6c.cs.subtitle':
     'Forget a card, or choose the day it is next due. Each action shows what changes before it runs, and each one can be undone.',
   'l6c.cs.deck': 'Deck',
-  'l6c.cs.cards': 'Cards',
   'l6c.cs.empty': 'No cards in this deck yet.',
   'l6c.cs.noDecks': 'There are no decks yet. Make a deck and add cards to it first.',
   'l6c.cs.loading': 'Loading cards',
@@ -51,5 +50,7 @@ export const en: Record<string, string> = {
   'l6c.cs.err.date_too_far': 'That is more than ten years away.',
   'l6c.cs.err.same_day': 'The card is already due on that day.',
   'l6c.cs.err.card_changed_since': 'The card changed since, so nothing was changed or undone.',
+  'l6c.cs.err.bad_snapshot': 'The undo did not run. The card is as it was.',
+  'l6c.cs.err.card_not_found': 'That card is gone. Nothing changed.',
   'l6c.cs.err.generic': 'That did not run. Nothing was changed.',
 }

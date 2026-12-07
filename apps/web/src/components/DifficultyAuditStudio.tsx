@@ -10,6 +10,7 @@
  * important input. Tabs: technique log, mix breakdown, scheduling audits,
  * substitution plan.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   BookOpen,
@@ -31,7 +32,7 @@ import {
   TECHNIQUE_PROFILES,
   type DifficultyAuditReport,
   type TechniqueUtility,
-} from '@learning-hub/core'
+} from '@learning-hub/core/difficulty-audit'
 import { TechniqueAuditHUD } from '../ui/TechniqueAuditHUD'
 import { cx } from '../ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -153,7 +154,13 @@ export function DifficultyAuditStudio({
   ]
 
   return (
-    <div className="space-y-4" data-testid="difficulty-audit-studio">
+    // Intentional dark surface (ux-audit D1), the same call the scaffolding, socratic,
+    // adaptive-exam and memory-palace studios make: the surface is designed dark in both
+    // themes, so `dark` scopes the dark token ramp to this subtree and an opaque backdrop
+    // gives the translucent panels the ground they assume. Without it, light mode resolves
+    // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
+    // --hub-bg on --hub-bg, so the dark render is identical.
+    <div className="dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)" data-testid="difficulty-audit-studio">
       {report && <TechniqueAuditHUD report={report} />}
 
       {/* Tabs */}
@@ -168,10 +175,10 @@ export function DifficultyAuditStudio({
               onClick={() => setActiveTab(t.id)}
               aria-pressed={activeTab === t.id}
               className={cx(
-                'inline-flex min-w-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors',
+                'inline-flex min-w-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors [@media(pointer:coarse)]:min-h-11',
                 t.disabled && 'cursor-not-allowed opacity-40',
                 activeTab === t.id
-                  ? 'bg-indigo-500/25 text-indigo-200'
+                  ? 'bg-indigo-500/25 text-ac-text'
                   : 'text-faint hover:bg-slate-800 hover:text-slate-200',
               )}
             >
@@ -285,7 +292,7 @@ export function DifficultyAuditStudio({
                         {s.utility} · {s.utilityScore}
                       </span>
                       <span className="font-mono font-bold text-white">
-                        {s.minutes} min · {Math.round(s.share * 100)}%
+                        {s.minutes} min · {formatAppPercent(s.share)}
                       </span>
                     </span>
                   </div>

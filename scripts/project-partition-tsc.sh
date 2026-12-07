@@ -24,7 +24,13 @@
 # `incremental: false`. It sets no `typeRoots`: with typeRoots set, every `types` entry is resolved
 # under it only, so a project that names a non-@types package (`packages/core` names
 # `vitest/globals`) failed every partition with TS2688. Without it, `types` resolves by walking up
-# from the config, which is written inside the project, exactly as the project's own run resolves it.
+# from the config's own directory. The config is written outside the project, so that walk has
+# nothing to find and every partition fails TS2688 for `node` (measured at this branch's first head,
+# 5471fc334: scripts/project-partition-tsc.test.mjs 2 failed / 1 passed, and one clean partition
+# reporting `error TS2688: Cannot find type definition file for 'node'`). The temp directory
+# therefore gets a symlink to the repo's `node_modules`, which is the same tree the project's own
+# run walks into, so resolution follows the project without a config inside the package and without
+# typeRoots.
 #
 # It also prints `program=` next to `files=`, from --listFiles on the same run. `files` is what the
 # partition asked for; `program` is the closure the compiler actually read. A one-component run
@@ -58,6 +64,13 @@
 # component, not a whole src/, and expect the program count to include the vitest graph.
 # The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
 # did-not-fit with that peak, never as red, because a box limit is not a code failure.
+#
+# Four outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
+# (a semantic diagnostic, TS2xxx and up), `syntax-aborted` (only parse diagnostics, TS1xxx: the
+# program stopped before it checked anything, so its files are unread and it is still a real
+# failure) and `killed` (134/135/137: the box, not the code). They are counted separately on the
+# union line because an aborted program peaks lower than a checked one, so a run that stops at a
+# parse error reads as the cheapest run in the table when it is the emptiest.
 #
 # The dotfile rule, in one line: a changed-file gate must leave out dotfiles, because the project's
 # own resolved list already does and tsc's include globs never see them. `packages/core/tests/
@@ -98,6 +111,8 @@ heap=1536
 probe=0
 compiler=native
 buckets=0
+include_re=""
+exclude_re=""
 args=()
 for a in "$@"; do
   case "$a" in
@@ -105,6 +120,8 @@ for a in "$@"; do
     --probe) probe=1 ;;
     --compiler=*) compiler="${a#--compiler=}" ;;
     --buckets=*) buckets="${a#--buckets=}" ;;
+    --include=*) include_re="${a#--include=}" ;;
+    --exclude=*) exclude_re="${a#--exclude=}" ;;
     *) args+=("$a") ;;
   esac
 done
@@ -132,6 +149,14 @@ else
   compiler_label="native($("$tsc_bin" --version 2>/dev/null | tail -1 | tr -d '\n'))"
   heap_label="inert"
 fi
+# PARTITION_TSC_BIN overrides the compiler. It exists so the killed outcome can be tested without
+# exhausting the box: a stand-in that exits 137 exercises the same classification a kernel kill takes,
+# and a test that has to starve a machine to prove a status line is a test nobody will run.
+if [ -n "${PARTITION_TSC_BIN:-}" ] && [ -x "${PARTITION_TSC_BIN}" ]; then
+  tsc_bin=$(readlink -f "$PARTITION_TSC_BIN")
+  compiler_label="override($PARTITION_TSC_BIN)"
+  heap_label="inert"
+fi
 if [ ! -x "$tsc_bin" ]; then
   echo "no tsc binary at $native or $repo_root/node_modules/.bin/tsc" >&2
   exit 2
@@ -141,6 +166,12 @@ type_roots="$repo_root/node_modules/@types"
 showconfig=$(mktemp)
 "$tsc_bin" -p tsconfig.json --showConfig > "$showconfig" 2>/dev/null
 project_files=$(jq -r '.files[]' "$showconfig" | sed "s|^\./|$dir/|")
+# --include / --exclude: ERE filters over the project's resolved list (absolute paths), applied
+# before partitioning, so `total`, the coverage line and the buckets all describe the same subset.
+# A caller that runs two complementary filters (`--include=R` then `--exclude=R`) covers the project
+# exactly once between them. Unset, nothing changes.
+[ -n "$include_re" ] && project_files=$(printf '%s\n' "$project_files" | grep -E -- "$include_re" || true)
+[ -n "$exclude_re" ] && project_files=$(printf '%s\n' "$project_files" | grep -Ev -- "$exclude_re" || true)
 total=$(printf '%s\n' "$project_files" | grep -c . || true)
 if [ "$total" -eq 0 ]; then
   echo "no project file list from tsconfig.json --showConfig" >&2
@@ -155,7 +186,18 @@ covered=$(mktemp); : > "$covered"
 # then 3, so a 1 is always a real compiler complaint and a 3 or 4 never is.
 type_err=0; killed=0; shortfall=0
 maxpeak=0
-
+partitions=0
+did_not_fit=0
+files_checked=0
+# Outcome per partition, one of four, because three of them used to look alike:
+#   completed          exit 0, the program was checked
+#   diagnostic-failure exit non-zero with a semantic diagnostic (TS2xxx and up)
+#   syntax-aborted     exit non-zero with only parse diagnostics (TS1xxx): the program stopped
+#                      before it checked anything, so its files are unread, not clean
+#   killed             134/135/137: the box, not the code
+completed=0
+diagnostic_failure=0
+syntax_aborted=0
 # One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
 # pattern loop below and, when --rest is given, once more for every project file no pattern matched.
 run_partition() {
@@ -171,7 +213,18 @@ run_partition() {
     printf 'const gateProbe: number = "not a number"\nexport default gateProbe\n' > "$probe_file"
     printf '%s\n' "$probe_file" >> "$list"
   fi
-  cfg="$dir/tsconfig.gate-$name-$(date +%s).json"
+  # The config is written to a temp directory, not into the package. It used to be
+  # "$dir/tsconfig.gate-$name-$(date +%s).json", removed at the end of the partition - so a run
+  # that was killed before that line left a committable file in packages/db or apps/web, and one
+  # was committed (packages/db/tsconfig.gate-db_src_repos-*.json, caught by check:scripts). The
+  # `files` list and `paths` this writes are absolute, so the config does not have to sit beside
+  # the project.
+  cfgdir=$(mktemp -d)
+  # `types` is resolved by walking up from the config file's own directory, and this config lives in
+  # /tmp: with nothing above it, every partition fails TS2688 for `node`. The symlink gives that walk
+  # the repo's tree instead, which is what typeRoots used to break (see the header).
+  ln -s "$repo_root/node_modules" "$cfgdir/node_modules"
+  cfg="$cfgdir/tsconfig.gate-$name.json"
   python3 - "$showconfig" "$cfg" "$list" "$type_roots" "$dir" <<'PY'
 import json, sys
 showconfig, cfg, listfile, type_roots, proj = sys.argv[1:6]
@@ -232,20 +285,49 @@ PY
   code=$(printf '%s' "$stats" | sed -n 's/.*exit=\([0-9]*\).*/\1/p')
   peak=$(printf '%s' "$stats" | sed -n 's/.*peakRSS=\([0-9]*\)MB.*/\1/p')
   program=$(grep -cE '\.(ts|tsx)$' "$out" || true)
-  rm -f "$cfg" "$list"
+  rm -rf "$cfgdir"
+  rm -f "$list"
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi
+  partitions=$((partitions + 1))
+  [ "$code" = "0" ] && files_checked=$((files_checked + count))
   note=""
   [ "$code" = "134" ] && note=" (V8 heap OOM: split or check the program, not the heap)"
   [ "$code" = "137" ] && note=" (kernel kill: report did-not-fit with this peak)"
-  echo "partition=$name files=$count program=$program $stats$note"
-  if [ "$code" != "0" ]; then
-    case "$code" in 134|135|137) killed=1 ;; *) type_err=1 ;; esac
+  # Parse diagnostics are TS1xxx; a semantic one is TS2xxx and up. A program that stops on a parse
+  # error never checks the types in it, so its partition is neither clean nor a type failure and has
+  # to say which it is. Two lanes lost a day to a run whose only diagnostic was TS1005 being read as
+  # a cheap pass, because the peak of an aborted program is lower than the peak of a checked one.
+  syntax=$(grep -cE 'error TS1[0-9][0-9][0-9]' "$out" || true)
+  semantic=$(grep -cE 'error TS[2-9][0-9][0-9]' "$out" || true)
+  case "$code" in
+    0) outcome=completed ;;
+    134|135|137) outcome=killed ;;
+    *) if [ "$semantic" -eq 0 ] && [ "$syntax" -gt 0 ]; then outcome=syntax-aborted; else outcome=diagnostic-failure; fi ;;
+  esac
+  echo "partition=$name files=$count program=$program $stats outcome=$outcome$note"
+  case "$outcome" in
+    completed) completed=$((completed + 1)) ;;
+    killed) killed=1; did_not_fit=$((did_not_fit + 1)) ;;
+    syntax-aborted) type_err=1; syntax_aborted=$((syntax_aborted + 1)) ;;
+    *) type_err=1; diagnostic_failure=$((diagnostic_failure + 1)) ;;
+  esac
+  if [ "$outcome" != "completed" ]; then
     # --listFiles prints the program after the diagnostics, so a plain tail of $out shows file
     # names and hides the errors. Print the errors themselves, then the last few lines.
     echo "--- $name diagnostics ---"
-    echo "error_lines=$(grep -c 'error TS' "$out" || true)"
+    # A partition the kernel killed has not been checked at all, so it must not print the same
+    # "error_lines=0" a clean partition prints: that is how six killed partitions read as six
+    # clean ones. did-not-fit says what actually happened.
+    case "$outcome" in
+      killed)
+        echo "did-not-fit: killed before it checked anything ($count files unread, peak ${peak}MB)" ;;
+      syntax-aborted)
+        echo "syntax-aborted: $syntax parse error(s) stopped this program before it checked anything ($count file(s) unread; a parse error is a real failure, not a box limit)" ;;
+      *)
+        echo "error_lines=$(grep -c 'error TS' "$out" || true)" ;;
+    esac
     grep -E 'error TS' "$out"
     tail -5 "$out"
   fi
@@ -279,7 +361,13 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure syntax_aborted=$syntax_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+if [ "$did_not_fit" -gt 0 ]; then
+  echo "union: $did_not_fit of $partitions partition(s) were killed before they checked anything, so $((total - files_checked)) file(s) were never typechecked. This run proves nothing about those files."
+fi
+if [ "$syntax_aborted" -gt 0 ]; then
+  echo "union: $syntax_aborted partition(s) stopped at a parse error, so the files in them were never typechecked either. That is a real failure in the tree, and its peak is the peak of an aborted program: do not read it as a cheap run."
+fi
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
   echo "project files no partition covered:"; printf '%s\n' "$missing"; shortfall=1

@@ -14,10 +14,12 @@
  * GET                                               the open session's snapshot, if any.
  */
 import { z } from 'zod'
-import { PAIRING_CODE_TTL_MS, PairingSession, guidanceFor, isRetryable } from '@learning-hub/core'
-import { trustedPeersRepo } from '@learning-hub/db'
+import { PAIRING_CODE_TTL_MS } from '@learning-hub/core/local-sync/pairing'
+import { guidanceFor, isRetryable } from '@learning-hub/core/local-sync/pairing-failures'
+import { PairingSession } from '@learning-hub/core/local-sync/pairing'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 import { storePairKey } from '@/server/nearby/pair-keys'
 
 /**
@@ -57,7 +59,7 @@ const cancelSchema = z.object({
 const bodySchema = z.discriminatedUnion('action', [startSchema, confirmSchema, cancelSchema])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   pruneExpired(now)
   const [session] = [...sessions.values()]
@@ -65,7 +67,17 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A key authenticates reads within its scopes; it does not authenticate a device pairing. The code
+  // this route mints is what binds a new device to the account, so this is a session and nothing
+  // else, the same rule the api-keys routes hold.
+  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
+  if (principal.via === 'api_key')
+    throw new ApiError(
+      403,
+      'Pairing a device is not a key action. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   pruneExpired(now, EXPIRED_SESSION_GRACE_MS)

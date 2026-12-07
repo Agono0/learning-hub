@@ -23,6 +23,7 @@ import {
   type FailureFact,
   type FailureGroup,
 } from '@/lib/platform-failure-facts'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const GROUPS: Array<{ id: FailureGroup; title: string }> = [
   { id: 'permission', title: 'A permission is refused' },
@@ -40,7 +41,7 @@ const PLATFORMS: Array<{ id: FailureCase['platform']; label: string }> = [
 ]
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+  return readerTodayKey()
 }
 
 function FactList({ facts }: { facts: FailureFact[] }) {
@@ -172,7 +173,7 @@ export function PlatformFailurePanel() {
         </label>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={input.iosBannerLastShownDay === input.today}

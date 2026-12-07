@@ -1,4 +1,6 @@
-import { safeHref } from '@learning-hub/core/blocks'
+// From the module that defines it, not the `@learning-hub/core/blocks` barrel: the barrel builds the
+// block registry on import, and this guard is all `/sources` needs (scripts/check-route-bytes.mjs).
+import { safeHref } from '@learning-hub/core/blocks/links'
 
 /**
  * The href a saved source may be rendered with, or null when the app must not make it clickable.

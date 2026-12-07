@@ -7,10 +7,13 @@
  * one component that mounts, and this head deliberately does not add that dependency a second time.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fileURLToPath } from 'node:url'
 
-const source = readFileSync(join(process.cwd(), 'src/ui/LiveAnnouncer.tsx'), 'utf8')
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+const source = readFileSync(join(WEB, 'src/ui/LiveAnnouncer.tsx'), 'utf8')
 
 /**
  * The argument names are read out of the provider rather than pinned to literals: the provider
@@ -21,6 +24,7 @@ const source = readFileSync(join(process.cwd(), 'src/ui/LiveAnnouncer.tsx'), 'ut
 const queueCall = source.match(
   /queueAnnouncement\(\s*queueRef\.current,\s*([A-Za-z_$][\w$]*)\s*,\s*priority\s*,\s*Date\.now\(\)\s*\)/,
 )
+
 
 describe('LiveAnnouncerProvider wiring', () => {
   it('queues through the shared queue instead of announcing directly', () => {

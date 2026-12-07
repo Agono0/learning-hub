@@ -14,7 +14,7 @@ import { ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface ChecklistRow {
   item: string
@@ -55,19 +55,34 @@ export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
   const [body, setBody] = useState<ComplianceBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [workspaceChecked, setWorkspaceChecked] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
+    setWorkspaceChecked(false)
     apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
       .then((res) => setWorkspaceId(res.workspaces?.[0]?.id ?? null))
       .catch(() => setFailed(true))
-  }, [])
+      .finally(() => setWorkspaceChecked(true))
+  }, [attempt])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!workspaceId) return
     apiGet<ComplianceBody>(`/api/admin/compliance?workspaceId=${encodeURIComponent(workspaceId)}`)
       .then(setBody)
       .catch(() => setFailed(true))
-  }, [workspaceId])
+  }, [workspaceId, attempt])
+
+  // A failed read can be tried again from the same place; nothing is written by reading.
+  function retry() {
+    setFailed(false)
+    setBody(null)
+    setAttempt((n) => n + 1)
+  }
 
   function downloadSnapshot(snapshot: Snapshot) {
     const blob = new Blob([snapshot.body], { type: 'text/plain;charset=utf-8' })
@@ -95,7 +110,18 @@ export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
       />
 
       {failed ? (
-        <EmptyState title={t('compliance.error.title')}>{t('compliance.error.body')}</EmptyState>
+        <EmptyState
+          title={t('compliance.error.title')}
+          action={
+            <Button variant="secondary" onClick={retry}>
+              {t('compliance.error.retry')}
+            </Button>
+          }
+        >
+          {t('compliance.error.body')}
+        </EmptyState>
+      ) : workspaceChecked && !workspaceId ? (
+        <Callout tone="neutral">{t('compliance.workspace.missing')}</Callout>
       ) : !body ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
@@ -121,6 +147,12 @@ export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
                   {row.state === 'off' || row.state === 'partial' ? (
                     <p className="mt-2 text-sm text-tertiary">
                       <span className="font-medium">{t('compliance.cost.label')}</span> {row.cost}
+                    </p>
+                  ) : null}
+                  {(row.state === 'off' || row.state === 'partial') && row.action ? (
+                    <p className="mt-1 text-sm text-secondary">
+                      <span className="font-medium">{t('compliance.action.label')}</span>{' '}
+                      {row.action}
                     </p>
                   ) : null}
                   <a className="mt-2 inline-block text-sm text-ac-text underline" href={row.screen}>

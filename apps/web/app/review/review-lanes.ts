@@ -17,6 +17,5 @@ export const APP_REVIEW_LANES = [
   'failure-what',
   'l6-learning-capture',
   'l7-review-flow',
-  'm1-state-messages',
   'tch-teaching',
 ] as const

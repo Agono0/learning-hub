@@ -21,7 +21,7 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
 
@@ -75,11 +75,14 @@ function catalogueResponseSchema(): Promise<ZodType<CatalogueResponseShape>> {
   return schemaPromise
 }
 
+const CATALOGUE_WAIT_MS = 20000
+
 function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
-  const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = useAppTranslator(lang)
+  const langParam = params.get('lang')
+  // `?lang=` is an explicit override only; otherwise the reader's stored locale applies.
+  const t = useAppTranslator(langParam === 'ar' || langParam === 'en' ? langParam : undefined)
   const filters = useMemo(
     () => ({
       level: (params.get('level') as CourseLevel | null) ?? undefined,
@@ -99,6 +102,11 @@ function Catalogue() {
     void attempt
     let alive = true
     setStatus('loading')
+    // A request that never settles would leave the page on "Loading" with no way out. After the wait
+    // the page shows the failure and its retry; a late answer still replaces it.
+    const watchdog = setTimeout(() => {
+      if (alive) setStatus('error')
+    }, CATALOGUE_WAIT_MS)
     const query: Record<string, string> = {}
     if (filters.level) query.level = filters.level
     if (filters.language) query.language = filters.language
@@ -122,8 +130,10 @@ function Catalogue() {
           setStatus('error')
         }
       })
+      .finally(() => clearTimeout(watchdog))
     return () => {
       alive = false
+      clearTimeout(watchdog)
     }
   }, [filters, attempt])
 
@@ -236,6 +246,7 @@ function Catalogue() {
                 <li key={row.id} className="rounded border border-[var(--border-subtle)] p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <Link
+                      prefetch={false}
                       className="text-sm font-medium underline"
                       href={`/courses/course?id=${row.id}`}
                     >
@@ -250,7 +261,7 @@ function Catalogue() {
                       {' · '}
                       {row.noEstimate || row.estHours == null
                         ? t.t('l9.catalogue.hours.none')
-                        : t.t('l9.catalogue.hours.estimate', { hours: String(row.estHours) })}
+                        : t.t('l9.catalogue.hours.estimate', { hours: row.estHours })}
                     </span>
                   </div>
                 </li>

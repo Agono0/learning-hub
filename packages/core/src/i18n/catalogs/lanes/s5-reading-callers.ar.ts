@@ -12,48 +12,9 @@ export const ar: Record<string, string> = {
   's5.reading-callers.error.status.413': 'هذا الملف أكبر من أن يُرفع.',
   's5.reading-callers.error.status.422': 'تعذّرت على الخادم قراءة هذا المحتوى.',
   's5.reading-callers.error.status.502': 'تعذّر الوصول إلى الموقع.',
-  's5.reading-callers.error.code.not_found': 'هذا العنصر محذوف أو لم يكن موجودًا قط.',
-  's5.reading-callers.error.code.source_not_found': 'هذا المصدر لم يعد موجودًا.',
-  's5.reading-callers.error.code.source_or_card_not_found':
-    'هذا المصدر أو هذه البطاقة لم يعد موجودًا.',
-  's5.reading-callers.error.code.card_not_found': 'هذه البطاقة لم تعد موجودة.',
-  's5.reading-callers.error.code.deck_not_found': 'هذه المجموعة لم تعد موجودة.',
-  's5.reading-callers.error.code.not_a_book': 'هذا المصدر ليس كتابًا.',
-  's5.reading-callers.error.code.page_not_found': 'هذه الصفحة غير موجودة في هذا الكتاب.',
-  's5.reading-callers.error.code.invalid_id': 'هذا الرابط يشير إلى مصدر غير موجود.',
-  's5.reading-callers.error.code.invalid_page': 'رقم الصفحة هذا غير صالح.',
-  's5.reading-callers.error.code.invalid_query': 'هذا البحث أو المرشِّح غير صالح.',
-  's5.reading-callers.error.code.invalid_snooze': 'اختر 7 أو 30 أو 90 يومًا.',
-  's5.reading-callers.error.code.id_required': 'اختر المصدر أولًا.',
-  's5.reading-callers.error.code.source_id_required': 'اختر المصدر أولًا.',
-  's5.reading-callers.error.code.file_required': 'اختر ملفًا أولًا.',
-  's5.reading-callers.error.code.unsupported_file_type':
-    'يمكنك إضافة ملفات PDF وEPUB وMarkdown والملفات النصية فقط.',
-  's5.reading-callers.error.code.malformed_form': 'لم يصل الرفع كاملًا. حاول مرة أخرى.',
-  's5.reading-callers.error.code.empty_text_file': 'هذا الملف النصي فارغ.',
-  's5.reading-callers.error.code.invalid_epub': 'ملف EPUB هذا تالف أو غير صالح.',
-  's5.reading-callers.error.code.invalid_youtube_url': 'هذا ليس رابط فيديو على يوتيوب.',
-  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد 50 ميغابايت.',
-  's5.reading-callers.error.code.page_too_large':
-    'هذه الصفحة أكبر من أن تُستورد. الصق النص بدلًا منها.',
+  's5.reading-callers.error.code.invalid_snooze':
+    'اختر {days, plural, zero {لا أيام} one {يومًا واحدًا} two {يومين} few {# أيامًا} many {# يومًا} other {# يومًا}}.',
+  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد {mb} ميغابايت.',
   's5.reading-callers.error.code.chapter_too_large':
     'أحد فصول هذا الكتاب أكبر من أن يُستورد. قسّم الكتاب أو الصق النص بدلًا منه.',
-  's5.reading-callers.error.code.fetch_too_large': 'هذه الصفحة أكبر من أن تُستورد.',
-  's5.reading-callers.error.code.fetch_blocked': 'رُفض هذا العنوان لأسباب أمنية.',
-  's5.reading-callers.error.code.fetch_failed': 'لم يستجب الموقع. حاول مرة أخرى لاحقًا.',
-  's5.reading-callers.error.code.no_readable_text':
-    'لا يحتوي هذه الصفحة على نص مقروء. الصق نص المقال بدلًا منه.',
-  's5.reading-callers.error.code.captions_unavailable':
-    'لا يتضمن هذا الفيديو ترجمة نصية يمكن استيرادها. الصق نصه بدلًا منها.',
-  's5.reading-callers.error.code.captions_empty': 'لا نص في الترجمة. الصق النص بدلًا منها.',
-  's5.reading-callers.error.code.token_empty': 'لا تحتوي هذه الكلمة على حروف ولا أرقام.',
-  's5.reading-callers.error.code.card_exists': 'لديك بطاقة لهذه الكلمة بالفعل.',
-  's5.reading-callers.error.code.no_sq3r_session': 'لا توجد جلسة SQ3R لهذا المصدر بعد.',
-  's5.reading-callers.error.code.restore_window_closed':
-    'انقضت المدة التي كان يمكن فيها استعادة هذا التظليل.',
-  's5.reading-callers.error.code.restore_not_found': 'هذا التظليل لم يعد في سلة المحذوفات.',
-  's5.reading-callers.error.code.restore_source_gone':
-    'مصدر هذا التظليل محذوف، لذا لا يمكن استعادته.',
-  's5.reading-callers.error.code.restore_duplicate': 'هذا التظليل مستعاد بالفعل.',
-  's5.reading-callers.error.default': 'حدثت مشكلة في القراءة. حاول مرة أخرى.',
 }

@@ -21,7 +21,7 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { apiSend, HubApiError } from '@/lib/transport'
 import { MAX_WORKSPACES } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 /**
  * What the dialog says when the create is refused. A cap is not a transient failure: it is a fact
@@ -150,7 +150,11 @@ export function WorkspaceRegionDialog({ locale, onCreated, onClose }: Props) {
           </Callout>
         ) : null}
 
-        {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
+        ) : null}
 
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>

@@ -8,9 +8,10 @@
  * (IPT-004): skip (default), update in place, or create a copy.
  */
 import { z } from 'zod'
-import { confirmImportJob, getImportJob } from '@learning-hub/db'
+import { confirmImportJob, getImportJob } from '@learning-hub/db/repos/notes-import'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const confirmSchema = z.object({
   fingerprint: z.string().min(1, 'fingerprint required'),
@@ -28,7 +29,7 @@ interface StoredPayload {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {
@@ -44,7 +45,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     throw new ApiError(400, 'this job has nothing to import; run the dry run again')
   }
 
-  const result = confirmImportJob(job.id, {
+  const result = confirmImportJob(writeScope(principal), job.id, {
     fingerprint: body.fingerprint,
     notes,
     choice: body.choice,

@@ -14,11 +14,14 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const UI_SURFACE_LANES = [
+  'a11-metacognition',
   'a18-install-affordance',
   'a18b-sw-update',
+  'failure-what',
   'l10c-studios',
   'l3-designer-settings',
   'l6-learning-capture',
+  'm1-state-messages',
   's4-ar-studios',
   's4-english-leftovers',
   's5-rv5a-textsearch',
@@ -26,4 +29,6 @@ export const UI_SURFACE_LANES = [
   's57-hud-keys',
   's58-hud-states',
   's5ink-layers',
+  'ui-exercises',
+  'ui-kit-telemetry',
 ] as const

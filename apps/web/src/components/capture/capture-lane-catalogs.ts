@@ -37,25 +37,27 @@ import { en as en_l6_capture_triage_S6 } from '@learning-hub/core/i18n/catalogs/
 import { en as en_a16_capture_ocr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-ocr'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-clipper': en_a16_capture_clipper,
+  'a16-capture-ocr': en_a16_capture_ocr,
   'a16-capture-quick': en_a16_capture_quick,
+  'a16-capture-routing': en_a16_capture_routing,
   'a16-capture-scan': en_a16_capture_scan,
   'a16-capture-settings': en_a16_capture_settings,
   'a16-capture-storage': en_a16_capture_storage,
   'a16-capture-templates': en_a16_capture_templates,
   'a16-conversion-fidelity': en_a16_conversion_fidelity,
   'c1-capture-intake': en_c1_capture_intake,
-  'l6c-capture-surfaces': en_l6c_capture_surfaces,
-  'a16-capture-routing': en_a16_capture_routing,
   'cap-consent': en_cap_consent,
   'cap-i18n': en_cap_i18n,
   'cap-provenance': en_cap_provenance,
   'cap-settings': en_cap_settings,
+  'failure-what': en_failure_what,
   'l6-capture-triage-S6': en_l6_capture_triage_S6,
-  'a16-capture-ocr': en_a16_capture_ocr,
   'l6-learning-capture': en_l6_learning_capture,
+  'l6c-capture-surfaces': en_l6c_capture_surfaces,
   's6l-billing-snapshot': en_s6l_billing_snapshot,
 })

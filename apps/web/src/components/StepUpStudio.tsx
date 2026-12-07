@@ -1,14 +1,14 @@
 'use client'
 
 /**
- * Proof of identity (PRM-351 to PRM-353). The six actions that need a fresh proof, each showing
- * whether it is open, needs proof or is locked, and one form to prove it with a passkey, a password
- * or an authenticator code.
+ * Proof of identity (PRM-351 to PRM-353). Every action in STEP_UP_ACTIONS, each showing whether it
+ * is open, needs proof or is locked. No form is offered: the route refuses until a credential can
+ * be verified, and the row says so.
  *
  * The five minute window and the lock live in `@learning-hub/core/auth`, the API answers with a
  * decision, and `@/lib/step-up-controller` turns that into the line under each action.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { STEP_UP_ACTIONS, type StepUpDecision } from '@learning-hub/core/auth/index'
 import { KeyRound, Lock, TriangleAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -23,9 +23,14 @@ import {
   isDestructive,
 } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 type Decisions = Record<string, StepUpDecision | undefined>
+
+/** Quiet time after the last keystroke before the session id is read (one batch per action). */
+export const SESSION_READ_DELAY_MS = 400
 
 export function StepUpStudio() {
   const locale = useStoredSetting<string>('language.locale')
@@ -39,7 +44,11 @@ export function StepUpStudio() {
 
   const [selected, setSelected] = useState<string | null>(null)
 
+  // The id the screen is waiting on: a slow answer for an id the reader has since changed is dropped.
+  const latest = useRef('')
+
   const load = useCallback(async (id: string) => {
+    latest.current = id
     setLoading(true)
     setFailed(false)
     try {
@@ -54,42 +63,48 @@ export function StepUpStudio() {
       STEP_UP_ACTIONS.forEach((action, i) => {
         next[action] = rows[i]
       })
+      if (latest.current !== id) return
       setDecisions(next)
     } catch {
-      setFailed(true)
+      if (latest.current === id) setFailed(true)
     } finally {
-      setLoading(false)
+      if (latest.current === id) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    if (!sessionId.trim()) {
+    const id = sessionId.trim()
+    latest.current = id
+    if (!id) {
       setDecisions({})
+      setLoading(false)
       return
     }
-    void load(sessionId.trim())
+    // One GET per action goes out for every id that is read, so the id is read once typing stops,
+    // not once per keystroke.
+    const timer = setTimeout(() => void load(id), SESSION_READ_DELAY_MS)
+    return () => clearTimeout(timer)
   }, [sessionId, load])
-
-  const selectedDecision = selected ? decisions[selected] : undefined
 
   // There is no prove() here on purpose: /api/auth/step-up refuses until a credential can be
   // verified, so the row says that instead of offering a field whose answer could only be refused.
 
-  const lockedUntilLabel = useMemo(() => {
-    const until = selectedDecision?.lockedUntil
+  // Each row names its own lock time; a shared label would print the open row's time on every row.
+  const lockedUntilLabel = (decision: StepUpDecision | undefined): string => {
+    const until = decision?.lockedUntil
     if (!until) return ''
     try {
       return fmt.time(new Date(until))
     } catch {
       return until
     }
-  }, [fmt, selectedDecision])
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('stepup.title')} subtitle={t('stepup.subtitle')} />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('stepup.pick.session')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('stepup.pick.session')}>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">{t('stepup.pick.session')}</span>
           <input
@@ -109,7 +124,7 @@ export function StepUpStudio() {
           </span>
         </label>
         <p className="mt-3 text-xs text-black/55 dark:text-white/55">{t('stepup.window')}</p>
-      </section>
+      </GlassPanel>
 
       {!sessionId.trim() ? (
         <EmptyState title={t('stepup.empty.title')}>
@@ -136,12 +151,12 @@ export function StepUpStudio() {
             const decision = decisions[action]
             const tone = decision ? decisionTone(decision) : 'needs'
             const line = decision
-              ? decisionLine(decision, lockedUntilLabel)
+              ? decisionLine(decision, lockedUntilLabel(decision))
               : { key: 'stepup.state.none' as const }
             const note = decision ? attemptsNote(decision) : null
             const open = selected === action
             return (
-              <li key={action} className="glass rounded-2xl p-3 sm:p-4">
+              <GlassPanel as="li" key={action} radius={16} className="p-3 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2">
                     {isDestructive(action) ? (
@@ -177,7 +192,7 @@ export function StepUpStudio() {
                     </Badge>
                     <Button
                       variant={open ? 'secondary' : 'primary'}
-                      disabled={tone === 'allowed' || tone === 'locked'}
+                      disabled={tone === 'allowed'}
                       onClick={() => {
                         setSelected(open ? null : action)
                       }}
@@ -205,7 +220,7 @@ export function StepUpStudio() {
                     </div>
                   </div>
                 ) : null}
-              </li>
+              </GlassPanel>
             )
           })}
         </ul>

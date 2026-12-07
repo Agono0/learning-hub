@@ -13,28 +13,22 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-review-gate-')), 'api.db')
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return {
-    ...real,
-    principalLookup: () => restrictedPrincipalLookup(real.principalLookup()),
-  }
-})
-
 const ORIGIN = 'http://localhost:3000'
-const headers = restrictedBearerHeaders(ORIGIN)
 
 let review: typeof import('@/server/handlers/review/route')
+/** The real key the route must refuse: `page:write` carries content capabilities and no `study.state`. */
+let key: RestrictedKey
 
 beforeAll(async () => {
   await import('@learning-hub/db').then((m) => m.initDb({ path: process.env.LEARNING_HUB_DB }))
-  await makeTestOwner({ origin: ORIGIN })
+  const owner = await makeTestOwner({ origin: ORIGIN })
+  key = mintRestrictedKey(owner, { origin: ORIGIN })
   review = await import('@/server/handlers/review/route')
 })
 
@@ -43,7 +37,7 @@ describe('a key with no study.state', () => {
     const res = await review.POST(
       new Request(new URL('/api/review', ORIGIN), {
         method: 'POST',
-        headers: { ...headers, 'content-type': 'application/json' },
+        headers: { ...key.headers, 'content-type': 'application/json' },
         body: JSON.stringify({ cardId: 1, grade: 3, confidence: 1, timeMs: 900 }),
       }),
     )

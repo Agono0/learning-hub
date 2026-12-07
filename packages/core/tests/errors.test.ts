@@ -7,9 +7,9 @@ import {
   appError,
   classifyError,
   nextRetryMs,
-  parseAppError,
   shouldRetry,
 } from '../src/errors'
+import { parseAppError } from '../src/errors/schema'
 import * as core from '../src/index'
 
 describe('classifyError', () => {

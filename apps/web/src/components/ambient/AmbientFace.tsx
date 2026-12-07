@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useScenePower } from './useScenePower'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './ambient-lane-catalogs'
+import { readerDayKey } from '@/lib/reader-day'
 
 export interface FaceSettings {
   clock: ClockSettings
@@ -109,7 +110,7 @@ export function AmbientFace({
     { source: 'timer', enabled: timerText !== null, text: timerText },
     { source: 'note', enabled: settings.showNote, text: settings.showNote ? 'note' : null },
   ]
-  const day = now.toISOString().slice(0, 10)
+  const day = readerDayKey(now)
   const face = ambientFace({
     now,
     previousMs: previous,
@@ -229,7 +230,7 @@ export function AmbientFace({
         </button>
         {panel ? (
           <div className="space-y-2 rounded-2xl bg-black/60 p-4 text-start text-xs text-white/90">
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={settings.clock.seconds}
@@ -242,7 +243,7 @@ export function AmbientFace({
               />
               {t('t7.face.seconds')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={settings.clock.hourFormat === 'h12'}
@@ -255,7 +256,7 @@ export function AmbientFace({
               />
               {t('t7.face.h12')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={settings.clock.dateStyle !== 'none'}
@@ -268,7 +269,7 @@ export function AmbientFace({
               />
               {t('t7.face.date')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={settings.showNote}

@@ -23,6 +23,7 @@ import {
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { createAppTranslator, numeralsPreference } from '@/lib/app-translator'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -46,9 +47,31 @@ function boolParam(raw: string | null, fallback = false): boolean {
 
 /** The report the screen renders, from the request's headers and the device's own readings. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   const params = url.searchParams
+
+  // The outbox view for a queue with nothing in it, which is the settings screen's mount read. It
+  // needs no rows from the browser, so it is a GET; a queue with rows still posts them, because the
+  // server cannot see what the browser is holding (#5186).
+  if (params.get('action') === 'outbox') {
+    const connection = oneOf(
+      params.get('connection'),
+      ['online', 'offline', 'server_down'] as const,
+      'online',
+    )
+    // The reader's own numerals, through the factory's sanitizer, exactly as the POST path below
+    // does it (#5186 follow-up). An empty string here meant "auto": a reader who chose Arabic-Indic
+    // digits got Latin ones from this mount read while the posted view honoured the choice, so the
+    // same screen wrote numbers two ways depending on whether the queue was empty.
+    const t = createAppTranslator(
+      params.get('locale') ?? 'en',
+      numeralsPreference(params.get('numerals')),
+      { grouping: true },
+    )
+    const view = buildOutboxView([], { nowMs: Date.now(), connection, appInForeground: true, t })
+    return Response.json({ ok: true, view }, { headers: noStore })
+  }
 
   const input: Partial<RuntimeReportInput> = {
     locale: params.get('locale') ?? req.headers.get('accept-language')?.split(',')[0] ?? 'en',
@@ -133,7 +156,7 @@ function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   // `readJson` takes a schema: zod at the boundary, as every other route does. The body is checked
   // field by field below, so the schema is `z.unknown()`; the size cap is the route's own, because
   // a queue dump is legitimately larger than the default body limit.
@@ -161,6 +184,10 @@ export const POST = withRoute(async (req: Request) => {
   )
   const nowMs = typeof record.nowMs === 'number' ? record.nowMs : Date.now()
   const locale = typeof record.locale === 'string' ? record.locale : 'en'
+  // The drain's two lines are copy now, so the handler hands down a translator rather than a locale.
+  // This route has no settings store, but it is told the reader's numerals in the body, so it passes
+  // that through the factory's own sanitizer rather than answering in digits the reader did not pick.
+  const t = createAppTranslator(locale, numeralsPreference(record.numerals), { grouping: true })
   const appInForeground = record.appInForeground !== false
   const drain =
     record.drain && typeof record.drain === 'object'
@@ -169,11 +196,11 @@ export const POST = withRoute(async (req: Request) => {
 
   switch (action) {
     case 'outbox': {
-      const view = buildOutboxView(queue, { nowMs, connection, drain, appInForeground, locale })
+      const view = buildOutboxView(queue, { nowMs, connection, drain, appInForeground, t })
       return Response.json({ ok: true, view }, { headers: noStore })
     }
     case 'drain-plan': {
-      const plan = beginDrain(queue, { nowMs, connection, drain, appInForeground, locale })
+      const plan = beginDrain(queue, { nowMs, connection, drain, appInForeground, t })
       return Response.json(
         { ok: true, batch: plan.batch, state: plan.state, event: plan.event ?? null },
         { headers: noStore },
@@ -196,7 +223,7 @@ export const POST = withRoute(async (req: Request) => {
         record.drain && typeof record.drain === 'object'
           ? (record.drain as Parameters<typeof applyDrainResults>[1])
           : { running: true, paused: false, total: queue.length, saved: 0, failed: 0 }
-      const result = applyDrainResults(queue, state, outcomes)
+      const result = applyDrainResults(queue, state, outcomes, t)
       return Response.json(
         {
           ok: true,

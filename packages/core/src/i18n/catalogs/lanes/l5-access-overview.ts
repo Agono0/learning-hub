@@ -10,8 +10,11 @@ export const en: Record<string, string> = {
   'access.overview.subtitle':
     'Every workspace you are in, the role you hold there, and the items you can read. Counts come from your access, not from what you have opened.',
   'access.overview.error.load': 'Could not load your access. Try again.',
+  'access.overview.loading': 'Loading this workspace…',
+  'access.overview.retry': 'Try again',
   'access.overview.rows.label': 'Your workspaces',
-  'access.overview.row.items': '{count} items you can read',
+  'access.overview.row.items':
+    '{count, plural, zero {no items you can read} one {# item you can read} two {# items you can read} few {# items you can read} many {# items you can read} other {# items you can read}}',
   'access.overview.row.items.hidden': 'Your access here is paused, so the count is hidden',
   'access.overview.row.open': 'Show items',
   'access.overview.row.close': 'Hide items',
@@ -34,7 +37,7 @@ export const en: Record<string, string> = {
   'access.overview.items.manage': 'You can change this',
   'access.overview.items.link': 'Reached by a link',
   'access.overview.items.truncated':
-    'Showing the first {shown} of {total} items. Search the workspace for the rest.',
+    'Showing the first {shown} of {total, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}. Search the workspace for the rest.',
   'access.overview.export.action': 'Export my access',
   'access.overview.export.warning':
     'A plain text file, at most {cap} items per workspace. It is yours to keep.',
@@ -63,24 +66,4 @@ export const en: Record<string, string> = {
     'It says what you can reach, not what you did. Opens are a separate report.',
   'access.overview.limit.security':
     'Nothing here weakens a permission check. If this page and a security rule disagree, the rule wins and the decision is recorded.',
-  'access.overview.power.content.read': 'Read shared pages and databases',
-  'access.overview.power.content.comment': 'Comment on shared pages',
-  'access.overview.power.content.create': 'Create pages, cards and collections',
-  'access.overview.power.content.edit': 'Edit shared content',
-  'access.overview.power.content.delete': 'Delete shared content',
-  'access.overview.power.sharing.invite': 'Share pages and manage share links',
-  'access.overview.power.sharing.publish': 'Publish pages to the web',
-  'access.overview.power.members.read': 'See the member list',
-  'access.overview.power.members.invite': 'Invite new members',
-  'access.overview.power.members.role': 'Change a member’s role',
-  'access.overview.power.members.remove': 'Remove a member',
-  'access.overview.power.settings.workspace': 'Change workspace settings',
-  'access.overview.power.settings.roles': 'Create and edit custom roles',
-  'access.overview.power.settings.domains': 'Manage join domains',
-  'access.overview.power.audit.read': 'Read and export the audit log',
-  'access.overview.power.billing.view': 'See plan and usage',
-  'access.overview.power.billing.manage': 'Change the plan and billing details',
-  'access.overview.power.danger.transfer-ownership': 'Transfer workspace ownership',
-  'access.overview.power.danger.delete-workspace': 'Delete the workspace',
-  'access.overview.power.marketplace.moderate': 'Hide, remove or take down marketplace items',
 }

@@ -31,6 +31,15 @@ import { z } from 'zod'
 
 // TD-05: scenario corpora (content, not logic) live in './content'.
 import { CANONICAL_CPS_SCENARIOS } from './content'
+import {
+  collapseLine,
+  collapseReasonText,
+  delayedCascadeLine,
+  executedPolicyLine,
+  pathologyTextAr,
+  tierDescriptionAr,
+  type CPSLocale,
+} from './messages'
 
 // ============================================================================
 // 1. Zod Schemas & Types
@@ -379,6 +388,7 @@ export function simulateMicroWorldStep(
   currentState: MicroWorldState,
   selectedPolicyIds: string[],
   inspectedVariableIds: string[] = [],
+  locale: CPSLocale = 'en',
 ): {
   nextState: MicroWorldState
   stepFeedback: string[]
@@ -398,7 +408,7 @@ export function simulateMicroWorldStep(
     if (delay.cyclesRemaining <= 1) {
       const current = newValues[delay.targetVariableId] ?? 0
       newValues[delay.targetVariableId] = Math.round((current + delay.delta) * 10) / 10
-      stepFeedback.push(`Delayed cascade matured: ${delay.description}`)
+      stepFeedback.push(delayedCascadeLine(locale, delay.description))
     } else {
       remainingDelays.push({
         ...delay,
@@ -422,9 +432,7 @@ export function simulateMicroWorldStep(
     const current = newValues[policy.primaryTargetId] ?? 0
     newValues[policy.primaryTargetId] = Math.round((current + policy.directDelta) * 10) / 10
     executedThisCycle.push(policy.id)
-    stepFeedback.push(
-      `Executed ${policy.name}: delta ${policy.directDelta > 0 ? '+' : ''}${policy.directDelta}`,
-    )
+    stepFeedback.push(executedPolicyLine(locale, policy.name, policy.directDelta))
 
     // Queue delayed side effects
     for (const se of policy.delayedSideEffects) {
@@ -443,8 +451,8 @@ export function simulateMicroWorldStep(
     if (v.isCritical) {
       if (val < v.minSafe || val > v.maxSafe) {
         collapsed = true
-        collapseReason = `Critical variable '${v.name}' (${v.id}) breached safe operating envelope (${val} ${v.unit}, safe: ${v.minSafe}-${v.maxSafe}).`
-        stepFeedback.push(`CRITICAL COLLAPSE: ${collapseReason}`)
+        collapseReason = collapseReasonText(locale, v, val)
+        stepFeedback.push(collapseLine(locale, collapseReason))
         break
       }
     }
@@ -476,6 +484,7 @@ export function simulateMicroWorldStep(
 export function evaluateCPSSession(
   scenarioId: string,
   finalState: MicroWorldState,
+  locale: CPSLocale = 'en',
 ): CPSSessionEvaluation {
   const scenario = getMicroWorldScenario(scenarioId) || CANONICAL_CPS_SCENARIOS[0]!
 
@@ -491,7 +500,8 @@ export function evaluateCPSSession(
   const tfs = calculateThematicFocusScore(scenario, executedPolicyIds)
   const fmr = calculateFeedbackMonitoringRatio(scenario, finalState.inspectedVariables)
   const cpsi = calculateCompositeCPSIndex(dce, seai, tfs, fmr)
-  const { tier, description } = determineCognitiveControlTier(cpsi)
+  const { tier, description: englishDescription } = determineCognitiveControlTier(cpsi)
+  const description = locale === 'ar' ? tierDescriptionAr(tier) : englishDescription
 
   // Detect Dörner failure pathologies
   const detectedPathologies: CPSSessionEvaluation['detectedPathologies'] = []
@@ -534,6 +544,13 @@ export function evaluateCPSSession(
     })
   }
 
+  // Arabic text replaces the three prose fields of a pathology; its `pathology` id stays the
+  // stable key a host and the review card read.
+  const localizedPathologies =
+    locale === 'ar'
+      ? detectedPathologies.map((p) => ({ ...p, ...pathologyTextAr(p.pathology) }))
+      : detectedPathologies
+
   return {
     scenarioId: scenario.id,
     cyclesCompleted: finalState.currentCycle - 1,
@@ -544,7 +561,7 @@ export function evaluateCPSSession(
     compositeCPSIndex: cpsi,
     tier,
     tierDescription: description,
-    detectedPathologies,
+    detectedPathologies: localizedPathologies,
     fsrsCardCount: scenario.fsrsItems.length,
   }
 }

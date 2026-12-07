@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Regional calendars and exam dates (spec 24/06 ARE-080, ARE-081) ─────── */
 
 import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
 // ─── Regional calendars and exam dates (spec 24/06 ARE-080, ARE-081) ───────
 

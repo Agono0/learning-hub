@@ -14,6 +14,7 @@ import { Network } from 'lucide-react'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
 import { formatDate } from '@learning-hub/core/i18n/index'
 import { EmptyState } from '@/ui/Feedback'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
@@ -101,7 +102,7 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
 
   useEffect(() => {
     let live = true
-    resolveWorkspaceId(pagesRequest, window.localStorage.getItem('pages-active-workspace'))
+    resolveWorkspaceId(pagesRequest, readDeviceStorage('pages-active-workspace'))
       .then(async (id) => {
         if (!id || !live) return null
         setWorkspaceId(id)

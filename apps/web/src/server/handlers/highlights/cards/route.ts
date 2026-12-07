@@ -6,7 +6,10 @@
  * card is linked to its highlight, so a highlight never gets two cards.
  */
 import { z } from 'zod'
-import { MAX_CARDS_FROM_HIGHLIGHTS, createCardsFromHighlights } from '@learning-hub/db'
+import {
+  MAX_CARDS_FROM_HIGHLIGHTS,
+  createCardsFromHighlights,
+} from '@learning-hub/db/repos/annotations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -29,7 +32,7 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const result = createCardsFromHighlights(body.deckId, body.items)
   if (!result) throw new ApiError(404, 'deck not found')

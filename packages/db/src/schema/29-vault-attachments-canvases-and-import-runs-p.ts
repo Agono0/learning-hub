@@ -2,6 +2,7 @@
 
 import { sqliteTable as table, index, integer, primaryKey, text } from 'drizzle-orm/sqlite-core'
 import { pageWorkspaces, workspacePages } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
+import type { CanvasDoc } from '@learning-hub/core/vault/canvas-model'
 
 // ─── Vault attachments, canvases and import runs (PR D, migration 063) ──────
 //

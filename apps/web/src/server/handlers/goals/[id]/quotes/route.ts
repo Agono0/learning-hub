@@ -1,11 +1,6 @@
 import { z } from 'zod'
-import {
-  getGoal,
-  getQuote,
-  linkGoalQuote,
-  listQuotesForGoal,
-  unlinkGoalQuote,
-} from '@learning-hub/db'
+import { getGoal, linkGoalQuote, unlinkGoalQuote } from '@learning-hub/db/repos/goals'
+import { getQuote, listQuotesForGoal } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -23,14 +18,14 @@ async function goalId(params: Params['params']): Promise<number> {
 
 /** GET /api/goals/[id]/quotes lists the quotes pinned to a goal (QTS-401). */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await goalId(params)
   return Response.json({ quotes: listQuotesForGoal(id) })
 })
 
 /** POST /api/goals/[id]/quotes { quoteId } pins a quote; pinning twice is a safe no-op. */
 export const POST = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await goalId(params)
   const body = await readJson(req, pinSchema)
   if (!getQuote(body.quoteId)) throw new ApiError(404, 'Quote not found')
@@ -40,7 +35,7 @@ export const POST = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/goals/[id]/quotes { quoteId } removes one pin. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await goalId(params)
   const body = await readJson(req, pinSchema)
   unlinkGoalQuote(id, body.quoteId)

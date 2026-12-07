@@ -14,7 +14,7 @@
  * reports is clamped so it is never shown as editing. Rows are device-local and expire after 60 s.
  */
 import { z } from 'zod'
-import { pagePresenceRepo } from '@learning-hub/db'
+import * as pagePresenceRepo from '@learning-hub/db/repos/page-presence'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import {
   COLLAB_PALETTE,
@@ -28,7 +28,7 @@ import { groupDeviceRows } from '@learning-hub/core/collaborative'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
-import { pageAction, pageScope } from '../../pages/route'
+import { pageAction, pageScope, requirePageAccess } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
 /**
@@ -59,6 +59,9 @@ function scoped(
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
+  // The caller's role on THIS page (grants, deny rows, then the seat): the page id is in the query or
+  // the body, so `pageScope` only proved a seat in the workspace. A hidden page answers 404 (PRM-085).
+  requirePageAccess(principal, workspaceId, pageId, 'content.read', 'read')
   scopedPage(pageId, workspaceId)
   return workspaceId
 }
@@ -108,7 +111,7 @@ function snapshot(pageId: string, selfId: string) {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
   // below still decides whether their state is shown as editing, which a member never is.
   const query = readQuery(req, readQuerySchema)
   return pageAction(() => {
@@ -119,7 +122,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
   // below still decides whether their state is shown as editing, which a member never is.
   readQuery(req, postQuerySchema)
   const body = await readJson(req, heartbeatSchema)
@@ -142,7 +145,7 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
   // below still decides whether their state is shown as editing, which a member never is.
   const query = readQuery(req, closeQuerySchema)
   return pageAction(() => {

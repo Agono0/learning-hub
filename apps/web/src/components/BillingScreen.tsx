@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
@@ -25,7 +26,9 @@ import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
+import '@/ui/lane-catalogs/subsets/src-components--s40-billing-copy'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -123,6 +126,16 @@ function renderCorrection(
   return keyed ? text : <bdi dir="auto">{text}</bdi>
 }
 
+/** The current year as the billing timezone sees it, falling back to the device clock. */
+function billingYear(timeZone?: string): number {
+  if (!timeZone) return new Date().getFullYear()
+  try {
+    return Number(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(new Date()))
+  } catch {
+    return new Date().getFullYear()
+  }
+}
+
 export function BillingScreen() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -133,6 +146,10 @@ export function BillingScreen() {
   const [list, setList] = useState<InvoiceListPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // The records panel reads on its own. When that read fails, this screen must not keep telling the
+  // reader that nothing has been recorded: the empty prose below is a statement of fact and a failed
+  // read is not one (#2688).
+  const [recordsFailed, setRecordsFailed] = useState(false)
   const [year, setYear] = useState(new Date().getFullYear())
   const [status, setStatus] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -149,7 +166,7 @@ export function BillingScreen() {
   const [owners, setOwners] = useState<string[]>([])
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   useEffect(() => {
@@ -236,13 +253,16 @@ export function BillingScreen() {
   // From this year down to the oldest invoice the workspace has, so a long-standing workspace can
   // still open its first invoices, and the current year stays first.
   const years = useMemo(() => {
-    const now = new Date().getFullYear()
+    // The year an invoice is filed under is decided in the billing timezone the
+    // server reports, not by the device clock: for the hours between the two
+    // new years, the device clock offers a year no invoice will be filed under.
+    const now = billingYear(summary?.timeZone)
     const earliest = summary?.earliestYear ?? null
     const floor = earliest === null ? now - 3 : Math.min(now - 3, earliest)
     const list: number[] = []
     for (let y = now; y >= floor; y -= 1) list.push(y)
     return list
-  }, [summary?.earliestYear])
+  }, [summary?.timeZone, summary?.earliestYear])
 
   if (loading) {
     return (
@@ -291,7 +311,13 @@ export function BillingScreen() {
 
   const rows = list?.rows ?? []
   const totals = summary?.summary && summary.summary.ok ? summary.summary : null
-  const invoiceCount = summary?.counts.invoices ?? 0
+  // A 200 is not a payload: `counts` and `seats` are what this screen prints, so a body without
+  // them (a proxy, a partial deploy, a handler answering `{}`) says the summary could not be read
+  // instead of printing a zero, which is the other way a failed read lies.
+  const counts =
+    summary?.counts && typeof summary.counts.invoices === 'number' ? summary.counts : null
+  const seats = summary?.seats && typeof summary.seats.used === 'number' ? summary.seats : null
+  const invoiceCount = counts?.invoices ?? null
 
   return (
     <div className="space-y-4">
@@ -300,11 +326,13 @@ export function BillingScreen() {
         subtitle={t('billing.subtitle')}
         actions={
           <Badge>
-            {invoiceCount === 0
-              ? t('billing.count.invoices.zero')
-              : invoiceCount === 1
-                ? t('billing.count.invoices.one')
-                : t('billing.count.invoices', { count: invoiceCount })}
+            {invoiceCount === null
+              ? t('billing.usage.error')
+              : invoiceCount === 0
+                ? t('billing.count.invoices.zero')
+                : invoiceCount === 1
+                  ? t('billing.count.invoices.one')
+                  : t('billing.count.invoices', { count: invoiceCount })}
           </Badge>
         }
       />
@@ -330,12 +358,13 @@ export function BillingScreen() {
           <div>
             <dt className="text-secondary">{t('billing.seats')}</dt>
             <dd className="font-medium">
-              {summary?.seats.limit === null
-                ? t('billing.seats.unlimited', { used: summary?.seats.used ?? 0 })
-                : t('billing.seats.value', {
-                    used: summary?.seats.used ?? 0,
-                    limit: summary?.seats.limit ?? 0,
-                  })}
+              {!seats ? (
+                t('billing.usage.error')
+              ) : seats.limit === null ? (
+                t('billing.seats.unlimited', { used: seats.used })
+              ) : (
+                t('billing.seats.value', { used: seats.used, limit: seats.limit })
+              )}
             </dd>
           </div>
           <div>
@@ -454,7 +483,7 @@ export function BillingScreen() {
       ) : null}
 
       <MotionSurface id="billing.invoices" as="section">
-        {rows.length === 0 ? (
+        {rows.length === 0 && !recordsFailed ? (
           <EmptyState
             title={filtered ? t('billing.filtered-empty') : t('billing.empty')}
             description={filtered ? t('billing.filtered-empty.hint') : t('billing.empty.hint')}
@@ -588,7 +617,9 @@ export function BillingScreen() {
 
       <BillingTaxPanel />
 
-      {workspaceId ? <BillingRecordsPanel workspaceId={workspaceId} /> : null}
+      {workspaceId ? (
+        <BillingRecordsPanel workspaceId={workspaceId} onReadState={setRecordsFailed} />
+      ) : null}
     </div>
   )
 }

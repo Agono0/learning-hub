@@ -10,7 +10,7 @@
  * `[[Page#` link menu uses, so a link and an anchor can never disagree about what a heading is.
  */
 import { z } from 'zod'
-import { storedPageAnchors } from '@learning-hub/db'
+import { storedPageAnchors } from '@learning-hub/db/repos/pages'
 import {
   anchorFor,
   anchorHref,
@@ -71,6 +71,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     }
     const heading = headings.find((h) => h.blockId === body.blockId)
     if (!heading) return Response.json({ href: null }, { status: 404 })
+    // A heading past the anchor cap has no anchor id, so a link built from it would be well formed
+    // and point at nothing. `assignAnchors` says which blocks it refused; a refused block answers
+    // the same 404 an unknown one does (issue #5066).
+    if (!anchors.some((a) => a.blockId === body.blockId))
+      return Response.json({ href: null }, { status: 404 })
     return Response.json({ href: anchorHref(heading), anchor: anchorFor(heading) })
   })
 })

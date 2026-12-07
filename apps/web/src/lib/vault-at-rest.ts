@@ -4,12 +4,11 @@
  * the conversion walk. The derived key is zeroed before either flow returns.
  */
 import {
-  deriveAtRestKey,
-  openAtRestKey,
   type AtRestJob,
   type AtRestMode,
   type AtRestParams,
-} from '@learning-hub/core'
+} from '@learning-hub/core/private-vault/at-rest'
+import { deriveAtRestKey, openAtRestKey } from '@learning-hub/core/private-vault/at-rest'
 import { apiGet, apiSend } from './transport'
 
 export interface AtRestState {

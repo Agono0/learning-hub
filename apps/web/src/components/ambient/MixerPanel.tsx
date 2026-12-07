@@ -15,6 +15,7 @@
  * Locale comes from the app-level language.locale setting (slice 5d).
  */
 
+import { formatAppPercent, currentNumerals } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
@@ -45,7 +46,10 @@ import {
   volumeForOutput,
 } from '@learning-hub/core/audio/volume-safety'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import type { MixerState, OutputKind, OutputProfiles, SoundFamily } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
+import { type OutputProfiles } from '@learning-hub/core/audio/volume-safety'
+import { type SoundFamily } from '@learning-hub/core/audio/generators/types'
+import type { OutputKind } from '@learning-hub/core/audio'
 import { ambientEngine } from '@/lib/ambient-engine'
 import {
   detectOutputKind,
@@ -174,7 +178,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   }
 
   const marker = loudMarker(mixer.masterVolume)
-  const percentLabel = `${formatNumber(Math.round(mixer.masterVolume * 100), locale)}%`
+  const percentLabel = `${formatNumber(Math.round(mixer.masterVolume * 100), locale, undefined, currentNumerals())}%`
   const profileNote =
     outputKind === 'headphones'
       ? t('audio.volume.profileHeadphones')
@@ -214,7 +218,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
     }
   }
 
-  const volumePercent = (v: number) => `${formatNumber(Math.round(v * 100), locale)}%`
+  const volumePercent = (v: number) => `${formatNumber(Math.round(v * 100), locale, undefined, currentNumerals())}%`
 
   const generatorsByFamily = useMemo(() => {
     const grouped = new Map<SoundFamily, typeof SOUND_GENERATORS>()
@@ -246,7 +250,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           {activeCount > 0 && (
             <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
               <bdi dir="ltr">
-                {formatNumber(activeCount, locale)}/{formatNumber(MIXER_LIMITS.maxChannels, locale)}
+                {formatNumber(activeCount, locale, undefined, currentNumerals())}/{formatNumber(MIXER_LIMITS.maxChannels, locale, undefined, currentNumerals())}
               </bdi>
             </span>
           )}
@@ -263,7 +267,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 )
               }
               aria-label={t('audio.mixer.master')}
-              className="rounded p-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+              className="rounded p-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
               {mixer.masterVolume > 0 ? (
                 <Volume2 className="h-3.5 w-3.5" />
@@ -295,7 +299,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[-4px] h-2.5 w-px bg-neutral-400 dark:bg-neutral-500"
-                  style={{ insetInlineStart: `${Math.round(marker.position * 100)}%` }}
+                  style={{ insetInlineStart: `${formatAppPercent(marker.position)}` }}
                 >
                   <span className="absolute -top-3 -translate-x-1/2 whitespace-nowrap text-9 text-tertiary opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                     {t('audio.volume.loud')}
@@ -310,7 +314,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => setSavingAs((s) => !s)}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <Save className="h-3 w-3" />
             {t('audio.mixer.saveAsScene')}
@@ -318,7 +322,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => update(resetChannels(mixer))}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <RotateCcw className="h-3 w-3" />
             {t('audio.mixer.resetAll')}
@@ -383,10 +387,15 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   }}
                   aria-pressed={channel.on}
                   aria-label={generator ? t(generator.nameKey) : channel.sound}
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${
-                    channel.on ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-600'
-                  }`}
-                />
+                  className={`grid h-6 w-6 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center`}
+                >
+                  <span
+                    aria-hidden
+                    className={`block h-2.5 w-2.5 rounded-full transition-colors ${
+                      channel.on ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-600'
+                    }`}
+                  />
+                </button>
                 <span
                   className={`w-28 truncate text-xs ${channel.on ? 'text-neutral-800 dark:text-neutral-100' : 'text-faint'}`}
                   title={generator ? t(generator.descriptionKey) : undefined}
@@ -421,7 +430,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   type="button"
                   onClick={() => update(removeChannel(mixer, channel.sound))}
                   aria-label={`Remove ${generator ? t(generator.nameKey) : channel.sound}`}
-                  className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+                  className="rounded p-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -458,7 +467,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   )
                   setPendingAdd(null)
                 }}
-                className="rounded bg-white px-2 py-0.5 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
+                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
               >
                 {t(SOUND_GENERATORS.find((g) => g.id === c.sound)?.nameKey ?? c.sound)}
               </button>
@@ -466,9 +475,10 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             <button
               type="button"
               onClick={() => setPendingAdd(null)}
-              className="rounded px-2 py-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              aria-label={t('focus.block.remove')}
+              className="rounded px-2 py-0.5 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 hover:bg-amber-100 dark:hover:bg-amber-900/40"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3 w-3" aria-hidden />
             </button>
           </div>
         </div>
@@ -476,7 +486,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* Sound picker, grouped by family. */}
       <details className="group">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 h-6 [@media(pointer:coarse)]:min-h-11 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
           <Plus className="h-3 w-3" />
           {t('audio.mixer.addSound')}
         </summary>

@@ -19,13 +19,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5e-principals'
+import '@/ui/lane-catalogs/subsets/src-components--s4-english-leftovers'
 
-type HandleState = 'idle' | 'checking' | 'available' | 'taken'
+type HandleState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 type Membership = { workspaceId: string; name: string; role: string }
 
 /** A 409 is the uniqueness rule; every other failure is a save that did not land. */
@@ -39,6 +41,12 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   // The page is a server component with no session read, so the section asks for the caller's own
   // seats. It used to ask the admin list, which is owner-only, so a member's screen resolved nothing.
   const [memberships, setMemberships] = useState<Membership[] | null>(null)
+  // A read that failed is not an answer. `memberships` stays null when the read rejects, so the
+  // branches below draw nothing, and these two say what actually happened (#2974).
+  const [membershipsError, setMembershipsError] = useState<unknown>(null)
+  const [seedError, setSeedError] = useState<unknown>(null)
+  // One counter for both reads: the retry re-runs whichever of them failed.
+  const [attempt, setAttempt] = useState(0)
   const [scope, setScope] = useState(workspaceId ?? '')
   const [seeded, setSeeded] = useState(false)
   const [handle, setHandle] = useState('')
@@ -51,8 +59,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (workspaceId) return
     let alive = true
+    setMembershipsError(null)
     apiGet<{ memberships?: Membership[] }>('/api/me').then(
       (body) => {
         if (!alive) return
@@ -60,20 +71,25 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setMemberships(list)
         setScope((current) => current || list[0]?.workspaceId || '')
       },
-      () => {
-        if (alive) setMemberships([])
+      (err) => {
+        // This used to write `[]`, the same value a real empty list has, so the screen said "you
+        // are not in a workspace yet" as a fact about the person (#2974). Keep the two apart.
+        if (alive) setMembershipsError(err)
       },
     )
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, attempt])
 
   // What the fields start with: the values already saved for the workspace in scope.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!scope) return
     let alive = true
     setSeeded(false)
+    setSeedError(null)
     apiGet<{ principal?: { handle?: string | null; email?: string } | null }>(
       `/api/me?workspaceId=${encodeURIComponent(scope)}`,
     ).then(
@@ -83,14 +99,16 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setEmail(body.principal?.email ?? '')
         setSeeded(true)
       },
-      () => {
-        if (alive) setSeeded(true)
+      (err) => {
+        // `seeded` is what `ready` reads, so setting it here made the form look filled and ready
+        // with two blank fields and a save that wrote them (#2974). The seed stays unfinished.
+        if (alive) setSeedError(err)
       },
     )
     return () => {
       alive = false
     }
-  }, [scope])
+  }, [scope, attempt])
 
   const check = useCallback(
     (value: string) => {
@@ -102,13 +120,30 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setHandleState('idle')
         return
       }
+      // The route requires a workspace id, so a check without one is a request that can only fail.
+      // The workspace resolves after mount; the effect below runs the check once it exists.
+      if (!scope) {
+        setHandleState('idle')
+        return
+      }
       setHandleState('checking')
       // A short debounce keeps a typed word from becoming five requests.
       timer.current = setTimeout(() => {
-        void apiGet<{ available?: boolean }>(
+        void apiGet<{ available?: boolean; reason?: string }>(
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
-          .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
+          .then((body) =>
+            setHandleState(
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules
+              // (`me/handle-available/route.ts:24`). That is not the same answer as "someone
+              // else has it": one asks for a different name, the other says the name is gone.
+              body.reason === 'invalid'
+                ? 'invalid'
+                : body.available === false
+                  ? 'taken'
+                  : 'available',
+            ),
+          )
           .catch((e) => {
             setHandleState('idle')
             setCheckError(e)
@@ -126,6 +161,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   )
 
   const ready = Boolean(scope) && seeded
+  // A handle typed before the workspace resolved was never checked. When the scope arrives, check
+  // what is in the field now.
+  const latestHandle = useRef('')
+  latestHandle.current = handle
+  useEffect(() => {
+    if (scope && latestHandle.current.trim().length >= 3) check(latestHandle.current)
+  }, [scope, check])
 
   const saveHandle = async () => {
     setError(null)
@@ -134,7 +176,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
     } catch (err) {
-      setError(isHandleTaken(err) ? t('principal.handle.taken') : t('principal.save.failed'))
+      // Only the server's own refusal means the handle is taken. Anything else is the save not
+      // landing, and saying "taken" for it would be a false claim about the person's own account.
+      setError(
+        isHandleTaken(err)
+          ? t('principal.handle.taken')
+          : localizedFailureText('write', err, t('s4.el.failure.what.change'), t),
+      )
     } finally {
       setBusy(null)
     }
@@ -146,8 +194,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
-    } catch {
-      setError(t('principal.save.failed'))
+    } catch (e) {
+      setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
     } finally {
       setBusy(null)
     }
@@ -158,13 +206,21 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ? t('principal.handle.checking')
       : handleState === 'taken'
         ? t('principal.handle.taken')
-        : handleState === 'available'
-          ? t('principal.handle.available')
-          : t('principal.handle.help')
+        : handleState === 'invalid'
+          ? t('principal.handle.invalid')
+          : handleState === 'available'
+            ? t('principal.handle.available')
+            : t('principal.handle.help')
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
-      {memberships && memberships.length > 1 ? (
+      {membershipsError ? (
+        <LocalizedLoadFailure
+          error={membershipsError}
+          what={t('account.workspace.label')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      ) : memberships && memberships.length > 1 ? (
         <SelectField
           label={t('account.workspace.label')}
           value={scope}
@@ -189,10 +245,18 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ) : memberships && memberships.length === 0 ? (
         <Callout tone="warning">{t('account.noWorkspace')}</Callout>
       ) : null}
+      {seedError ? (
+        <LocalizedLoadFailure
+          error={seedError}
+          what={t('account.title')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      ) : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
           hint={handleHint}
+          error={handleState === 'invalid' ? t('principal.handle.invalid') : undefined}
           value={handle}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
@@ -207,7 +271,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <div className="flex items-center gap-3">
           <Button
             onClick={() => void saveHandle()}
-            disabled={!ready || busy !== null || handleState === 'taken' || !handle}
+            disabled={
+              !ready ||
+              busy !== null ||
+              handleState === 'taken' ||
+              handleState === 'invalid' ||
+              !handle
+            }
           >
             {t('principal.handle.save')}
           </Button>

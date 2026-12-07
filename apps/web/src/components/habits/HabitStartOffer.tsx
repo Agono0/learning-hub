@@ -7,9 +7,9 @@
  * It is not rendered in any shared or public view of habits.
  */
 import Link from 'next/link'
-import { formatNumber, habitStartQuery } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { habitStartQuery } from '@learning-hub/core/habits/scene-link'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 
 export function HabitStartOffer({
   habitId,

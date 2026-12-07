@@ -46,6 +46,3 @@ export function useDocumentDirection(): TextDirection {
 }
 
 /** True while the interface reads right to left. */
-export function useIsRtl(): boolean {
-  return useDocumentDirection() === 'rtl'
-}

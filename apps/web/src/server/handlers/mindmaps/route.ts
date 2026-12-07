@@ -2,7 +2,7 @@
  * /api/mindmaps — List and create mind-map diagrams.
  */
 import { z } from 'zod'
-import { createMindmap, listMindmaps } from '@learning-hub/db'
+import { createMindmap, listMindmaps } from '@learning-hub/db/repos/visual'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -13,13 +13,13 @@ const createMindmapSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const mindmaps = listMindmaps()
   return Response.json({ ok: true, mindmaps })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createMindmapSchema)
   const created = createMindmap({
     title: body.title,

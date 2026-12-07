@@ -4,7 +4,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'designer.layout.customize': 'Customize',
   'designer.layout.toolbar': 'Layout tools',
   'designer.layout.undo': 'Undo',
   'designer.layout.redo': 'Redo',

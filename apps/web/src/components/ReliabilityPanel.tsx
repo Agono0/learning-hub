@@ -13,12 +13,19 @@
  *   targets  setTarget, targetReview
  */
 import { useMemo, useState } from 'react'
+import { tKnown } from '@/lib/t-known'
+import {
+  BUDGET_ACTION_KEYS,
+  OUTAGE_REASON_KEYS,
+  OUTAGE_VERDICT_KEYS,
+  TARGET_REFUSAL_KEYS,
+} from './diagnostic-copy-keys'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--reliability-panel'
 import {
   OUTAGE_DEFINITIONS,
   RELIABILITY_TARGETS,
@@ -127,7 +134,7 @@ export function ReliabilityPanel() {
     if (!result.ok) {
       setTMessage({
         tone: 'warning',
-        text: t(`reliability.refusal.${result.reason}` as ReliabilityPanelKey),
+        text: tKnown(t, TARGET_REFUSAL_KEYS, result.reason, 'reliability.reason'),
       })
       return
     }
@@ -199,7 +206,7 @@ export function ReliabilityPanel() {
           {t('reliability.spentLine', { spent: percent(budget.spent) })}
         </p>
         <Callout tone={decision.action === 'ship' ? 'success' : 'warning'}>
-          {t(`reliability.${decision.messageKey}` as ReliabilityPanelKey)}
+          {tKnown(t, BUDGET_ACTION_KEYS, decision.action, 'reliability.budgetHeading')}
         </Callout>
       </section>
 
@@ -210,7 +217,7 @@ export function ReliabilityPanel() {
         <Callout tone={outage.outage ? 'warning' : 'neutral'}>
           {outage.outage
             ? t('reliability.outageYes')
-            : `${t('reliability.outageNo')}: ${t(`reliability.reason.${outage.reason}` as ReliabilityPanelKey)}.`}
+            : `${t('reliability.outageNo')}: ${tKnown(t, OUTAGE_REASON_KEYS, outage.reason, 'reliability.outageNo')}.`}
           {definition ? (
             <span className="block text-xs text-tertiary">
               <bdi dir="ltr">
@@ -238,7 +245,7 @@ export function ReliabilityPanel() {
               onChange={(e) => setAffected(e.target.value)}
             />
           </label>
-          <label className="flex items-center gap-2 self-end">
+          <label className="flex items-center gap-2 self-end py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={coreFailed}
@@ -251,7 +258,7 @@ export function ReliabilityPanel() {
           {t('reliability.coreActions')}: <bdi dir="ltr">{CORE_ACTIONS.join(', ')}</bdi>
         </p>
         <Callout tone={classified.verdict === 'outage' ? 'warning' : 'neutral'}>
-          {t(`reliability.verdict.${classified.verdict}` as ReliabilityPanelKey)}{' '}
+          {tKnown(t, OUTAGE_VERDICT_KEYS, classified.verdict, 'reliability.classifyHeading')}{' '}
           {t('reliability.shareLine', { share: oneDecimal(classified.affectedShare) })}
         </Callout>
       </section>
@@ -322,7 +329,7 @@ export function ReliabilityPanel() {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('reliability.minutesBudget')}</span>
+            <span className="text-tertiary">{t('reliability.minutesBudget', { days: 30 })}</span>
             <input
               className={FIELD}
               type="number"

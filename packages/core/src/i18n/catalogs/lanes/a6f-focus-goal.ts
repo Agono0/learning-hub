@@ -3,12 +3,10 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
-  'focusGoal.title': 'Daily focus goal',
   'focusGoal.subtitle':
     'A number of focused minutes you choose for yourself. It is yours: missing it breaks nothing.',
   'focusGoal.todayHeading': 'Today',
   'focusGoal.progressLine': '{done} of {goal} min focused',
-  'focusGoal.remainingLine': '{minutes} min left',
   'focusGoal.remainingBlocks':
     '{minutes, plural, one {{minutesText} min left} other {{minutesText} min left}} · {blocks, plural, =0 {less than one whole block} one {{blocksText} whole block} other {{blocksText} whole blocks}} of {block} min',
   'focusGoal.nextBlock': 'Next block: {minutes} min',
@@ -26,9 +24,6 @@ export const en: Record<string, string> = {
   'focusGoal.weekSummary': '{met} of {days} days met · {minutes} of {goal} min',
   'focusGoal.weekRest': 'Rest',
   'focusGoal.weekAhead': 'Ahead',
-  'focusGoal.weekMet': 'Met',
-  'focusGoal.weekMissed': 'Missed',
-  'focusGoal.weekToday': 'Today',
   'focusGoal.formHeading': 'Your goal',
   'focusGoal.consequence':
     "Every focus session is measured against these minutes, and today's progress above is that measurement.",
@@ -52,5 +47,4 @@ export const en: Record<string, string> = {
   'focusGoal.dayCell': '{day}: {minutes} of {goal} min',
   'focusGoal.dayCellRest': '{day}: rest day',
   'focusGoal.dayCellOff': '{day}: no goal',
-  'focusGoal.goalOffShort': 'off',
 }

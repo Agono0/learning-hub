@@ -15,7 +15,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { secondsToDisplayMinutes } from '@learning-hub/core'
+import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
@@ -138,14 +138,14 @@ export function StudyLogPanel() {
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              aria-label="session date"
+              lang="en" aria-label="session date"
             />
             <input
               type="time"
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              aria-label="start time"
+              lang="en" aria-label="start time"
             />
             <input
               type="number"
@@ -154,7 +154,7 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              aria-label="minutes focused"
+              lang="en" aria-label="minutes focused"
             />
             <input
               type="text"
@@ -258,16 +258,16 @@ export function StudyLogPanel() {
                   <td className="py-1.5 text-end">
                     <button
                       type="button"
-                      className="btn-ghost p-1"
-                      aria-label="edit rating"
+                      className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
+                      lang="en" aria-label="edit rating"
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
-                      className="btn-ghost p-1 text-status-warning-text"
-                      aria-label="delete session"
+                      className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
+                      lang="en" aria-label="delete session"
                       onClick={() => remove.mutate(s.id)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

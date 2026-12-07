@@ -92,7 +92,7 @@ export function SettingsForm({
                 type="button"
                 aria-expanded={openAdvanced}
                 onClick={() => setOpenAdvanced((open) => !open)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm font-medium text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                className="flex w-full items-center justify-between rounded-xl px-2 py-2 text-sm font-medium text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5 [@media(pointer:coarse)]:min-h-11"
               >
                 {t('designer.settings.advanced')}
                 <ChevronDown
@@ -214,7 +214,7 @@ function SettingRow({
           type="button"
           aria-label={t('designer.settings.reset')}
           onClick={() => onReset?.(spec.key, resetValue(spec))}
-          className="grid h-9 w-9 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+          className="grid h-9 w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
         >
           <RotateCcw className="h-4 w-4" aria-hidden />
         </button>
@@ -228,10 +228,13 @@ function SettingRow({
   )
 }
 
-function paramsFor(found: SettingError): Record<string, string> {
-  const out: Record<string, string> = {}
-  for (const [key, value] of Object.entries(found.params ?? {})) out[key] = String(value)
-  return out
+/**
+ * The message params as they are. A number stays a number: the translator prints it with the
+ * stored numerals preference, and a plural block can select on it. `String(value)` here printed
+ * Latin digits beside Arabic ones and would have thrown on any plural placeholder.
+ */
+function paramsFor(found: SettingError): Record<string, string | number> {
+  return { ...found.params }
 }
 
 function Control({
@@ -268,19 +271,25 @@ function Control({
         aria-checked={value === true}
         {...a11y}
         onClick={() => send(value !== true)}
-        className={cx(
-          'h-6 w-11 shrink-0 rounded-full transition-colors duration-200',
-          value === true ? 'bg-(--ac-mid)' : 'bg-neutral-300 dark:bg-(--hub-border)',
-          invalid && 'ring-1 ring-danger-text',
-        )}
+        className="grid h-6 w-11 shrink-0 [@media(pointer:coarse)]:min-h-11 place-items-center"
       >
         <span
           aria-hidden
           className={cx(
-            'block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
-            value === true ? 'translate-x-5.5' : 'translate-x-0.5',
+            'flex h-6 w-11 items-center rounded-full transition-colors duration-200',
+            value === true ? 'bg-(--ac-mid)' : 'bg-neutral-300 dark:bg-(--hub-border)',
+            invalid && 'ring-1 ring-danger-text',
           )}
-        />
+        >
+          <span
+            className={cx(
+              'block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
+              value === true
+                ? 'translate-x-5.5 rtl:-translate-x-5.5'
+                : 'translate-x-0.5 rtl:-translate-x-0.5',
+            )}
+          />
+        </span>
       </button>
     )
   if (row.control === 'select')

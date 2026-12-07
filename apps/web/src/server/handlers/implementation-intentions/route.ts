@@ -48,7 +48,7 @@ const ActionSchema = z.object({
 
 /** GET /api/implementation-intentions — templates, obstacles, constants. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     templates: getCanonicalPlanTemplates(),
     obstacles: OBSTACLE_LIBRARY,
@@ -63,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/implementation-intentions — run the requested studio action. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ActionSchema)
 
   switch (body.action) {

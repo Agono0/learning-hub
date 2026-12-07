@@ -50,9 +50,8 @@ Rules that keep it safe:
 
 The `static` job also runs these checks that are cheap and catch drift:
 
-- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
-  defined once across the whole spec tree, a folder README that states its file
-  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- (`check:spec` retired with `docs/product-spec`: the folder is gone, its record is
+  `docs/spec-inventory.md`, and a gate over zero folders passed over nothing.)
 - `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
   an owner, a reason and a deadline that has not passed, and no fixture carries a
   real mail provider address. It also prints, without failing, the files that use
@@ -75,8 +74,9 @@ its generator, never by hand, and read what it says the tree gained before you r
 
 ## The static job reports every check
 
-`static` runs eight checks in one job: typecheck, lint, prettier, the
-`check:members` list, the render manifest, both route sweeps and the PR title.
+`static` runs nine checks in one job: typecheck, lint, prettier, the
+`check:members` list, the migration numbers across open pull requests, the render
+manifest, both route sweeps and the PR title.
 Until 2026-12-05 they ran as an ordinary step sequence, so the first red stopped
 the rest before they reported: one lint error on main hid prettier, the whole
 members list and both route sweeps, and each fix only uncovered the next one.
@@ -87,6 +87,14 @@ check failed; running the rest buys visibility, not a softer verdict. Two cases
 are red rather than quiet: a check that could not run because the install failed
 is reported `skipped`, never passed, and a run where no check ran at all fails
 that step instead of reporting an empty success.
+
+The migration check is the one that is not a property of the commit. Two pull
+requests that each add `721-*.ts` are sound on their own; the collision exists
+between branches, which is why `check:members` reports the whole queue on main
+and the pull request step asks only whether this PR's number is taken. A number
+claimed by drafts only is printed and passes, because a draft cannot merge and
+`ready_for_review` re-runs the workflow; `--pr` fails for the PR it names
+whatever its draft state.
 
 ## The gate
 
@@ -115,6 +123,35 @@ The wall is set from a measured shard, not chosen to be generous: `web` runs as 
 the number comes from the slowest shard's own clock. A wall with room to spare is a number that
 hides the size of the suite instead of reporting it. The measurements are run `47539887661`, where
 every leg finished and reported its own duration, and each wall is twice its leg's number rounded up.
+
+## A skipped job is not evidence, except when the plan says why
+
+A skipped job looks the same in the job list whatever the reason, so read the plan, never the job
+name. There is one case where a skip means "not applicable" and it is checkable:
+
+- **The plan's changed-file set is non-empty and contains no workspace file.** Then unit and DOM had
+  nothing to run, and the skip is evidence. State it in the pull request body with the count: "Unit
+  and DOM did not run: no workspace code changed, the plan resolved 1 file and none is a workspace
+  file." The number is what makes it checkable; the sentence without it is a claim.
+- **Zero resolved files means the skip is not evidence at all.** That is the shape of a run that
+  resolved nothing, skipped every path-gated job and concluded success - the run that cost an
+  evening on concurrency groups because it was read as the verdict for a merge. A plan that
+  verified nothing must never become a merge criterion by the back door.
+- **A skip caused by a failing dependency job, a cancellation or a timeout is not evidence.** The
+  job did not decide not to run; it did not run.
+
+## A green on an older base
+
+A green run is a verdict for the commit it ran on. Using it at merge time for a newer base is
+acceptable only when both hold, and both are stated in the pull request body rather than summarised
+as "disjoint":
+
+- every commit merged since the run is disjoint from the branch's changed files, and
+- none of those commits touches `scripts/`, `.github/`, a baseline, `package.json` or a lockfile.
+
+A change to the checks couples with everything, because it changes what a check reports. So the
+file sets themselves go in the body - the files this branch changes, and the files merged since the
+run - and a reader can compare them without trusting the word for it.
 
 ## A skipped job is not evidence, except when the plan says why
 

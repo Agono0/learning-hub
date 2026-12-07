@@ -1,20 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  advancePlanToNextSession,
-  calculateDeceleratedLambda,
-  calculateEbbinghausSavings,
-  calibrateFSRSDifficulty,
-  calibrateFSRSStability,
-  computeQueueState,
-  createRelearningItem,
-  flagHighAttritionItems,
-  generateRelearningAudit,
-  predictRetentionAtDays,
-  recordItemTrial,
-  relearningPlanSchema,
-  synthesizeFSRSDeckCards,
-} from '../src/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES, calculateDeceleratedLambda, calculateEbbinghausSavings, calibrateFSRSDifficulty, calibrateFSRSStability, predictRetentionAtDays } from '../src/successive-relearning'
+import { advancePlanToNextSession, computeQueueState, createRelearningItem, flagHighAttritionItems, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards } from '../src/successive-relearning/successive-relearning-engine.schema'
+
+
 
 describe('Successive Relearning & Ebbinghaus Savings Engine (Rawson & Dunlosky 2011, 2012)', () => {
   it('calculates Ebbinghaus Savings percentage accurately across edge cases', () => {
@@ -28,6 +16,12 @@ describe('Successive Relearning & Ebbinghaus Savings Engine (Rawson & Dunlosky 2
     expect(calculateEbbinghausSavings(2, 4)).toBe(0)
     // Zero initial trials
     expect(calculateEbbinghausSavings(0, 2)).toBe(0)
+  })
+
+  it('takes any one measure on both sides, not trials specifically (#5849)', () => {
+    // The API route and the CLI pass seconds of practice, not trials: 600 s relearned in 60 s.
+    expect(calculateEbbinghausSavings(600, 60)).toBe(90)
+    expect(calculateEbbinghausSavings(600, 300)).toBe(50)
   })
 
   it('computes decelerating forgetting decay lambda over successive waves', () => {

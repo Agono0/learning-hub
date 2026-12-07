@@ -166,9 +166,11 @@ export async function retryDeliveries(
   let attempted = 0
   let dropped = 0
   for (const d of hooks.dueDeliveries(now, db)) {
+    // Claim the marker before doing anything with it. Closing it first is what keeps one sweep
+    // from sending the same attempt twice; doing that close conditionally is what keeps two
+    // workers from sending it at all.
+    if (!hooks.claimDueDelivery(d.id, now, db)) continue
     const ep = hooks.endpointRow(d.endpointId, db)
-    // Close the old row first so it is never picked up twice.
-    hooks.closeDelivery(d.id, db)
     if (!ep || !ep.enabled || d.body === null) {
       dropped += 1
       continue

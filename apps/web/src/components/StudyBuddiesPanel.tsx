@@ -14,7 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface BuddyPairingView {
   id: string
@@ -85,7 +85,7 @@ export function ShareSwitches({
       {SHARE_KEYS.map((k) => (
         <label
           key={k}
-          className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm backdrop-blur transition-colors duration-200 hover:bg-white/10"
+          className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2.5 text-sm backdrop-blur transition-colors duration-200 hover:bg-neutral-200 dark:hover:bg-white/10"
         >
           <span>{t.t(`l9.buddies.share.${k}`)}</span>
           <input
@@ -93,7 +93,7 @@ export function ShareSwitches({
             role="switch"
             checked={value[k]}
             onChange={(e) => onChange({ ...value, [k]: e.target.checked })}
-            className="h-4 w-8 cursor-pointer accent-current"
+            className="h-6 w-8 cursor-pointer accent-current [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           />
         </label>
       ))}
@@ -119,7 +119,7 @@ export function PeerCheckList({
       {checks.map((c) => (
         <li
           key={c.id}
-          className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+          className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
           data-testid="peer-check"
         >
           <p className="whitespace-pre-wrap break-words text-sm">{c.text}</p>
@@ -163,11 +163,9 @@ export function PeerCheckList({
 
 function PairingDetail({
   pairing,
-  alias,
   t,
 }: {
   pairing: BuddyPairingView
-  alias: string
   t: Translator
 }) {
   const [share, setShare] = useState<ShareView | null>(null)
@@ -181,7 +179,7 @@ function PairingDetail({
     )
     setShare(res.share)
     setChecks(res.checks)
-  }, [alias, pairing.id])
+  }, [pairing.id])
 
   useEffect(() => {
     void load()
@@ -245,7 +243,7 @@ function PairingDetail({
           maxLength={PEER_CHECK_TEXT_MAX}
           aria-label={t.t('l9.buddies.check.label')}
           rows={3}
-          className="w-full resize-y rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm backdrop-blur transition-colors duration-200 focus:bg-white/10"
+          className="w-full resize-y rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 text-sm backdrop-blur transition-colors duration-200 focus:bg-neutral-200 dark:focus:bg-white/10"
         />
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={!text.trim()}>
@@ -261,13 +259,7 @@ function PairingDetail({
   )
 }
 
-export function StudyBuddiesPanel({
-  alias,
-  locale: requestedLocale,
-}: {
-  alias: string
-  locale?: string
-}) {
+export function StudyBuddiesPanel({ locale: requestedLocale }: { locale?: string }) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [rows, setRows] = useState<BuddyPairingView[] | null>(null)
@@ -285,7 +277,7 @@ export function StudyBuddiesPanel({
     } catch {
       setError(true)
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     void load()
@@ -360,7 +352,7 @@ export function StudyBuddiesPanel({
             {rows.map((p) => (
               <li
                 key={p.id}
-                className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
+                className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                 data-testid="buddy-row"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -393,7 +385,7 @@ export function StudyBuddiesPanel({
                   </div>
                 </div>
                 {open === p.id && p.state === 'active' ? (
-                  <PairingDetail pairing={p} alias={alias} t={t} />
+                  <PairingDetail pairing={p} t={t} />
                 ) : null}
               </li>
             ))}

@@ -10,11 +10,21 @@
  * refused), duplicate (already installed here, with a link to the copy), view-only (nothing can
  * be installed, so the only action is to close).
  */
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button, Callout } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
-import type { Licence, RecipientLevel } from '@learning-hub/core/template-package'
+import {
+  checkInstallable,
+  currentAppOffer,
+  TEMPLATE_APP_VERSION,
+  type ContentMapping,
+  type Licence,
+  type RecipientLevel,
+  type ReleaseNeeds,
+} from '@learning-hub/core/template-package'
+import { NeedsList } from './NeedsList'
+import { NeedsMapping, type DeckOption } from './NeedsMapping'
 import './template-runtime-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -31,9 +41,25 @@ export interface InstallSheetProps {
   status?: InstallSheetStatus
   /** Id of the copy already installed on this device, when status is `duplicate`. */
   existingId?: string | null
+  /** What the release needs (VTB-420). Shown before install; absent for callers that do not know. */
+  needs?: ReleaseNeeds
+  /** The learner's own decks, offered when mapping the content the template names. */
+  decks?: readonly DeckOption[]
+  /** The deck read failed. The mapping field says so instead of offering an empty list. */
+  decksError?: unknown
+  onRetryDecks?: () => void
+  mapping?: ContentMapping
+  onMappingChange?: (next: ContentMapping) => void
   onConfirm: () => void
   onCancel: () => void
   onOpenExisting?: (id: string) => void
+  /**
+   * What the reader is about to apply, drawn before the Install button. A template decides the look of
+   * every page in the workspace and this sheet is the last screen before that happens, so the caller
+   * renders the template here rather than describing it (#2584). The node carries its own heading and
+   * words, so this sheet adds no copy of its own.
+   */
+  preview?: ReactNode
   t: T
 }
 
@@ -43,9 +69,16 @@ export function InstallSheet({
   licence,
   status = 'idle',
   existingId = null,
+  needs,
+  decks = [],
+  decksError,
+  onRetryDecks,
+  mapping = {},
+  onMappingChange,
   onConfirm,
   onCancel,
   onOpenExisting,
+  preview,
   t,
 }: InstallSheetProps) {
   const headingId = useId()
@@ -57,10 +90,24 @@ export function InstallSheet({
   useEffect(() => {
     sheetRef.current?.focus()
   }, [])
-  const canInstall = level !== 'view' && status !== 'duplicate'
+  // VTB-420 rule 6: an app that lacks a needed widget or version does not install a broken copy.
+  const fit = needs ? checkInstallable(needs, currentAppOffer(TEMPLATE_APP_VERSION)) : null
+  const updateApp = fit && !fit.ok ? fit.missing : null
+  const missingNames = updateApp
+    ? [
+        ...(updateApp.appVersion ? [updateApp.appVersion] : []),
+        ...updateApp.widgets,
+        ...updateApp.dataSources,
+        ...updateApp.capabilities,
+      ].join(', ')
+    : ''
+  const canInstall = level !== 'view' && status !== 'duplicate' && !updateApp
 
-  // Inline, not modal: the sheet renders where the template was chosen and the page behind it stays
-  // usable, so it is a non-modal dialog and says so.
+  // The sheet renders where the template was chosen, but it takes focus, keeps Tab inside, and
+  // marks the page behind it inert (`useModalOverlay` above), so it is a modal dialog and says so.
+  // Without `aria-modal` the page really is inert and a screen reader user is never told: their
+  // virtual cursor is free to walk into content they cannot reach. The trap is the dialog's root,
+  // so the attribute lands on the section (the same shape `FirstRunScreen` and `TagPane` use).
   return (
     <FocusTrap
       as="section"
@@ -71,6 +118,7 @@ export function InstallSheet({
       }}
       tabIndex={-1}
       role="dialog"
+      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"
@@ -109,6 +157,32 @@ export function InstallSheet({
           </p>
         )}
       </div>
+
+      {needs && <NeedsList needs={needs} t={t} />}
+      {needs && !updateApp && onMappingChange && (
+        <NeedsMapping
+          content={needs.content}
+          decks={decks}
+          decksError={decksError}
+          onRetryDecks={onRetryDecks}
+          mapping={mapping}
+          onChange={onMappingChange}
+          t={t}
+        />
+      )}
+
+      {preview}
+
+      {updateApp && (
+        <div data-testid="install-update-app">
+          <Callout tone="warning">
+            <p>{t('l11d.install.updateApp')}</p>
+            <p dir="auto" className="text-xs">
+              {t('l11d.install.updateAppMissing', { missing: missingNames })}
+            </p>
+          </Callout>
+        </div>
+      )}
 
       <p className="text-xs text-tertiary">{t('template.install.creates')}</p>
 

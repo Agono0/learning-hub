@@ -7,15 +7,8 @@
  *        calibrated curriculum, optionally scoring learner attempts into a confusion matrix.
  */
 import { z } from 'zod'
-import {
-  CALIBRATED_INVARIANCE_CATEGORIES,
-  CALIBRATED_INVARIANCE_PROBLEMS,
-  computeCategoryContrastMatrix,
-  computeDiscriminationTelemetry,
-  computeSequenceMetrics,
-  exportFSRSInterleavingDeck,
-  generateContrastSchedule,
-} from '@learning-hub/core'
+import { CALIBRATED_INVARIANCE_CATEGORIES, CALIBRATED_INVARIANCE_PROBLEMS } from '@learning-hub/core/interleaving/content'
+import { computeCategoryContrastMatrix, computeDiscriminationTelemetry, computeSequenceMetrics, exportFSRSInterleavingDeck, generateContrastSchedule } from '@learning-hub/core/interleaving/structural-invariance-engine'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -91,13 +84,13 @@ function buildPlan(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, planQuerySchema)
   return Response.json({ ok: true, plan: buildPlan(q.mode, q) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, planBodySchema)
   const plan = buildPlan(body.mode, body)
 

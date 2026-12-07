@@ -12,9 +12,11 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { findSmallTouchTargets } from './touch-targets-rules.ts'
+import { reportSlack, slackCounts } from './lib/baseline-slack.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const root = gateRoot(dirname(dirname(fileURLToPath(import.meta.url))))
 const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
 
@@ -43,6 +45,11 @@ export function regressions(counts, baseline) {
     .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
 }
 
+/** Files whose count fell below the baseline: allowance the tree no longer needs. */
+export function slack(counts, baseline) {
+  return slackCounts(baseline, counts)
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
   const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
@@ -56,6 +63,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
   const bad = regressions(counts, baseline)
+  const stale = missingBaselinePaths(root, Object.keys(baseline))
+  if (stale.length) {
+    console.error(
+      `${stale.length} baseline entr${stale.length === 1 ? 'y names a file that does' : 'ies name files that do'} not exist; a stale entry absorbs a future finding in that path. Remove from scripts/touch-targets-baseline.json:`,
+    )
+    for (const f of stale) console.error(`  ${f}`)
+  }
   if (bad.length) {
     for (const r of bad) {
       console.error(`${r.file}: ${r.now} small controls (baseline ${r.was})`)
@@ -65,8 +79,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(
       'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
     )
-    process.exit(1)
   }
+  const slackFound = reportSlack({
+    gate: 'touch targets',
+    entries: slack(counts, baseline),
+    command: 'node scripts/check-touch-targets.mjs --update',
+    unit: 'baselined control(s)',
+  })
+  if (bad.length || stale.length || slackFound) process.exit(1)
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
   console.log(
     `touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`,

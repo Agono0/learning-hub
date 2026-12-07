@@ -68,7 +68,7 @@ const browserPage = {
   offset: 0,
   warnings: [] as string[],
   query: 'deck=1',
-  described: 'deck 1',
+  described: 'deck Biology',
 }
 
 const bulkPreview = {

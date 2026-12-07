@@ -44,6 +44,12 @@ export const partyRaids = table(
   {
     id: text('id').primaryKey(),
     eventId: text('event_id'),
+    /**
+     * The workspace the raid belongs to. Reads by raid id check a seat in this workspace, so knowing an id
+     * is not enough to read another workspace's raid. `local` is the install's own workspace and what every
+     * row written before migration 718 carries.
+     */
+    workspaceId: text('workspace_id').notNull().default('local'),
     /** Validated by partyRaidStateSchema in @learning-hub/core/online before it is written or read. */
     stateJson: text('state_json').notNull(),
     target: integer('target').notNull(),
@@ -434,6 +440,10 @@ export const courseAnnouncements = table(
     recipients: integer('recipients').notNull(),
     /** Withdrawing hides it from the course page and keeps the record. */
     withdrawnAt: integer('withdrawn_at'),
+    /** 'routine', 'important' or 'material_change' (the generated notice of LMS-195). Migration 719. */
+    kind: text('kind').notNull().default('routine'),
+    /** The earlier announcement this one corrects (LMS-196 rule 4): a correction is a new row. */
+    correctsId: integer('corrects_id'),
   },
   (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
 )

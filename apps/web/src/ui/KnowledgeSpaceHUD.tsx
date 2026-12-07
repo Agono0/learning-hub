@@ -21,7 +21,7 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Compass, Layers, Network, Sparkles } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 const REASON_KEYS: Record<AdaptiveAssessmentSession['terminationReason'], string> = {
   in_progress: 's57.knowledgespacehud.03',
@@ -71,7 +71,7 @@ export function KnowledgeSpaceHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   analyse,
+  fixedEntries,
+  localeParityFindings,
   pluralisedCount,
   pluralisedCounts,
   regressions,
@@ -128,4 +130,56 @@ it('a key with two counts is checked for both, not just the one Arabic happens t
   const found = scanValue('cls.courses.starterCounts', ar, en)
   const args = found.map((f) => f.arg).sort()
   assert.deepEqual(args, ['exercises', 'lessons'])
+})
+
+describe('fixedEntries', () => {
+  it('names an entry whose finding is gone', () => {
+    assert.deepEqual(fixedEntries({ a: 'why', b: 'why' }, { a: 'why' }), ['b'])
+  })
+
+  it('names an entry the allowlist now covers, because that is allowance twice over', () => {
+    assert.deepEqual(fixedEntries({ a: 'why' }, { a: 'why' }, { a: 'a reason' }), ['a'])
+  })
+
+  it('names nothing when every entry still earns its place', () => {
+    assert.deepEqual(fixedEntries({ a: 'why' }, { a: 'why' }), [])
+  })
+})
+
+describe('locale parity', () => {
+  const AR_DAYS =
+    '{days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}'
+
+  it('reports a key whose Arabic value drops the count the English selects on', () => {
+    const found = localeParityFindings(
+      { k: '{days, plural, one {# day} other {# days}}' },
+      { ar: { k: 'قبل {days} يوم' } },
+    )
+    assert.equal(found.length, 1)
+    assert.equal(found[0].key, 'k')
+    assert.equal(found[0].arg, 'days')
+    assert.match(found[0].why, /locale-parity/)
+  })
+
+  it('says nothing when the Arabic selects on the same argument', () => {
+    const found = localeParityFindings(
+      { k: '{days, plural, one {# day} other {# days}}' },
+      { ar: { k: AR_DAYS } },
+    )
+    assert.deepEqual(found, [])
+  })
+
+  it('does not report the reverse direction, where English is a fixed form and Arabic inflects', () => {
+    const found = localeParityFindings({ k: '{n} min' }, { ar: { k: AR_DAYS } })
+    assert.deepEqual(found, [])
+  })
+
+  it('covers an argument name no list would have held', () => {
+    const found = localeParityFindings(
+      { k: '{nights, plural, one {# night} other {# nights}}' },
+      { ar: { k: '{nights} ليالٍ' } },
+    )
+    assert.equal(found.length, 1)
+    assert.equal(found[0].arg, 'nights')
+  })
 })

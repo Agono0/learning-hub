@@ -7,7 +7,13 @@
  * deleted (FFM-001 rule 7).
  */
 import { z } from 'zod'
-import { deleteForm, getForm, listFormFields, updateForm } from '@learning-hub/db'
+import {
+  deleteForm,
+  getForm,
+  listFormFields,
+  setOneResponsePer,
+  updateForm,
+} from '@learning-hub/db/repos/forms'
 import {
   assertFormTransition,
   assertSafeRedirectUrl,
@@ -19,7 +25,7 @@ import {
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { formParams, guardFormError, notFound } from '../guard'
+import { formParams, getOwnedForm, guardFormError, notFound } from '../guard'
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -29,6 +35,8 @@ const patchSchema = z.object({
   maxResponses: z.number().int().min(1).nullable().optional(),
   /** A stated window per attempt (TMF-001, spec 14.127), whole minutes. */
   timeLimitMinutes: z.number().int().min(1).max(600).nullable().optional(),
+  /** ORP-001: one response per respondent. A form column, not a setting. */
+  oneResponsePer: z.enum(['off', 'account', 'email']).optional(),
   /**
    * The scheduled opening moment (SOP-001, spec 14.50). The owner sends the
    * reading from their own clock plus the zone they picked, never a bare
@@ -63,17 +71,17 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
-  const form = getForm(id)
+  const form = getOwnedForm(principal, id)
   if (!form) return notFound()
   return Response.json({ form, fields: listFormFields(id) })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
-  const form = getForm(id)
+  const form = getOwnedForm(principal, id)
   if (!form) return notFound()
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
@@ -94,6 +102,9 @@ export const PATCH = withRoute(async (req: Request) => {
     if (body.closesAt !== undefined) patch.closesAt = body.closesAt
     if (body.maxResponses !== undefined) patch.maxResponses = body.maxResponses
     if (body.timeLimitMinutes !== undefined) patch.timeLimitMinutes = body.timeLimitMinutes
+    // ORP-001 rule 5: turning the limit on never deletes a response, so it is written by the
+    // call that says so rather than through the generic patch.
+    if (body.oneResponsePer !== undefined) setOneResponsePer(id, body.oneResponsePer)
     // SOP-001 rules 1 and 4: the moment keeps its zone, and opening and
     // closing are set independently but never in an order that cannot open.
     if (body.opening !== undefined) {
@@ -129,14 +140,14 @@ export const PATCH = withRoute(async (req: Request) => {
       patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
     )
     updateForm(id, patch)
-    return Response.json(getForm(id))
+    return Response.json(getOwnedForm(principal, id))
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   deleteForm(id)
   return Response.json({ deleted: true, rowsDeleted: 0 })
 })

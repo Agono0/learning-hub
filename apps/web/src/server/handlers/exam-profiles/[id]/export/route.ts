@@ -13,7 +13,9 @@
  * sittings with results and answers. A sitting still open is left out, because its
  * stored paper holds the answer key.
  */
-import { examProfilesRepo, listExamPassages, listExamQuestions } from '@learning-hub/db'
+import { listExamQuestions } from '@learning-hub/db/repos/exam-corpus'
+import { listExamPassages } from '@learning-hub/db/repos/exam-passages'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import {
   buildExamDataDocument,
   drillMark,

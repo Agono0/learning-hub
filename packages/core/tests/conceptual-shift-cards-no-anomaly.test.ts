@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  generateFSRSConceptualShiftCards,
-  type OntologicalDiagnosisResult,
-} from '../src/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, type OntologicalDiagnosisResult } from '../src/conceptual-change'
+import { generateFSRSConceptualShiftCards } from '../src/conceptual-change/ontological-shift-engine.schema'
+
 
 const diagnosis: OntologicalDiagnosisResult = {
   scenarioId: 'test',

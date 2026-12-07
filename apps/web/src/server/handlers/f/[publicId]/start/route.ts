@@ -12,12 +12,13 @@
  * stored, so a leaked table cannot be replayed, and a spent attempt is refused
  * on the next submit rather than quietly reused.
  */
+import '../public-form-lane-catalogs'
 import {
   countAbuseEvent,
   countSubmissions,
   createAttempt,
   getFormByPublicId,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   attemptDeadline,
   attemptState,

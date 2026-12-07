@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
@@ -132,8 +133,23 @@ import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
+import { planImportSourceUidMigration } from './724-plan-import-source-uid'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
-import { captureAddressFormatMigration } from './727-capture-address-format'
+import { accountDeletionMigration } from './723-account-deletion'
+import { courseOwnerMigration } from './726-course-owner'
+import { vaultItemVersionsMigration } from './732-vault-item-versions'
+import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
+import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
+import { examAttemptDeletedAtMigration } from './743-exam-attempt-deleted-at'
+import { examAttemptAnswersMigration } from './744-exam-attempt-answers'
+import { xpDedupeMigration } from './727-xp-dedupe'
+import { queueIndexesMigration } from './737-queue-indexes'
+import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
+import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
+import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
+import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { databaseTemplatesMigration } from './745-database-templates'
+import { guildMembersUniqueAliasMigration } from './747-guild-members-unique-alias'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -218,6 +234,10 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
+import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
+import { focusSessionProtocolMigration } from './748-focus-session-protocol'
+import { actorPreferencesMigration } from './749-actor-preferences'
+import { intakeOwnerMigration } from './750-intake-owner'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -346,6 +366,7 @@ import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
+import { formKeyUniqueMigration } from './717-form-key-unique'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -442,6 +463,14 @@ import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
 import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
+import { readingInboxMigration } from './720-reading-inbox'
+import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
+import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
+import { pageAssignmentsMigration } from './753-page-assignments'
+import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { captureAddressFormatMigration } from './755-capture-address-format'
+import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -1010,7 +1039,100 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
-  // A check on stored capture addresses, no schema change. Number 727: 717 to 726 are taken by open branches.
+  // The versions a private vault item keeps (spec 27.39 ENC-380). Number 732: one new table, two
+  // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
+  // first, oldest row per key survives, then recreates both indexes as unique.
+  formKeyUniqueMigration,
+  // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
+  partyRaidsWorkspaceMigration,
+  // The reading inbox (spec 18/06 RWF-009). Number 720: one new table, `reading_queue`, and its two indexes.
+  readingInboxMigration,
+  // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
+  templateUpdatesMigration,
+  // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
+  // provisional: the lanes in flight took 717 to 722.
+  accountDeletionMigration,
+  // The UID an imported plan block came from, allocated to #3742. Number 724, from the ledger.
+  planImportSourceUidMigration,
+  // Who accepted a workspace invite, from what the server knew (issue #3934). Number 730, provisional:
+  // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
+  inviteAcceptedIdentityMigration,
+  // Course owner for the deletion pause. Number 726, provisional, after 723.
+  courseOwnerMigration,
+  // The key that makes an XP award land once (a lesson completion a client can clear and set
+  // again). Number 727: 717 went to the form keys above and every number from 719 to 726 is
+  // claimed by another branch, so this takes the next free one. One nullable column and one
+  // partial unique index on `xp_events`.
+  xpDedupeMigration,
+  // The workspace a trashed source belonged to. Number 728: one defaulted, indexed column on
+  // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
+  // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
+  sourceTrashWorkspaceMigration,
+  // The plan snapshot a share was published with. Number 730: one nullable column on `plan_shares`,
+  // settled from 725 after main registered `invite-accepted-identity` on 725.
+  planShareSnapshotMigration,
+  // indexes, nothing existing touched.
+  vaultItemVersionsMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
+  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
+  taskTemplatesMigration,
+  // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
+  // off 717, which main holds for `form-key-unique`.
+  queueIndexesMigration,
+  // Who sat an exam attempt. Number 741: one nullable column on `course_exam_attempts`, so a second
+  // learner on the same database stops inheriting the first one's score, count and retake limit.
+  examAttemptLearnerMigration,
+  // An attempt that is a score only. Number 742: `course_exam_attempts.passed` becomes nullable, so a
+  // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
+  examAttemptPassedNullableMigration,
+  // A learner can delete an attempt. Number 743: one nullable `deleted_at` on `course_exam_attempts`,
+  // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
+  examAttemptDeletedAtMigration,
+  // The learner's own answers per attempt. Number 744: one nullable JSON column on
+  // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
+  examAttemptAnswersMigration,
+  // Database and row templates (spec 03.19, DBS-075..084). Number 745: two new tables. 721 was
+  // reserved for this lane, but 720 and 722 landed on main while it was open, so the ledger's next
+  // free number above main's 744 is what it takes.
+  databaseTemplatesMigration,
+  // The break length a study session was run at. Number 746, from the ledger: 727 collided with
+  // main's xp-dedupe, so this head renumbered and the ledger row is the claim.
+  studySessionBreakMinutesMigration,
+  // One guild per person, kept by the database (issue #3954). Number 747: 729 collided with
+  // main while this was open, so it renumbers to main's next free number. It refuses to run
+  // while two rows share an alias, names them, and leaves the choice of survivor to a human;
+  // then it makes the alias unique. Exact alias, matching every repo's comparison.
+  guildMembersUniqueAliasMigration,
+  // The pre-session phone protocol a focus session began with (#2311). Number 748: one nullable
+  // JSON column on `focus_sessions`, so the five toggles on /focus record instead of storing
+  // nothing. Nothing gates on it and no earlier row is backfilled.
+  focusSessionProtocolMigration,
+  // Per-actor preferences: theme, haptics and the collapsed sidebar groups in their own table, so a
+  // member session can carry them without touching the install-wide `user_settings` row that holds
+  // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
+  // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
+  actorPreferencesMigration,
+  // Intake ownership: one owner column on the intake log and on the import manifests, backfilled
+  // from `owner_identity`, so a batch id or a clear can no longer reach another principal's rows.
+  // Number 750, the ledger's next free number above 749.
+  intakeOwnerMigration,
+  // Make duplicate URL keys unique within, not across, workspace inboxes.
+  readingQueueWorkspaceUrlKeyMigration,
+  // The workspace that published a marketplace listing, so only it can unpublish (#5751). Number
+  // 752, the ledger's next free number. Nullable with no backfill: no earlier row knows its
+  // publisher, and the install owner keeps the rows that say nothing.
+  marketplaceListingOwnerMigration,
+  // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
+  // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
+  pageAssignmentsMigration,
+  // One nullable `workspace_id` on the thirteen content tables of `schema/01-content.ts`, backfilled
+  // only where a single workspace makes the answer knowable (#2421, MIG-002 expand step). Number 754,
+  // the ledger's next free number above 753.
+  contentTenancyExpandMigration,
+  // A check and not a change: every stored capture address has the format the app issues. Number
+  // 755: 727 collided with main's xp-dedupe while this was open, so it renumbers to the ledger's next
+  // free number above 754. Writes nothing; a failure names the rows to revoke and re-issue.
   captureAddressFormatMigration,
 ]
 

@@ -2,7 +2,7 @@
  * Platform detection for hotkey labels. Pure: callers pass the navigator
  * fields so tests do not need a DOM. `detectPlatform()` reads the live one.
  */
-import type { HotkeyPlatform } from '@learning-hub/core'
+import { type HotkeyPlatform } from '@learning-hub/core/commands/hotkeys'
 
 interface NavigatorLike {
   platform?: string

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { REFLECTION_ANSWER_MAX } from '@learning-hub/core'
+import { REFLECTION_ANSWER_MAX } from '@learning-hub/core/journal'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 

@@ -101,6 +101,31 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 711 | link storage lane `feat/link-aliases-711` | `page-aliases`, KNW-282: the normalized form of every alias on `workspace_page_aliases`, allocated 05 Dec |
 | 712 | link storage lane `feat/link-aliases-711` | `link-card-targets`, KNW-320: the (kind, id) index a card's reference list reads, lands after 711, allocated 05 Dec |
 | 713 | `feat/skill-graph-editor` | `skill-subject-graph`, KNW-351 skill graph editor (three new tables), allocated 05 Dec in the 710-716 block |
+| 723 | #4464 `recut/4305` | `account-deletion`, the four deletion tables (requests, runs, pauses, audit), allocated 06 Dec, successor of #4305 |
+| 726 | #4464 `recut/4305` | `course-owner`, nullable `owner_actor_id` on `courses` so the deletion pause can be read, allocated 06 Dec |
+| 717 | main (#4342) | `form-key-unique`, atomic form and course-copy writes with unique form keys, landed `6f775053b58`, row backfilled 06 Dec |
+| 718 | main (#3933) | `party-raids-workspace`, party raids scoped to a workspace, landed `75d2b0d4a1f`, row backfilled 06 Dec |
+| 722 | this lane `recut/3741-template-updates` (#4497) | `template-updates-change-log-and-merge`, spec 49.05 VTB-500 to VTB-540: release level, change note, tagged entries and generated summary, post-publish status (withdrawn, yanked) and the rights confirmation, plus the install check state, small-update preference, applied-update status and the pre-update snapshot table, all additive with defaults, reserved 06 Dec |
+| 725 | main (#3959) | `invite-accepted-identity`, who accepted a workspace invite is written by the server, landed `9ca036d5a7d`, row backfilled 06 Dec |
+| 727 | main (#3217) | `xp-dedupe`, lesson XP awarded once per completion cycle, landed `c35f684a458`, row backfilled 06 Dec |
+| 728 | main (#4025) | `source-trash-workspace`, landed `da0fc0c14f9`, row backfilled 06 Dec |
+| 732 | #4507 `recut2/vault-versions` | `vault-item-versions`, the versions a private vault item keeps, allocated 06 Dec to the re-cut of #4454 |
+| 730 | #4407 `recut/4407-plan-share-snapshot` | `plan-share-snapshot`, one nullable `snapshot` TEXT column on `plan_shares`, moved 725 -> 730 because main holds 725 (`invite-accepted-identity`), allocated 06 Dec |
+| 735 | #4509 `recut2/announcements-735` | `announcement-delivery`, moved 717 -> 733 -> 735 because 733 is #4452 and 734 is #4320, allocated 06 Dec to the re-cut of #4374 |
+| 720 | #4510 `recut2/reading-inbox` | `reading-inbox`, the reading queue and its two indexes, allocated 06 Dec to the re-cut of #4388 |
+| 736 | #4508 `recut2/task-templates` | `task-templates`, moved 729 -> 736 because 729 is claimed twice, here and the draft #4457, allocated 06 Dec to the re-cut of #4363; preserved during serialized main recovery |
+| 737 | #4320 `recut/4320-queue-indexes-737` | `queue-indexes`, the two indexes the hot reads were missing, renumbered off 717 because main holds it (`form-key-unique`) |
+| 741 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-learner`, one nullable `learner_id` on `course_exam_attempts`, allocated 06 Dec in the 741-744 block |
+| 742 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-passed-nullable`, `course_exam_attempts.passed` becomes nullable, allocated 06 Dec |
+| 743 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-deleted-at`, one nullable `deleted_at` on `course_exam_attempts`, allocated 06 Dec |
+| 744 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-answers`, one nullable JSON answers column on `course_exam_attempts`, allocated 06 Dec |
+| 745 | #4419 `recut/3716-row-page-templates` | `database-templates` and `row-templates`, DBS-075..084 and DBS-344..353, moved 721 -> 745 because 720 and 722 landed on main while it was open, allocated 06 Dec |
+| 746 | sweep `recut/study-break-minutes-746` | `study-session-break-minutes`, one nullable integer `break_minutes` on `study_sessions`, allocated 06 Dec (revive of the 727 head, which collided with main's `xp-dedupe`) |
+| 747 | #4457 `feat/guild-members-unique-alias` | `guild-members-unique-alias`, one unique index on `guild_members.alias`, moved 729 -> 747 because main's ids run to 746; it refuses to run while two rows share an alias and names them rather than deleting, merging or renaming a row, allocated 06 Dec |
+| 748 | sweep `fix/focus-protocol-record` | `focus-session-protocol`, one nullable JSON column `protocol` on `focus_sessions`, allocated 06 Dec (#2311: the five pre-session toggles record what was true at the start) |
+
+| 724 | #3742 `feat/plan-calendar-export-dst` | `plan-import-source-uid`, allocated to this lane; nullable UID column and unique index on planned_blocks |
+| 751 | `fix/reading-inbox-workspace-scope` | `reading-queue-workspace-url-key`, replace global URL uniqueness with per-workspace URL identity, allocated 07 Dec 2026 |
 
 517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 were allocated to #1318 the same night and released again before it merged: #1318 turned out to duplicate #1072's four tables, so #1072 keeps 511 to 514 and #1318 rebases with no migrations of its own, and 460 to 463 retire with the move it no longer needs. #1438 had claimed 518 to 522 on its head; 518 is #1238's, 519 and 520 are #1197's and the ceiling is 547, so its five took 561 to 565 from the 561-575 block and it renumbered before merging. The ceiling on main is 506, the allocated ceiling is 518, and the next number to hand out is 519. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. 554 is main's own too, merged as #1873. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
@@ -115,3 +140,5 @@ That was the third collision of the night, after 423 and 490, and the pattern in
 ## 490, retired
 
 490 carried two different migrations at once: a copy of `peer-sync-mode` that a renumber pass moved there from 423, and a `closed_at` migration chain B had put on the same number. The peer-sync-mode copy lands on 496 with #697, and the heads that carried the 490 copy drop it once that lands. Nothing new takes 490.
+| 753 | `fix/turn-in-assignment-teachers-and-withdraw-scope` | `page-assignments`, the assignment row that owns a turn-in's teachers and deadline (#5695); above the ceiling at 752, allocated in writing by the integration lead 07 Dec 2026 |
+| 754 | #2421 `feat/content-tenancy-expand` | `content-tenancy-expand`, one nullable `workspace_id` on the thirteen content tables of `schema/01-content.ts` (MIG-002 expand step, backfilled only when the install has exactly one workspace), allocated 07 Dec 2026 |

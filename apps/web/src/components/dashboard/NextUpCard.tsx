@@ -24,13 +24,15 @@ import {
   Flame,
   Timer,
 } from 'lucide-react'
-import { type createTranslator, isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
+import { isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core/agenda'
 import { isolate } from '@learning-hub/core/i18n/index'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './dashboard-lane-catalogs'
 
 const ICONS: Record<AgendaItem['kind'], typeof Brain> = {
@@ -182,9 +184,11 @@ export function NextUpCard({ data }: { data: DashboardData }) {
     // An empty agenda means done, unless some facts could not be read: then it says nothing is
     // known, never "all done" (AGD-110, AGD-113).
     return (
-      <section
+      <GlassPanel
+        as="section"
+        radius={18}
         aria-label={t('agenda.card.label')}
-        className="panel flex flex-col gap-2 border-neutral-300 dark:border-(--hub-border-strong)"
+        className="p-4 flex flex-col gap-2 border-neutral-300 dark:border-(--hub-border-strong)"
       >
         {!partial && (
           <div className="flex items-center gap-3">
@@ -196,7 +200,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
           </div>
         )}
         {notices}
-      </section>
+      </GlassPanel>
     )
   }
   const Icon = ICONS[item.kind]
@@ -205,9 +209,11 @@ export function NextUpCard({ data }: { data: DashboardData }) {
   const detail = rowDetail(t, item, bidi)
 
   return (
-    <section
+    <GlassPanel
+      as="section"
+      radius={18}
       aria-label={t('agenda.card.label')}
-      className="panel flex flex-col gap-3 border-neutral-300 dark:border-(--hub-border-strong)"
+      className="p-4 flex flex-col gap-3 border-neutral-300 dark:border-(--hub-border-strong)"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
@@ -258,7 +264,11 @@ export function NextUpCard({ data }: { data: DashboardData }) {
           <ul className="mt-2 flex flex-col gap-1">
             {rest.map((r) => (
               <li key={`${r.kind}:${r.href}:${r.title}`}>
-                <Link href={r.href} className="flex items-center justify-between gap-3">
+                <Link
+                  prefetch={false}
+                  href={r.href}
+                  className="flex items-center justify-between gap-3"
+                >
                   <span dir="auto" className="truncate">
                     {rowTitle(t, r, bidi)}
                   </span>
@@ -272,6 +282,6 @@ export function NextUpCard({ data }: { data: DashboardData }) {
         </details>
       )}
       {notices}
-    </section>
+    </GlassPanel>
   )
 }

@@ -19,18 +19,36 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 import { routeReport, renderRouteReport } from './route-callers.mjs'
 import { cruiseRootJson } from './depcruise-shared.mjs'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTROLS = join(ROOT, 'tests', 'wiring-controls')
 const args = process.argv.slice(2)
 const argValue = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined)
 
+/**
+ * Every real-tree tool run says it started and how long it took, on stderr. On a 1-CPU box the whole
+ * check takes about two minutes (knip twice, then a cold depcruise run of about 85 s of CPU), and with
+ * no output in between that reads as a hang. A tool killed by a signal is reported as that, not as
+ * "produced no JSON".
+ */
 function run(cmd, cmdArgs, cwd) {
+  const label = `${cmd} ${cmdArgs.slice(0, 2).join(' ')}${cwd === ROOT ? '' : ` (${cwd.slice(ROOT.length + 1)})`}`
+  const started = Date.now()
+  console.error(`check-wiring: running ${label} ...`)
   const r = spawnSync(cmd, cmdArgs, { cwd, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 })
   if (r.error) throw r.error
+  const took = ((Date.now() - started) / 1000).toFixed(1)
+  if (r.signal) {
+    throw new Error(
+      `${label} was killed by ${r.signal} after ${took}s (out of memory on a small box is the usual cause)`,
+    )
+  }
+  console.error(`check-wiring: ${label} finished in ${took}s`)
   return r
 }
 
@@ -162,7 +180,15 @@ function control(name, ok, detail) {
 const knip = knipJson(ROOT)
 const knipAll = knipJson(ROOT, [], false)
 // Shared with check:deps: one cruiser run per tree state (scripts/depcruise-shared.mjs).
-const cruise = cruiseRootJson().json
+const cruiseStarted = Date.now()
+console.error(
+  'check-wiring: dependency-cruiser over apps and packages (about 85 s of CPU cold on a 1-CPU box, cached per tree state) ...',
+)
+const cruised = cruiseRootJson()
+console.error(
+  `check-wiring: dependency-cruiser ${cruised.cached ? 'read from cache' : 'ran'} in ${((Date.now() - cruiseStarted) / 1000).toFixed(1)}s`,
+)
+const cruise = cruised.json
 
 const projectFiles = (() => {
   const r = run('git', ['ls-files', 'apps/*/src/*', 'packages/*/src/*'], ROOT)

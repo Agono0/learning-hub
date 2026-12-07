@@ -10,10 +10,10 @@ import { z } from 'zod'
 import {
   bindingDeadline,
   deadlineStanding,
-  isValidZone,
   newDeadline,
   proposeDeadlineMove,
-} from '@learning-hub/core'
+} from '@learning-hub/core/planner/deadlines'
+import { isValidZone } from '@learning-hub/core/time-prefs/zone'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -43,7 +43,7 @@ const bodySchema = z.object({
 
 /** POST /api/planner/deadlines */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (!isValidZone(body.zone))
     throw new ApiError(400, 'zone must be an IANA zone, such as Africa/Cairo')

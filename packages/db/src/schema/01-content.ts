@@ -9,13 +9,29 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
+import type {
+  CardContent,
+  CardFormat,
+  Confidence,
+  NoteLinkType,
+  PARStatus,
+} from '@learning-hub/core/types'
 
 // ─── Content ────────────────────────────────────────────────────────────────
+//
+// Tenancy (#2421, MIG-002 expand step). Every table in this family owns its rows per workspace, so
+// each carries a nullable `workspace_id` from this change onward. It is nullable on purpose: the
+// content of a single-device install belongs to the install itself and has no workspace row to point
+// at, and the contract step (not-null, indexed, written by every repo) cannot land until the repo
+// layer takes a required scope argument. The family's decision is recorded in `./tenancy.ts`, and
+// `packages/db/tests/tenancy-decisions.test.ts` fails if a table in a landed family has none.
 
 export const notes = table(
   'notes',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     title: text('title').notNull(),
     content: text('content').notNull().default(''), // markdown
     supertag: text('supertag'), // typed note template (Tana-style)
@@ -37,6 +53,8 @@ export const noteLinks = table(
   'note_links',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     fromNoteId: integer('from_note_id').notNull(),
     toNoteId: integer('to_note_id').notNull(),
     type: text('type').$type<NoteLinkType>().notNull().default('related'),
@@ -53,6 +71,8 @@ export const noteBullets = table(
   'note_bullets',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     noteId: integer('note_id').notNull(),
     content: text('content').notNull(),
     position: integer('position').notNull().default(0),
@@ -69,6 +89,8 @@ export const decks = table(
   'decks',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
@@ -129,6 +151,8 @@ export const savedSelections = table(
   'saved_selections',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     name: text('name').notNull(),
     query: text('query', { mode: 'json' }).$type<Record<string, string>>().notNull(),
     createdAt: text('created_at').notNull(),
@@ -145,18 +169,27 @@ export const savedSelections = table(
  * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
  * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
  */
-export const deckSettingsUndos = table('deck_settings_undos', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  deckId: integer('deck_id')
-    .notNull()
-    .references(() => decks.id, { onDelete: 'cascade' }),
-  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-  presetIdBefore: integer('preset_id_before'),
-  createdAt: text('created_at').notNull(),
-})
+export const deckSettingsUndos = table(
+  'deck_settings_undos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    presetIdBefore: integer('preset_id_before'),
+    createdAt: text('created_at').notNull(),
+  },
+  // The undo read filters by deck and wants the newest row (#3159 row 11).
+  (t) => [index('deck_settings_undos_deck_idx').on(t.deckId, t.createdAt)],
+)
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
   presetKey: text('preset_key'),
   name: text('name').notNull(),
@@ -181,6 +214,8 @@ export const cardContentVersions = table(
   'card_content_versions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     cardId: integer('card_id')
       .notNull()
       .references(() => cards.id, { onDelete: 'cascade' }),
@@ -198,6 +233,8 @@ export const cards = table(
   'cards',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     deckId: integer('deck_id')
       .notNull()
       .references(() => decks.id, { onDelete: 'cascade' }),
@@ -249,6 +286,8 @@ export const cards = table(
  */
 export const cardReplaceUndos = table('card_replace_undos', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   field: text('field').notNull(),
   count: integer('count').notNull(),
   logLine: text('log_line').notNull(),
@@ -261,6 +300,8 @@ export const revlog = table(
   'revlog',
   {
     id: integer('id').primaryKey(), // epoch ms — like Anki
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     cardId: integer('card_id').notNull(),
     rating: integer('rating').notNull(), // 1 Again / 2 Hard / 3 Good / 4 Easy
     state: integer('state').notNull(), // state BEFORE review
@@ -285,6 +326,8 @@ export const revlogUndos = table(
   'revlog_undos',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     revlogId: integer('revlog_id').notNull(),
     cardId: integer('card_id').notNull(),
     undoneAt: text('undone_at')
@@ -300,6 +343,8 @@ export const revlogUndos = table(
 /** Registry of image files stored in the images dir on disk (or in `data` as base64). */
 export const images = table('images', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   filename: text('filename').notNull(),
   mime: text('mime').notNull(),
   data: text('data'), // base64-encoded image bytes (uploads persisted in the DB)

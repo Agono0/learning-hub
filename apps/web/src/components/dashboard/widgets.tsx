@@ -60,7 +60,8 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
-import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -156,7 +157,7 @@ function StatsWidget({ data: d }: WidgetProps) {
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <StatCard
         label={c('dash.loop.dueNow', 'Due now')}
-        value={d.dueCount}
+        value={formatAppNumber(d.dueCount)}
         icon={<Repeat2 className="h-4 w-4" />}
         accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
         variant="elevated"
@@ -181,7 +182,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stat.streak', 'Streak')}
         value={
           <span className="flex items-baseline gap-1.5">
-            {d.streak.current}
+            {formatAppNumber(d.streak.current)}
             <span className="text-sm font-normal text-tertiary">
               {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
             </span>
@@ -204,7 +205,10 @@ function StatsWidget({ data: d }: WidgetProps) {
           <span className="flex flex-wrap items-center gap-1">
             <Snowflake className="h-3.5 w-3.5" aria-hidden />
             <span>
-              {c('dash.stats.freezeCount', `${d.streak.freezes} freezes`, {
+              {/* The fallback carries the plural too, not just the catalog: a number glued to
+                  an English noun has no six-category Arabic form, and the fallback is what renders
+                  before the lane catalog arrives. */}
+              {c('dash.stats.freezeCount', '{count, plural, one {# freeze} other {# freezes}}', {
                 count: d.streak.freezes,
               })}
             </span>
@@ -274,9 +278,10 @@ function StatsWidget({ data: d }: WidgetProps) {
 }
 
 function OpenLoopsWidget({ data: d }: WidgetProps) {
-  const { c } = useDashCopy()
+  const cp = useDashCopy()
+  const { c } = cp
   return (
-    <section className="panel">
+    <GlassPanel as="section" radius={18} className="p-4">
       <SectionHeader
         title={c('dash.openLoops.title', 'Pick up where you left off')}
         count={d.openLoops.length}
@@ -306,6 +311,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
               <li key={loop.kind + loop.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={loop.href}
                     className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
@@ -316,9 +322,11 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                     )}
                     <span className="min-w-0 flex-1 truncate">
                       <bdi>{loop.title}</bdi>
-                      <span className="text-tertiary">
-                        {' '}
-                        · <bdi>{loop.context}</bdi>
+                      {/* Two facts on one line, separated by space and colour rather than by a
+                          neutral character: under RTL the bidi algorithm moves a lone dot and drags
+                          the full stop of the first sentence with it (#3433). */}
+                      <span className="text-tertiary ms-1.5">
+                        <bdi>{loopDetail(loop, cp)}</bdi>
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-indigo-400">
@@ -331,7 +339,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
           </ul>
         </MotionSurface>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 
@@ -360,11 +368,12 @@ function QuoteWidget({ data: d }: WidgetProps) {
           </p>
           <footer className="mt-2 text-xs text-tertiary">
             — <bdi>{d.quote.author}</bdi>
+            {/* The author and the context are two facts on one line: separated by space, not by a
+                neutral character that RTL reorders (#3433). */}
             {d.quote.context ? (
-              <>
-                {' '}
-                · <bdi>{d.quote.context}</bdi>
-              </>
+              <span className="ms-1.5">
+                <bdi>{d.quote.context}</bdi>
+              </span>
             ) : null}
           </footer>
         </blockquote>
@@ -401,6 +410,7 @@ function AgendaWidget({ data: d }: WidgetProps) {
               <li key={item.kind + item.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={item.href}
                     className="flex items-baseline gap-2 rounded px-1 py-0.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
@@ -410,9 +420,10 @@ function AgendaWidget({ data: d }: WidgetProps) {
                         {item.titleKey ? tUser(item.titleKey, item.titleParams) : item.title}
                       </bdi>
                       {(item.detailKey || item.detail) && (
-                        <span className="text-tertiary">
-                          {' '}
-                          ·{' '}
+                        // Two sentences, separated by space and colour rather than by a neutral
+                        // character: under RTL the bidi algorithm moves a lone dot and drags the
+                        // full stop of the first sentence with it (#3433).
+                        <span className="text-tertiary ms-1.5">
                           <bdi>
                             {item.detailKey
                               ? tUser(item.detailKey, item.detailParams)
@@ -566,12 +577,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            {c('dash.timeline.error', "Couldn't load your activity — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
+            {c('dash.timeline.error', "Couldn't load your activity. Try again.")}
           </Callout>
         </div>
       ) : entries.length === 0 ? (
@@ -662,12 +668,7 @@ function InsightsWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            {c('dash.insights.error', "Couldn't load your insights — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
+            {c('dash.insights.error', "Couldn't load your insights. Try again.")}
           </Callout>
         </div>
       ) : (
@@ -699,7 +700,7 @@ const UNTESTED_MAX_ROWS = 5
 function UntestedMaterialWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
-  const { data, isLoading } = useQuery<{ items: UntestedItem[] }>({
+  const { data, isLoading } = useQuery<{ items: UntestedItem[]; notesExcluded?: boolean }>({
     queryKey: ['insights-untested'],
     queryFn: () => apiGet('/api/insights/untested'),
     staleTime: 60_000,
@@ -781,6 +782,14 @@ function UntestedMaterialWidget(_props: WidgetProps) {
           )}
         </>
       )}
+      {data?.notesExcluded && (
+        <p className="mt-2 text-xs text-tertiary">
+          {c(
+            'dash.untested.notesExcluded',
+            'Sources only: notes are not part of a workspace view yet.',
+          )}
+        </p>
+      )}
       <CardMinerSheet
         open={mineText !== null}
         initialText={mineText ?? ''}
@@ -825,7 +834,7 @@ function AccuracyCountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="text-3xl font-semibold tabular-nums">
-      {value}
+      {formatAppNumber(value)}
     </span>
   )
 }
@@ -864,10 +873,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <Callout tone="danger">
-          {c('dash.cat.error', "Couldn't load your categorization history — {reason}", {
-            reason:
-              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
-          })}
+          {c('dash.cat.error', "Couldn't load your categorization history. Try again.")}
         </Callout>
       ) : last ? (
         <>
@@ -991,10 +997,10 @@ function PluginWidget({ def }: { def: PluginWidgetDef }) {
   )
 
   const inner = (
-    <section className="panel h-full">
+    <GlassPanel as="section" radius={18} className="p-4 h-full">
       <SectionHeader title={def.title} />
       {body}
-    </section>
+    </GlassPanel>
   )
   return def.href ? (
     <Link href={def.href} className="block">

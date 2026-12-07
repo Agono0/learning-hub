@@ -61,6 +61,7 @@ import {
 } from '@learning-hub/core/firstread/state'
 import { TOUR_IDLE, startTour, type TourState } from '@learning-hub/core/firstread/tour'
 import './reading-lane-catalogs'
+import { Button, Callout } from '@/ui'
 
 const HINT_FOR_TYPE: Record<SampleAnnotationType, HintId> = {
   highlight: 'select',
@@ -78,6 +79,9 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const [state, setState] = useState<FirstReadState | null>(null)
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
   const [error, setError] = useState<OpenError | null>(null)
+  // A sample that could not be kept says so beside the button that tried, and offers the same
+  // press again; the open section's alert is about a file or a link, not about this.
+  const [keepFailed, setKeepFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
   const [link, setLink] = useState('')
@@ -138,7 +142,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('type')
+      // The request did not go through; that is not the same as a file of the wrong type.
+      setError('request')
     } finally {
       setBusy(false)
     }
@@ -154,13 +159,15 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('url')
+      setError('request')
     } finally {
       setBusy(false)
     }
   }
 
   const keepSample = async () => {
+    setError(null)
+    setKeepFailed(false)
     setBusy(true)
     try {
       await apiSend('/api/reading/ingest', 'POST', {
@@ -170,6 +177,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       })
       await qc.invalidateQueries()
       setAdded(true)
+    } catch {
+      setKeepFailed(true)
     } finally {
       setBusy(false)
     }
@@ -253,6 +262,19 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             {t('wlc.hint.reset')}
           </button>
         </div>
+        {keepFailed ? (
+          <div role="alert" data-testid="welcome-keep-failed" className="mt-2 flex flex-wrap items-center gap-2">
+            <p className="text-sm text-danger-text">{t('wlc.sample.keepFailed')}</p>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg px-3 text-sm font-medium underline"
+              disabled={busy}
+              onClick={() => void keepSample()}
+            >
+              {t('wlc.sample.keepRetry')}
+            </button>
+          </div>
+        ) : null}
         {added ? (
           <p role="status" className="mt-2 text-sm">
             {t('wlc.added')}{' '}
@@ -263,7 +285,23 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
         ) : null}
       </section>
 
-      {library.data && library.data.sources.length === 0 && !added ? (
+      {library.error && !library.data ? (
+        // The catalog has this state's own words - "Your library could not be checked." and
+        // "Check again" - and the panel used to answer with the generic load failure instead, so
+        // a person was told something failed without being told which check it was. The generic
+        // component also drops the one action this state has, so the copy sat unused (#5152).
+        <Callout tone="danger">
+          <div
+            data-testid="welcome-library-failed"
+            className="flex flex-wrap items-center gap-2"
+          >
+            <span>{t('wlc.library.failed')}</span>
+            <Button type="button" variant="secondary" onClick={() => void library.refetch()}>
+              {t('wlc.library.retry')}
+            </Button>
+          </div>
+        </Callout>
+      ) : library.data && library.data.sources.length === 0 && !added ? (
         <ReadingEmptyState kind="library" />
       ) : null}
 
@@ -342,7 +380,11 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             </div>
           ) : null}
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-danger-text">
+            <p
+              role="alert"
+              data-testid={error === 'request' ? 'welcome-request-failed' : undefined}
+              className="mt-2 text-sm text-danger-text"
+            >
               {t(errorKey(error))}
             </p>
           ) : null}

@@ -12,10 +12,11 @@
  * A decision that moves a question's credit writes the next result version and revokes any
  * certificate issued from the old score (ARE-486 rule 4); a rejection writes the decision only.
  */
-import { examCertificatesRepo, examDisputesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
+import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { hasCapability } from '@learning-hub/core/auth/principal'
 import { z } from 'zod'
-import type { DisputeAction } from '@learning-hub/core/exam-profiles'
+import { CREDIT_MAX, CREDIT_MIN, type DisputeAction } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { examRequest } from '../../../exam-profiles/_shared'
 
@@ -24,7 +25,10 @@ const bodySchema = z.object({
   as: z.enum(['learner', 'grader']).default('learner'),
   outcome: z.enum(['upheld', 'rejected', 'partially_upheld']).default('rejected'),
   reason: z.string().max(2000).default(''),
-  credit: z.coerce.number().min(0).max(1).default(0),
+  // The bounds are checked below rather than in the schema: a schema refusal answers 400 with no
+  // code, so the person is told nothing about the credit (#3946). The status stays 400, because a
+  // credit out of range is bad input rather than a refusal by the domain.
+  credit: z.coerce.number().default(0),
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -34,6 +38,16 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   const body = await readJson(req, bodySchema)
   if (body.as === 'grader' && !(principal.isOwner || hasCapability(principal, 'content.edit'))) {
     throw new ApiError(403, 'Not allowed', undefined, 'not_the_grader')
+  }
+  if (body.credit < CREDIT_MIN || body.credit > CREDIT_MAX) {
+    return Response.json(
+      {
+        error: 'bad_credit',
+        code: 'bad_credit',
+        detail: { params: { min: CREDIT_MIN, max: CREDIT_MAX } },
+      },
+      { status: 400 },
+    )
   }
   const result = examDisputesRepo.actOnDispute(
     raw,
@@ -46,11 +60,23 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     },
     workspaceId,
   )
-  if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+  if (!result.ok) {
+    return Response.json(
+      {
+        // Both fields: the transport reads `code`, and `error` stays the human sentence.
+        error: result.code,
+        code: result.code,
+        ...(result.params ? { detail: { params: result.params } } : {}),
+      },
+      { status: 409 },
+    )
+  }
   // A regrade retires what an already-shared code answered: revoked, with its reason class.
   const revoked =
     result.resultVersion !== null
-      ? examCertificatesRepo.revokeCertificatesForAttempt(result.dispute.attemptId, 'score_changed')
+      ? examCertificatesRepo.revokeCertificatesForAttempt(result.dispute.attemptId, 'score_changed', {
+          workspaceId,
+        })
       : 0
   return Response.json({
     dispute: result.dispute,

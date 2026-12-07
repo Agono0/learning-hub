@@ -7,7 +7,7 @@ import {
   getOnlineIdentity,
   listInboxMessages,
   markInboxRead,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/online'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,13 +19,13 @@ const buddyActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.read' })
   const messages = listInboxMessages(30)
   return Response.json({ ok: true, messages })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'online.manage' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, buddyActionSchema)
   const identity = getOnlineIdentity()
 

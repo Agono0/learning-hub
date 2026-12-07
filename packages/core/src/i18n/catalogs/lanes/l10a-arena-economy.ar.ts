@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'arena.settlement.streakOne':
     'سلسلة: {days} يوم. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
   'arena.settlement.streakMany':
-    'سلسلة: {days} يومًا. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
+    'سلسلة: {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
   'arena.settlement.emptyTitle': 'لم تكتمل التسوية',
   'arena.settlement.emptyBody':
     'انتهت الجولة محليًا لكن الدرجات لم تُسجّل. ابدأ جولة جديدة لمراجعة تلك البطاقات — ما زالت مستحقة.',
@@ -198,7 +198,7 @@ export const ar: Record<string, string> = {
   'arena.progress.bestCombo': 'أفضل تسلسل',
   'arena.progress.bestAccuracy': 'أفضل دقة',
   'arena.progress.fastestPace': 'أسرع وتيرة فوز',
-  'arena.progress.perCard': '{seconds} ثانية للبطاقة',
+  'arena.progress.perCard': '{seconds, number, 1} ثانية للبطاقة',
   'arena.progress.winStreak': 'أطول سلسلة انتصارات',
   'arena.progress.streak':
     '{count, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
@@ -222,7 +222,7 @@ export const ar: Record<string, string> = {
   'arena.nemesis.tier.mastered': 'متقنة',
   'arena.nemesis.none':
     'لا توجد بطاقة تتغلب عليك بشكل متكرر. تحتاج البطاقة إلى محاولتين على الأقل لتُحتسب.',
-  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds} ثانية',
+  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds, number, 1} ثانية',
   'arena.nemesis.reasonMissed': 'أخطأت في {misses} من {attempts}',
   'arena.nemesis.reasonConfident':
     '{count, plural, zero {لا أخطاء بثقة} one {خطأ واحد بثقة} two {خطآن بثقة} few {# أخطاء بثقة} many {# خطأً بثقة} other {# خطأ بثقة}}',
@@ -241,26 +241,6 @@ export const ar: Record<string, string> = {
   'arena.nemesis.emptyCard': '(بطاقة فارغة)',
   'arena.nemesis.footnote':
     'مبني على التقييمات التي تسجلها بنفسك في الساحة. معين تدريبي وليس نتيجة مقيسة.',
-  'arena.coach.reopen': 'كيف تعمل الساحة',
-  'arena.coach.duel.title': 'قائمة مراجعتك في صورة مبارزة',
-  'arena.coach.duel.body':
-    'تعرض الساحة البطاقات المستحقة نفسها التي تعرضها جلسة مراجعتك المعتادة. كل تقييم تعطيه هنا مراجعة حقيقية: تتحدث الجدولة والسلاسل والإتقان كما هو معتاد تمامًا.',
-  'arena.coach.guardian.title': 'الحارس هو قائمتك',
-  'arena.coach.guardian.body':
-    'شريط صحته هو البطاقات المتبقية في هذه الجولة. أنهِ كل البطاقات لتفوز، فالحارس لا ينهي جلستك مبكرًا، وتراجع القائمة كاملة دائمًا.',
-  'arena.coach.crit.title': 'الضربات والضربات الحرجة',
-  'arena.coach.crit.body':
-    'الإجابة الصحيحة تسدد ضربة. والإجابة السريعة الواثقة الصحيحة تحقق ضربة حرجة بنقاط إضافية. النقاط تغذية راجعة فقط: العملات ونقاط الخبرة تأتي دائمًا من استرجاع أمين.',
-  'arena.coach.shield.title': 'الدروع والهجمات المضادة',
-  'arena.coach.shield.body':
-    'إجابتا «مجددًا» و«صعب» تتيحان للحارس الرد بهجوم مضاد. يمتص درعك الضربات الأولى، وتصلحه سلاسل الإجابات الصحيحة. إذا نفدت نقاط حياتك انتهت الجولة بهزيمة، لكن المراجعات تبقى محتسبة.',
-  'arena.coach.boss.title': 'الزعماء وتغيير اليوم',
-  'arena.coach.boss.body':
-    'الجولات التي تبلغ {min} تحديًا فأكثر تواجه زعيمًا يتصاعد عبر ثلاث مراحل مع هبوط نقاط حياته. ويغيّر معدّل يومي القواعد كل يوم، ويعرض شعار البوابة دائمًا التغيير النشط.',
-  'arena.coach.progress': '{step} من {total}',
-  'arena.coach.back': 'السابق',
-  'arena.coach.skip': 'تخطي',
-  'arena.coach.next': 'التالي',
   'arena.export.failed': 'فشل التصدير',
   'arena.export.failedBody': 'حاول مرة أخرى بعد قليل.',
   'arena.export.busy': 'جارٍ التصدير…',
@@ -278,7 +258,6 @@ export const ar: Record<string, string> = {
   'arena.timeline.grade.good': 'جيد',
   'arena.timeline.grade.easy': 'سهل',
   'arena.timeline.unknown': 'غير معروف',
-  'arena.timeline.confidentMiss': 'ثقة زائفة',
   'arena.timeline.attempt': 'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية',
   'arena.timeline.attemptMiss':
     'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية (ثقة زائفة)',
@@ -291,4 +270,12 @@ export const ar: Record<string, string> = {
   'arena.copy.summary': 'انسخ ملخص الجولة',
   'arena.copy.copied': 'تم النسخ',
   'arena.copy.failed': 'فشل النسخ',
+  'arena.share.victory': 'جولة تدريب في ساحة المراجعة: فوز على {foe}',
+  'arena.share.defeat': 'جولة تدريب في ساحة المراجعة: هزيمة أمام {foe}',
+  'arena.share.boss': '{name} (زعيم)',
+  'arena.share.stats':
+    '{correct}/{rounds} صحيحة ({percent}%) · أفضل تتابع {combo} · {crits, plural, zero {لا ضربات حرجة} one {ضربة حرجة واحدة} two {ضربتان حرجتان} few {# ضربات حرجة} many {# ضربة حرجة} other {# ضربة حرجة}} · النتيجة {score}',
+  'arena.share.twist': 'التغيير: {name}',
+  'arena.share.rank': 'رتبة التدريب: {name}',
+  'arena.share.selfReported': 'سجل تدريب مُبلَّغ عنه ذاتيًا.',
 }

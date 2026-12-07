@@ -5,7 +5,7 @@
  * style, alphabetical by author for apa and mla, in citation-key order for bibtex, in library
  * order for ris. Ready to copy or save as a file.
  */
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { formatBibliography } from '@learning-hub/core/capture/sources'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 const STYLES = new Set(['apa', 'mla', 'bibtex', 'ris'])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.read' })
   const style = new URL(req.url).searchParams.get('style') ?? 'apa'
   if (!STYLES.has(style)) {
     return Response.json({ error: 'Style must be apa, mla, bibtex or ris.' }, { status: 400 })

@@ -41,6 +41,7 @@ export const en: Record<string, string> = {
   'grantPanel.revokeFailed':
     'The grant could not be revoked. A page keeps at least one person with full access.',
   'grantPanel.failed': 'The grants could not be loaded.',
+  'grantPanel.retry': 'Try again',
   'grantPanel.noWorkspace': 'No workspace selected',
   'grantPanel.noWorkspaceBody': 'Open a workspace first, then come back to see its grants.',
 }

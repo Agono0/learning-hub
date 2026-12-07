@@ -3,8 +3,8 @@
  * Re-importing is safe: cards already generated into that deck are skipped.
  */
 import { z } from 'zod'
-import { eventBus } from '@learning-hub/core'
-import { MindmapImportError, importMindmapCards } from '@learning-hub/db'
+import { eventBus } from '@learning-hub/core/events'
+import { MindmapImportError, importMindmapCards } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,7 +19,7 @@ const STATUS: Record<MindmapImportError['code'], number> = {
 }
 
 export const POST = withRoute(async (req: Request, ctx: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { params } = ctx as { params: { id: string } } // withRoute awaits params
   const id = Number(params.id)
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'Invalid mindmap id')

@@ -13,7 +13,7 @@
  */
 
 import { useEffect } from 'react'
-import { NO_OS_PREFERENCES, type OsPreferences, type RootState } from '@learning-hub/core'
+import { NO_OS_PREFERENCES, type OsPreferences, type RootState } from '@learning-hub/core/settings/appearance'
 import { applyAppearance, clearAppearance } from '@/lib/appearance-dom'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 
@@ -48,6 +48,16 @@ export function AppearanceApplier() {
           reducedMotion: readStoredSetting('appearance.reduced-motion'),
           reducedTransparency: readStoredSetting('appearance.reduced-transparency'),
           increasedContrast: readStoredSetting('appearance.increased-contrast'),
+          // Reading typography (settings > study) and the text floor: the same resolver writes
+          // them, so one pass keeps every custom property on <html> in step.
+          readingLeading: readStoredSetting('study.reading-leading'),
+          readingMeasure: readStoredSetting('study.reading-measure'),
+          readingAlign: readStoredSetting('study.reading-align'),
+          letterSpacing: readStoredSetting('study.letter-spacing-setting'),
+          paragraphSpacing: readStoredSetting('study.paragraph-spacing-setting'),
+          hyphenation: readStoredSetting('study.hyphenation-preference'),
+          minTextFloorPx: readStoredSetting('appearance.minimum-text-size-floor'),
+          imageDimming: readStoredSetting('appearance.dark-image-dimming'),
         },
         readOs(),
       )

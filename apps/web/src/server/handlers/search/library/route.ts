@@ -15,16 +15,21 @@
  * and a duration may be kept, as `privacy.ts` states, and this route keeps neither.
  */
 import {
-  inkSearchRepo,
-  indexablePageIds,
   listAttachmentIndexRows,
-  listPageWorkspaces,
   listSearchableDocuments,
   listSearchableHighlights,
+} from '@learning-hub/db/repos/library-search'
+import {
+  indexablePageIds,
   rebuildProgressOf,
   rebuildRequired,
-  sitesRepo,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/search-index'
+// `search-index` does not export this; the one constant the install workspace is named by lives in
+// `plans-usage`, which is where `sourcesWorkspace` reads it too.
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
+import * as inkSearchRepo from '@learning-hub/db/repos/ink-search'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import {
   HIGHLIGHT_STATE_FILTERS,
   type HighlightStateFilter,
@@ -32,7 +37,8 @@ import {
 import { resolveIndexState, runLibrarySearch } from '@learning-hub/core/search/library-run'
 import { UNIFIED_KINDS, type UnifiedKind } from '@learning-hub/core/search/unified'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 import { searchSources } from '@/server/search-sources'
 
 const MAX_QUERY = 400
@@ -53,7 +59,8 @@ function parseKinds(params: URLSearchParams): UnifiedKind[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const sourceWorkspace = sourcesWorkspace(principal)
   const url = new URL(req.url)
   const text = url.searchParams.get('q') ?? ''
   if (text.length > MAX_QUERY) throw new ApiError(400, 'The search is too long')
@@ -69,6 +76,9 @@ export const GET = withRoute(async (req: Request) => {
       (row) => row.id === workspaceId && row.deletedAt === null,
     )
     if (!workspace) throw new ApiError(404, 'Workspace not found')
+    // The id came from the query, so it is the caller's claim. Existence is not a seat: a key
+    // pinned to one workspace would otherwise search another one's pages.
+    requireWorkspaceMember(principal, workspaceId)
     const siteParam = (url.searchParams.get('site') ?? '').trim()
     if (siteParam !== '') {
       const site = sitesRepo.getSite(siteParam)
@@ -88,6 +98,12 @@ export const GET = withRoute(async (req: Request) => {
         },
   )
 
+  // Handwriting has no workspace of its own: an ink row belongs to a note, source, document,
+  // review or page, and only two of those reach a workspace (see #3413). Until that is scoped, ink
+  // is the install's own, so it is searched only for a principal acting in the install workspace.
+  // Anyone else is told the kind was not searched rather than handed the install's handwriting.
+  const inkSearchable = sourceWorkspace === LOCAL_WORKSPACE_ID
+
   const result = runLibrarySearch(
     {
       text,
@@ -95,12 +111,13 @@ export const GET = withRoute(async (req: Request) => {
       kinds,
       perKindLimit: limit,
       foldDigits: url.searchParams.get('digits') === '1',
+      skippedKinds: inkSearchable ? [] : ['ink'],
     },
     {
       now: Date.now,
       indexState,
-      documents: () => listSearchableDocuments(),
-      highlights: () => listSearchableHighlights(),
+      documents: () => listSearchableDocuments({ workspaceId: sourceWorkspace }),
+      highlights: () => listSearchableHighlights({ workspaceId: sourceWorkspace }),
       ink: () =>
         inkSearchRepo.listSearchableInk().map((page) => ({
           ...page,

@@ -50,6 +50,9 @@ export const NOTIFICATION_CHANNEL_IDS = [
   'collab_assignment',
   'collab_review_request',
   'capture_waiting',
+  // LMS-194: a message a teacher posts to a whole course goes through the same gate as every other
+  // notice, on its own channel, so "why did I not get this" has a row in the log.
+  'course_announcement',
   // SUB-1: the renewal date, the trial's two mails, the resume after a pause and the end of a
   // cancelled period all arrive on one channel, because they are one question: when does the money
   // next move, and does it still.
@@ -194,6 +197,14 @@ export const NOTIFICATION_CHANNELS: Readonly<
     title: 'Captures waiting',
     description: 'A count when shared captures are waiting to send, or a share could not be sent.',
     category: 'system',
+    defaultEnabled: true,
+    defaultViaOs: true,
+  },
+  course_announcement: {
+    id: 'course_announcement',
+    title: 'Course announcements',
+    description: 'A message from a teacher to everyone enrolled in a course you take.',
+    category: 'curriculum',
     defaultEnabled: true,
     defaultViaOs: true,
   },
@@ -528,6 +539,13 @@ export function localDayBoundsIso(
 /* ------------------------------------------------------------------ */
 
 export const notificationLogEntrySchema = z.object({
+  /**
+   * The ledger row's own id, when the row came from the database. Optional because the schema also
+   * validates entries a caller builds before writing them, and those have no id yet. The history
+   * feed keys its rows on it, so a row that arrives while the panel is open animates once and the
+   * rows already on screen do not.
+   */
+  id: z.number().int().nonnegative().optional(),
   channel: z.enum(NOTIFICATION_CHANNEL_IDS),
   title: z.string().min(1).max(200),
   body: z.string().max(500).default(''),

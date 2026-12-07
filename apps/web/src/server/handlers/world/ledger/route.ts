@@ -8,8 +8,8 @@
  *   `hasMore` for a load-more pager (ECO-309 paging; the coins page).
  */
 import { z } from 'zod'
-import { getCoinTransactions } from '@learning-hub/db'
-import { verifyLedgerChain } from '@learning-hub/core'
+import { getCoinTransactions } from '@learning-hub/db/repos/world'
+import { verifyLedgerChain } from '@learning-hub/core/world/ledger'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -23,7 +23,7 @@ const ledgerQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit, offset } = readQuery(req, ledgerQuerySchema)
 
   if (limit !== undefined || offset !== undefined) {

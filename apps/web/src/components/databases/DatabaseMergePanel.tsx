@@ -98,13 +98,15 @@ export function DatabaseMergePanel({
                 {rows.map((row) => (
                   <tr key={row.id} className="border-t border-neutral-200 dark:border-neutral-700">
                     <td className="p-1">
-                      <input
-                        type="radio"
-                        name={`survivor-${index}`}
-                        aria-label={`${t('database.merge.survivor')} ${row.title}`}
-                        checked={survivor === row.id}
-                        onChange={() => setSurvivors({ ...survivors, [index]: row.id })}
-                      />
+                      <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                        <input
+                          type="radio"
+                          name={`survivor-${index}`}
+                          aria-label={`${t('database.merge.survivor')} ${row.title}`}
+                          checked={survivor === row.id}
+                          onChange={() => setSurvivors({ ...survivors, [index]: row.id })}
+                        />
+                      </label>
                     </td>
                     {properties.map((property) => {
                       const value = property.type === 'title' ? row.title : row.values[property.id]
@@ -122,7 +124,7 @@ export function DatabaseMergePanel({
                         )
                       return (
                         <td key={property.id} className="p-1">
-                          <label className="flex items-center gap-2">
+                          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                             <input
                               type="radio"
                               name={`pick-${index}-${property.id}`}

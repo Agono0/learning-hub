@@ -38,8 +38,8 @@ import {
   redactLeagueDuelRow,
   submitDuelAnswers,
   syncLeaguePoints,
-} from '@learning-hub/db'
-import { DIVISION_ORDER } from '@learning-hub/core'
+} from '@learning-hub/db/repos/leagues'
+import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -280,7 +280,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/leagues — action dispatch (create/join/points/duels/tournaments). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   try {
     switch (body.action) {

@@ -26,7 +26,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface CognitiveLoadFlowHUDProps {
   evaluation: ComprehensiveCognitiveLoadEvaluation
@@ -106,7 +106,7 @@ export function CognitiveLoadFlowHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header telemetry bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">

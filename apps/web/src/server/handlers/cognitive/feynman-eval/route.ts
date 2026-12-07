@@ -4,12 +4,12 @@
  * GET  → Return sample diagnostic evaluation report.
  * POST → Evaluate learner's explanation against Flesch-Kincaid & Rozenblit-Keil metrics.
  */
-import { evaluateFeynmanExplanation, feynmanEvaluationInputSchema } from '@learning-hub/core'
+import { evaluateFeynmanExplanation, feynmanEvaluationInputSchema } from '@learning-hub/core/feynman'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const sampleInput = {
     concept: 'Electric Current',
     explanation:
@@ -21,7 +21,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const input = await readJson(req, feynmanEvaluationInputSchema)
   const report = evaluateFeynmanExplanation(input)
   return Response.json({ ok: true, report })

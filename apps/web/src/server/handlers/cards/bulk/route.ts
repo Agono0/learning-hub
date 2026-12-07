@@ -13,7 +13,8 @@
  * action word typed in the reader's language (rule 4). Both are enforced here, not only in the UI.
  */
 import { z } from 'zod'
-import { cardPreviewText, eventBus } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { eventBus } from '@learning-hub/core/events'
 import {
   BROWSER_READ_CEILING,
   CONFIRM_WORDS,
@@ -33,14 +34,14 @@ import {
   type BulkUndoRecord,
   type CardBulkRequest,
 } from '@learning-hub/core/browser/index'
+import { db } from '@learning-hub/db/client'
 import {
   applyCardBulk,
   browserRowsByIds,
-  db,
-  decks,
   readBrowserCandidates,
   undoCardBulk,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/card-browser'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -204,7 +205,7 @@ function resolveIds(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   if (body.mode === 'undo') {

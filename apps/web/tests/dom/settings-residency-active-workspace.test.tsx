@@ -47,6 +47,10 @@ const regionReads = () =>
     .map(([url]) => String(url))
     .filter((url) => url.startsWith('/api/workspace/region'))
 
+const workspaceReads = () =>
+  apiGet.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/workspaces'))
+    .length
+
 const state = { workspacesFail: false }
 
 beforeEach(() => {
@@ -60,7 +64,7 @@ beforeEach(() => {
         : Promise.resolve({ workspaces: [{ id: 'ws-first' }, { id: 'ws-second' }] })
     }
     if (url.includes('workspaceId=ws-second')) return Promise.resolve(regionFor('us'))
-    if (url.includes('workspaceId=ws-new')) return Promise.resolve(regionFor('ap'))
+    if (url.includes('workspaceId=ws-new')) return Promise.resolve(regionFor('mena'))
     return Promise.resolve(regionFor('eu'))
   })
 })
@@ -87,12 +91,15 @@ describe('/settings/residency', () => {
     state.workspacesFail = true
     render(<ResidencyPanel locale="en" />)
     expect(await screen.findByText(RETRY)).toBeTruthy()
+    expect(workspaceReads()).toBe(1)
 
     state.workspacesFail = false
     fireEvent.click(screen.getByText(RETRY))
 
     expect(await screen.findByText('(eu)')).toBeTruthy()
     expect(screen.queryByText(RETRY)).toBeNull()
+    // The retry counter is the effect's trigger, and it still is: the workspace read runs again.
+    expect(workspaceReads()).toBe(2)
   })
 
   it('a workspace created from the error screen replaces the error with its region', async () => {
@@ -103,7 +110,7 @@ describe('/settings/residency', () => {
     fireEvent.click(screen.getByText(NEW_WORKSPACE))
     fireEvent.click(screen.getByText('dialog-create'))
 
-    expect(await screen.findByText('(ap)')).toBeTruthy()
+    expect(await screen.findByText('(mena)')).toBeTruthy()
     expect(screen.queryByText(RETRY)).toBeNull()
   })
 })

@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db'
-import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
+import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db/repos/goals'
+import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/goals — WOOP goals, newest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = listGoals()
   return Response.json({ goals: rows })
 })
@@ -24,7 +24,7 @@ const createGoalSchema = z.object({
 
 /** POST /api/goals — create a WOOP goal (validated: wish + if-then plan shape). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createGoalSchema)
   const asString = (v?: string | null): string | null =>
     v !== undefined && v !== null && v.trim() !== '' ? v : null

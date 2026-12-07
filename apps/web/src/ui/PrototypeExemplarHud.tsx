@@ -1,7 +1,8 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
-import type { CategorizationEvaluation } from '@learning-hub/core'
+import { type CategorizationEvaluation } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { Badge, Panel, ProgressBar, StatCard } from '@/ui'
 import { Brain, CheckCircle2, CircleHelp, Scale, Shapes, Target, TrendingUp } from 'lucide-react'
 
@@ -153,7 +154,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
               </div>
               <div className="flex justify-between">
                 <dt>Choice agreement</dt>
-                <dd className="text-secondary">{Math.round(prototype.agreement * 100)}%</dd>
+                <dd className="text-secondary">{formatAppPercent(prototype.agreement)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>Sensitivity c</dt>
@@ -184,7 +185,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
               </div>
               <div className="flex justify-between">
                 <dt>Choice agreement</dt>
-                <dd className="text-secondary">{Math.round(exemplar.agreement * 100)}%</dd>
+                <dd className="text-secondary">{formatAppPercent(exemplar.agreement)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>c · r · weights</dt>
@@ -204,7 +205,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
                 Explicit rule (Ashby &amp; Gott 1988)
               </span>
               <span className="text-secondary">
-                agreement {Math.round(ruleFit.agreement * 100)}% · 0 free parameters
+                agreement {formatAppPercent(ruleFit.agreement)} · 0 free parameters
               </span>
             </div>
           </div>

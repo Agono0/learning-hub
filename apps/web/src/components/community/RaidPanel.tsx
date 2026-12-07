@@ -19,6 +19,8 @@ export interface RaidView {
   joined: number
   placesLeft: number
   open: boolean
+  /** Whether the person looking is one of the party. Not derivable from `joined` or `open`. */
+  youJoined: boolean
   target: number
   total: number
   remaining: number
@@ -74,7 +76,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         <section className="mt-6 rounded border p-4" aria-label={t.t('l9.raid.resultTitle')}>
           <h2 className="font-medium">{t.t('l9.raid.resultTitle')}</h2>
           <p className="mt-2">
-            {t.t('l9.raid.resultTotal', { total: String(result.total), goal: String(result.goal) })}
+            {t.t('l9.raid.resultTotal', { total: result.total, goal: result.goal })}
           </p>
           <p className="mt-1">
             {result.met ? t.t('l9.raid.resultMet') : t.t('l9.raid.resultMissed')}
@@ -93,7 +95,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         <section className="mt-6" aria-label={t.t('l9.raid.targetTitle')}>
           <h2 className="font-medium">{t.t('l9.raid.targetTitle')}</h2>
           <p className="mt-2">
-            {t.t('l9.raid.target', { total: String(raid.total), target: String(raid.target) })}
+            {t.t('l9.raid.target', { total: raid.total, target: raid.target })}
           </p>
           <div
             className="mt-2 h-2 w-full rounded bg-black/10"
@@ -112,7 +114,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
             <p className="mt-2 text-sm opacity-70">{t.t('l9.raid.ended')}</p>
           ) : (
             <p className="mt-2 text-sm opacity-70">
-              {t.t('l9.raid.remaining', { n: String(raid.remaining) })}
+              {t.t('l9.raid.remaining', { n: raid.remaining })}
             </p>
           )}
         </section>
@@ -124,7 +126,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         </p>
       ) : null}
 
-      {!ended && raid.open ? (
+      {!ended && raid.open && !raid.youJoined ? (
         <button
           type="button"
           className="mt-6 rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
@@ -139,7 +141,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
           {t.t('l9.raid.fullNote', { limit: String(raid.limit) })}
         </p>
       ) : null}
-      {!ended && raid.joined > 0 ? (
+      {!ended && raid.youJoined ? (
         <button
           type="button"
           className="mt-6 ms-2 rounded border px-4 py-2 disabled:opacity-50"

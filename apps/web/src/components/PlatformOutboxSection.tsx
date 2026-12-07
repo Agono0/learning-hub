@@ -8,11 +8,12 @@
  * graph out of the route's eager reach, which is what the route-bytes gate measures.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Callout } from '@/ui/Feedback'
+import { Badge } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
-import { apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
-import { loadFailureText } from '@/lib/load-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface OutboxRow {
   id: string
@@ -52,28 +53,37 @@ function useOnline(): boolean {
 
 export function PlatformOutboxSection() {
   const online = useOnline()
+  // The reader's own numerals, sent on both reads: the server writes the drain lines with a
+  // translator, and without this the mount read answered in Latin digits whatever the reader chose
+  // (#5186 follow-up).
+  const numerals = useStoredSetting<string>('language.numerals') ?? ''
   const { entries, flush } = usePendingWrites()
   const [view, setView] = useState<OutboxView | null>(null)
-  const [viewError, setViewError] = useState<string | null>(null)
+  const [viewError, setViewError] = useState<{ cause: unknown } | null>(null)
   const [sending, setSending] = useState(false)
 
   const loadView = useCallback(async () => {
     try {
-      const result = await apiSend<{ ok: boolean; view: OutboxView }>(
-        '/api/platform/runtime',
-        'POST',
-        {
-          action: 'outbox',
-          queue: entries,
-          connection: online ? 'online' : 'offline',
-          nowMs: Date.now(),
-        },
-      )
+      // Nothing queued is the usual state of this screen and it needs no rows from the browser, so
+      // it is a GET. A queue with rows still posts them, because the server cannot see them (#5186).
+      const connection = online ? 'online' : 'offline'
+      const result =
+        entries.length === 0
+          ? await apiGet<{ ok: boolean; view: OutboxView }>(
+              `/api/platform/runtime?action=outbox&connection=${connection}&numerals=${encodeURIComponent(numerals)}`,
+            )
+          : await apiSend<{ ok: boolean; view: OutboxView }>('/api/platform/runtime', 'POST', {
+              action: 'outbox',
+              queue: entries,
+              connection,
+              nowMs: Date.now(),
+              numerals,
+            })
       setView(result.view)
       setViewError(null)
     } catch (error) {
       setView(null)
-      setViewError(loadFailureText(error, 'failure.what.this'))
+      setViewError({ cause: error })
     }
   }, [entries, online])
 
@@ -113,9 +123,11 @@ export function PlatformOutboxSection() {
       </header>
 
       {viewError ? (
-        <Callout tone="danger">
-          The queue could not be read: {viewError} The writes are still on this device.
-        </Callout>
+        <LoadFailure
+          error={viewError.cause}
+          what="failure.what.this"
+          onRetry={() => void loadView()}
+        />
       ) : null}
 
       {view && view.rows.length === 0 ? (

@@ -12,7 +12,10 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
-import { Badge, Callout, Panel, PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { Badge, Button, Callout, Panel, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
+import { CardReportSheet } from '@/components/share/CardReportSheet'
 
 type Manifest = {
   channelId: string
@@ -65,16 +68,28 @@ function ChannelDetail() {
   const [manifest, setManifest] = useState<Manifest | null>(null)
   const [source, setSource] = useState<'hosted' | 'subscription' | null>(null)
   const [localVersion, setLocalVersion] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'noId' | 'notFound' | 'unavailable' | null>(null)
+  // The hosted read's rejection, kept so the screen can say the read failed instead of saying the
+  // channel does not exist: `notFound` is an answer and a 500 is not (#2986).
+  const [readFailure, setReadFailure] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
+  const { t } = useAppTranslator()
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
+  // The card being reported, by the item id the channel's reports are keyed on (spec 10.108 RCE-001).
+  const [reporting, setReporting] = useState<{ id: string; title: string } | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     async function load() {
+      setError(null)
+      setReadFailure(null)
       if (!channelId) {
-        setError('No channel id was given.')
+        setError('noId')
         return
       }
+      let hostedFailure: unknown = null
       try {
         const res = await apiSend<{ ok: boolean; manifest?: Manifest }>(
           '/api/share-channels',
@@ -86,8 +101,10 @@ function ChannelDetail() {
           setSource('hosted')
           return
         }
-      } catch {
-        // fall through to local subscription lookup
+      } catch (err) {
+        // Remember it: if the local subscription copy is not there either, this was a read that
+        // failed, not a channel that is gone.
+        hostedFailure = err
       }
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -102,25 +119,48 @@ function ChannelDetail() {
       } catch {
         // ignore malformed storage
       }
-      if (!cancelled) setError('This channel is neither hosted here nor in your subscriptions.')
+      if (cancelled) return
+      if (hostedFailure) {
+        setReadFailure(hostedFailure)
+        setError('unavailable')
+        return
+      }
+      setError('notFound')
     }
     void load()
     return () => {
       cancelled = true
     }
-  }, [channelId])
+  }, [channelId, attempt])
 
   if (error) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Channel not found" subtitle={channelId} />
-        <Callout tone="warning">
-          <p dir="auto" className="text-sm">
-            {error}
-          </p>
-        </Callout>
+        <PageHeader
+          // The header is a sentence about the outcome, so it may not say "not found" when the
+          // read itself failed.
+          title={
+            error === 'unavailable'
+              ? t('sharedDetail.readFailedTitle')
+              : t('sharedDetail.notFoundTitle')
+          }
+          subtitle={channelId}
+        />
+        {error === 'unavailable' ? (
+          <LoadFailure
+            error={readFailure}
+            what={t('sharedDetail.readFailed.what')}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        ) : (
+          <Callout tone="warning">
+            <p dir="auto" className="text-sm">
+              {error === 'noId' ? t('sharedDetail.noId') : t('sharedDetail.notFound')}
+            </p>
+          </Callout>
+        )}
         <Link href="/shared" className="text-sm text-ac-text underline">
-          Back to Shared Materials
+          {t('sharedDetail.backToShared')}
         </Link>
       </div>
     )
@@ -129,8 +169,8 @@ function ChannelDetail() {
   if (!manifest) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Loading channel" subtitle={channelId} />
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <PageHeader title={t('sharedDetail.loadingTitle')} subtitle={channelId} />
+        <p className="text-sm text-neutral-500">{t('sharedDetail.loading')}</p>
       </div>
     )
   }
@@ -144,17 +184,21 @@ function ChannelDetail() {
         <Badge tone="accent">{manifest.type}</Badge>
         <Badge tone="neutral">{manifest.visibility}</Badge>
         <Badge tone="success">v{manifest.currentVersion}</Badge>
-        {source === 'hosted' && <Badge tone="violet">hosted here</Badge>}
+        {source === 'hosted' && <Badge tone="violet">{t('sharedDetail.hostedHere')}</Badge>}
         {source === 'subscription' && localVersion !== null && (
           <Badge tone={localVersion < manifest.currentVersion ? 'warning' : 'neutral'}>
             local v{localVersion}
           </Badge>
         )}
-        <span className="text-xs text-neutral-500">by {manifest.authorHandle}</span>
+        <span className="text-xs text-neutral-500">
+          {t('sharedDetail.by', { handle: manifest.authorHandle })}
+        </span>
       </div>
 
       <Panel>
-        <h3 className="text-sm font-medium">Current items ({current?.items.length ?? 0})</h3>
+        <h3 className="text-sm font-medium">
+          {t('sharedDetail.currentItems', { count: String(current?.items.length ?? 0) })}
+        </h3>
         <ul className="mt-2 space-y-1">
           {(current?.items ?? []).slice(0, 100).map((i) => (
             <li
@@ -167,18 +211,44 @@ function ChannelDetail() {
               <p className="text-xs text-neutral-400">
                 {i.id} · rev {i.revision}
               </p>
+              {/* The report action RCE-001 puts on a shared card: it is the subscriber's one channel
+                  back upstream, so it shows on a subscription copy and not on a channel you host. */}
+              {source === 'subscription' ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-1"
+                  onClick={() => setReporting({ id: i.id, title: itemTitle(i.content) })}
+                  aria-label={`${t('l11b.report.action')}: ${itemTitle(i.content)}`}
+                >
+                  {t('l11b.report.action')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
         {(current?.items.length ?? 0) > 100 && (
           <p className="mt-2 text-xs text-neutral-500">
-            Showing the first 100 of {current!.items.length} items.
+            {t('sharedDetail.showingFirst', { shown: '100', total: String(current!.items.length) })}
           </p>
         )}
       </Panel>
 
+      {reporting === null ? null : (
+        // `reportsNotMonitored` is false because the channel manifest carries no such flag yet: RCE-002
+        // has it gaining one, and until it does this screen must not claim either way.
+        <CardReportSheet
+          channelId={channelId}
+          sourceKey={reporting.id}
+          reportsNotMonitored={false}
+          onClose={() => setReporting(null)}
+        />
+      )}
+
       <Panel>
-        <h3 className="text-sm font-medium">Version history ({manifest.versions.length})</h3>
+        <h3 className="text-sm font-medium">
+          {t('sharedDetail.versionHistory', { count: String(manifest.versions.length) })}
+        </h3>
         <ul className="mt-2 space-y-2">
           {[...manifest.versions].reverse().map((v) => {
             const prev = manifest.versions[manifest.versions.indexOf(v) - 1]
@@ -202,11 +272,14 @@ function ChannelDetail() {
                   <div>
                     <p className="text-sm font-medium">
                       v{v.version}
-                      {v.version === manifest.currentVersion ? ' (current)' : ''}
+                      {v.version === manifest.currentVersion
+                        ? ` ${t('sharedDetail.currentTag')}`
+                        : ''}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {v.publishedAt.slice(0, 10)} · {v.changelog || 'no changelog'} · +{added} / -
-                      {removed} / ~{changed} · {v.items.length} items
+                      {v.publishedAt.slice(0, 10)} · {v.changelog || t('sharedDetail.noChangelog')}{' '}
+                      · +{added} / -{removed} / ~{changed} ·{' '}
+                      {t('sharedDetail.itemsCount', { count: v.items.length })}
                     </p>
                   </div>
                   <Badge tone="neutral">{v.checksum.slice(0, 8)}</Badge>
@@ -220,7 +293,9 @@ function ChannelDetail() {
                       </li>
                     ))}
                     {v.items.length > 50 && (
-                      <li className="text-xs text-neutral-400">…and {v.items.length - 50} more</li>
+                      <li className="text-xs text-neutral-400">
+                        {t('sharedDetail.moreItems', { count: v.items.length - 50 })}
+                      </li>
                     )}
                   </ul>
                 )}
@@ -231,7 +306,7 @@ function ChannelDetail() {
       </Panel>
 
       <Link href="/shared" className="text-sm text-ac-text underline">
-        Back to Shared Materials
+        {t('sharedDetail.backToShared')}
       </Link>
     </div>
   )

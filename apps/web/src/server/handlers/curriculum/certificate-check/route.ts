@@ -6,14 +6,14 @@
  * account per minute; the limit is stated once it is hit.
  */
 import { CHECK_DISCLAIMER, lookupAllowed } from '@learning-hub/core/courses'
-import { checkCode } from '@learning-hub/db'
+import { checkCode } from '@learning-hub/db/repos/certificate-lifecycle'
 import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
 const recent = new Map<string, number[]>()
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'exam.read')
   const code = new URL(req.url).searchParams.get('code') ?? ''
   const now = Date.now()
   const mine = (recent.get(actor.actorId) ?? []).filter((t) => now - t < 60_000)

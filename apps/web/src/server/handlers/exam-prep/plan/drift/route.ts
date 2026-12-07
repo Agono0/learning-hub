@@ -10,7 +10,9 @@
  * row is gone is orphaned and is never offered (rule 7).
  */
 import { detectDrift, driftOffer } from '@learning-hub/core/exam-prep'
-import { getReadinessExam, getSavedExamPlan, runExamPrep } from '@learning-hub/db'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { getReadinessExam } from '@learning-hub/db/repos/readiness'
+import { getSavedExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { withRoute } from '@/lib/api'
 
@@ -19,7 +21,7 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
 

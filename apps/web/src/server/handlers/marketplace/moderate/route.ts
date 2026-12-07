@@ -12,10 +12,10 @@
  */
 import { z } from 'zod'
 import { takedownProblem, type TakedownReason } from '@learning-hub/core/online/moderation'
-import { recordAction, ReportConflictError } from '@learning-hub/db'
+import { recordAction, ReportConflictError } from '@learning-hub/db/repos/marketplace-trust'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { moderationRefusal } from '../moderator'
 
 const ACTIONS = ['hide', 'restore', 'remove', 'takedown'] as const
@@ -30,6 +30,7 @@ const postSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const refusal = moderationRefusal(principal)
   if (refusal) return refusal
   const body = await readJson(req, postSchema)

@@ -2,7 +2,7 @@
  * /api/mindmaps/:id — Fetch, update, or delete a mindmap diagram.
  */
 import { z } from 'zod'
-import { deleteMindmap, getMindmap, updateMindmap } from '@learning-hub/db'
+import { deleteMindmap, getMindmap, updateMindmap } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -13,7 +13,7 @@ const updateMindmapSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { params } = ctx as { params: { id: string } }
   const id = Number(params.id)
   if (!id) throw new ApiError(400, 'Invalid mindmap id')
@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request, ctx: unknown) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { params } = ctx as { params: { id: string } }
   const id = Number(params.id)
   if (!id) throw new ApiError(400, 'Invalid mindmap id')
@@ -38,7 +38,7 @@ export const PUT = withRoute(async (req: Request, ctx: unknown) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { params } = ctx as { params: { id: string } }
   const id = Number(params.id)
   if (!id) throw new ApiError(400, 'Invalid mindmap id')

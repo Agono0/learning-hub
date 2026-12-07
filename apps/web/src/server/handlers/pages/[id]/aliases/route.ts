@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import { ALIAS_MAX } from '@learning-hub/core/links/aliases'
-import { addPageAlias, listPageAliases, removePageAlias } from '@learning-hub/db'
+import { addPageAlias, listPageAliases, removePageAlias } from '@learning-hub/db/repos/page-aliases'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -25,7 +25,7 @@ const BAD_TEXT = new Set(['empty', 'too-long'])
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   return Response.json({
     aliases: listPageAliases({ workspaceId, pageId: id }),
     limit: ALIAS_MAX,

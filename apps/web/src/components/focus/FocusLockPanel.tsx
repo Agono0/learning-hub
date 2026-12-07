@@ -17,7 +17,7 @@
  * breaks it would be worse than one that stays quiet.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatClock } from '@learning-hub/core'
+import { formatClock } from '@learning-hub/core/focus-timer'
 import {
   EXIT_SHORTCUT,
   exitOutcome,
@@ -38,6 +38,7 @@ import {
 } from '@learning-hub/core/focus-lock/locked-layout'
 import { roomChip, roomExitPlan, roomLockModel } from '@learning-hub/core/focus-lock/room-lock'
 import type { LifecyclePhase } from '@/components/focus/FocusLifecycle'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { formatAppMinutes } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
@@ -79,7 +80,7 @@ function readJson<T>(key: string): T | null {
 
 function writeJson(key: string, value: unknown): void {
   if (typeof window === 'undefined') return
-  window.localStorage.setItem(key, JSON.stringify(value))
+  writeDeviceStorage(key, JSON.stringify(value))
 }
 
 function thisDevice(): DeviceRecord {
@@ -174,7 +175,7 @@ export function FocusLockPanel({
       setNote('')
       return
     }
-    const saved = window.localStorage.getItem(`focus.lock.note.${sessionId}`)
+    const saved = readDeviceStorage(`focus.lock.note.${sessionId}`)
     setNote(saved ?? '')
   }, [sessionId])
 
@@ -262,7 +263,7 @@ export function FocusLockPanel({
 
   const saveNote = () => {
     if (sessionId === null) return
-    window.localStorage.setItem(`focus.lock.note.${sessionId}`, note)
+    writeDeviceStorage(`focus.lock.note.${sessionId}`, note)
   }
 
   if (!running) {

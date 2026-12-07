@@ -38,7 +38,7 @@ import { APP_VERSION } from '@/lib/updates'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-support-surface'
 
 type CrashMode = 'review' | 'automatic' | 'off'
 
@@ -263,7 +263,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
         <fieldset className="space-y-1">
           <legend className="text-sm text-secondary">{t('support.bundle.sections')}</legend>
           {BUNDLE_SECTIONS.map((section) => (
-            <label key={section} className="flex items-center gap-2 text-sm">
+            <label key={section} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={included.includes(section)}
@@ -279,7 +279,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
             </label>
           ))}
         </fieldset>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={includeTitles}
@@ -347,7 +347,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
         <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
           <li>{t('support.crash.carries')}</li>
           <li>{t('support.crash.never')}</li>
-          <li>{t('support.crash.cap')}</li>
+          <li>{t('support.crash.cap', { kb: 256 })}</li>
         </ul>
         <p className="text-xs text-tertiary">{t('support.crash.settingsLine')}</p>
         <p className="text-xs text-tertiary">{t('support.crash.notSent')}</p>

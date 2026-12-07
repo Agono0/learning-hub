@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "spec": "docs/product-spec/16-mobile-native-accessibility/40-performance-budgets.md",
+  "spec": "16-mobile-native-accessibility/40-performance-budgets.md",
+  "specRecord": "docs/spec-inventory.md",
   "entries": "SPD-003 rules 2 and 4",
   "rule": "A package listed here may not be imported statically by a module the root layout or a page reaches eagerly. It has to sit behind next/dynamic or an import() so a route that never opens it never downloads it. `eagerOn` names the routes where a static import is accepted, and every entry there is a stated exception with a reason, not an oversight.",
   "weights": {
@@ -12,7 +13,9 @@
       "pkg": "three",
       "publishedUnpackedKb": 20538,
       "why": "A WebGL engine. Only a 3D route needs it, and only once that route is opened. /palace-3d is the single stated exception: that page builds its scene directly, so the engine is its content and the route carries the scene budget instead of the studio one.",
-      "eagerOn": ["/palace-3d"]
+      "eagerOn": [
+        "/palace-3d"
+      ]
     },
     {
       "pkg": "react-force-graph-2d",
@@ -89,7 +92,7 @@
     {
       "pkg": "zod",
       "publishedUnpackedKb": 6005,
-      "why": "A schema validator. Measured 2026-12-04 with esbuild 0.28.2, minified: `import { z } from 'zod'` is 443.3 KB (91.2 KB gzip), and 257.6 KB of that is the 64 `v4/locales/*.js` tables, because zod 4.6.7 re-exports them as a namespace from every entry point (`zod/mini` is 417.3 KB, `zod/v4/core` 399.0 KB). That is an esbuild upper bound; the Next build is not measured yet (see TD-15 in docs/tech-debt.md). Validation belongs on the server; a client module that only needs a type should use `import type`. The five routes that used to reach it through their own client libs (board-views, calendar-feeds, project-bookmarks, task-view-settings) were cleaned by BUNDLE-5 of #2065, so `eagerOn` is empty and this gate now fails on a sixth apps/web module that imports it statically. That is not the same as zod leaving the browser: it still reaches 255 of 264 routes through @learning-hub/core's own modules (boards, tasks, ics), which this gate does not index. #2089 carries that work.",
+      "why": "A schema validator. Measured 2026-12-04 with esbuild 0.28.2, minified: `import { z } from 'zod'` is 443.3 KB (91.2 KB gzip), and 257.6 KB of that is the 64 `v4/locales/*.js` tables, because zod 4.6.7 re-exports them as a namespace from every entry point (`zod/mini` is 417.3 KB, `zod/v4/core` 399.0 KB). That is an esbuild upper bound; the Next build is not measured yet (see TD-15 in docs/tech-debt.md). Validation belongs on the server; a client module that only needs a type should use `import type`. The five routes that used to reach it through their own client libs (board-views, calendar-feeds, project-bookmarks, task-view-settings) were cleaned by BUNDLE-5 of #2065, so `eagerOn` is empty and this gate now fails on a sixth apps/web module that imports it statically. That is not the same as zod leaving the browser: it still reaches 255 of 264 routes through @learning-hub/core's own modules (boards, tasks, ics). When that was written this gate indexed only apps/web, so it could not see those chains; it now reads packages/core/src too and reports the reach as a finding, 258 routes at 7e0c389141, accepted in scripts/perf-eager-baseline.json with a ratchet that fails if the route or importer count rises. #2089 carries the removal.",
       "eagerOn": []
     }
   ],

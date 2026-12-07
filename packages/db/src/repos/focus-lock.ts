@@ -963,7 +963,7 @@ export interface FinishFocusSessionResult {
  */
 export function finishFocusSession(
   sessionId: number,
-  opts: { actualMinutes?: number; now?: Date; db?: LearningHubDB } = {},
+  opts: { actualMinutes?: number; now?: Date; tzOffsetMinutes?: number; db?: LearningHubDB } = {},
 ): FinishFocusSessionResult {
   const conn = opts.db ?? getDb()
 
@@ -987,7 +987,10 @@ export function finishFocusSession(
       source: 'focus',
       meta: { sessionId, plannedMinutes: existing.plannedMinutes, task: existing.task },
     })
-    updateStreakInTx(tx, now)
+    // Focus work counts toward the streak exactly like the web completion route. The day is the
+    // learner's (#5654): a caller that knows the client's offset passes it, and one that does not
+    // (the CLI, the native worker) states the UTC bucket here instead of inheriting it by default.
+    updateStreakInTx(tx, now, opts.tzOffsetMinutes ?? 0)
 
     return { session: row!, xpAwarded: XP_REWARDS.focusSession }
   }, conn)

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { taskItemSchema, type TaskItem } from '@learning-hub/core'
+import { taskItemSchema, type TaskItem } from '@learning-hub/core/tasks/shared'
 import { PlanTomorrow } from '../src/components/tasks/PlanTomorrow'
 
 const TODAY = '2026-11-22'

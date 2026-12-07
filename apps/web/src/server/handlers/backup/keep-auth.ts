@@ -13,12 +13,31 @@
  * - `install_secrets`: signing secrets came from the file.
  * This wrapper keeps this device's rows in those tables exactly as they were and drops what the
  * file carried for them. A restore never changes who can sign in.
+ *
+ * It also re-applies the deletions the install has completed, because a replace puts back the rows a
+ * completed deletion had removed: a backup taken before a deletion still holds that data (REL-1906
+ * rule 1), and a restore from it re-applies the registry on the restored data before the restore
+ * counts as complete (rule 3). The refs are read before the replace and re-applied after it, and the
+ * report travels with the response so the caller can say what was not brought back (rule 4).
  */
-import { getRawDb, restoreAll } from '@learning-hub/db'
+import { restoreAll } from '@learning-hub/db/backup'
+import { getRawDb } from '@learning-hub/db/client'
+import {
+  recordedDeletionRefs,
+  reapplyRecordedDeletions,
+  type RestoreDeletionReport,
+} from '@learning-hub/db/restore-deletions'
 
 type Row = Record<string, unknown>
 
-/** Tables a restore must leave alone. Each is in `sync.ts` SKIP_TABLES for the same reason. */
+/**
+ * Tables a restore must leave alone. The six auth tables are in `sync.ts` SKIP_TABLES for the same
+ * reason: they decide who can sign in to this device, and a file must not.
+ *
+ * `deletion_audit` is kept for the other direction: it is the ledger of what this install deleted,
+ * and a replace that dropped it would leave the install unable to say a deletion ever happened, so
+ * neither this restore nor a later one could re-apply it (#3811, REL-1906 rule 5).
+ */
 export const RESTORE_KEEPS_TABLES = [
   'user_sessions',
   'owner_identity',
@@ -26,10 +45,16 @@ export const RESTORE_KEEPS_TABLES = [
   'owner_pairing_failures',
   'api_keys',
   'install_secrets',
+  'deletion_audit',
 ] as const
 
-export function restoreKeepingAuth(payload: unknown): ReturnType<typeof restoreAll> {
+export function restoreKeepingAuth(
+  payload: unknown,
+): ReturnType<typeof restoreAll> & { deletions: RestoreDeletionReport } {
   const raw = getRawDb()
+  // Read before the replace: the audit rows live in the file being replaced, so afterwards the
+  // install would no longer know that anything had been deleted (#3811).
+  const deletedRefs = recordedDeletionRefs(raw)
   const present = RESTORE_KEEPS_TABLES.filter(
     (t) =>
       raw.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) !==
@@ -49,6 +74,9 @@ export function restoreKeepingAuth(payload: unknown): ReturnType<typeof restoreA
       )
       for (const row of kept.get(t)!) insert.run(...cols.map((c) => row[c] ?? null))
     }
-  })()
-  return result
+  }).immediate()
+  // A restore does not undo a deletion. The re-application reads the fresh handle, because the
+  // replace reopens the database and the one captured above is no longer the live one.
+  const deletions = reapplyRecordedDeletions(deletedRefs)
+  return { ...result, deletions }
 }

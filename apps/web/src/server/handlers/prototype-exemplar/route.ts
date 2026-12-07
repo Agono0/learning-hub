@@ -32,22 +32,26 @@
  */
 
 import { z } from 'zod'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
 import {
-  CANONICAL_CATEGORIZATION_SETS,
   buildCategorizationDiagnostics,
   buildCategorizationMap,
   buildEnhancedCategorizationDeck,
+} from '@learning-hub/core/categorization/studio-diagnostics'
+import {
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
   findCategorySet,
   generateCategorizationDeck,
-  planCategorizationStudy,
   planDiscriminatingBlock,
+  type CategorizationEvaluation,
+} from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import {
+  planCategorizationStudy,
   studyPlanOptionsSchema,
   studyPlanSessionSchema,
-  type CategorizationEvaluation,
-  type StudyPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar/study-plan'
+import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import {
   countSessions,
   exportSessions,
@@ -55,7 +59,7 @@ import {
   listSessions,
   saveSession,
   statsByDay,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/prototype-exemplar'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -102,7 +106,7 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // History is best-effort: devices without an initialized database still get
   // the full scenario catalog (the studio must never depend on persistence).
   let history: {
@@ -129,7 +133,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postPrototypeExemplarBodySchema)
 
   if (body.action === 'evaluate') {

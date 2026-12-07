@@ -11,14 +11,14 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction, recordDeckChange } from '@learning-hub/db'
-import {
-  parseAnkiTxt,
-  parseHubDeckJson,
-  validateCardContent,
-  type CardContent,
-  type CardFormat,
-} from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { parseAnkiTxt } from '@learning-hub/core/anki'
+import { parseHubDeckJson } from '@learning-hub/core/anki-export'
+import { validateCardContent } from '@learning-hub/core/cards'
+import { type CardContent, type CardFormat } from '@learning-hub/core/types'
 import { collectRejections, type RejectedCardInput } from '@learning-hub/core/import/rejections'
 import { findDuplicates } from '@learning-hub/core/import/duplicates'
 import { previewSamples } from '@learning-hub/core/import/preview'
@@ -133,7 +133,7 @@ async function uniqueDeckName(base: string): Promise<string> {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = await parsePayload(body.kind, body.payload)
 

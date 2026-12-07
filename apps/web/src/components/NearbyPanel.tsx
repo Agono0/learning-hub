@@ -16,7 +16,7 @@ import {
   PAIRING_FAILURE_CODES,
   guidanceFor,
   type PairingFailureCode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/local-sync/pairing-failures'
 import {
   failureStageFor,
   isLocalSessionErrorCode,
@@ -51,9 +51,12 @@ import {
 } from '@/lib/discovery-bridge'
 import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
+import '@/ui/lane-catalogs/subsets/src-components--l4-sync-collab'
+import '@/ui/lane-catalogs/subsets/src-components--l6-ink-S6-H'
 
 export interface PeerRow {
   pairId: string
@@ -114,6 +117,41 @@ export interface SessionRecordView {
   endedAt: number
   lastError: { code: string } | null
   summary?: { inserted: number; updated: number; tombstoned: number }
+}
+
+/** The poll cadence the two live lists share: fast enough for a live bar, quiet when nothing runs. */
+const POLL_INTERVAL_MS = 2000
+
+/**
+ * Poll while the document is visible. A hidden tab draws nothing, so the interval stops instead of
+ * spending requests on a screen nobody is looking at, and it starts again, with one immediate read,
+ * when the tab comes back. That first read sits inside the same guard, so a panel that mounts in a
+ * hidden tab waits for the first visible moment rather than polling from behind it.
+ */
+function useVisiblePoll(poll: () => void | Promise<void>): void {
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | null = null
+    const stop = () => {
+      if (timer === null) return
+      clearInterval(timer)
+      timer = null
+    }
+    const start = () => {
+      if (timer !== null) return
+      void poll()
+      timer = setInterval(() => void poll(), POLL_INTERVAL_MS)
+    }
+    const sync = () => {
+      if (document.visibilityState === 'hidden') stop()
+      else start()
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      stop()
+    }
+  }, [poll])
 }
 
 /**
@@ -228,7 +266,7 @@ export function RecentSyncsList({
               <span className="text-(--ac-text)">{record.peerLabel}</span>
               <span className="text-xs text-secondary">
                 {record.state === 'done'
-                  ? t('nearby.history.done', { count: String(changes) })
+                  ? t('nearby.history.done', { count: changes })
                   : `${t('nearby.history.failed')} · ${'stageKey' in outcome ? t(outcome.stageKey) : ''}`}
                 {' · '}
                 {formatTime(record.endedAt)}
@@ -256,27 +294,40 @@ export function RecentSyncsList({
  */
 export function SyncHealthSection({ t }: { t: Translate }) {
   const [rows, setRows] = useState<DailyDeviceRow[] | null>(null)
+  const [failure, setFailure] = useState<unknown>(null)
 
-  useEffect(() => {
-    let alive = true
-    void (async () => {
-      try {
-        const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
-        if (alive) setRows(res.health ?? [])
-      } catch {
-        if (alive) setRows([])
-      }
-    })()
-    return () => {
-      alive = false
+  // The effect reads the loader and nothing else: a retry is a second call to `load`, not a counter
+  // the dependency list has to carry. The counter (`attempt`) was a value the effect's body never
+  // read, which is exactly what the hook rule reports - the list is what the body reads, not what
+  // the component wants to happen.
+  const load = useCallback(async () => {
+    setFailure(null)
+    try {
+      const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
+      setRows(res.health ?? [])
+    } catch (err) {
+      // A failed read is its own state. `[]` is what a successful read with no rows returns, and
+      // the empty sentence would tell the person their devices have never synced when the truth
+      // is that this device could not ask.
+      setFailure(err)
     }
   }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
       <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.health.title')}</h2>
       <p className="text-xs text-tertiary">{t('nearby.health.subtitle')}</p>
-      {rows === null ? (
+      {failure !== null ? (
+        <LocalizedLoadFailure
+          error={failure}
+          what="the sync health for this device"
+          onRetry={() => void load()}
+        />
+      ) : rows === null ? (
         <Skeleton className="h-16 w-full rounded-2xl" />
       ) : rows.length === 0 ? (
         <p className="text-sm text-secondary">{t('nearby.health.empty')}</p>
@@ -351,6 +402,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [confirming, setConfirming] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
+  const [failure, setFailure] = useState<{ error: unknown; source: 'search' | 'load'; text?: string } | null>(null)
 
   const search = useCallback(async (text: string) => {
     const trimmed = text.trim()
@@ -363,12 +415,16 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         `/api/nearby/history/search?q=${encodeURIComponent(trimmed)}`,
       )
       setFound(res.matches.length)
-    } catch {
+      // A search that answered clears a search failure. It says nothing about a failed load.
+      setFailure((current) => (current?.source === 'search' ? null : current))
+    } catch (err) {
       setFound(null)
+      setFailure({ error: err, source: 'search', text: trimmed })
     }
   }, [])
 
   const load = useCallback(async () => {
+    setFailure(null)
     try {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
@@ -380,16 +436,16 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
       setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
-    } catch {
-      setStorage(null)
+    } catch (err) {
+      setFailure({ error: err, source: 'load' })
     }
     try {
       const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
         '/api/nearby/preview',
       )
       setPreview(res.local.totals)
-    } catch {
-      setPreview(null)
+    } catch (err) {
+      setFailure({ error: err, source: 'load' })
     }
   }, [])
 
@@ -410,6 +466,18 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     }
   }, [load])
 
+  if (failure?.source === 'load') {
+    return (
+      <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+        <LocalizedLoadFailure
+          error={failure.error}
+          what="the sync history for this device"
+          onRetry={() => void load()}
+        />
+      </section>
+    )
+  }
   if (!storage) return null
 
   return (
@@ -451,7 +519,13 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           {t('nearby.historyStorage.search.action')}
         </Button>
       </div>
-      {found !== null ? (
+      {failure?.source === 'search' ? (
+        <LocalizedLoadFailure
+          error={failure.error}
+          what="the history search"
+          onRetry={() => void search(failure.text ?? query)}
+        />
+      ) : found !== null ? (
         <p className="text-xs text-secondary">
           {t('nearby.historyStorage.search.found', { count: found })}
         </p>
@@ -516,13 +590,17 @@ export function ConflictsSection({
 }) {
   const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  // A refused or broken read is not the same state as a successful empty one (#2995).
+  const [failure, setFailure] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ conflicts: ConflictRow[] }>('/api/nearby/conflicts?all=1')
       setRows(res.conflicts ?? [])
-    } catch {
+      setFailure(null)
+    } catch (e) {
       setRows([])
+      setFailure(e)
     }
   }, [])
 
@@ -544,6 +622,16 @@ export function ConflictsSection({
     },
     [load],
   )
+
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what="the nearby conflict list"
+        onRetry={() => void load()}
+      />
+    )
+  }
 
   if (rows.length === 0) return null
 
@@ -724,11 +812,10 @@ export function TrustedDevicesList({
                       : `${t('nearby.devices.lastSync', { time: formatTime(peer.lastSyncAt) })}${
                           peer.lastSession && peer.lastSession.state === 'done'
                             ? ` · ${t('nearby.devices.lastResult', {
-                                count: String(
+                                count:
                                   peer.lastSession.inserted +
-                                    peer.lastSession.updated +
-                                    peer.lastSession.tombstoned,
-                                ),
+                                  peer.lastSession.updated +
+                                  peer.lastSession.tombstoned,
                               })}`
                             : ''
                         }`
@@ -974,6 +1061,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   } | null>(null)
   /** Consecutive pairing failures, so the third one offers help instead of another retry. */
   const failureStreak = useRef(new FailureStreak())
+  // The failure card and the streak behind it belong to the attempt that made them, so every way
+  // out of an attempt drops both: a cancel that left them behind made the next attempt open on a
+  // verdict it never earned.
+  const clearPairFailure = useCallback(() => {
+    failureStreak.current.reset()
+    setPairFailure(null)
+  }, [])
   const [pairNotice, setPairNotice] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [code, setCode] = useState('')
@@ -1037,11 +1131,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         .finally(() => setHeldBusy(false))
     )
   }, [])
-  useEffect(() => {
-    void loadHeld()
-    const timer = setInterval(() => void loadHeld(), 2000)
-    return () => clearInterval(timer)
-  }, [loadHeld])
+  useVisiblePoll(loadHeld)
 
   const loadSessions = useCallback(() => {
     apiGet<{
@@ -1097,11 +1187,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t, formatters])
 
   // Session progress is poll-based: fast enough for a live bar, quiet when nothing runs.
-  useEffect(() => {
-    loadSessions()
-    const timer = setInterval(loadSessions, 2000)
-    return () => clearInterval(timer)
-  }, [loadSessions])
+  useVisiblePoll(loadSessions)
 
   // Read-only discovery: which paired devices are announcing a hosted session right now. The
   // shell owns the socket; off the desktop build there is no bridge and no Join button appears.
@@ -1209,7 +1295,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             tone: 'success',
             text:
               resumed > 0
-                ? t('nearby.sync.resumed', { count: String(resumed), ...counts })
+                ? t('nearby.sync.resumed', { count: resumed, ...counts })
                 : t('nearby.sync.done', counts),
           })
         } else {
@@ -1350,16 +1436,35 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t])
 
   const cancelSession = useCallback(async () => {
-    if (session) {
+    // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
+    // be drawn as done: the session stays on screen, the failure is reported, and they can try
+    // again. `confirmCode` below handles the same endpoint the same way.
+    if (!session) {
+      setPairError(null)
+      clearPairFailure()
+      setSheet('closed')
+      return
+    }
+    try {
       await apiSend('/api/nearby/pairing', 'POST', {
         action: 'cancel',
         sessionId: session.sessionId,
-      }).catch(() => undefined)
+      })
+    } catch (err) {
+      const detail =
+        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
+          ? (err.detail as { session?: PairingSnapshot })
+          : null
+      // The server hands back the session it kept, so the countdown keeps running on the truth.
+      if (detail?.session) setSession(detail.session)
+      setPairError(t('nearby.pair.error'))
+      return
     }
     setSession(null)
     setPairError(null)
+    clearPairFailure()
     setSheet('closed')
-  }, [session])
+  }, [session, t, clearPairFailure])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
@@ -1573,7 +1678,10 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         open={sheet !== 'closed'}
         onClose={() => {
           if (sheet === 'show') void cancelSession()
-          else setSheet('closed')
+          else {
+            clearPairFailure()
+            setSheet('closed')
+          }
         }}
         title={t('nearby.pair.title')}
         closeLabel={t('nearby.pair.cancel')}
@@ -1584,15 +1692,6 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             <p className="text-sm text-secondary">{t('nearby.pair.choose')}</p>
             <Button onClick={() => void startShowing()} disabled={busy}>
               {t('nearby.pair.show')}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setPairError(null)
-                setSheet('enter')
-              }}
-            >
-              {t('nearby.pair.enter')}
             </Button>
           </div>
         ) : null}
@@ -1613,6 +1712,18 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 : t('nearby.pair.expiresIn', { seconds: secondsLeft })}
             </p>
             <p className="text-xs text-tertiary">{t('nearby.pair.show.hint')}</p>
+            {/* The confirm step lives here, behind a code this device is already hosting, so the
+                sheet it opens always has a session to confirm against. Entering a peer's code to
+                join their session is a different feature and has no route yet. */}
+            <Button
+              onClick={() => {
+                setPairError(null)
+                setSheet('enter')
+              }}
+              disabled={busy}
+            >
+              {t('nearby.pair.enter')}
+            </Button>
             <Button variant="ghost" onClick={() => void cancelSession()}>
               {t('nearby.pair.cancel')}
             </Button>
@@ -1667,7 +1778,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 variant="ghost"
                 onClick={() => {
                   setPairError(null)
-                  setPairFailure(null)
+                  clearPairFailure()
                   setSheet('choose')
                 }}
               >

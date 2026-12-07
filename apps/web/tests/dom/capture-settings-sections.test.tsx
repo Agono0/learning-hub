@@ -9,6 +9,8 @@
  * preview shows the change without writing anything.
  */
 import React from 'react'
+import { scanRows } from '../../src/components/capture/CaptureSettingsPanel'
+import type { LanguageChoice, ScanDefaults } from '@learning-hub/core/capture/scan-defaults'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
@@ -91,6 +93,12 @@ describe('settings → capture, the rows', () => {
       expect(RAW_KEY.test(label.trim()), label).toBe(false)
       expect(consequence.trim()).not.toBe('')
     }
+    // The storage row is built by the panel itself (`row('storage', ...)`), not by the settings
+    // home, so its label key had no sentence in the lane and the row read
+    // `capture.settings.row.storage.label` on screen (#5152).
+    expect(screen.getByTestId('capture-row-storage').querySelector('span')?.textContent).toBe(
+      'Storage',
+    )
   })
 
   it('the notification switch is the preference the sender reads, and off says what that means', async () => {
@@ -158,9 +166,53 @@ describe('settings → capture, the rows', () => {
     fireEvent.change(input)
     const preview = await screen.findByText('Show what would change')
     fireEvent.click(preview)
-    expect(await screen.findByText('What would change')).toBeTruthy()
+    // The diff is computed from the parsed file after the click. On a loaded single-CPU runner the
+    // default one-second findBy budget runs out before the row paints, which is how this file failed
+    // inside a 40-file chunk while passing alone; the assertion is unchanged, only the budget is.
+    expect(await screen.findByText('What would change', {}, { timeout: 5000 })).toBeTruthy()
     expect(screen.getByText('notifications')).toBeTruthy()
     expect(readCaptureSettings().notifications).toBe(true)
     expect(window.localStorage.getItem(CAPTURE_SETTINGS_KEY)).toBeNull()
+  })
+})
+
+describe('a scan pack row', () => {
+  // The row exists so a person can install the pack for their own language, so its label has to name
+  // that language. A catalog display name wins; without one the pack's own endonym is shown, written
+  // the way that language writes it, rather than a bare code or one static label repeated per row.
+  const defaults: ScanDefaults = {
+    language: 'ar',
+    order: ['ar', 'en'],
+    handwriting: false,
+    keepImage: false,
+    keepLocked: false,
+    qualityNote: null,
+  }
+  const missing = (code: string, endonym: string): LanguageChoice => ({
+    code,
+    installed: false,
+    packBytes: 1_000_000,
+    endonym,
+  })
+
+  it('names the language from the catalog when the catalog has it', () => {
+    const t = (key: string) => (key === 'capture.camera.lang.en' ? 'English' : key)
+    const rows = scanRows(defaults, t, (n) => `${n} B`, {
+      ar: { code: 'ar', installed: true, packBytes: 1 },
+      en: missing('en', 'English'),
+    })
+    const pack = rows.find((r) => r.key === 'scan-pack-en')!
+    expect(pack.labelText).toBe('English')
+  })
+
+  it('falls back to the pack endonym when the catalog has no name for the language', () => {
+    const t = (key: string) => key
+    const rows = scanRows(defaults, t, (n) => `${n} B`, {
+      ar: { code: 'ar', installed: true, packBytes: 1 },
+      en: missing('en', 'English'),
+    })
+    const pack = rows.find((r) => r.key === 'scan-pack-en')!
+    expect(pack.labelText).toBe('English')
+    expect(pack.labelKey).toBe('capture.settings.row.scan-pack-en.label')
   })
 })

@@ -14,6 +14,7 @@ import {
 } from '@/lib/link-index-diagnostics'
 import { useConfirm } from '@/components/ui/use-confirm'
 import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostics'
+import { QUARANTINE_DAYS } from '@learning-hub/core/link-index/recovery'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
 
@@ -77,7 +78,7 @@ const FALLBACK: Record<string, string> = {
     'This index was built by another app version ({from} against {to}). Rebuild it to match.',
   'diagnostics.version-current': 'The index version matches the app.',
   'diagnostics.quarantine':
-    '{count} damaged rows set aside, kept 30 days and never shown as results.',
+    '{count} damaged rows set aside, kept {days} days and never shown as results.',
   'diagnostics.quarantine-none': 'No damaged rows are set aside.',
   'diagnostics.table.caption': 'Index values, {count} measured',
   'diagnostics.column.label': 'Value',
@@ -282,7 +283,7 @@ export function LinkIndexPanelView({
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             {(corruption.quarantined ?? 0) === 0
               ? t('diagnostics.quarantine-none')
-              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0 })}
+              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0, days: QUARANTINE_DAYS })}
           </p>
         </div>
       ) : null}
@@ -422,7 +423,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     mismatch: boolean
   } | null>(null)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options?: { quiet?: boolean }): Promise<boolean> => {
     setLoading(true)
     try {
       const body = await pagesRequest<{
@@ -462,8 +463,10 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
           : null,
       )
       setError(null)
+      return true
     } catch {
-      setError(translate('diagnostics.failed'))
+      if (!options?.quiet) setError(translate('diagnostics.failed'))
+      return false
     } finally {
       setLoading(false)
     }
@@ -491,8 +494,10 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         'POST',
         { action: 'prune-orphans' },
       )
-      setNotice(translate('diagnostics.pruned', { count: body.removed }))
-      await load()
+      const pruned = translate('diagnostics.pruned', { count: body.removed })
+      setNotice(
+        (await load({ quiet: true })) ? pruned : `${pruned} ${translate('common.refresh-failed')}`,
+      )
     } catch {
       setError(translate('diagnostics.failed'))
     } finally {
@@ -512,16 +517,16 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       }>('link-index/diagnostics', workspaceId, 'POST', { action: 'rebuild-workspace' })
       setRepair(body.repair ?? [])
       setAnnouncePages(body.progress.pagesDone)
+      const rebuilt = translate('diagnostics.rebuild-done', {
+        done: body.progress.pagesDone,
+        changed: body.summary.changed,
+        skipped: body.summary.skipped,
+        failed: body.summary.failed,
+        rows: body.summary.rows,
+      })
       setRebuildLine(
-        translate('diagnostics.rebuild-done', {
-          done: body.progress.pagesDone,
-          changed: body.summary.changed,
-          skipped: body.summary.skipped,
-          failed: body.summary.failed,
-          rows: body.summary.rows,
-        }),
+        (await load({ quiet: true })) ? rebuilt : `${rebuilt} ${translate('common.refresh-failed')}`,
       )
-      await load()
     } catch {
       setError(translate('diagnostics.rebuild-failed'))
       setRebuildLine(null)
@@ -540,13 +545,16 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         'POST',
         { action: 'repair-corruption' },
       )
-      setNotice(
+      const repaired =
         body.findings === 0
           ? translate('diagnostics.repair-none')
           : translate('diagnostics.repair-done', { pages: body.repaired }) +
-              (body.full ? ` ${translate('diagnostics.repair-full')}` : ''),
+              (body.full ? ` ${translate('diagnostics.repair-full')}` : '')
+      setNotice(
+        (await load({ quiet: true }))
+          ? repaired
+          : `${repaired} ${translate('common.refresh-failed')}`,
       )
-      await load()
     } catch {
       setError(translate('diagnostics.repair-failed'))
     } finally {

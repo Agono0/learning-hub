@@ -8,7 +8,7 @@
  * SP's red "from previous days" bucket).
  */
 import { calendarDay } from '@/lib/query-params'
-import { listTaskItems, sumTimeLogs } from '@learning-hub/db'
+import { listTaskItems, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
@@ -26,7 +26,7 @@ function daysAgo(n: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const start = q.from ?? daysAgo(0)
   const days: string[] = []

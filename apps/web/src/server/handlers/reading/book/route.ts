@@ -9,25 +9,24 @@
  * detected value, so a later import can detect again.
  */
 import { z } from 'zod'
+import { buildBook, type Book } from '@learning-hub/core/reading/reader-book'
 import {
-  buildBook,
   detectBookDirection,
   resolveBookDirection,
   storedToPreference,
-  type Book,
-} from '@learning-hub/core'
+} from '@learning-hub/core/reading/reader-direction'
 import {
   getBook,
   getReaderSettings,
   getReadingPosition,
-  getSourceDetail,
   listBookPages,
   readChapterDepth,
   readChapterSections,
   setBookDirection,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 const patchSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']),
@@ -68,15 +67,12 @@ export interface ReaderBookResponse {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  const source = sourceFor(principal, sourceId, 'content.read')
   const stored = getBook(sourceId)
   if (!stored) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
-
-  const source = getSourceDetail(sourceId)?.source
-  if (!source) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
-
   const book = buildBook({
     title: source.title,
     author: null,
@@ -128,9 +124,10 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  sourceFor(principal, sourceId, 'content.edit')
   const { direction } = await readJson(req, patchSchema)
   const updated = setBookDirection(sourceId, direction === 'auto' ? null : direction)
   if (!updated) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })

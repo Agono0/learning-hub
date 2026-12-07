@@ -5,7 +5,7 @@
  * label its local simulation honestly.
  */
 import { z } from 'zod'
-import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
+import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
@@ -15,7 +15,7 @@ const createRaidSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createRaidSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

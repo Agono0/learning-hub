@@ -18,6 +18,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { apiGet, apiSend } from '@/lib/transport'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { Button } from '@/ui'
 import { OrphanReviewPanel, type OrphanPanelRow } from './OrphanReviewPanel'
 
 interface ApiOrphan {
@@ -35,8 +36,12 @@ export function OrphanReviewSection() {
   const [busyThreadId, setBusyThreadId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<{ err: unknown } | null>(null)
+  /** Bumped by the retry button so both reads (the workspace, then the orphans) run again. */
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     void (async () => {
       try {
         const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
@@ -45,7 +50,7 @@ export function OrphanReviewSection() {
         setLoadError({ err })
       }
     })()
-  }, [])
+  }, [attempt])
 
   const load = useCallback(async (workspace: string) => {
     const res = await apiGet<{ orphans: ApiOrphan[] }>('/api/comments/orphans', {
@@ -74,11 +79,13 @@ export function OrphanReviewSection() {
   }, [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!workspaceId) return
     setError(null)
     setLoadError(null)
     load(workspaceId).catch((err: unknown) => setLoadError({ err }))
-  }, [workspaceId, load])
+  }, [workspaceId, load, attempt])
 
   const onPick = (threadId: string, candidate: ReanchorCandidate) =>
     setRows((current) =>
@@ -128,9 +135,21 @@ export function OrphanReviewSection() {
         </p>
       ) : null}
       {loadError ? (
-        <p role="alert" className="text-sm text-danger-text">
-          {localizedFailureText('load', loadError.err, t('s4.failure.what.orphans'), t)}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-danger-text">
+            {localizedFailureText('load', loadError.err, t('s4.failure.what.orphans'), t)}
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setLoadError(null)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            {t('s4.failure.retry')}
+          </Button>
+        </div>
       ) : null}
       {loadError && rows.length === 0 ? null : (
         <OrphanReviewPanel

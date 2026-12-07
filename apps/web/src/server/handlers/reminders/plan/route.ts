@@ -2,13 +2,13 @@
  * /api/reminders/plan — Computes actionable push/desktop reminders obeying quiet
  * hours, daily caps, and anti-nag deduplication.
  */
-import { collectUserFacts, getReminderSettings } from '@learning-hub/db'
+import { collectUserFacts, getReminderSettings } from '@learning-hub/db/repos/reminders'
 import { planReminders } from '@learning-hub/core/reminders'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const settings = getReminderSettings()
   const facts = collectUserFacts()
   const candidates = planReminders(facts, settings)
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const settings = getReminderSettings()
   const facts = collectUserFacts()
   const candidates = planReminders(facts, settings)

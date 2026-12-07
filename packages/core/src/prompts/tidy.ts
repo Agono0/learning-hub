@@ -41,7 +41,7 @@ export function tidyGroups(highlights: readonly ShortHighlight[]): TidyGroup[] {
 /** Rule 2: the preview says exactly what the merge would do. Rule 3: and how to put it back. */
 export interface TidyPreview {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
   undo: { ids: string[]; restore: ShortHighlight[] }
 }
 
@@ -49,7 +49,7 @@ export function tidyPreview(group: TidyGroup, highlights: readonly ShortHighligh
   const restore = highlights.filter((h) => group.ids.includes(h.id)).map((h) => ({ ...h }))
   return {
     key: 'l7a.prompts.tidy',
-    params: { count: String(group.ids.length) },
+    params: { count: group.ids.length },
     undo: { ids: group.ids, restore },
   }
 }

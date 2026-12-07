@@ -17,8 +17,10 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const root = path.resolve(import.meta.dirname, '..')
 
 /**

@@ -6,7 +6,7 @@
  * The app is local-first and single user, so the actor is the local user id. A refusal carries the
  * core message catalog id, so a server refusal and a client check read the same text.
  */
-import { getStoredPage } from '@learning-hub/db'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { ApiError } from '@/lib/api'
 import { pageAction, pageScope, requirePageAccess } from './route'
 
@@ -41,9 +41,16 @@ export function refuse(key: string): never {
   throw new ApiError(403, 'Permission denied', { messageId: key })
 }
 
-/** A request the current state refuses, such as a second open access request. */
-export function conflict(key: string, status = 409): never {
-  throw new ApiError(status, 'Conflict', { messageId: key })
+/**
+ * A request the current state refuses, such as a second open access request. The params are the
+ * numbers the refusal's sentence names, so the screen that shows it never hardcodes them.
+ */
+export function conflict(
+  key: string,
+  status = 409,
+  params?: Readonly<Record<string, string | number>>,
+): never {
+  throw new ApiError(status, 'Conflict', params ? { messageId: key, params } : { messageId: key })
 }
 
 export function notFound(what: string): never {

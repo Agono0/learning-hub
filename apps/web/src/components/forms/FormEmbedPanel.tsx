@@ -17,7 +17,10 @@
  */
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeClipboardText } from '@/lib/clipboard'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
 
@@ -43,24 +46,25 @@ interface EmbedState {
 }
 
 /** Why a question cannot be embedded alone, in the owner's words (rule 6, rule 7). */
-function refusalReason(refusal: QuestionEmbed['refusal']): string {
-  if (refusal === 'conditional')
-    return 'This question only shows when an earlier answer calls for it, so an embed could sometimes have nothing to ask. Embed the full form instead.'
-  if (refusal === 'file_upload')
-    return 'This question asks for a file, and an upload does not work reliably inside a frame on another site.'
-  return 'This question cannot be embedded on its own.'
+function refusalKey(refusal: QuestionEmbed['refusal']): string {
+  if (refusal === 'conditional') return 'l7.forms.embed.refusal.conditional'
+  if (refusal === 'file_upload') return 'l7.forms.embed.refusal.file'
+  return 'l7.forms.embed.refusal.other'
 }
 
 export function FormEmbedPanel({ formId }: { formId: string }) {
+  const { t, dir } = useAppTranslator()
   const [state, setState] = useState<EmbedState | null>(null)
   const [mode, setMode] = useState<'restricted' | 'anyone'>('restricted')
   const [origins, setOrigins] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   // Which snippet was copied last, so one question's button does not light up
   // the whole form's copy button and vice versa.
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null)
   const [fullLink, setFullLink] = useState(true)
   const [busy, setBusy] = useState(false)
 
@@ -107,7 +111,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       )
       setState(embed)
       setFullLink(embed.singleQuestionFullLink)
-      setMessage('Saved. The change takes effect on the next load of the embedded page.')
+      setMessage(t('l7.forms.embed.saved'))
     } catch (e) {
       setError(writeFailureText(e, 'failure.what.change'))
     } finally {
@@ -118,66 +122,67 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   async function copySnippet() {
     if (!state?.snippet) return
     // The copy button copies exactly the text shown (EMB-002 rule 5).
-    await navigator.clipboard.writeText(state.snippet)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(state.snippet)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   async function copyQuestion(question: QuestionEmbed) {
     if (!question.snippet) return
-    await navigator.clipboard.writeText(question.snippet)
-    setCopiedId(question.id)
-    setTimeout(() => setCopiedId(null), 2000)
+    const ok = await writeClipboardText(question.snippet)
+    setCopiedId(ok ? question.id : null)
+    setCopyFailedId(ok ? null : question.id)
+    setTimeout(() => {
+      setCopiedId(null)
+      setCopyFailedId(null)
+    }, 2000)
   }
 
   return (
-    <form onSubmit={save} aria-labelledby="fe-title" className="space-y-4">
+    <form onSubmit={save} aria-labelledby="fe-title" dir={dir} className="space-y-4">
       <h2 id="fe-title" className="text-lg font-semibold">
-        Embed this form
+        {t('l7.forms.embed.title')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
       {state?.hasFileUpload ? (
-        <Callout tone="warning">
-          This form collects file uploads, so embedding is off: the upload permission prompt is
-          unreliable inside a frame on someone else's site.
-        </Callout>
+        <Callout tone="warning">{t('l7.forms.embed.fileUpload')}</Callout>
       ) : null}
 
-      <fieldset className="panel space-y-3" disabled={!state}>
-        <legend className="font-semibold">Who may embed</legend>
+      <fieldset className="panel min-w-0 space-y-3" disabled={!state}>
+        <legend className="font-semibold">{t('l7.forms.embed.who.title')}</legend>
         <SelectField
-          label="Embedding"
+          label={t('l7.forms.embed.mode.label')}
           value={mode}
           onChange={(e) => setMode(e.target.value as typeof mode)}
-          hint="The app itself never allows framing; only the published form's embed page does, and only for the origins you name."
+          hint={t('l7.forms.embed.mode.hint')}
         >
-          <option value="restricted">Only the origins I list</option>
-          <option value="anyone">Anyone over HTTPS</option>
+          <option value="restricted">{t('l7.forms.embed.mode.restricted')}</option>
+          <option value="anyone">{t('l7.forms.embed.mode.anyone')}</option>
         </SelectField>
         {mode === 'restricted' ? (
           <TextArea
-            label="Allowed origins, one per line"
+            label={t('l7.forms.embed.origins.label')}
             value={origins}
             onChange={(e) => setOrigins(e.target.value)}
             placeholder={'https://school.example\nhttps://district.example'}
-            hint="An origin is a scheme and a host only: no path, no wildcard. An empty list means nobody may embed, and no snippet is offered."
+            hint={t('l7.forms.embed.origins.hint')}
           />
         ) : null}
       </fieldset>
 
       <Button type="submit" disabled={busy || !state || state.hasFileUpload}>
-        {busy ? 'Saving…' : 'Save embed settings'}
+        {busy ? t('l7.forms.embed.saving') : t('l7.forms.embed.save')}
       </Button>
 
       {state?.snippet ? (
-        <fieldset className="panel space-y-3">
-          <legend className="font-semibold">The snippet</legend>
-          <p className="text-sm">
-            Paste this into a page on an allowed origin. On any other site the frame refuses to
-            load. The snippet carries no key and no token; the form is public or it is not
-            embeddable.
-          </p>
+        <fieldset className="panel min-w-0 space-y-3">
+          <legend className="font-semibold">{t('l7.forms.embed.snippet.title')}</legend>
+          <p className="text-sm">{t('l7.forms.embed.snippet.body')}</p>
           {/* The code reads left to right whatever the interface direction (EMB-002, RTL note). */}
           <pre
             className="overflow-x-auto rounded border border-subtle p-3 text-xs"
@@ -187,29 +192,28 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
             {state.snippet}
           </pre>
           <Button type="button" variant="ghost" onClick={copySnippet}>
-            {copied ? 'Copied' : 'Copy snippet'}
+            {copied
+              ? t('l7.forms.embed.copied')
+              : copyFailed
+                ? t('clipboard.copyFailed')
+                : t('l7.forms.embed.copy')}
           </Button>
         </fieldset>
       ) : (
         <p className="text-sm text-tertiary">
-          {state?.refusal === 'empty_list'
-            ? 'List at least one origin to get the embed snippet.'
-            : null}
+          {state?.refusal === 'empty_list' ? t('l7.forms.embed.snippet.emptyList') : null}
         </p>
       )}
 
       {state && state.questions.length > 0 ? (
-        <fieldset className="panel space-y-3">
-          <legend className="font-semibold">One question on its own</legend>
-          <p className="text-sm">
-            Each question below can be embedded alone. Its answer lands in this same form and is
-            marked as a single-question answer, so it is counted apart from whole responses.
-          </p>
+        <fieldset className="panel min-w-0 space-y-3">
+          <legend className="font-semibold">{t('l7.forms.embed.single.title')}</legend>
+          <p className="text-sm">{t('l7.forms.embed.single.body')}</p>
           <Toggle
             checked={fullLink}
             onChange={setFullLink}
-            label="Offer the full form after the answer"
-            description="A person who answered one question gets a link to the rest of the form."
+            label={t('l7.forms.embed.single.fullLink')}
+            description={t('l7.forms.embed.single.fullLink.hint')}
           />
           <ul className="space-y-3">
             {state.questions.map((question) => (
@@ -228,11 +232,15 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
                       {question.snippet}
                     </pre>
                     <Button type="button" variant="ghost" onClick={() => copyQuestion(question)}>
-                      {copiedId === question.id ? 'Copied' : 'Copy this question'}
+                      {copiedId === question.id
+                        ? t('l7.forms.embed.copied')
+                        : copyFailedId === question.id
+                          ? t('clipboard.copyFailed')
+                          : t('l7.forms.embed.copyQuestion')}
                     </Button>
                   </>
                 ) : (
-                  <p className="text-sm text-tertiary">{refusalReason(question.refusal)}</p>
+                  <p className="text-sm text-tertiary">{t(refusalKey(question.refusal))}</p>
                 )}
               </li>
             ))}

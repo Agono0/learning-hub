@@ -21,8 +21,8 @@ import {
  * the strip scrolls inside its own box.
  *
  * The API is stubbed in the browser. The day series is fixed (one year ending 2026-12-05, a review
- * on most days but not all), so the frame is the same every run. The real day buckets and counts are
- * covered by tests/review-heatmap-api.test.ts. The rendering rules are in
+ * on most days but not all), so the frame is the same every run. The real day buckets and counts
+ * are covered by tests/review-heatmap-api.test.ts. The rendering rules are in
  * tests/dom/review-heatmap-year-i18n.test.tsx and tests/review-heatmap-strip.test.ts.
  */
 
@@ -115,8 +115,19 @@ async function yearView(page: Page, look: Look) {
   await expectStudioRendered(page, strip)
   await applyLook(page, look)
 
-  // The strip opens on its newest column: it is in view without the member scrolling.
-  await expect(page.locator('[data-newest="1"]')).toBeInViewport()
+  // The strip opens on its newest column: that column sits inside the strip's own box without the
+  // member scrolling the strip. The strip is far down /analytics, so the page scrolls to it first.
+  // toBeInViewport checks the page's fold, so it would fail before the strip is read.
+  await strip.scrollIntoViewIfNeeded()
+  await expect
+    .poll(() =>
+      strip.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const cell = el.querySelector('[data-newest="1"]')?.getBoundingClientRect()
+        return cell !== undefined && cell.left >= box.left - 1 && cell.right <= box.right + 1
+      }),
+    )
+    .toBe(true)
 
   const overflows = await strip.evaluate((el) => el.scrollWidth > el.clientWidth + 1)
   const hint = page.getByTestId('review-heatmap-hint')

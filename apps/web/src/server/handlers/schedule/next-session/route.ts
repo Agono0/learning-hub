@@ -21,7 +21,8 @@ import {
   runFatigueAudit,
   summarizeFatigue,
 } from '@learning-hub/core/session-fatigue'
-import { dueQueue, recentFatigueReviews } from '@learning-hub/db'
+import { recentFatigueReviews } from '@learning-hub/db/repos/cards'
+import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -31,7 +32,7 @@ const REVIEW_LIMIT = 5000
 const QUEUE_LIMIT = 200
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const reviews = recentFatigueReviews({ limit: REVIEW_LIMIT })
   const audit = runFatigueAudit(reviews)
   const queue = dueQueue({ limit: QUEUE_LIMIT })

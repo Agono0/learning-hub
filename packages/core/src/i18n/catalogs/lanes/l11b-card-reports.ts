@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'l11b.report.title': 'Report a problem with this card',
+  'l11b.report.action': 'Report',
   'l11b.report.purpose':
     'This goes to the deck’s publisher, for errors in this card only. It is not a message thread and there is no reply.',
   'l11b.report.kind.typo': 'Typo',
@@ -22,14 +23,15 @@ export const en: Record<string, string> = {
     'This publisher has said they do not read reports, so nothing here is likely to be seen.',
   'l11b.report.rateLimited':
     'You have sent a lot of reports on this deck today. Try again tomorrow.',
-  'l11b.report.mine.title': 'Your reports on this deck',
-  'l11b.report.mine.empty': 'You have not reported anything on this deck.',
-  'l11b.report.state.open': 'Open',
-  'l11b.report.state.closedByUpdate': 'Fixed in an update',
-  'l11b.report.state.dismissed': 'Closed',
+  'l11b.report.failed': 'We could not send the report. Try again.',
   'l11b.report.queue.title': 'Reported cards',
   'l11b.report.queue.empty': 'No open reports on this deck.',
   'l11b.report.queue.count': '{count, plural, =0 {No reports} one {# report} other {# reports}}',
+  'l11b.report.queue.total':
+    '{total, plural, =0 {No open reports on this deck} one {# open report on this deck} other {# open reports on this deck}}',
+  'l11b.report.queue.range': 'Showing cards {from}\u2013{to} of {total}',
+  'l11b.report.queue.prev': 'Previous',
+  'l11b.report.queue.next': 'Next',
   'l11b.report.queue.firstReported': 'First reported {when}',
   'l11b.report.queue.dismiss': 'Dismiss',
   'l11b.report.queue.dismissed': 'Dismissed. The reporter is not told, by design.',

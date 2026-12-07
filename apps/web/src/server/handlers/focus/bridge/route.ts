@@ -6,7 +6,7 @@ import {
   getOrCreateFocusBridge,
   recordFocusBridgeHeartbeat,
   rotateFocusBridgeToken,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,7 +16,7 @@ const bridgeActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const bridge = getOrCreateFocusBridge()
   return Response.json({
     ok: true,
@@ -28,7 +28,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, bridgeActionSchema)
   if (body.action === 'rotate') {
     const bridge = rotateFocusBridgeToken()

@@ -32,6 +32,57 @@ function tagBlocks(source: string, tag: string): Array<{ text: string; index: nu
   return out
 }
 
+/** A reduced-motion check, in any of the forms this app asks for it. */
+const MOTION_GUARD =
+  /motionOK\(|prefersReducedMotion|useReducedMotion|prefersStillness|useStillness|matchMedia\(\s*['"]\(prefers-reduced-motion/
+
+/** The braces enclosing `index`, innermost first, up to `levels` of nesting. */
+function enclosingBlocks(source: string, index: number, levels = 3): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let from = index
+  for (let level = 0; level < levels; level++) {
+    let depth = 0
+    let start = -1
+    for (let k = from - 1; k >= 0; k--) {
+      const c = source[k]
+      if (c === '}') depth++
+      else if (c === '{') {
+        if (depth === 0) {
+          start = k
+          break
+        }
+        depth--
+      }
+    }
+    if (start < 0) break
+    let d = 0
+    let end = source.length
+    for (let k = start; k < source.length; k++) {
+      const c = source[k]
+      if (c === '{') d++
+      else if (c === '}') {
+        d--
+        if (d === 0) {
+          end = k
+          break
+        }
+      }
+    }
+    out.push([start, end])
+    from = start
+  }
+  return out
+}
+
+/**
+ * Whether the code around `index` asks about reduced motion before it scrolls. Call-site level on
+ * purpose: a file that guards one scroll and not the next is the defect this rule exists for, and a
+ * whole-file check read as coverage while missing exactly that.
+ */
+function motionGuarded(source: string, index: number): boolean {
+  return enclosingBlocks(source, index).some(([a, b]) => MOTION_GUARD.test(source.slice(a, b)))
+}
+
 export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'img-alt',
@@ -107,11 +158,16 @@ export const A11Y_RULES: readonly A11yRule[] = [
       'Error text that appears after an action (red text showing an error, failure or message value) sits in an element with role="alert" or aria-live, or inside one, so a screen reader hears it.',
     check: (s) =>
       ['p', 'div', 'span', 'li']
-        .flatMap((tag) => tagBlocks(s, tag))
+        .flatMap((tag) => tagBlocks(s, tag).map((b) => ({ ...b, tag })))
         .filter((b) => {
           if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
           if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
-          const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
+          // Self-closing decoration has no error content. Never borrow an error
+          // variable from a sibling or from beyond this element's closing tag.
+          if (/\/\s*>$/.test(b.text)) return false
+          const start = b.index + b.text.length
+          const end = s.indexOf(`</${b.tag}>`, start)
+          const after = s.slice(start, end < 0 ? start : Math.min(end, start + 160))
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
           // Already inside a live region opened shortly above.
           return !/role=["'](alert|status)["']|aria-live/.test(
@@ -123,15 +179,63 @@ export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'smooth-scroll-needs-guard',
     summary:
-      'A script-driven smooth scroll checks reduced motion first: the CSS reduced-motion rule does not override behavior: "smooth" passed from script. Use motionOK() from @/lib/motion.',
+      'A script-driven smooth scroll checks reduced motion at the call, not somewhere in the file: the CSS reduced-motion rule does not override a smooth behavior passed from script. Write behavior: motionOK() ? "smooth" : "auto", or return early when !motionOK().',
     check: (s) => {
-      if (/motionOK|prefersReducedMotion|useReducedMotion/.test(s)) return []
       const out: number[] = []
       const re = /behavior\s*:\s*['"]smooth['"]/g
       let m: RegExpExecArray | null
-      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      while ((m = re.exec(s))) if (!motionGuarded(s, m.index)) out.push(lineOf(s, m.index))
       return out
     },
+  },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
+    },
+  },
+  {
+    id: 'english-name-needs-lang',
+    summary:
+      'An aria-label written in English on a plain element carries lang="en", so an Arabic screen reader switches voice for the name instead of reading it as Arabic. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
+    check: (s) =>
+      [
+        'button',
+        'div',
+        'section',
+        'span',
+        'input',
+        'select',
+        'textarea',
+        'svg',
+        'canvas',
+        'a',
+        'ul',
+        'ol',
+        'li',
+        'form',
+        'table',
+        'nav',
+        'aside',
+        'main',
+        'header',
+        'footer',
+        'figure',
+        'label',
+        'p',
+        'dialog',
+        'img',
+      ]
+        .flatMap((tag) => tagBlocks(s, tag))
+        .filter((b) => /aria-label\s*=\s*"[A-Za-z][^"]*"/.test(b.text) && !/\blang\s*=/.test(b.text))
+        .map((b) => lineOf(s, b.index)),
   },
 ]
 
@@ -154,58 +258,6 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
-  'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/online/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
-  'app/settings/page.tsx': { 'error-text-needs-alert': 1, 'external-link-rel': 1 },
-  'app/settings/storage/page.tsx': { 'error-text-needs-alert': 1 },
-  'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': {
-    'click-needs-keyboard': 1,
-    'error-text-needs-alert': 1,
-  },
-  'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
-  'src/components/Bookmarks.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ComplexProblemSolvingStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ContrastingCasesStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/CounterfactualStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/CourseOutlinePanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/CoveragePaceCard.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DeckDoctorSheet.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/DeliberatePracticeStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DesirableDifficultyStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DualCodingStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/DynamicAssessmentStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/InquiryStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ModelInquiryStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/OntologicalShiftStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/PeerInstructionStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/ProductiveFailureStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/PushSettingsPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/QuickReviewWidget.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/SchemaDistillationStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SelfExplanationStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SocraticDialecticStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SyncDiagnosticsPanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/SystemDynamicsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/TagPane.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ThresholdStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/VaultHealthStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/WorkspaceRegionDialog.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ambient/MixerPanel.tsx': { 'icon-button-name': 1 },
-  'src/components/automations/RulesPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/exam-profiles/ExamSittingStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/pages/LinksPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
-  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
-  'src/ui/FeynmanExplanationCard.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/ToulminArgumentHUD.tsx': { 'click-needs-keyboard': 1 },
 }

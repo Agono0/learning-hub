@@ -11,19 +11,12 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  advancePlanToNextSession,
-  computeQueueState,
-  createRelearningItem,
-  generateRelearningAudit,
-  recordItemTrial,
-  relearningPlanSchema,
-  synthesizeFSRSDeckCards,
-  trialInputSchema,
-} from '@learning-hub/core/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES } from '@learning-hub/core/successive-relearning'
+
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards, trialInputSchema } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+
 
 const requestActionSchema = z.object({
   action: z
@@ -34,7 +27,7 @@ const requestActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const suiteId = url.searchParams.get('suiteId') || 'distributed_systems'
 
@@ -76,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, requestActionSchema)
   const nowIso = new Date().toISOString()
 

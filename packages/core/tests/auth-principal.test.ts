@@ -43,6 +43,8 @@ function lookup(opts: {
   sessions?: Record<string, AuthSession>
   key?: KeyLookup
   belongs?: boolean
+  /** What the key holder's seat carries. Absent means the seat holds nothing. */
+  seat?: readonly string[]
 }): PrincipalLookup & { touched: string[] } {
   const touched: string[] = []
   return {
@@ -52,6 +54,7 @@ function lookup(opts: {
     authenticateKey: () => opts.key ?? { ok: false, reason: 'unknown' },
     ownerActorId: () => (opts.owner === undefined ? OWNER : opts.owner),
     actorOwnsOrBelongs: () => opts.belongs ?? true,
+    seatCapabilities: () => opts.seat ?? [],
   }
 }
 
@@ -125,18 +128,37 @@ describe('resolvePrincipal', () => {
     expect(l.touched).toEqual([])
   })
 
-  it('admits a session that belongs to someone other than the owner, with no capabilities', () => {
+  it('admits a session that belongs to someone other than the owner, carrying its seat capabilities', () => {
     const token = generateSessionToken()
-    const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: 'someone' }) } })
+    const l = lookup({
+      seat: ['content.read'],
+      sessions: {
+        [hashSessionToken(token)]: session({ actorId: 'someone', workspaceId: 'ws1' }),
+      },
+    })
     const r = resolvePrincipal({ sessionToken: token }, l, NOW)
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.principal.actorId).toBe('someone')
-    // Identity, not authority: a member's capabilities come from their seat on the route, never
-    // from holding a session.
+    // What the actor may DO comes from the seat they hold in the workspace the session was started
+    // in, and from nothing else: this used to be empty for every non-owner, so a member route that
+    // named a capability refused the member one line after `allowMember` let them in (#2860).
+    expect(r.principal.capabilities).toEqual(['content.read'])
+    expect(hasCapability(r.principal, 'content.read')).toBe(true)
+    expect(hasCapability(r.principal, 'content.edit')).toBe(false)
+    expect(l.touched).toHaveLength(1)
+  })
+
+  it('admits a member session with no seat, and it carries nothing', () => {
+    const token = generateSessionToken()
+    const l = lookup({
+      sessions: { [hashSessionToken(token)]: session({ actorId: 'someone', workspaceId: 'ws1' }) },
+    })
+    const r = resolvePrincipal({ sessionToken: token }, l, NOW)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
     expect(r.principal.capabilities).toEqual([])
     expect(hasCapability(r.principal, 'content.read')).toBe(false)
-    expect(l.touched).toHaveLength(1)
   })
 
   it('still gives the owner every capability', () => {
@@ -177,13 +199,13 @@ describe('resolvePrincipal', () => {
   })
 
   describe('bearer keys', () => {
-    it('are narrowed to their scopes and pinned to their workspace', () => {
+    it('are narrowed to their scopes, listed in the emitted sorted order, and pinned to their workspace', () => {
       const l = lookup({
         key: { ok: true, actorId: OWNER, workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k1' },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       // A scope is translated to the capabilities a route asks for (SCOPE_CAPABILITIES).
-      expect(r.ok && r.principal.capabilities).toEqual(['content.read'])
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
       expect(r.ok && r.principal.workspaceId).toBe('ws1')
       expect(r.ok && hasCapability(r.principal, 'content.edit')).toBe(false)
     })
@@ -194,12 +216,59 @@ describe('resolvePrincipal', () => {
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual([])
     })
-    it('never widen: a key of a non-owner gets no capability at all', () => {
+    it('never widen: a member key holds nothing when the seat holds nothing', () => {
       const l = lookup({
         key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['*'], keyId: 'k2' },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual([])
+    })
+    it('an owner-issued key is never the owner', () => {
+      const l = lookup({
+        key: { ok: true, actorId: OWNER, workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k1' },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.isOwner).toBe(false)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
+    })
+    it('an owner session remains the owner', () => {
+      const token = generateSessionToken()
+      const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: OWNER }) } })
+      const r = resolvePrincipal({ sessionToken: token }, l, NOW)
+      expect(r.ok && r.principal.isOwner).toBe(true)
+    })
+    it('a member key holds what its scopes grant inside its seat (#2861)', () => {
+      // Before this, every non-owner key held nothing at all: the bound was owner-or-nothing, so a
+      // key holding `page:read` was refused for `content.read` with a message naming `page:read`.
+      const l = lookup({
+        seat: ['capture.read', 'content.edit', 'content.read'],
+        key: {
+          ok: true,
+          actorId: 'member',
+          workspaceId: 'ws1',
+          scopes: ['page:read'],
+          keyId: 'k2',
+        },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
+      expect(r.ok && hasCapability(r.principal, 'content.read')).toBe(true)
+      // The seat is wider than the scopes, and the key still does not reach past its own scopes.
+      expect(r.ok && hasCapability(r.principal, 'content.edit')).toBe(false)
+    })
+    it('a member key cannot reach past its seat', () => {
+      const l = lookup({
+        seat: ['capture.read'],
+        key: {
+          ok: true,
+          actorId: 'member',
+          workspaceId: 'ws1',
+          scopes: ['page:read'],
+          keyId: 'k2',
+        },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read'])
     })
     it('die with the seat: a removed principal is refused', () => {
       const l = lookup({

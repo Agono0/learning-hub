@@ -7,7 +7,7 @@ import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { isolateFigure } from '@/lib/studio-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SpatialLocusHUDProps {
   locus: SpatialLocus
@@ -151,7 +151,7 @@ export function SpatialLocusHUD({
             <button
               type="button"
               onClick={() => setIsRevealed(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 py-2 text-xs font-semibold text-secondary hover:bg-neutral-900/10 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 py-2 text-xs font-semibold text-secondary hover:bg-neutral-900/10 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
             >
               <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>{t('s57.spatiallocushud.13')}</span>
@@ -203,7 +203,7 @@ export function SpatialLocusHUD({
         <button
           type="button"
           onClick={onStartTour}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
         >
           <Compass className="h-3.5 w-3.5" />
           <span>{t('s57.spatiallocushud.19')}</span>

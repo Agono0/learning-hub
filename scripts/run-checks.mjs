@@ -7,6 +7,10 @@
  *
  *   pass      the npm script ran and exited 0
  *   FAIL      the npm script ran and exited nonzero (a finding, or a timeout)
+ *   COULD-NOT-RUN  the step ran and exited 2: its own contract says it could not run, so nothing
+ *             was checked. Neither a pass nor a finding - the run still fails, and the table says
+ *             which. Exit 2 is this repo's convention for it: no merge base, a missing entry file,
+ *             no token in CI, a gate whose own controls failed.
  *   NO-START  the npm script is missing, or it died before its own code ran (module not
  *             found, exit 126). The code is broken in a way no finding explains. A failure, never
  *             a skip.
@@ -42,14 +46,29 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
 export const MEMBERS = [
+  'check:gate-map',
+  'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
+  'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // The same rule one package down: an app file may not import the core barrel by name, because
+  // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
+  'check:core-barrel-imports',
+  // A close is only as good as the commit it names: this gate reads the comment an issue close
+  // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
+  // its test and nothing calling either (#2370's class).
+  'check:close-proof',
+  // A component rendered from two places is how a settings panel ends up on screen twice
+  // with two copies of its state; the multi-mount set is baselined and only a new one fails.
+  'check:mounts',
   'check:scripts',
   'check:api',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
@@ -60,13 +79,66 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The other half of the same question. The two steps above read the keys a call NAMES; this one
+  // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
+  // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
+  // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
+  // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
+  'check:i18n-dynamic-keys',
+  // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
+  // a call.
+  'check:i18n-dynamic-keys:test',
+  // The key sweep's own cases: a catalog written inline in a translator call defines its keys for
+  // the file that declares it, a one-line catalog counts, an object literal outside the call does
+  // not, and a key one test declares does not cover a sibling test that asks for it.
+  'check:i18n-keys-used:test',
+  // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
+  // union of literals or an array of ids the file states, with every member a key, and never through
+  // a prefix.
+  'check:i18n-key-domain:test',
+  // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
+  // language, so English in an aria-label on an Arabic screen is the same defect as an English
+  // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
+  // language is a workaround for a label that cannot be translated.
+  'check:a11y-labels',
+  // The gate's own test, which pins the verdict for a literal, a template, a forwarded kit prop,
+  // lang="en", and nine translator shapes it must not report as defects.
+  'check:a11y-labels:test',
   'check:surface-lanes',
+  // The subset half of the same question: a surface ships only the keys its committed subset
+  // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
+  // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
+  // named it, so twelve stale subsets accumulated across seven landings - including one made
+  // stale by a copy change alone. This is the entry that makes that drift fail a build.
+  'check:surface-catalogs',
+  // The family half of the subset question. gen-surface-catalogs reads a template written inside a
+  // t() call; a template built into a variable names the same family and reaches nothing, so the
+  // surface ships without it and paints the fallback. That is how the notification center showed
+  // English channel names on an Arabic screen while every other gate stayed green.
+  'check:i18n-key-families',
+  'check:i18n-key-families:test',
+  // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
+  // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
+  // differs), but no script named that mode, so the only thing that ran the generator was a human
+  // running it in write mode - which is how 39 unrelated manifests got rewritten in one pass
+  // (#3925). check:surface-lane-manifests asserts the same derivation through vitest; this is the
+  // generator's own verdict, and it is the one that fails a build when the two disagree.
+  'check:surface-manifests',
+  // Check declared and registered lanes against the surface graph, not only key coverage.
+  'check:surface-lane-manifests',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
   'check:scope-order',
   'check:numbers',
   'check:plural-args',
+  'check:plural-args:test',
   'check:arabic',
   // The gate's own test, which existed since the check did and was run by nothing - which is how a
   // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
@@ -75,38 +147,98 @@ export const MEMBERS = [
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
+  'check:touch-targets:test',
   'check:route-bytes',
+  // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
+  // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
+  // route-bytes-domains.test.mjs, which tests a different module, and check:route-bytes runs the
+  // gate rather than its cases. One case was red on main behind that sentence.
+  'test:route-bytes',
   'check:workflow-routing',
+  // The workflow files' shape check shipped with its unit cases in check:tooling and no runner
+  // entry, so a build never ran it; the guard below named it instead. It passes on main today.
+  'check:workflow-shape',
+  // The plan files' shape check. Declared in package.json with no runner entry, so a build never
+  // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
+  'check:plan-shape',
   'check:callers',
-  'check:spec',
   'check:tests',
+  // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
+  // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
+  // not load for two refactors and nothing ran it, so it guarded nothing; it is a member now.
+  'check:sweep-baseline',
   'check:supply-chain',
   'check:direction',
+  'check:upsert-scope',
+  'check:upsert-scope:test',
   'check:migration-order',
+  // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
+  // entry, so a build never ran it either.
+  'check:migration-ids',
+  // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
+  // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
+  // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
+  // COULD-NOT-RUN row, not a clean pass. It fails on a collision that could land; a draft-only
+  // collision is printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
   'check:jsx-scope',
   'check:motion-numbers',
   'check:render-manifest',
+  // A lane that vendors a component writes docs/motion/vendored/<lane>.json; this fails on the same
+  // component in two fragments, the same path in two fragments, or a row whose hash is not the file.
+  'check:vendored',
+  'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
+  'check:source-literals',
+  'check:transactions-immediate',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
+  // with no membership in either list, so a build never ran the case and the guard in
+  // run-checks.test.mjs was red on main for it. It passes: one case, exit 0.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
-  'check:plural-args:test',
+  // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
+  // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
+  // named them one at a time. The check is a gate - it fails when a formatted string reaches a
+  // plural argument - so both belong here rather than in the stated-exception list.
+  'check:plural-calls',
+  'check:plural-calls:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
+  // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,
+  // one program per file. It is a member so that it runs and is seen, and it exits 2 when the
+  // compiler is killed: that is this repo's "could not run", which the runner reports as
+  // COULD-NOT-RUN once it learns exit 2, and as FAIL before that. Either way a kill is never a pass.
+  'typecheck:changed',
+  // Guards the list above: a test file under scripts/ that no script or workflow step runs
+  // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  // An extensionless import of a file whose extension no resolver tries by default is how one
+  // rename (#4531, lane-loaders .ts -> .mjs) took out four instruments in a day, each reporting
+  // "Could not resolve" from inside a build it could not explain.
+  'check:extensionless-imports',
+  // Its own test, so the gate's failing case is a regression test and not a one-off run: a
+  // planted .mjs-only target has to fail with the finding, and this tree has to pass.
+  'check:extensionless-imports:test',
+  'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.
   'ci:changes:test',
@@ -116,10 +248,23 @@ export const MEMBERS = [
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',
   'check:merge-reverts:test',
+  // The generated key-route table (scripts/gen-key-route-policy.mjs) already says which route methods
+  // answer an API key on identity alone, and its test keeps the table current - but nothing failed
+  // when the number in that bucket grew, because a description is not a bound. This step counts the
+  // mutating methods in the bucket and fails when the count rises above the baseline; its own test
+  // plants an identity-only POST and proves the gate names it rather than passing.
+  'check:key-routes',
+  'check:key-routes:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -132,8 +277,12 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:tooling:sharded':
+    'the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it',
   'check:identity':
-    'checks the author of the commit about to be made; run by the husky pre-commit and pre-push hooks, and meaningless on a CI runner whose author is a bot',
+    "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -144,10 +293,10 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
-  'test:ux-shots': 'screenshot tooling test, run with the shots workflows',
+  'check:tooling:sharded':
+    'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
-  'test:route-bytes': 'covered by check:tooling (route-bytes-domains) and check:route-bytes',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
@@ -162,6 +311,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
   if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
+  // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
+  // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a
+  // gate failed when nothing was checked - the same defect as a preflight that fails on a tool the
+  // runner does not need. It is not a pass either: the run still exits 1 and the table says which.
+  if (exitCode === 2) return 'COULD-NOT-RUN'
   return 'FAIL'
 }
 
@@ -183,6 +338,28 @@ export const TOOLS = [
 /** Names of the tools that are not present. Pure given `has`. */
 export function missingTools(tools, has) {
   return tools.filter((t) => !has(t)).map((t) => t.name ?? t.bin)
+}
+
+/**
+ * The tools the preflight requires, given the runner that will actually run the steps.
+ *
+ * `pickRunner` already asks the box which package manager it has and falls back to `npm run`, so a
+ * missing bun is not a fact about the run - it is a fact about the steps that call bun themselves,
+ * and each of those reports NO-TOOL on its own line. Requiring bun anyway made a fully green board
+ * exit 1, which is worse than a missing tool: a verdict that says failure when everything passed
+ * teaches everyone to ignore the verdict. So the preflight asks the same question the runner asked
+ * - which package manager will run these steps - instead of asking a different one. Pure.
+ */
+export function requiredTools(runner, tools = TOOLS) {
+  const bunRuns = runner[0] === 'bun'
+  const required = tools.filter((t) => (t.name === 'bun' ? bunRuns : true))
+  if (!bunRuns && !required.some((t) => t.name === 'npm'))
+    required.push({
+      name: 'npm',
+      args: ['--version'],
+      why: 'the runner: bun is absent, so every step runs through `npm run`',
+    })
+  return required
 }
 
 /**
@@ -278,17 +455,18 @@ function runStep(runner, name, root, timeoutMs, logDir) {
 
 export function renderTable(results) {
   const w = Math.max(4, ...results.map((r) => r.name.length))
+  const sw = Math.max(8, ...results.map((r) => r.state.length))
   const rows = results.map(
     (r) =>
-      `${r.name.padEnd(w)}  ${r.state.padEnd(8)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
+      `${r.name.padEnd(w)}  ${r.state.padEnd(sw)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
   )
   const count = (s) => results.filter((r) => r.state === s).length
   const total = results.reduce((a, r) => a + r.ms, 0) / 1000
   return [
-    `${'step'.padEnd(w)}  ${'state'.padEnd(8)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
+    `${'step'.padEnd(w)}  ${'state'.padEnd(sw)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
     ...rows,
     '',
-    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
+    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('COULD-NOT-RUN')} COULD-NOT-RUN, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
   ].join('\n')
 }
 
@@ -318,16 +496,31 @@ async function main() {
   mkdirSync(logDir, { recursive: true })
   const timeoutMs = Number(process.env.CHECK_STEP_TIMEOUT_MS ?? 1_200_000)
   const runner = pickRunner()
-  const missing = missingTools(TOOLS, (tool) => hasTool(root, tool))
+  const required = requiredTools(runner)
+  const missing = missingTools(required, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map(
-      (x) => `${x.name ?? x.bin} (${x.why})`,
-    )
+    const why = required
+      .filter((x) => missing.includes(x.name ?? x.bin))
+      .map((x) => `${x.name ?? x.bin} (${x.why})`)
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
   } else
     console.log(
-      `PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`,
+      `PREFLIGHT: all ${required.length} tools present (${required.map((x) => x.name ?? x.bin).join(', ')})`,
     )
+  // A tool the runner does not need is not a preflight failure, but its absence is not nothing:
+  // the steps that call it themselves report NO-TOOL, so name them rather than let the table
+  // explain it on its own.
+  const optional = missingTools(
+    TOOLS.filter((t) => !required.includes(t)),
+    (tool) => hasTool(root, tool),
+  )
+  if (optional.length) {
+    const callers = steps.filter((n) => /\bbun\b/.test(scripts[n] ?? ''))
+    console.log(
+      `PREFLIGHT: not needed by the ${runner[0]} runner: ${optional.join(', ')}` +
+        (callers.length ? ` - steps that call it themselves: ${callers.join(', ')}` : ''),
+    )
+  }
   const results = []
   for (const name of steps) {
     if (!scripts[name]) {

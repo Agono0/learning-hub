@@ -19,6 +19,7 @@ import {
   type TermInput,
 } from '@learning-hub/core/terms/index'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld } from './scope-guard'
 import { cards, decks, terms } from '../schema'
 import { withTransaction } from '../transaction'
 
@@ -78,9 +79,23 @@ function save(workspaceId: string, term: Term, db: LearningHubDB): void {
     createdAt: term.createdAt,
     updatedAt: term.updatedAt,
   }
+  // The key pins the workspace, so a term id from another document would be re-pointed here
+  // rather than moved across tenants.
+  assertScopeHeld(db, {
+    table: terms,
+    tableName: 'terms',
+    key: and(eq(terms.workspaceId, values.workspaceId), eq(terms.id, values.id)),
+    column: terms.documentId,
+    expected: values.documentId,
+  })
   db.insert(terms)
     .values(values)
-    .onConflictDoUpdate({ target: [terms.workspaceId, terms.id], set: values })
+    .onConflictDoUpdate({
+      target: [terms.workspaceId, terms.id],
+      set: values,
+      // No setWhere here: the column is nullable, and `= NULL` never matches. The read above is the
+      // guard, and it compares null to null like any other value.
+    })
     .run()
 }
 
@@ -199,6 +214,11 @@ export function createCardsFromTerms(
   const outcome: TermCardOutcome = { created: [], skippedExisting: [], skippedInvalid: [] }
   const seen = new Set<string>()
   withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     for (const item of items) {
       if (seen.has(item.termId)) continue
       seen.add(item.termId)
@@ -223,6 +243,7 @@ export function createCardsFromTerms(
         .insert(cards)
         .values({
           deckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: 'basic',
           content: { basic: { front, back } },
           due,

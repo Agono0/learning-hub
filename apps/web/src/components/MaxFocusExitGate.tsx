@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
+import { pinVaultSchema, type PinVault } from '@learning-hub/core/focus-lock/pin'
+import { createPinVault, toAsciiDigits } from '@learning-hub/core/focus-lock/pin'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextArea, TextField, Bidi } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'

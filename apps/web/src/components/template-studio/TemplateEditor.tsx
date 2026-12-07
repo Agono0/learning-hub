@@ -103,8 +103,15 @@ export interface TemplateEditorProps {
   onBack: () => void
   releases?: StoredRelease[]
   onRelease?: (r: StoredRelease) => void
+  /** Called with a published release that gained its rights confirmation (VTB-430 rule 5). */
+  onReleaseUpdate?: (r: StoredRelease) => void
   onInstall?: (r: StoredRelease) => void
   locale?: string
+  /**
+   * Open with preview mode already on: the reader sees the page as it renders before they edit it,
+   * which is the entry point a draft row's preview action uses (#2584).
+   */
+  initialPreview?: boolean
   t: (key: string, params?: Record<string, string | number>) => string
   /** Test seam. */
   now?: () => number
@@ -227,7 +234,7 @@ function PropControl({
     )
   else
     control = (
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={value === true}
@@ -303,8 +310,10 @@ export function TemplateEditor({
   t,
   releases = [],
   onRelease,
+  onReleaseUpdate,
   onInstall,
   locale,
+  initialPreview = false,
   now = Date.now,
 }: TemplateEditorProps) {
   const reducedMotion = useReducedMotion()
@@ -320,7 +329,7 @@ export function TemplateEditor({
   /** Zoom is view state only, never stored in the document (VTB-220 rule 2). */
   const [zoom, setZoom] = useState(100)
   /** Preview mode hides editor outlines and runs the page's own actions (VTB-220 rule 3). */
-  const [previewMode, setPreviewMode] = useState(false)
+  const [previewMode, setPreviewMode] = useState(initialPreview)
   /** The creator can override the template's direction in the preview (VTB-220 rule 5). */
   const [previewDir, setPreviewDir] = useState<'auto' | 'ltr' | 'rtl'>('auto')
   const [pane, setPane] = useState<Pane>('preview')
@@ -903,6 +912,7 @@ export function TemplateEditor({
           data-preview={previewMode ? 'on' : 'off'}
           dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
+          data-a11y-pointer-shortcut="click the canvas background to clear the selection; the outline tree below is the keyboard path for selecting a node"
           style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
           className="panel-solid mx-auto min-h-48 rounded-2xl border border-neutral-200 p-4 transition-[width] duration-300 motion-reduce:transition-none dark:border-(--hub-border)"
         >
@@ -1203,7 +1213,7 @@ export function TemplateEditor({
             ))}
           </SelectField>
           {bpId && (
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={hiddenHere}
@@ -1327,6 +1337,7 @@ export function TemplateEditor({
           t={t}
           onClose={() => setReleasing(false)}
           onRelease={onRelease}
+          onReleaseUpdate={onReleaseUpdate}
           onInstall={onInstall}
           blockedReason={
             issues.errors.length > 0

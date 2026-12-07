@@ -15,7 +15,7 @@ import { APP_VERSION } from '@/lib/updates'
 const MAX_DEVICE_LABEL = 80
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const asked = new URL(req.url).searchParams.get('device') ?? 'this device'
   const exported = exportText({
     version: APP_VERSION || 'dev',

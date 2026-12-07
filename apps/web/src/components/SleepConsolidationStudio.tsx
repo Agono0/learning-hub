@@ -3,13 +3,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Bed, Eye, EyeOff, Moon, Play, ShieldCheck, Sliders, Sparkles, Square } from 'lucide-react'
 import { IconButton } from '@/ui'
-import {
-  auditionGainForCeiling,
-  calculateSwsWindows,
-  earconPartials,
-  evaluateConsolidationGain,
-  type TmrEarcon,
-} from '@learning-hub/core'
+import { auditionGainForCeiling } from '@learning-hub/core/tmr/sleep-architecture'
+import { calculateSwsWindows } from '@learning-hub/core/tmr'
+import { earconPartials, type TmrEarcon } from '@learning-hub/core/circadian'
+import { evaluateConsolidationGain } from '@learning-hub/core/tmr/neuro-acoustic'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight } from '../platform/haptics'
 import { cx } from '../ui/cx'

@@ -15,7 +15,6 @@ export const en: Record<string, string> = {
   's39.sec.limit.phish': 'A password policy cannot stop a phished password; two-factor can.',
   's39.sec.limit.composition':
     'Composition rules are not offered because they push people toward predictable patterns.',
-  's39.dev.capCount': '{count, plural, one {# ability} other {# abilities}}',
   's39.field.required': 'required',
   's39.dev.perf.title': 'Performance',
   's39.dev.perf.body':
@@ -55,7 +54,8 @@ export const en: Record<string, string> = {
   's39.pw.reason.reuse-horizon': 'Reusing a recent password makes an old leak work again.',
   's39.pw.fail.min-length': 'Use at least {n} characters.',
   's39.pw.fail.breach-check': 'That password appears in a known breach. Choose another.',
-  's39.pw.fail.reuse-horizon': 'Choose a password you have not used in your last {n}.',
+  's39.pw.fail.reuse-horizon':
+    '{n, plural, one {Choose a password you have not used before.} other {Choose a password you have not used in your last # passwords.}}',
   's39.dfp.v.class.low': 'low-resource, under the {gb} GB floor',
   's39.dfp.v.class.withheld': 'standard (memory withheld; measured from {signals})',
   's39.dfp.v.class.standard': 'standard, {gb} GB reported',
@@ -115,6 +115,14 @@ export const en: Record<string, string> = {
   's39.offq.part.waiting': '{count, plural, one {# still waiting} other {# still waiting}}',
   's39.offq.part.join': ', ',
   's39.offq.none': 'Nothing was waiting.',
+  's39.offq.dropped.title':
+    '{count, plural, zero {No edits were dropped} one {# edit was dropped and could not be kept} other {# edits were dropped and could not be kept}}',
+  's39.offq.dropped.intro':
+    'The queue keeps the newest work. These are the writes it had to let go, so nothing was saved for them.',
+  's39.offq.dropped.reason.writes': 'the queue was full',
+  's39.offq.dropped.reason.bytes': 'the queue was over its size limit',
+  's39.offq.dropped.reason.expired': 'too old to replay safely',
+  's39.offq.dropped.clear': 'Clear this list',
   's39.offq.couldNot': 'Could not send: {reason}',
   's39.offq.sentOne': 'Sent that change.',
   's39.offq.refusedOne': 'The server refused that change, so it was dropped.',

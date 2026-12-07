@@ -14,7 +14,7 @@ import {
   revoke,
   setHolderName,
   setValidity,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/certificate-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
@@ -59,7 +59,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   if (url.searchParams.has('userId')) {
     throw new ApiError(403, 'The certificate is read as you', undefined, 'actor_mismatch')
@@ -81,7 +81,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   const who = { id: actor.actorId, role: actor.role }
   const staffOnly = body.action === 'revoke' || body.action === 'validity'

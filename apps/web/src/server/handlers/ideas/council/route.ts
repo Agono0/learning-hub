@@ -3,8 +3,9 @@
  * domain expert, devil's advocate) sequentially. Body: { ideaId }
  */
 import { z } from 'zod'
-import { createChatSession, getIdea } from '@learning-hub/db'
-import { COUNCIL_PERSONAS } from '@learning-hub/core'
+import { createChatSession } from '@learning-hub/db/repos/canvas'
+import { getIdea } from '@learning-hub/db/repos/ideas'
+import { COUNCIL_PERSONAS } from '@learning-hub/core/ai/prompts'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,7 +15,7 @@ const councilSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, councilSchema)
   const idea = getIdea(body.ideaId)
   if (!idea) return Response.json({ error: 'idea not found' }, { status: 404 })

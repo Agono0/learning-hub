@@ -129,8 +129,13 @@ describe('workspaces/invites GET, which parsed its query by hand before it went 
     expect(await codeOf(res)).toBe('wrong_workspace')
   })
 
-  it('answers the same key for its own workspace', async () => {
-    expect((await list('key', wsA, viewerA)).status).toBe(200)
+  it('refuses the key for its own workspace as well: the list is admin-only', async () => {
+    // Not the pin. The list reads the member roster, which guard.ts:145 files as admin-only, and
+    // no scope in SCOPE_CAPABILITIES grants `members.read`, so a key cannot hold it however it was
+    // minted. The refusal here is the capability; the pin is the test above.
+    const res = await list('key', wsA, viewerA)
+    expect(res.status).toBe(403)
+    expect(await codeOf(res)).toBe('capability_missing')
   })
 
   it('answers the owner session for the other workspace', async () => {

@@ -9,7 +9,7 @@
  * resolve to without a conflict (AMB-14103 rule 3).
  */
 import { z } from 'zod'
-import { setSceneHidden } from '@learning-hub/db'
+import { setSceneHidden } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,7 +19,7 @@ const patchSchema = z.object({ hidden: z.boolean() })
 
 /** PATCH /api/scenes/:id — hide the scene from the list, or bring it back. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const body = await readJson(req, patchSchema)
   const found = setSceneHidden(id, body.hidden)

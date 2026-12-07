@@ -49,7 +49,7 @@ const AnchoredActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     cases: CANONICAL_MACROCONTEXT_CASES,
@@ -57,7 +57,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, AnchoredActionSchema)
   const macroCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId)
   if (!macroCase) {
@@ -65,6 +65,12 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'simulate_sensitivity') {
+    if (!macroCase.embeddedData.some((d) => d.id === body.parameterId)) {
+      return Response.json(
+        { error: `Unknown parameter for ${macroCase.id}: ${body.parameterId}` },
+        { status: 400 },
+      )
+    }
     const simulation = simulateAnchoredSensitivity(macroCase, body.parameterId, body.variedValue)
     return Response.json({
       success: true,

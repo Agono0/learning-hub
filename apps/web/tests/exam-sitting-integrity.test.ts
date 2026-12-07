@@ -28,7 +28,6 @@ import {
   NEVER_COLLECTED,
   COLLECTED_SIGNALS,
 } from '@learning-hub/core/exam-profiles'
-import { en as sittingCopy } from '@learning-hub/core/i18n/catalogs/lanes/are-sitting'
 
 /**
  * The line the sheet shows for a key: the lane's own copy, with its placeholders filled.

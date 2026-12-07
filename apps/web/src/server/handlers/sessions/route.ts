@@ -16,19 +16,19 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
+import { attachNotesToSession } from '@learning-hub/db/repos/session-notes'
 import {
-  attachNotesToSession,
   deleteSessionRecordsInRange,
   insertSessionRecord,
   listSessionRecordsBetween,
   listSessionRecordsInRange,
-} from '@learning-hub/db'
-import { dayKey } from '@learning-hub/core'
+} from '@learning-hub/db/repos/sessions'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'session.manage' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
@@ -110,7 +110,7 @@ const postSessionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'session.manage' })
   const body = await readJson(req, postSessionSchema)
   const tz = tzOffsetFromQuery(req)
   const localDate = body.localDate ?? dayKey(new Date(body.segments[0].startedAt), tz)
@@ -153,7 +153,7 @@ export const POST = withRoute(async (req: Request) => {
  * touched.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'session.manage' })
   const url = new URL(req.url)
   const from = url.searchParams.get('from') ?? ''
   const to = url.searchParams.get('to') ?? ''

@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Database import runs and export audit (bundle 10, DBS-314 and DBS-177) ── */
 
 import { sqliteTable as table, integer, primaryKey, text } from 'drizzle-orm/sqlite-core'
+import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 
 // ─── Database import runs and export audit (bundle 10, DBS-314 and DBS-177) ──
 //

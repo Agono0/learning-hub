@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import type { CardCoverage } from '@learning-hub/core'
+import { writeDeviceStorage } from '@/lib/device-storage'
+import { type CardCoverage } from '@learning-hub/core/retention-planner/model'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -103,13 +104,18 @@ export function ApplyPanel({
         previous: before,
         at: new Date().toISOString(),
       }
-      window.localStorage.setItem(APPLIED_KEY, JSON.stringify(rec))
+      // The setting is already changed on the server, so a device that refuses the restore point
+      // must not skip the confirmation. The record still lives in this page; the message says it
+      // will not survive a reload.
+      const kept = writeDeviceStorage(APPLIED_KEY, JSON.stringify(rec))
       setRecord(rec)
       setNow(candidate)
       setConfirming(false)
       setMessage({
         tone: 'accent',
-        text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
+        text: kept
+          ? `Global retention is now ${pct(candidate)}. You can restore the previous value.`
+          : `Global retention is now ${pct(candidate)}. This device could not store the restore point, so you can restore the previous value only until you leave this page.`,
       })
     } catch (e) {
       setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
@@ -171,12 +177,15 @@ export function ApplyPanel({
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="your current retention setting"
+          what="failure.what.retentionSetting"
           onRetry={loadNow}
         />
       ) : (
         <p>
-          {t('l6.retention.apply.globalNow')}
+          {/* `{' '}` on purpose: JSX drops whitespace that sits on a line of its own, so the label
+              and the value ran together as "Global retention now:90%" in both catalogs (the Arabic
+              one ends with its own colon and needs the same space). */}
+          {t('l6.retention.apply.globalNow')}{' '}
           <strong>{now === null ? 'unknown' : pct(now)}</strong>
         </p>
       )}

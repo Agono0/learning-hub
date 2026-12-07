@@ -30,6 +30,7 @@ import { ConfigInspector } from '../../ConfigInspector'
 import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import type { MessageParams } from '@learning-hub/core/i18n/index'
 
 const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> =
   {
@@ -60,7 +61,7 @@ export function WidgetSettingsHost({
   level: DesignerLevel
   reducedMotion: boolean
   history: {
-    label: { key: string; params: Record<string, string> } | null
+    label: { key: string; params: MessageParams } | null
     canUndo: boolean
     canRedo: boolean
     announcement: Announcement | null

@@ -10,7 +10,7 @@
  * its own cache for the stale banner).
  */
 import { z } from 'zod'
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import {
   catalogEtag,
   docFingerprint,
@@ -37,10 +37,12 @@ import {
   DesignConflictError,
   DesignLimitError,
   DesignValidationError,
+  getDesign,
+} from '@learning-hub/db/repos/designs'
+import {
   MarketplaceGateError,
   MarketplaceStateError,
   designHistory,
-  getDesign,
   getInstall,
   getListing,
   installListing,
@@ -54,7 +56,7 @@ import {
   rollbackInstall,
   updateInstall,
   withdrawListing,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
@@ -234,7 +236,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  const principal = requirePrincipal(request, { capability: 'content.edit' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {
@@ -253,7 +255,13 @@ export const POST = withRoute(async (request: Request) => {
         }
         const source = body.action === 'publish' ? 'own' : 'imported'
         const major = body.action === 'publish' ? body.major : undefined
-        const result = publishListing({ doc, source, major })
+        const result = publishListing({
+          doc,
+          source,
+          major,
+          // The publishing workspace, so the listing records whose it is (#5751).
+          ownerWorkspaceId: principal.workspaceId ?? null,
+        })
         const { doc: _doc, ...listing } = result.listing
         return Response.json(
           { listing, created: result.created, versionBumped: result.versionBumped },
@@ -287,7 +295,12 @@ export const POST = withRoute(async (request: Request) => {
         })
       }
       case 'unpublish':
-        return Response.json({ unpublished: withdrawListing(body.id) })
+        return Response.json({
+          unpublished: withdrawListing(body.id, {
+            workspaceId: principal.workspaceId ?? null,
+            isInstallOwner: principal.isOwner,
+          }),
+        })
       case 'install': {
         const r = installListing(body.id, { activate: body.activate })
         return Response.json(

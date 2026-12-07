@@ -109,6 +109,11 @@ export interface BranchedNavProps {
   variant?: 'sidebar' | 'sheet'
   /** Called after a destination is chosen (the phone sheet closes itself). */
   onNavigate?: () => void
+  /**
+   * The sections to render. Defaults to the whole list; the caller passes the visible list so a
+   * viewer-dependent entry is decided once, in one place.
+   */
+  sections?: NavGroup[]
   /** Translator in the shape `createTranslator(locale).t` returns. */
   t: NavTranslate
   className?: string
@@ -288,6 +293,7 @@ export function BranchedNav({
   onToggleGroup,
   variant = 'sidebar',
   onNavigate,
+  sections = NAV,
   t,
   className = '',
 }: BranchedNavProps) {
@@ -302,7 +308,7 @@ export function BranchedNav({
     return !collapsed.includes(section.group) || hasActive
   }
 
-  const activeSection = NAV.findIndex((s) => s.items.some((i) => isActive(pathname, i.href)))
+  const activeSection = sections.findIndex((s) => s.items.some((i) => isActive(pathname, i.href)))
 
   // Glide the group marker to the group that holds the current page. Layout effect so the
   // marker never paints at a stale offset; `top` is the only animated property and the
@@ -311,7 +317,7 @@ export function BranchedNav({
     const el = marker.current
     if (!el) return
     const head = activeSection >= 0 ? heads.current[activeSection] : null
-    const open = activeSection >= 0 && groupOpen(NAV[activeSection])
+    const open = activeSection >= 0 && groupOpen(sections[activeSection])
     if (!head || !open) {
       el.style.opacity = '0'
       return
@@ -338,7 +344,7 @@ export function BranchedNav({
         }}
       />
 
-      {NAV.map((section, index) => {
+      {sections.map((section, index) => {
         const open = groupOpen(section)
         const split = variant === 'sidebar' && section.group === 'Learn'
         const all = section.items.map((item) => toRow(item, t))
@@ -362,7 +368,7 @@ export function BranchedNav({
                 onClick={() => onToggleGroup?.(section.group)}
                 aria-expanded={open}
                 aria-controls={open ? panelId : undefined}
-                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
+                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">

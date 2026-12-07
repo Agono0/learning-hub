@@ -18,19 +18,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Wind, Footprints, Play, Square } from 'lucide-react'
-import {
-  BREATHING_LENGTHS_MIN,
-  BREATHING_PATTERNS,
-  BreathingExercise,
-  buildCustomPattern,
-  groundingStepKey,
-  shortenToRemaining,
-  type BreathingPattern,
-  type BreathingSnapshot,
-} from '@learning-hub/core'
+import { BREATHING_LENGTHS_MIN, BREATHING_PATTERNS, BreathingExercise, buildCustomPattern, groundingStepKey, shortenToRemaining, type BreathingPattern, type BreathingSnapshot } from '@learning-hub/core/ambient/breathing'
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
@@ -83,7 +74,7 @@ export function BreathingBreak({
   // Mount-time restores (localStorage), never at render (hydration).
   useEffect(() => {
     setCustom(loadCustomPattern())
-    setNoteSeen(window.localStorage.getItem(NOTE_SEEN_KEY) === '1')
+    setNoteSeen(readDeviceStorage(NOTE_SEEN_KEY) === '1')
   }, [])
 
   const patterns: BreathingPattern[] = [...BREATHING_PATTERNS, ...(custom ? [custom] : [])]
@@ -262,7 +253,7 @@ export function BreathingBreak({
         <button
           type="button"
           onClick={stop}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Square className="h-4 w-4" aria-hidden="true" />
           {t('breathing.stop')}
@@ -365,7 +356,7 @@ export function BreathingBreak({
           onDelete={() => {
             setCustom(null)
             if (patternId === 'custom') setPatternId('even')
-            window.localStorage.removeItem(CUSTOM_KEY)
+            removeDeviceStorage(CUSTOM_KEY)
             setCustomOpen(false)
           }}
         />
@@ -402,7 +393,7 @@ export function BreathingBreak({
         <button
           type="button"
           onClick={start}
-          className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {t('breathing.start')}
@@ -413,7 +404,7 @@ export function BreathingBreak({
             setGroundingStep(0)
             setMode('grounding')
           }}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Footprints className="h-4 w-4" aria-hidden="true" />
           {t('breathing.grounding.title')}

@@ -29,7 +29,8 @@ import {
   type RoleDraft,
 } from '@/lib/workspace-roles-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string
@@ -79,14 +80,17 @@ export function WorkspaceRolesStudio() {
   useEffect(() => {
     if (!workspaceId) return
     let alive = true
-    apiGet<{ members?: MemberRow[] }>('/api/admin/members', { workspaceId })
+    apiGet<{ members?: MemberRow[]; selfMemberId?: string | null }>('/api/admin/members', {
+      workspaceId,
+    })
       .then((body) => {
         if (!alive) return
         const list = body.members ?? []
         setMembers(list)
-        setActorId((cur) =>
-          list.some((m) => m.id === cur) ? cur : (list.find((m) => m.role === 'owner')?.id ?? ''),
-        )
+        // The actor is the signed-in member, the identity the server checks the claim against.
+        // Someone else's id (such as the first owner) would fail with actor_mismatch.
+        const self = body.selfMemberId ?? null
+        setActorId(self !== null && list.some((m) => m.id === self) ? self : '')
       })
       .catch(() => alive && setMembers([]))
     return () => {
@@ -177,7 +181,7 @@ export function WorkspaceRolesStudio() {
         }
       />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('roles.pick.workspace')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('roles.pick.workspace')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('roles.pick.workspace')}</span>
@@ -212,12 +216,12 @@ export function WorkspaceRolesStudio() {
             </span>
           </label>
         </div>
-      </section>
+      </GlassPanel>
 
       {savedName && <Callout tone="success">{t('roles.create.done', { name: savedName })}</Callout>}
 
       {formOpen && !failed && (
-        <section id="roles-create" className="glass space-y-4 rounded-3xl p-4 sm:p-5">
+        <GlassPanel as="section" id="roles-create" radius={24} className="space-y-4 p-4 sm:p-5">
           <div>
             <h2 className="text-base font-medium">{t('roles.create.heading')}</h2>
             <p className="text-sm text-faint">{t('roles.create.body')}</p>
@@ -289,7 +293,7 @@ export function WorkspaceRolesStudio() {
               {saving ? t('roles.create.saving') : t('roles.create.action')}
             </Button>
           </div>
-        </section>
+        </GlassPanel>
       )}
 
       <section className="space-y-3" aria-busy={customRoles === null}>
@@ -322,7 +326,7 @@ export function WorkspaceRolesStudio() {
               const counts = countCapabilities(role)
               const removed = removedFromBase(role)
               return (
-                <li key={role.id} className="glass rounded-2xl p-3 sm:p-4">
+                <GlassPanel as="li" key={role.id} radius={16} className="p-3 sm:p-4">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-sm font-medium">{role.name}</span>
                     <Badge>{t(`roles.builtin.${role.baseRole}`)}</Badge>
@@ -338,7 +342,7 @@ export function WorkspaceRolesStudio() {
                   <p className="mt-1 font-mono text-11 text-faint">
                     {effectiveCapabilities(role).join(' ')}
                   </p>
-                </li>
+                </GlassPanel>
               )
             })}
           </ul>
@@ -354,7 +358,7 @@ export function WorkspaceRolesStudio() {
           {ROLE_CHOICES.map((role) => {
             const summary = builtinSummary(role)
             return (
-              <li key={role} className="glass rounded-2xl p-3 sm:p-4">
+              <GlassPanel as="li" key={role} radius={16} className="p-3 sm:p-4">
                 <div className="flex items-center gap-2">
                   <ShieldCheck aria-hidden className="size-4 text-faint" />
                   <span className="text-sm font-medium">{t(`roles.builtin.${role}`)}</span>
@@ -372,7 +376,7 @@ export function WorkspaceRolesStudio() {
                     </li>
                   ))}
                 </ul>
-              </li>
+              </GlassPanel>
             )
           })}
         </ul>

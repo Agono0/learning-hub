@@ -23,7 +23,8 @@ export const en: Record<string, string> = {
   'editor.prefs.width.wide': 'Wide',
   'editor.prefs.width.full': 'Full',
   'editor.prefs.textSize': 'Text size',
-  'editor.prefs.textSize.hint': 'Scales the editor text.',
+  'editor.prefs.textSize.hint':
+    'How large the text is drawn in the editor. It changes the view, never the text the page stores.',
   'editor.prefs.textSize.small': 'Small',
   'editor.prefs.textSize.default': 'Default',
   'editor.prefs.textSize.large': 'Large',
@@ -33,31 +34,37 @@ export const en: Record<string, string> = {
   'editor.prefs.font.serif': 'Serif',
   'editor.prefs.font.mono': 'Monospace',
   'editor.prefs.lineSpacing': 'Line spacing',
-  'editor.prefs.lineSpacing.hint': 'The space between lines of text.',
+  'editor.prefs.lineSpacing.hint':
+    'How much space sits between the lines of one paragraph. Paragraph spacing is set by the page.',
   'editor.prefs.lineSpacing.compact': 'Compact',
   'editor.prefs.lineSpacing.default': 'Default',
   'editor.prefs.lineSpacing.relaxed': 'Relaxed',
   'editor.prefs.spellcheck': 'Spell check',
   'editor.prefs.spellcheck.hint': 'Underline misspelled words while you type.',
   'editor.prefs.autoformat.heading': 'Headings',
-  'editor.prefs.autoformat.heading.hint': 'Type # then a space for a heading.',
   'editor.prefs.autoformat.list': 'Lists',
-  'editor.prefs.autoformat.list.hint': 'Type - or 1. then a space for a list, [] for a to-do.',
   'editor.prefs.autoformat.quote': 'Quotes',
-  'editor.prefs.autoformat.quote.hint': 'Type > then a space for a quote, +> for a toggle.',
   'editor.prefs.autoformat.callout': 'Callouts',
-  'editor.prefs.autoformat.callout.hint': 'Type > [!note] then a space for a callout.',
   'editor.prefs.autoformat.code-fence': 'Code fences',
-  'editor.prefs.autoformat.code-fence.hint':
-    'Type three backticks and press Enter for a code block.',
   'editor.prefs.autoformat.divider': 'Dividers',
-  'editor.prefs.autoformat.divider.hint': 'Type three dashes for a divider.',
   'editor.prefs.autoformat.inline-marks': 'Inline marks',
-  'editor.prefs.autoformat.inline-marks.hint':
-    'Close **bold**, *italic*, ~~strike~~ or `code` to style it.',
   'editor.prefs.autoformat.equation': 'Equations',
-  'editor.prefs.autoformat.equation.hint': 'Type $$ then a space for an equation.',
   'editor.prefs.autoformat.smart-punctuation': 'Smart punctuation',
+  'editor.prefs.autoformat.heading.hint':
+    'Turns "## " at the start of a line into a heading as you type.',
+  'editor.prefs.autoformat.list.hint':
+    'Turns "- " or "1. " at the start of a line into a list item as you type.',
+  'editor.prefs.autoformat.quote.hint': 'Turns "> " at the start of a line into a quote as you type.',
+  'editor.prefs.autoformat.callout.hint':
+    'Turns "> [!note]" into a callout box as you type.',
+  'editor.prefs.autoformat.code-fence.hint':
+    'Turns three backticks into a code block as you type.',
+  'editor.prefs.autoformat.divider.hint':
+    'Turns three dashes alone on a line into a divider as you type.',
+  'editor.prefs.autoformat.inline-marks.hint':
+    'Turns **bold** and *italic* into formatted text as you type.',
+  'editor.prefs.autoformat.equation.hint':
+    'Turns $$ around a formula into a rendered equation as you type.',
   'editor.prefs.autoformat.smart-punctuation.hint':
-    'Turn straight quotes and three dots into typographic ones.',
+    'Turns straight quotes and -- into typographic quotes and a dash as you type.',
 }

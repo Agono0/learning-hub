@@ -29,9 +29,15 @@ vi.mock('@/lib/transport', () => {
     HubApiError,
     apiGet: async (path: string) => {
       server.calls.push({ method: 'GET', path })
-      if (path.startsWith('/api/admin/workspaces'))
-        return { workspaces: [{ id: 'ws-first' }, { id: 'ws-second' }] }
       if (path.startsWith('/api/me/handle-available')) return { available: true }
+      if (path.startsWith('/api/me?workspaceId=')) return { principal: { handle: 'saved-handle' } }
+      if (path === '/api/me')
+        return {
+          memberships: [
+            { workspaceId: 'ws-first', name: 'First', role: 'owner' },
+            { workspaceId: 'ws-second', name: 'Second', role: 'member' },
+          ],
+        }
       return {}
     },
     apiSend: async (path: string, method: string, body?: unknown) => {
@@ -73,9 +79,7 @@ describe('AccountPrincipalSection', () => {
 
   it('sends the resolved workspace with the availability check', async () => {
     const { container } = render(<AccountPrincipalSection />)
-    await waitFor(() =>
-      expect(server.calls.some((call) => call.path.startsWith('/api/admin/workspaces'))).toBe(true),
-    )
+    await waitFor(() => expect(server.calls.some((call) => call.path === '/api/me')).toBe(true))
 
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
 
@@ -94,20 +98,32 @@ describe('AccountPrincipalSection', () => {
   it('does not call a failed save a taken handle', async () => {
     server.failPatch = { status: 500 }
     const { container } = render(<AccountPrincipalSection />)
+    // The seed read lands after the first render and writes the fields, so typing before it arrives
+    // leaves the button disabled with an empty handle. Wait for the saved value, then type.
+    await waitFor(() => expect(inputs(container)[0]!.value).toBe('saved-handle'))
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
-    await waitFor(() => expect(screen.getByText('principal.save.failed')).toBeTruthy())
-    expect(screen.queryByText('principal.handle.taken')).toBeNull()
+    // A 500 is the save not landing, so the sentence names what failed and what to do about it.
+    // The old copy said the handle was taken, which is a claim about the person's own account that
+    // the server never made. The translator is mocked to answer with its keys, so the assertion is
+    // on the write-failure sentence's key.
+    const status = await screen.findByRole('status')
+    expect(status.textContent).toContain('s4.el.failure.writeTitle')
+    expect(status.textContent).not.toContain('principal.handle.taken')
   })
 
   it('still says taken when the handle really is taken', async () => {
     server.failPatch = { status: 409, code: 'handle_taken' }
     const { container } = render(<AccountPrincipalSection />)
+    // The seed read lands after the first render and writes the fields, so typing before it arrives
+    // leaves the button disabled with an empty handle. Wait for the saved value, then type.
+    await waitFor(() => expect(inputs(container)[0]!.value).toBe('saved-handle'))
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
-    await waitFor(() => expect(screen.getByText('principal.handle.taken')).toBeTruthy())
-    expect(screen.queryByText('principal.save.failed')).toBeNull()
+    const status = await screen.findByRole('status')
+    expect(status.textContent).toContain('principal.handle.taken')
+    expect(status.textContent).not.toContain('s4.el.failure.writeTitle')
   })
 })

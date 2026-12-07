@@ -14,7 +14,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus, Timer } from 'lucide-react'
-import { formatNumber, parseWholeNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,
@@ -321,7 +322,7 @@ export function FocusGoalToday({
         </p>
         <p className="text-sm text-tertiary">{t('focusGoal.restDayBody')}</p>
         <p className="text-xs text-tertiary">
-          {t('focusGoal.restDayMinutes', { minutes: nf.format(today.focusedMinutes) })}
+          {t('focusGoal.restDayMinutes', { minutes: today.focusedMinutes })}
         </p>
       </div>
     )
@@ -367,13 +368,13 @@ export function FocusGoalToday({
           <p className="flex items-center gap-1.5 text-xs text-tertiary">
             <Timer className="h-3.5 w-3.5" aria-hidden />
             {today.nextBlockMinutes > 0
-              ? t('focusGoal.nextBlock', { minutes: nf.format(today.nextBlockMinutes) })
+              ? t('focusGoal.nextBlock', { minutes: today.nextBlockMinutes })
               : t('focusGoal.nextBlockNone')}
           </p>
         )}
         {today.met && today.overMinutes > 0 && (
           <p className="text-xs text-tertiary">
-            {t('focusGoal.overLine', { minutes: nf.format(today.overMinutes) })}
+            {t('focusGoal.overLine', { minutes: today.overMinutes })}
           </p>
         )}
       </div>
@@ -398,8 +399,8 @@ export function FocusGoalWeek({
       <p className="text-xs text-tertiary">
         {t('focusGoal.weekSummary', {
           met: nf.format(week.metDays),
-          days: nf.format(week.goalDays),
-          minutes: nf.format(week.focusedMinutes),
+          days: week.goalDays,
+          minutes: week.focusedMinutes,
           goal: nf.format(week.goalMinutes),
         })}
       </p>
@@ -433,7 +434,7 @@ function WeekCell({
       ? t('focusGoal.dayCellOff', { day: label })
       : t('focusGoal.dayCell', {
           day: label,
-          minutes: nf.format(day.focusedMinutes),
+          minutes: day.focusedMinutes,
           goal: nf.format(day.goalMinutes),
         })
   const tone = day.restDay
@@ -471,4 +472,3 @@ function weekdayLabel(locale: string, weekday: number): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(key)
 }
 
-export const FOCUS_GOAL_DEFAULT = DEFAULT_FOCUS_GOAL_SETTINGS

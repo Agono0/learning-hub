@@ -11,6 +11,8 @@ export const en: Record<string, string> = {
   'l7.sites.empty.body': 'A site publishes one page and the sub-pages you tick.',
   'l7.sites.empty.add': 'Add your first site',
   'l7.sites.new': 'New site',
+  'l7.sites.load.failed': 'The workspace did not load.',
+  'l7.sites.no.workspace': 'A site belongs to a workspace, and this account has none yet.',
   'l7.sites.title.label': 'Site title',
   'l7.sites.root.label': 'Root page',
   'l7.sites.root.hint': 'The page the site publishes from. It is always published.',
@@ -25,7 +27,6 @@ export const en: Record<string, string> = {
   'l7.sites.rotate': 'New link',
   'l7.sites.rotate.warn': 'The old link stops working. Links already shared will break.',
   'l7.sites.link.copy': 'Copy link',
-  'l7.sites.link.copied': 'Link copied',
   'l7.sites.mode.label': 'Who can interact',
   'l7.sites.mode.view': 'View only',
   'l7.sites.mode.play': 'Play: interaction is not saved',
@@ -43,6 +44,12 @@ export const en: Record<string, string> = {
   'l7.sites.pages.hint':
     'Nothing outside this list is readable, even when a published page links to it.',
   'l7.sites.pages.new': 'pages added since the last publish are not included yet',
+  // The two counts on the page, as counts: the label above is a heading and the sentence below is a
+  // note, so neither could be reused inline without reading "3 Published pages" (#6025).
+  'l7.sites.pages.count':
+    '{count, plural, zero {No published pages} one {# published page} other {# published pages}}',
+  'l7.sites.pages.newCount':
+    '{count, plural, one {# page added since the last publish is not included yet} other {# pages added since the last publish are not included yet}}',
   'l7.sites.tree.hint':
     'A ticked page is readable by anyone with the link. Nothing outside this list is published.',
   'l7.sites.tree.root': 'The first page is always published',
@@ -64,6 +71,12 @@ export const en: Record<string, string> = {
   'l7.sites.stale': 'Out of date',
   'l7.sites.delete.title': 'Delete this site?',
   'l7.sites.delete.body': 'The address stops working and the page tree stays in the workspace.',
+  'l7.sites.delete.failed': 'The site was not deleted. Nothing changed.',
+  'l7.sites.rotate.failed': 'The link was not rotated. The old link still works.',
+  'l7.sites.unpublish.failed': 'The site was not unpublished. It is still public.',
+  'l7.sites.create.failed': 'The site was not created. Nothing changed.',
+  'l7.sites.action.failed': 'That did not run. Nothing changed.',
+  'l7.sites.sheet.failed': 'That did not run',
   'l7.sites.public.title': 'Published page',
   'l7.sites.not.found': 'This page is not available.',
   'l7.sites.print': 'Print',
@@ -79,7 +92,6 @@ export const en: Record<string, string> = {
   'l7.sites.databases.hint':
     'A database on a published page shows one view, with only the columns you tick. An unticked column is never sent to the reader. The view is live: edits to its rows appear on the site immediately.',
   'l7.sites.databases.view': 'View',
-  'l7.sites.databases.columns': 'Columns',
   'l7.sites.databases.publish': 'Publish this table',
   'l7.sites.databases.update': 'Update the published table',
   'l7.sites.databases.unpublish': 'Stop publishing',
@@ -112,6 +124,24 @@ export const en: Record<string, string> = {
   'l7.tab.webhooks': 'Webhooks',
   'l7.tab.keys': 'API keys',
   'l7.common.loading': 'Loading',
+  'l7.forms.versions.title': 'Version history',
+  'l7.forms.versions.empty': 'No versions yet. A version is saved each time you publish.',
+  'l7.forms.versions.restored': 'Restored as a new version. Older responses still read correctly.',
+  'l7.forms.versions.restored.broken':
+    'Restored. {count, plural, one {# field} other {# fields}} pointing at a property that changed or was removed ({fields}). The form is {state} until you fix them.',
+  'l7.forms.versions.latest': 'Latest',
+  'l7.forms.versions.number': 'Version {n}',
+  'l7.forms.versions.fields.one': '{count, plural, one {# field} other {# fields}}',
+  'l7.forms.versions.fields.other': '{count, plural, one {# field} other {# fields}}',
+  'l7.forms.versions.hide': 'Hide changes',
+  'l7.forms.versions.compare': 'Compare with current',
+  'l7.forms.versions.confirm': 'Confirm restore',
+  'l7.forms.versions.cancel': 'Cancel',
+  'l7.forms.versions.restore': 'Restore this version',
+  'l7.forms.versions.restore.note':
+    'This saves the fields of this version as a new version. Versions in between are kept and no response is changed.',
+  'l7.forms.versions.same': 'This version matches the form as it is now.',
+  'l7.forms.versions.changes': 'Changes since this version',
   'l7.forms.responses.title': 'Responses',
   'l7.forms.responses.count.one': '{count} complete response',
   'l7.forms.responses.count.other': '{count} complete responses',
@@ -175,7 +205,6 @@ export const en: Record<string, string> = {
   'l7.rules.reason.quota': 'the monthly run limit was reached',
   'l7.rules.runs': 'Recent runs',
   'l7.rules.runs.none': 'No runs yet',
-  'l7.rules.run.status': '{status}',
   'l7.rules.delete.title': 'Delete this rule?',
   'l7.rules.delete.body': 'Its run history goes with it.',
   'l7.run.success': 'Succeeded',
@@ -192,7 +221,7 @@ export const en: Record<string, string> = {
   'l7.hooks.secret.title': 'Your signing secret',
   'l7.hooks.secret.body': 'Copy it now. It is shown once and cannot be read again.',
   'l7.hooks.rotate': 'Rotate secret',
-  'l7.hooks.rotating': 'Old secret still works for 24 hours',
+  'l7.hooks.rotating': 'Old secret still works for {hours} hours',
   'l7.hooks.disable': 'Turn off',
   'l7.hooks.enable': 'Turn on',
   'l7.hooks.disabled':
@@ -219,9 +248,11 @@ export const en: Record<string, string> = {
   'l7.keys.rotate': 'Replace key',
   'l7.keys.revoke.title': 'Revoke this key?',
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
+  'l7.keys.rotate.title': 'Replace this key?',
+  'l7.keys.rotate.body': 'The current key stops working right away. Update anything that uses it.',
   'l7.export.page.title': 'Exports',
   'l7.export.page.subtitle':
-    'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
+    'Take the member list or the audit log out as a file, or run a full export now or on a weekly or monthly schedule.',
   'l7.export.ctx.workspace': 'Workspace',
   'l7.export.ctx.actor': 'Exporting as',
   'l7.export.ctx.empty.title': 'No workspace yet',
@@ -255,7 +286,6 @@ export const en: Record<string, string> = {
   'l7.export.pw.label': 'Password',
   'l7.export.pw.hint': 'At least 10 characters. Leave it empty to use a generated one.',
   'l7.export.pw.use': 'Use this password',
-  'l7.export.pw.generated': 'Generated password',
   'l7.export.pw.step.title': 'Choose a password',
   'l7.export.err.not_owner': 'Only the workspace owner can export the audit log.',
   'l7.export.err.range_too_long': 'That range is longer than a year. Choose a shorter one.',
@@ -299,7 +329,7 @@ export const en: Record<string, string> = {
   'l7.ov.paused.owner-left': 'Paused: its owner left',
   'l7.export.bundle.title': 'Full export',
   'l7.export.bundle.body':
-    'One zip with the member list, the audit log and a manifest. Charges are not included. Files are kept for 7 days.',
+    'One zip with the member list, the audit log and a manifest. Charges are not included. Files are kept for {days} days.',
   'l7.export.bundle.run': 'Run an export now',
   'l7.export.bundle.running': 'Building the export',
   'l7.export.bundle.empty': 'No exports yet. Run one, or turn on a schedule below.',
@@ -310,7 +340,6 @@ export const en: Record<string, string> = {
   'l7.export.bundle.pin': 'Keep',
   'l7.export.bundle.unpin': 'Stop keeping',
   'l7.export.bundle.download': 'Download',
-  'l7.export.bundle.size': '{kb} KB',
   'l7.export.bundle.owner': 'Only the workspace owner can make full exports.',
   'l7.export.bundle.pinned': 'Kept',
   'l7.export.err.pin_limit': 'You can keep up to 3 exports. Stop keeping one first.',
@@ -326,7 +355,8 @@ export const en: Record<string, string> = {
   'l7.export.sched.day': 'Day of the month (1 to 28)',
   'l7.export.sched.hour': 'Hour (0 to 23)',
   'l7.export.sched.zone': 'Time zone: {zone}. The hour is a starting point, not a promise.',
-  'l7.export.sched.storage': 'Each export is stored for 7 days, and the 20 newest are listed.',
+  'l7.export.sched.storage':
+    'Each export is stored for {days} days, and the {count} newest are listed.',
   'l7.export.sched.save': 'Turn on schedule',
   'l7.export.sched.update': 'Save schedule',
   'l7.export.sched.clear': 'Turn off',
@@ -396,9 +426,9 @@ export const en: Record<string, string> = {
   'l7.templates.weekly.body':
     'Sends you a notification once a week, at the day and hour you pick, to look back at the week.',
   'l7.templates.weekly.weekday': 'Day of the week',
-  'l7.templates.weekly.weekday.hint': '0 is Sunday, 6 is Saturday.',
+  'l7.templates.weekly.weekday.hint': '{first} is Sunday, {last} is Saturday.',
   'l7.templates.weekly.hour': 'Hour',
-  'l7.templates.weekly.hour.hint': 'From 0 to 23, in your timezone.',
+  'l7.templates.weekly.hour.hint': 'From {min} to {max}, in your timezone.',
   'l7.templates.weekly.zone': 'Timezone',
   'l7.templates.weekly.zone.hint': 'For example Africa/Cairo.',
   'l7.run.backfill': 'Backfill',
@@ -676,7 +706,6 @@ export const en: Record<string, string> = {
   'l7.forms.opening.toGo.minutes': 'Opens in {n} minutes',
   'l7.forms.opening.toGo.hours': 'Opens in {n} hours',
   'l7.forms.opening.toGo.days': 'Opens in {n} days',
-  'l7.admin.page.title': 'Workspace admin',
   'l7.admin.page.subtitle':
     'Members, ownership, domain join, plan limits and the danger zone for one workspace.',
   'l7.admin.page.tabs': 'Admin sections',
@@ -696,10 +725,12 @@ export const en: Record<string, string> = {
   'l7.admin.common.workspace': 'Workspace',
   'l7.admin.common.loading': 'Loading...',
   'l7.admin.common.error': 'That did not load. Try again.',
+  'l7.admin.common.retry': 'Try again',
   'l7.admin.common.cancel': 'Cancel',
   'l7.admin.common.actingAs': 'Acting as {name}',
   'l7.admin.common.noSeat':
     'Your account holds no seat in this workspace, so nothing here can be changed.',
+  'l7.admin.common.membersRefused': "Your role cannot read this workspace's member list.",
   'l7.admin.common.noWorkspace.title': 'No workspace yet',
   'l7.admin.common.noWorkspace.body':
     'Create a workspace first, then its members and limits appear here.',
@@ -824,6 +855,8 @@ export const en: Record<string, string> = {
   // C8 (workspace and admin): the tenant workspace's name, which is not its address.
   'l7.admin.identity.name.label': 'Workspace name',
   'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.rename.save': 'Save the name',
+  'l7.admin.identity.rename.cancel': 'Cancel',
   'l7.admin.identity.renamed': 'Renamed to {name}.',
   'l7.admin.identity.refused':
     'Changing the workspace name needs the settings.workspace permission.',
@@ -928,4 +961,72 @@ export const en: Record<string, string> = {
   'l7.admin.danger.reason.hasContent':
     'This workspace has content or history. Use the scheduled delete with its grace period instead.',
   'l7.admin.danger.reason.generic': 'This delete is not available right now.',
+  'l7.forms.embed.title': 'Embed this form',
+  'l7.forms.embed.fileUpload':
+    "This form collects file uploads, so embedding is off: the upload permission prompt is unreliable inside a frame on someone else's site.",
+  'l7.forms.embed.who.title': 'Who may embed',
+  'l7.forms.embed.mode.label': 'Embedding',
+  'l7.forms.embed.mode.hint':
+    "The app itself never allows framing; only the published form's embed page does, and only for the origins you name.",
+  'l7.forms.embed.mode.restricted': 'Only the origins I list',
+  'l7.forms.embed.mode.anyone': 'Anyone over HTTPS',
+  'l7.forms.embed.origins.label': 'Allowed origins, one per line',
+  'l7.forms.embed.origins.hint':
+    'An origin is a scheme and a host only: no path, no wildcard. An empty list means nobody may embed, and no snippet is offered.',
+  'l7.forms.embed.save': 'Save embed settings',
+  'l7.forms.embed.saving': 'Saving…',
+  'l7.forms.embed.saved': 'Saved. The change takes effect on the next load of the embedded page.',
+  'l7.forms.embed.snippet.title': 'The snippet',
+  'l7.forms.embed.snippet.body':
+    'Paste this into a page on an allowed origin. On any other site the frame refuses to load. The snippet carries no key and no token; the form is public or it is not embeddable.',
+  'l7.forms.embed.snippet.emptyList': 'List at least one origin to get the embed snippet.',
+  'l7.forms.embed.copy': 'Copy snippet',
+  'l7.forms.embed.copyQuestion': 'Copy this question',
+  'l7.forms.embed.copied': 'Copied',
+  'l7.forms.embed.single.title': 'One question on its own',
+  'l7.forms.embed.single.body':
+    'Each question below can be embedded alone. Its answer lands in this same form and is marked as a single-question answer, so it is counted apart from whole responses.',
+  'l7.forms.embed.single.fullLink': 'Offer the full form after the answer',
+  'l7.forms.embed.single.fullLink.hint':
+    'A person who answered one question gets a link to the rest of the form.',
+  'l7.forms.embed.refusal.conditional':
+    'This question only shows when an earlier answer calls for it, so an embed could sometimes have nothing to ask. Embed the full form instead.',
+  'l7.forms.embed.refusal.file':
+    'This question asks for a file, and an upload does not work reliably inside a frame on another site.',
+  'l7.forms.embed.refusal.other': 'This question cannot be embedded on its own.',
+  'l7.forms.abuse.title': 'Abuse and storage',
+  'l7.forms.abuse.refused.title': 'Refused submissions',
+  'l7.forms.abuse.refused.none': 'Nothing refused so far.',
+  'l7.forms.abuse.storage.title': 'Upload storage today',
+  'l7.forms.abuse.storage.aria': 'Upload storage used today',
+  'l7.forms.abuse.storage.cap':
+    'The cap is reached. New uploads are refused until tomorrow (UTC). Submitters are only told uploads are unavailable.',
+  'l7.forms.abuse.storage.off': 'This form does not accept files.',
+  'l7.forms.abuse.storage.line': '{used} of {cap} used today ({pct}%)',
+  'l7.forms.abuse.kind.honeypot': 'Hidden field filled',
+  'l7.forms.abuse.kind.rate': 'Too many requests',
+  'l7.forms.abuse.kind.rate_limited': 'Too many requests',
+  'l7.forms.abuse.kind.duplicate': 'Identical repeat',
+  'l7.forms.abuse.kind.validation': 'Failed validation',
+  'l7.forms.abuse.kind.storage_cap': 'Daily upload cap reached',
+  'l7.forms.abuse.kind.plan_limit': 'Plan storage limit reached',
+  'l7.forms.abuse.kind.other': 'Other refusal',
+  'l7.forms.abuse.action.embed.settings.changed': 'Embed settings changed',
+  'l7.forms.abuse.action.form.burst.purged': 'Identical burst archived',
+  'l7.forms.abuse.action.form.deletion.resolved': 'Deletion request resolved',
+  'l7.forms.abuse.action.other': 'Owner action',
+  'l7.forms.abuse.bursts.title': 'Identical bursts',
+  'l7.forms.abuse.bursts.none': 'No bursts of identical responses.',
+  'l7.forms.abuse.bursts.count':
+    '{count, plural, one {# identical response} other {# identical responses}}',
+  'l7.forms.abuse.bursts.preview':
+    '{hours, plural, one {Preview the last # hour} other {Preview the last # hours}}',
+  'l7.forms.abuse.bursts.would':
+    '{count, plural, one {# response would be archived} other {# responses would be archived}}. They stay in the archive and can be restored.',
+  'l7.forms.abuse.bursts.archive': 'Archive {count}',
+  'l7.forms.abuse.archived':
+    'Archived {count, plural, one {# response} other {# responses}}. Nothing was deleted.',
+  'l7.forms.abuse.cancel': 'Cancel',
+  'l7.forms.abuse.log.title': 'Recent owner actions',
+  'l7.forms.abuse.log.none': 'No actions yet.',
 }

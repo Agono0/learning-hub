@@ -17,12 +17,14 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
-import { Badge, Callout, Skeleton } from '@/ui/Feedback'
+import { Badge, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 
 const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
@@ -151,10 +153,11 @@ function Rows({ section }: { section: RuntimeSection }) {
 }
 
 export function PlatformRuntimeSurfacePanel() {
+  const { t } = useAppTranslator()
   const battery = useBattery()
   const online = useOnline()
   const [report, setReport] = useState<RuntimeEnvelope | null>(null)
-  const [reportError, setReportError] = useState<string | null>(null)
+  const [reportError, setReportError] = useState<{ cause: unknown } | null>(null)
   const [loading, setLoading] = useState(true)
 
   const query = useMemo(
@@ -174,7 +177,7 @@ export function PlatformRuntimeSurfacePanel() {
       setReportError(null)
     } catch (error) {
       setReport(null)
-      setReportError(loadFailureText(error, 'failure.what.this'))
+      setReportError({ cause: error })
     } finally {
       setLoading(false)
     }
@@ -185,7 +188,7 @@ export function PlatformRuntimeSurfacePanel() {
   }, [loadReport])
 
   return (
-    <section className="space-y-4" aria-label="Platform runtime">
+    <section className="space-y-4" aria-label={t('c6.platform.runtime')}>
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -209,7 +212,7 @@ export function PlatformRuntimeSurfacePanel() {
       {battery.failed ? (
         <LocalizedLoadFailure
           error={battery.failed}
-          what="the battery reading"
+          what="failure.what.batteryReading"
           onRetry={battery.retry}
         />
       ) : null}
@@ -225,10 +228,11 @@ export function PlatformRuntimeSurfacePanel() {
       ) : null}
 
       {reportError ? (
-        <Callout tone="danger">
-          The runtime report could not be read: {reportError} The rules below are unchanged; this is
-          the request failing, not a capability being absent.
-        </Callout>
+        <LoadFailure
+          error={reportError.cause}
+          what="failure.what.this"
+          onRetry={() => void loadReport()}
+        />
       ) : null}
 
       {loading && !report ? (

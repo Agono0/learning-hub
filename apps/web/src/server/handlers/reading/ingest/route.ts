@@ -12,11 +12,12 @@ import {
   extractYoutubeCaptionTrackFromHtml,
   extractYoutubeVideoId,
   parseYoutubeCaptionPayload,
-  splitMarkdownBook,
-} from '@learning-hub/core'
-import { createSource } from '@learning-hub/db'
+} from '@learning-hub/core/ingest'
+import { splitMarkdownBook } from '@learning-hub/core/reading/book-structure'
+import { createSource } from '@learning-hub/db/repos/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import {
   persistImportedBook,
@@ -28,6 +29,8 @@ import {
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
 /** EPUB base64 payload cap, matching the 50 MB apkg import contract. */
 const MAX_EPUB_BASE64 = 50 * 1024 * 1024
+/** Reader cap: the base64 payload above plus the JSON wrapper and the title around it. */
+const MAX_INGEST_BODY_BYTES = MAX_EPUB_BASE64 + 64 * 1024
 import { codedHtmlLimit } from '../_codes-html'
 
 const ingestSchema = z.discriminatedUnion('mode', [
@@ -107,8 +110,10 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const body = await readJson(req, ingestSchema)
+  // A source is written into the caller's workspace; see reading/route.ts. The rule lives in one
+  // place (`sourcesWorkspace`), so the write and the read that follows it cannot disagree.
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.create' }))
+  const body = await readJson(req, ingestSchema, { maxBytes: MAX_INGEST_BODY_BYTES })
   const priority = body.priority ?? 50
 
   if (body.mode === 'url') {
@@ -168,6 +173,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'article',
       title: body.title || extracted.title,
       url: body.url,
@@ -265,6 +271,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'youtube',
       title: body.title || pageTitle,
       url: canonicalUrl,
@@ -293,6 +300,7 @@ export const POST = withRoute(async (req: Request) => {
     // An over-bound page plan is refused before anything is written, so a refused book leaves no half-import behind.
     refuseOversizedPagePlan(extracted)
     const source = createSource({
+      workspaceId,
       kind: 'epub',
       title: body.title || extracted.title,
       content: extracted.content,
@@ -335,6 +343,7 @@ export const POST = withRoute(async (req: Request) => {
   // navigation work for a pasted or imported document the way they already work for an EPUB.
   const split = splitMarkdownBook(body.content)
   const source = createSource({
+    workspaceId,
     kind: 'markdown',
     title: body.title,
     url: body.url || null,

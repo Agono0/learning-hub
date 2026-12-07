@@ -13,12 +13,21 @@ import { describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 vi.mock('@/lib/use-app-translator', async () => {
   const en = await import('@learning-hub/core/i18n/catalogs/en')
+  const { formatMessage, hasMessageBlock } = await import('@learning-hub/core/i18n/plural')
+  // A plural template goes through the real renderer: a plain `{name}` fill leaves the block on the
+  // screen as its own source, so an assertion about a sentence that carries a count could never
+  // pass, and would never fail for the reason it claims either.
   const fill = (template: string, vars?: Record<string, unknown>) =>
-    template.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''))
+    hasMessageBlock(template)
+      ? formatMessage(template, (vars ?? {}) as Record<string, string | number>, 'en')
+      : template.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ''))
   return {
     useAppTranslator: () => ({
       t: (key: string, vars?: Record<string, unknown>) =>
@@ -175,7 +184,7 @@ describe('the break panel', () => {
 })
 
 describe('the /focus page mounts the lifecycle that renders both panels', () => {
-  const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+  const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
 
   it('imports and renders FocusLifecycle', () => {
     expect(page).toContain("from '@/components/focus/FocusLifecycle'")
@@ -184,7 +193,7 @@ describe('the /focus page mounts the lifecycle that renders both panels', () => 
 
   it('the lifecycle renders both panels', () => {
     const lifecycle = readFileSync(
-      join(process.cwd(), 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
+      join(WEB, 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
       'utf8',
     )
     expect(lifecycle).toContain('<BreakPanel')

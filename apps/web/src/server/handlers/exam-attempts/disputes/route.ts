@@ -11,7 +11,8 @@
  * dispute is refused by the core state machine with its own code, and that code is what the screen
  * shows, so "the window closed" never reads as "you are not allowed".
  */
-import { examCertificatesRepo, examDisputesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
+import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { z } from 'zod'
 import {
   DEFAULT_APPEAL_WINDOW_DAYS,
@@ -52,11 +53,11 @@ export const GET = withRoute(async (req: Request) => {
     throw new ApiError(400, 'Invalid attemptId')
   }
   const attempt = attemptOr404(attemptId, workspaceId)
-  const disputes = examDisputesRepo.listAttemptDisputes(attemptId)
+  const disputes = examDisputesRepo.listAttemptDisputes(attemptId, { workspaceId })
   const publishedAtMs = new Date(attempt.submittedAt ?? attempt.endsAt).getTime()
   return Response.json({
     attemptId,
-    flags: examDisputesRepo.listQuestionFlags(attemptId),
+    flags: examDisputesRepo.listQuestionFlags(attemptId, { workspaceId }),
     disputes,
     summary: summarizeDisputes(disputes),
     // The deadline the learner reads, from the same window the teacher sets (ARE-169 rule 2).
@@ -66,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
       [],
       Date.now(),
     ),
-    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId),
+    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId, { workspaceId }),
   })
 })
 
@@ -81,7 +82,17 @@ export const POST = withRoute(async (req: Request) => {
       { cardId: body.cardId, kind: body.kind, note: body.note, actor },
       workspaceId,
     )
-    if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+    if (!result.ok) {
+      return Response.json(
+        {
+          // Both fields: the transport reads `code`, and `error` stays the human sentence.
+          error: result.code,
+          code: result.code,
+          ...(result.params ? { detail: { params: result.params } } : {}),
+        },
+        { status: 409 },
+      )
+    }
     return Response.json({ flag: result.flag }, { status: 201 })
   }
   const result = examDisputesRepo.openDisputeOnAttempt(
@@ -89,6 +100,16 @@ export const POST = withRoute(async (req: Request) => {
     { cardId: body.cardId, reason: body.reason ?? '', evidence: body.evidence, actor },
     workspaceId,
   )
-  if (!result.ok) return Response.json({ error: result.code }, { status: 409 })
+  if (!result.ok) {
+      return Response.json(
+        {
+          // Both fields: the transport reads `code`, and `error` stays the human sentence.
+          error: result.code,
+          code: result.code,
+          ...(result.params ? { detail: { params: result.params } } : {}),
+        },
+        { status: 409 },
+      )
+  }
   return Response.json({ dispute: result.dispute }, { status: 201 })
 })

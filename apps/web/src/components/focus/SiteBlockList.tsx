@@ -11,13 +11,14 @@
  * without a direction check. Domain text is wrapped in a bdi and set ltr: a
  * hostname is not translated and must not reorder inside an Arabic sentence.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
-import { BLOCKLIST_LIMITS } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
@@ -94,7 +95,12 @@ export function SiteBlockList() {
   })
 
   const entries = list.data?.entries ?? []
-  const hits = new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits]))
+  // Built once per payload. The panel re-renders on every keystroke in the add form, and this map
+  // was rebuilt from the whole hit list on each of them; `list.data.hits` is the only input.
+  const hits = useMemo(
+    () => new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits])),
+    [list.data?.hits],
+  )
   const conflicts = list.data?.conflicts ?? []
   const atLimit = entries.length >= BLOCKLIST_LIMITS.maxEntries
 
@@ -140,7 +146,7 @@ export function SiteBlockList() {
         <button
           type="submit"
           disabled={add.isPending || !pattern.trim() || atLimit}
-          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.block.add.save')}
@@ -163,7 +169,12 @@ export function SiteBlockList() {
         </p>
       )}
 
-      {entries.length === 0 ? (
+      {list.isError ? (
+        // A read that failed is not an empty list. The empty branch used to answer a 500 with
+        // "No blocked sites yet", which told the reader their list was empty when nothing had
+        // been read at all (#3723).
+        <LoadFailure error={list.error} what={t('focus.block.title')} onRetry={refresh} />
+      ) : entries.length === 0 ? (
         <div className="rounded-md border border-dashed border-white/10 p-3">
           <p className="font-medium text-strong">{t('focus.block.empty.title')}</p>
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>
@@ -195,7 +206,7 @@ export function SiteBlockList() {
                   onClick={() => setPendingRemoval({ id: row.id, pattern: row.pattern })}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('focus.block.remove')}

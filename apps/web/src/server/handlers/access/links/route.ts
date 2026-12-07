@@ -13,13 +13,14 @@ import {
   AccessRefusal,
   createAccessLink,
   listAccessLinks,
-  loadMemberCapabilities,
-  memberIdForActor,
   revokeAccessLink,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/access-grants'
+import { pageExists } from '@learning-hub/db/repos/pages'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { LINK_EXPIRY_CHOICES } from '@learning-hub/core/access/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const id = z.string().trim().min(1).max(200)
 const querySchema = z.object({
@@ -50,8 +51,16 @@ function actingMemberId(actorId: string, workspaceId: string): string {
   return memberId
 }
 
+/** A link names a page. A page that is not there is a 404, never a link to nothing. */
+function requirePage(pageId: string): void {
+  if (!pageExists(pageId)) throw new ApiError(404, 'Page not found')
+}
+
+// A key is bound by its own scopes as well as by its owner's seat: reading who has a link needs a
+// key that may read pages, and making or revoking one needs a key that may edit them (`page:write`).
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const q = readQuery(req, querySchema)
   if (!q.pageId) throw new ApiError(400, 'pageId is required')
   const who = loadMemberCapabilities(
@@ -61,13 +70,19 @@ export const GET = withRoute(async (req: Request) => {
   if (!who.active || !who.capabilities.includes('sharing.invite')) {
     return Response.json({ links: [] })
   }
+  requirePage(q.pageId)
   return Response.json({ links: listAccessLinks(q.workspaceId, q.pageId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const b = await readJson(req, bodySchema)
   const actorId = actingMemberId(principal.actorId, b.workspaceId)
+  // The page check comes after the capability check, so a seat without the capability learns
+  // nothing about which pages exist.
+  if (loadMemberCapabilities(b.workspaceId, actorId).capabilities.includes('sharing.invite'))
+    requirePage(b.pageId)
   try {
     const { link, token } = await createAccessLink({
       workspaceId: b.workspaceId,
@@ -85,6 +100,7 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const q = readQuery(req, querySchema)
   if (!q.linkId) throw new ApiError(400, 'linkId is required')
   const actorId = actingMemberId(principal.actorId, q.workspaceId)

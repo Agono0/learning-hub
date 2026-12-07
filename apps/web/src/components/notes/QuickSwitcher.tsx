@@ -18,16 +18,9 @@ import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
 import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
-import {
-  parseRecents,
-  parseSwitcherQuery,
-  pruneRecents,
-  pushRecent,
-  rankSwitcher,
-  type SwitcherItem,
-  type SwitcherResultRow,
-} from '@learning-hub/core'
+import { parseRecents, parseSwitcherQuery, pruneRecents, pushRecent, rankSwitcher, type SwitcherItem, type SwitcherResultRow } from '@learning-hub/core/commands/switcher'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -43,6 +36,7 @@ import {
 import { Highlight } from './Highlight'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './notes-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 const RECENTS_KEY = 'lh:switcher-recents'
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -51,22 +45,21 @@ const ICON = { page: FileText, daily: CalendarDays, note: StickyNote } as const
 
 /** Resolve the workspace the /p page last used, else the first one. */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null
 }
 
 async function loadItems(): Promise<SwitcherItem[]> {
+  // Neither read may be swallowed here. A rejected read used to arrive as an empty list, and the
+  // dialog then said there was nothing to find; now the rejection reaches the dialog, which can
+  // name the failure and offer a retry.
   const [pages, notes] = await Promise.all([
-    activeWorkspaceId()
-      .then((ws) =>
-        ws ? pagesRequest<{ pages: PageRowLike[] }>('pages', ws).then((r) => r.pages) : [],
-      )
-      .catch(() => [] as PageRowLike[]),
-    apiGet<{ notes: NoteRowLike[] }>('/api/notes')
-      .then((r) => r.notes)
-      .catch(() => [] as NoteRowLike[]),
+    activeWorkspaceId().then((ws) =>
+      ws ? pagesRequest<{ pages: PageRowLike[] }>('pages', ws).then((r) => r.pages) : [],
+    ),
+    apiGet<{ notes: NoteRowLike[] }>('/api/notes').then((r) => r.notes),
   ])
   return mergeItems(pagesToItems(pages), notesToItems(notes))
 }
@@ -97,10 +90,10 @@ export function QuickSwitcher() {
   }, [])
 
   useEffect(() => {
-    if (open) setRecents(parseRecents(window.localStorage.getItem(RECENTS_KEY)))
+    if (open) setRecents(parseRecents(readDeviceStorage(RECENTS_KEY)))
   }, [open])
 
-  const { data: items, isFetching } = useQuery({
+  const { data: items, isFetching, error: itemsError, refetch: refetchItems } = useQuery({
     queryKey: ['switcher-items'],
     queryFn: loadItems,
     enabled: open,
@@ -186,7 +179,17 @@ export function QuickSwitcher() {
         />
         <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
-            {isFetching ? t('switcher.loading') : t('switcher.empty')}
+            {itemsError ? (
+              <LocalizedLoadFailure
+                error={itemsError}
+                what={t('switcher.title')}
+                onRetry={() => void refetchItems()}
+              />
+            ) : isFetching ? (
+              t('switcher.loading')
+            ) : (
+              t('switcher.empty')
+            )}
           </Command.Empty>
           <Command.Group
             heading={

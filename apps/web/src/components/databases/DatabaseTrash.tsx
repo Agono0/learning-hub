@@ -23,6 +23,10 @@ export function DatabaseTrash({
     [error, setError] = useState(''),
     [refresh, setRefresh] = useState(0)
   useEffect(() => {
+    // Two triggers, neither an input: the `revision` prop and the local retry counter both re-run
+    // this read.
+    void revision
+    void refresh
     let alive = true
     databaseRequest<{ rows: typeof rows }>(`databases/${database.id}/bulk`, database.workspaceId)
       .then((r) => {
@@ -60,7 +64,7 @@ export function DatabaseTrash({
       <ul className="max-h-64 overflow-auto">
         {rows.map((row) => (
           <li key={row.id}>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={selected.includes(row.id)}

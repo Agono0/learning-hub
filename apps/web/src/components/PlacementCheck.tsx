@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { readerDayKey } from '@/lib/reader-day'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -62,7 +63,7 @@ export function answerFor(
 }
 
 function dateWords(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10)
+  return readerDayKey(ms)
 }
 
 function ResultView({
@@ -139,7 +140,7 @@ function ItemInput({
           ? [true, false].map((value) => (
               <label
                 key={String(value)}
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="radio"

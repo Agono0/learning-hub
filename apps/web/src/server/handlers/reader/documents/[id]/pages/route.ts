@@ -7,13 +7,14 @@
  * PUT { pages: [{ page, text?, words? }] } -> { ok, saved }: store or replace the extracted text of those
  *      pages. Re-extracting a page replaces it rather than growing a history.
  *
- * Owner-only (requirePrincipal first). Page text is read with `reading.read` and written with
- * `reading.write`.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace. Page text is read with `content.read` and written with `content.edit`.
  */
 import { z } from 'zod'
-import { readingStateRepo } from '@learning-hub/db'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 import { noteLayerChange, seedNativeLayers } from '@/server/page-text-layers'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -37,6 +38,14 @@ const putSchema = z.object({
     .max(500),
 })
 
+/**
+ * Reader cap: the largest value the schema declares is one page's text at 2,000,000 characters, so
+ * the cap is that at four bytes per UTF-8 character (the repo's worst-case allowance for a
+ * JSON-escaped string, as in databases/import), plus room for the boxes and the wrapper. The 1 MiB
+ * default refused any real page.
+ */
+const MAX_PAGES_BODY_BYTES = 2_000_000 * 4 + 64 * 1024
+
 type Ctx = { params: Promise<{ id: string }> }
 
 function documentIdOf(raw: string): number {
@@ -47,20 +56,21 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
-  return Response.json(
-    { pages: readingStateRepo.listPages(documentIdOf(documentId)) },
-    { headers: noStore },
-  )
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.read')
+  return Response.json({ pages: readingStateRepo.listPages(id) }, { headers: noStore })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
-  const body = await readJson(req, putSchema)
+  const docId = documentIdOf(documentId)
+  sourceFor(principal, docId, 'content.edit')
+  const body = await readJson(req, putSchema, { maxBytes: MAX_PAGES_BODY_BYTES })
   const saved = readingStateRepo.savePages(
-    documentIdOf(documentId),
+    docId,
     body.pages.map((p) => ({
       page: p.page,
       words: p.words === undefined ? null : p.words,
@@ -68,7 +78,6 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
     })),
   )
   // A page whose text was replaced loses its old layers' freshness, and the new text is its next native layer.
-  const docId = documentIdOf(documentId)
   for (const p of body.pages) if (p.text !== undefined) noteLayerChange(docId, p.page, 'replace')
   seedNativeLayers(
     docId,

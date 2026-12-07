@@ -85,3 +85,68 @@ is not enumerated here.
 - shard 2/4: 2 failed, 196 passed
 - shard 3/4: 4 failed, 198 passed
 - shard 4/4: study-session and sync-diagnostics-panel cases failed, 173 passed
+
+## Baselines that could not be re-measured (2026-12-07)
+
+An audit took every baseline file the checks read, found the commit that introduced it, and measured
+that tree with the finder as it exists today, to answer one question per file: was the recorded
+number ever true of the tree that carried it? Twenty-eight registry baselines were attempted and
+seventeen were measured. These eleven were not, and they are recorded here so that "not measured" is
+never read as "clean". Every one of them is left exactly as it was: a number invented for a check
+nobody can run is how the born-red baselines happened in the first place.
+
+### Six fail to resolve modules at their own introducing commit
+
+Each names a module its tree did not yet have, so neither today's finder nor the tree's own copy can
+run there:
+
+- `scripts/plural-baseline.json` - `packages/core/src/i18n/catalogs/lanes/ar` does not resolve.
+- `scripts/touch-targets-baseline.json` - `packages/core/src/touch-targets/index` does not resolve; the rules moved.
+- `scripts/i18n-keys-used-baseline.json` - `packages/core/src/i18n/catalogs/ar` does not resolve.
+- `scripts/i18n-keys-baseline.json` - same missing catalog module.
+- `scripts/plural-args-baseline.json` - `packages/core/src/i18n/catalogs/lanes/ar` does not resolve.
+- `scripts/surface-lane-baseline.json` - `packages/core/src/i18n/catalogs/legacy-en` does not resolve.
+
+### Five are vitest ratchets that will not run outside the built repo
+
+Run through `scripts/web-vitest.mjs` in a bare worktree they fail before collecting a test:
+`Vitest cannot be imported in a CommonJS module using require()` or `MODULE_NOT_FOUND`.
+
+- `scripts/locale-literal-baseline.json` (`apps/web/tests/translator-locale-ratchet.test.ts`)
+- `scripts/settings-device-key-baseline.json` (`apps/web/tests/settings-device-keys-read.test.ts`)
+- `scripts/mounted-copy-baseline.json` (`apps/web/tests/mounted-copy-ratchet.test.ts`)
+- `scripts/settings-wiring-baseline.json` and `scripts/settings-mount-baseline.json`
+  (`apps/web/tests/settings-wiring-ratchet.test.ts`)
+
+To measure one of these, run its check inside a full checkout of the commit with dependencies
+installed, which is the only environment these tests are written for.
+
+## The four baselines that were red at birth (2026-12-07)
+
+Each of these was measured at the commit that introduced it, with the finder as it exists today, and
+again at today's tree. "Recorded" is what the file claimed; "at birth" is what its own tree actually
+carried. The numbers are here rather than inside the baseline files because three of the four are
+map-shaped - one entry per finding - and a note key in a map is itself a finding.
+
+- `scripts/arabic-quality-baseline.json` - recorded **31** keys; at birth its own rule found **45**
+  (14 findings, all hardcoded quantities in Arabic copy, that the baseline did not cover). Now: 30
+  baselined, none new.
+- `scripts/number-formatting-baseline.json` - recorded **18** files; at birth one file was over its
+  allowance (`PageInsightsPanel.tsx`, `direct-intl` x1 against 0). Now: 15 files, 23 baselined sites,
+  none above allowance. The "18 vs 15" the registry reported was never a drift of one quantity: the
+  file counts files and the check counts sites.
+- `scripts/component-mocks-baseline.json` - recorded **15** entries; at birth the tree held **19**
+  findings, 3 of them not in the baseline and 3 baseline entries that were no longer findings. Now: 15
+  baselined, 0 new.
+- `scripts/knip-baseline.json` - not born red but born stale: its own tooling called the tree green at
+  `c6e01ced74`, and today's finder measures 561 unused files against the 553 the file allowed. The
+  note in the file now says so.
+
+None of the four is changed by this record. The underlying defects stay as their own work; what
+changes is that the gate can be read for what it is.
+
+One baseline looks like a drift and is not: `scripts/plural-args-baseline.json` holds 762 entries
+where its registry entry said 0. 9e8294cd69 (#5989) widened the rule to count a plural selector
+written as a member access, and recorded the debt in the same commit. **762 is an honest count of
+real findings, so the number is not the question**; the work is the burn-down that already exists as
+the plural baseline todo. Nobody should reopen this as "the baseline is wrong".

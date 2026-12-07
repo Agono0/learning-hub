@@ -21,6 +21,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
 import './billing-lane-catalogs'
 import { failureRecovery, writeFailureText } from '@/lib/write-failure'
+import { readerTodayKey } from '@/lib/reader-day'
 
 /** The shape a core rule returns instead of a sentence: a catalog key and its values. */
 interface MessageShape {
@@ -65,7 +66,18 @@ interface Snapshot {
   correctionReasons: readonly string[]
 }
 
-export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
+export function BillingRecordsPanel({
+  workspaceId,
+  onReadState,
+}: {
+  workspaceId: string
+  /**
+   * Told whether the records read itself succeeded. The screen above prints its own confident empty
+   * prose for the invoice list, and a failed records read under that prose is the #2688 shape: two
+   * statements about one screen, one of them false. A failed read is not an empty read.
+   */
+  onReadState?: (failed: boolean) => void
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { money } = useBillingFormat()
@@ -93,10 +105,12 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       if (!payload?.identity?.seller || !Array.isArray(payload.records)) throw new Error('shape')
       setSnapshot(payload)
       setFailed(false)
+      onReadState?.(false)
     } catch {
       setFailed(true)
+      onReadState?.(true)
     }
-  }, [workspaceId])
+  }, [workspaceId, onReadState])
 
   useEffect(() => {
     void load()
@@ -110,7 +124,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       const amountMinor = Math.round(Number(amount) * 100)
       const rate = taxRate.trim() === '' ? null : Number(taxRate)
       const taxMinor = rate === null ? null : Math.round((amountMinor * rate) / 100)
-      const today = new Date().toISOString().slice(0, 10)
+      const today = readerTodayKey()
       const result = await apiSend<{ invoice: { number: string } }>(
         '/api/billing/records',
         'POST',
@@ -185,7 +199,14 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
     }
   }
 
-  if (failed) return <Callout tone="danger" title={t('billing.records.error')} />
+  if (failed)
+    return (
+      <Callout tone="danger" title={t('billing.records.error')}>
+        <Button type="button" variant="secondary" onClick={() => void load()}>
+          {t('s4.el.shared.loadFailure.tryAgain')}
+        </Button>
+      </Callout>
+    )
 
   if (snapshot === null)
     return (
@@ -287,7 +308,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 <option value="ar">العربية</option>
               </select>
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={confirmed}

@@ -14,6 +14,8 @@
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { usePageTheme } from '@/lib/use-page-theme'
+import { inkColours, inkCounterpart } from './ink-palette'
 import {
   ChevronLeft,
   ChevronRight,
@@ -73,7 +75,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l6-learning-capture'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -107,6 +109,18 @@ export interface VectorInkPadProps {
   onPointerKind?: (kind: PointerKind) => void
   /** A layer drawn over the page, inside the same box as the drawing (ink regions, S6-Q). It owns its own pointer events. */
   overlay?: React.ReactNode
+  /**
+   * What the page may ask of the mounted pad. The pad owns the editor state and its history, so an
+   * action that belongs to the document as a whole - clearing the page, which has to be one undo step
+   * - goes through here rather than through a new stroke list the pad would treat as a fresh document.
+   */
+  apiRef?: React.RefObject<VectorInkPadHandle | null>
+}
+
+/** What a page can ask of a mounted pad. */
+export interface VectorInkPadHandle {
+  /** Remove every stroke as ONE history step, so the pad's own undo (toolbar button, Ctrl/Cmd+Z) restores them. */
+  clear: () => void
 }
 
 /** Which of the three input kinds a pointer event is. A pen, a finger and a mouse behave differently. */
@@ -132,15 +146,6 @@ function cleanShapeFor(points: readonly InkPoint[], shape: SnapShape): InkPoint[
     (shape === 'circle' && clean.kind === 'ellipse')
   return agrees ? clean.points : null
 }
-
-const COLORS = [
-  { label: 'Indigo', value: '#6366f1' },
-  { label: 'Sky', value: '#0ea5e9' },
-  { label: 'Emerald', value: '#10b981' },
-  { label: 'Amber', value: '#f59e0b' },
-  { label: 'Rose', value: '#f43f5e' },
-  { label: 'Slate', value: '#64748b' },
-]
 
 const TOOLS: { tool: InkTool; label: string; key: string; Icon: typeof PenLine }[] = [
   { tool: 'pen', label: 'l6.ink.pen', key: 'p', Icon: PenLine },
@@ -212,12 +217,35 @@ export function VectorInkPad({
   reducedMotion = false,
   onPointerKind,
   overlay,
+  apiRef,
 }: VectorInkPadProps) {
   const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
   )
+
+  useEffect(() => {
+    if (!apiRef) return
+    apiRef.current = { clear: () => dispatch({ type: 'clear' }) }
+    return () => {
+      apiRef.current = null
+    }
+  }, [apiRef])
+
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
+  /** This surface follows the page (`bg-white/70 dark:bg-neutral-950/50`), so the pens do too. */
+  const theme = usePageTheme()
+  const colours = inkColours(theme)
+
+  /**
+   * The reducer opens on core's `#6366f1`, a light-surface indigo. When the page flips, the pen
+   * follows it to the same colour's other half instead of drawing dark ink on a dark panel; a
+   * document preset or an imported stroke is left exactly as it is.
+   */
+  useEffect(() => {
+    const next = inkCounterpart(state.color, theme)
+    if (next !== state.color) dispatch({ type: 'color', color: next })
+  }, [theme, state.color])
   const svgRef = useRef<SVGSVGElement | null>(null)
   /** Points of the stroke being drawn. Held in a ref plus a state copy so the live path re-renders. */
   const [live, setLive] = useState<InkPoint[] | null>(null)
@@ -673,7 +701,7 @@ export function VectorInkPad({
                   label: t('l6.ink.colourN', { n: i + 1, hex: value }),
                   n: i + 1,
                 }))
-              : COLORS.map((c, i) => ({ ...c, n: i + 1 }))
+              : colours.map((c, i) => ({ ...c, n: i + 1 }))
             ).map((c) => (
               <button
                 key={c.value}
@@ -752,7 +780,7 @@ export function VectorInkPad({
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-1.5 text-xs text-secondary">
+              <label className="flex items-center gap-1.5 text-xs text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={active.pressure.enabled}
@@ -797,7 +825,7 @@ export function VectorInkPad({
           <div
             className="flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5"
             role="group"
-            aria-label="Pen size"
+            aria-label={t('l6.ink.penSize')}
           >
             {WIDTHS.map((w) => (
               <button
@@ -820,7 +848,7 @@ export function VectorInkPad({
           <div className="ms-auto flex items-center gap-1">
             <button
               type="button"
-              aria-label="Undo"
+              aria-label={t('l6.ink.undo')}
               title="Undo (Ctrl+Z)"
               disabled={!canUndo(state)}
               onClick={() => dispatch({ type: 'undo' })}
@@ -830,7 +858,7 @@ export function VectorInkPad({
             </button>
             <button
               type="button"
-              aria-label="Redo"
+              aria-label={t('l6.ink.redo')}
               title="Redo (Ctrl+Shift+Z)"
               disabled={!canRedo(state)}
               onClick={() => dispatch({ type: 'redo' })}
@@ -966,7 +994,7 @@ export function VectorInkPad({
           <button
             type="button"
             onClick={() => dispatch({ type: 'duplicate-selection' })}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10 h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.duplicate')}
           </button>
@@ -1005,7 +1033,7 @@ export function VectorInkPad({
           <button
             type="button"
             onClick={() => dispatch({ type: 'delete-selection' })}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-rose-500 transition-colors hover:bg-rose-500/10"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-rose-500 transition-colors hover:bg-rose-500/10 h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.delete')}
           </button>

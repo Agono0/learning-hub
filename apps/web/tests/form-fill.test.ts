@@ -17,7 +17,14 @@ import {
   type PublicField,
   type UploadItem,
 } from '../src/lib/form-fill'
-import { abuseTotals, describeDiff, publicLink, storageLine } from '../src/lib/form-owner'
+import {
+  abuseActionCode,
+  abuseKindCode,
+  abuseTotals,
+  describeDiff,
+  publicLink,
+  storageLine,
+} from '../src/lib/form-owner'
 
 const field = (over: Partial<PublicField>): PublicField => ({
   id: 'f',
@@ -141,10 +148,22 @@ describe('owner tools wording', () => {
     ])
   })
   it('states storage use and builds the public link', () => {
+    // Each figure is its own left-to-right run (#4183, b5841467460): built as one unisolated
+    // string, an Arabic paragraph moved the count to the visual end of the line - "MB of 50 MB
+    // used today (24%) 12" - which reads as 50 MB used of 12 total. The isolates are the point
+    // of the wording now, so they are pinned here rather than stripped.
     expect(storageLine(12 * 1024 * 1024, 100 * 1024 * 1024)).toBe(
-      '12 MB of 100 MB used today (12%)',
+      '\u206612 MB\u2069 of \u2066100 MB\u2069 used today (\u206612%\u2069)',
     )
-    expect(storageLine(5, 0)).toContain('(0%)')
+    expect(storageLine(5, 0)).toContain('\u20660%\u2069')
     expect(publicLink('https://x.test', 'a b')).toBe('https://x.test/f?l=a%20b')
+  })
+
+  it('keys every refusal kind and owner action, and never hands back a raw code', () => {
+    expect(abuseKindCode('honeypot')).toBe('honeypot')
+    expect(abuseKindCode('rate_limited')).toBe('rate_limited')
+    expect(abuseKindCode('constructor')).toBe('other')
+    expect(abuseActionCode('form.burst.purged')).toBe('form.burst.purged')
+    expect(abuseActionCode('archive_burst')).toBe('other')
   })
 })

@@ -4,9 +4,10 @@
  * after expiry issues a fresh expiry (rule 6).
  */
 import { z } from 'zod'
-import { resendInvite } from '@learning-hub/db'
+import { resendInvite } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -18,5 +19,8 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Re-sending an invite is new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
+  requireKeyHolds(principal, 'members.invite')
   return Response.json(resendInvite(body))
 })

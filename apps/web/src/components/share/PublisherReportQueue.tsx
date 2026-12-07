@@ -32,41 +32,83 @@ export interface PublisherReportQueueProps {
   channelId: string
 }
 
+/** One page of open reports, with the channel's real total beside it. */
+interface QueuePage {
+  groups: QueueGroup[]
+  /** Cards with open reports, all pages. */
+  total: number
+  /** Open reports, all cards and pages. */
+  reportTotal: number
+  limit: number
+  offset: number
+}
+
 const formatDay = (iso: string): string => (iso.length >= 10 ? iso.slice(0, 10) : iso)
 
 export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
   const t = useAppTranslator().t
-  const [queue, setQueue] = useState<QueueGroup[] | null>(null)
+  const [page, setPage] = useState<QueuePage | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(null)
+  const [offset, setOffset] = useState(0)
 
-  const load = async () => {
-    const result = await shareAction<{ ok: boolean; queue: QueueGroup[] }>({
+  const load = async (nextOffset: number) => {
+    const result = await shareAction<{
+      ok: boolean
+      queue: QueueGroup[]
+      total?: number
+      reportTotal?: number
+      limit?: number
+      offset?: number
+    }>({
       action: 'report-queue',
       channelId,
+      offset: nextOffset,
     })
-    setQueue(result.ok ? result.queue : [])
+    const groups = result.ok ? result.queue : []
+    const reports = groups.reduce((sum, group) => sum + group.count, 0)
+    setPage({
+      groups,
+      // A server that does not send a total is answered with the page's own count, so the controls
+      // never claim a number the server did not give.
+      total: result.total ?? groups.length,
+      reportTotal: result.reportTotal ?? reports,
+      limit: result.limit ?? 0,
+      offset: result.offset ?? nextOffset,
+    })
   }
 
   useEffect(() => {
-    void load()
-  }, [channelId])
+    void load(offset)
+  }, [channelId, offset])
 
   const dismiss = async (reportId: string) => {
     await shareAction({ action: 'report-dismiss', reportId })
     setDismissed(reportId)
-    await load()
+    await load(offset)
   }
 
-  if (queue === null) return <Panel>{t('l11b.report.queue.title')}</Panel>
-  if (queue.length === 0) return <Panel>{t('l11b.report.queue.empty')}</Panel>
+  if (page === null) return <Panel>{t('l11b.report.queue.title')}</Panel>
+  if (page.total === 0) return <Panel>{t('l11b.report.queue.empty')}</Panel>
+
+  // The page is a page of cards; the counts beside it are the channel's, not the page's.
+  const shown = page.groups.length
+  const first = page.offset + 1
+  const last = page.offset + shown
+  // A server that sends no page size still gets working controls: the step is what it sent.
+  const step = page.limit > 0 ? page.limit : shown
+  const hasPrev = page.offset > 0
+  const hasNext = step > 0 && page.offset + shown < page.total
 
   return (
     <Panel className="space-y-3">
       <h2 className="text-base font-medium">{t('l11b.report.queue.title')}</h2>
       <p className="text-sm text-secondary">{t('l11b.report.queue.anonymous')}</p>
+      <p className="text-xs text-secondary" data-testid="report-queue-total">
+        {t('l11b.report.queue.total', { total: page.reportTotal })}
+      </p>
       {dismissed && <Callout tone="accent">{t('l11b.report.queue.dismissed')}</Callout>}
       <ul className="space-y-2">
-        {queue.map((group) => (
+        {page.groups.map((group) => (
           <li key={group.sourceKey} className="rounded border p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-sm">{group.sourceKey}</span>
@@ -91,6 +133,28 @@ export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
           </li>
         ))}
       </ul>
+      {(hasPrev || hasNext) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-secondary" data-testid="report-queue-range">
+            {t('l11b.report.queue.range', { from: first, to: last, total: page.total })}
+          </span>
+          {/* Each control is drawn only when it goes somewhere. A disabled ghost button in this
+              kit renders at the same weight as an enabled one (rendered and measured), so an inert
+              "Previous" would read as a live link on the first page. */}
+          <span className="flex items-center gap-2">
+            {hasPrev && (
+              <Button variant="ghost" onClick={() => setOffset(Math.max(0, page.offset - step))}>
+                {t('l11b.report.queue.prev')}
+              </Button>
+            )}
+            {hasNext && (
+              <Button variant="ghost" onClick={() => setOffset(page.offset + step)}>
+                {t('l11b.report.queue.next')}
+              </Button>
+            )}
+          </span>
+        </div>
+      )}
     </Panel>
   )
 }

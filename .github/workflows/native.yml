@@ -100,6 +100,14 @@ jobs:
           node-version: 24
           cache: npm
 
+      # `npm run app:build` is `bun run --filter @learning-hub/native build`, and no step in
+      # this job installed bun, so the installer step failed with "'bun' is not recognized"
+      # on every run (#3075). Same action and version ci.yml uses.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
@@ -107,6 +115,13 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: apps/native/src-tauri
+
+      # `npm run app:build` is `bun run --filter @learning-hub/native build`
+      # (package.json), and windows-latest has no bun on PATH. Same pin as ci.yml.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
 
       - run: npm ci --prefer-offline --no-audit --no-fund
 
@@ -277,6 +292,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LH_SKIP_WEB_BUILD: '1'
         run: npm run android:build -- --target ${{ matrix.tauri-target }}
+
+      # The home widget's rules (StudyWidgetModelTest: what it shows with no
+      # snapshot, stale data, failed sections, the row order) run on the JVM
+      # with no device. Once, on the arm64 job, so a red rule fails the lane.
+      # gradlew is tracked without the executable bit, so it runs through bash.
+      - name: Android unit tests (home widget rules)
+        if: matrix.abi == 'arm64-v8a'
+        working-directory: apps/native/src-tauri/gen/android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest
 
       # Only this job's ABI APK is uploaded, so each artifact is a single
       # per-ABI download instead of one universal bundle.

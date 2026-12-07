@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { describeSelection } from '@learning-hub/core/study-session/saved-selection'
-import { deleteSavedSelection, updateSavedSelection } from '@learning-hub/db'
+import { deleteSavedSelection, updateSavedSelection } from '@learning-hub/db/repos/saved-selections'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -26,7 +26,7 @@ function idFrom(req: Request): number {
 }
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = idFrom(req)
   const body = await readJson(req, patchSchema)
   const updated = updateSavedSelection(id, body)
@@ -38,7 +38,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = idFrom(req)
   if (!deleteSavedSelection(id)) throw new ApiError(404, 'selection not found')
   return Response.json({ ok: true })

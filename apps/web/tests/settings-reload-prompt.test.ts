@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
-import { createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { resolveDocumentLocale } from '@/lib/locale-init'
 
 describe('direction override reload prompt (R2)', () => {

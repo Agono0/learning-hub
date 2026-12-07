@@ -14,21 +14,7 @@ import {
 } from 'lucide-react'
 import { Panel, Button, Badge, Tabs } from '@/ui'
 import { CounterfactualHUD } from '@/ui/CounterfactualHUD'
-import {
-  createStandardEducationSCM,
-  simulateIntervention,
-  evaluateCounterfactual,
-  checkDSeparation,
-  evaluateBackdoorAdmissibility,
-  getStandardDiagnosticProblems,
-  evaluateDiagnosticResponses,
-  bridgeCausalToCurriculum,
-  type StructuralCausalModel,
-  type CounterfactualResult,
-  type CausalLadderLevel,
-  type CausalReasoningAssessment,
-  type CausalCurriculumBridge,
-} from '@learning-hub/core'
+import { createStandardEducationSCM, simulateIntervention, evaluateCounterfactual, checkDSeparation, evaluateBackdoorAdmissibility, getStandardDiagnosticProblems, evaluateDiagnosticResponses, bridgeCausalToCurriculum, type StructuralCausalModel, type CounterfactualResult, type CausalLadderLevel, type CausalReasoningAssessment, type CausalCurriculumBridge } from '@learning-hub/core/causal/counterfactual-engine'
 import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {
@@ -271,11 +257,11 @@ export function CounterfactualStudio() {
                   <div className="font-semibold text-strong">Abduced Exogenous States (U):</div>
                   <div>
                     • U_Aptitude:{' '}
-                    {counterfactualResult?.exogenousStates.Aptitude?.toFixed(1) ?? '—'}
+                    {counterfactualResult?.exogenousStates?.Aptitude?.toFixed(1) ?? '—'}
                   </div>
                   <div>
                     • U_ExamShock:{' '}
-                    {counterfactualResult?.exogenousStates.ExamScore?.toFixed(1) ?? '—'} (latent
+                    {counterfactualResult?.exogenousStates?.ExamScore?.toFixed(1) ?? '—'} (latent
                     exam variance)
                   </div>
                 </div>
@@ -527,7 +513,7 @@ export function CounterfactualStudio() {
                 <select
                   value={treatmentVar}
                   onChange={(e) => setTreatmentVar(e.target.value)}
-                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)"
+                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)"
                 >
                   {Object.values(model.variables).map((v) => (
                     <option key={v.id} value={v.id}>
@@ -545,7 +531,7 @@ export function CounterfactualStudio() {
                 <select
                   value={outcomeVar}
                   onChange={(e) => setOutcomeVar(e.target.value)}
-                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)"
+                  className="w-full text-xs p-2 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)"
                 >
                   {Object.values(model.variables).map((v) => (
                     <option key={v.id} value={v.id}>
@@ -662,12 +648,20 @@ export function CounterfactualStudio() {
                         const isSelected = selectedOption === opt.id
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={opt.id}
                             onClick={() => handleSelectDiagnosticOption(prob.id, opt.id)}
                             className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isSelected
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-strong font-medium'
-                                : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
+                                : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
                             }`}
                           >
                             {opt.text}

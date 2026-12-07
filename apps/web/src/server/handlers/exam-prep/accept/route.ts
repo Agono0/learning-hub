@@ -18,7 +18,9 @@
  */
 import { z } from 'zod'
 import { placeAcceptedBlocks, previewAccept } from '@learning-hub/core/exam-prep'
-import { acceptExamPlan, getPlanAcceptance, listPlannedBlocks, runExamPrep } from '@learning-hub/db'
+import { acceptExamPlan, getPlanAcceptance } from '@learning-hub/db/repos/exam-plan-accepts'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -38,7 +40,7 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   const run = await runExamPrep({

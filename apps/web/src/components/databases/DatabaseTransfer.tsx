@@ -187,7 +187,7 @@ export function DatabaseTransfer({
     }
   }
   /** DBS-305: pasted cells go through the same mapping, preview and commit flow as a file. */
-  async function usePaste() {
+  async function importPasted() {
     setPasteCsv(null)
     setMemory({ status: 'none' })
     const out = pasteToImport(database, pasteText)
@@ -286,7 +286,7 @@ export function DatabaseTransfer({
               type="button"
               className={control}
               disabled={!pasteText.trim()}
-              onClick={() => void usePaste()}
+              onClick={() => void importPasted()}
             >
               {t('database.transfer.pasteUse')}
             </button>
@@ -324,7 +324,7 @@ export function DatabaseTransfer({
                   <option value={'\t'}>{t('database.transfer.tab')}</option>
                 </select>
               </label>
-              <label className="flex min-h-11 items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={input.header}
@@ -457,7 +457,7 @@ export function DatabaseTransfer({
         )}
         {(database.views.find((v) => v.id === viewId)?.config.visiblePropertyIds.length ?? 0) >
           12 && (
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input type="checkbox" checked={wide} onChange={(e) => setWide(e.target.checked)} />
             {t('database.transfer.confirmWide')}
           </label>

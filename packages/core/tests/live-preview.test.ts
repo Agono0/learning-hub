@@ -7,7 +7,12 @@ import {
   parseFence,
   parseFootnote,
   parseMath,
+  parseToggle,
+  resolveToggleOpen,
+  setToggleOpen,
+  toggleViewKey,
   replaceRange,
+  replaceSegmentText,
   segmentIndexAt,
   splitSegments,
   textDirection,
@@ -182,5 +187,131 @@ describe('toggleWrap and replaceRange', () => {
   it('replaceRange clamps', () => {
     expect(replaceRange('abc', 1, 2, 'X')).toBe('aXc')
     expect(replaceRange('abc', -5, 99, 'X')).toBe('X')
+  })
+})
+
+describe('toggle segments (BLK-044)', () => {
+  const carrier = (open: boolean, title: string) =>
+    `<!--lh:block {"type":"toggle","props":{"open":${open}}}-->${title}`
+
+  it('keeps the carrier line and its indented children in one segment', () => {
+    const md = `${carrier(false, 'Details')}\n  - a\n  - b\n\nafter`
+    const segs = splitSegments(md)
+    expect(segs.map((s) => s.kind)).toEqual(['toggle', 'blank', 'paragraph'])
+    expect(segs[0]!.text).toBe(`${carrier(false, 'Details')}\n  - a\n  - b`)
+    expect(joinSegments(segs)).toBe(md)
+  })
+
+  it('keeps children nested deeper than one level inside the toggle', () => {
+    const md = `${carrier(true, 'T')}\n  - a\n    - nested`
+    expect(kinds(md)).toEqual(['toggle'])
+  })
+
+  it('ends a paragraph before a toggle and ignores non-toggle carriers', () => {
+    expect(kinds(`intro\n${carrier(true, 'T')}`)).toEqual(['paragraph', 'toggle'])
+    expect(kinds('<!--lh:block {"type":"callout"}-->x')).toEqual(['paragraph'])
+    expect(kinds('<!--lh:block {broken-->x')).toEqual(['paragraph'])
+  })
+
+  it('parses title, shared state and dedented Arabic body', () => {
+    const t = parseToggle(`${carrier(true, 'عنوان')}\n  نص أول\n    - فرعي`)
+    expect(t).toEqual({ open: true, title: 'عنوان', body: 'نص أول\n  - فرعي' })
+    expect(parseToggle('plain')).toBeNull()
+  })
+
+  it('flips only props.open and keeps other props and children', () => {
+    const src = `<!--lh:block {"type":"toggle","props":{"open":false,"x":1}}-->T\n  child`
+    const out = setToggleOpen(src, true)
+    expect(parseToggle(out)?.open).toBe(true)
+    expect(out).toContain('"x":1')
+    expect(out.endsWith('T\n  child')).toBe(true)
+    expect(setToggleOpen('plain', true)).toBe('plain')
+  })
+
+  it('lets a per-user override win without touching the shared value', () => {
+    expect(resolveToggleOpen(false, true)).toBe(true)
+    expect(resolveToggleOpen(true, false)).toBe(false)
+    expect(resolveToggleOpen(true, undefined)).toBe(true)
+    expect(toggleViewKey(' Notes ', 1)).toBe('1:notes')
+  })
+})
+
+describe('toggle strings (Arabic)', () => {
+  it('has Arabic text for every toggle key', async () => {
+    const { default: ar } = (await import('../src/i18n/catalogs/ar')) as {
+      default?: Record<string, string>
+      ar?: Record<string, string>
+    }
+    const cat =
+      ar ??
+      (
+        (await import('../src/i18n/catalogs/ar')) as never as Record<string, Record<string, string>>
+      )['ar']!
+    for (const k of ['expand', 'collapse', 'empty']) {
+      expect(cat[`editor.render.toggle.${k}`]).toMatch(/[\u0600-\u06FF]/)
+    }
+  })
+})
+
+/**
+ * The write half of a nested block (#4733). This body is what a column or a tab hands its nested
+ * segments: a nested callout, a nested toggle with props on its carrier line, a nested task list
+ * and two paragraphs. One edit must change exactly one segment, and every other byte, carrier
+ * lines included, must come back as it was.
+ */
+const NESTED_BODY = [
+  '> [!note] Read this',
+  '> quoted body',
+  '',
+  '<!--lh:block {"type":"toggle","props":{"open":true}}-->Details',
+  '  child line inside the toggle',
+  '',
+  '- [ ] first task',
+  '- [x] second task',
+  '',
+  'First paragraph line one',
+  'First paragraph line two',
+  '',
+  'Second paragraph',
+].join('\n')
+
+describe('replaceSegmentText', () => {
+  it('changes exactly one segment and keeps every other byte', () => {
+    expect(joinSegments(splitSegments(NESTED_BODY))).toBe(NESTED_BODY)
+    const before = splitSegments(NESTED_BODY)
+    const task = before.find((s) => s.kind === 'task')!
+    const next = replaceSegmentText(NESTED_BODY, task.index, '- [x] first task')
+    expect(joinSegments(splitSegments(next))).toBe(next)
+    expect(next).toBe(NESTED_BODY.replace('- [ ] first task', '- [x] first task'))
+    const after = splitSegments(next)
+    expect(after.map((s) => s.kind)).toEqual(before.map((s) => s.kind))
+    expect(after.filter((s, i) => s.text !== before[i]!.text).map((s) => s.index)).toEqual([
+      task.index,
+    ])
+    // By name, not by length: a dropped carrier silently deletes a block.
+    const lines = next.split('\n')
+    expect(lines).toContain('> [!note] Read this')
+    expect(lines).toContain('<!--lh:block {"type":"toggle","props":{"open":true}}-->Details')
+    expect(lines).toContain('  child line inside the toggle')
+    expect(lines).toContain('Second paragraph')
+  })
+
+  it('rewrites a toggle and keeps the props on its carrier line', () => {
+    const before = splitSegments(NESTED_BODY)
+    const toggle = before.find((s) => s.kind === 'toggle')!
+    const next = replaceSegmentText(
+      NESTED_BODY,
+      toggle.index,
+      toggle.text.replace('Details', 'Shown'),
+    )
+    expect(next.split('\n')).toContain(
+      '<!--lh:block {"type":"toggle","props":{"open":true}}-->Shown',
+    )
+    expect(splitSegments(next).map((s) => s.kind)).toEqual(before.map((s) => s.kind))
+  })
+
+  it('returns the body unchanged for an index it does not hold', () => {
+    expect(replaceSegmentText(NESTED_BODY, -1, 'x')).toBe(NESTED_BODY)
+    expect(replaceSegmentText(NESTED_BODY, 99, 'x')).toBe(NESTED_BODY)
   })
 })

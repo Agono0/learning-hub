@@ -5,7 +5,7 @@
  * does. Appending to an existing database stays on `databases/:id/import`.
  */
 import { z } from 'zod'
-import { importTransferDocument } from '@learning-hub/db'
+import { importTransferDocument } from '@learning-hub/db/repos/database-transfer'
 import {
   MAX_TRANSFER_CHARS,
   parseDatabaseJson,

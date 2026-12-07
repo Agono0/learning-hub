@@ -31,10 +31,10 @@ import {
   allReports,
   listReports,
   ReportConflictError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/marketplace-trust'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { moderationRefusal } from '../moderator'
 
 const postSchema = z.object({
@@ -128,6 +128,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, postSchema)
   const existing: ItemReport[] = listReports(body.itemId).map((row) => ({
     itemId: row.itemId,

@@ -13,11 +13,12 @@
  */
 import React, { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import { type Translator } from '@learning-hub/core'
+import { type Translator } from '@learning-hub/core/i18n'
 import { checklistLabel, checklistProgress } from '@learning-hub/core/databases/checklist-value'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { motionOK } from '@/lib/motion'
 import '../pages-lane-catalogs'
 
 export interface ChecklistItemView {
@@ -67,7 +68,7 @@ export function ChecklistBlock({
     error === null
       ? null
       : error === 'full'
-        ? t('designer.checklist.full', { max: String(max) })
+        ? t('designer.checklist.full', { max })
         : error === 'load'
           ? t('designer.checklist.loadFailed')
           : t('designer.checklist.writeFailed')
@@ -119,7 +120,7 @@ export function ChecklistBlock({
         <button
           type="button"
           onClick={onAdd}
-          className="mt-1 flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-secondary transition-colors duration-200 hover:bg-neutral-900/5 hover:text-body focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+          className="mt-1 flex items-center gap-2 rounded-xl px-2 py-2 text-sm text-secondary transition-colors duration-200 hover:bg-neutral-900/5 hover:text-body focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5 [@media(pointer:coarse)]:min-h-11"
         >
           <Plus className="h-4 w-4" aria-hidden />
           {t('designer.checklist.addItem')}
@@ -128,7 +129,7 @@ export function ChecklistBlock({
 
       {!loading && full && (
         <p className="mt-1 px-2 py-1 text-xs text-secondary">
-          {t('designer.checklist.full', { max: String(max) })}
+          {t('designer.checklist.full', { max })}
         </p>
       )}
       {readOnly && items.length > 0 && (
@@ -197,7 +198,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="button"
         role="checkbox"
         aria-checked={item.checked}
-        aria-label={t('designer.checklist.toggleLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.toggleLabel', { n: index + 1 })}
         disabled={readOnly}
         onClick={() => onToggle?.(item.id, !item.checked)}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none disabled:cursor-default sm:h-9 sm:w-9"
@@ -219,13 +220,16 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="text"
         value={draft}
         readOnly={readOnly}
-        aria-label={t('designer.checklist.itemLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.itemLabel', { n: index + 1 })}
         placeholder={t('designer.checklist.itemPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onFocus={(event) => {
           // A phone keyboard covers half the screen: keep the item the user is typing in above it.
-          event.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })
+          event.currentTarget.scrollIntoView({
+            block: 'center',
+            behavior: motionOK() ? 'smooth' : 'auto',
+          })
         }}
         onKeyDown={(event) => {
           if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {

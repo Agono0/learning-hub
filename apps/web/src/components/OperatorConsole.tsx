@@ -75,7 +75,13 @@ export function OperatorConsole() {
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState<RunResponse | null>(null)
-  const [error, setError] = useState('')
+  // A failed read is held as its catalog key, not as the sentence it produced. The two effects that
+  // read the workspace run once per workspace; translating inside them would put the translator in
+  // their dependency list, and it changes whenever a catalog lands, so the console would refetch
+  // itself for a message nobody is reading. The key is resolved at render instead, which also makes
+  // the message follow the language it is read in rather than the one it failed in.
+  const [error, setError] = useState<{ key: string } | { text: string } | null>(null)
+  const errorText = error === null ? null : 'key' in error ? t(error.key) : error.text
 
   useEffect(() => {
     let live = true
@@ -85,7 +91,7 @@ export function OperatorConsole() {
         setWorkspaces(body.workspaces ?? [])
         setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
       })
-      .catch(() => setError(t('m1.operator.workspaceListUnreadable')))
+      .catch(() => setError({ key: 'm1.operator.workspaceListUnreadable' }))
     return () => {
       live = false
     }
@@ -102,7 +108,7 @@ export function OperatorConsole() {
   }, [])
 
   useEffect(() => {
-    load(workspaceId).catch(() => setError(t('m1.operator.workspaceUnreadable')))
+    load(workspaceId).catch(() => setError({ key: 'm1.operator.workspaceUnreadable' }))
   }, [workspaceId, load])
 
   const row = list?.rows.find((candidate) => candidate.name === selected)
@@ -112,7 +118,7 @@ export function OperatorConsole() {
   async function run() {
     if (!row) return
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const body = await apiSend<RunResponse>('/api/operator/actions', 'POST', {
         workspaceId,
@@ -125,7 +131,7 @@ export function OperatorConsole() {
       setConfirmed(false)
       await load(workspaceId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The action could not be run.')
+      setError({ text: err instanceof Error ? err.message : 'The action could not be run.' })
     } finally {
       setBusy(false)
     }
@@ -145,8 +151,17 @@ export function OperatorConsole() {
           className="rounded border border-current/20 bg-transparent p-2"
           value={workspaceId}
           onChange={(event) => {
-            setWorkspaceId(event.target.value)
+            // A reason, a ticked confirmation and an outcome belong to the workspace they were
+            // given in. Carrying them across would arm a permanent action with a confirmation the
+            // operator gave for a different workspace, so the switch clears them along with the
+            // catalogue on screen, which is still the previous workspace's until the load returns.
+            setSelected('')
+            setReason('')
+            setConfirmed(false)
             setOutcome(null)
+            setError(null)
+            setList(null)
+            setWorkspaceId(event.target.value)
           }}
         >
           <option value="">{t('s6f.operator.chooseWorkspace')}</option>
@@ -189,7 +204,7 @@ export function OperatorConsole() {
                   className={candidate.name === selected ? 'bg-current/5' : undefined}
                 >
                   <td className="border-b border-current/10 p-2">
-                    <label className="flex items-center gap-2">
+                    <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                       <input
                         type="radio"
                         name="operator-action"
@@ -232,7 +247,7 @@ export function OperatorConsole() {
               />
             </label>
             {row?.secondConfirmation ? (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={confirmed}
@@ -272,9 +287,9 @@ export function OperatorConsole() {
         </>
       ) : null}
 
-      {error ? (
+      {errorText ? (
         <p role="alert" className="text-sm text-danger-text">
-          {error}
+          {errorText}
         </p>
       ) : null}
 

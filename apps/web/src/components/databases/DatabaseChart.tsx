@@ -54,6 +54,8 @@ export function DatabaseChart({
     (settings.chartType === 'number' || !!settings.groupPropertyId) &&
     (settings.aggregation === 'count' || !!property)
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     setResult(null)
     setError('')
     if (!setup) return
@@ -112,7 +114,7 @@ export function DatabaseChart({
           ? t('database.chart.all')
           : group.label
   const update = (patch: Partial<ChartSettings>) => configure({ ...settings, ...patch })
-  const values = result?.groups.map((group) => group.value ?? 0) ?? [],
+  const values = result?.groups?.map((group) => group.value ?? 0) ?? [],
     min = Math.min(0, ...values),
     max = Math.max(0, ...values),
     span = max - min || 1

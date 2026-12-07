@@ -30,6 +30,7 @@ const KEYS = [
   'l6.rpage.markSeen',
   'l6.rpage.surveyHint',
   'l6.rpage.surveyHeading',
+  'l6.rpage.untitledNote',
   'l6.rpage.answerQuestions',
   'l6.rpage.reciteHint',
   'l6.rpage.mineCards',
@@ -41,9 +42,6 @@ const KEYS = [
   'l6.rpage.epubOr',
   'l6.rpage.webHint',
   'l6.rpage.youtubeHint',
-  'l6.rtools.back',
-  'l6.rtools.seeEmpty',
-  'l6.rtools.seeContent',
   'l6.rlib.searchTitles',
   'l6.rlib.sourceKindLabel',
   'l6.rlib.statusLabel',
@@ -59,8 +57,6 @@ const KEYS = [
   'l6.rpage.ambientTitle',
   'l6.rpage.ambientNote',
   'l6.rpage.threshold',
-  'l6.rtools.inkTitle',
-  'l6.rtools.inkCaption',
 ]
 
 /**
@@ -104,7 +100,6 @@ describe('the reading body copy', () => {
   it('is no longer typed into the components', () => {
     const files = [
       'app/reading/page.tsx',
-      'app/reading/tools/page.tsx',
       'src/components/reading/ReadingLibraryPanel.tsx',
       'src/components/reading/ResurfacePanel.tsx',
     ]

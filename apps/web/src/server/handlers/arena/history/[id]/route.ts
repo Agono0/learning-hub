@@ -10,7 +10,9 @@
  * placeholder.
  */
 import { inArray } from 'drizzle-orm'
-import { cards, db, getArenaRun, getArenaSession } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getArenaRun, getArenaSession } from '@learning-hub/db/repos/arena'
+import { cards } from '@learning-hub/db/schema/01-content'
 import {
   ARENA_DEFAULTS,
   applyArenaModifier,
@@ -19,12 +21,12 @@ import {
   guardianConfig,
   type ArenaModifier,
   type GuardianArchetype,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid run id')
 

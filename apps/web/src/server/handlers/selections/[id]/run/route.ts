@@ -8,14 +8,15 @@
  *
  * Access: requirePrincipal is the first call.
  */
-import { getSavedSelection, runStudySession } from '@learning-hub/db'
+import { getSavedSelection } from '@learning-hub/db/repos/saved-selections'
+import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { db } from '@/lib/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromParams } from '@/server/handlers/study-session/preview/route'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = Number(new URL(req.url).pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'bad selection id')
   const selection = getSavedSelection(id)

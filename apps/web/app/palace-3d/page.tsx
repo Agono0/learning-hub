@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import dynamic from 'next/dynamic'
 
@@ -18,13 +19,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
+import { calculateSpatialAudioAttenuation, moveAlongYaw } from '@learning-hub/core/spatial'
 import {
-  calculateSpatialAudioAttenuation,
-  moveAlongYaw,
   type EnvironmentArchetype,
   type SpatialLocus,
   type SpatialVector3,
-} from '@learning-hub/core'
+} from '@learning-hub/core/spatial/types'
 import {
   ArrowDown,
   ArrowLeft,
@@ -69,7 +69,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
-import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface PalaceListResponse {
@@ -160,13 +160,14 @@ export default function Palace3dPage() {
 
   const saveLayout = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.palace3d'),
-    mutationFn: () =>
+    // The studio passes the room style and loci it is showing; they win over the page's copy.
+    mutationFn: (studio?: { archetype: EnvironmentArchetype; loci: SpatialLocus[] }) =>
       apiSend('/api/spatial/palace-3d', 'POST', {
         palaceId,
         title: sceneQuery.data?.palaceName ?? 'Palace',
-        environmentArchetype: archetype,
+        environmentArchetype: studio?.archetype ?? archetype,
         cameraStartPos: { x: cameraPos[0], y: cameraPos[1], z: cameraPos[2], pitch: 0, yaw },
-        loci,
+        loci: studio?.loci ?? loci,
         audioPanningEnabled: scene?.audioPanningEnabled ?? true,
       }),
     onSuccess: () => {
@@ -262,11 +263,9 @@ export default function Palace3dPage() {
     : null
   const padBtn =
     'flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-800 text-white hover:bg-neutral-700'
-  // GSAP moment: header + active view rise in (SSR-safe; reduced-motion skips).
-  const pageRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-5xl space-y-6">
+    <MotionSurface id="palace-3d.page" className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
           title="3D Memory Palace"
@@ -306,8 +305,8 @@ export default function Palace3dPage() {
           palaceTitle={sceneQuery.data?.palaceName || 'Memory Palace'}
           initialArchetype={archetype}
           initialLoci={loci.length > 0 ? loci : undefined}
-          onSaveScene={() => {
-            saveLayout.mutate()
+          onSaveScene={(studioArchetype, studioLoci) => {
+            saveLayout.mutate({ archetype: studioArchetype, loci: studioLoci })
           }}
           // Grading a locus goes through the same review path as the review page,
           // so the locus card's FSRS state is the only schedule (SPR-103, SPR-204).
@@ -316,7 +315,9 @@ export default function Palace3dPage() {
               cardId,
               grade: rating,
               confidence: rating >= 3 ? 1 : 0,
-            }).catch(() => {})
+            }).catch((err: unknown) => {
+              reportWriteFailure(err, 'failure.what.grade')
+            })
           }}
         />
       ) : (palaces.data?.palaces.length ?? 0) === 0 ? (
@@ -408,14 +409,14 @@ export default function Palace3dPage() {
                   <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
+                      {attenuation.distance} m · gain {formatAppPercent(attenuation.gain)} · pan{' '}
                       {attenuation.stereoPan}
                     </span>
                   </div>
                 ) : null}
                 <div
                   className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
-                  aria-label="Movement controls"
+                  lang="en" aria-label="Movement controls"
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
                     <RotateCcw className="h-4 w-4" />
@@ -485,6 +486,6 @@ export default function Palace3dPage() {
           )}
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }

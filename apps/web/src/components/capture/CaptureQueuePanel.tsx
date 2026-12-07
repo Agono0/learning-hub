@@ -323,15 +323,17 @@ export function CaptureQueuePanel() {
             {rows.map(({ consoleItem, row, parked }) => (
               <li
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-neutral-200 dark:border-white/10 p-2 text-sm"
                 data-testid="capture-console-row"
               >
-                <input
-                  type="checkbox"
-                  aria-label={t('capture.console.select')}
-                  checked={selected.has(row.id)}
-                  onChange={() => toggle(row.id)}
-                />
+                <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                  <input
+                    type="checkbox"
+                    aria-label={t('capture.console.select')}
+                    checked={selected.has(row.id)}
+                    onChange={() => toggle(row.id)}
+                  />
+                </label>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge

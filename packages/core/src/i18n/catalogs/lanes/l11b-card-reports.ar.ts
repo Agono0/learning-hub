@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
   'l11b.report.title': 'أبلِغ عن مشكلة في هذه البطاقة',
+  'l11b.report.action': 'أبلِغ',
   'l11b.report.purpose':
     'يصل هذا إلى ناشر المجموعة، ولأخطاء هذه البطاقة فقط. ليس محادثة ولا يوجد رد.',
   'l11b.report.kind.typo': 'خطأ إملائي',
@@ -13,15 +14,16 @@ export const ar: Record<string, string> = {
   'l11b.report.sent': 'أُرسل الإبلاغ إلى الناشر.',
   'l11b.report.notMonitored': 'قال الناشر إنه لا يقرأ الإبلاغات، فليس مرجَّحًا أن يُرى شيء هنا.',
   'l11b.report.rateLimited': 'أرسلت إبلاغات كثيرة على هذه المجموعة اليوم. حاول غدًا.',
-  'l11b.report.mine.title': 'إبلاغاتك على هذه المجموعة',
-  'l11b.report.mine.empty': 'لم تُبلِغ عن شيء في هذه المجموعة.',
-  'l11b.report.state.open': 'مفتوح',
-  'l11b.report.state.closedByUpdate': 'أُصلح في تحديث',
-  'l11b.report.state.dismissed': 'مغلق',
+  'l11b.report.failed': 'تعذّر إرسال البلاغ. حاول مرة أخرى.',
   'l11b.report.queue.title': 'البطاقات المُبلَّغ عنها',
   'l11b.report.queue.empty': 'لا إبلاغات مفتوحة على هذه المجموعة.',
   'l11b.report.queue.count':
     '{count, plural, zero {لا إبلاغات} one {إبلاغ واحد} two {إبلاغان} few {# إبلاغات} many {# إبلاغًا} other {# إبلاغ}}',
+  'l11b.report.queue.total':
+    '{total, plural, zero {لا إبلاغات مفتوحة على هذه المجموعة} one {إبلاغ واحد مفتوح على هذه المجموعة} two {إبلاغان مفتوحان على هذه المجموعة} few {# إبلاغات مفتوحة على هذه المجموعة} many {# إبلاغًا مفتوحًا على هذه المجموعة} other {# إبلاغ مفتوح على هذه المجموعة}}',
+  'l11b.report.queue.range': 'عرض البطاقات {from}\u2013{to} من {total}',
+  'l11b.report.queue.prev': 'السابق',
+  'l11b.report.queue.next': 'التالي',
   'l11b.report.queue.firstReported': 'أول إبلاغ {when}',
   'l11b.report.queue.dismiss': 'تجاهل',
   'l11b.report.queue.dismissed': 'تم التجاهل. لا يُبلَّغ المُبلِّغ بذلك، وهذا مقصود.',

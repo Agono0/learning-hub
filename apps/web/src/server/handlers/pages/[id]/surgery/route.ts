@@ -15,13 +15,13 @@
  * the note search panel, so the preview a person sees and the write that follows cannot disagree.
  */
 import { z } from 'zod'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
 import {
   createStoredPage,
   listStoredPages,
-  pageAccessFor,
   updateStoredPage,
   changeStoredPageTree,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { roleRank } from '@learning-hub/core/access'
 import {
   planMergePreview,
@@ -195,7 +195,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     if (body.action === 'split') {
       const taken = listStoredPages(workspaceId).map((p) => p.title)
       const plan = planSplitByHeadings({ doc: markdown, level: body.level, existingTitles: taken })
-      if (!plan.ok) return Response.json({ ok: false, code: plan.code }, { status: 409 })
+      if (!plan.ok)
+        return Response.json({ ok: false, code: plan.code, params: plan.params }, { status: 409 })
       const created = plan.notes.map((note) =>
         createStoredPage({
           workspaceId,

@@ -36,6 +36,9 @@ export function DatabaseTransferHistory({
   const [open, setOpen] = useState(false)
   const [reload, setReload] = useState(0)
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void version
+    void reload
     if (!open) return
     let live = true
     Promise.all([listImportRuns(databaseId, scope), listExportAudit(databaseId, scope)])

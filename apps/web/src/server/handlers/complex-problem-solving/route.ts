@@ -16,6 +16,7 @@ import {
   generateCPSFSRSDeck,
   MicroWorldStateSchema,
   CPSSessionEvaluationSchema,
+  resolveCPSLocale,
 } from '@learning-hub/core/complex-problem-solving'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -41,7 +42,7 @@ const postCPSBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -60,8 +61,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postCPSBodySchema)
+  // The engine writes its own sentences in the reader's language (CPX-101, CPX-102).
+  const locale = resolveCPSLocale(req.headers.get('accept-language'))
 
   // A mistyped scenario id used to be evaluated against the first canonical
   // scenario, so a learner could be graded on a world they never saw (CPX-101).
@@ -79,12 +82,13 @@ export const POST = withRoute(async (req: Request) => {
       body.currentState,
       body.selectedPolicyIds,
       body.inspectedVariableIds || [],
+      locale,
     )
     return Response.json({ ok: true, scenarioId: scenario.id, result })
   }
 
   if (body.action === 'evaluate') {
-    const evaluation = evaluateCPSSession(body.scenarioId, body.finalState)
+    const evaluation = evaluateCPSSession(body.scenarioId, body.finalState, locale)
     const deck = generateCPSFSRSDeck(body.scenarioId, evaluation)
     return Response.json({
       ok: true,

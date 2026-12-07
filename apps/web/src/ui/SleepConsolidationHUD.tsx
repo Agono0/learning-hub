@@ -6,7 +6,7 @@ import { Badge } from './Feedback'
 import { Button } from './Button'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SleepConsolidationHUDProps {
   /** Total cues in the night queue */
@@ -55,7 +55,7 @@ export function SleepConsolidationHUD({
       // text: measured 1.28-2.51:1 on /sleep-tmr light (AA floor 4.5:1). In dark mode
       // --hub-bg paints over --hub-bg, so the dark render is pixel-identical.
       className={cx(
-        'dark panel-glass relative overflow-hidden p-5 space-y-5 border border-indigo-500/20 shadow-lg bg-white dark:bg-(--hub-bg)',
+        'dark panel relative overflow-hidden p-5 space-y-5 border border-indigo-500/20 shadow-lg bg-white dark:bg-(--hub-bg)',
         'bg-linear-to-b from-indigo-950/20 via-neutral-900/40 to-neutral-950/60',
         className,
       )}
@@ -150,7 +150,7 @@ export function SleepConsolidationHUD({
         <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-400 mt-0.5" />
         <div>
           <span className="font-semibold text-neutral-100">{t('s57.sleephud.17')}</span>
-          {t('s57.sleephud.18')}
+          {t('s57.sleephud.18', { min: 20, max: 35, year: '2013' })}
         </div>
       </div>
     </div>

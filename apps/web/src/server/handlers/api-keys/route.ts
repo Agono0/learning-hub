@@ -7,7 +7,7 @@
  * true; `requirePrincipal` alone accepted a bearer key.
  */
 import { z } from 'zod'
-import { apiKeysRepo } from '@learning-hub/db'
+import * as apiKeysRepo from '@learning-hub/db/repos/api-keys'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
@@ -25,14 +25,17 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requireSessionPrincipal(req)
+  // Read the workspace first and hold the caller to it: a member session is pinned to the
+  // workspace it was issued for, and a route that takes the id from the query without comparing
+  // it would list another workspace's keys to that session (#3458).
   const { workspaceId } = readQuery(req, querySchema)
+  requireSessionPrincipal(req, { workspaceId })
   return Response.json({ keys: apiKeysRepo.listApiKeys(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requireSessionPrincipal(req)
   const b = await readJson(req, postSchema)
+  const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
   assertClaim(principal, b.actorId)
   const actorId = principal.actorId
   const out = l7Guard(() =>

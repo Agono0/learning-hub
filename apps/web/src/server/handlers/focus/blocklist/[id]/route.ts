@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock'
-import { deleteBlockEntry, updateBlockEntry } from '@learning-hub/db'
+import { deleteBlockEntry, updateBlockEntry } from '@learning-hub/db/repos/focus-blocklist'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -15,7 +15,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/focus/blocklist/:id — change the pattern, the scope or the note. */
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {
@@ -32,7 +32,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 
 /** DELETE /api/focus/blocklist/:id — remove one entry. */
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const numericId = Number(id)
   if (!Number.isInteger(numericId) || numericId <= 0) {

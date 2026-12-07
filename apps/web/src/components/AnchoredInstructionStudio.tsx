@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { AnchoredInstructionHUD, Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,
   Anchor,
@@ -112,10 +113,13 @@ export function AnchoredInstructionStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   // Reset handler when switching cases
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleCaseSelect = (caseId: string) => {
+    const newCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId)
+    if (!newCase) return
     setSelectedCaseId(caseId)
-    const newCase =
-      CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId) ?? CANONICAL_MACROCONTEXT_CASES[0]!
 
     // Populate initial extracted values from first few data points
     const initExtracted: Record<string, number> = {}
@@ -186,7 +190,7 @@ export function AnchoredInstructionStudio() {
             <select
               value={selectedCaseId}
               onChange={(e) => handleCaseSelect(e.target.value)}
-              className="w-full sm:w-96 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+              className="w-full sm:w-96 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
             >
               {CANONICAL_MACROCONTEXT_CASES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -276,6 +280,14 @@ export function AnchoredInstructionStudio() {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={d.id}
                         onClick={() => {
                           setExtractedValues((prev) => {
@@ -288,7 +300,7 @@ export function AnchoredInstructionStudio() {
                         className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isExtracted
                             ? 'border-indigo-500 bg-indigo-500/10'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -339,7 +351,7 @@ export function AnchoredInstructionStudio() {
                             ? 'border-rose-500/50 bg-rose-500/5'
                             : isOptimal
                               ? 'border-emerald-500/50 bg-emerald-500/5'
-                              : 'border-neutral-200 dark:border-(--hub-border) bg-surface'
+                              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -374,7 +386,7 @@ export function AnchoredInstructionStudio() {
                                 [sg.id]: Number.isNaN(val) ? 0 : val,
                               }))
                             }}
-                            className="w-28 rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-(--hub-primary)"
+                            className="w-28 rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-(--hub-primary)"
                           />
                           <span className="text-10 text-secondary">
                             Expected: {sg.expectedValue} (±{sg.tolerancePct ?? 5}%)
@@ -398,7 +410,7 @@ export function AnchoredInstructionStudio() {
                   {activeCase.constraints.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1"
+                      className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between font-medium text-strong">
                         <span>{c.name}</span>
@@ -440,7 +452,7 @@ export function AnchoredInstructionStudio() {
                       const dp = activeCase.embeddedData.find((d) => d.id === e.target.value)
                       if (dp) setVariedValue(dp.value)
                     }}
-                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   >
                     {activeCase.embeddedData
                       .filter((d) => d.isRelevant)
@@ -477,7 +489,7 @@ export function AnchoredInstructionStudio() {
                     {Object.entries(sensitivityResult.simulatedOutputs).map(([key, val]) => (
                       <div
                         key={key}
-                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2 text-xs"
+                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs"
                       >
                         <span className="text-10 text-secondary block truncate">{key}</span>
                         <span className="font-mono font-semibold text-strong">{val}</span>
@@ -513,7 +525,10 @@ export function AnchoredInstructionStudio() {
                       </div>
                       <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
+                        <p
+                          role="alert"
+                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                        >
                           {imp.warningMessage}
                         </p>
                       )}
@@ -547,7 +562,7 @@ export function AnchoredInstructionStudio() {
                     value={finalDecision}
                     onChange={(e) => setFinalDecision(e.target.value)}
                     placeholder={t('s4m.anchored.23')}
-                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   />
 
                   <label className="text-xs font-medium text-strong block pt-1">
@@ -558,7 +573,7 @@ export function AnchoredInstructionStudio() {
                     value={justification}
                     onChange={(e) => setJustification(e.target.value)}
                     placeholder={t('s4m.anchored.24')}
-                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                    className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   />
                 </div>
 
@@ -601,7 +616,7 @@ export function AnchoredInstructionStudio() {
                       {generatedDeck.cards.map((card, idx) => (
                         <div
                           key={card.id}
-                          className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1.5"
+                          className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs space-y-1.5"
                         >
                           <div className="flex items-center justify-between">
                             <Badge tone="neutral">Card {idx + 1}</Badge>

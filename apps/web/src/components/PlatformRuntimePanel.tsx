@@ -116,7 +116,7 @@ export function PlatformRuntimePanel() {
         <button
           type="button"
           onClick={() => void query.refetch()}
-          className="inline-flex items-center gap-2 rounded-lg border border-(--ac-soft) px-3 py-2 text-sm hover:bg-(--ac-soft)"
+          className="inline-flex items-center gap-2 rounded-lg border border-(--ac-soft) px-3 py-2 text-sm hover:bg-(--ac-soft) [@media(pointer:coarse)]:min-h-11"
         >
           <RefreshCw aria-hidden className="size-4" />
           Refresh
@@ -286,7 +286,7 @@ export function PlatformRuntimePanel() {
               Showing {shownEntries.length} of {entries.length} routes
               {entries.length > shownEntries.length
                 ? '; the full list is at '
-                : '; the full list is at '}
+                : ''}
               <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5">
                 /platform/manifest
               </code>

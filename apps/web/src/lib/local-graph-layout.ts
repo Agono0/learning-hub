@@ -174,10 +174,6 @@ export function storeLayout(key: string, points: Map<string, LayoutPoint>, now =
 }
 
 /** Test hook: drops every cached layout. */
-export function clearLayoutCache(): void {
-  cache.clear()
-}
-
 export interface LayoutRequest {
   cacheKey: string
   workspaceId: string

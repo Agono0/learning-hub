@@ -19,7 +19,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { sellerBlock } from '@learning-hub/core/billing/seller-identity'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,7 +86,7 @@ export function BillingSettings() {
   const [sellerBusy, setSellerBusy] = useState(false)
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   const load = useCallback(async () => {
@@ -134,8 +135,10 @@ export function BillingSettings() {
         )
         setNotice(t('billing.settings.saved'))
         await load()
-      } catch {
-        setError(t('billing.settings.invalid'))
+      } catch (err) {
+        // Only a refused value is "invalid"; a server or network failure is not the user's mistake.
+        const refused = err instanceof HubApiError && (err.status === 400 || err.status === 422)
+        setError(t(refused ? 'billing.settings.invalid' : 'billing.settings.failed'))
       } finally {
         setBusy(false)
       }
@@ -176,6 +179,15 @@ export function BillingSettings() {
         <PageHeader title={t('billing.settings.title')} subtitle={t('billing.settings.subtitle')} />
         <Skeleton className="h-32 w-full" />
         <p className="text-sm text-neutral-500">{t('billing.settings.loading')}</p>
+      </div>
+    )
+  }
+
+  if (!workspaceId) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title={t('billing.settings.title')} subtitle={t('billing.settings.subtitle')} />
+        <Callout tone="neutral">{t('billing.settings.workspace.missing')}</Callout>
       </div>
     )
   }

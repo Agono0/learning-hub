@@ -130,10 +130,14 @@ function narrowSubscription(value: unknown): CalendarSubscription | null {
   if (value.lastImportedAt !== undefined) {
     lastImportedAt = typeof value.lastImportedAt === 'string' ? value.lastImportedAt : null
   }
-  if (kind === null || color === null || visible === null || lastImportedAt === null) return null
+  if (kind === null || color === null || visible === null) return null
 
+  // `lastImportedAt` is informational: it says when the feed last answered, not whether the row is
+  // usable. A stored null or a value of the wrong type therefore means "no last import" and the
+  // row is kept - it used to reject the row, so a subscription written with a null disappeared from
+  // the list and the reader saw no feed where they had one, with nothing telling them why.
   const subscription: CalendarSubscription = { id, name, url, kind, color, visible }
-  if (lastImportedAt !== undefined) subscription.lastImportedAt = lastImportedAt
+  if (typeof lastImportedAt === 'string') subscription.lastImportedAt = lastImportedAt
   return subscription
 }
 

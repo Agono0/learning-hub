@@ -15,11 +15,13 @@
  * session feature, not here.
  */
 
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { formatAppPercent } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** One registry number rendered as a slider with a percent/x readout. */
 function NumberRow({
@@ -86,14 +88,19 @@ function EnumRow({ id, t }: { id: string; t: (k: string) => string }) {
   )
 }
 
-const percent = (v: number) => `${Math.round(v * 100)}%`
+const percent = (v: number) => `${formatAppPercent(v)}`
 const speed = (v: number) => `${v.toFixed(2).replace(/0$/, '')}x`
 
 export function PlaybackSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <section id="settings-audio" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-audio"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.audio')} />
       <NumberRow id="audio.playback-speed" format={speed} step={0.25} t={t} />
       <EnumRow id="audio.autoplay-cards" t={t} />
@@ -102,6 +109,6 @@ export function PlaybackSection() {
       <NumberRow id="vlm.speech-volume" format={percent} step={0.05} t={t} />
       <NumberRow id="vlm.ui-sounds-volume" format={percent} step={0.05} t={t} />
       <NumberRow id="vlm.safety-ceiling" format={percent} step={0.05} t={t} />
-    </section>
+    </GlassPanel>
   )
 }

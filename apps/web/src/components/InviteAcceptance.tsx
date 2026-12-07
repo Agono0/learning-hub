@@ -13,7 +13,8 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5d-invites'
+import '@/ui/lane-catalogs/subsets/src-components--s6e-workspace-rules'
 
 interface LinkView {
   state: 'acceptable' | 'expired' | 'revoked' | 'accepted'
@@ -55,7 +56,6 @@ export function InviteAcceptance({ token }: { token: string }) {
       await apiSend('/api/invites/accept', 'POST', {
         token,
         signedInEmail: null,
-        acceptedBy: 'self',
         acceptTerms: agreed,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       })
@@ -104,7 +104,7 @@ export function InviteAcceptance({ token }: { token: string }) {
               <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-sm" dir="auto">
                 {terms.text}
               </pre>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={agreed}

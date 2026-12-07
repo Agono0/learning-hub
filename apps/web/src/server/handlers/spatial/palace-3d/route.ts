@@ -10,13 +10,14 @@
  * POST → save a scene (404 when the palace does not exist).
  */
 import { z } from 'zod'
-import { generateArchetypeLoci, palace3dSceneSchema } from '@learning-hub/core'
+import { generateArchetypeLoci } from '@learning-hub/core/spatial'
+import { palace3dSceneSchema } from '@learning-hub/core/spatial/types'
 import {
   getPalace3dScene,
   getPalaceForScene,
   listPalaceLociSources,
   upsertPalace3dScene,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/palace3d'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -36,7 +37,7 @@ const sceneQuerySchema = z.object({
 const DEFAULT_CAMERA = { x: 0, y: 1.6, z: 5, pitch: 0, yaw: 0 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { palaceId, archetype } = readQuery(req, sceneQuerySchema)
   const palace = getPalaceForScene(palaceId)
   if (!palace) throw new ApiError(404, 'palace not found')
@@ -58,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, palace3dSceneSchema)
   if (!getPalaceForScene(body.palaceId)) throw new ApiError(404, 'palace not found')
 

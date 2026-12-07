@@ -37,6 +37,7 @@ import { Button, Callout, TextField, useToast } from '@/ui'
 import { WIDGET_SIZE, readDraft, writeDraft, type WidgetMeta } from '@/lib/dashboard-layout'
 import '../dashboard-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const ROW_PX = 24
@@ -283,10 +284,10 @@ export function DashboardCustomizer({
 
   return (
     <div ref={rootRef} className="space-y-4">
-      <div
-        className="panel flex flex-wrap items-center gap-2"
-        role="toolbar"
-        aria-label={t('designer.layout.toolbar')}
+      <GlassPanel
+        role="toolbar" aria-label={t('designer.layout.toolbar')}
+        radius={18}
+        className="p-4 flex flex-wrap items-center gap-2"
       >
         <Button
           variant="secondary"
@@ -318,7 +319,7 @@ export function DashboardCustomizer({
         <Button loading={saving} disabled={!isDirty(session)} onClick={() => void save()}>
           {t('designer.layout.save')}
         </Button>
-      </div>
+      </GlassPanel>
 
       {draft && (
         <Callout tone="neutral" title={t('designer.layout.draft.title')}>
@@ -447,9 +448,11 @@ export function DashboardCustomizer({
           })}
         </div>
 
-        <aside
-          className="panel order-first space-y-3 lg:order-none"
+        <GlassPanel
+          as="aside"
           aria-label={t('designer.layout.catalog')}
+          radius={18}
+          className="p-4 order-first space-y-3 lg:order-none"
         >
           <button
             type="button"
@@ -497,7 +500,7 @@ export function DashboardCustomizer({
               </ul>
             )}
           </div>
-        </aside>
+        </GlassPanel>
       </div>
     </div>
   )

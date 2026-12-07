@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -13,7 +13,11 @@ import {
   Sparkles,
   Split,
 } from 'lucide-react'
-import type { ConfusionPair, TopicDecayForecast, LeechDecomposition } from '@learning-hub/core'
+import {
+  type ConfusionPair,
+  type TopicDecayForecast,
+  type LeechDecomposition,
+} from '@learning-hub/core/weakness'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   Button,
@@ -34,6 +38,8 @@ import { staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface, MotionItem } from '@/motion'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface WeaknessV2Data {
@@ -95,6 +101,11 @@ export default function WeaknessRadarPage() {
     explanation: string
     cardId?: number
   } | null>(null)
+  // The studio overlay is a dialog, so it is named by the studio's own heading, trapped, and it
+  // closes on Escape; the overlay hook keeps the page behind it out of reach of a screen reader.
+  const dualCodingTitleId = useId()
+  const dualCodingOverlayRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(dualCodingOverlayRef, dualCodingTarget !== null)
 
   const { data, isLoading, isError, refetch } = useQuery<WeaknessV2Data>({
     queryKey: ['curriculum', 'skills', 'weakness-v2'],
@@ -164,7 +175,14 @@ export default function WeaknessRadarPage() {
     )
   }
 
-  const { confusionPairs, topicForecasts, leechDecompositions } = data
+  // Each tab reads one of these lists and the counts above read all three. A body that carries the
+  // key without a list passes the "loaded" check and throws on the first count, so each list is
+  // taken behind an array check.
+  const confusionPairs = Array.isArray(data.confusionPairs) ? data.confusionPairs : []
+  const topicForecasts = Array.isArray(data.topicForecasts) ? data.topicForecasts : []
+  const leechDecompositions = Array.isArray(data.leechDecompositions)
+    ? data.leechDecompositions
+    : []
 
   return (
     // Entrance choreography: header and section controls rise + fade in on the
@@ -439,7 +457,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition h-6 [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.ladderTitle')}
                           >
                             <Sparkles className="h-3 w-3 inline me-1" />
@@ -454,7 +472,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition h-6 [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.dualCodeTitle')}
                           >
                             <Layers className="h-3 w-3 inline me-1" />
@@ -530,16 +548,26 @@ export default function WeaknessRadarPage() {
       )}
 
       {dualCodingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div
+          ref={dualCodingOverlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dualCodingTitleId}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <FocusTrap
+            onEscape={() => setDualCodingTarget(null)}
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+          >
             <DualCodingCanvasStudio
               isOpen={true}
               onClose={() => setDualCodingTarget(null)}
               initialConcept={dualCodingTarget.concept}
               initialVerbalText={dualCodingTarget.explanation}
               cardId={dualCodingTarget.cardId}
+              headingId={dualCodingTitleId}
             />
-          </div>
+          </FocusTrap>
         </div>
       )}
     </div>

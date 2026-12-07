@@ -215,8 +215,8 @@ export function ProgressPanel({ className }: { className?: string }) {
           <>
             <span className="text-sm" role="status" aria-live="polite">
               {t('l6d.progress.counted', {
-                minutes: String(Math.floor(counted / 60)),
-                seconds: String(counted % 60),
+                minutes: Math.floor(counted / 60),
+                seconds: counted % 60,
               })}
             </span>
             <Button onClick={() => stop(false)}>{t('l6d.progress.stop')}</Button>
@@ -232,9 +232,7 @@ export function ProgressPanel({ className }: { className?: string }) {
       ) : (
         <div className="space-y-2" data-testid="progress-weeks">
           <table className="w-full text-xs">
-            <caption className="sr-only">
-              {t('l6.stats.weeks', { weeks: String(STATS_WEEKS) })}
-            </caption>
+            <caption className="sr-only">{t('l6.stats.weeks', { weeks: STATS_WEEKS })}</caption>
             <thead>
               <tr className="text-start text-tertiary">
                 <th scope="col" className="text-start font-medium">
@@ -308,8 +306,8 @@ export function ProgressPanel({ className }: { className?: string }) {
           <div className="space-y-1" data-testid="goal-progress">
             <p className="text-sm">
               {t(progress.messageKey, {
-                done: String(progress.done),
-                target: String(progress.target),
+                done: progress.done,
+                target: progress.target,
                 remaining: String(progress.remaining),
               })}
             </p>
@@ -325,8 +323,8 @@ export function ProgressPanel({ className }: { className?: string }) {
             </div>
             <p className="text-xs text-tertiary">
               {t('l6d.progress.thisWeek', {
-                done: String(progress.done),
-                target: String(progress.target),
+                done: progress.done,
+                target: progress.target,
               })}
             </p>
           </div>

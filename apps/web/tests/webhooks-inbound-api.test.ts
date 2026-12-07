@@ -25,6 +25,8 @@ const json = (body: unknown) => ({
   body: JSON.stringify(body),
 })
 
+import { INBOUND_RATE } from '@learning-hub/core/webhooks/inbound'
+
 type Store = typeof import('@learning-hub/db')
 type Core = typeof import('@learning-hub/core/webhooks/sign')
 type Handlers = {
@@ -270,5 +272,55 @@ describe('the test call button', () => {
       (e) => (e.data as { payload?: { test?: boolean } }).payload?.test === true,
     )
     expect(marked.length).toBeGreaterThan(0)
+  })
+
+  it('answers with the delivery counts, so a failed delivery is not the same answer as a good one', async () => {
+    // The button's whole job is to say whether the delivery happened. `publishEvent` returns
+    // `delivered`, `failed` and `disabled` (packages/db/src/webhook-delivery.ts:118) and the route
+    // used to answer `{ ok, eventId }` only, so a failed delivery and a reached endpoint looked
+    // identical (#5049).
+    const { endpoint } = await createEndpoint('path')
+    const res = await H.testCall.POST(
+      owner(url(`/api/webhooks/inbound/${endpoint.id}/test`), {
+        method: 'POST',
+        ...json({ workspaceId: WS }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      ok: boolean
+      eventId: string
+      delivered: number
+      failed: number
+      disabled: string[]
+    }
+    expect(body.ok).toBe(true)
+    expect(typeof body.delivered).toBe('number')
+    expect(typeof body.failed).toBe('number')
+    expect(Array.isArray(body.disabled)).toBe(true)
+  })
+})
+
+describe('the flood control counts the caller, not the token the caller chose', () => {
+  it('two path tokens from one client share one window when the install knows the client', async () => {
+    // The path token is the caller's own string, so a key made of it is a key the caller can rotate.
+    // Where the install sits behind a trusted proxy the window is counted per client address
+    // instead, so rotating the token no longer buys a fresh allowance.
+    const previous = process.env.LH_TRUSTED_PROXIES
+    process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
+    try {
+      const oneClient = { headers: { 'x-forwarded-for': '203.0.113.9' } }
+      for (let i = 0; i < INBOUND_RATE.perTokenPerMinute; i += 1) {
+        expect((await callHook('rotating-token-one', oneClient)).status).toBe(404)
+      }
+      // A different token, same client: the allowance is spent, because the key is the client.
+      expect((await callHook('rotating-token-two', oneClient)).status).toBe(429)
+      // A different client is untouched, because the key is not the process.
+      const otherClient = { headers: { 'x-forwarded-for': '198.51.100.7' } }
+      expect((await callHook('rotating-token-two', otherClient)).status).toBe(404)
+    } finally {
+      if (previous === undefined) delete process.env.LH_TRUSTED_PROXIES
+      else process.env.LH_TRUSTED_PROXIES = previous
+    }
   })
 })

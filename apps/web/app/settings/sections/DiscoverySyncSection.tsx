@@ -25,19 +25,24 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   SETTINGS_REGISTRY,
+  settingDescription,
+  type SettingDef,
+} from '@learning-hub/core/settings/registry'
+import {
   chooseSessionBudgetBytes,
   checkInstanceName,
-  formatNumber,
-  parseWholeNumber,
   resolveDiscoverySettings,
   type BudgetNotice,
-  type SettingDef,
-} from '@learning-hub/core'
+} from '@learning-hub/core/local-sync/settings'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { currentNumerals } from '@/lib/format'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -82,7 +87,7 @@ function InstanceNameRow({ t }: { t: T }) {
         {t(def.labelKey)}
       </label>
       <p className="text-sm text-tertiary" id="discovery.instance-name-d">
-        {t(def.descriptionKey)}
+        {settingDescription(def, t)}
       </p>
       <input
         id="discovery.instance-name"
@@ -130,7 +135,9 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
   const minMb = toMb(def.min ?? 0)
   const maxMb = toMb(def.max ?? 0)
-  const fmt = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 1 })
+  // The fourth argument is the numerals preference; without it formatNumber resolves to Latin.
+  const fmt = (n: number) =>
+    formatNumber(n, locale, { maximumFractionDigits: 1 }, currentNumerals())
   const readout =
     bytes >= 1024 * MB
       ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt(bytes / (1024 * MB)) })
@@ -169,7 +176,7 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
         <span className="text-sm tabular-nums text-tertiary">{readout}</span>
       </div>
       <p className="text-sm text-tertiary" id="sync.session-budget-bytes-d">
-        {t(def.descriptionKey)}
+        {settingDescription(def, t)}
       </p>
       <div className="flex items-center gap-2">
         <input
@@ -226,7 +233,12 @@ export function DiscoverySyncSection() {
   const scanLocked = effective.lockedToggles.includes('background-scan')
 
   return (
-    <section id="settings-discovery-sync" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-discovery-sync"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-5 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.discoverySync')} />
 
       <div className="space-y-1 rounded-[16px] border border-line px-3 py-2">
@@ -334,6 +346,6 @@ export function DiscoverySyncSection() {
           {t('devices.title')}
         </Link>
       </p>
-    </section>
+    </GlassPanel>
   )
 }

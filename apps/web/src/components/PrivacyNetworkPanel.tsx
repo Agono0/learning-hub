@@ -7,13 +7,14 @@
  * stops the call itself and not only the button that offers it.
  */
 import { useEffect } from 'react'
-import { NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core'
+import { NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core/permissions/network-inventory'
 import { Badge, ScrollFade, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
 import { AudienceNote } from '@/components/settings/AudienceNote'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import '@/ui/lane-catalogs/subsets/src-components--s39-settings-states'
 
 export function PrivacyNetworkPanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)

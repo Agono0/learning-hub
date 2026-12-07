@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SynthesisView, type SynthesisRow } from '../src/components/pages/SynthesisPanel'
+import { copy } from './support/copy'
 
 const row: SynthesisRow = {
   from: { id: 'p1', title: 'Garden' },
@@ -39,7 +40,7 @@ describe('synthesis panel', () => {
   })
 
   it('counts the pairs the list is showing', () => {
-    expect(render({ total: 7 })).toContain('7 pairs share neighbours without linking')
+    expect(render({ total: 7 })).toContain(copy('synthesis.count', { count: 7 }))
   })
 
   it('says so when there is no pair', () => {

@@ -5,6 +5,7 @@
  * POST starts, ends or logs a session, and adds or archives a goal.
  * Cards, schedules and reviews are never changed here.
  */
+import { utcOffsetQueryValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -20,19 +21,19 @@ import {
   logContextSession,
   runContextAuditDb,
   startContextSession,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/context-variability'
 
 const noise = z.enum(['quiet', 'moderate', 'loud'])
 
 const querySchema = z.object({
   windowDays: z.coerce.number().int().min(7).max(365).default(60),
   /** Minutes east of UTC. Default: the server's offset. */
-  tz: z.coerce.number().int().min(-720).max(840).optional(),
+  tz: utcOffsetQueryValueSchema.optional(),
 })
 
 /** GET /api/context-variability?windowDays&tz */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const run = runContextAuditDb({ windowDays: q.windowDays, tzOffsetMinutes: q.tz })
   return Response.json({
@@ -84,7 +85,7 @@ function guard<T>(fn: () => T): T {
 
 /** POST /api/context-variability { action: start | end | log | goal-add | goal-archive }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'start': {

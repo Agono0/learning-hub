@@ -12,8 +12,8 @@
  * No analytics event is emitted with note text (AMB-2606).
  */
 import { z } from 'zod'
-import { NOTE_MAX_CHARS } from '@learning-hub/core'
-import { createSessionNote, listSessionNotes } from '@learning-hub/db'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
+import { createSessionNote, listSessionNotes } from '@learning-hub/db/repos/session-notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -30,7 +30,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = Number(url.searchParams.get('limit') ?? 200)
   const notes = listSessionNotes({
@@ -42,7 +42,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   const note = createSessionNote(body)
   if (!note) return new Response(null, { status: 204 })

@@ -6,13 +6,14 @@
  *     so a file that shrank cannot leave the reader past its end. One row per reader per document, so a
  *     save replaces the last one and a reload always lands on the same place.
  *
- * Owner-only: requirePrincipal is the first line of every method and the reader is the verified actor,
- * never a caller-supplied id.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace. The reader is the verified actor, never a caller-supplied id.
  */
 import { z } from 'zod'
-import { readingStateRepo } from '@learning-hub/db'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 const putSchema = z.object({
@@ -32,18 +33,22 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
-  const position = readingStateRepo.getPosition(documentIdOf(documentId), principal.actorId)
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.read')
+  const position = readingStateRepo.getPosition(id, principal.actorId)
   return Response.json({ position }, { headers: noStore })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.edit')
   const body = await readJson(req, putSchema)
   const position = readingStateRepo.savePosition({
-    documentId: documentIdOf(documentId),
+    documentId: id,
     actorId: principal.actorId,
     page: body.page,
     fraction: body.fraction ?? 0,

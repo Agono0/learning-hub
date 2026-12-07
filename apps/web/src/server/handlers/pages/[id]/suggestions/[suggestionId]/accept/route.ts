@@ -9,8 +9,8 @@ import {
   decidePageSuggestion,
   listPageSuggestions,
   markPageSuggestionsStale,
-  updateStoredPage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-suggestions'
+import { updateStoredPage } from '@learning-hub/db/repos/pages'
 import { acceptSuggestion, type Suggestion } from '@learning-hub/core/comments/suggestions'
 import { applyProposal } from '@learning-hub/core/collaboration/suggesting'
 import { readJson, withRoute } from '@/lib/api'

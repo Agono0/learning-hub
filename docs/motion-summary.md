@@ -52,7 +52,6 @@ line a reviewer can check the decision against.
 
 ```tsx
 import { MotionSurface, MotionItem } from '@/motion'
-
 ;<MotionSurface id="decks.list" as="section" className="grid gap-3">
   {decks.map((deck, i) => (
     <MotionItem key={deck.id} index={i}>
@@ -154,14 +153,17 @@ the root route is the dashboard.
 ## 6. The guard
 
 ```bash
-npm run check:motion              # advisory report, always exits 0
-npm run check:motion -- --strict  # the same report, exits 1 on findings
+npm run check:motion                          # the gate: exits 1 on a finding outside the baseline
+node scripts/check-motion-adoption.mjs        # the same report, exits 0 (a look, not a gate)
 ```
 
 It flags a direct `framer-motion`/`gsap`/`@gsap/react`/`lenis` import outside the system, a
 static import of `@/motion/story`, any `transition-all`, and a `.tsx` file the branch **adds**
-that never touches `@/motion`. Current state: **0 findings outside the 6-file baseline**, and
-the baseline may only shrink. A new surface registers; it is never added to the baseline.
+that never touches `@/motion`. Current state: **2 findings the baseline does not cover**
+(`reactbits/SplitText/SplitText.tsx` imports motion directly, `reading/PenSettingsSheet.tsx` uses
+`transition-all`) and 6 baseline entries the tree no longer has, so the gate is red until those are
+fixed and dropped. The baseline may only shrink: a new surface registers, it is never added, and an
+entry the tree no longer has fails the gate the same way a new finding does.
 
 Blocking tests that ship with the system:
 
@@ -188,6 +190,39 @@ Run here, in the sandbox, on the branch:
 - A verification script that executes the same assertions as the four motion test files (token
   parity against `globals.css`, registry honesty, `implementedIn` paths, 253-route coverage in
   both directions, the reduced-motion CSS split, the ambient pause rule): **all checks passed**.
+### The four entrance routes that had no browser evidence (2026-12-07)
+
+`/search/result`, `/reading/book/:id`, `/bookmarks` and `/exam-sim/packs` were the last registered
+`entrance` surfaces with nothing proving their entrance runs. Each now has a browser proof, run
+with the repo's own harness:
+
+```bash
+node scripts/app-css.mjs
+node scripts/browser-render.mjs apps/web/tests/browser/motion-entrances/{bookmarks,exam-sim-packs,search-result,reading-book}.mjs
+```
+
+`apps/web/tests/browser/motion-entrance-proof.mjs` is the shared body; the entries mount the real
+page component inside `Providers` with the app's compiled Tailwind and a fixture at the transport
+seam. Per route it asserts, from a per-frame record taken inside the page: the surface is hidden
+(or caught part-way) and then settles at opacity 1 with no transform; every frame's transform is a
+pure translate of at most `travel.revealMax`; no frame carries a scale or a blur; the surface's
+origin, width and the document's horizontal scroll do not change during the entrance and the
+browser records no `layout-shift` entry in that window; and under `prefers-reduced-motion: reduce`
+the surface is at its final state in the first sampled frame with no animation of its own. 16 steps,
+all passing.
+
+What it does not prove: that a served build routes to these components (the route files are the
+real ones and the ids are registered, but nothing is served here), and spacing, because the
+stylesheet is the app's Tailwind compiled here. Screenshots are of the settled screen; the entrance
+itself is in the frame record, since the harness shoots after the page stops moving.
+
+**Found while taking them, not fixed here:** the first painted frame of every entrance is the
+settled state, then the surface hides and animates. `MotionSurface` renders `initial={false}` for
+SSR safety and hides from a layout effect once `useMotionCapability` upgrades off `off` in a
+`useEffect`, which is after the first paint, so an entrance hides content that was already visible
+for one frame. It affects every `entrance` surface, not these four, and it wants a decision at the
+primitive rather than a fix per route.
+
 - `tsc` and `vitest` could not run in this sandbox: the repo requires Node >= 24 while the box
   ships 22, and vitest 5 exits with `Bus error` under both Node 22 and a downloaded Node 24
   (esbuild and `tsx` work fine once Node 24 is on `PATH`). Typecheck and the unit suite are

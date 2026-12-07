@@ -6,14 +6,14 @@
  *
  * Access: requirePrincipal is the first call.
  */
-import { listFeedTokens, revokeFeedToken } from '@learning-hub/db'
+import { listFeedTokens, revokeFeedToken } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 type Context = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const feed = revokeFeedToken(id)
   if (!feed) throw new ApiError(404, 'No such feed address', undefined, 'feed_not_found')

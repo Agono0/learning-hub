@@ -7,10 +7,12 @@
  *        device are refused, and synced content is left untouched (DISC-035 rules 1 and 3).
  */
 import { z } from 'zod'
-import { SYNC_MODES, peerLabel, sortPeersForDisplay } from '@learning-hub/core'
-import { syncSessionsRepo, trustedPeersRepo } from '@learning-hub/db'
+import { SYNC_MODES } from '@learning-hub/core/local-sync/settings'
+import { peerLabel, sortPeersForDisplay } from '@learning-hub/core/local-sync/trust'
+import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 const renameSchema = z.object({
   pairId: z.string().min(1).max(64),
@@ -52,12 +54,12 @@ function present(peers: ReturnType<typeof trustedPeersRepo.listTrustedPeers>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, peers: present(trustedPeersRepo.listTrustedPeers()) })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, renameSchema)
   if (body.syncMode !== undefined) {
     // LSYN-026: the mode is stored per pair and decides whether a session starts on its own.
@@ -72,7 +74,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.delete' })
   const pairId = new URL(req.url).searchParams.get('pairId')
   if (!pairId) throw new ApiError(400, 'pairId is required')
   const revoked = trustedPeersRepo.revokeTrustedPeer(pairId)

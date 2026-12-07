@@ -23,7 +23,9 @@ import {
   type ScanAction,
 } from '@/lib/file-quarantine-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { useConfirm } from '@/components/ui/use-confirm'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string
@@ -34,6 +36,7 @@ interface WorkspaceRow {
 export function FileQuarantineStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
@@ -107,6 +110,15 @@ export function FileQuarantineStudio() {
   }
 
   const applyResult = async (scan: FileScan, state: ScanAction) => {
+    // Applying a verdict is the one act here that changes what a file is allowed to be, and the
+    // screen has no undo, so it asks first and names both the file and the verdict.
+    const ok = await ask({
+      title: t('quarantine.verdict.confirmTitle', { id: scan.fileId }),
+      description: t('quarantine.verdict.confirmBody', { state: t(`quarantine.action.${state}`) }),
+      confirmLabel: t('quarantine.verdict.confirmAction'),
+      destructive: true,
+    })
+    if (!ok) return
     setBusy(scan.fileId)
     setActionError(null)
     try {
@@ -143,7 +155,7 @@ export function FileQuarantineStudio() {
         </Callout>
       ) : null}
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('quarantine.pick.workspace')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('quarantine.pick.workspace')}>
         <label className="max-w-sm space-y-1">
           <span className="label block">{t('quarantine.pick.workspace')}</span>
           <select
@@ -173,7 +185,7 @@ export function FileQuarantineStudio() {
         {queued && (
           <p className="mt-2 text-xs text-faint">{t('quarantine.queue.done', { id: queued })}</p>
         )}
-      </section>
+      </GlassPanel>
 
       {counts.stuck > 0 && (
         <Callout tone="warning" title={t('quarantine.stuck.title')}>
@@ -210,7 +222,7 @@ export function FileQuarantineStudio() {
         ) : (
           <ul className="space-y-2">
             {held.map((scan) => (
-              <li key={scan.fileId} className="glass rounded-2xl p-3 sm:p-4">
+              <GlassPanel as="li" key={scan.fileId} radius={16} className="p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="truncate font-mono text-sm">{scan.fileId}</span>
                   <Badge tone={scan.state === 'pending' ? 'neutral' : 'warning'}>
@@ -257,13 +269,14 @@ export function FileQuarantineStudio() {
                     </Button>
                   </div>
                 )}
-              </li>
+              </GlassPanel>
             ))}
           </ul>
         )}
       </section>
 
       <p className="text-xs text-faint">{t('quarantine.scope.note')}</p>
+      {confirmDialog}
     </div>
   )
 }

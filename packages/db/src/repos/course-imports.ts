@@ -75,7 +75,7 @@ export function importCourseBundle(
 ): { report: CurriculumImportReport; importId: number } {
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
-    const report = importCurriculum(course, handle)
+    const report = importCurriculum({ workspaceId: null }, course, handle)
     const row = recordCourseImport(
       {
         ...run,

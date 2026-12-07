@@ -11,20 +11,14 @@
  * never a fabricated "granted".
  */
 import { isTauri } from '@/lib/transport'
+import { PERMISSION_CATALOG, PERMISSION_IDS, emptySnapshot, claimManualPermission, type PermissionDecision, type PermissionId, type PermissionPromptPrefs, type PermissionPromptDecision, type PermissionSnapshot, type PermissionStatus } from '@learning-hub/core/permissions'
 import {
-  PERMISSION_CATALOG,
-  PERMISSION_IDS,
-  emptySnapshot,
+  emptyPermissionPrefs,
   parsePermissionPrefs,
   withDecision,
-  claimManualPermission,
-  type PermissionDecision,
-  type PermissionId,
-  type PermissionPromptPrefs,
-  type PermissionPromptDecision,
-  type PermissionSnapshot,
-  type PermissionStatus,
-} from '@learning-hub/core/permissions'
+} from '@learning-hub/core/permissions/permissions.schema'
+
+
 
 /** localStorage key for the device-local ask preferences (never synced). */
 const PREFS_STORAGE_KEY = 'lh-permission-prefs'
@@ -188,7 +182,7 @@ export async function deliverLocalNotification(
     try {
       new Notification(title, {
         body,
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
         tag: opts?.tag,
         requireInteraction: opts?.requireInteraction,
       })
@@ -227,7 +221,7 @@ export async function sendTestNotification(): Promise<boolean> {
     try {
       const notif = new Notification('Learning HUB — notifications work', {
         body: 'This is how review reminders and timer alerts will reach you.',
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
       })
       notif.onclick = () => window.focus()
       return true
@@ -244,11 +238,14 @@ export async function sendTestNotification(): Promise<boolean> {
 
 /** Read the stored ask preferences; corrupt storage degrades to defaults. */
 export function getPermissionPrefs(): PermissionPromptPrefs {
-  if (typeof window === 'undefined') return { decisions: {}, lastAskedAt: {} }
+  // Every path returns the same shape, `claims` included: a caller reads `prefs.claims[id]`, and
+  // the two fallbacks used to omit it, so a corrupt store answered with a different object than a
+  // good one (issue #5682).
+  if (typeof window === 'undefined') return emptyPermissionPrefs()
   try {
     return parsePermissionPrefs(JSON.parse(window.localStorage.getItem(PREFS_STORAGE_KEY) ?? '{}'))
   } catch {
-    return { decisions: {}, lastAskedAt: {} }
+    return emptyPermissionPrefs()
   }
 }
 
@@ -287,7 +284,7 @@ export function recordManualClaim(id: PermissionId, at: string = new Date().toIS
  * ('never' → ask again, with a fresh throttle).
  */
 export function resetPermissionPrefs(): PermissionPromptPrefs {
-  const fresh: PermissionPromptPrefs = { decisions: {}, lastAskedAt: {} }
+  const fresh: PermissionPromptPrefs = emptyPermissionPrefs()
   savePermissionPrefs(fresh)
   return fresh
 }

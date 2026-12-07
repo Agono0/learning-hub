@@ -22,7 +22,8 @@ import {
 import { Button, Panel } from '@/ui'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--s6an-placement'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -184,7 +185,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
       {status === 'loading' ? (
         <p className="text-sm text-tertiary">{t.t('l9.outline.loading')}</p>
       ) : status === 'error' || !data ? (
-        <p className="text-sm text-danger" data-testid="outline-error">
+        <p role="alert" className="text-sm text-danger" data-testid="outline-error">
           {t.t('l9.outline.error')}
         </p>
       ) : data.outline.lessonCount === 0 ? (
@@ -198,7 +199,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
               modules: String(data.outline.moduleCount),
               lessons: String(data.outline.lessonCount),
               cards: String(data.outline.cardCount),
-              minutes: String(data.outline.estMinutes),
+              minutes: data.outline.estMinutes,
             })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -249,7 +250,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
             ) : null}
             <p className="text-xs text-tertiary" data-testid="outline-progress-remaining">
               {t.t('l9.outline.progress.remaining', {
-                minutes: String(data.progress.remainingMinutes),
+                minutes: data.progress.remainingMinutes,
               })}
             </p>
             <p className="text-xs text-tertiary" data-testid="outline-stats">
@@ -318,12 +319,12 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   <p className="text-sm text-secondary" data-testid="outline-plan-summary">
                     {t.t('l9.outline.plan.summary', {
                       weeks: String(plan.weeks.length),
-                      minutes: String(plan.totalMinutes),
+                      minutes: plan.totalMinutes,
                     })}
                   </p>
                   {plan.shortfallMinutes > 0 ? (
                     <p className="text-sm text-warning" data-testid="outline-plan-short">
-                      {t.t('l9.outline.plan.short', { minutes: String(plan.shortfallMinutes) })}
+                      {t.t('l9.outline.plan.short', { minutes: plan.shortfallMinutes })}
                     </p>
                   ) : null}
                   <ol className="space-y-1">
@@ -331,7 +332,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                       <li key={week.week} className="text-sm text-secondary">
                         {t.t('l9.outline.plan.week', {
                           week: String(week.week),
-                          minutes: String(week.minutes),
+                          minutes: week.minutes,
                           lessons: week.lessons.map((l) => l.lessonTitle).join(', '),
                         })}
                       </li>
@@ -381,7 +382,9 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                 : t.t('l9.outline.preview.run')}
             </Button>
             {previewState === 'error' ? (
-              <p className="text-sm text-danger">{t.t('l9.outline.preview.error')}</p>
+              <p role="alert" className="text-sm text-danger">
+                {t.t('l9.outline.preview.error')}
+              </p>
             ) : null}
             {preview ? (
               <div className="space-y-1" data-testid="outline-preview-result">
@@ -466,7 +469,7 @@ export function OutlineListView({
       {needle ? (
         <p className="text-xs text-tertiary" data-testid="outline-search-count">
           {t.t('l9.outline.search.matches', {
-            shown: String(shown),
+            shown: shown,
             total: outline.lessonCount,
           })}
         </p>
@@ -485,7 +488,7 @@ export function OutlineListView({
                 >
                   {t.t('l9.outline.module.done', {
                     done: String(byModule.get(module.id)!.completed),
-                    total: String(byModule.get(module.id)!.lessons),
+                    total: byModule.get(module.id)!.lessons,
                   })}
                 </span>
               ) : null}
@@ -510,7 +513,7 @@ export function OutlineListView({
                       ? t.t('l9.outline.locked')
                       : t.t('l9.outline.lesson', {
                           cards: String(lesson.cardCount),
-                          minutes: String(lesson.estMinutes ?? 0),
+                          minutes: lesson.estMinutes ?? 0,
                         })}
                   </span>
                 </li>

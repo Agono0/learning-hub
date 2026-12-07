@@ -50,16 +50,16 @@ export type NonPromise<T> = T extends PromiseLike<unknown> ? never : T
  */
 export function withTransaction<T>(
   cb: (tx: Transaction) => NonPromise<T>,
-  database?: LearningHubDB,
+  /**
+   * The database to run on, defaulting to the process database. A transaction handle is accepted
+   * too, and nests as a savepoint inside the transaction it came from (#5674): the same call site
+   * then works whether it was handed the root handle or one already inside a transaction.
+   */
+  database?: LearningHubDB | Transaction,
 ): T {
-  const targetDb: LearningHubDB = database ?? getDb()
+  const targetDb = (database ?? getDb()) as LearningHubDB
   // The `as T` is sound by construction: `NonPromise<T>` is `T` for every
   // callable callback (async ones are `never` and cannot return at all), but
   // TS cannot see through the conditional type to satisfy drizzle's generic.
   return targetDb.transaction((tx) => cb(tx) as T, { behavior: 'immediate' })
 }
-
-/**
- * Alias for withTransaction.
- */
-export const writeTransaction = withTransaction

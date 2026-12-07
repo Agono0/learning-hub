@@ -1,6 +1,8 @@
 /** Split from schema.ts — // ─── AI, canvas, chat ─────────────────────────────────────────────────────── */
 
 import { sqliteTable as table, integer, real, text } from 'drizzle-orm/sqlite-core'
+import type { AIProvider } from '@learning-hub/core/types'
+import type { LearnerProfile } from '@learning-hub/core/learner-profile/index'
 
 // ─── AI, canvas, chat ───────────────────────────────────────────────────────
 

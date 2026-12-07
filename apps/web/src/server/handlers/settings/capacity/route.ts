@@ -11,8 +11,9 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { capacitySummary, normalizeCapacity } from '@learning-hub/core'
-import { db, userSettings } from '@learning-hub/db'
+import { capacitySummary, normalizeCapacity } from '@learning-hub/core/planner/capacity'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -42,14 +43,14 @@ function settingsRow() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.read' })
   const row = settingsRow()
   const capacity = { hours: row.studyHours, reviewCeiling: row.reviewCeiling }
   return Response.json({ ok: true, capacity, summary: capacitySummary(capacity) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, putSchema)
   const checked = normalizeCapacity(body)
   if (!checked.ok) {

@@ -21,6 +21,7 @@ import { Callout, PageHeader } from '@/ui'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 import './consistency-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 /** The screen's translate function (the translator's `t`, not the translator). */
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -235,10 +236,33 @@ export function ConsistencyView({
   locale?: string
 }) {
   const { t, dir } = useConsistencyCopy(locale)
+
+  // A report the server did not describe is not a report. Every block below reads `combined`,
+  // `reconciliation`, `recorded`, `window` and `sources` off it, so an unshaped body shows the same
+  // "nothing recorded yet" copy a report with no days shows, instead of throwing on the first row.
+  if (
+    !report.combined?.ledger?.days ||
+    !report.combined.ledger.standing ||
+    !report.recorded ||
+    !report.reconciliation ||
+    !report.window ||
+    !Array.isArray(report.sources)
+  ) {
+    return (
+      <div dir={dir} lang={locale ?? undefined} className="space-y-4">
+        <PageHeader
+          icon={<Flame className="h-6 w-6 text-indigo-400" />}
+          title={t('consistency.title')}
+          subtitle={t('consistency.subtitle')}
+        />
+        <p className="text-sm text-secondary">{t('consistency.standing.empty')}</p>
+      </div>
+    )
+  }
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
-  const fmt = (n: number) => formatNumber(n, locale ?? 'en')
+  const fmt = (n: number) => formatNumber(n, locale ?? 'en', undefined, currentNumerals())
 
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'

@@ -47,7 +47,8 @@ import { useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 // Type-only import for the `gsap.Context` annotation — erased at runtime, never executed.
 import type { gsap } from 'gsap'
-import { loadGsap } from './gsap'
+import { loadGsap, tokenEase } from './gsap'
+import { duration } from '@/motion/tokens'
 import { motionOK } from './motion'
 
 /** Tunables for `useGsapReveal`. All optional; defaults fit a calm card grid. */
@@ -118,8 +119,8 @@ export function useGsapReveal<T extends HTMLElement = HTMLDivElement>(
           gsap.from(targets, {
             opacity: 0,
             y,
-            duration: 0.5,
-            ease: 'power2.out',
+            duration: duration.slow / 1000,
+            ease: tokenEase('settle'),
             // Function-based stagger: child i starts after i * `stagger`
             // seconds, hard-capped at MAX_STAGGER_DELAY_S so the slowest child
             // still starts <300ms in (motion law: stagger totals <300ms).

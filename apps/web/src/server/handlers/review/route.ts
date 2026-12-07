@@ -18,32 +18,33 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import {
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cardEmbeddings,
-  cards,
-  courses,
-  decks,
-  executeReview,
-  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
-  courseTeaching,
-  teachingAdaptation,
-  userSettings,
   type DelayedFeedbackCorrection,
-  type ReviewPayload,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/delayed-feedback'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
+import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
+import { buildSession, interleaveBy } from '@learning-hub/core/review'
 import {
-  buildSession,
   checkHypercorrection,
-  dayKey,
-  interleaveBy,
   interleaveBySemanticDistance,
-  previewGrades,
-  type Grade,
-  type SessionMode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/cognitive-load'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type Grade } from '@learning-hub/core/types'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import type { SessionMode } from '@learning-hub/core/review'
 import {
   describeResolution,
   resolveTeachingConfig,
@@ -59,6 +60,7 @@ import {
   planReviewCap,
 } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
+import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
@@ -70,13 +72,10 @@ const reviewBodySchema = z.object({
   grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   confidence: z.union([z.literal(0), z.literal(1)]),
   timeMs: z.number().min(0).optional(),
-  today: z
-    .string()
-    .refine((v) => !Number.isNaN(Date.parse(v)), 'today must be an ISO date string')
-    .optional(),
-  // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
-  // `day` buckets into the user's local day (nothing else in this route changed)
-  tzOffset: z.number().int().min(-720).max(840).optional().default(0),
+  // The server decides when the review happened; the client only says where it is (#5653, #5654).
+  // `today` used to be accepted here: a far-future value froze the streak until 2099, minted a
+  // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
+  tzOffset: tzOffsetValueSchema.optional().default(0),
 })
 
 async function globalFsrsConfig(): Promise<{
@@ -99,7 +98,7 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -260,8 +259,14 @@ export const GET = withRoute(async (req: Request) => {
       .where(inArray(decks.id, capDeckIds))
     const capped = capRows.filter((d) => d.cap != null)
     if (capped.length > 0) {
-      const tzOffset = Number(url.searchParams.get('tzOffset') ?? 0)
-      const off = Number.isFinite(tzOffset) ? Math.max(-720, Math.min(840, tzOffset)) : 0
+      // The one offset window, the same one the body schema uses: the widest real zone is UTC+14,
+      // which `Date#getTimezoneOffset()` writes as -840. The clamp here used to be -720..840, the
+      // inverted window, so a Kiribati or Samoa client was pinned to UTC+12 and its "today" came
+      // out a day off (#3142).
+      const parsed = tzOffsetQueryValueSchema.safeParse(
+        url.searchParams.get('tzOffset') ?? TZ_OFFSET_DEFAULT,
+      )
+      const off = parsed.success ? parsed.data : TZ_OFFSET_DEFAULT
       const localNow = now.getTime() - off * 60_000
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
@@ -385,10 +390,14 @@ export const GET = withRoute(async (req: Request) => {
       const deckCfg = deckById.get(c.deckId)
       const retention = deckCfg?.desiredRetention ?? globalCfg.desiredRetention
       const weights = deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights
-      const previews = toPreviewRecord(await previewGrades(c, retention, { now, weights }))
+      const gradePreviews = await previewGrades(c, retention, { now, weights })
+      const previews = toPreviewRecord(gradePreviews)
+      // The same intervals as data, so a surface can format them in the reader's locale (#3222).
+      // The finished strings stay: they are the fallback until the surfaces all read the parts.
+      const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, blind: deckCfg?.delayedFeedback ?? false }
+      return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
     }),
   )
 
@@ -453,9 +462,11 @@ export const POST = withRoute(async (req: Request) => {
     grade: body.grade,
     confidence: body.confidence,
     timeMs: body.timeMs,
-    today: body.today,
+    // The offset is not only for the response `day` any more: the engine records it on the revlog
+    // row and buckets the streak by it, so the streak runs on the learner's calendar (#5654).
+    zoneOffsetMinutes: body.tzOffset,
   }
-  const now = body.today ? new Date(body.today) : new Date()
+  const now = new Date()
 
   // One atomic, collision-safe engine call: cards + revlog + XP + streak + Elo/BKT.
   // CardNotFoundError (→ 404 via withRoute) propagates if the card is missing.
@@ -467,12 +478,16 @@ export const POST = withRoute(async (req: Request) => {
     .from(decks)
     .where(eq(decks.id, result.card.deckId))
     .limit(1)
-  const nextPreviews = toPreviewRecord(
-    await previewGrades(result.card, deckCfg?.desiredRetention ?? globalCfg.desiredRetention, {
+  const nextGradePreviews = await previewGrades(
+    result.card,
+    deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
+    {
       now,
       weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-    }),
+    },
   )
+  const nextPreviews = toPreviewRecord(nextGradePreviews)
+  const nextIntervals = intervalRecord(nextGradePreviews)
 
   const cardContent =
     typeof result.card.content === 'object' && result.card.content
@@ -497,6 +512,7 @@ export const POST = withRoute(async (req: Request) => {
     preReview: result.preReview, // full pre-review snapshot for the client undo buffer
     revlogId: result.revlog.id,
     nextPreviews,
+    nextIntervals,
     due: result.card.due,
     intervalDays: result.card.scheduledDays,
     xp: result.xpEarned,

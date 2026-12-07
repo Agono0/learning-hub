@@ -4,9 +4,9 @@
  * type, never a response body or an action payload.
  */
 import { z } from 'zod'
-import { automationHealthRepo } from '@learning-hub/db'
+import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200).optional() })
 const postSchema = z.object({
@@ -16,6 +16,7 @@ const postSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { ownerId: claimed } = readQuery(req, getSchema)
   assertClaim(principal, claimed)
   const ownerId = principal.actorId
@@ -24,6 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const { id, ownerId: claimed } = await readJson(req, postSchema)
   assertClaim(principal, claimed)
   const ownerId = principal.actorId

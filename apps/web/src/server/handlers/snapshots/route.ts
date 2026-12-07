@@ -30,9 +30,9 @@ import {
   purgeExpiredCaptureSnapshots,
   readCaptureSnapshot,
   setCaptureSnapshotSetting,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/capture-snapshot'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z
   .object({
@@ -50,7 +50,12 @@ const bodySchema = z.discriminatedUnion('action', [
 function workspaceOf(req: Request) {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
-  return { principal, query, workspaceId: query.workspaceId ?? 'local' }
+  // The workspace id comes from the query, so it is the caller's claim and not the key's pin. A key
+  // pinned to one workspace would otherwise read and write another one's snapshot settings.
+  if (query.workspaceId) requireWorkspaceMember(principal, query.workspaceId)
+  // With no workspace named, a key answers for the workspace it was minted for and a session for the
+  // device's own ('local'). The pin is not a claim to prove, it is what the caller is.
+  return { principal, query, workspaceId: query.workspaceId ?? principal.workspaceId ?? 'local' }
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -58,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
   const now = new Date().toISOString()
 
   if (query.captureId !== undefined) {
-    const snapshot = readCaptureSnapshot(query.captureId, now)
+    const snapshot = readCaptureSnapshot({ captureId: query.captureId, workspaceId, now })
     if (snapshot === null) {
       throw new ApiError(
         404,

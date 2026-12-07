@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState, useMemo } from 'react'
 import {
   KeyRound,
@@ -22,7 +23,7 @@ import {
   type LiminalPhase,
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
-} from '@learning-hub/core'
+} from '@learning-hub/core/threshold/threshold-engine'
 import { MotionSurface } from '@/motion'
 
 /** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
@@ -256,7 +257,7 @@ export function ThresholdStudio() {
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Transformative (Ontological Shift)</span>
                         <span className="font-semibold">
-                          {`${Math.round(currentConcept.criteriaScores.transformativeScore * 100)}%`}
+                          {`${formatAppPercent(currentConcept.criteriaScores.transformativeScore)}`}
                         </span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
@@ -273,7 +274,7 @@ export function ThresholdStudio() {
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Irreversible (Cannot be Unlearned)</span>
                         <span className="font-semibold">
-                          {`${Math.round(currentConcept.criteriaScores.irreversibleScore * 100)}%`}
+                          {`${formatAppPercent(currentConcept.criteriaScores.irreversibleScore)}`}
                         </span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
@@ -290,7 +291,7 @@ export function ThresholdStudio() {
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Integrative (Exposes Hidden Cohesion)</span>
                         <span className="font-semibold">
-                          {`${Math.round(currentConcept.criteriaScores.integrativeScore * 100)}%`}
+                          {`${formatAppPercent(currentConcept.criteriaScores.integrativeScore)}`}
                         </span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
@@ -400,6 +401,14 @@ export function ThresholdStudio() {
                           const isSelected = selectedId === opt.id
                           return (
                             <div
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  e.currentTarget.click()
+                                }
+                              }}
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
                               className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
@@ -407,7 +416,7 @@ export function ThresholdStudio() {
                                   ? opt.isGenuineIntegration
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
                                     : 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-950 dark:text-rose-200 font-medium'
-                                  : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
+                                  : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
                               }`}
                             >
                               <div className="flex items-center justify-between mb-1">
@@ -553,14 +562,14 @@ export function ThresholdStudio() {
                   <div>
                     <div className="text-xs text-secondary">Base Mastery</div>
                     <div className="text-lg font-bold text-strong">
-                      {`${Math.round(curriculumBridge.originalMastery * 100)}%`}
+                      {`${formatAppPercent(curriculumBridge.originalMastery)}`}
                     </div>
                   </div>
                   <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                   <div>
                     <div className="text-xs text-secondary">Modulated Gateway Mastery</div>
                     <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
-                      {`${Math.round(curriculumBridge.modulatedMastery * 100)}%`}
+                      {`${formatAppPercent(curriculumBridge.modulatedMastery)}`}
                     </div>
                   </div>
                 </div>

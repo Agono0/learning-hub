@@ -7,7 +7,7 @@
  * search index is rebuilt from published pages, so what the index holds is what the site serves.
  */
 import { randomUUID } from 'node:crypto'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, notLike, sql } from 'drizzle-orm'
 import {
   planRename,
   siteSlug,
@@ -27,6 +27,7 @@ import {
   sites,
 } from '../schema'
 import { getStoredPage, listStoredPages } from './pages'
+import { withTransaction } from '../transaction'
 
 /** The site's stored menu for one language, in stored order. */
 export function listNavItems(
@@ -87,7 +88,7 @@ export function setNavItems(
     language,
   }))
   validateNavItems(scoped)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteNavItems)
       .where(and(eq(siteNavItems.siteId, siteId), eq(siteNavItems.language, language)))
       .run()
@@ -105,7 +106,7 @@ export function setNavItems(
         })
         .run()
     }
-  })
+  }, db)
   return listNavItems(siteId, language, db)
 }
 
@@ -162,14 +163,14 @@ export function renameSitePath(
   db: LearningHubDB = getDb(),
 ): SiteRedirect[] {
   const next = planRename(listRedirects(siteId, db), input)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteRedirects).where(eq(siteRedirects.siteId, siteId)).run()
     for (const redirect of next) {
       tx.insert(siteRedirects)
         .values({ siteId, ...redirect })
         .run()
     }
-  })
+  }, db)
   return next
 }
 
@@ -304,13 +305,13 @@ export function rebuildSearchIndex(
   const site = db.select().from(sites).where(eq(sites.id, siteId)).get()
   if (!site) return 0
   const { docs, pageCount } = buildSearchDocs(siteId, db)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).run()
     for (const doc of docs)
       tx.insert(siteSearchDocs)
         .values({ ...doc, updatedAt: now })
         .run()
-  })
+  }, db)
   return pageCount
 }
 
@@ -391,6 +392,28 @@ function attachmentNameOf(body: string): string {
   const end = body.indexOf('\n')
   const name = (end < 0 ? body : body.slice(0, end)).trim()
   return name.length > 0 ? name : body.slice(0, 80).trim()
+}
+
+/**
+ * How many page documents the site's search index holds, counted in the database (#2391).
+ *
+ * `listSearchDocs` reads every document's body, which is the whole site's text; asking it how many
+ * pages there are, on every anonymous page view, made a page view cost the size of the workspace.
+ * Attachment rows are excluded exactly as `pageDocCount` excludes them: a slug carrying the
+ * separator names the page it hangs off.
+ */
+export function countSearchPageDocs(siteId: string, db: LearningHubDB = getDb()): number {
+  const row = db
+    .select({ n: sql<number>`count(*)` })
+    .from(siteSearchDocs)
+    .where(
+      and(
+        eq(siteSearchDocs.siteId, siteId),
+        notLike(siteSearchDocs.slug, `%${ATTACHMENT_SLUG_SEPARATOR}%`),
+      ),
+    )
+    .get()
+  return row?.n ?? 0
 }
 
 /**

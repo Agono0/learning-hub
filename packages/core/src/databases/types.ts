@@ -16,6 +16,8 @@ export const DATABASE_LIMITS = {
   queryLimit: 1000,
   /** Sort clauses per view (DBS-130 rule 2). */
   sorts: 8,
+  /** Aggregate chips a grouped view may show per group (DBS-147 rule 5). */
+  groupAggregates: 6,
   /** Relations a row may point at through one property. */
   relations: 1000,
   /** Validation rules one property may carry (DBS-466). */
@@ -172,6 +174,14 @@ export type FilterOperator =
   | 'text.ends_with'
   | 'text.is_empty'
   | 'text.is_not_empty'
+  | 'contact.is'
+  | 'contact.is_not'
+  | 'contact.contains'
+  | 'contact.does_not_contain'
+  | 'contact.starts_with'
+  | 'contact.ends_with'
+  | 'contact.is_empty'
+  | 'contact.is_not_empty'
   | 'number.eq'
   | 'number.neq'
   | 'number.lt'
@@ -205,6 +215,7 @@ export type FilterOperator =
   | 'date.this_week'
   | 'date.this_month'
   | 'date.this_year'
+  | 'date.overlaps'
   | 'date.is_empty'
   | 'date.is_not_empty'
   | 'checkbox.is'
@@ -232,6 +243,13 @@ export type FilterOperator =
   | 'all'
   | 'empty'
   | 'not_empty'
+
+/**
+ * How a row's own date range relates to the operand window (DBS-115 rule 1). `overlaps` is the
+ * default, so a clause written before the modes existed matches exactly as it did.
+ */
+export type DateRangeMode = 'overlaps' | 'starts_within' | 'ends_within' | 'contains'
+
 export interface FilterCondition {
   propertyId: string
   operator: FilterOperator
@@ -243,6 +261,16 @@ export interface FilterCondition {
   max?: number
   /** Window size in days for `date.within_past` and `date.within_next` (DBS-114). */
   days?: number
+  /**
+   * Last day of the operand window for `date.overlaps` (DBS-115). Omitted means the window is the
+   * single day in `value`, which is why a one-day overlap clause stays a one-field clause.
+   */
+  value2?: CellValue
+  /**
+   * How a row's own range relates to the window for `date.overlaps` (DBS-115 rule 1). Omitted means
+   * `overlaps`, which is why adding the modes changed no saved filter.
+   */
+  mode?: DateRangeMode
   /** Per-clause matching option; off means folded and case-insensitive (DBS-125). */
   caseSensitive?: boolean
   /** Per-clause Arabic folding option (DBS-125). */
@@ -302,12 +330,28 @@ export interface FormPresentation {
   /** Off by default: a public link is a publishing decision, not a view default. */
   publicLink: boolean
 }
+export type DateGroupMode = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'relative'
+
+export const DATE_GROUP_MODES: readonly DateGroupMode[] = [
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+  'relative',
+]
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
   filter: FilterGroup
   sorts: Sort[]
   groupBy: string | null
+  /** Bucket granularity when the group property is a date (DBS-142). Defaults to day. */
+  groupDateMode?: DateGroupMode
+  /** Per-property aggregations shown in group headers, capped at 6 (DBS-147 rule 5). */
+  groupAggregates?: { propertyId: string; aggregation: RollupAggregation }[]
+  /** Group keys the reader has collapsed, by `groupId()` (DBS-148). */
+  collapsedGroups?: string[]
   showNewProperties: boolean
   /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
   emptiesFirst?: boolean

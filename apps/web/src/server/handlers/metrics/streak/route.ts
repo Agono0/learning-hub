@@ -10,13 +10,13 @@
  * settings store; defaults are the AMB values (10 minutes, 150 per week).
  */
 import { z } from 'zod'
-import { listSessionRecords } from '@learning-hub/db'
+import { listSessionRecords } from '@learning-hub/db/repos/sessions'
 import {
   computeDayStreak,
-  dayKey,
   weeklyGoalProgress,
   STREAK_MINIMUM_MINUTES_DEFAULT,
-} from '@learning-hub/core'
+} from '@learning-hub/core/focus/day-streak'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -39,7 +39,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)

@@ -12,15 +12,17 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { formatDate, type NotificationPrefs } from '@learning-hub/core'
+import { formatDate } from '@learning-hub/core/i18n'
+import { type NotificationPrefs } from '@learning-hub/core/notification-center'
 import { Badge, Button, SelectField } from '@/ui'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l4c-collab'
 
 /**
  * The digest's "next run" label, formatted the way the rest of the app formats dates.
@@ -70,12 +72,20 @@ interface DigestRunPayload {
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
-/** The workspace the pages screen last used, else the first one (same rule as the comment inbox). */
+/**
+ * The workspace the pages screen last used, else the first one (same rule as the comment inbox).
+ * The shape `pageScope` accepts is a 26-character ULID; anything else is answered 400, so it is
+ * never sent: a stale or fixture id in storage falls through to the first real workspace (#3386).
+ */
+export const isWorkspaceId = (id: string | null | undefined): id is string =>
+  typeof id === 'string' && /^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)
+
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
-  if (stored) return stored
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
+  if (isWorkspaceId(stored)) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
-  return r.workspaces[0]?.id ?? null
+  const first = r.workspaces[0]?.id
+  return isWorkspaceId(first) ? first : null
 }
 
 const digestUrl = (ws: string) => `/api/notifications/prefs?workspaceId=${ws}`

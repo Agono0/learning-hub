@@ -1,11 +1,4 @@
 {
-  "generatedAt": "2026-12-03",
-  "files": [
-    "apps/web/app/api/billing/settlements/route.ts",
-    "apps/web/app/api/vault/shred/route.ts",
-    "apps/web/app/settings/vault-erasure/page.tsx",
-    "apps/web/src/lib/vault-workspaces.ts",
-    "apps/web/src/server/handlers/billing/settlements/route.ts",
-    "apps/web/src/server/handlers/vault/shred/route.ts"
-  ]
+  "generatedAt": "2026-12-06",
+  "files": []
 }

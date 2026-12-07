@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { importPackUnpacked, type PackImportAdapters } from '../src/lib/pack-import'
-import type { InstalledPackRecord } from '@learning-hub/core'
+import { type InstalledPackRecord } from '@learning-hub/core/audio/packs'
 
 const AUDIO = new Uint8Array([1, 2, 3, 4])
 

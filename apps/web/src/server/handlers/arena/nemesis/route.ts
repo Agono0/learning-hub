@@ -11,15 +11,17 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { inArray } from 'drizzle-orm'
-import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
 import {
-  ARENA_GRADE_LOG_WINDOW,
   analyzeCardPerformance,
   rankNemeses,
   redeemedCards,
   tierBreakdown,
   type CardArenaStats,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena/nemesis'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -41,7 +43,7 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 

@@ -5,7 +5,7 @@
  * notes from `/api/notes`. Ids are namespaced (`page:<ulid>`, `note:<n>`) so
  * both kinds live in one list and recents survive across kinds.
  */
-import type { SwitcherItem } from '@learning-hub/core'
+import { type SwitcherItem } from '@learning-hub/core/commands/switcher'
 import { DAILY_PROPERTY } from '@learning-hub/core/pages/index'
 import { pageLink } from './page-navigation'
 

@@ -2,8 +2,8 @@
  * The subscription panel on the billing screen (SUB-1).
  *
  * The route tests prove the payload; this proves the panel reads it: the one date line, the days
- * left, and a cancel button that posts the action - plus the proof form when the server refuses the
- * write, instead of a button that silently does nothing.
+ * left, and a cancel button that posts the action - plus the server's own reason when a write is
+ * refused, instead of a button that silently does nothing.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,17 +24,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 // The panel's own lane is not aggregated into the app catalogs yet (that is a shared-file edit),
 // so the mock resolves the merged English plus this slice's lane, keyed the way the screen asks.
-// The step-up lane rides along because the panel's proof block now says why no proof can be taken.
 vi.mock('@/lib/use-app-translator', async () => {
   const merged = await import('@learning-hub/core/i18n/catalogs/en')
   const lane = await import('@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot')
   const pauseLane = await import('@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes')
-  const stepUpLane = await import('@learning-hub/core/i18n/catalogs/lanes/l5-security-vault')
   const table: Record<string, string> = {
     ...(merged.en as Record<string, string>),
     ...lane.en,
     ...pauseLane.en,
-    ...stepUpLane.en,
   }
   // The real translator, so plural messages read the way the screen states them.
   const { createTranslator } = await import('@learning-hub/core/i18n')
@@ -42,6 +39,46 @@ vi.mock('@/lib/use-app-translator', async () => {
 })
 
 import { SubscriptionSection } from '../../src/components/billing/SubscriptionSection'
+
+// The panel's words come from the catalog, so these assertions read them from there instead of
+// typing them. A test that types the sentence stays green after the sentence changes, which is
+// what scripts/check-copy-literals.mjs exists to stop.
+import { en as billingLane } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+import { en as pauseLane } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
+
+/** A plural message's `other` branch, braces and `{slots}` intact. */
+const otherBranch = (message: string): string | undefined => {
+  const start = message.indexOf('other {')
+  if (start < 0) return undefined
+  let depth = 0
+  for (let i = start + 'other '.length; i < message.length; i += 1) {
+    if (message[i] === '{') depth += 1
+    else if (message[i] === '}') {
+      depth -= 1
+      if (depth === 0) return message.slice(start + 'other {'.length, i)
+    }
+  }
+  return undefined
+}
+
+/** One catalog sentence: a plural's `other` branch when `count` is given, then its `{slots}`. */
+const copy = (
+  table: Record<string, string>,
+  key: string,
+  slots: Record<string, string | number> = {},
+): string => {
+  let message = table[key]
+  if (message === undefined) throw new Error(`no catalog entry for ${key}`)
+  if (typeof slots.count === 'number') {
+    const other = otherBranch(message)
+    if (other !== undefined) message = other.split('#').join(String(slots.count))
+  }
+  for (const [name, value] of Object.entries(slots)) {
+    if (name === 'count') continue
+    message = message.split(`{${name}}`).join(String(value))
+  }
+  return message
+}
 
 const view = {
   workspaceId: 'ws-1',
@@ -61,13 +98,6 @@ const view = {
   paidFeaturesActive: true,
   renewalPaused: false,
   pause: { periods: [1, 2, 3], providerSupportsPause: false, note: null },
-  stepUp: {
-    action: 'billing.subscription',
-    required: true,
-    allowed: true,
-    reason: null,
-    sessionId: 's-1',
-  },
   statement: null,
 }
 
@@ -96,14 +126,20 @@ describe('the subscription panel', () => {
   it('states the renewal date and the days left from the row', async () => {
     mount(<SubscriptionSection />)
     await waitFor(() => expect(screen.getByTestId('subscription-line')).toBeTruthy())
-    expect(screen.getByTestId('subscription-line').textContent).toContain('Renews on 2026-02-15')
-    expect(screen.getByTestId('subscription-days-left').textContent).toContain('14 days')
+    expect(screen.getByTestId('subscription-line').textContent).toContain(
+      copy(billingLane, 's6l.billing.renewsOn', { date: '2026-02-15' }),
+    )
+    expect(screen.getByTestId('subscription-days-left').textContent).toContain(
+      copy(billingLane, 's6l.billing.daysLeft', { count: 14 }),
+    )
   })
 
   it('cancels through the route, not by rewriting the row on the screen', async () => {
     mount(<SubscriptionSection />)
-    await waitFor(() => expect(screen.getByText('Cancel renewal')).toBeTruthy())
-    fireEvent.click(screen.getByText('Cancel renewal'))
+    await waitFor(() =>
+      expect(screen.getByText(copy(billingLane, 's6l.billing.cancel'))).toBeTruthy(),
+    )
+    fireEvent.click(screen.getByText(copy(billingLane, 's6l.billing.cancel')))
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('/api/billing/subscription', 'POST', {
         action: 'cancel',
@@ -111,25 +147,23 @@ describe('the subscription panel', () => {
     )
   })
 
-  it('opens the proof gate and says why nothing can be sent', async () => {
+  it('reports a refused write with the rule module reason, and offers no proof form', async () => {
     apiSend.mockRejectedValueOnce(
-      Object.assign(new Error('Prove it is you'), {
-        code: 'billing.subscription.step_up_required',
+      Object.assign(new Error('Only the owner may change this subscription'), {
+        code: 'billing.subscription.refused',
       }),
     )
     mount(<SubscriptionSection />)
-    await waitFor(() => expect(screen.getByText('Cancel renewal')).toBeTruthy())
-    fireEvent.click(screen.getByText('Cancel renewal'))
     await waitFor(() =>
-      expect(
-        screen.getAllByText('Prove it is you before this changes your subscription.').length,
-      ).toBeGreaterThan(0),
+      expect(screen.getByText(copy(billingLane, 's6l.billing.cancel'))).toBeTruthy(),
     )
-    expect(
-      screen.getByText(
-        'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
-      ),
-    ).toBeTruthy()
+    fireEvent.click(screen.getByText(copy(billingLane, 's6l.billing.cancel')))
+    await waitFor(() =>
+      expect(screen.getByText('Only the owner may change this subscription')).toBeTruthy(),
+    )
+    // Step-up is out of 0.1 (#3127): the screen has no proof block to open, and never calls the
+    // proof route.
+    expect(screen.queryByText(copy(billingLane, 's6l.billing.stepUp'))).toBeNull()
     expect(apiSend.mock.calls.some(([path]) => path === '/api/auth/step-up')).toBe(false)
   })
 
@@ -143,7 +177,7 @@ describe('the subscription panel', () => {
     })
     mount(<SubscriptionSection />)
     await waitFor(() =>
-      expect(screen.getByText('No paid period is open, so nothing will be charged.')).toBeTruthy(),
+      expect(screen.getByText(copy(billingLane, 's6l.billing.noRenewal'))).toBeTruthy(),
     )
   })
 
@@ -160,10 +194,23 @@ describe('the subscription panel', () => {
     mount(<SubscriptionSection />)
     await waitFor(() => expect(screen.getByTestId('subscription-pause-retention')).toBeTruthy())
     expect(screen.getByTestId('subscription-pause-retention').textContent).toContain(
-      'usual retention schedule',
+      copy(pauseLane, 's6al.billing.pauseRetention'),
     )
     expect(screen.getByTestId('subscription-pause-reminder').textContent).toBe(
-      'The billing contact is reminded 3 days before the resume, on 2026-03-12.',
+      copy(pauseLane, 's6al.billing.pauseReminder', { count: 3, date: '2026-03-12' }),
     )
+  })
+
+  // A read that answers with no body at all - a gateway 200 with `{}`, a route that failed before
+  // it built the view - leaves `subscription` and `line` undefined rather than null. The panel used
+  // to check them with `=== null`, so it went on to `view.line.key` and threw, and the whole billing
+  // screen landed in its error boundary: the browser shots caught it as "Something went wrong".
+  it('states the no-renewal line when the read answers with no body', async () => {
+    apiGet.mockResolvedValue({})
+    mount(<SubscriptionSection />)
+    await waitFor(() =>
+      expect(screen.getByText(copy(billingLane, 's6l.billing.noRenewal'))).toBeTruthy(),
+    )
+    expect(screen.queryByTestId('subscription-line')).toBeNull()
   })
 })

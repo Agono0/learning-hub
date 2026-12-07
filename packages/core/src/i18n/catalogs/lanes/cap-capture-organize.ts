@@ -6,10 +6,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'route.title.inbox.organize': 'Organize captures',
-  'route.title.inbox.digest': 'Capture digest',
-  'route.title.sources': 'Source library',
-
   'caporg.title': 'Organize captures',
   'caporg.subtitle': 'Merge, split, file and clean up what you captured.',
   'caporg.loading': 'Loading…',
@@ -37,7 +33,6 @@ export const en: Record<string, string> = {
   'caporg.splitPreview': 'Preview split',
   'caporg.splitConfirm': 'Split this capture',
   'caporg.splitDone': 'Split into {n} captures.',
-  'caporg.bulkTitle': 'Bulk change',
   'caporg.bulkAddTags': 'Add tags, comma separated',
   'caporg.bulkRemoveTags': 'Remove tags, comma separated',
   'caporg.bulkCourse': 'Course (empty keeps each)',
@@ -50,7 +45,6 @@ export const en: Record<string, string> = {
   'caporg.setFolder': 'Set folder for selection',
   'caporg.unfile': 'Unfile selection',
   'caporg.unfiled': 'Unfiled',
-  'caporg.folderMoveTitle': 'Move or dissolve a folder',
   'caporg.folderFrom': 'From folder',
   'caporg.folderTo': 'To folder',
   'caporg.moveFolder': 'Move folder',
@@ -59,14 +53,14 @@ export const en: Record<string, string> = {
   'caporg.tagsTitle': 'Tags',
   'caporg.tagsEmpty': 'No tags yet.',
   'caporg.tagRename': 'Rename',
-  'caporg.tagMerge': 'Merge',
   'caporg.tagRemove': 'Remove',
   'caporg.tagFrom': 'Tag',
   'caporg.tagTo': 'New name',
-  'caporg.tagMergeInto': 'Merge into',
   'caporg.tagConfirmTitle': 'Confirm tag change',
-  'caporg.tagConfirmRename': 'Rename #{from} to #{to} on {n} captures?',
-  'caporg.tagConfirmRemove': 'Take #{tag} off {n} captures? No capture is deleted.',
+  'caporg.tagConfirmRename':
+    'Rename #{from} to #{to} on {n, plural, zero {no captures} one {# capture} two {# captures} few {# captures} many {# captures} other {# captures}}?',
+  'caporg.tagConfirmRemove':
+    'Take #{tag} off {n, plural, zero {no captures} one {# capture} two {# captures} few {# captures} many {# captures} other {# captures}}? No capture is deleted.',
   'caporg.tagTypeToConfirm': 'Type {tag} to confirm',
   'caporg.tagConfirm': 'Confirm',
   'caporg.tagCancel': 'Cancel',
@@ -103,7 +97,6 @@ export const en: Record<string, string> = {
   'capdg.topTags': 'Top tags',
   'capdg.bySource': 'By source',
   'capdg.search': 'Search inside this digest',
-  'capdg.tagFilter': 'Tag',
   'capdg.matches': '{n} matches',
   'capdg.export': 'Copy as Markdown',
   'capdg.copied': 'Copied.',
@@ -116,9 +109,14 @@ export const en: Record<string, string> = {
   'capsrc.loadError': 'Could not load the library.',
   'capsrc.retry': 'Try again',
   'capsrc.empty': 'No sources yet. Add the first one.',
+  'capsrc.noMatch': 'No source matches "{q}".',
+  'capsrc.clearSearch': 'Clear the search',
   'capsrc.add': 'Add source',
   'capsrc.edit': 'Edit',
   'capsrc.delete': 'Delete',
+  'capsrc.deleteTitle': 'Delete "{title}"?',
+  'capsrc.deleteBody':
+    'Its captures stay in your library. If this was a mistake, Undo in the notice puts the source back.',
   'capsrc.save': 'Save',
   'capsrc.cancel': 'Cancel',
   'capsrc.kind': 'Kind',
@@ -144,6 +142,8 @@ export const en: Record<string, string> = {
   'capsrc.dupes': '{n} possible duplicates',
   'capsrc.saved': 'Source saved.',
   'capsrc.deleted': 'Source deleted. Its captures are untouched.',
+  'capsrc.restored': 'Source restored.',
+  'capsrc.undo': 'Undo',
   'capsrc.attach': 'Attach captures',
   'capsrc.attachIds': 'Capture ids, comma separated',
   'capsrc.attached': 'Captures attached.',
@@ -152,5 +152,4 @@ export const en: Record<string, string> = {
   'capsrc.style': 'Style',
   'capsrc.copy': 'Copy',
   'capsrc.copied': 'Copied.',
-  'capsrc.error': 'Something went wrong. Check the fields and try again.',
 }

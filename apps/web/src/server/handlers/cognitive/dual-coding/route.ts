@@ -5,7 +5,7 @@
  * POST → Evaluate composite retention, channel forgetting reduction, and modality suggestions.
  */
 import { z } from 'zod'
-import { analyzeDualCoding } from '@learning-hub/core'
+import { analyzeDualCoding } from '@learning-hub/core/dualcoding'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -24,7 +24,7 @@ const analyzeInputSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cardId, text } = readQuery(req, analyzeQuerySchema)
   const analysis = analyzeDualCoding({
     cardId,
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, analyzeInputSchema)
   const analysis = analyzeDualCoding({
     cardId: body.cardId,

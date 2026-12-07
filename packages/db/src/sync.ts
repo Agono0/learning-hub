@@ -344,6 +344,12 @@ function str(val: unknown): string {
   return String(val)
 }
 
+/** Whether `incoming` is a later stamp than `local`: numeric when both are epoch numbers, else ISO text order. */
+function isNewerStamp(incoming: string, local: string): boolean {
+  if (/^\d+$/.test(incoming) && /^\d+$/.test(local)) return Number(incoming) > Number(local)
+  return incoming > local
+}
+
 function rowTimestamp(row: Record<string, unknown>): string {
   return (
     str(row['updated_at']) ||
@@ -438,7 +444,11 @@ export function computeRecordNaturalKey(
     case 'mnemonic_tables':
       return `sys:${str(row['system'])}:code:${str(row['code'])}`
     case 'sources':
-      return `title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
+      // The workspace comes first, so two workspaces' rows with the same title and the same
+      // added_at are two records and merge as two (#3015). A row from a build that did not know
+      // the column, or a snapshot taken before 716, has none: it is the install's own, the value
+      // the column itself defaults to.
+      return `ws:${str(row['workspace_id']) || 'local'}:title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
     case 'sq3r_sessions':
       return `src:${str(row['source_id'])}`
     case 'highlights':
@@ -808,6 +818,10 @@ function mergeTableOrder(database: RawSqliteHandle, tables: string[]): string[] 
  * tombstones, remapping colliding offline IDs across FK chains, and replaying
  * FSRS-6 state on cards that gained new review log entries.
  */
+function presentTablesHasUndos(database: RawSqliteHandle): boolean {
+  return presentTables(database).includes('revlog_undos')
+}
+
 export async function mergeBackup(
   data: unknown,
   database: RawSqliteHandle = getRawDb(),
@@ -1524,7 +1538,34 @@ export async function mergeBackup(
             bump('inserted')
           }
         } else {
-          // Composite PK or text PK table
+          // Composite PK or text PK table. A row already present under the same key is updated when
+          // the incoming copy is newer (#5665); INSERT OR IGNORE alone kept the older local row for
+          // every edit and reported nothing.
+          const keyCols = pkCols.map((c) => c.name)
+          if (keyCols.length > 0 && !APPEND_ONLY_TABLES.has(table)) {
+            const keyValues = keyCols.map((c) => normalizeBackupValue(remapped[c] as never))
+            const existing = database
+              .prepare(
+                `SELECT * FROM "${table}" WHERE ${keyCols.map((c) => `"${c}" = ?`).join(' AND ')}`,
+              )
+              .get(...keyValues) as Record<string, unknown> | undefined
+            if (existing) {
+              const incTs = rowTimestamp(remapped)
+              const locTs = rowTimestamp(existing)
+              if (incTs) noteConflict(table, columns, remapped, existing, isNewerStamp(incTs, locTs))
+              const setCols = columns.filter((c) => !keyCols.includes(c))
+              if (incTs && isNewerStamp(incTs, locTs) && setCols.length > 0) {
+                database
+                  .prepare(
+                    `UPDATE "${table}" SET ${setCols.map((c) => `"${c}" = ?`).join(', ')}
+                     WHERE ${keyCols.map((c) => `"${c}" = ?`).join(' AND ')}`,
+                  )
+                  .run(...setCols.map((c) => normalizeBackupValue(remapped[c] as never)), ...keyValues)
+                bump('updated')
+              }
+              continue
+            }
+          }
           const insertOrIgnore = database.prepare(
             `INSERT OR IGNORE INTO "${table}" (${columns.map((c) => `"${c}"`).join(', ')})
              VALUES (${columns.map(() => '?').join(', ')})`,
@@ -1611,47 +1652,89 @@ export async function mergeBackup(
     const tableStats = order.filter((t) => statsByTable.has(t)).map((t) => statsByTable.get(t)!)
 
     return { tablesProcessed, inserted, updated, tombstoned, cardsToReplay, tableStats }
-  })()
+  }).immediate()
 
   // Step 2: Async FSRS-6 history replay outside SQLite transaction (Hard Rule #6)
-  const patches: {
-    cardId: number
-    patch: NonNullable<Awaited<ReturnType<typeof rescheduleCardHistory>>>
-  }[] = []
-  for (const item of syncOutcome.cardsToReplay) {
-    const patch = await rescheduleCardHistory(item.history, {
-      desiredRetention: item.desiredRetention,
-      weights: item.weights,
-    })
-    if (patch) patches.push({ cardId: item.cardId, patch })
-  }
-
-  // Step 3: Commit replayed FSRS states in one synchronous transaction
-  let rescheduledCards = 0
-  if (patches.length > 0) {
-    database.transaction(() => {
-      const stmt = database.prepare(
-        `UPDATE "cards"
-         SET due = ?, stability = ?, difficulty = ?, scheduled_days = ?,
-             learning_step = ?, reps = ?, lapses = ?, state = ?, last_review = ?
-         WHERE id = ?`,
+  // Step 3: Commit replayed FSRS states in one synchronous transaction.
+  //
+  // The await in step 2 yields to the event loop, so a review can land on a card between the merge
+  // commit and the write below (#5664). A patch built from the older history would then overwrite
+  // that review's schedule while the review stays in the log. Each patch carries the history it was
+  // built from, and is applied only when the card's history is still that one; a card that moved is
+  // replayed again from its current history, a bounded number of times.
+  const hasUndos = presentTablesHasUndos(database)
+  const readHistory = (cardId: number): FsrsOptimizerRevlog[] =>
+    database
+      .prepare(
+        hasUndos
+          ? `SELECT r.id AS id, r.card_id AS cardId, r.rating AS rating, r.reviewed_at AS reviewedAt, r.elapsed_days AS elapsedDays
+             FROM "revlog" r
+             WHERE r.card_id = ?
+               AND NOT EXISTS (SELECT 1 FROM "revlog_undos" u WHERE u.revlog_id = r.id)
+             ORDER BY r.reviewed_at ASC, r.id ASC`
+          : `SELECT r.id AS id, r.card_id AS cardId, r.rating AS rating, r.reviewed_at AS reviewedAt, r.elapsed_days AS elapsedDays
+             FROM "revlog" r
+             WHERE r.card_id = ?
+             ORDER BY r.reviewed_at ASC, r.id ASC`,
       )
-      for (const { cardId, patch } of patches) {
-        const res = stmt.run(
-          patch.due,
-          patch.stability,
-          patch.difficulty,
-          patch.scheduledDays,
-          patch.learningStep,
-          patch.reps,
-          patch.lapses,
-          patch.state,
-          patch.lastReview,
-          cardId,
+      .all(cardId) as FsrsOptimizerRevlog[]
+  const historyKey = (history: readonly FsrsOptimizerRevlog[]): string =>
+    history.map((h) => h.id).join(',')
+
+  let rescheduledCards = 0
+  let pending = syncOutcome.cardsToReplay
+  // The round bound is a loop guard, not a retry policy. After round 3 a card that is still moving
+  // is not written: it keeps its own pre-merge schedule, which lacks the remote reviews this merge
+  // added to the log. That delays the update, it does not lose a review (the log is complete, and
+  // the next merge that touches the card or an Optimize reschedule replays it). Nothing reports the
+  // skip. It takes the same card graded three times inside one merge, so it is expected never to fire.
+  for (let round = 0; round < 3 && pending.length > 0; round++) {
+    const patches: {
+      cardId: number
+      builtFrom: string
+      patch: NonNullable<Awaited<ReturnType<typeof rescheduleCardHistory>>>
+    }[] = []
+    for (const item of pending) {
+      const patch = await rescheduleCardHistory(item.history, {
+        desiredRetention: item.desiredRetention,
+        weights: item.weights,
+      })
+      if (patch) patches.push({ cardId: item.cardId, builtFrom: historyKey(item.history), patch })
+    }
+    const moved = new Set<number>()
+    if (patches.length > 0) {
+      database.transaction(() => {
+        const stmt = database.prepare(
+          `UPDATE "cards"
+           SET due = ?, stability = ?, difficulty = ?, scheduled_days = ?,
+               learning_step = ?, reps = ?, lapses = ?, state = ?, last_review = ?
+           WHERE id = ?`,
         )
-        if (res.changes > 0) rescheduledCards += 1
-      }
-    })()
+        for (const { cardId, builtFrom, patch } of patches) {
+          if (historyKey(readHistory(cardId)) !== builtFrom) {
+            moved.add(cardId)
+            continue
+          }
+          const res = stmt.run(
+            patch.due,
+            patch.stability,
+            patch.difficulty,
+            patch.scheduledDays,
+            patch.learningStep,
+            patch.reps,
+            patch.lapses,
+            patch.state,
+            patch.lastReview,
+            cardId,
+          )
+          if (res.changes > 0) rescheduledCards += 1
+        }
+      })()
+    }
+    pending = pending
+      .filter((item) => moved.has(item.cardId))
+      .map((item) => ({ ...item, history: readHistory(item.cardId) }))
+      .filter((item) => item.history.length > 0)
   }
 
   return {
@@ -1722,7 +1805,6 @@ export {
   touchSyncDevice,
   listSyncDevices,
   recordDeletionTombstone,
-  recordTombstone,
   listTombstones,
   deleteTombstone,
   type SyncProviderKind,
@@ -1758,6 +1840,18 @@ export function legacyRecordNaturalKeys(table: string, row: Record<string, unkno
   if (table === 'goals') {
     const createdAt = str(row['created_at'])
     return createdAt ? [`title::created:${createdAt}`] : []
+  }
+  if (table === 'sources') {
+    // Sources were keyed on title and added_at before the key carried a workspace (#3015). A
+    // tombstone written by a device still on that formula has to keep matching, or a deleted
+    // source comes back on the next merge.
+    //
+    // Only a 'local' row can be the row that tombstone names: before 716 every source was 'local',
+    // so matching the old key against a tenant's row would delete a row that build never saw. A
+    // row with no workspace_id is 'local' too, the column's own default.
+    if ((str(row['workspace_id']) || 'local') !== 'local') return []
+    const createdAt = str(row['added_at'] || row['created_at'])
+    return createdAt ? [`title:${str(row['title'])}:created:${createdAt}`] : []
   }
   return []
 }

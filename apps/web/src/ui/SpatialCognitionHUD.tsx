@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Spatial Cognition & Mental Rotation HUD
@@ -17,8 +18,8 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Info, Award, Check, Compass, Gauge, RotateCw, Zap } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l10c-studios'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--l10c-studios'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SpatialCognitionHUDProps {
   metrics: SpatialVisualizationMetrics
@@ -70,7 +71,7 @@ export function SpatialCognitionHUD({
 
   return (
     <Panel
-      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) space-y-4 ${className}`}
+      className={`p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) space-y-4 ${className}`}
     >
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -119,7 +120,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.svi_index')}
             </span>
             <span dir="auto" className="font-mono font-medium text-strong">
-              {Math.round(metrics.overallSpatialVisualizationIndex * 100)}%
+              {formatAppPercent(metrics.overallSpatialVisualizationIndex)}
             </span>
           </div>
           <ProgressBar value={metrics.overallSpatialVisualizationIndex} className="h-1.5" />
@@ -159,7 +160,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.kinematics')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
-              {Math.round(metrics.kinematicStepCoherence * 100)}%
+              {formatAppPercent(metrics.kinematicStepCoherence)}
             </span>
           </div>
           <ProgressBar value={metrics.kinematicStepCoherence} className="h-1.5" />
@@ -176,7 +177,7 @@ export function SpatialCognitionHUD({
               {t('studios.spatial.chirality_acc')}
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
-              {Math.round(metrics.chiralityDiscriminationAccuracy * 100)}%
+              {formatAppPercent(metrics.chiralityDiscriminationAccuracy)}
             </span>
           </div>
           <ProgressBar value={metrics.chiralityDiscriminationAccuracy} className="h-1.5" />

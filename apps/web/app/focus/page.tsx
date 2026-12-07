@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -27,7 +27,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core/habits/scene-link'
 import {
   parseBlockStartQuery,
   plannerBlockFromRow,
@@ -54,7 +54,7 @@ import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/p
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
-import { Callout, EmptyState, Skeleton } from '@/ui'
+import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -77,8 +77,9 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
+import { createStartLatch, leakCounts } from '@/lib/timer-settle'
+import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
-import { ImmersiveFocusScene } from '@/components/focus/ImmersiveFocusScene'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -105,6 +106,7 @@ import {
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   focusPlan,
   localDayKey,
@@ -126,6 +128,11 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 })
+// Loaded on its own chunk so the scene layers stay out of the Focus Time route's first-load bytes.
+const ImmersiveFocusScene = dynamic(
+  () => import('@/components/focus/ImmersiveFocusScene').then((m) => m.ImmersiveFocusScene),
+  { ssr: false, loading: () => null },
+)
 
 interface FocusSession {
   id: number
@@ -212,6 +219,7 @@ interface DistractionRow {
  * enabling device admin alone grants nothing.
  */
 function DeviceOwnerPanel() {
+  const { t } = useAppTranslator()
   const [supported, setSupported] = useState(false)
   const [status, setStatus] = useState<DeviceOwnerStatus | null>(null)
   const [copied, setCopied] = useState(false)
@@ -242,24 +250,21 @@ function DeviceOwnerPanel() {
 
   return (
     <div className="panel space-y-3">
-      <p className="label">Device Owner provisioning — Max Focus Tier 1 (Android)</p>
-      <p className="text-xs text-secondary">
-        One-time setup from a computer with ADB, on a device that has no Google account yet. This
-        enables Lock Task Mode; enabling device admin alone grants nothing.
-      </p>
+      <p className="label">{t('focusRoute.deviceOwner.title')}</p>
+      <p className="text-xs text-secondary">{t('focusRoute.deviceOwner.body')}</p>
       <code className="scroll-x block rounded-lg bg-neutral-100 px-3 py-2 text-xs break-all text-neutral-800 dark:bg-(--hub-sunken) dark:text-neutral-200">
         {DEVICE_OWNER_ADB_COMMAND}
       </code>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={copy}>
-          {copied ? 'Copied' : 'Copy command'}
+          {copied ? t('focusRoute.deviceOwner.copied') : t('focusRoute.deviceOwner.copy')}
         </Button>
         <span className="text-xs text-tertiary">
           {status
             ? status.isDeviceOwner
-              ? 'This device is provisioned — Lock Task Mode is available.'
-              : 'Not provisioned yet — run the command above, then reopen this page.'
-            : 'Provisioning state unknown until the native shell reports it.'}
+              ? t('focusRoute.deviceOwner.provisioned')
+              : t('focusRoute.deviceOwner.notProvisioned')
+            : t('focusRoute.deviceOwner.unknown')}
         </span>
       </div>
     </div>
@@ -272,6 +277,7 @@ function DeviceOwnerPanel() {
  * extension read. One primary action (add); remove is quiet.
  */
 function DistractionAppsPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
   const list = useQuery({
@@ -298,20 +304,18 @@ function DistractionAppsPanel() {
   const rows = list.data?.distractions ?? []
   return (
     <div className="panel space-y-3">
-      <p className="label">Distraction apps</p>
-      <p className="text-xs text-tertiary">
-        These are logged when a focus session catches you switching to them.
-      </p>
+      <p className="label">{t('focusRoute.distraction.title')}</p>
+      <p className="text-xs text-tertiary">{t('focusRoute.distraction.body')}</p>
       <div className="flex gap-2">
         <input
           className="input h-9 flex-1 text-sm"
-          placeholder="Add a domain or app name…"
+          placeholder={t('focusRoute.distraction.placeholder')}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && newName.trim().length >= 2) add.mutate(newName.trim())
           }}
-          aria-label="Add a distraction app or domain"
+          aria-label={t('focusRoute.distraction.addLabel')}
         />
         <Button
           variant="primary"
@@ -319,11 +323,11 @@ function DistractionAppsPanel() {
           disabled={newName.trim().length < 2 || add.isPending}
           onClick={() => add.mutate(newName.trim())}
         >
-          <Plus className="h-3.5 w-3.5" /> Add
+          <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
         </Button>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-tertiary">Nothing logged yet.</p>
+        <p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>
       ) : (
         <ul className="space-y-1">
           {rows.map((r) => (
@@ -422,6 +426,11 @@ export default function FocusPage() {
   const running = timer.focusing || timer.state.phase === 'breaking'
   const secondsLeft = timer.remaining
   const leaks = timer.leaks
+  // Real minutes into the running block, for the flow card (FLR-002): what the plan allows minus what
+  // is left, and 0 when no block is running. The card is handed this, never a made-up figure.
+  const focusElapsedMinutes = running
+    ? Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remaining) / 60))
+    : 0
   // The page's own shape of the running session, so the panels below read one object whichever
   // screen started the block. `id` is 0 while the start never reached the server (offline): the
   // panels then send no session id instead of a wrong one.
@@ -559,14 +568,16 @@ export default function FocusPage() {
 
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
+  // A break is time off, so only a focus block counts: `timer.focusing` is false while breaking.
+  const countsLeaks = leakCounts(timer.state)
   useEffect(() => {
-    if (!running) return
+    if (!countsLeaks) return
     const onVisibility = () => {
       if (document.hidden) timer.addLeak()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [running, timer])
+  }, [countsLeaks, timer])
 
   /**
    * End the block the app is running. The timer settles the one session (minutes, leaks, XP), so
@@ -612,8 +623,24 @@ export default function FocusPage() {
   // The start the lifecycle asks for. It goes to the one timer, which creates the server session
   // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
   // timer, the record and the summary carry one length).
+  // #2311: the ticks ride the start request so the session row records what was true when the
+  // block began. Nothing gates on them: a person can start with none ticked.
+  const protocolTicks = () =>
+    Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
+
+  // The press and the server answer are not the same moment: the block only shows as running once
+  // the session row exists, so the button has to say it is starting until then, and a second press
+  // in that gap must not send a second POST.
+  const startLatch = useRef(createStartLatch())
+  const [startPending, setStartPending] = useState(false)
   const startSession = {
-    mutate: (start: { plannedMinutes: number; task?: string }) => {
+    mutate: (start: {
+      plannedMinutes: number
+      task?: string
+      protocol?: Record<string, boolean>
+    }) => {
+      if (!startLatch.current.tryEnter()) return
+      setStartPending(true)
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -621,49 +648,56 @@ export default function FocusPage() {
           plannedMinutes: minutes,
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
+          protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
+        .finally(() => {
+          startLatch.current.leave()
+          setStartPending(false)
+        })
     },
-    isPending: false,
+    isPending: startPending,
   }
 
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
-      // Mobile presentation: fullscreen + keep-screen-awake for the session.
-      void requestFocusPresentation()
-      const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
-        '/api/focus/max',
-        'POST',
-        {
-          minutes: maxMinutes,
-          allowlistId: selectedPresetId,
-          extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
-          extraApps: extraApps.length > 0 ? extraApps : undefined,
-          task: maxTask.trim() || undefined,
-        },
-      )
+      // Mobile presentation: fullscreen + keep-screen-awake for the session, given back when the
+      // start fails so a refused start leaves nothing fullscreen behind.
+      return holdPresentationWhile(requestFocusPresentation, releaseFocusPresentation, async () => {
+        const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
+          '/api/focus/max',
+          'POST',
+          {
+            minutes: maxMinutes,
+            allowlistId: selectedPresetId,
+            extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
+            extraApps: extraApps.length > 0 ? extraApps : undefined,
+            task: maxTask.trim() || undefined,
+          },
+        )
 
-      // Invoke native Windows watchdog if on Tauri
-      if (isTauriDesktop) {
-        try {
-          const { invoke } = await import('@tauri-apps/api/core')
-          const nativeToken = bridge.data?.pairingToken ?? ''
-          await invoke('focus_lock_apply', {
-            payload: {
-              ends_at: res.lock.endsAt,
-              apps: res.lock.allowlist.apps,
-              domains: res.lock.allowlist.domains,
-              token: nativeToken,
-              strict: false,
-            },
-          })
-          rememberNativeLockToken(nativeToken)
-        } catch (err) {
-          console.warn('Native focus watchdog apply note:', err)
+        // Invoke native Windows watchdog if on Tauri
+        if (isTauriDesktop) {
+          try {
+            const { invoke } = await import('@tauri-apps/api/core')
+            const nativeToken = bridge.data?.pairingToken ?? ''
+            await invoke('focus_lock_apply', {
+              payload: {
+                ends_at: res.lock.endsAt,
+                apps: res.lock.allowlist.apps,
+                domains: res.lock.allowlist.domains,
+                token: nativeToken,
+                strict: false,
+              },
+            })
+            rememberNativeLockToken(nativeToken)
+          } catch (err) {
+            console.warn('Native focus watchdog apply note:', err)
+          }
         }
-      }
-      return res
+        return res
+      })
     },
     onSuccess: (res) => {
       // The lock created the session server-side; the one timer takes it over so the countdown,
@@ -858,6 +892,9 @@ export default function FocusPage() {
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('standard')}
+              // The active tab is marked by a ring and a colour, which a screen reader cannot see:
+              // `aria-pressed` is what tells it which of the two is showing.
+              aria-pressed={activeTab === 'standard'}
             >
               {tShared('focPhone.page.tabStandard')}
             </motion.button>
@@ -870,6 +907,7 @@ export default function FocusPage() {
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('max')}
+              aria-pressed={activeTab === 'max'}
             >
               <Shield className="h-3.5 w-3.5" />
               {tShared('focPhone.page.tabMax')}
@@ -880,6 +918,11 @@ export default function FocusPage() {
           </div>
         }
       />
+      {/* One line under the tabs that says what the open tab does, so a first-time reader knows
+          which mode they are in before they press anything. */}
+      <p className="max-w-[60ch] text-sm text-secondary" data-focus-tab-hint>
+        {tShared(activeTab === 'max' ? 'focPhone.page.hintMax' : 'focPhone.page.hintStandard')}
+      </p>
       {/* Direction 1, "One block" (docs/renders/focus-directions.md): one card that says what the
           page is for, takes the one thing being worked on, and starts it. It stays the page's one
           surface while the block runs: the locked screen renders inside it, so the clock never
@@ -891,7 +934,11 @@ export default function FocusPage() {
           task={task}
           onTask={setTask}
           onStart={() =>
-            startSession.mutate({ plannedMinutes: minutes, task: task.trim() || undefined })
+            startSession.mutate({
+              plannedMinutes: minutes,
+              task: task.trim() || undefined,
+              protocol: protocolTicks(),
+            })
           }
           starting={startSession.isPending}
           locale={locale}
@@ -967,13 +1014,17 @@ export default function FocusPage() {
         )}
       </div>
 
-      <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
+      <details
+        hidden={activeTab !== 'standard'}
+        className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)"
+      >
         <summary className="cursor-pointer text-sm font-medium text-secondary [@media(pointer:coarse)]:min-h-11">
           {tShared('focPhone.block.more')}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
           <div className="max-sm:order-2 empty:hidden">
-            <FlowStatePanel />
+            {/* Flow readiness (FLR-002): the timer's own minutes in, hand-set sliders labelled as such. */}
+            <FlowStatePanel elapsedMinutes={focusElapsedMinutes} />
           </div>
 
           {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
@@ -1013,6 +1064,7 @@ export default function FocusPage() {
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
                     task: draft.taskLabel,
+                    protocol: protocolTicks(),
                   })
                 }
                 onRequestLegacyEnd={() => void endSession(false, leaks)}
@@ -1036,7 +1088,11 @@ export default function FocusPage() {
               />
 
               {!running && lifecyclePhase === 'draft' && (
-                <MotionSurface id="focus.page" when="view">
+                // On a phone the summary's Start is the one control that starts a session, and the
+                // task it starts on is the field in this panel: at phone width the panel comes first
+                // (#2256). `order-first` only applies under `max-sm`, so the desktop column keeps the
+                // summary above the draft exactly as it reads.
+                <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
                   <div className="panel space-y-4">
                     {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
                     starts from one instead of from a blank task. Hidden on a shared screen, which
@@ -1092,7 +1148,7 @@ export default function FocusPage() {
                     defaults to the bound task's remaining estimate (S3-80,
                     S3-34 binding via the task input below). */}
                     <FocusModePicker
-                      today={new Date().toISOString().slice(0, 10)}
+                      today={readerTodayKey()}
                       boundTask={
                         task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
                       }
@@ -1609,9 +1665,11 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title={tShared('focus.history.failed')}>
-              {loadFailureText(history.error, 'failure.what.history')}
-            </Callout>
+            <LoadFailure
+              error={history.error}
+              what="failure.what.history"
+              onRetry={() => void history.refetch()}
+            />
           ) : sessions.length === 0 ? (
             <EmptyState
               icon={<Timer className="h-6 w-6" aria-hidden />}

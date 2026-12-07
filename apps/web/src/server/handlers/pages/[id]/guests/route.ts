@@ -7,7 +7,12 @@
  *   edit level is only offered when the plan allows it.
  */
 import { z } from 'zod'
-import { countGuestPages, createPageGuest, grantGuestPage, listPageGuests } from '@learning-hub/db'
+import {
+  countGuestPages,
+  createPageGuest,
+  grantGuestPage,
+  listPageGuests,
+} from '@learning-hub/db/repos/page-guests'
 import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core/pages/guests'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -50,7 +55,9 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  // LH-AUTH: inviting a guest grants access to the page (up to edit), so it takes the capability that
+  // governs sharing, the same one the list above asks. A read seat is not enough.
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

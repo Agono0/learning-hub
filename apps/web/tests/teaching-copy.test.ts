@@ -2,13 +2,18 @@
  * teachingCopy shows the translation when there is one, and the registry's English only when the
  * translator has no such key. A translator with no key hands the key back; an empty value is also
  * treated as missing.
+ *
+ * The words come from the teaching catalog, not typed here, so a copy change cannot leave this
+ * file asserting an old sentence.
  */
 import { describe, expect, it } from 'vitest'
 import { teachingCopy, type CopyTranslate } from '../src/components/teaching-copy'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/tch-teaching.ar'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/tch-teaching'
 
 const catalog: Record<string, string> = {
-  'tch.sys.blocked.label': 'التدريب بالكتل',
-  'tch.session.system': 'هذه الجلسة تتبع: {system}',
+  'tch.sys.blocked.label': ar['tch.sys.blocked.label'],
+  'tch.session.system': ar['tch.session.system'],
   'tch.empty': '',
 }
 
@@ -24,26 +29,24 @@ const translate: CopyTranslate = (key, params) => {
 
 describe('teachingCopy', () => {
   it('returns the translation when the key is in the catalog', () => {
-    expect(teachingCopy(translate, 'tch.sys.blocked.label', 'Blocked practice')).toBe(
-      'التدريب بالكتل',
-    )
+    const blocked = 'tch.sys.blocked.label'
+    expect(teachingCopy(translate, blocked, en[blocked])).toBe(ar[blocked])
   })
 
   it('returns the fallback when the translator hands the key back', () => {
-    expect(
-      teachingCopy(translate, 'tch.sys.adaptive-new-dose.label', 'Adaptive new-card dose'),
-    ).toBe('Adaptive new-card dose')
+    const dose = 'tch.sys.adaptive-new-dose.label'
+    expect(teachingCopy(translate, dose, en[dose])).toBe(en[dose])
   })
 
   it('returns the fallback when the translated value is empty', () => {
-    expect(teachingCopy(translate, 'tch.empty', 'Fallback words')).toBe('Fallback words')
+    expect(teachingCopy(translate, 'tch.empty', 'fallback-value')).toBe('fallback-value')
   })
 
   it('passes the parameters through to the translator', () => {
-    expect(
-      teachingCopy(translate, 'tch.session.system', 'This session follows: Blocked practice', {
-        system: 'التدريب بالكتل',
-      }),
-    ).toBe('هذه الجلسة تتبع: التدريب بالكتل')
+    const session = 'tch.session.system'
+    const blocked = 'tch.sys.blocked.label'
+    expect(teachingCopy(translate, session, en[session], { system: ar[blocked] })).toBe(
+      ar[session].replace('{system}', ar[blocked]),
+    )
   })
 })

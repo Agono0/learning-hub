@@ -1,4 +1,4 @@
-import type { GridPoint } from '@learning-hub/core'
+import { type GridPoint } from '@learning-hub/core/retention-planner/model'
 import { formatMinutes, pct } from './types'
 
 /** Mean daily minutes per tested retention. Plain SVG, no animation. */

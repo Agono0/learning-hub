@@ -10,7 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CalibrationPoint,
   CalibrationReport,
@@ -53,6 +54,10 @@ export default function ElaborativeInterrogationPage() {
   const [result, setResult] = useState<{ grade: EiGrade; nextPrompt: EiPrompt } | null>(null)
   const [predicted, setPredicted] = useState(60)
   const [calibration, setCalibration] = useState<CalibrationReport | null>(null)
+  // A failed calibration read is not "not enough points yet": the report is drawn from the same
+  // fact bank as the checks below, and a broken request used to look like a page with nothing to
+  // show. Keep the error so the panel says what did not load (#2854).
+  const [calibrationError, setCalibrationError] = useState<unknown>(null)
   const [issues, setIssues] = useState<FactIssue[]>([])
   const [issuesError, setIssuesError] = useState<unknown>(null)
   const [markdown, setMarkdown] = useState('')
@@ -71,6 +76,8 @@ export default function ElaborativeInterrogationPage() {
   }, [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void queueAttempt
     if (!ready) return
     writeDeviceStorage(KEY, JSON.stringify(saved))
     if (saved.facts.length === 0) {
@@ -78,6 +85,7 @@ export default function ElaborativeInterrogationPage() {
       setSummary(null)
       setIssues([])
       setIssuesError(null)
+      setCalibrationError(null)
       setLoadError(null)
       return
     }
@@ -95,8 +103,14 @@ export default function ElaborativeInterrogationPage() {
         action: 'calibration',
         points: saved.points,
       })
-        .then((r) => setCalibration(r.report))
-        .catch(() => setCalibration(null))
+        .then((r) => {
+          setCalibration(r.report)
+          setCalibrationError(null)
+        })
+        .catch((e: unknown) => {
+          setCalibration(null)
+          setCalibrationError(e)
+        })
     }
     apiSend<{ queue: EiQueueItem[]; summary: EiSummary }>(API, 'POST', {
       action: 'queue',
@@ -182,7 +196,7 @@ export default function ElaborativeInterrogationPage() {
       {loadError ? (
         <LoadFailure
           error={loadError}
-          what="the question queue"
+          what="failure.what.questionQueue"
           onRetry={() => setQueueAttempt((n) => n + 1)}
         />
       ) : null}
@@ -233,10 +247,18 @@ export default function ElaborativeInterrogationPage() {
         </Panel>
       ) : null}
 
+      {calibrationError ? (
+        <LoadFailure
+          error={calibrationError}
+          what="failure.what.metrics"
+          onRetry={() => setQueueAttempt((n) => n + 1)}
+        />
+      ) : null}
+
       {issuesError ? (
         <LoadFailure
           error={issuesError}
-          what="the fact bank checks"
+          what="failure.what.factBankChecks"
           onRetry={() => setQueueAttempt((n) => n + 1)}
         />
       ) : null}
@@ -365,7 +387,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              aria-label="Exported Markdown"
+              lang="en" aria-label="Exported Markdown"
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

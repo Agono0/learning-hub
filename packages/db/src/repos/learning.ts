@@ -6,8 +6,9 @@
  * Decisions (locking, next lesson, eligibility) are pure functions from
  * @learning-hub/core/curriculum; this module only gathers facts and persists.
  */
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
+  PASS_SCORE_DEFAULT,
   certificateCode,
   certificateEligibility,
   courseProgress,
@@ -18,7 +19,14 @@ import {
   type LessonStatus,
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
-import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
+import {
+  decidePassed,
+  expiryFrom,
+  teachingLine,
+  validateAttempt,
+  type AttemptError,
+  type TeachingLine,
+} from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../client'
@@ -142,11 +150,27 @@ function stageStats(db: LearningHubDB, courseId: number) {
   return { stages, total: stages.length, completed: stages.filter((s) => s.completedAt).length }
 }
 
-function bestExamScore(db: LearningHubDB, courseId: number): number | null {
+/**
+ * The learner's own best score, and the score the certificate is decided on. Without the learner
+ * filter one learner's best answer decided another learner's certificate, and their attempts used up
+ * another learner's retake limit.
+ *
+ * A row with no learner is one written before the column existed. It is excluded here rather than
+ * kept visible: it cannot be attributed to anyone, so letting it count would make a learner who never
+ * sat the exam eligible on a pre-column pass. The history reads still show those rows, because there
+ * they are the record of a learner rather than a score someone can claim.
+ */
+function bestExamScore(
+  db: LearningHubDB,
+  courseId: number,
+  learner: string | null = null,
+): number | null {
+  const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
+  if (learner) where.push(eq(courseExamAttempts.learnerId, learner))
   const best = db
     .select({ score: courseExamAttempts.score })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(and(...where))
     .orderBy(desc(courseExamAttempts.score))
     .limit(1)
     .get()
@@ -294,12 +318,20 @@ export function getCourseOverview(
     title: stages.find((s) => s.projectSlug === slug)!.projectTitle,
     stages: stages.filter((s) => s.projectSlug === slug),
   }))
+  // Counted for this learner only. A row with no learner was written before the column existed and
+  // belongs to nobody, so it is not one of this learner's attempts and does not appear in their count.
   const attempts = db
     .select({ id: courseExamAttempts.id })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        isNull(courseExamAttempts.deletedAt),
+        eq(courseExamAttempts.learnerId, learner),
+      ),
+    )
     .all().length
-  const best = bestExamScore(db, courseId)
+  const best = bestExamScore(db, courseId, learner)
   // Scoped by learner: a course can hold one certificate per learner, so a lookup by course alone
   // would hand the first learner's certificate to the second (22.9 REL-1003).
   const issued =
@@ -317,8 +349,9 @@ export function getCourseOverview(
     rules,
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
-    bestExamScore: best,
-    examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
+    bestExamScore: bestExamScore(db, courseId, learner),
+    examPassScore:
+      effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? PASS_SCORE_DEFAULT,
     stagesTotal,
     stagesCompleted,
   })
@@ -383,6 +416,20 @@ export interface LessonView {
   progress: typeof lessonProgress.$inferSelect | null
   prevLessonId: number | null
   nextLessonId: number | null
+  /** Titles of the neighbouring lessons, so the next step can name what comes next. */
+  neighbours: { prev: { id: number; title: string } | null; next: { id: number; title: string } | null }
+  /** Lessons of this course completed by this learner, out of all lessons in the course. */
+  courseProgress: { completed: number; total: number }
+  /** Every lesson of the course in study order, with this learner's status; `current` marks this one. */
+  track: { id: number; title: string; status: LessonStatus; current: boolean }[]
+  /** The course's final exam, or null when the course has none. Entry is never gated on lessons here. */
+  exam: {
+    questions: number
+    passScore: number
+    minutes: number | null
+    attempts: number
+    bestScore: number | null
+  } | null
 }
 
 /** Everything the lesson player needs. Null when the lesson does not exist. */
@@ -428,6 +475,54 @@ export function getLessonView(
         .get() ?? null,
     prevLessonId: ls[index - 1]?.id ?? null,
     nextLessonId: ls[index + 1]?.id ?? null,
+    neighbours: {
+      prev: ls[index - 1] ? { id: ls[index - 1]!.id, title: ls[index - 1]!.title } : null,
+      next: ls[index + 1] ? { id: ls[index + 1]!.id, title: ls[index + 1]!.title } : null,
+    },
+    courseProgress: courseProgress(ls),
+    track: ls.map((l, i) => ({
+      id: l.id,
+      title: l.title,
+      status: l.status,
+      current: i === index,
+    })),
+    exam: lessonExamSummary(db, course.id, learner, course.spec as LhcfCourse | null),
+  }
+}
+
+/**
+ * The course's final exam as the lesson page needs it. Same figures getCourseOverview reads, but
+ * without its course listing, so the lesson payload stays one course read.
+ */
+function lessonExamSummary(
+  db: LearningHubDB,
+  courseId: number,
+  learner: string,
+  spec: LhcfCourse | null,
+): LessonView['exam'] {
+  const finalExam = spec?.finalExam
+  if (!finalExam) return null
+  // Scoped to the learner reading the page, the same figures the certificate is decided on: an
+  // attempt belongs to whoever sat it, so another learner's best score and attempt count must not
+  // appear here. A deleted attempt is gone for the learner (LMS-228), so it is not counted either.
+  const attempts = db
+    .select({ id: courseExamAttempts.id })
+    .from(courseExamAttempts)
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        eq(courseExamAttempts.learnerId, learner),
+        isNull(courseExamAttempts.deletedAt),
+      ),
+    )
+    .all().length
+  const best = bestExamScore(db, courseId, learner)
+  return {
+    questions: finalExam.exercises.length,
+    passScore: effectivePassMark(courseId, finalExam.passScore, db) ?? finalExam.passScore,
+    minutes: finalExam.minutes ?? null,
+    attempts,
+    bestScore: best,
   }
 }
 
@@ -628,17 +723,44 @@ export function setStageChecks(
   }, database)
 }
 
-/** Store a final-exam attempt (append-only) from per-question scores. */
+export interface RecordAttemptOptions {
+  database?: LearningHubDB
+  /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
+  bank?: { bankId: number; bankVersion: number } | null
+  /** Who sat it. Stored so the next learner on the same database does not inherit it. */
+  learner?: string | null
+  /**
+   * How many questions the exam asked. Required, not optional: the core rule refuses a results array
+   * whose length is not the question count, and a caller that cannot say the count cannot prove its
+   * own array is well formed. This is the reason the option is here rather than defaulted.
+   */
+  questionCount: number
+  /** What the learner answered, in exam order, kept for the review (LMS-226 rule 3). */
+  answers?: unknown[] | null
+}
+
+export type RecordAttemptResult =
+  { ok: true; score: number; passed: boolean | null } | { ok: false; error: AttemptError }
+
+/**
+ * Store a final-exam attempt (append-only; a learner's delete marks the row, see 3829) from
+ * per-question scores. The core rule validates the attempt here rather than at the route, so no
+ * caller — a second route, a backfill, a repair script — can store a score above 1 or an array that
+ * does not match the exam. A refusal stores nothing and says why (LMS-223).
+ */
 export function recordExamAttempt(
   courseId: number,
   results: number[],
-  passScore: number,
-  database?: LearningHubDB,
-  /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
-  bank?: { bankId: number; bankVersion: number } | null,
-): { score: number; passed: boolean } {
+  /** The mark in force for this attempt, or null when the course states none (LMS-225 rule 7). */
+  passScore: number | null,
+  options: RecordAttemptOptions,
+): RecordAttemptResult {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
-  const passed = score >= passScore
+  const takenAt = now()
+  const refusal = validateAttempt({ score, results, questionCount: options.questionCount, takenAt })
+  if (refusal) return { ok: false, error: refusal }
+  // The core rule, not a comparison here: with no pass mark the stored result is null, never a fail.
+  const passed = decidePassed(score, passScore)
   withTransaction((tx) => {
     tx.insert(courseExamAttempts)
       .values({
@@ -646,13 +768,15 @@ export function recordExamAttempt(
         score,
         passed,
         results,
-        takenAt: now(),
-        bankId: bank?.bankId ?? null,
-        bankVersion: bank?.bankVersion ?? null,
+        takenAt,
+        learnerId: options.learner ?? null,
+        answers: options.answers ?? null,
+        bankId: options.bank?.bankId ?? null,
+        bankVersion: options.bank?.bankVersion ?? null,
       })
       .run()
-  }, database)
-  return { score, passed }
+  }, options.database)
+  return { ok: true, score, passed }
 }
 
 /**

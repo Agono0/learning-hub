@@ -40,8 +40,11 @@ import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15-security-settings'
+import '@/ui/lane-catalogs/subsets/src-components--l15c-c8-workspace-admin'
+import '@/ui/lane-catalogs/subsets/src-components--s39-settings-states'
 import { writeFailureText } from '@/lib/write-failure'
+import { readerTodayKey } from '@/lib/reader-day'
 
 interface RegistryEntry {
   key: string
@@ -80,7 +83,7 @@ interface MemberRow {
 }
 
 const SETTINGS_KEY = ['security', 'settings'] as const
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => readerTodayKey()
 
 /** A stored entry may be a bare CIDR from before labels existed; the rule wants both. */
 function asEntry(entry: string | AllowListEntry): AllowListEntry {
@@ -136,11 +139,11 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   })
 
   const current = <T,>(key: string, fallback: T): T => {
-    const stored = settings.data?.values.find((row) => row.key === key)?.value
+    const stored = settings.data?.values?.find((row) => row.key === key)?.value
     return (stored as T | undefined) ?? fallback
   }
   const defaults = <T,>(key: string, fallback: T): T => {
-    const entry = settings.data?.registry.find((row) => row.key === key)
+    const entry = settings.data?.registry?.find((row) => row.key === key)
     return (entry?.default as T | undefined) ?? fallback
   }
   const write = (key: string, value: unknown) => save.mutate({ key, value })
@@ -538,12 +541,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
           ) : (
             <ul className="space-y-1 text-sm">
               {passwordCheck.failures.map((failure) => (
-                <li key={failure.rule}>
-                  {t(`s39.pw.fail.${failure.rule}`, {
-                    n:
-                      failure.rule === 'reuse-horizon' ? password.reuseHorizon : password.minLength,
-                  })}
-                </li>
+                // The failure carries its key and params, so the screen does not rebuild the key
+                // from the rule name or guess which number belongs to it.
+                <li key={failure.rule}>{t(failure.key, failure.params)}</li>
               ))}
             </ul>
           )}

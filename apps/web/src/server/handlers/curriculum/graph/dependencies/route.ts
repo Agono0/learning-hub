@@ -9,7 +9,7 @@ import {
   addConceptDependency,
   listConceptDependencies,
   removeConceptDependency,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/knowledge-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -20,7 +20,7 @@ const addEdgeSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const concept = url.searchParams.get('concept') || undefined
   const dependencies = listConceptDependencies(concept)
@@ -32,7 +32,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, addEdgeSchema)
 
   // The repo checks for cycles in the same transaction as the insert.
@@ -52,7 +52,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) {

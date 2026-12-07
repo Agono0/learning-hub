@@ -44,7 +44,7 @@ export function confirmWording(input: ConfirmInput, t: Translator): ConfirmWordi
     count > 1
       ? t.t('destructive.confirm.buttonCount', {
           verb: input.verb,
-          count: String(count),
+          count: count,
           noun: input.nounPlural,
         })
       : t.t('destructive.confirm.button', { verb: input.verb, noun: input.noun })

@@ -13,6 +13,7 @@ import {
   DEFAULT_ROOM_CAPACITY,
   MAX_ROOM_CAPACITY,
   MIN_ROOM_CAPACITY,
+  type HostAction,
 } from '@learning-hub/core/groups/room-host'
 
 export const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
@@ -125,19 +126,13 @@ export function parseRoomInit(raw: unknown): Validated<RoomInit> {
 }
 
 /**
- * A host action from a socket (spec SOC-1301 to SOC-1304). Every field is validated here; the
- * rules themselves live in `@learning-hub/core/groups/room-host`, which the room object applies.
- * The actor is never taken from the frame: it is the participant the socket joined as.
+ * A host action from a socket (spec SOC-1301 to SOC-1304). The union itself lives in
+ * `@learning-hub/core/groups/room-host`, so the tools that send a frame and this parser that
+ * accepts one are checked against one type; every field is validated here, and the rules
+ * themselves live in the same core module, which the room object applies. The actor is never taken
+ * from the frame: it is the participant the socket joined as.
  */
-export type HostAction =
-  | { action: 'capacity'; value: number }
-  | { action: 'lock'; locked: boolean }
-  | { action: 'mute'; target: string }
-  | { action: 'unmute'; target: string }
-  | { action: 'remove'; target: string }
-  | { action: 'co_host'; target: string }
-  | { action: 'unco_host'; target: string }
-  | { action: 'admit'; target: string }
+export type { HostAction }
 
 export function parseHostAction(raw: unknown): Validated<HostAction> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw))

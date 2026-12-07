@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { userSettings } from '@learning-hub/db'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -65,7 +65,7 @@ function getSettingsRow() {
 
 /** GET /api/onboarding/detox — current wizard state + step definitions. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const row = getSettingsRow()
   const state = row?.detoxWizard ?? {}
   return Response.json({
@@ -82,7 +82,7 @@ const detoxStepSchema = z.object({
 
 /** POST /api/onboarding/detox { step, done? } — mark one step complete (merge into JSON state). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, detoxStepSchema)
   const stepDef = DETOX_STEPS.find((s) => s.id === body.step)
   if (!stepDef) return Response.json({ error: `Unknown step "${body.step}"` }, { status: 400 })

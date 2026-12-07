@@ -1,16 +1,20 @@
 'use client'
 import React from 'react'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { dailyTargetView } from '@/lib/daily-target-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Today's study target with a lesson and review split (PLN-130). */
 export function DailyTargetCard({ target }: { target: DailyTarget | undefined }) {
+  const { t } = useAppTranslator()
   if (!target) return null
   const v = dailyTargetView(target)
   const lesson = Math.round(v.lessonShare * 100)
   const review = Math.round(v.reviewShare * 100)
   return (
-    <section aria-label="Daily target" className="panel mb-4">
+    <GlassPanel as="section" aria-label={t('planner.day.target')} radius={18} className="p-4 mb-4">
       <div className="label mb-2">Daily target</div>
       <p dir="auto" className="text-sm">
         {v.title}
@@ -35,6 +39,6 @@ export function DailyTargetCard({ target }: { target: DailyTarget | undefined })
           </li>
         ))}
       </ul>
-    </section>
+    </GlassPanel>
   )
 }

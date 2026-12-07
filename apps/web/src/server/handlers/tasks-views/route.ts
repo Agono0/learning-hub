@@ -7,14 +7,14 @@
  *      groupBy? }`; rule chips ride in `filter` — S3-24/S3-44).
  */
 import { z } from 'zod'
-import { createTaskViewRow, listTaskViews } from '@learning-hub/db'
+import { createTaskViewRow, listTaskViews } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-views. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ views: listTaskViews() })
 })
 
@@ -28,7 +28,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-views — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const view = createTaskViewRow(body)

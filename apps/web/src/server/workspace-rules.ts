@@ -4,7 +4,8 @@
  * suspended or deleting workspace may do. Nothing here decides permission: callers have already
  * passed requirePrincipal.
  */
-import { listMembers, pendingWorkspaceDeletion, workspaceRulesRepo } from '@learning-hub/db'
+import { listMembers, pendingWorkspaceDeletion } from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import {
   readWorkspaceRules,
   type RuleMemberInput,
@@ -64,7 +65,42 @@ export function loadWorkspaceRules(input: {
   })
 }
 
-/** A suspended workspace accepts no new hosted work (SUS-001 rule 2); reads are never refused. */
+/**
+ * A suspended workspace accepts no new hosted work (SUS-001 rule 2); reads are never refused.
+ *
+ * The other half of that rule is what stays working while suspended: reading, searching, exporting,
+ * downloading invoices and deleting your own content, and the owner can always lift the suspension
+ * through `admin/workspace-rules`. So this guard is for writes that create or change the workspace's
+ * people, settings or identity, not for everything that carries a body.
+ *
+ * TENANCY IDS ONLY. `workspace_suspensions` and `workspace_legal_holds` reference `workspaces.id`,
+ * the tenant of record the admin surface, plans and invites key on. Page content lives in
+ * `page_workspaces`, a separate table with no link to the tenant (`schema/26-...ts:22-25` defers
+ * reconciling the two to the pages bundle), so a page-workspace id passed here finds no suspension
+ * row and silently allows the write. Pass a tenancy id or do not call this.
+ *
+ * Wired: the invite and seat surface (`workspaces/invites/*`, `workspaces/domains/*`,
+ * `admin/members/*`, `admin/ownership/transfer`) and the workspace's own settings, identity, roles,
+ * flags, agreements and delete steps. Deliberately NOT wired, and each reason is the rule's:
+ * - billing (plan changes, payment methods, invoices): a suspended workspace still owes money, and
+ *   refusing payment is how a billing suspension becomes an unpayable workspace;
+ * - operator actions and security (enforcement, appeals, session revocation, step-up): the parties
+ *   who place or must review a suspension are the ones writing, and locking them out makes the
+ *   state unmanageable;
+ * - exports and backups (audit export, export bundles and their schedule, restore points): SUS-001
+ *   rule 2 keeps exporting working while suspended, on purpose;
+ * - retention and verification (audit retention, audit-chain verify): retention is a hold's rule
+ *   (SUS-002 rule 2), not a suspension's, and verification writes nothing;
+ * - preferences and warnings (saved audit filters, dismissed limit warnings): not hosted work;
+ * - page workspaces (`workspaces/[id]/*`): a different id space, and today unlinkable - see above;
+ * - plan requests and session end: billing-adjacent and security-adjacent, named rather than
+ *   silently skipped;
+ * - workspace creation: no existing workspace whose state could refuse it;
+ * - vault administration: undecided, not excluded - two routes that need their own decision.
+ *
+ * A legal hold is NOT asked here. SUS-002 freezes deletion and retention and leaves writing alone,
+ * and folding the hold into this guard would turn a hold into the lockout SUS-002 rule 3 forbids.
+ */
 export function assertHostedWorkAllowed(workspaceId: string): void {
   if (!canWriteHosted(workspaceRulesRepo.readSuspension(workspaceId))) {
     throw new ApiError(

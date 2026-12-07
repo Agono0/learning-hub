@@ -1,14 +1,20 @@
 /**
  * /api/backup — whole-database backup, destructive restore, and non-destructive Smart Merge.
- * GET  → backup envelope as a JSON download (AI keys and the auth tables are blank).
+ * GET  → backup envelope as a JSON download. It carries no credentials: AI keys and the auth
+ *        tables are blank, because those tables are in `DEVICE_LOCAL_TABLES` (backup.ts).
  * POST → `?mode=merge` runs non-destructive `mergeBackup()` (unioning append-only
- *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
+ *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`, whose
+ *        result names the tables the restore emptied (`emptied`) and the device-local tables it
+ *        left alone (`skippedDeviceLocal`), so the response says what a replace actually did.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
  *        `{ envelope, passphrase }` or stored sync passphrase).
  *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
-import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
-import { getSyncConfig, inspectBackup, mergeBackupLogged } from '@learning-hub/db'
+import { isEncryptedSyncEnvelope } from '@learning-hub/core/sync-crypto'
+import { decryptSyncPayload } from '@learning-hub/core/sync-crypto'
+import { inspectBackup } from '@learning-hub/db/backup'
+import { getSyncConfig } from '@learning-hub/db/sync'
+import { mergeBackupLogged } from '@learning-hub/db/sync-report'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'

@@ -162,7 +162,7 @@ export function BulkSharePanel() {
           <ul className="space-y-1" aria-label={t('bulkShare.pagesLabel')}>
             {pages.map((page) => (
               <li key={page.id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 text-sm hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 py-0.5 text-sm hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     className="size-4"
@@ -201,7 +201,7 @@ export function BulkSharePanel() {
           </div>
 
           {needsConfirm ? (
-            <label className="flex items-start gap-3 text-sm">
+            <label className="flex items-start gap-3 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="mt-1 size-4"

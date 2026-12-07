@@ -34,6 +34,10 @@ import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ConceptInspectorHUD } from '../ui/ConceptInspectorHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+import { motionOK } from '@/lib/motion'
+
+/** The coarse-pointer floor for a control whose fine-pointer box is already 24px. */
+const coarseTarget = '[@media(pointer:coarse)]:min-h-11'
 
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
@@ -298,6 +302,13 @@ export function ConstellationStudio({
 
     let animationFrameId: number
     let pulseAngle = 0
+    /**
+     * Still: one frame is the whole picture. Without physics this loop only animates the pulse
+     * packets along the edges and re-draws the same nodes; every state change that matters
+     * (edges, selection, view mode, path) re-runs this effect, so a single frame repaints. With
+     * physics active the loop IS the simulation, so it keeps running either way.
+     */
+    const still = !motionOK() && !isPhysicsActive
 
     const render = () => {
       const width = canvas.width
@@ -482,7 +493,7 @@ export function ConstellationStudio({
         ctx.globalAlpha = 1.0
       }
 
-      animationFrameId = requestAnimationFrame(render)
+      if (!still) animationFrameId = requestAnimationFrame(render)
     }
 
     render()
@@ -614,7 +625,7 @@ export function ConstellationStudio({
         // No `relative` here: it and `fixed` both set position, and which one wins
         // is the order in the stylesheet, not the order in this list. The
         // fullscreen branch is the one that has to win.
-        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'dark flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         // `fixed inset-0` + dvh: in the browser's own fullscreen the element
         // already covers the screen, and without it (iOS) the studio becomes a
         // real overlay instead of a page-tall box that scrolls under the
@@ -652,7 +663,7 @@ export function ConstellationStudio({
                   hapticLight()
                 }}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '2d'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-faint hover:text-white',
@@ -668,7 +679,7 @@ export function ConstellationStudio({
                   hapticLight()
                 }}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '3d'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-faint hover:text-white',
@@ -706,7 +717,7 @@ export function ConstellationStudio({
               className={cx(
                 'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 showControls
-                  ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
+                  ? 'border-indigo-500/40 bg-indigo-600/30 text-ac-text'
                   : 'border-white/10 bg-white/5 text-faint hover:text-white',
               )}
               title="Configure Physics Parameters"

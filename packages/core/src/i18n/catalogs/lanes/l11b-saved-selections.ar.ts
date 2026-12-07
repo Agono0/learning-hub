@@ -11,6 +11,8 @@ export const ar: Record<string, string> = {
   'l11b.selection.none': 'لا شيء محفوظ بعد.',
   'l11b.selection.run': 'افتح',
   'l11b.selection.delete': 'احذف',
+  'l11b.selection.deleteTitle': 'أتحذف «{name}»؟',
+  'l11b.selection.cancel': 'إلغاء',
   'l11b.selection.empty': '«{name}» لا يطابق أي بطاقة الآن. عدّل مرشّحاته أو احذفه؛ لم يُفتح شيء.',
   'l11b.selection.runErr': 'تعذّر فتح هذا الاختيار.',
   'l11b.selection.part.states': 'بطاقات {states}',
@@ -21,7 +23,8 @@ export const ar: Record<string, string> = {
   'l11b.selection.part.minLapses':
     '{count, plural, zero {بأي عدد من التعثّرات} one {بتعثّر واحد على الأقل} two {بتعثّرين على الأقل} few {بـ # تعثّرات على الأقل} many {بـ # تعثّرًا على الأقل} other {بـ # تعثّر على الأقل}}',
   'l11b.selection.part.recall': 'استرجاع أقل من {value}',
-  'l11b.selection.part.dueBy': 'مستحقة خلال {days} يومًا',
+  'l11b.selection.part.dueBy':
+    'مستحقة خلال {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l11b.selection.part.limit': 'حتى {count}',
   'l11b.selection.part.sort': 'بترتيب {sort}',
 }

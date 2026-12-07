@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   analyzeElementInteractivity,
@@ -17,8 +18,12 @@ import {
   type FSRSElementCard,
   type ScaffoldPhase,
 } from '@learning-hub/core/interactivity'
-import { Badge, Button, ElementInteractivityHUD, Panel } from '@/ui'
+import { ElementInteractivityHUD } from '@/ui/ElementInteractivityHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   Activity,
@@ -36,6 +41,7 @@ import { MotionSurface } from '@/motion'
 type StudioTab = 'topology' | 'scaffold' | 'efficiency' | 'deck'
 
 export function ElementInteractivityStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('raft_consensus_protocol')
   const [activeTab, setActiveTab] = useState<StudioTab>('topology')
   const [currentPhase, setCurrentPhase] = useState<ScaffoldPhase>('isolated_elements')
@@ -238,8 +244,12 @@ export function ElementInteractivityStudio() {
   }, [suite, isolatedAnswers, pairwiseAnswers, systemicAnswers])
 
   // Copy FSRS cards to clipboard
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
+      return
+    }
     triggerToast('Copied decomposed FSRS deck JSON to clipboard!')
   }
 
@@ -285,7 +295,7 @@ export function ElementInteractivityStudio() {
               setSelectedSuiteId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
           >
             {Object.values(CALIBRATED_INTERACTIVITY_SUITES).map((s) => (
               <option key={s.id} value={s.id}>
@@ -315,7 +325,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('topology')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'topology'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -327,7 +337,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('scaffold')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'scaffold'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -339,7 +349,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('efficiency')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'efficiency'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -351,7 +361,7 @@ export function ElementInteractivityStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-(--ac-strong) text-ac-text font-semibold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -377,7 +387,7 @@ export function ElementInteractivityStudio() {
                   edge to inspect.
                 </p>
               </div>
-              <Badge tone="cyan">Density: {Math.round(analysis.couplingDensity * 100)}%</Badge>
+              <Badge tone="cyan">Density: {formatAppPercent(analysis.couplingDensity)}</Badge>
             </div>
 
             {/* SVG Graph View */}

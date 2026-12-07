@@ -9,7 +9,8 @@
  * since the preview) is refused with 409 so a stale preview never writes.
  */
 import { z } from 'zod'
-import { blockedPageIds, importStoredVault, livePageIds, listStoredPages } from '@learning-hub/db'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import { blockedPageIds, importStoredVault, livePageIds } from '@learning-hub/db/repos/vault'
 import {
   VaultReadError,
   planVaultImport,
@@ -75,7 +76,7 @@ function previewOf(plan: ReturnType<typeof planVaultImport>) {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_VAULT_BODY_BYTES })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const bytes = decodeBase64(body.archiveBase64)
   if (!bytes) throw new ApiError(400, 'The archive is not valid base64')
   return pageAction(() => {

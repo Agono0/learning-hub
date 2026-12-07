@@ -16,13 +16,14 @@
 
 import React from 'react'
 import { BellRing } from 'lucide-react'
-import { type createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { SectionHeader } from '@/components/ui/section-header'
 import { TextField, Toggle } from '@/ui'
 import { minutesToTime, timeToMinutes } from '@/lib/notice-policy'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -55,7 +56,12 @@ export function InAppNoticesView({
   onSessionEnd,
 }: InAppNoticesViewProps) {
   return (
-    <section id="settings-in-app-notices" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-in-app-notices"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-3 md:scroll-mt-24"
+    >
       <SectionHeader icon={BellRing} title={t('settings.inAppNotices.heading')} />
       <p className="text-xs text-tertiary">{t('settings.inAppNotices.intro')}</p>
 
@@ -107,7 +113,7 @@ export function InAppNoticesView({
           {t('settings.inAppNotices.breakReminder.hint')}
         </p>
       </div>
-    </section>
+    </GlassPanel>
   )
 }
 

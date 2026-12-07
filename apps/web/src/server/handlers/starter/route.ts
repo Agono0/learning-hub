@@ -3,7 +3,7 @@
  * Works identically on web (Node) and Windows/Android Tauri Web Worker (OPFS).
  */
 import { z } from 'zod'
-import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db'
+import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db/starter-catalog'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -13,7 +13,7 @@ const installSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     ...getStarterCatalogStatus(),
@@ -21,7 +21,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, installSchema)
   const result = installStarterPack({
     seedCore: body.seedCore,

@@ -32,15 +32,7 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_CURIOSITY_MYSTERIES,
-  calculateLoewensteinEpistemicTension,
-  calculateMemoryFacilitationMultiplier,
-  evaluateEpistemicDriveStatus,
-  InformationGapSession,
-  type CuriosityGapMystery,
-  type CuriosityMetrics,
-} from '@learning-hub/core'
+import { CALIBRATED_CURIOSITY_MYSTERIES, calculateLoewensteinEpistemicTension, calculateMemoryFacilitationMultiplier, evaluateEpistemicDriveStatus, InformationGapSession, type CuriosityGapMystery, type CuriosityMetrics } from '@learning-hub/core/curiosity/information-gap-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -136,7 +128,7 @@ function computeCuriosityMetrics(
  * (web shim, hub worker, headless server), no database required.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     mysteries: Object.values(CALIBRATED_CURIOSITY_MYSTERIES),
@@ -150,7 +142,7 @@ export const GET = withRoute(async (req: Request) => {
  * computed output (never client-claimed metrics).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postCuriosityBodySchema)
 
   if (body.action === 'metrics') {

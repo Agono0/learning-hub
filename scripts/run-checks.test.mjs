@@ -11,6 +11,7 @@ import {
   firstLines,
   missingTools,
   renderTable,
+  requiredTools,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -34,13 +35,14 @@ test('a timeout is a failure', () => {
   assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
 })
 
-test('the table counts the three states apart', () => {
+test('the table counts the states apart', () => {
   const t = renderTable([
     { name: 'a', state: 'pass', exitCode: 0, ms: 1000 },
     { name: 'b', state: 'FAIL', exitCode: 1, ms: 1000 },
     { name: 'c', state: 'NO-START', exitCode: 1, ms: 1000 },
+    { name: 'd', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 },
   ])
-  assert.match(t, /3 steps: 1 pass, 1 FAIL, 1 NO-START/)
+  assert.match(t, /4 steps: 1 pass, 1 FAIL, 1 COULD-NOT-RUN, 1 NO-START/)
 })
 
 test('firstLines drops blank lines and the bun echo line', () => {
@@ -123,6 +125,35 @@ test('the preflight names every missing tool at once', () => {
   )
 })
 
+test('the preflight requires bun only when bun is the runner', () => {
+  // On a box without bun, pickRunner falls back to `npm run` and the steps do run. Requiring bun
+  // anyway made a fully green board exit 1 on 2026-12-06, which is a verdict that says failure
+  // when everything passed - worse than the missing tool it reported.
+  const npmRunner = ['npm', ['run', '--silent']]
+  const bunRunner = ['bun', ['run']]
+  const names = (runner) => requiredTools(runner).map((t) => t.name ?? t.bin)
+  assert.ok(!names(npmRunner).includes('bun'), 'a missing bun is not a preflight failure')
+  assert.ok(names(npmRunner).includes('npm'), 'the runner that will actually run is required')
+  assert.ok(names(bunRunner).includes('bun'), 'bun is required when bun runs the steps')
+  assert.ok(!names(bunRunner).includes('npm'), 'npm is not required when bun runs the steps')
+})
+
+test('exit 2 is could-not-run, not a failed gate', () => {
+  // check-merge-reverts with no merge base, check-wiring when its own controls fail, spec-map when
+  // a control fails, check-scope-order when tsc is killed: each exits 2 and says it could not run.
+  // On 2026-12-06 the board reported a killed tsc (exit 2) as FAIL, which says a gate failed when
+  // nothing was checked - and a finding at exit 1 must still be a FAIL.
+  assert.equal(
+    classify({ exitCode: 2, output: 'merge-reverts: no merge base between origin/main and HEAD' }),
+    'COULD-NOT-RUN',
+  )
+  assert.equal(classify({ exitCode: 1, output: '3 findings' }), 'FAIL')
+  assert.equal(classify({ exitCode: 127, output: 'sh: 1: bun: not found' }), 'NO-TOOL')
+  const table = renderTable([{ name: 'check:x', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 }])
+  assert.match(table, /1 COULD-NOT-RUN/)
+  assert.match(table, /check:x\s+COULD-NOT-RUN\s+2/)
+})
+
 test('a failing step prints every finding it has, not the first eight', () => {
   // check:unused on 2026-12-05: fifteen findings, two named in the log, the rest replaced by
   // "... 13 more lines ..." and never written anywhere a person could read them.
@@ -154,4 +185,23 @@ test("the runner's own exit line is not a finding", () => {
 
 test('a failing step that printed nothing says so', () => {
   assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
+})
+
+// #3863: the key scanner alone cannot catch stale manifest entries or subset omissions.
+test('surface manifest invariants run as a required repository check', () => {
+  assert.equal(
+    pkg.scripts['check:surface-lane-manifests'],
+    'node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts',
+  )
+  assert.equal(MEMBERS.filter((name) => name === 'check:surface-lane-manifests').length, 1)
+  // Order, not adjacency. The manifests check has to run after the catalogs check because the
+  // catalogs are what the manifests derive from; it does not have to run immediately after it.
+  // This assertion used to pin adjacency, and it went red when check:surface-manifests was
+  // inserted between the two - a change that was correct. A test that fails when somebody adds a
+  // gate is a test the next person deletes instead of fixing.
+  assert.ok(
+    MEMBERS.indexOf('check:surface-lane-manifests') > MEMBERS.indexOf('check:surface-catalogs'),
+    'check:surface-lane-manifests must run after check:surface-catalogs',
+  )
+  assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
 })

@@ -24,7 +24,8 @@ import {
   FSRSDualCodedCard,
   ReferentialConnection,
 } from '@learning-hub/core/multimodal/dual-coding-engine'
-import { Badge, Button, DualCodingHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { DualCodingHUD } from '@/ui/DualCodingHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -47,7 +48,10 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
@@ -249,9 +253,14 @@ export function DualCodingStudio({
   }
 
   // Copy FSRS JSON
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
+      return
+    }
     setCopyStatus(t('studios.dual.action_0'))
     setTimeout(() => setCopyStatus(null), 3000)
   }
@@ -345,7 +354,7 @@ export function DualCodingStudio({
             {t('studios.dual.domain_schema')}
           </span>
           <select
-            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={currentSchema.id}
             onChange={(e) => handleSelectSchema(e.target.value)}
           >
@@ -388,12 +397,20 @@ export function DualCodingStudio({
 
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={logogen.id}
                       onClick={() => handleSelectLogogen(logogen.id)}
                       className={`cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--ac-strong) bg-indigo-600/10 shadow-sm ring-1 ring-(--ac-strong)/40'
-                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong)/50 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                          : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) hover:border-(--ac-strong)/50 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -481,7 +498,7 @@ export function DualCodingStudio({
                           className={`rounded border px-2 py-1 text-11 font-medium ${
                             newRelation === rel
                               ? 'border-(--ac-strong) bg-indigo-600 text-white font-semibold'
-                              : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100 dark:bg-(--hub-panel-2)'
+                              : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg) bg-neutral-100 dark:bg-(--hub-panel-2)'
                           }`}
                         >
                           {rel.replace('_', ' ')}
@@ -573,7 +590,7 @@ export function DualCodingStudio({
                             ? 'border-sky-500 bg-sky-500/20 shadow-md ring-2 ring-sky-500/60 scale-105'
                             : isSignaled
                               ? 'border-emerald-500/80 bg-emerald-500/10 shadow-sm'
-                              : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 shadow-2xs'
+                              : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:border-(--ac-strong) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 shadow-2xs'
                         }`}
                       >
                         {/* Pulsing indicator if signaled */}
@@ -825,12 +842,17 @@ export function DualCodingStudio({
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
-                        idx === currentStepIdx
-                          ? 'w-6 bg-indigo-600'
-                          : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
-                      }`}
-                    />
+                      className="grid h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center"
+                    >
+                      <span
+                        aria-hidden
+                        className={`block h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                          idx === currentStepIdx
+                            ? 'w-6 bg-indigo-600'
+                            : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
 
@@ -855,6 +877,14 @@ export function DualCodingStudio({
               <div className="space-y-2">
                 {currentSchema.stageSteps.map((step, idx) => (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => {
                       hapticLight()
@@ -863,7 +893,7 @@ export function DualCodingStudio({
                     className={`cursor-pointer rounded-lg border p-2.5 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       idx === currentStepIdx
                         ? 'border-(--ac-strong) bg-indigo-600/10 font-semibold text-strong shadow-xs'
-                        : 'border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
+                        : 'border-neutral-200/50 dark:border-(--hub-border)/50 bg-(--glass-bg) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                     }`}
                   >
                     {step}
@@ -921,7 +951,7 @@ export function DualCodingStudio({
               {fsrsCards.map((card) => (
                 <div
                   key={card.id}
-                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-(--glass-bg) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">

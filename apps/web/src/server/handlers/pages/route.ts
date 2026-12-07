@@ -1,17 +1,21 @@
+import './pages-handler-lane-catalogs'
 import { z } from 'zod'
+import { assignPageHumanId } from '@learning-hub/db/repos/human-ids'
+import { getNewPageSettings } from '@learning-hub/db/repos/new-page-settings'
 import {
-  assignPageHumanId,
-  createStoredPage,
-  createStoredPageFromLink,
-  getNewPageSettings,
-  getStoredPage,
-  listStoredPages,
   pageAccessFor,
   readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
+} from '@learning-hub/db/repos/page-access'
+import {
+  createStoredPage,
+  createStoredPageFromLink,
+  getStoredPage,
+  listStoredPages,
   searchStoredPages,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -24,7 +28,8 @@ import { roleCan, type CapabilityId } from '@learning-hub/core/workspace/capabil
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { markCapabilityChecked } from '@/lib/key-scope-mark'
 import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
@@ -64,8 +69,12 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
- * `need` is the capability this route requires of the caller on that page (`content.read` unless
- * the route says otherwise), so a viewer cannot reach a route that writes.
+ * `need` is the capability this route requires of the caller on that page, and it has no default:
+ * a default of `content.read` is how a viewer ended up able to approve access requests and invite
+ * guests, because a route that forgot the argument silently asked for the weakest seat. Name the
+ * capability the ACTION needs (a grant is `sharing.invite`, a publish is `sharing.publish`), not the
+ * one that happens to make the tests pass. `tests/page-scope-needs-a-capability.test.ts` fails on a
+ * bare call, and the type fails the build.
  *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
@@ -73,7 +82,14 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
+export function pageScope(req: Request, need: PageNeed): string {
+  // The `need` is required so a caller has to say what it is asking for, and nothing but the type
+  // checker enforces that: typecheck does not fit on this box (#4467) and no workflow runs on a head
+  // (#4981), so restoring a `'content.read'` default leaves every test green (#5113). A permission
+  // scope that falls back to read is the wrong default to have in silence, so it fails here instead.
+  if (need === undefined) {
+    throw new TypeError('pageScope needs the need: omitting it falls back to read access')
+  }
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -145,6 +161,7 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'reviews',
   'slugs',
   'statuses',
+  'trash',
 ])
 
 /**
@@ -167,6 +184,9 @@ export function requirePageAccess(
   operation: PageOperation = 'read',
 ): void {
   requireKeyCapability(principal, need, operation)
+  // The page need is the key's authority here: a key that passed this is bounded by its scopes even
+  // though no route-level `capability` was named (`withRoute` refuses a key nothing marked).
+  markCapabilityChecked(principal)
   const actorId = principal.actorId
   // A collection route (`/api/pages`) names no page, so there is no page role to read: the
   // workspace role is the seat that decides, and a viewer still may not create.
@@ -183,6 +203,25 @@ export function requirePageAccess(
   if (typeof access === 'string' || access.role === null) throw pageUnavailable()
   if (!roleCan({ baseRole: access.role }, need)) throw pageUnavailable()
 }
+
+/**
+ * TEMPORARY, and it exists on purpose: it keeps API-key behavior exactly as it was before `need` became
+ * a required argument.
+ *
+ * Routes that used to leave `need` out were checked for a key as `content.read` plus the write floor.
+ * They now name `sharing.invite`, `sharing.publish` or `settings.workspace`, which no key scope carries
+ * (a `page:write` key holds `content.create` and `content.edit`), so a literal check would lock keys out
+ * of routes they reach today. This set says "for a KEY, judge these needs as they were judged before".
+ * Sessions are not affected: the page seat check below still uses the real need.
+ *
+ * This is a hole, not a design: a key scoped to create and edit content can change who opens a page,
+ * publish it, or restore a backup. Removing this set is its own PR (tracking issue #3975), and it deletes this constant and one line in `requireKeyCapability`.
+ */
+const LEGACY_KEY_NEED_FLOOR: ReadonlySet<PageNeed> = new Set<PageNeed>([
+  'sharing.invite',
+  'sharing.publish',
+  'settings.workspace',
+])
 
 /**
  * A key is bounded by the scopes it was minted with, not by its owner's role.
@@ -215,9 +254,10 @@ function requireKeyCapability(
   // bound was the page's need alone, so a `page:read` key wrote through every route that left the
   // argument out - and the key's scopes are the only thing bounding it, its owner's role being the
   // owner's.
-  const missing = [need, ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : [])].filter(
-    (capability) => !hasCapability(principal, capability),
-  )
+  const missing = [
+    LEGACY_KEY_NEED_FLOOR.has(need) ? 'content.read' : need,
+    ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : []),
+  ].filter((capability) => !hasCapability(principal, capability))
   if (missing.length === 0) return
   const capability = missing[0]!
   const scopes = scopesGranting(capability)
@@ -274,6 +314,13 @@ export function readableForCaller(
  */
 export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
   const principal = requirePrincipal(req, { allowMember: true })
+  // A key borrows its owner's seat, so the role read below answers with the OWNER'S role and admits
+  // any key the owner could have minted: a `page:read` key read the whole workspace audit log with
+  // it. A key's reach is its own capabilities, asked here before the seat is consulted. No scope in
+  // `SCOPE_CAPABILITIES` stands for `audit.read`, so a key is refused whatever it holds, and that is
+  // the answer rather than a gap: these routes hand out every body, every actor and every action in
+  // one response.
+  requireKeyHolds(principal, 'audit.read')
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
   if (role === null || !roleCan({ baseRole: role }, 'audit.read'))
     throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
@@ -332,7 +379,7 @@ const schema = z
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     const found = new URL(req.url).searchParams.has('q')
       ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
       : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')
@@ -341,7 +388,16 @@ export const GET = withRoute(async (req: Request) => {
       workspaceId,
       found.map((p) => p.id),
     )
-    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+    const pages = found.filter((p) => readable.has(p.id))
+    // One read for the whole list, not one per page: the tree marks every page it is showing, and a
+    // request per row would be the price of that. This answers it in the response the tree already
+    // asks for, and the publish route stays the owner of the fact - a page is named here only when
+    // that route would answer "live" for it, so an expired or revoked row is not named (PGS-290 r8).
+    const live = new Set(listLivePublishedPages(workspaceId, Date.now()).map((row) => row.pageId))
+    return Response.json({
+      pages,
+      publishedPageIds: pages.filter((p) => live.has(p.id)).map((p) => p.id),
+    })
   })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */

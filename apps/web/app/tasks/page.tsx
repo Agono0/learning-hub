@@ -26,26 +26,38 @@ import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
+import { useStoredSetting } from '@/lib/settings-store'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
 import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
 import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '@/components/tasks/SaveViewBar'
+import {
+  SavedViewsList,
+  TASK_VIEWS_KEY,
+  type SavedTaskView,
+} from '@/components/tasks/SavedViewsList'
 import { ArchiveView } from '@/components/tasks/ArchiveView'
 import { TrashView } from '@/components/tasks/TrashView'
 import { groupTasks } from '@/lib/task-groups'
 import {
   defaultTaskViewSettings,
   loadTaskViewSettings,
+  narrowTaskViewSettings,
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
-import type { TrashEntry } from '@learning-hub/core'
+import type { TrashEntry } from '@learning-hub/core/tasks'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { readState } from '@/lib/read-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -81,10 +93,19 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
+  // The reader's language and digits, resolved once here: a due or deadline day is a
+  // calendar day, not the stored ISO string (audit #3198).
+  const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
+  // `shortcuts.enabled`: off means the map is off, whatever the chords are (the setting the
+  // settings page writes and the designer's add-block shortcut already honours).
+  const shortcutsEnabled = useStoredSetting<boolean>('shortcuts.enabled')
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
   const [tasksRead, setTasksRead] = useState<CachedReadState<TasksResponse> | null>(null)
@@ -124,6 +145,7 @@ export default function TasksPage() {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
+  const [activeViewId, setActiveViewId] = useState<number | null>(null)
 
   // The grouping the settings module has always offered and the list never read (S3-61).
   useEffect(() => {
@@ -133,6 +155,19 @@ export default function TasksPage() {
   function changeViewSettings(next: TaskViewSettings): void {
     setViewSettings(next)
     saveTaskViewSettings('today', next)
+  }
+
+  /**
+   * Apply a saved view (S3-17). Its sort and group replace the current ones;
+   * the column toggles stay as the person left them, so applying a view never
+   * hides columns behind their back.
+   */
+  function applySavedView(view: SavedTaskView): void {
+    changeViewSettings(
+      narrowTaskViewSettings({ ...viewSettings, sortBy: view.sortBy, groupBy: view.groupBy }),
+    )
+    setActiveViewId(view.id)
+    setViewOpen(false)
   }
 
   /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
@@ -353,7 +388,7 @@ export default function TasksPage() {
   useEffect(() => {
     function onKey(event: KeyboardEvent): void {
       if (openTaskId !== null) return
-      const action = taskKeyAction(event, loadShortcutOverrides())
+      const action = taskKeyAction(event, loadShortcutOverrides(), shortcutsEnabled)
       if (action === null) return
       const task = displayTasks[Math.max(0, Math.min(cursorIndex, displayTasks.length - 1))]
       if (action === 'cursor-down') {
@@ -383,71 +418,87 @@ export default function TasksPage() {
     return () => window.removeEventListener('keydown', onKey)
     // eslint supersedes: displayTasks/cursorIndex are the live inputs.
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
-  }, [displayTasks, cursorIndex, openTaskId, completeM])
+  }, [displayTasks, cursorIndex, openTaskId, completeM, shortcutsEnabled])
 
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <div className="flex items-start justify-between gap-3">
-        <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
-        <div className="flex shrink-0 items-center gap-2">
-          <label className="flex items-center gap-2 text-xs text-tertiary">
-            <span className="sr-only">Group the list</span>
-            <select
-              className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
-              value={viewSettings.groupBy}
-              onChange={(e) =>
-                changeViewSettings({
-                  ...viewSettings,
-                  groupBy: e.target.value as TaskViewSettings['groupBy'],
-                })
-              }
+      <PageHeader
+        title={t('s4.page.tasks.title')}
+        subtitle={t('s4.page.tasks.subtitle')}
+        actions={
+          <>
+            <ButtonLink
+              href="/tasks/finish-day"
+              variant="ghost"
+              aria-label={t('s4.page.tasks.finishDayAria')}
             >
-              <option value="none">No grouping</option>
-              <option value="project">By project</option>
-              <option value="tag">By tag</option>
-              <option value="priority">By priority</option>
-              <option value="due">By due day</option>
-            </select>
-          </label>
-          <Button variant="ghost" onClick={() => setViewOpen(true)}>
-            View options
-          </Button>
-          <Button variant="ghost" onClick={() => setTrashOpen(true)}>
-            Recently deleted
-          </Button>
-          <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
-            Archive
-          </Button>
-        </div>
-        <ButtonLink
-          href="/tasks/finish-day"
-          variant="ghost"
-          className="shrink-0"
-          aria-label="Open the finish-day flow"
-        >
-          Finish the day
-        </ButtonLink>
-      </div>
+              {t('s4.page.finishDay.title')}
+            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 text-xs text-tertiary">
+                <span className="sr-only">{t('s4.page.tasks.groupByLabel')}</span>
+                <select
+                  className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
+                  value={viewSettings.groupBy}
+                  onChange={(e) =>
+                    changeViewSettings({
+                      ...viewSettings,
+                      groupBy: e.target.value as TaskViewSettings['groupBy'],
+                    })
+                  }
+                >
+                  <option value="none">{t('s4.page.tasks.group.none')}</option>
+                  <option value="project">{t('s4.page.tasks.group.project')}</option>
+                  <option value="tag">{t('s4.page.tasks.group.tag')}</option>
+                  <option value="priority">{t('s4.page.tasks.group.priority')}</option>
+                  <option value="due">{t('s4.page.tasks.group.due')}</option>
+                </select>
+              </label>
+              <Button variant="ghost" onClick={() => setViewOpen(true)}>
+                {t('s4.page.tasks.viewOptions')}
+              </Button>
+              <Button variant="ghost" onClick={() => setTrashOpen(true)}>
+                {t('s4.page.tasks.recentlyDeleted')}
+              </Button>
+              <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
+                {t('s4.page.tasks.archive')}
+              </Button>
+            </div>
+          </>
+        }
+      />
 
       {loadError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
-          </Callout>
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() =>
+              void Promise.all([
+                tasksQ.refetch(),
+                tagsQ.refetch(),
+                projectsQ.refetch(),
+                sectionsQ.refetch(),
+              ])
+            }
+          />
         </div>
       )}
 
-      <Panel className="mb-4">
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQ.data?.tags ?? []}
-          projects={projectsQ.data?.projects ?? []}
-          onCreated={invalidate}
-        />
-      </Panel>
+      {loadError === null && (
+        <Panel className="mb-4">
+          <AddTaskBar
+            todayIso={today === '' ? null : today}
+            tags={tagsQ.data?.tags ?? []}
+            projects={projectsQ.data?.projects ?? []}
+            onCreated={invalidate}
+          />
+        </Panel>
+      )}
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (
@@ -458,7 +509,8 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+        'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"
@@ -485,6 +537,8 @@ export default function TasksPage() {
           }
           tagNames={tagNames}
           today={today}
+          locale={locale}
+          numerals={numerals}
           selected={selected}
           onToggleSelect={toggleSelect}
           onComplete={(id) => completeM.mutate(id)}
@@ -511,6 +565,8 @@ export default function TasksPage() {
                     task={task}
                     tagNames={tagNames}
                     today={today}
+                    locale={locale}
+                    numerals={numerals}
                     selected={selected.has(task.id)}
                     onToggleSelect={toggleSelect}
                     onComplete={(id) => completeM.mutate(id)}
@@ -539,6 +595,8 @@ export default function TasksPage() {
                   task={task}
                   tagNames={tagNames}
                   today={today}
+                  locale={locale}
+                  numerals={numerals}
                   selected={selected.has(task.id)}
                   onToggleSelect={toggleSelect}
                   onComplete={(id) => completeM.mutate(id)}
@@ -597,6 +655,8 @@ export default function TasksPage() {
                         task={task}
                         tagNames={tagNames}
                         today={today}
+                        locale={locale}
+                        numerals={numerals}
                         selected={selected.has(task.id)}
                         onToggleSelect={toggleSelect}
                         onComplete={(id) => completeM.mutate(id)}
@@ -630,7 +690,7 @@ export default function TasksPage() {
 
       <div className="mt-6 flex items-end gap-2">
         <TextField
-          label="New section"
+          label={t('s4.page.tasks.newSection')}
           className="flex-1"
           value={sectionName}
           onChange={(e) => setSectionName(e.target.value)}
@@ -700,16 +760,23 @@ export default function TasksPage() {
         </ul>
       </Sheet>
 
-      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title="View options">
+      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title={t('s4.page.tasks.viewOptions')}>
         <div className="flex flex-col gap-4">
           <TaskViewCustomizer
             viewName="Today"
             settings={viewSettings}
             onSettingsChange={changeViewSettings}
-            filter={{}}
-            onSaveView={() => setViewOpen(false)}
           />
-          <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
+          <SaveViewBar
+            filter={{}}
+            sortBy={viewSettings.sortBy}
+            groupBy={viewSettings.groupBy}
+            onSaved={(view) => {
+              setActiveViewId(view.id)
+              void qc.invalidateQueries({ queryKey: TASK_VIEWS_KEY })
+            }}
+          />
+          <SavedViewsList activeId={activeViewId} onApply={applySavedView} />
         </div>
       </Sheet>
 
@@ -717,7 +784,7 @@ export default function TasksPage() {
         <ArchiveView onRestored={() => invalidate()} />
       </Sheet>
 
-      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
+      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title={t('s4.page.tasks.recentlyDeleted')}>
         <TrashView
           today={today === '' ? null : today}
           onRestored={() => {

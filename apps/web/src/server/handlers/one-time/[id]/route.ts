@@ -8,13 +8,14 @@
  * Access: requirePrincipal is the first call on both methods, and the row is looked up by the
  * principal's actor id, so another owner's secret is the same as one that does not exist.
  */
-import { oneTimeSecretStatus, revokeOneTimeSecret } from '@learning-hub/db'
+import { oneTimeSecretStatus, revokeOneTimeSecret } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { oneTimeId } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = oneTimeId(req)
   if (!id) throw new ApiError(400, 'Invalid id', undefined, 'bad_id')
   const status = oneTimeSecretStatus(principal.actorId, id)
@@ -24,6 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.delete')
   const id = oneTimeId(req)
   if (!id) throw new ApiError(400, 'Invalid id', undefined, 'bad_id')
   const res = revokeOneTimeSecret(principal.actorId, id)

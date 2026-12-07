@@ -1,6 +1,7 @@
 'use client'
 
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
+import { writeClipboardText } from '@/lib/clipboard'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
 import { formatDate, formatNumber, formatTime } from '@learning-hub/core/i18n/index'
@@ -48,7 +49,8 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
+import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
+import { RoomHostPanel } from '@/components/rooms/RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
@@ -110,6 +112,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './online-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -225,6 +228,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [chatMessages, setChatMessages] = useState<RoomMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [followingRoomTimer, setFollowingRoomTimer] = useState(true)
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting')
@@ -342,11 +346,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setChatInput('')
   }
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     if (!activeRoom) return
-    void navigator.clipboard.writeText(activeRoom.code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(activeRoom.code)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   /**
@@ -362,9 +370,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   }
 
   /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
+  const sendHostAction = (action: HostAction) => {
     setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
+    const frame: HostActionFrame = { type: 'host_action', ...action }
+    socketRef.current?.send(frame)
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
@@ -497,7 +506,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
                   <span>{t('rooms.code.label')}</span>
                   <button
-                    onClick={handleCopyCode}
+                    onClick={() => void handleCopyCode()}
                     aria-label={t('rooms.code.copy')}
                     className="flex items-center gap-1 font-mono font-bold text-indigo-400 hover:underline"
                   >
@@ -507,6 +516,11 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                     ) : (
                       <Copy className="h-3 w-3" />
                     )}
+                    {copyFailed ? (
+                      <span role="status" className="text-xs font-normal text-status-danger-text">
+                        {t('clipboard.copyFailed')}
+                      </span>
+                    ) : null}
                   </button>
                 </div>
               </div>
@@ -1420,6 +1434,14 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {guilds.map((g) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={g.id}
                 onClick={() => setSelectedGuildId(g.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
@@ -1451,7 +1473,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale) })}</span>
+                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()) })}</span>
                   <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
@@ -1471,7 +1493,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1508,15 +1530,15 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorsPanel locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorSessionsPanel locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
       <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
-      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+      <SafeguardingPanel />
 
       <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
@@ -1643,7 +1665,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 disabled={contributeMutation.isPending}
               >
                 <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                {t('online.hub.clans.contribute', { n: 100 })}
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}
@@ -1672,7 +1694,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale) })}
+                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()) })}
                   </span>
                 </div>
               ))}

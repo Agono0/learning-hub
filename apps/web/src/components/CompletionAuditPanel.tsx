@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface AuditItemRow {
   key: 'lessons' | 'exam' | 'projects'
@@ -50,7 +50,7 @@ export interface LogRow {
 export function AuditResultView({
   audit,
   t,
-  locale = 'en',
+  locale,
 }: {
   audit: AuditRow | null
   t: Translator
@@ -66,7 +66,7 @@ export function AuditResultView({
         </p>
       ) : null}
       <p className="text-xs text-faint">
-        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(locale)}
+        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(t.locale)}
         {r.ruleVersion ? ` · ${t.t('l9.audit.ruleVersion')} ${r.ruleVersion}` : ''}
       </p>
       {r.status === 'no_rule' ? <p className="text-sm">{t.t('l9.audit.noRule')}</p> : null}
@@ -78,7 +78,7 @@ export function AuditResultView({
           </p>
           <ul className="space-y-2">
             {(r.items ?? []).map((i) => (
-              <li key={i.key} className="rounded-2xl border border-white/10 p-3 text-sm">
+              <li key={i.key} className="rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{t.t(`l9.audit.item.${i.key}`)}</span>
                   <span>{i.met ? t.t('l9.audit.met') : t.t('l9.audit.notMet')}</span>
@@ -99,7 +99,7 @@ export function AuditResultView({
 
 export function CompletionAuditPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string
@@ -160,7 +160,7 @@ export function CompletionAuditPanel({
   }
 
   const field =
-    '[@media(pointer:coarse)]:min-h-11 w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 w-24 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="completion-audit">
@@ -203,7 +203,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needExam}
@@ -222,7 +222,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needProjects}
@@ -263,7 +263,7 @@ export function CompletionAuditPanel({
               {log.map((l) => (
                 <li key={l.id}>
                   <time dateTime={new Date(l.at).toISOString()}>
-                    {new Date(l.at).toLocaleString(locale)}
+                    {new Date(l.at).toLocaleString(t.locale)}
                   </time>{' '}
                   {t.t(l.action === 'rule.set' ? 'l9.audit.log.rule' : 'l9.audit.log.run')} ·{' '}
                   {l.actorRole}

@@ -6,10 +6,11 @@
  * capabilities removed, never added beyond the creator's own set (rule 2).
  */
 import { z } from 'zod'
-import { createCustomRole, listCustomRoles } from '@learning-hub/db'
+import { createCustomRole, listCustomRoles } from '@learning-hub/db/repos/workspace-admin'
 import { BUILTIN_ROLE_CAPABILITIES, roleChecklist } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -25,6 +26,9 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireWorkspaceMember(principal, workspaceId)
+  // The role catalogue is a settings surface, so it asks the PRINCIPAL for `settings.roles` (#4880).
+  // Membership alone was the only check here, and a key minted by the owner is a member.
+  requirePrincipal(req, { capability: 'settings.roles', workspaceId })
   return Response.json({
     builtinRoles: BUILTIN_ROLE_CAPABILITIES,
     customRoles: listCustomRoles(workspaceId),
@@ -36,5 +40,11 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // `createCustomRole` asks the member row for `settings.roles`, and a key minted by the owner
+  // carries the owner's role whatever scopes it was issued with, so that check always passes for a
+  // key (#4880). The principal is what the key was actually issued for.
+  requirePrincipal(req, { capability: 'settings.roles', workspaceId: body.workspaceId })
+  // A new custom role changes what the workspace can do (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(createCustomRole(body), { status: 201 })
 })

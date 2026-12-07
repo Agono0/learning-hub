@@ -15,7 +15,7 @@
  * contract slots into withRoute once with the security lane.
  */
 import { z } from 'zod'
-import { tagsRepo } from '@learning-hub/db'
+import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -31,7 +31,7 @@ const patchSchema = z
   })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = (await ctx.params).id
   const tag = tagsRepo.getTag(id)
   if (!tag) return Response.json({ ok: false, error: { code: 'not_found' } }, { status: 404 })
@@ -43,7 +43,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
   const result = body.rename_to
@@ -57,7 +57,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = (await ctx.params).id
   const force = new URL(req.url).searchParams.get('force') === '1'
   const result = tagsRepo.deleteTag(id, { force })

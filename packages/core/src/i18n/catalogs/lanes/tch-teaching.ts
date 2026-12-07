@@ -22,11 +22,11 @@ export const en: Record<string, string> = {
   'tch.caveat': 'Caveat',
   'tch.resolved': 'What your next session will do',
   'tch.why': 'Set by',
-  'tch.default.layer': 'the app default',
-  'tch.system.layer': 'the course teaching system',
-  'tch.course.layer': 'the course',
   'tch.profile.layer': 'your profile',
-  'tch.override.layer': 'your own choice',
+  'tch.system.layer': 'system',
+  'tch.course.layer': 'course',
+  'tch.override.layer': 'override',
+  'tch.default.layer': 'default',
   'tch.mine.title': 'Your adaptation for this course',
   'tch.mine.hint':
     'Only you can set this, and only you can see it. It overrides the course choice where the two disagree.',
@@ -58,6 +58,11 @@ export const en: Record<string, string> = {
 
   // Teaching systems: the registry's text, word for word.
   'tch.sys.blocked.label': 'Blocked practice',
+  'tch.sys.adaptive-new-dose.label': 'Adaptive new-card dose',
+
+  // The learner profile: the registry's text, word for word.
+
+  // Approaches that are not course options: the registry's text, word for word.
   'tch.sys.blocked.blurb':
     'One topic at a time: cards stay grouped by deck and lesson instead of mixing.',
   'tch.sys.blocked.changes':
@@ -73,7 +78,6 @@ export const en: Record<string, string> = {
     'item selection — multiple-choice cards are excluded from the session entirely',
   'tch.sys.recall-formats.evidence':
     'Rowland (2014), Psychological Bulletin 140:1432 — recall formats beat recognition; Adesope et al. (2017) g = 0.61; Yang et al. (2021) g = 0.499 over 222 classroom studies',
-  'tch.sys.adaptive-new-dose.label': 'Adaptive new-card dose',
   'tch.sys.adaptive-new-dose.blurb':
     'The number of new cards per session follows how you have been doing, aiming near 85% correct.',
   'tch.sys.adaptive-new-dose.changes':
@@ -82,13 +86,6 @@ export const en: Record<string, string> = {
     'Wilson, Shenhav, Straccia & Cohen (2019), Nature Communications 10:4646 — ~85.87% accuracy is the fastest-learning point for gradient-descent learners (simulation, not a classroom trial)',
   'tch.sys.adaptive-new-dose.caveat':
     'A heuristic. It is not proven in classrooms, and the app must say so wherever it shows it.',
-
-  // The learner profile: the registry's text, word for word.
-  'tch.profile.attention-and-initiation.label': 'Short session, few new cards',
-  'tch.profile.attention-and-initiation.blurb':
-    'A session with a stated end, and a small number of unseen cards. You can raise either yourself at any time.',
-
-  // Approaches that are not course options: the registry's text, word for word.
   'tch.rejected.spaced-repetition.label': 'Spaced repetition',
   'tch.rejected.spaced-repetition.reason':
     'It is the engine (FSRS-6 plus per-deck retention and interval ceiling). A course that "chooses" it behaves exactly like every other course.',
@@ -113,4 +110,7 @@ export const en: Record<string, string> = {
   'tch.rejected.feedback-timing.label': 'Delayed feedback',
   'tch.rejected.feedback-timing.reason':
     'Already a per-deck switch (`decks.delayed_feedback`) that the review route honours; making it a course system would duplicate it.',
+  'tch.profile.attention-and-initiation.label': 'Short session, few new cards',
+  'tch.profile.attention-and-initiation.blurb':
+    'A session with a stated end, and a small number of unseen cards. You can raise either yourself at any time.',
 }

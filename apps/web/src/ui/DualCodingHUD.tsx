@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 
 /**
@@ -33,7 +34,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l10c-studios'
+import './lane-catalogs/subsets/src-ui--l10c-studios'
 
 export interface DualCodingHUDProps {
   metrics: DualCodingMetrics
@@ -157,7 +158,7 @@ export function DualCodingHUD({
                 className={`rounded-lg border p-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeLogogenId
                     ? 'border-(--ac-strong) bg-indigo-600/10 ring-1 ring-(--ac-strong)/40'
-                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel)'
+                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg)'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
@@ -179,7 +180,7 @@ export function DualCodingHUD({
                 className={`rounded-lg border p-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeImagenId
                     ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
-                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel)'
+                    : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-(--glass-bg)'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs text-tertiary mb-1">
@@ -203,7 +204,7 @@ export function DualCodingHUD({
                 <div className="flex items-center justify-between text-11 text-tertiary mb-1">
                   <span dir="auto">{t('studios.dual.dual_channel_balance_ratio')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
-                    {Math.round(dualCodingBalanceRatio * 100)}%
+                    {formatAppPercent(dualCodingBalanceRatio)}
                   </span>
                 </div>
                 <ProgressBar value={dualCodingBalanceRatio} />
@@ -217,7 +218,7 @@ export function DualCodingHUD({
                   </span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {referentialLinkCount} links{' '}
-                    <bdi dir="ltr">({Math.round(referentialDensity * 100)}%)</bdi>
+                    <bdi dir="ltr">({formatAppPercent(referentialDensity)})</bdi>
                   </span>
                 </div>
                 <ProgressBar value={referentialDensity} />

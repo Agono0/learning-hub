@@ -23,6 +23,11 @@ import { counterView } from '@learning-hub/core/blocks/counter'
 import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
+import { safeBookmarkUrl, bookmarkHost } from '@learning-hub/core/blocks/bookmark'
+import { resolveEmbed } from '@learning-hub/core/blocks/embeds'
+import { cleanTabLabel } from '@learning-hub/core/blocks/tabs'
+import { normalizeRatios } from '@learning-hub/core/blocks/columns'
+import { formatFileSize } from '@learning-hub/core/blocks/media'
 import {
   WIDGET_KIND,
   messageFor,
@@ -243,6 +248,166 @@ export function ReaderBlocks({
             </figure>
           ) : null
         }
+        if (block.type === 'column_list') {
+          // Columns sit side by side from 600 px and stack in reading order below it. The DOM
+          // order is the reading order, so right to left mirrors only the visual order.
+          const cols = block.children.filter((c) => c.type === 'column')
+          const ratios = normalizeRatios(
+            cols.map((c) => (typeof c.props.ratio === 'number' ? c.props.ratio : NaN)),
+          )
+          return (
+            <div
+              id={block.id}
+              key={block.id}
+              className="my-3 flex flex-col gap-3 min-[600px]:flex-row min-[600px]:gap-4"
+            >
+              {cols.map((col, i) => (
+                <div
+                  key={col.id}
+                  className="min-w-0 min-[600px]:flex-[var(--col-grow)_1_0%]"
+                  style={{ '--col-grow': (ratios[i] ?? 0.5) * 1000 } as React.CSSProperties}
+                >
+                  <ReaderBlocks blocks={col.children} address={address} t={t} locale={locale} />
+                </div>
+              ))}
+            </div>
+          )
+        }
+        if (block.type === 'column') {
+          // A column outside a column list reads as plain blocks, never as a lost block.
+          return (
+            <div id={block.id} key={block.id} className="my-2">
+              <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
+            </div>
+          )
+        }
+        if (block.type === 'embed') {
+          // BLK-267 rule 5: a public page never loads a third-party frame. The visitor gets the
+          // provider's own address as a link and chooses to leave; nothing phones home on load.
+          const raw = typeof block.props.url === 'string' ? block.props.url : ''
+          const target = resolveEmbed(raw)
+          const url = target ? target.url : safeBookmarkUrl(raw)
+          if (!url) return null
+          return (
+            <a
+              id={block.id}
+              key={block.id}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="my-3 block rounded-xl border border-neutral-300 px-3 py-2 no-underline"
+            >
+              <span className="block text-sm font-semibold">
+                {target ? target.provider : bookmarkHost(url)}
+              </span>
+              <bdi dir="ltr" className="block truncate text-xs opacity-70">
+                {bookmarkHost(url)}
+              </bdi>
+            </a>
+          )
+        }
+        if (block.type === 'tabs') {
+          // Every tab reads in order under its label: a visitor never misses a pane that a closed
+          // tab would hide. The tab bar itself is an editor control.
+          return (
+            <div id={block.id} key={block.id} className="my-3">
+              {block.children
+                .filter((c) => c.type === 'tab')
+                .map((tab, i) => (
+                  <section key={tab.id} id={tab.id} className="my-2">
+                    <h3 dir="auto" className="text-base font-semibold">
+                      {cleanTabLabel(tab.props.label) || String(i + 1)}
+                    </h3>
+                    <ReaderBlocks blocks={tab.children} address={address} t={t} locale={locale} />
+                  </section>
+                ))}
+            </div>
+          )
+        }
+        if (block.type === 'tab') {
+          return (
+            <div id={block.id} key={block.id} className="my-2">
+              <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
+            </div>
+          )
+        }
+        if (block.type === 'bookmark') {
+          // Only http and https addresses become links; anything else prints as the words it had.
+          const url = typeof block.props.url === 'string' ? safeBookmarkUrl(block.props.url) : null
+          const title = typeof block.props.title === 'string' ? block.props.title.trim() : ''
+          if (!url) return null
+          return (
+            <a
+              id={block.id}
+              key={block.id}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              dir="auto"
+              className="my-3 block rounded-xl border border-neutral-300 px-3 py-2 no-underline"
+            >
+              <span className="block text-sm font-semibold">{title || bookmarkHost(url)}</span>
+              <bdi dir="ltr" className="block truncate text-xs opacity-70">
+                {bookmarkHost(url)}
+              </bdi>
+            </a>
+          )
+        }
+        if (
+          block.type === 'video' ||
+          block.type === 'audio' ||
+          block.type === 'pdf' ||
+          block.type === 'file'
+        ) {
+          // A page's own files are served only when the file is published (PGS-293): the public
+          // view keeps `src` only when the server resolved it from a published file, so a block
+          // with none shows its own words and never a gap or a dead player.
+          const src =
+            typeof block.props.src === 'string' && block.props.src !== '' ? block.props.src : null
+          const name =
+            typeof block.props.name === 'string' && block.props.name.trim() !== ''
+              ? block.props.name.trim()
+              : ''
+          const caption = typeof block.props.caption === 'string' ? block.props.caption : ''
+          if (!src)
+            return caption || name ? (
+              <p id={block.id} key={block.id} className="my-2 text-sm" dir="auto">
+                {caption || name}
+              </p>
+            ) : null
+          if (block.type === 'video')
+            return (
+              <figure id={block.id} key={block.id} className="my-4">
+                <video src={src} controls preload="metadata" className="max-w-full rounded-xl" />
+                {caption ? <figcaption className="text-sm opacity-70">{caption}</figcaption> : null}
+              </figure>
+            )
+          if (block.type === 'audio')
+            return (
+              <figure id={block.id} key={block.id} className="my-4">
+                <audio src={src} controls preload="metadata" className="w-full" />
+                {caption ? <figcaption className="text-sm opacity-70">{caption}</figcaption> : null}
+              </figure>
+            )
+          return (
+            <a
+              id={block.id}
+              key={block.id}
+              href={src}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              dir="auto"
+              className="my-2 flex items-center gap-2 rounded-xl border border-neutral-300 px-3 py-2 text-sm no-underline"
+            >
+              <span className="min-w-0 flex-1 truncate">{name || src.split('/').pop()}</span>
+              {typeof block.props.size === 'number' ? (
+                <bdi dir="ltr" className="text-xs opacity-70">
+                  {formatFileSize(block.props.size)}
+                </bdi>
+              ) : null}
+            </a>
+          )
+        }
         const text = blockText(block)
         if (block.type === 'code')
           return (
@@ -326,7 +491,9 @@ export function ReaderBlocks({
           const checked = block.props.checked === true
           return (
             <p id={block.id} key={block.id} className="my-1 flex items-start" dir="auto">
-              <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              </label>
               <span className={checked ? 'line-through opacity-70' : undefined}>
                 {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
                 {'\u00A0'}
@@ -559,26 +726,41 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
   )
 }
 
+/**
+ * What a failed load means to the visitor. Only a 403 is a refusal and only a missing or
+ * withdrawn page is "gone". A 5xx, a 429, a timeout or a device with no network says nothing about
+ * the page, so it must not tell the visitor the address was taken down (#2840).
+ */
+export function refusalFor(failure: unknown): 'denied' | 'gone' | 'unavailable' {
+  if (!(failure instanceof HubApiError)) return 'unavailable'
+  if (failure.status === 403) return 'denied'
+  if (failure.status >= 500 || failure.status === 429 || failure.status === 408)
+    return 'unavailable'
+  return 'gone'
+}
+
 /** The reader. `t` is the translator the public layout provides. */
 export function PublicReader({
   token,
   t,
-  locale = 'en',
+  locale,
 }: {
   token: string
   t: (key: string, params?: Record<string, string | number>) => string
-  locale?: string
+  locale: string
 }) {
   const [data, setData] = useState<ReaderPayload | null>(null)
   // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is
   // gone, and the refusal names the action, the reason and the next step (PGS-325).
-  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
+  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | 'unavailable' | null>(null)
+  // Bumped by "Try again" so the load runs once more without a page reload (#2840).
+  const [attempt, setAttempt] = useState(0)
   const [theme, setTheme] = useState<Theme>('light')
   const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
   const [detail, setDetail] = useState('')
-  const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
+  const [reported, setReported] = useState<'sent' | 'limited' | 'failed' | null>(null)
   const address = `/p/${token}`
   const article = useRef<HTMLElement | null>(null)
   // A shared link opens a guest session only when the payload says the workspace allows it. A
@@ -620,6 +802,8 @@ export function PublicReader({
   }, [theme])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     void (async () => {
       try {
@@ -651,13 +835,13 @@ export function PublicReader({
         meta.setAttribute('content', payload.meta.robots)
       } catch (failure) {
         if (cancelled) return
-        setRefused(failure instanceof HubApiError && failure.status === 403 ? 'denied' : 'gone')
+        setRefused(refusalFor(failure))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
 
   const submitReport = useCallback(async () => {
     setReported(null)
@@ -670,7 +854,9 @@ export function PublicReader({
       setReporting(false)
       setDetail('')
     } catch (failure) {
-      if (failure instanceof HubApiError && failure.status === 429) setReported('limited')
+      // Any failure other than the rate limit must say so: the form stays open with the text in it,
+      // so the visitor knows to send it again rather than believing it went.
+      setReported(failure instanceof HubApiError && failure.status === 429 ? 'limited' : 'failed')
     }
   }, [detail, reason, token])
 
@@ -746,10 +932,39 @@ export function PublicReader({
 
   if (refused) {
     if (refused === 'gone') return <ReaderRefusal t={t} />
-    const message = messageFor({
-      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+    if (refused === 'unavailable') {
+      return (
+        <div className="mx-auto max-w-lg px-6 py-24 text-center" data-public-unavailable="true">
+          <h1 className="text-xl font-semibold">{t('publish.reader.unavailable')}</h1>
+          <p className="mt-2 text-sm text-tertiary">{t('publish.reader.unavailableHint')}</p>
+          <button
+            type="button"
+            className="mt-4 min-h-11 rounded-md border border-current px-4 text-sm"
+            onClick={() => {
+              setRefused(null)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            {t('publish.reader.retry')}
+          </button>
+        </div>
+      )
+    }
+    // A permission denial and a payload refused by the render-side check are different causes, so
+    // they never share copy: the leak notice says what happened and that the owner can be told.
+    const denied = messageFor({
+      id: 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
     })
+    const message =
+      refused === 'leak'
+        ? {
+            ...denied,
+            action: t('publish.reader.leakAction'),
+            reason: t('publish.reader.leakReason'),
+            nextStep: t('publish.reader.leakNextStep'),
+          }
+        : denied
     return (
       <div className="mx-auto max-w-lg px-6 py-24" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         <h1 className="text-xl font-semibold">{message.action}</h1>
@@ -845,6 +1060,11 @@ export function PublicReader({
             ) : null}
             {reported === 'limited' ? (
               <p className="mb-2 text-tertiary">{t('publish.reader.reportLimited')}</p>
+            ) : null}
+            {reported === 'failed' ? (
+              <p role="alert" className="mb-2 text-tertiary">
+                {t('publish.reader.reportFailed')}
+              </p>
             ) : null}
             {reporting ? (
               <form

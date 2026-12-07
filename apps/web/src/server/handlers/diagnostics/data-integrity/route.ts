@@ -13,7 +13,11 @@
  * writes through the same cell path the grid uses.
  */
 import { z } from 'zod'
-import { db, findDataIntegrityProblems, repairDataIntegrity } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import {
+  findDataIntegrityProblems,
+  repairDataIntegrity,
+} from '@learning-hub/db/repos/data-integrity'
 import {
   DATA_INTEGRITY_LIMIT,
   INTEGRITY_CHECKS,
@@ -39,7 +43,7 @@ function publicReport(report: DataIntegrityReport) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const report = findDataIntegrityProblems(db)
   return Response.json({
     ok: true,
@@ -62,7 +66,7 @@ const repairSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const body = await readJson(req, repairSchema)
   const result = repairDataIntegrity(db, { check: body.check })
   return Response.json({

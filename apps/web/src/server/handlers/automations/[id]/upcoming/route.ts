@@ -3,7 +3,8 @@
  * rule with the form's zone, so a quiet rule can be checked before the day comes (ADT-002).
  */
 import { z } from 'zod'
-import { automationsRepo, upcomingForRule } from '@learning-hub/db'
+import { upcomingForRule } from '@learning-hub/db/automation-engine'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'

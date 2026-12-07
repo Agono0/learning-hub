@@ -21,7 +21,7 @@ import type { IdeaStage } from '@learning-hub/core/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import { Callout, EmptyState, PageHeader, Skeleton, useToast, TextArea, TextField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -29,6 +29,10 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './ideas-lane-catalogs'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
@@ -293,8 +297,8 @@ export default function IdeasPage() {
   return (
     <MotionSurface id="ideas.page" as="div" className="space-y-5">
       <PageHeader
-        title="Ideas"
-        subtitle="Capture, combine, interrogate, and let stale ideas resurface themselves."
+        title={tr('ideas.page.title')}
+        subtitle={tr('ideas.page.subtitle')}
       />
 
       {limitError !== null && <PlanLimitNotice error={limitError} />}
@@ -302,10 +306,11 @@ export default function IdeasPage() {
 
       <div className="panel flex flex-wrap gap-2">
         <input
+          aria-label={tr('ideas.capture.label')}
           className="input flex-1"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Capture an idea…"
+          placeholder={tr('ideas.capture.placeholder')}
           onKeyDown={(e) => e.key === 'Enter' && title.trim() && createIdea.mutate()}
         />
         <button
@@ -366,14 +371,14 @@ export default function IdeasPage() {
           <Skeleton className="h-40" />
         </div>
       ) : ideas.length === 0 ? (
-        <EmptyState icon={<Rocket className="h-6 w-6" aria-hidden />} title="No ideas yet">
-          Capture your first seed above — every project started as a messy thought.
+        <EmptyState icon={<Rocket className="h-6 w-6" aria-hidden />} title={tr('ideas.empty.title')}>
+          {tr('ideas.empty.body')}
         </EmptyState>
       ) : (
         <div ref={boardRef} className="grid grid-cols-1 gap-3 md:grid-cols-4">
           {allTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1 md:col-span-4">
-              <span className="text-xs text-tertiary">Tags</span>
+              <span className="text-xs text-tertiary">{tr('ideas.tags.label')}</span>
               {allTags.map((t) => (
                 <button
                   key={t}
@@ -385,7 +390,7 @@ export default function IdeasPage() {
               ))}
               {tag && (
                 <button className="btn-ghost text-xs" onClick={() => setTag(null)}>
-                  Clear
+                  {tr('ideas.tags.clear')}
                 </button>
               )}
             </div>
@@ -530,7 +535,7 @@ export default function IdeasPage() {
                 className="btn-ghost text-xs"
                 onClick={() => patchIdea.mutate({ id: idea.id, patch: { resurface: true } })}
               >
-                Resurface
+                {tr('ideas.resurface')}
               </button>
             </div>
           ))}
@@ -538,21 +543,19 @@ export default function IdeasPage() {
 
         <section className="panel space-y-3">
           <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Users className="h-4 w-4" /> Brainwriting session
+            <Users className="h-4 w-4" /> {tr('ideas.brainwriting.title')}
           </h2>
-          <input
-            className="input"
+          <TextField
+            label={tr('ideas.brainwriting.topicLabel')}
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder="Topic…"
+            placeholder={tr('ideas.brainwriting.topicPlaceholder')}
           />
-          <textarea
-            className="input min-h-24"
+          <TextArea
+            label={tr('ideas.brainwriting.linesLabel')}
             value={userIdeasText}
             onChange={(e) => setUserIdeasText(e.target.value)}
-            placeholder={
-              'Your ideas, one per line…\nI will add different angles (deduped against yours).'
-            }
+            placeholder={tr('ideas.brainwriting.linesPlaceholder')}
           />
           {!manual && (
             <button
@@ -582,11 +585,10 @@ export default function IdeasPage() {
                 }}
               />
               <div className="space-y-1">
-                <textarea
-                  className="input min-h-16 text-xs"
-                  placeholder={
-                    'No chatbot either? Paste your own 6-3-5 rounds here, one idea per line — the same dedupe merge runs on them.'
-                  }
+                <TextArea
+                  label={tr('ideas.brainwriting.roundsLabel')}
+                  className="text-xs"
+                  placeholder={tr('ideas.brainwriting.roundsPlaceholder')}
                   value={manualBrainwriteText}
                   onChange={(e) => setManualBrainwriteText(e.target.value)}
                 />
@@ -726,7 +728,7 @@ export default function IdeasPage() {
               setLensPrompt(null)
             }}
           >
-            Copy & close
+            {tr('ideas.copyClose')}
           </button>
         </div>
       )}

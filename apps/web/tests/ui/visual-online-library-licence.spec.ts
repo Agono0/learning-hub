@@ -1,6 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Actual-route visual check of the community library's licence and score on /online (real
@@ -10,7 +13,7 @@ import { expect, test } from '@playwright/test'
  * publish panel shows the licence picker with a plain-words option selected. Nothing is
  * published and no worker is contacted. Screenshots land in visual-out/.
  */
-const OUT = path.resolve(process.cwd(), 'visual-out')
+const OUT = path.resolve(WEB, 'visual-out')
 mkdirSync(OUT, { recursive: true })
 const PORT = process.env.UI_SMOKE_PORT ?? 3100
 const NOW = '2026-11-26T00:00:00.000Z'

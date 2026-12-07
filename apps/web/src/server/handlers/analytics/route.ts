@@ -1,11 +1,11 @@
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { cards, focusSessions, revlog } from '@learning-hub/db'
+import { cards, revlog } from '@learning-hub/db/schema/01-content'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import {
   calibrationByCard,
   calibrationCurve,
   computeCalibrationMetrics,
-  dayKey,
   focusLeakTrend,
   forecastHistogram,
   heatmapData,
@@ -13,8 +13,9 @@ import {
   learningScore,
   overdueCount,
   timeOfDayPerformance,
-  type DailyReviewsRow,
-} from '@learning-hub/core'
+} from '@learning-hub/core/analytics'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type DailyReviewsRow } from '@learning-hub/core/journal'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -25,7 +26,7 @@ import { requirePrincipal } from '@/lib/auth'
  * before the first query: an anonymous request used to get the whole study history as a 200.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const weekAgo = dayKey(new Date(Date.now() - 7 * 86_400_000), tz)

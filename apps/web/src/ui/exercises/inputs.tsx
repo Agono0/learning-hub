@@ -21,6 +21,7 @@ import {
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiSend } from '@/lib/transport'
 import { Markdown } from '../Markdown'
+import { useExerciseT } from './use-exercise-t'
 import { IconButton } from '../IconButton'
 import { cx } from '../cx'
 import { canRunLanguage, isSqlLanguage, runCodeTests, type CodeRunResult } from './code-runner'
@@ -80,6 +81,7 @@ function McqInput({ exercise, value, onChange, disabled }: InputProps<'mcq'>) {
 }
 
 function MultiInput({ exercise, value, onChange, disabled }: InputProps<'multi'>) {
+  const t = useExerciseT()
   const order = useMemo(
     () => shuffledIndices(exercise.options.length, seedOf(exercise)),
     [exercise],
@@ -93,7 +95,7 @@ function MultiInput({ exercise, value, onChange, disabled }: InputProps<'multi'>
   }
   return (
     <div className="space-y-2">
-      <p className="text-xs text-tertiary">Select all that apply.</p>
+      <p className="text-xs text-tertiary">{t.t('ux.selectAll')}</p>
       {order.map((i) => (
         <button
           key={i}
@@ -120,6 +122,7 @@ function MultiInput({ exercise, value, onChange, disabled }: InputProps<'multi'>
 }
 
 function TrueFalseInput({ value, onChange, disabled }: InputProps<'truefalse'>) {
+  const t = useExerciseT()
   return (
     <div role="radiogroup" className="grid grid-cols-2 gap-2">
       {[true, false].map((v) => (
@@ -132,7 +135,7 @@ function TrueFalseInput({ value, onChange, disabled }: InputProps<'truefalse'>) 
           onClick={() => onChange({ value: v })}
           className={cx(optionClass(value?.value === v, disabled), 'justify-center font-medium')}
         >
-          {v ? 'True' : 'False'}
+          {v ? t.t('ux.true') : t.t('ux.false')}
         </button>
       ))}
     </div>
@@ -140,10 +143,11 @@ function TrueFalseInput({ value, onChange, disabled }: InputProps<'truefalse'>) 
 }
 
 function NumericInput({ exercise, value, onChange, disabled }: InputProps<'numeric'>) {
+  const t = useExerciseT()
   const [text, setText] = useState(value?.value !== undefined ? String(value.value) : '')
   return (
     <label className="flex items-center gap-2">
-      <span className="sr-only">Your answer</span>
+      <span className="sr-only">{t.t('ux.yourAnswer')}</span>
       <input
         className="input max-w-48 font-mono"
         inputMode="decimal"
@@ -162,9 +166,10 @@ function NumericInput({ exercise, value, onChange, disabled }: InputProps<'numer
 }
 
 function TypeInInput({ value, onChange, disabled }: InputProps<'typein'>) {
+  const t = useExerciseT()
   return (
     <label className="block">
-      <span className="sr-only">Your answer</span>
+      <span className="sr-only">{t.t('ux.yourAnswer')}</span>
       <input
         className="input"
         autoComplete="off"
@@ -172,7 +177,7 @@ function TypeInInput({ value, onChange, disabled }: InputProps<'typein'>) {
         spellCheck={false}
         value={value?.text ?? ''}
         disabled={disabled}
-        placeholder="Type your answer"
+        placeholder={t.t('ux.typeAnswer')}
         onChange={(e) => onChange({ text: e.target.value })}
       />
     </label>
@@ -283,6 +288,7 @@ function OrderingInput({ exercise, value, onChange, disabled }: InputProps<'orde
 }
 
 function ParsonsInput({ exercise, value, onChange, disabled }: InputProps<'parsons'>) {
+  const t = useExerciseT()
   const pool = useMemo(() => {
     const all = [...exercise.lines, ...(exercise.distractors ?? [])]
     return shuffledIndices(all.length, seedOf(exercise)).map((i) => all[i]!)
@@ -295,8 +301,8 @@ function ParsonsInput({ exercise, value, onChange, disabled }: InputProps<'parso
   return (
     <div className="grid gap-3 md:grid-cols-2">
       <div className="space-y-2">
-        <div className="label">Available lines — tap to add</div>
-        {remaining.length === 0 && <p className="text-xs text-tertiary">All lines placed.</p>}
+        <div className="label">{t.t('ux.availableLines')}</div>
+        {remaining.length === 0 && <p className="text-xs text-tertiary">{t.t('ux.allPlaced')}</p>}
         {remaining.map((line, i) => (
           <button
             key={`${line}-${i}`}
@@ -332,7 +338,7 @@ function ParsonsInput({ exercise, value, onChange, disabled }: InputProps<'parso
               disabled={disabled}
               onClick={() => onChange({ lines: chosen.slice(0, -1) })}
             >
-              Remove last line
+              {t.t('ux.removeLast')}
             </button>
           </>
         )}
@@ -342,6 +348,7 @@ function ParsonsInput({ exercise, value, onChange, disabled }: InputProps<'parso
 }
 
 function MatchingInput({ exercise, value, onChange, disabled }: InputProps<'matching'>) {
+  const t = useExerciseT()
   const rightOrder = useMemo(
     () => shuffledIndices(exercise.pairs.length, seedOf(exercise)),
     [exercise],
@@ -366,7 +373,7 @@ function MatchingInput({ exercise, value, onChange, disabled }: InputProps<'matc
               onChange({ pairs: e.target.value === '' ? rest : [...rest, [left, right]] })
             }}
           >
-            <option value="">Choose…</option>
+            <option value="">{t.t('ux.choose')}</option>
             {rightOrder.map((r) => (
               <option key={r} value={r}>
                 {exercise.pairs[r]!.right}
@@ -389,6 +396,7 @@ function categorizeItems(exercise: ExerciseOf<'categorize'>): string[] {
 }
 
 function CategorizeInput({ exercise, value, onChange, disabled }: InputProps<'categorize'>) {
+  const t = useExerciseT()
   const items = useMemo(() => {
     const all = categorizeItems(exercise)
     return shuffledIndices(all.length, seedOf(exercise)).map((i) => all[i]!)
@@ -408,7 +416,7 @@ function CategorizeInput({ exercise, value, onChange, disabled }: InputProps<'ca
             value={placements[item] ?? ''}
             onChange={(e) => onChange({ placements: { ...placements, [item]: e.target.value } })}
           >
-            <option value="">Choose a group…</option>
+            <option value="">{t.t('ux.chooseGroup')}</option>
             {exercise.categories.map((c) => (
               <option key={c.name} value={c.name}>
                 {c.name}
@@ -426,6 +434,7 @@ function CategorizeInput({ exercise, value, onChange, disabled }: InputProps<'ca
  * answer and tick what you covered — that self-assessment becomes the score.
  */
 function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'freetext'>) {
+  const t = useExerciseT()
   const { data: aiStatus } = useAiStatus()
   const aiConfigured = aiStatus?.configured === true
   const [revealed, setRevealed] = useState(value?.score !== undefined)
@@ -483,12 +492,12 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
   return (
     <div className="space-y-3">
       <label className="block">
-        <span className="sr-only">Your answer</span>
+        <span className="sr-only">{t.t('ux.yourAnswer')}</span>
         <textarea
           className="input min-h-32"
           value={text}
           disabled={disabled || revealed}
-          placeholder="Explain in your own words…"
+          placeholder={t.t('ux.explain')}
           onChange={(e) => onChange({ text: e.target.value })}
         />
       </label>
@@ -515,7 +524,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
                     type="button"
                     disabled={coachBusy}
                     onClick={() => void askRubricCoach()}
-                    className="btn-ghost py-1 text-xs"
+                    className="btn-ghost py-1 text-xs h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-ac-text" />
                     {coachBusy ? 'Evaluating…' : 'Ask AI Rubric Coach'}
@@ -533,7 +542,10 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
           </div>
 
           {exercise.rubric.map((point, i) => (
-            <label key={i} className="flex items-start gap-2 text-sm">
+            <label
+              key={i}
+              className="flex items-start gap-2 text-sm [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:items-center py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="checkbox"
                 className="mt-1 h-4 w-4"
@@ -577,7 +589,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
           {exercise.modelAnswer && (
             <details className="text-sm">
               <summary className="cursor-pointer text-ac-text dark:text-indigo-300">
-                Model answer
+                {t.t('ux.modelAnswer')}
               </summary>
               <Markdown className="mt-2">{exercise.modelAnswer}</Markdown>
             </details>

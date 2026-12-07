@@ -6,7 +6,11 @@
  * The server stores what the studio measured. It does not re-derive correctness.
  */
 import { z } from 'zod'
-import { listSpatialAttempts, recordSpatialAttempt, SPATIAL_HISTORY_LIMIT } from '@learning-hub/db'
+import {
+  listSpatialAttempts,
+  recordSpatialAttempt,
+  SPATIAL_HISTORY_LIMIT,
+} from '@learning-hub/db/repos/spatial-attempts'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -36,13 +40,13 @@ const toWire = (r: ReturnType<typeof recordSpatialAttempt>) => ({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, querySchema)
   return Response.json({ attempts: listSpatialAttempts(limit).map(toWire) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   return Response.json({ ok: true, attempt: toWire(recordSpatialAttempt(body)) }, { status: 201 })
 })

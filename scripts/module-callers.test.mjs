@@ -83,6 +83,49 @@ test('the baseline cannot grow against its base, even when the new line is true'
     baseBaselineModules: ['a.ts'],
   })
   assert.deepEqual(v.grown, ['b.ts'])
+  assert.deepEqual(v.unexplained, ['b.ts'], 'an unexplained line is what fails, not growth itself')
+  assert.equal(v.ok, false)
+})
+
+test('a grown line covered by a recorded reason is allowed', () => {
+  // A barrel removal can make a hundred true lines appear at once. The exception is taken by writing
+  // the cause down beside the number, not by deleting the growth rule.
+  const v = wiringVerdict({
+    unreachable: ['packages/core/src/audio/a.ts', 'packages/core/src/audio/b.ts'],
+    baselineModules: ['packages/core/src/audio/a.ts', 'packages/core/src/audio/b.ts'],
+    baseBaselineModules: [],
+    reasons: [
+      {
+        at: 'abc1234',
+        prefixes: ['packages/core/src/audio/'],
+        why: 'the root barrel stopped re-exporting this domain',
+      },
+    ],
+  })
+  assert.deepEqual(v.unexplained, [])
+  assert.equal(v.explained, 2)
+  assert.equal(v.ok, true)
+})
+
+test('a reason with an empty why covers nothing, so the exception is not taken by accident', () => {
+  const v = wiringVerdict({
+    unreachable: ['packages/core/src/audio/a.ts'],
+    baselineModules: ['packages/core/src/audio/a.ts'],
+    baseBaselineModules: [],
+    reasons: [{ at: 'abc1234', prefixes: ['packages/core/src/audio/'], why: '   ' }],
+  })
+  assert.deepEqual(v.unexplained, ['packages/core/src/audio/a.ts'])
+  assert.equal(v.ok, false)
+})
+
+test('a reason covers the directory it names and not a sibling with the same prefix', () => {
+  const v = wiringVerdict({
+    unreachable: ['packages/core/src/audio/a.ts', 'packages/core/src/audio-fx/b.ts'],
+    baselineModules: ['packages/core/src/audio/a.ts', 'packages/core/src/audio-fx/b.ts'],
+    baseBaselineModules: [],
+    reasons: [{ at: 'abc1234', prefixes: ['packages/core/src/audio/'], why: 'one domain moved' }],
+  })
+  assert.deepEqual(v.unexplained, ['packages/core/src/audio-fx/b.ts'])
   assert.equal(v.ok, false)
 })
 

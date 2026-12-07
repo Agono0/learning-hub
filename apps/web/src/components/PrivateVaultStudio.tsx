@@ -8,15 +8,10 @@
  * and mirrored layout in Arabic (logical spacing only, no left/right classes).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  ACCESS_LOG_KEY,
-  WATERMARK_OPACITY,
-  captureLimitKeys,
-  watermarkText,
-  SecretClipboard,
-  appendAccessRow,
-  type AccessRow,
-} from '@learning-hub/core'
+import { ACCESS_LOG_KEY, SecretClipboard } from '@learning-hub/core/private-vault/clipboard'
+import { WATERMARK_OPACITY, watermarkText } from '@learning-hub/core/private-vault/watermark'
+import { captureLimitKeys } from '@learning-hub/core/private-vault/capture-note'
+import { appendAccessRow, type AccessRow } from '@learning-hub/core/private-vault/access-log'
 import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
 import { VaultShredDialog } from './VaultShredDialog'
 import {
@@ -46,7 +41,12 @@ import {
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import { VaultArchivePanel } from './VaultArchivePanel'
+import { VaultHistoryPanel } from './VaultHistoryPanel'
+import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
+import { formatAppSize } from '@/lib/format'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
@@ -60,7 +60,10 @@ let secretClipboard: SecretClipboard | null = null
 function getSecretClipboard(): SecretClipboard {
   if (!secretClipboard) {
     secretClipboard = new SecretClipboard({
-      write: (text) => navigator.clipboard.writeText(text),
+      write: (text) =>
+        writeClipboardText(text).then((ok) => {
+          if (!ok) throw new Error()
+        }),
       read: () => navigator.clipboard.readText(),
       sensitiveMarker: false,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
@@ -614,6 +617,19 @@ function Editor({
   /** The message key a failed reveal shows, or null. Its own state, so "behind" is not "locked". */
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
+  /**
+   * The revisions kept beside this item, read from the device. The history is as local as the item:
+   * the vault key never leaves the device, so neither can a revision (ENC-380 to ENC-389).
+   */
+  const [versions, setVersions] = useState<VersionRecord[]>([])
+  // The count this device asks an item to keep (ENC-1079 rule 7). It is the number as it was asked
+  // for, not the number in force: the panel applies it and, when it is outside the range the rules
+  // allow, shows the count in force with the sentence that says why.
+  const historyLimit = useStoredSetting<number>('vault.history.limit')
+
+  useEffect(() => {
+    setVersions(id ? ctl.versions(id) : [])
+  }, [ctl, id])
   const [copyNote, setCopyNote] = useState(false)
 
   const reveal = async () => {
@@ -778,6 +794,37 @@ function Editor({
         </div>
       )}
       {revealed && <VaultTotpCode body={body} />}
+      {id ? (
+        <VaultHistoryPanel
+          itemId={id}
+          versions={versions}
+          limit={historyLimit}
+          canWrite
+          locale={fmt.locale}
+          formatSavedAt={(savedAt) =>
+            fmt.date(new Date(savedAt), { dateStyle: 'medium', timeStyle: 'short' })
+          }
+          formatSize={formatAppSize}
+          onPin={(version) => {
+            if (!id) return
+            if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+          }}
+          // A restore writes a new version of the note from the revision, so the editor shows what
+          // the item now holds. The revision list is re-read from the device, not patched here.
+          onRestore={(version) => {
+            if (!id) return
+            void ctl.restoreVersion(id, version).then((r) => {
+              if (!r.ok) return
+              setVersions(ctl.versions(id))
+              setTitle(r.item.title)
+              setBody(r.item.body)
+              setExpiry(r.item.expiry ?? null)
+              setRevealedAt(Date.now())
+              setRevealed(true)
+            })
+          }}
+        />
+      ) : null}
       {revealed && (
         <VaultExpiryField
           value={expiry}
@@ -789,7 +836,7 @@ function Editor({
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
         <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
-        {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
+        {copyState === 'done' && <div>{t('privatevault.copy.done', { n: 30 })}</div>}
         {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
         {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
       </div>
@@ -937,8 +984,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
 
       <Toggle
         checked={wipeEnabled}
-        label={t('privatevault.settings.wipe')}
-        description={t('privatevault.settings.wipeHint')}
+        label={t('privatevault.settings.wipe', { n: 15 })}
+        description={t('privatevault.settings.wipeHint', { n: 15 })}
         onChange={(v: boolean) => {
           ctl.setWipeEnabled(v)
           force((n) => n + 1)
@@ -979,7 +1026,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
       <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
         <h4 className="label">{t('privatevault.settings.destroy')}</h4>
         <p className="text-sm text-tertiary">{t('privatevault.settings.destroyHint')}</p>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           {t('privatevault.settings.destroyAck')}
         </label>
@@ -1019,6 +1066,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
       </section>
       <VaultCsvImport ctl={ctl} onImported={() => force((n) => n + 1)} />
+      <VaultArchivePanel ctl={ctl} onImported={() => force((n) => n + 1)} />
       <VaultActivity ctl={ctl} t={t} />
     </section>
   )
@@ -1041,7 +1089,7 @@ function CaptureNote({ t }: { t: T }) {
           <li key={key}>{t(key)}</li>
         ))}
       </ul>
-      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard')}</p>
+      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard', { n: 30 })}</p>
       <p className="text-sm text-secondary">{t('privatevault.capture.print')}</p>
     </section>
   )

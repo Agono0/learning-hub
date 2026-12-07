@@ -12,7 +12,10 @@
  * lists, so one stale write does not hide the rest.
  */
 import { z } from 'zod'
-import { listSettingsSyncWrites, storeSettingsSyncWrites } from '@learning-hub/db'
+import {
+  listSettingsSyncWrites,
+  storeSettingsSyncWrites,
+} from '@learning-hub/db/repos/settings-sync'
 import { planSyncWrites, writesSince, SYNC_WRITE_LIMIT } from '@learning-hub/core/settings/sync-api'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -39,7 +42,7 @@ const postSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'settings.read' })
   const url = new URL(req.url)
   const asking = device.safeParse(url.searchParams.get('device') ?? '')
   const from = since.safeParse(Number(url.searchParams.get('since') ?? 0))
@@ -53,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, postSchema)
   const now = Date.now()
   const stored = new Map(listSettingsSyncWrites(principal.actorId).map((w) => [w.key, w]))

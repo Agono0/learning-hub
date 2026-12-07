@@ -12,7 +12,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface PassMarkData {
   hasExam: boolean
@@ -31,7 +31,7 @@ export const pct = (f: number, _locale?: string) =>
 export function PassMarkSummary({
   v,
   t,
-  locale = 'en',
+  locale,
 }: {
   v: PassMarkData
   t: Translator
@@ -57,7 +57,7 @@ export function PassMarkSummary({
 export function PassMarkHistory({
   rows,
   t,
-  locale = 'en',
+  locale,
 }: {
   rows: PassMarkData['history']
   t: Translator
@@ -69,7 +69,7 @@ export function PassMarkHistory({
       {rows.map((r) => (
         <li key={`${r.at}-${r.after}`}>
           {t.t('l9.pm.change', {
-            date: new Date(r.at).toLocaleDateString(locale, { timeZone: 'UTC' }),
+            date: new Date(r.at).toLocaleDateString(t.locale, { timeZone: 'UTC' }),
             before: r.before === null ? '-' : pct(r.before, locale),
             after: r.after === null ? '-' : pct(r.after, locale),
             n: r.certificatesBelow,
@@ -80,7 +80,7 @@ export function PassMarkHistory({
   )
 }
 
-export function PassMarkPanel({ courseId, locale = 'en' }: { courseId: number; locale?: string }) {
+export function PassMarkPanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [data, setData] = useState<PassMarkData | null>(null)
   const [staff, setStaff] = useState(false)
@@ -154,7 +154,7 @@ export function PassMarkPanel({ courseId, locale = 'en' }: { courseId: number; l
                   dir="ltr"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
-                  className="[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current"
+                  className="[@media(pointer:coarse)]:min-h-11 w-28 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current"
                 />
               </label>
               <Button

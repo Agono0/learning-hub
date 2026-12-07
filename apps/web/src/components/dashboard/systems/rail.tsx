@@ -47,10 +47,10 @@ function Stop({
         aria-hidden
         className={`absolute start-0 top-3.5 grid h-[17px] w-[17px] place-items-center rounded-full border ${
           open
-            ? 'border-[var(--ac-mid)] bg-[var(--ac-mid)] text-[var(--hub-bg)]'
+            ? 'border-[var(--ac-mid)] bg-[var(--ac-mid)] text-white dark:text-[var(--hub-bg)]'
             : done
-              ? 'border-[var(--hub-border-strong)] bg-neutral-100 text-status-success-text dark:bg-(--hub-panel-2)'
-              : 'border-(--hub-border-strong) bg-(--hub-bg) text-tertiary'
+              ? 'border-neutral-300 dark:border-[var(--hub-border-strong)] bg-neutral-100 text-status-success-text dark:bg-(--hub-panel-2)'
+              : 'border-neutral-300 dark:border-(--hub-border-strong) bg-white dark:bg-(--hub-bg) text-tertiary'
         }`}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -66,21 +66,21 @@ function Stop({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
         >
           <span className="min-w-0 flex-1">
-            {label && <span className="block text-[11px] font-medium text-tertiary">{label}</span>}
+            {label && <span className="block text-11 font-medium text-tertiary">{label}</span>}
             <span
               className={
                 quiet
-                  ? 'mt-0.5 block text-[13px] font-medium leading-snug text-secondary'
-                  : 'mt-0.5 block text-[15px] font-semibold leading-snug text-strong'
+                  ? 'mt-0.5 block text-13 font-medium leading-snug text-secondary'
+                  : 'mt-0.5 block text-15 font-semibold leading-snug text-strong'
               }
             >
               {title}
             </span>
             {detail && (
-              <span className="mt-0.5 block text-[12px] leading-relaxed text-secondary">
+              <span className="mt-0.5 block text-12 leading-relaxed text-secondary">
                 {detail}
               </span>
             )}
@@ -108,7 +108,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
 
   return (
     <div>
-      <p className="-mt-1 text-[13px] leading-relaxed text-secondary">
+      <p className="-mt-1 text-13 leading-relaxed text-secondary">
         {c('dash.rail.lede', 'Your day in order. Tap a step to open it.')}
       </p>
 
@@ -147,7 +147,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           return (
             <React.Fragment key={id}>
               {i === firstExtra && firstExtra > 0 && (
-                <li className="ps-7 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wide text-tertiary">
+                <li className="ps-7 pb-1 pt-3 text-11 font-medium uppercase tracking-wide text-tertiary">
                   {c('dash.rail.also', 'Also on today')}
                 </li>
               )}
@@ -193,7 +193,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           )
         })}
         {shown.length === 0 && !edit && (
-          <li className="ps-7 text-[12px] text-tertiary">
+          <li className="ps-7 text-12 text-tertiary">
             {c('dash.rail.empty', 'Nothing else on today. Use the edit control to add steps back.')}
           </li>
         )}
@@ -201,7 +201,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
 
       <WeekStrip data={data} />
 
-      <p className="mt-5 flex items-center justify-center text-[12px] text-tertiary">
+      <p className="mt-5 flex items-center justify-center text-12 text-tertiary">
         {c('dash.rail.footnote', 'You can stop any time. Nothing here expires today.')}
       </p>
     </div>

@@ -13,11 +13,13 @@
  */
 import React, { useState } from 'react'
 import { MoonStar, Undo2 } from 'lucide-react'
-import { adherence, carryOver, replan, unfinishedItems, type PlanItem } from '@learning-hub/core'
+import { adherence, carryOver, replan, unfinishedItems } from '@learning-hub/core/planner/adherence'
+import type { PlanItem } from '@learning-hub/core/planner/adherence'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -81,7 +83,12 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
   const undo = () => setPlan(null)
 
   return (
-    <section className="panel space-y-3" aria-labelledby="close-day-title">
+    <GlassPanel
+      as="section"
+      aria-labelledby="close-day-title"
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <header className="space-y-1">
         <h2 id="close-day-title" className="flex items-center gap-2 text-sm font-medium">
           <MoonStar aria-hidden className="h-4 w-4" />
@@ -161,7 +168,7 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           {/* The copy is about one item's carry count, so it reads the count, not how many items are
               flagged: one item carried three times said "Carried 1 times" before this. */}
           {t(mostCarried === 1 ? 'planner.day.closeFlaggedOne' : 'planner.day.closeFlagged', {
-            count: String(mostCarried),
+            count: mostCarried,
           })}
         </p>
       ) : null}
@@ -178,6 +185,6 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           ) : null}
         </div>
       ) : null}
-    </section>
+    </GlassPanel>
   )
 }

@@ -3,7 +3,8 @@
  *
  * A handler never reads who is asking from its payload. It calls `requirePrincipal(req)` and gets
  * `{ actorId, workspaceId, capabilities }` built from, in order: the hub worker's in-process mark,
- * the session cookie, an `Authorization: Bearer` key. The pure decisions live in
+ * the session cookie, an `Authorization: Bearer` key. A key is never the owner: its own scopes
+ * intersected with its holder's seat are its authority. The pure decisions live in
  * `@learning-hub/core/auth`; this file collects the evidence from the Request and turns a refusal
  * into a tagged HTTP error.
  *
@@ -17,10 +18,14 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { memberActorId, ownerHandle, principalLookup } from '@learning-hub/db'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
+import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
+import { actorAddresses, memberActorId } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
-import { rememberPrincipal } from './request-principal'
+import { markCapabilityChecked } from './key-scope-mark'
+import { principalOf, rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -126,6 +131,10 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
     csrf: { status: 403, code: 'cross_site_write', text: 'Cross-site request refused' },
   }
 
+// A capability refusal carries its own code and reuses the sentence the owner refusal already
+// answers with: the code is what a caller acts on, and this body is developer-facing.
+const DENIED_TEXT = STATUS.actor_not_owner.text
+
 /**
  * The one call a protected route makes. Throws a tagged 401/403 `withRoute` turns into JSON.
  * Pass `capability` to also require a named capability (owner sessions hold `*`, keys only what
@@ -133,31 +142,60 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
+  opts: { capability?: CapabilityId; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
     const s = STATUS[r.refusal]
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  const p = r.principal
-  // A member may hold a session, but only a route that checks a seat for itself may act on one.
-  // Every other route was safe because nobody but the owner could hold a session at all, and it
-  // stays that way until it grows a check of its own.
-  if (!p.isOwner && opts.allowMember !== true) {
+  // One principal object per request: helpers resolve again from inside themselves
+  // (`pageScope`, `requirePageAccess`, `requireKeyHolds`), and a mark one of them puts on the
+  // principal has to be visible to the request's end. Resolution is the same evidence either way.
+  const first = principalOf(req)
+  const p =
+    first !== null && first.actorId === r.principal.actorId && first.via === r.principal.via
+      ? first
+      : r.principal
+  // A member session may use a route that checks a seat for itself. API keys are never the owner,
+  // so a key that names no capability is refused when the request ends (`withRoute`), not here: at
+  // this point no route has had the chance to say what it needs (#5718).
+  if (p.via === 'session' && !p.isOwner && opts.allowMember !== true) {
     const s = STATUS.actor_not_owner
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  if (opts.capability && !hasCapability(p, opts.capability)) {
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  if (opts.capability) {
+    if (!hasCapability(p, opts.capability)) {
+      throw new ApiError(403, DENIED_TEXT, undefined, 'capability_missing')
+    }
+    // A key that named a capability is bounded by its scopes, whatever the route does next.
+    markCapabilityChecked(p)
   }
-  // A key is pinned to its workspace: it may not act on another one.
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
   // `readQuery` and `readJson` hold a key to its pin against the workspace the request names.
   rememberPrincipal(req, p)
   return p
+}
+
+/**
+ * A key may do only what its scopes grant, on routes that decide by the caller's member seat.
+ *
+ * Several routes ask what the caller's SEAT may do (`loadMemberCapabilities` by actor). For a key the
+ * actor is the key's owner, so the seat is the owner's, and the key's own scopes were never read: a
+ * `page:read` key made by an admin could create and revoke access links and run audit retention.
+ * Call this next to the seat check. A session is not touched, because its reach IS the seat. A key
+ * must hold the capability itself (`hasCapability` over its scopes), so a key keeps working wherever
+ * a scope really carries the capability, and is refused where none does.
+ */
+export function requireKeyHolds(principal: Principal, capability: string): void {
+  if (principal.via !== 'api_key') return
+  if (!hasCapability(principal, capability))
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  // This route reads the key's authority for itself, so the key is bounded here and not by the
+  // end-of-request refusal in `withRoute`.
+  markCapabilityChecked(principal)
 }
 
 /**
@@ -168,6 +206,39 @@ export function requirePrincipal(
  * Call it after `requirePrincipal` and after the workspace id is parsed, so an anonymous
  * request is refused for its identity (401) before its parameters are judged.
  */
+/**
+ * The caller's own address, or a refusal.
+ *
+ * A join through a verified domain writes a member row for an address, so the address has to be the
+ * caller's own: otherwise the route seats whoever the request names, in a workspace that only asked
+ * for a verified domain. The principal carries an actor id and no address, and there is no account
+ * row to read one from, so the address comes from the caller's own member rows (`actorAddresses`).
+ *
+ * Two answers are refused rather than guessed, because a refusal is the safe side of a route that
+ * hands out membership: no row at all (nothing proves an address for this caller) and more than one
+ * distinct address (the rows disagree about who the caller is).
+ */
+export function requireOwnAddress(principal: Principal, claimed: string): string {
+  const own = actorAddresses(principal.actorId)
+  if (own.length === 0)
+    throw new ApiError(
+      403,
+      'Join with the address your account is known by',
+      undefined,
+      'address_unknown',
+    )
+  if (own.length > 1)
+    throw new ApiError(
+      403,
+      'Your account holds more than one address; join with the one you signed in with',
+      undefined,
+      'address_ambiguous',
+    )
+  if (own[0] !== claimed.trim().toLowerCase())
+    throw new ApiError(403, 'That is not your address', undefined, 'not_your_address')
+  return own[0] as string
+}
+
 export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
   // A key is pinned to one workspace and the pin is the whole of its reach. The seat lookup below
   // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
@@ -179,6 +250,24 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
+}
+
+/**
+ * The seat the request is about to act in, checked: the one call a route makes when it takes a
+ * workspace id from the query, the body or the path.
+ *
+ * The id proves which workspace the caller is naming, not that the caller belongs to it. A key
+ * carries a pin, and `requirePrincipal` only uses that pin when the route hands the id over; a
+ * session carries no pin at all. The seat lookup is the one check that answers for both, so a
+ * route that reads or writes in a workspace it named calls this first.
+ *
+ * The refusal is 403 `wrong_workspace`, not 404: a workspace id is not a secret, and a listing
+ * route that answered "not found" for a workspace the caller can see in their own switcher would
+ * be a lie. Id-addressed resources keep their own 404, where "not yours" and "does not exist"
+ * should be indistinguishable.
+ */
+export function requireSeat(principal: Principal, workspaceId: string): Principal {
+  return requireWorkspaceMember(principal, workspaceId)
 }
 
 /**
@@ -230,8 +319,15 @@ export function assertClaim(principal: Principal, claimed: string | null | undef
 /**
  * For the workspace-admin routes, whose `actorId` names a workspace MEMBER row, not an account:
  * the session may act as that row only when the row carries the session's actor id. A row with no
- * actor id cannot be assumed by any session (403). A row that does not exist is left to the
- * service, which answers its own not-found.
+ * actor id cannot be assumed by any session (403).
+ *
+ * A member id that resolves to no row is refused as well (403), and that is the check doing its
+ * job rather than an edge of it: an id that matches no member names nobody, so there is nothing
+ * for it to match, and letting it through let any caller satisfy the check by sending an id that
+ * does not exist. The not-found each service answers is about its own target - an invite, a member
+ * being removed, a workspace - never about the caller this claim names, so no caller loses a 404
+ * here. What does change: a client holding a stale member id (its row was removed, or its
+ * workspace deleted) now answers 403 `actor_mismatch` instead of acting as a row that is gone.
  */
 export function assertMemberClaim(
   principal: Principal,
@@ -240,8 +336,7 @@ export function assertMemberClaim(
 ): void {
   if (memberId == null) return
   const linked = memberActorId(workspaceId, memberId)
-  if (linked === undefined) return
-  if (linked === null || !claimMatches(principal, linked)) {
+  if (linked === undefined || linked === null || !claimMatches(principal, linked)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

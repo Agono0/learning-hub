@@ -87,8 +87,17 @@ permissions:
 # below also carries timeout-minutes so a wedged job dies by itself. If a run sits at zero jobs: open
 # the run, read the "Concurrency" note, then cancel it (or dispatch again, which now cancels it).
 concurrency:
-  group: release-ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main is keyed by the commit it runs on, so no main run can cancel another one. The
+  # export ratchet on main is the only job this event runs, and it was being cancelled by the next
+  # merge before it finished: at 23:11-23:25 EET on 2026-12-05 main started seven runs and every
+  # completed one was `cancelled`, none of them `success` or `failure`. A run that is cancelled by
+  # the merge behind it is not a check, and a ratchet nobody sees the verdict of drifts unread.
+  #
+  # Tags and manual runs keep the per-ref group with cancel-in-progress, which is right for them: a
+  # second run of the same tag or the same branch is a re-run of the same work. Main runs queue
+  # instead, and a completed run late is worth more than a cancelled run never.
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && format('release-ci-main-{0}', github.sha) || format('release-ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
@@ -563,12 +572,17 @@ jobs:
           path: apps/web/.next
 
       - name: Playwright UI smoke tests
+        # The step has its own limit, a few minutes inside the job's 40, so a shard that runs out of
+        # time fails this step while the job is still alive and the upload below runs. At the job
+        # limit the runner cancels the whole job, and a shard that dies at the wall uploads nothing,
+        # so its failures could never be diagnosed. The job limit itself is unchanged.
+        timeout-minutes: 36
         run: bunx playwright test ${{ matrix.args }}
         working-directory: apps/web
         env:
           LH_PROD: '1'
-      - name: Upload Playwright artifacts on failure
-        if: failure()
+      - name: Upload Playwright artifacts on failure or timeout
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-shard-${{ matrix.shard }}

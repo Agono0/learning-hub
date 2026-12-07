@@ -27,15 +27,17 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  's6j-product-areas': en_s6j_product_areas,
+  'bulk-share-S6-U': en_bulk_share_S6_U,
+  'failure-what': en_failure_what,
   'l10c-studios': en_l10c_studios,
-  'm1-state-messages': en_m1_state_messages,
   'l11b-card-reports': en_l11b_card_reports,
   'l11b-channel-close': en_l11b_channel_close,
   'l11b-share-reach': en_l11b_share_reach,
-  'bulk-share-S6-U': en_bulk_share_S6_U,
   'l6-learning-capture': en_l6_learning_capture,
+  'm1-state-messages': en_m1_state_messages,
   's6ad-library-copy': en_s6ad_library_copy,
-  's6j-product-areas': en_s6j_product_areas,
 })

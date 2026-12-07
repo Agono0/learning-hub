@@ -14,6 +14,7 @@
 
 import { useId, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -40,7 +41,8 @@ import {
   type SkillExecutionResult,
 } from '@learning-hub/core/skills'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, IconButton, Panel, SkillsHUD } from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel } from '@/ui'
+import { SkillsHUD } from '@/ui/SkillsHUD'
 import { Markdown } from '@/ui/Markdown'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -66,6 +68,7 @@ export function SkillsStudio() {
     'output',
   )
   const [copied, setCopied] = useState<boolean>(false)
+  const [copyFailed, setCopyFailed] = useState<boolean>(false)
   const [cardSaveStatus, setCardSaveStatus] = useState<string | null>(null)
 
   const topicInputId = useId()
@@ -163,10 +166,14 @@ export function SkillsStudio() {
     (s) => selectedCategory === 'all' || s.meta.category === selectedCategory,
   )
 
-  function handleCopy(text: string) {
-    void navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  async function handleCopy(text: string) {
+    const ok = await writeClipboardText(text)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   function handleDownloadSkillMd() {
@@ -507,13 +514,13 @@ export function SkillsStudio() {
                         ? `Generated at ${formatMoment(new Date(currentResult.timestamp), currentAppLocale(), 'time') ?? ''}`
                         : 'Live preview (run the skill to generate)'}
                     </span>
-                    <Button variant="ghost" onClick={() => handleCopy(currentResult.rawOutput)}>
+                    <Button variant="ghost" onClick={() => void handleCopy(currentResult.rawOutput)}>
                       {copied ? (
                         <Check className="h-3.5 w-3.5 text-status-success-text me-1" />
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? 'Copied' : 'Copy Output'}
+                      {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy Output'}
                     </Button>
                   </div>
                 </div>
@@ -556,7 +563,7 @@ export function SkillsStudio() {
                           label="Copy test recipe"
                           size="sm"
                           variant="bare"
-                          onClick={() => handleCopy(ticket.testRecipe)}
+                          onClick={() => void handleCopy(ticket.testRecipe)}
                           className="hover:text-strong"
                         >
                           <Copy className="h-3 w-3" />
@@ -663,14 +670,14 @@ export function SkillsStudio() {
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="ghost"
-                      onClick={() => handleCopy(renderSkillMarkdown(activeSkill))}
+                      onClick={() => void handleCopy(renderSkillMarkdown(activeSkill))}
                     >
                       {copied ? (
                         <Check className="h-3.5 w-3.5 text-status-success-text me-1" />
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? 'Copied' : 'Copy SKILL.md'}
+                      {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy SKILL.md'}
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
                       <Download className="h-3.5 w-3.5 me-1" />

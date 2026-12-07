@@ -6,7 +6,8 @@
 import { queryId } from '@/lib/query-params'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { cards, courses, lessons, units } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { courses, lessons, units } from '@learning-hub/db/schema/04-curriculum'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -21,7 +22,7 @@ export interface GlossaryEntry {
 
 /** GET — the glossary for one course, alphabetical. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const courseId = queryId(url.searchParams, 'courseId')
   if (courseId === null) {

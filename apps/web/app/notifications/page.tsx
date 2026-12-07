@@ -15,11 +15,18 @@ import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import './notifications-lane-catalogs'
 
 export default function NotificationsPage() {
-  const { t } = useAppTranslator()
+  // The stored language is passed in, so the page follows the chosen locale
+  // (Arabic or English) rather than the browser default.
+  const storedLocale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(storedLocale)
+  // `notifications.page` is registered as an `entrance` surface ("the page body settles in once on
+  // arrival", `src/motion/surface-notes.ts`), and this is the call that renders it: without it the
+  // registry documented a decision nothing implemented, and `tests/motion-audit.test.ts` said so.
   return (
     <MotionSurface id="notifications.page" as="div" className="space-y-5 pb-8">
       <PageHeader

@@ -31,8 +31,10 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
-import { NAV } from './nav'
+import { frecencyBonus, topCommands } from '@learning-hub/core/commands/frecency'
+import type { UsageMap } from '@learning-hub/core/commands/frecency'
+import { effectiveKeymap } from '@learning-hub/core/commands/keymap'
+import { useVisibleNav } from './nav/use-visible-nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
 import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
@@ -65,6 +67,7 @@ interface SearchHit {
 const KIND_LABEL = SEARCH_KIND_LABELS
 
 export function CommandPalette() {
+  const sections = useVisibleNav()
   const router = useRouter()
   // A request that arrived while this chunk was loading still opens the dialog (see
   // src/lib/on-demand-dialogs.ts); the shell mounts this component on the first ⌘K or button press.
@@ -187,11 +190,11 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open || cut.query.length === 0 || cut.query.startsWith('>')) return
     if (isFetching) return
-    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits.length ?? 0)}`
+    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits?.length ?? 0)}`
     if (announcedRef.current === settledKey) return
     if (!isError && !data) return
     announcedRef.current = settledKey
-    announce(searchOutcomeText(isError ? null : (data?.hits.length ?? 0)))
+    announce(searchOutcomeText(isError ? null : (data?.hits?.length ?? 0)))
   }, [announce, open, cut.query, isFetching, isError, data])
 
   const go = (href: string) => {
@@ -316,7 +319,7 @@ export function CommandPalette() {
             </Command.Group>
           )}
 
-          {!parsed.commandsOnly && (data?.hits.length ?? 0) > 0 && (
+          {!parsed.commandsOnly && (data?.hits?.length ?? 0) > 0 && (
             <Command.Group
               heading={
                 <span className="px-2 text-10 uppercase tracking-widest text-faint">
@@ -545,7 +548,7 @@ export function CommandPalette() {
           )}
 
           {!parsed.commandsOnly &&
-            NAV.map((section) => (
+            sections.map((section) => (
               <Command.Group
                 key={section.group}
                 heading={

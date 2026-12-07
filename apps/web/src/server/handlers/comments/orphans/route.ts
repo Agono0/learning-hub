@@ -13,7 +13,7 @@ import {
   findCommentThreadAnywhere,
   listOrphanedThreads,
   reanchorCommentThread,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -27,7 +27,11 @@ const bodySchema = z
   .strict()
 
 function workspaceScope(req: Request): string {
-  const principal = requirePrincipal(req, { allowMember: true })
+  // Reading the review list is a read; re-anchoring a thread writes a comment anchor.
+  const principal = requirePrincipal(req, {
+    allowMember: true,
+    capability: req.method === 'GET' ? 'content.read' : 'content.comment',
+  })
   const id = new URL(req.url).searchParams.get('workspaceId')
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')

@@ -7,14 +7,14 @@
  * revoke path, so its guards (the last manager keeps the page) are not copied here.
  */
 import { z } from 'zod'
-import { listWorkspaceGrants } from '@learning-hub/db'
+import { listWorkspaceGrants } from '@learning-hub/db/repos/workspace-grants'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'members.read' })
   const { workspaceId } = readQuery(req, querySchema)
   requirePrincipal(req, { workspaceId })
   const result = listWorkspaceGrants(workspaceId)

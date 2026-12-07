@@ -11,7 +11,7 @@ describe('dayKey / localDayKey', () => {
     const d = new Date('2026-11-04T23:30:00Z')
     expect(dayKey(d)).toBe('2026-11-04')
     expect(dayKey(d, 0)).toBe('2026-11-04')
-    expect(localDayKey(d)).toBe('2026-11-04')
+    expect(localDayKey(d, 0)).toBe('2026-11-04')
     expect(dayKey(d)).toBe(d.toISOString().slice(0, 10))
   })
 
@@ -21,6 +21,13 @@ describe('dayKey / localDayKey', () => {
     expect(dayKey(new Date('2026-11-04T23:30:00Z'), -120)).toBe('2026-11-05')
     // UTC-5 → getTimezoneOffset() = +300: 00:30Z is still Nov 3 locally.
     expect(localDayKey(new Date('2026-11-04T00:30:00Z'), 300)).toBe('2026-11-03')
+  })
+
+  it('refuses a call that omits the offset, rather than returning a UTC day', () => {
+    // The offset is required at the type level; nothing checks types in CI, so the runtime is what
+    // has to refuse. Without the guard this call returns "2026-11-04" and nothing fails (#5103).
+    const oneArgument = localDayKey as unknown as (d: Date) => string
+    expect(() => oneArgument(new Date('2026-11-04T23:30:00Z'))).toThrow(/needs the offset/)
   })
 
   it('keeps the day inside the offset window (no off-by-one at ±30min zones)', () => {

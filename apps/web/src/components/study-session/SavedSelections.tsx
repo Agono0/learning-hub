@@ -15,6 +15,7 @@ import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
 import './study-session-lane-catalogs'
 
 interface DescriptionPart {
@@ -32,6 +33,7 @@ interface SelectionRow {
 export function SavedSelections({ applied }: { applied: Record<string, string> | null }) {
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const [rows, setRows] = useState<SelectionRow[]>([])
   const [name, setName] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -90,6 +92,15 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
   }
 
   const remove = async (row: SelectionRow) => {
+    // Deleting a saved selection is final (unlike a source, it leaves no tombstone), so the control
+    // names the selection and asks first (#5067).
+    const ok = await ask({
+      title: t.t('l11b.selection.deleteTitle', { name: row.name }),
+      confirmLabel: t.t('l11b.selection.delete'),
+      cancelLabel: t.t('l11b.selection.cancel'),
+      destructive: true,
+    })
+    if (!ok) return
     setBusy(row.id)
     try {
       await apiSend(`/api/selections/${row.id}`, 'DELETE')
@@ -101,6 +112,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
 
   return (
     <MotionSurface id="selections.saved" className="space-y-2">
+      {confirmDialog}
       <Panel title={t.t('l11b.selection.title')}>
         <div className="space-y-3">
           <p className="text-xs text-secondary">{t.t('l11b.selection.explain')}</p>

@@ -3,7 +3,7 @@
  * the ordering, the fallback after a delete and the duplicate naming are testable without a DOM.
  */
 import { LAYOUT_TEMPLATES, nextLayoutId } from '@learning-hub/core/layout-engine'
-import './lib-lane-catalogs'
+import '../ui/lane-catalogs/subsets/src-lib--l3-page-designer-layout'
 
 export interface LayoutSummaryRow {
   id: string

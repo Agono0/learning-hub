@@ -12,14 +12,14 @@
 import React, { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type Translator } from '@learning-hub/core/i18n/index'
-import type { WeaknessMeasureTrend, WeaknessSnapshotPoint, WeaknessTrend } from '@learning-hub/core'
+import { type WeaknessMeasureTrend, type WeaknessSnapshotPoint, type WeaknessTrend } from '@learning-hub/core/weakness'
 import { Button, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatCalendarDay } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a11-weakness-history'
 
 /** One stored snapshot as the route returns it: the trend fields plus the counts it was taken with. */
 export interface WeaknessSnapshotRow extends WeaknessSnapshotPoint {

@@ -22,9 +22,9 @@ import {
   selectPretestCandidates,
   type PretestCardState,
   type PretestingSessionReport,
-} from '@learning-hub/core'
+} from '@learning-hub/core/pretesting'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -72,7 +72,7 @@ function frontBackOf(content: unknown): { front: string; back: string } | null {
 
 /** GET /api/cognitive/pretesting — real candidates + built questions. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows: CandidateRow[] = db
     .select({
       id: cards.id,
@@ -133,7 +133,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/pretesting — evaluate explicit protocol trials. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, pretestInputSchema)
   const states: PretestCardState[] = body.cards.map((c) => ({
     cardId: c.cardId,

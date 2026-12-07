@@ -23,7 +23,10 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Badge, EmptyState, LoadFailure, PageHeader } from '@/ui'
+import { readerDayKeyOffset } from '@/lib/reader-day'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { Badge, EmptyState, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
 import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
@@ -57,31 +60,32 @@ const HEAT_FILL = [
   'var(--ac-strong)',
 ] as const
 
-/** Local `YYYY-MM-DD` offset by days (client-only). */
-function localDayKey(offsetDays = 0): string {
-  const d = new Date(Date.now() + offsetDays * 86_400_000)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
-}
+
+/** A catalog lookup: the translator's `t`, without depending on the React hook's type. */
+type Translate = (key: string, params?: Record<string, string | number>) => string
 
 /** Calm duration text for the tracked-time series. */
-function formatMs(ms: number): string {
+function formatMs(ms: number, t: Translate): string {
   const minutes = Math.round(ms / 60_000)
-  if (minutes <= 0) return '0m'
-  if (minutes < 60) return `${minutes}m`
+  // Zero is the minutes key's own zero plural form, so no second key carries a literal 0.
+  if (minutes <= 0) return t('s4.el.metrics.duration.minutes', { count: 0 })
+  if (minutes < 60) return t('s4.el.metrics.duration.minutes', { count: minutes })
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  return m === 0 ? `${h}h` : `${h}h ${m}m`
+  return m === 0
+    ? t('s4.el.metrics.duration.hours', { count: h })
+    : t('s4.el.metrics.duration.hoursMinutes', { hours: h, minutes: m })
 }
 
 /** A hand-rolled SVG line chart (viewBox space; tokens, no chart lib). */
 function LineChart({
   points,
   height,
+  label,
 }: {
   points: Array<{ x: number; y: number }>
   height: number
+  label: string
 }) {
   const width = 320
   if (points.length === 0) return null
@@ -93,7 +97,7 @@ function LineChart({
       viewBox={`0 0 ${width} ${height}`}
       className="h-32 w-full select-none"
       role="img"
-      aria-label="Daily values line chart"
+      aria-label={label}
     >
       <line
         x1="8"
@@ -122,13 +126,14 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 export default function MetricsPage() {
+  const { t } = useAppTranslator()
   const [today, setToday] = useState('')
   const [rangeStart, setRangeStart] = useState('')
   const [tzOffset, setTzOffset] = useState(0)
 
   useEffect(() => {
-    setToday(localDayKey(0))
-    setRangeStart(localDayKey(-HEATMAP_WEEKS * 7))
+    setToday(readerDayKeyOffset(0))
+    setRangeStart(readerDayKeyOffset(-HEATMAP_WEEKS * 7))
     setTzOffset(new Date().getTimezoneOffset())
   }, [])
 
@@ -171,13 +176,13 @@ export default function MetricsPage() {
   /** Review counts per day within the window. */
   const reviewDays: MetricDay[] = useMemo(() => {
     if (!reviews.data || today === '') return []
-    return reviews.data.heatmap
+    return (reviews.data.heatmap ?? [])
       .map((p) => ({ day: p.date.slice(0, 10), value: p.count }))
       .filter((d) => d.day >= rangeStart && d.day <= today)
   }, [reviews.data, rangeStart, today])
 
   const lineWindow = useMemo(() => {
-    const start = localDayKey(-(LINE_DAYS - 1))
+    const start = readerDayKeyOffset(-(LINE_DAYS - 1))
     return {
       start,
       tracked: trackedDays.filter((d) => d.day >= start),
@@ -211,19 +216,19 @@ export default function MetricsPage() {
       <MotionSurface id="metrics.page">
         <PageHeader
           icon={<Activity className="h-6 w-6 text-indigo-400" />}
-          title="Metrics"
-          subtitle="Your learning engine's vital signs — tracked time and review volume, honestly plotted"
+          title={t('s4.page.metrics.title')}
+          subtitle={t('s4.page.metrics.subtitle')}
         />
       </MotionSurface>
 
-      {loading ? <p className="text-sm text-tertiary">Loading your metrics…</p> : null}
+      {loading ? <p className="text-sm text-tertiary">{t('s4.el.metrics.loading')}</p> : null}
 
       {/* A failed load is not a quiet week: the empty states below would say "no tracked
           time yet" about data we never received. */}
       {sessions.isError || reviews.isError || metricDaysQ.isError ? (
         <LoadFailure
           error={sessions.error ?? reviews.error ?? metricDaysQ.error}
-          what="your metrics"
+          what="failure.what.metrics"
           onRetry={() => {
             void sessions.refetch()
             void reviews.refetch()
@@ -239,46 +244,54 @@ export default function MetricsPage() {
 
       {/* Tracked time series (S3-18 time log) */}
       <MotionSurface id="metrics.page">
-        <section className="panel space-y-4" aria-label="Tracked time metrics">
+        <section className="panel space-y-4" aria-label={t('s4.el.metrics.tracked.aria')}>
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
-              <BarChart3 className="h-4 w-4" aria-hidden /> Tracked time
+              <BarChart3 className="h-4 w-4" aria-hidden /> {t('s4.el.metrics.tracked.title')}
             </h2>
-            <Badge tone="neutral">last {HEATMAP_WEEKS} weeks</Badge>
+            <Badge tone="neutral">{t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}</Badge>
           </div>
           {trackedDays.length === 0 ? (
             <EmptyState
               icon={<BarChart3 className="h-8 w-8" aria-hidden />}
-              title="No tracked time yet"
+              title={t('s4.el.metrics.tracked.emptyTitle')}
             >
-              Track a session from a task or a focus run — the daily totals plot themselves here.
+              {t('s4.el.metrics.tracked.emptyBody')}
             </EmptyState>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <Stat label="Total" value={formatMs(trackedAgg.total)} />
-                <Stat label="Active days" value={String(trackedAgg.activeDays)} />
-                <Stat label="Avg / active day" value={formatMs(trackedAgg.avgPerActiveDay)} />
+                <Stat label={t('s4.el.metrics.stat.total')} value={formatMs(trackedAgg.total, t)} />
                 <Stat
-                  label="Best day"
-                  value={trackedAgg.maxDay ? `${formatMs(trackedAgg.maxDay.value)}` : '—'}
+                  label={t('s4.el.metrics.stat.activeDays')}
+                  value={t('s4.el.metrics.value', { value: trackedAgg.activeDays })}
+                />
+                <Stat
+                  label={t('s4.el.metrics.stat.avgPerDay')}
+                  value={formatMs(trackedAgg.avgPerActiveDay, t)}
+                />
+                <Stat
+                  label={t('s4.el.metrics.stat.bestDay')}
+                  value={trackedAgg.maxDay ? formatMs(trackedAgg.maxDay.value, t) : '—'}
                 />
               </div>
               <div>
                 <h3 className="mb-1 text-xs font-semibold text-secondary">
-                  Daily tracked time (last 30 days)
+                  {t('s4.el.metrics.tracked.dailyTitle', { count: LINE_DAYS })}
                 </h3>
-                <LineChart points={trackedPoints} height={128} />
+                <LineChart points={trackedPoints} height={128} label={t('s4.el.metrics.lineChart')} />
               </div>
               <div>
-                <h3 className="mb-2 text-xs font-semibold text-secondary">Activity heatmap</h3>
+                <h3 className="mb-2 text-xs font-semibold text-secondary">
+                  {t('s4.el.metrics.tracked.heatmap')}
+                </h3>
                 {heatmap && heatmap.max > 0 ? (
                   <div className="scroll-x">
                     <svg
                       viewBox={`0 0 ${heatmap.columns * 16} 112`}
                       className="h-28 w-full min-w-[480px] select-none"
                       role="img"
-                      aria-label="Tracked-time activity heatmap, one column per week"
+                      aria-label={t('s4.el.metrics.tracked.heatmapAria')}
                     >
                       {heatmap.cells.map((cell) => (
                         <rect
@@ -290,19 +303,24 @@ export default function MetricsPage() {
                           rx="3"
                           fill={HEAT_FILL[cell.level]}
                         >
-                          <title>{`${cell.day}: ${formatMs(cell.value)}`}</title>
+                          <title>
+                            {t('s4.el.metrics.tracked.cell', {
+                              day: cell.day,
+                              value: formatMs(cell.value, t),
+                            })}
+                          </title>
                         </rect>
                       ))}
                     </svg>
                   </div>
                 ) : (
-                  <p className="text-xs text-tertiary">
-                    The window is empty — nothing to shade yet.
-                  </p>
+                  <p className="text-xs text-tertiary">{t('s4.el.metrics.tracked.windowEmpty')}</p>
                 )}
                 <p className="mt-2 text-xs text-tertiary">
-                  Streak: {trackedAgg.currentStreak} day{trackedAgg.currentStreak === 1 ? '' : 's'}{' '}
-                  · longest {trackedAgg.longestStreak}
+                  {t('s4.el.metrics.streak', {
+                    current: trackedAgg.currentStreak,
+                    longest: trackedAgg.longestStreak,
+                  })}
                 </p>
               </div>
             </>
@@ -312,47 +330,57 @@ export default function MetricsPage() {
 
       {/* Review volume series (analytics payload, reused) */}
       <MotionSurface id="metrics.page">
-        <section className="panel space-y-4" aria-label="Review metrics">
+        <section className="panel space-y-4" aria-label={t('s4.el.metrics.reviews.aria')}>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-strong">Reviews</h2>
-            <Badge tone="neutral">last {HEATMAP_WEEKS} weeks</Badge>
+            <h2 className="text-sm font-semibold text-strong">{t('s4.el.metrics.reviews.title')}</h2>
+            <Badge tone="neutral">{t('s4.el.metrics.window.weeks', { count: HEATMAP_WEEKS })}</Badge>
           </div>
           {reviewDays.length === 0 ? (
             <EmptyState
               icon={<Activity className="h-8 w-8" aria-hidden />}
-              title="No reviews logged yet"
+              title={t('s4.el.metrics.reviews.emptyTitle')}
             >
-              Run a review session — daily volume shows up here with the same honest plots.
+              {t('s4.el.metrics.reviews.emptyBody')}
             </EmptyState>
           ) : (
             <>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <Stat label="Total" value={String(reviewAgg.total)} />
-                <Stat label="Active days" value={String(reviewAgg.activeDays)} />
                 <Stat
-                  label="Avg / active day"
-                  value={String(Math.round(reviewAgg.avgPerActiveDay))}
+                  label={t('s4.el.metrics.stat.total')}
+                  value={t('s4.el.metrics.value', { value: reviewAgg.total })}
                 />
                 <Stat
-                  label="Best day"
-                  value={reviewAgg.maxDay ? String(reviewAgg.maxDay.value) : '—'}
+                  label={t('s4.el.metrics.stat.activeDays')}
+                  value={t('s4.el.metrics.value', { value: reviewAgg.activeDays })}
+                />
+                <Stat
+                  label={t('s4.el.metrics.stat.avgPerDay')}
+                  value={t('s4.el.metrics.value', { value: Math.round(reviewAgg.avgPerActiveDay) })}
+                />
+                <Stat
+                  label={t('s4.el.metrics.stat.bestDay')}
+                  value={
+                    reviewAgg.maxDay ? t('s4.el.metrics.value', { value: reviewAgg.maxDay.value }) : '—'
+                  }
                 />
               </div>
               <div>
                 <h3 className="mb-1 text-xs font-semibold text-secondary">
-                  Daily reviews (last 30 days)
+                  {t('s4.el.metrics.reviews.dailyTitle', { count: LINE_DAYS })}
                 </h3>
-                <LineChart points={reviewPoints} height={128} />
+                <LineChart points={reviewPoints} height={128} label={t('s4.el.metrics.lineChart')} />
               </div>
               {reviewHeatmap && reviewHeatmap.max > 0 ? (
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold text-secondary">Review heatmap</h3>
+                  <h3 className="mb-2 text-xs font-semibold text-secondary">
+                    {t('s4.el.metrics.reviews.heatmap')}
+                  </h3>
                   <div className="scroll-x">
                     <svg
                       viewBox={`0 0 ${reviewHeatmap.columns * 16} 112`}
                       className="h-28 w-full min-w-[480px] select-none"
                       role="img"
-                      aria-label="Review activity heatmap, one column per week"
+                      aria-label={t('s4.el.metrics.reviews.heatmapAria')}
                     >
                       {reviewHeatmap.cells.map((cell) => (
                         <rect
@@ -364,7 +392,12 @@ export default function MetricsPage() {
                           rx="3"
                           fill={HEAT_FILL[cell.level]}
                         >
-                          <title>{`${cell.day}: ${cell.value} reviews`}</title>
+                          <title>
+                            {t('s4.el.metrics.reviews.cell', {
+                              day: cell.day,
+                              count: cell.value,
+                            })}
+                          </title>
                         </rect>
                       ))}
                     </svg>
@@ -377,8 +410,10 @@ export default function MetricsPage() {
 
         {/* S3-96: the evaluation sheet for today + the impact-star strip
             across the chart window (writes ride POST /api/tasks-metrics). */}
-        <section className="panel space-y-4" aria-label="Daily evaluation">
-          <h2 className="text-sm font-semibold text-strong">Daily evaluation</h2>
+        <section className="panel space-y-4" aria-label={t('s4.el.metrics.evaluation.aria')}>
+          <h2 className="text-sm font-semibold text-strong">
+            {t('s4.el.metrics.evaluation.title')}
+          </h2>
           <div className="flex flex-wrap items-center gap-3">
             {(metricDayRows ?? []).slice(-7).map((row) => (
               <span key={row.day} className="flex items-center gap-1.5 text-xs text-tertiary">
@@ -387,9 +422,7 @@ export default function MetricsPage() {
               </span>
             ))}
             {(metricDayRows ?? []).length === 0 && !metricDaysQ.isError && (
-              <span className="text-xs text-tertiary">
-                Rate a day below and the stars land here.
-              </span>
+              <span className="text-xs text-tertiary">{t('s4.el.metrics.evaluation.hint')}</span>
             )}
           </div>
           {today !== '' && (
@@ -400,13 +433,13 @@ export default function MetricsPage() {
           )}
         </section>
         {/* PLN-242: the streak day by day, on its own screen. */}
-        <section className="panel space-y-2" aria-label="Consistency">
-          <h2 className="text-sm font-semibold text-strong">Consistency</h2>
-          <p className="text-xs text-tertiary">
-            Every day your streak counted, and every day a freeze or a pause covered it.
-          </p>
+        <section className="panel space-y-2" aria-label={t('s4.el.metrics.consistency.aria')}>
+          <h2 className="text-sm font-semibold text-strong">
+            {t('s4.el.metrics.consistency.title')}
+          </h2>
+          <p className="text-xs text-tertiary">{t('s4.el.metrics.consistency.body')}</p>
           <Link href="/consistency" className="btn-ghost w-fit">
-            Open consistency
+            {t('s4.el.metrics.consistency.open')}
           </Link>
         </section>
       </MotionSurface>

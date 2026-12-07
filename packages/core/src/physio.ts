@@ -86,7 +86,7 @@ export interface SleepRetentionInsight {
   insight: string
 }
 
-const SHORT_SLEEP_MAX_H = 6
+export const SHORT_SLEEP_MAX_H = 6
 /** minimum days per group before we claim anything */
 const MIN_GROUP_N = 2
 /** percentage-point gap worth telling the user about */

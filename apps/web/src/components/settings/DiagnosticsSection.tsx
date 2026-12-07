@@ -9,12 +9,8 @@
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Download, Trash2 } from 'lucide-react'
-import {
-  buildDiagnosticsBundle,
-  findContentLeaks,
-  previewBundle,
-  type DiagnosticsInput,
-} from '@learning-hub/core'
+import { buildDiagnosticsBundle, findContentLeaks, previewBundle } from '@learning-hub/core/diagnostics/bundle'
+import type { DiagnosticsInput } from '@learning-hub/core/diagnostics/bundle'
 import { appLog, type DiagnosticsLog, type LogEntry } from '@/lib/log'
 import { APP_VERSION } from '@/lib/updates'
 import { Badge, Button, EmptyState } from '@/ui'
@@ -50,7 +46,7 @@ function formatSize(
 ): string {
   return bytes < 1024
     ? t('settings.diagnostics.sizeBytes', { size: bytes })
-    : t('settings.diagnostics.sizeKb', { size: (bytes / 1024).toFixed(1) })
+    : t('settings.diagnostics.sizeKb', { size: bytes / 1024 })
 }
 
 export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSectionProps) {

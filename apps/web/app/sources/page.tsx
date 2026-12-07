@@ -26,6 +26,11 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './sources-lane-catalogs'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { sourceHref } from '@/lib/source-link'
 
@@ -74,6 +79,7 @@ export default function SourcesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
+  const { ask, confirmDialog } = useConfirm()
 
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<'author' | 'year' | 'title'>('title')
@@ -136,14 +142,41 @@ export default function SourcesPage() {
     onError: fail,
   })
 
-  const remove = useMutation({
-    mutationFn: (id: number) => apiSend(`/api/capture/sources/${id}`, 'DELETE'),
+  // A source delete is a tombstone (REF-001): the row stays, so the toast can offer the undo that
+  // clears it instead of the person having to remember what the row said (#5067).
+  const restore = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/capture/sources/${id}/restore`, 'POST'),
     onSuccess: () => {
-      toast({ title: t('capsrc.deleted') })
+      toast({ title: t('capsrc.restored'), tone: 'success' })
       refresh()
     },
     onError: fail,
   })
+
+  const remove = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/capture/sources/${id}`, 'DELETE'),
+    onSuccess: (_data, id) => {
+      toast({
+        title: t('capsrc.deleted'),
+        action: { label: t('capsrc.undo'), onSelect: () => restore.mutate(id) },
+      })
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // The control names the row it deletes and asks first: a one-click delete in a library the person
+  // spent a term building is the kind of loss an alpha cannot answer for (#5067).
+  const confirmRemove = async (s: Source) => {
+    const ok = await ask({
+      title: t('capsrc.deleteTitle', { title: s.title }),
+      description: t('capsrc.deleteBody'),
+      confirmLabel: t('capsrc.delete'),
+      cancelLabel: t('capsrc.cancel'),
+      destructive: true,
+    })
+    if (ok) remove.mutate(s.id)
+  }
 
   const attach = useMutation({
     mutationFn: (id: number) =>
@@ -238,7 +271,7 @@ export default function SourcesPage() {
       </div>
 
       {duplicates.length > 0 && (
-        <Callout tone="warning">{t('capsrc.dupes', { n: duplicates.length })}</Callout>
+        <Callout tone="warning">{t('capsrc.dupes', { n: dupeIds.size })}</Callout>
       )}
 
       {showForm && (
@@ -345,6 +378,12 @@ export default function SourcesPage() {
             {t('capsrc.retry')}
           </Button>
         </Callout>
+      ) : sources.length === 0 && q.trim() ? (
+        <EmptyState title={t('capsrc.noMatch', { q: q.trim() })}>
+          <Button variant="ghost" type="button" onClick={() => setQ('')}>
+            {t('capsrc.clearSearch')}
+          </Button>
+        </EmptyState>
       ) : sources.length === 0 ? (
         <EmptyState title={t('capsrc.empty')} />
       ) : (
@@ -396,7 +435,7 @@ export default function SourcesPage() {
                   variant="ghost"
                   className="text-rose-500"
                   type="button"
-                  onClick={() => remove.mutate(s.id)}
+                  onClick={() => void confirmRemove(s)}
                 >
                   {t('capsrc.delete')}
                 </Button>
@@ -453,6 +492,7 @@ export default function SourcesPage() {
           </pre>
         )}
       </section>
+      {confirmDialog}
     </div>
   )
 }

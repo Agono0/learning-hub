@@ -3,11 +3,15 @@
  */
 import { rowLimit } from '../limits'
 import { desc, eq } from 'drizzle-orm'
-import { debateTurnSchema, type DebateTurn } from '@learning-hub/core/dialectic/index'
+import { type DebateTurn } from '@learning-hub/core/dialectic/index'
+
 import { getDb, type LearningHubDB } from '../client'
 import { dialecticArenaDebates } from '../schema'
 import { awardXp } from './xp'
 import { withTransaction } from '../transaction'
+import { debateTurnSchema } from '@learning-hub/core/dialectic/dialectic.schema'
+
+
 
 export function recordDialecticDebate(
   data: {

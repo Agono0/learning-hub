@@ -24,7 +24,7 @@ import {
   buildSceneTaskStrip,
   nextCurrentTask,
 } from '@learning-hub/core/ambient/scene-tasks'
-import type { SceneTaskLike } from '@learning-hub/core'
+import { type SceneTaskLike } from '@learning-hub/core/ambient/scene-tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -165,7 +165,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
                 style={{ minHeight: SCENE_TASK_LIMITS.touchTargetPx }}
                 className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-start text-sm leading-tight ${
                   row.current ? 'bg-white/20 font-medium' : 'hover:bg-white/10'
-                }`}
+                } h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11`}
               >
                 {row.current ? (
                   <Target className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden />
@@ -209,7 +209,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
               minHeight: SCENE_TASK_LIMITS.touchTargetPx,
               minWidth: SCENE_TASK_LIMITS.touchTargetPx,
             }}
-            className="flex items-center justify-center rounded-lg bg-white/20 px-2 text-white hover:bg-white/30 disabled:opacity-50"
+            className="flex items-center justify-center rounded-lg bg-white/20 px-2 text-white hover:bg-white/30 disabled:opacity-50 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

@@ -251,30 +251,80 @@ export function creditGroups(rows: readonly BundledAsset[]): CreditGroup[] {
 }
 
 /**
- * Folders whose files share one source, collapsed for display. Seventy launcher
- * icons are one credit, not seventy lines. The shallowest folder whose files all
- * share licence, author and source collapses, when it holds at least `minimum`
- * files; anything else is listed file by file.
+ * Folders whose files share one licence and author, collapsed for display. Seventy launcher
+ * icons are one credit, not seventy lines.
+ *
+ * Where the fold lands is two rules, not one. A leaf folder - one holding only files - collapses
+ * on licence and author when it holds at least `minimum` files, and prints every distinct
+ * provenance it holds. A folder that still has subfolders collapses only when every member shares
+ * one provenance outright; otherwise it falls through to its children, so a shallow folder can
+ * never swallow a whole tree. That is why the row for a launcher set is `res/mipmap-hdpi` and not
+ * `res` (#4221, measured on the shipped table in `apps/web/public/credits.json`).
+ *
+ * Provenance is deliberately not part of that test. One file in a folder can be generated a
+ * different way from its siblings - the Android monochrome launcher layer is - and folding on it
+ * put the whole folder back to one path per file, which is the wall of paths the fold exists to
+ * prevent. The folder row carries every distinct provenance it holds in `sources`, so a reader
+ * still sees each one and nothing is hidden.
  */
-export function collapseByFolder(
-  rows: readonly BundledAsset[],
-  minimum = 4,
-): { folder: string; count: number; row: BundledAsset }[] {
-  const out: { folder: string; count: number; row: BundledAsset }[] = []
-  const same = (a: BundledAsset, b: BundledAsset) =>
-    a.licence === b.licence && a.author === b.author && a.source === b.source
+export interface CollapsedFolder {
+  folder: string
+  count: number
+  row: BundledAsset
+  /** Every distinct provenance in the folder: the source line each member would print alone. */
+  sources: { source: string; originCommit?: string }[]
+}
+
+/** The distinct provenance of a set of rows, in the order they first appear. */
+function distinctSources(members: readonly BundledAsset[]): CollapsedFolder['sources'] {
+  const seen = new Map<string, { source: string; originCommit?: string }>()
+  for (const member of members) {
+    const key = `${member.originCommit ?? ''}\u0000${member.source}`
+    if (!seen.has(key)) {
+      seen.set(key, {
+        source: member.source,
+        ...(member.originCommit ? { originCommit: member.originCommit } : {}),
+      })
+    }
+  }
+  return [...seen.values()]
+}
+
+export function collapseByFolder(rows: readonly BundledAsset[], minimum = 4): CollapsedFolder[] {
+  const out: CollapsedFolder[] = []
+  /** The two facts a credit row is grouped by. */
+  const sameLicence = (a: BundledAsset, b: BundledAsset) =>
+    a.licence === b.licence && a.author === b.author
+  /** Every member would print the same provenance line. */
+  const sameProvenance = (a: BundledAsset, b: BundledAsset) =>
+    sameLicence(a, b) && a.source === b.source && (a.originCommit ?? '') === (b.originCommit ?? '')
 
   const walk = (members: readonly BundledAsset[], depth: number, prefix: string): void => {
     const first = members[0]!
-    if (prefix !== '' && members.length >= minimum && members.every((row) => same(row, first))) {
-      out.push({ folder: prefix, count: members.length, row: first })
+    // A leaf folder folds on licence and author, and prints every distinct provenance it holds.
+    // A folder that still has subfolders folds only when every member shares one provenance
+    // outright: folding a tree on licence and author alone swallows the page into a single row,
+    // which is what the first attempt at this did - 82 files on one line.
+    const leaf = members.every((row) => row.path.split('/').length <= depth + 1)
+    if (
+      prefix !== '' &&
+      members.length >= minimum &&
+      members.every((row) => sameLicence(row, first)) &&
+      (leaf || members.every((row) => sameProvenance(row, first)))
+    ) {
+      out.push({
+        folder: prefix,
+        count: members.length,
+        row: first,
+        sources: distinctSources(members),
+      })
       return
     }
     const children = new Map<string, BundledAsset[]>()
     for (const row of members) {
       const parts = row.path.split('/')
       if (parts.length <= depth + 1) {
-        out.push({ folder: row.path, count: 1, row })
+        out.push({ folder: row.path, count: 1, row, sources: distinctSources([row]) })
         continue
       }
       const key = parts.slice(0, depth + 1).join('/')

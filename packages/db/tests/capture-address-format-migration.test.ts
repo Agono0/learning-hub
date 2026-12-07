@@ -1,12 +1,12 @@
 /**
- * Migration 727: every stored capture address has the issued format, or the open fails loudly.
+ * Migration 755: every stored capture address has the issued format, or the open fails loudly.
  * Direct tests on a hand-built table, so they do not depend on the number it lands under.
  */
 import { describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { newAddress } from '@learning-hub/core/capture/addresses'
 import { runMigrations } from '../src/migrations/runner'
-import { captureAddressFormatMigration } from '../src/migrations/727-capture-address-format'
+import { captureAddressFormatMigration } from '../src/migrations/755-capture-address-format'
 import type { RawSqliteHandle } from '../src/index'
 
 const open = () => {
@@ -21,7 +21,7 @@ const add = (raw: RawSqliteHandle, id: string, localPart: string, label = 'main'
     .prepare('INSERT INTO capture_mail_addresses (id, local_part, label) VALUES (?, ?, ?)')
     .run(id, localPart, label)
 
-describe('727 capture-address-format', () => {
+describe('755 capture-address-format', () => {
   it('passes on addresses newAddress issued, and on a database with no table', () => {
     const raw = open()
     const issued = newAddress({
@@ -34,7 +34,7 @@ describe('727 capture-address-format', () => {
     })
     add(raw, 'a1', issued.localPart)
     expect(runMigrations(raw, [captureAddressFormatMigration]).applied.map((m) => m.id)).toEqual([
-      727,
+      755,
     ])
     const bare = new Database(':memory:') as unknown as RawSqliteHandle
     expect(runMigrations(bare, [captureAddressFormatMigration]).applied).toHaveLength(1)

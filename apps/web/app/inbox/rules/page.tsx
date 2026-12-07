@@ -20,6 +20,7 @@ import {
   type RuleConflict,
 } from '@learning-hub/core/capture/rules'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
@@ -151,7 +152,7 @@ export default function InboxRulesPage() {
   // shared settings-registry edit; the value only decides how the preview reads a capture.
   const [stop, setStop] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false
-    return window.localStorage.getItem(STOP_KEY) === '1'
+    return readDeviceStorage(STOP_KEY) === '1'
   })
   const rememberStop = (next: boolean) => {
     setStop(next)
@@ -162,12 +163,17 @@ export default function InboxRulesPage() {
     }
   }
 
-  const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
-    mutationFn: () =>
+  // A question, not a change: this asked the server what the rules would catch and, when the read
+  // failed, told the person their rule change had failed (#3132). A query with `enabled: false`,
+  // fired by refetch(), keeps a failed read out of the write-failure channel and lets the preview
+  // area say the preview did not load.
+  const preview = useQuery({
+    queryKey: ['capture-rules-preview', stop],
+    queryFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,
       ),
+    enabled: false,
   })
 
   return (
@@ -293,13 +299,22 @@ export default function InboxRulesPage() {
           <Button
             variant="ghost"
             type="button"
-            disabled={preview.isPending}
-            onClick={() => preview.mutate()}
+            disabled={preview.isFetching}
+            onClick={() => void preview.refetch()}
           >
             {t('l6.rules.preview', { count: RULES_PREVIEW_CAPTURES })}
           </Button>
         </div>
       </form>
+
+      {preview.error !== null && (
+        <Callout tone="danger">
+          <span>{t('l6.rules.loadError')}</span>{' '}
+          <Button variant="ghost" type="button" onClick={() => void preview.refetch()}>
+            {t('l6.rules.retry')}
+          </Button>
+        </Callout>
+      )}
 
       {preview.data && (
         <section data-testid="rules-preview" className={`p-4 ${GLASS}`}>

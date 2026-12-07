@@ -4,9 +4,10 @@
  * hosted work; this stores the outcome with its date and method.
  */
 import { z } from 'zod'
-import { markDomainVerified } from '@learning-hub/db'
+import { markDomainVerified } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -27,5 +28,7 @@ export const POST = withRoute(async (req: Request) => {
     workspaceId: body.workspaceId,
   })
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Verifying a domain admits new people: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(markDomainVerified(body))
 })

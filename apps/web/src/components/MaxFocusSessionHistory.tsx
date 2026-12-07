@@ -5,11 +5,12 @@ import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { formatDatePref, formatTimePref } from '@learning-hub/core'
+import { loadFailureText } from '@/lib/load-failure'
+import { formatDatePref, formatTimePref } from '@learning-hub/core/settings/calendar-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 /**
  * Row shape of GET /api/focus/max/history (subset the UI renders).
@@ -97,7 +98,13 @@ export function MaxFocusSessionHistory() {
         </div>
       ) : history.isError ? (
         <Callout tone="danger" title={t('maxfocus.history.loadError')}>
-          {(history.error as Error | null)?.message ?? t('maxfocus.history.retry')}
+          {/* The reason a fetch failed is the transport's business, not the reader's: a raw
+              message here printed "Request failed (500)" or a JSON detail on a page whose other
+              panels all say a sentence. Same helper as the focus page's own history panel, so the
+              two say the same thing in the same language. */}
+          {history.error
+            ? loadFailureText(history.error, 'failure.what.history')
+            : t('maxfocus.history.retry')}
         </Callout>
       ) : sessions.length === 0 ? (
         <EmptyState

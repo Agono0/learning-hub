@@ -3,6 +3,11 @@
  * submission after the due time is accepted and marked late, never refused, and the answer carries
  * the reference the learner can quote. A receipt is readable by the learner and the course's
  * teachers only, and says so when the work was removed under retention.
+ *
+ * Handing work in is a session and nothing else. The route asked for `study.state`, a capability no
+ * scope in the map translates to, so a key was refused only because that mapping is absent: add one
+ * and every key carrying that scope could hand work in as the owner, with nothing here to notice.
+ * `requireSessionOnly` refuses a key outright instead, before the body is read.
  */
 import { z } from 'zod'
 import {
@@ -19,8 +24,9 @@ import {
   receiptFor,
   submissionByReference,
   versionsOf,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/submissions'
 import { readJson, withRoute } from '@/lib/api'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -51,8 +57,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const LEARNER = (await courseActor(req)).actorId
+  requirePrincipal(req, { capability: 'content.read' })
+  const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const reference = url.searchParams.get('reference')
   if (reference !== null) {
@@ -112,8 +118,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const LEARNER = (await courseActor(req)).actorId
+  const LEARNER = requireSessionOnly(req).actorId
   const body = await readJson(req, bodySchema)
   const res = createSubmission({
     assignmentId: body.assignmentId,

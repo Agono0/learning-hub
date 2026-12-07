@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 import { FEED_SCOPES, feedAddress, newFeedToken } from '@learning-hub/core/calendar-feed'
-import { createFeedToken, listFeedTokens } from '@learning-hub/db'
+import { createFeedToken, listFeedTokens } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,12 +22,12 @@ const createSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, feeds: listFeedTokens() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   const token = newFeedToken()
   const feed = createFeedToken({ label: body.label, scopes: body.scopes, token })

@@ -6,18 +6,24 @@
  * POST ?workspaceId=  { pageId, replica, ops[] }   append a batch (at most 500). Ops already stored are
  *      ignored, so a retry is safe. Answers with how many were new and the last sequence number.
  *
- * Every method calls requirePrincipal first. Reading needs `collab.read` and appending needs
+ * Every method calls requirePrincipal first. Reading needs `content.read` and appending needs
  * `collab.edit`; the owner's session holds both. Every op is validated with the core schema, and an
  * insert must carry the sender's own replica id, so one replica cannot mint ids as another. The server
  * orders opaque JSON by arrival and never merges: merging is the client's job, which keeps the log
  * usable when the payloads are encrypted later. A page outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { appendPageAudit, collabOpsRepo } from '@learning-hub/db'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
+import * as collabOpsRepo from '@learning-hub/db/repos/collab-ops'
 import { opCreatedBy, opStorageKey, opsBatchSchema, type Op } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageScope, requireWorkspaceWriteSeat } from '../../pages/route'
+import {
+  pageAction,
+  pageScope,
+  requirePageAccess,
+  requireWorkspaceWriteSeat,
+} from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -45,14 +51,31 @@ function scoped(
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
+  // The caller's role on THIS page (grants, deny rows, then the seat). `pageScope` cannot do it: the
+  // page id is in the query or the body, not the path, so it only proves a seat in the workspace.
+  // A page the caller cannot read answers 404, the same as a missing one (PRM-085).
+  requirePageAccess(principal, workspaceId, pageId, 'content.read', 'read')
+  if (need === 'content.edit') {
+    // A page the caller can read and not edit is a 403, not the page 404 (COL-010 rule 3): a sync
+    // client that sees 404 drops its queue as though the page were gone.
+    try {
+      requirePageAccess(principal, workspaceId, pageId, 'content.edit', 'write')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404)
+        throw new ApiError(403, 'page_read_only', undefined, 'page_read_only')
+      throw error
+    }
+  }
   scopedPage(pageId, workspaceId)
 }
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: a member reads the page's op log through their page role. Workspace capabilities and
-  // page roles are two systems that disagree about members: a member holds no workspace capability
-  // at all, so a capability gate here would refuse them one line after allowMember let them in.
+  // LH-AUTH: a member reads the page's op log through their page role, checked in `scoped` (this
+  // comment used to say so while the code checked the workspace seat only, #5722). Workspace
+  // capabilities and page roles are two systems that disagree about members: a member holds no
+  // workspace capability at all, so a capability gate here would refuse them one line after
+  // allowMember let them in.
   const query = readQuery(req, getQuery)
   return pageAction(() => {
     scoped(req, principal, query.pageId, 'content.read')
@@ -85,7 +108,9 @@ export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: writing ops is a page edit, and the workspace is authorised before the body is read, so a
   // caller with no seat gets 403 rather than a schema complaint. The refusal is 403 for a seat that may
   // read and not write, not the page 404 (COL-010 rule 3): a sync client that sees 404 drops its queue
-  // as though the page were gone. A page in another workspace still answers 404 below, in scopedPage.
+  // as though the page were gone. The caller's role on the page is judged in `scoped`: a page they
+  // cannot read answers 404, one they can read and not edit answers 403. A page in another workspace
+  // still answers 404 below, in scopedPage.
   const query = readQuery(req, postQuery)
   requireWorkspaceWriteSeat(principal, query.workspaceId)
   const body = await readJson(req, opsBatchSchema)

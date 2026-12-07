@@ -15,10 +15,12 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react'
-import { workContextTotals } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
+import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
@@ -31,6 +33,7 @@ import {
   type ProjectBookmark,
 } from '@/lib/project-bookmarks'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface ProjectRow {
   id: number
@@ -58,6 +61,12 @@ interface TasksResponse {
 
 const PALETTE = ['neutral', 'indigo', 'teal', 'amber', 'rose', 'lime'] as const
 type PaletteKey = (typeof PALETTE)[number]
+
+const BOOKMARK_TYPE_KEY = {
+  url: 's4r.projects.13',
+  file: 's4r.projects.14',
+  command: 's4r.projects.15',
+} as const
 
 function colorDot(color: string | null): string {
   const map: Record<string, string> = {
@@ -92,6 +101,7 @@ function ProjectDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const projectId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{
@@ -101,10 +111,13 @@ function ProjectDetailPageInner() {
     color: PaletteKey
   } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // S3-74: bookmarks are device-local (no project-attachment table yet).
   const [bookmarks, setBookmarks] = useState<ProjectBookmark[]>([])
@@ -146,37 +159,60 @@ function ProjectDetailPageInner() {
   }
 
   const saveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.saved'))
+    },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.duplicated'))
+    },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.archived'))
+    },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const restoreM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.restored'))
+    },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
+    onMutate: () => setPageError(null),
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
       router.push('/tasks/projects')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
 
   const tasks = tasksQ.data?.tasks ?? []
@@ -277,7 +313,7 @@ function ProjectDetailPageInner() {
                 const label = b.title ?? b.value
                 return (
                   <li key={b.id} className="flex items-center gap-2 text-sm">
-                    <Badge tone="neutral">{b.type}</Badge>
+                    <Badge tone="neutral">{t(BOOKMARK_TYPE_KEY[b.type])}</Badge>
                     {href ? (
                       <a
                         href={href}
@@ -409,6 +445,8 @@ function ProjectDetailPageInner() {
               variant="secondary"
               className="min-h-[44px]"
               onClick={() => duplicateM.mutate()}
+              loading={duplicateM.isPending}
+              disabled={duplicateM.isPending}
             >
               <Copy className="size-4" aria-hidden />
               {t('s4r.projects.19')}
@@ -418,6 +456,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => archiveM.mutate()}
+                loading={archiveM.isPending}
+                disabled={archiveM.isPending}
               >
                 <Archive className="size-4" aria-hidden />
                 {t('s4r.projects.20')}
@@ -427,6 +467,8 @@ function ProjectDetailPageInner() {
                 variant="secondary"
                 className="min-h-[44px]"
                 onClick={() => restoreM.mutate()}
+                loading={restoreM.isPending}
+                disabled={restoreM.isPending}
               >
                 <ArchiveRestore className="size-4" aria-hidden />
                 {t('s4r.projects.21')}
@@ -434,8 +476,20 @@ function ProjectDetailPageInner() {
             )}
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
-              onClick={() => deleteM.mutate()}
+              onClick={() => {
+                void ask({
+                  title: t('s4l.tasks-detail.projectDeleteTitle'),
+                  description: t('s4l.tasks-detail.projectDeleteBody', { n: tasks.length }),
+                  confirmLabel: t('s4r.projects.22'),
+                  cancelLabel: t('s4l.tasks-detail.cancel'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteM.mutate()
+                })
+              }}
+              loading={deleteM.isPending}
               aria-label={t('s4r.projects.08')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -448,11 +502,11 @@ function ProjectDetailPageInner() {
           </h2>
           {tasks.length === 0 ? (
             <p className="text-sm text-tertiary">
-              No tasks in this project yet — add them from the{' '}
+              {t('s4l.tasks-detail.projectEmptyLead')}{' '}
               <Link href="/tasks" className="underline">
                 {t('s4r.projects.23')}
               </Link>{' '}
-              with <code>+{draft.title}</code>.
+              {t('s4l.tasks-detail.projectEmptyTail')} <code dir="auto">+{draft.title}</code>.
             </p>
           ) : (
             <ul className="flex flex-col gap-1">
@@ -481,6 +535,11 @@ function ProjectDetailPageInner() {
             </ul>
           )}
 
+          {statusMsg !== null && pageError === null && (
+            <p dir="auto" role="status" className="mt-4 text-sm text-body">
+              {statusMsg}
+            </p>
+          )}
           {pageError !== null && (
             <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}
@@ -488,6 +547,7 @@ function ProjectDetailPageInner() {
           )}
         </>
       )}
+      {confirmDialog}
     </div>
   )
 }

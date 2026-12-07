@@ -14,12 +14,15 @@ import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
 import { LastPathTracker } from '@/components/LastPathTracker'
+import { TelemetryBeacon } from '@/components/TelemetryBeacon'
 import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { MOTION_INIT_SCRIPT } from '@/motion/capability'
+import { PALETTE_MODES } from '@/lib/theme-mode'
 import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
-import { AmbientAura } from '@/components/ui/card-aura'
+import { GlassField } from '@/components/ambient/glass-field'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
@@ -108,8 +111,14 @@ export const viewport: Viewport = {
   ],
 }
 
-/** Applies mode + palette before first paint (no flash). Mirrors ThemeSync. */
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('lh-theme')||'dark';var e=t==='e-ink';var d=!e&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('theme-e-ink',e);document.documentElement.style.colorScheme=e?'light':(d?'dark':'light');var p=localStorage.getItem('lh-palette');document.documentElement.dataset.theme=p||'atelier';}catch(e){}})();`
+/**
+ * Applies mode + palette before first paint (no flash). Mirrors ThemeSync.
+ *
+ * The mode fallback is the palette's own: with nothing stored, Atelier opens light, because a palette
+ * whose character is cream and clay should not render as a dark app. A stored choice still wins for
+ * every palette - `light`, `dark`, `system` and `e-ink` all pass through untouched.
+ */
+const THEME_INIT_SCRIPT = `(function(){try{var M=${JSON.stringify(PALETTE_MODES)};var m=localStorage.getItem('lh-theme');var p=localStorage.getItem('lh-palette')||'atelier';var known=(m==='light'||m==='dark'||m==='system'||m==='e-ink'||m==='schedule')?m:null;var t=known||M[p]||M.atelier||'dark';var e=t==='e-ink';var d=!e&&(t==='dark'||((t==='system'||t==='schedule')&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('theme-e-ink',e);document.documentElement.style.colorScheme=e?'light':(d?'dark':'light');document.documentElement.dataset.theme=p;}catch(e){}})();`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -121,6 +130,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Pre-paint motion readiness: lets a surface hide itself before the browser paints it
+            instead of one paint late (see MOTION_READY_ATTRIBUTE in src/motion/capability.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
         {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
             redirect: the desktop build runs output: 'export', where server routing does not exist. */}
@@ -130,9 +142,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
         <LastPathTracker />
+        {/* Analytics: a pageview per pathname change and the vitals for it, both inert unless
+            the Umami env is set and privacy.analytics.mode is on. Renders nothing. */}
+        <TelemetryBeacon />
         <RouteTitle />
-        {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
-        <AmbientAura />
+        {/* The floor the panes refract: a slow palette field plus a pointer pool
+            (globals.css .glass-field). Replaces the static .ambient-aura wash. */}
+        <GlassField />
         <GlobalErrorBoundary>
           <Providers>
             <FirstRunGate />

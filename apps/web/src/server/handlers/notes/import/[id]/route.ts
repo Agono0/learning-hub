@@ -5,12 +5,12 @@
  * is returned whole. The parsed payload is NOT returned: it can be megabytes of
  * file text, and the confirm step reads it from the job row itself.
  */
-import { getImportJob } from '@learning-hub/db'
+import { getImportJob } from '@learning-hub/db/repos/notes-import'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {

@@ -11,14 +11,26 @@
  * The component owns only the create/move calls; the parent owns the task
  * list (it already fetches /api/tasks) and refetches on change.
  */
+import './tasks-lane-catalogs'
 import React, { useMemo, useState } from 'react'
 import { CalendarPlus, ChevronLeft } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
-import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
-import { tomorrowsTasks } from '@learning-hub/core'
+import { parseShortSyntax } from '@learning-hub/core/tasks/short-syntax'
+import { type TaskItem } from '@learning-hub/core/tasks/shared'
+import { tomorrowsTasks } from '@learning-hub/core/tasks/today'
+import { formatTrackedDuration } from '@learning-hub/core/i18n/format-dates'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
+
+const PRIORITY_KEYS = {
+  low: 'tomorrowplan.priority-low',
+  medium: 'tomorrowplan.priority-medium',
+  high: 'tomorrowplan.priority-high',
+} as const
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */
@@ -43,6 +55,9 @@ interface CreateTaskBody {
 }
 
 export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
+  const { t } = useAppTranslator(locale)
   const [input, setInput] = useState('')
   const tomorrow =
     today !== null
@@ -60,7 +75,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   const planned = today !== null ? tomorrowsTasks(tasks, today) : []
 
   const add = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.planTomorrow'),
     mutationFn: async () => {
       if (!parsed || !tomorrow) return
       // #tag +project names are created on submit (SP behavior, S3-20).
@@ -96,7 +111,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   })
 
   const moveToToday = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.planTomorrow'),
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}`, 'PATCH', { due: today }),
     onSuccess: onAdded,
   })
@@ -104,18 +119,18 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   return (
     <div className="panel space-y-3">
       <p className="label flex items-center gap-2">
-        <CalendarPlus className="h-4 w-4 text-indigo-400" /> Plan for tomorrow
+        <CalendarPlus className="h-4 w-4 text-indigo-400" /> {t('tomorrowplan.heading')}
         {tomorrow !== null && <span className="text-tertiary">· {tomorrow}</span>}
       </p>
 
       <div className="flex items-end gap-2">
         <TextField
-          label="Task for tomorrow"
+          label={t('tomorrowplan.field')}
           className="flex-1"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Review PRs #work 30m p2"
-          hint="Lands due tomorrow — the short-syntax fields still apply."
+          placeholder={t('tomorrowplan.placeholder')}
+          hint={t('tomorrowplan.hint')}
           disabled={tomorrow === null || add.isPending}
         />
         <Button
@@ -128,14 +143,18 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
           }
           onClick={() => add.mutate()}
         >
-          Plan
+          {t('tomorrowplan.submit')}
         </Button>
       </div>
       {parsed !== null && parsed.title.trim().length > 0 && (
         <p className="text-xs text-tertiary" aria-live="polite">
           {parsed.title.trim()}
-          {parsed.estimateMs !== null ? ` · ${Math.round(parsed.estimateMs / 60_000)}m` : ''}
-          {parsed.priority !== null && parsed.priority !== 'none' ? ` · ${parsed.priority}` : ''}
+          {parsed.estimateMs !== null
+            ? ` · ${formatTrackedDuration(parsed.estimateMs, locale ?? 'en', numerals)}`
+            : ''}
+          {parsed.priority !== null && parsed.priority !== 'none'
+            ? ` · ${t(PRIORITY_KEYS[parsed.priority])}`
+            : ''}
         </p>
       )}
       {add.isError && (
@@ -145,18 +164,16 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
 
       {planned.length === 0 ? (
-        <p className="text-xs text-tertiary">
-          Nothing planned for tomorrow yet — tomorrow stays calm by default.
-        </p>
+        <p className="text-xs text-tertiary">{t('tomorrowplan.empty')}</p>
       ) : (
         <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
-          {planned.map((t) => (
-            <li key={t.id} className="flex items-center justify-between gap-2 py-1.5">
+          {planned.map((item) => (
+            <li key={item.id} className="flex items-center justify-between gap-2 py-1.5">
               <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                {t.title}
-                {t.tagIds.length > 0 && (
+                {item.title}
+                {item.tagIds.length > 0 && (
                   <span className="ms-2 text-xs text-tertiary">
-                    {t.tagIds.map((id) => `#${tagNames.get(id) ?? id}`).join(' ')}
+                    {item.tagIds.map((id) => `#${tagNames.get(id) ?? id}`).join(' ')}
                   </span>
                 )}
               </span>
@@ -164,10 +181,11 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
                 variant="ghost"
                 className="px-2 py-1 text-xs"
                 disabled={moveToToday.isPending}
-                onClick={() => moveToToday.mutate(t.id)}
-                aria-label={`Move ${t.title} back to today`}
+                onClick={() => moveToToday.mutate(item.id)}
+                aria-label={t('tomorrowplan.moveToday', { title: item.title })}
               >
-                <ChevronLeft className="size-3.5 rtl:-scale-x-100" aria-hidden /> Today
+                <ChevronLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />{' '}
+                {t('tomorrowplan.today')}
               </Button>
             </li>
           ))}

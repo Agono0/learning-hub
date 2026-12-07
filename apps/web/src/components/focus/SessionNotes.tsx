@@ -12,12 +12,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import {
-  highlightRanges,
-  NOTE_MAX_CHARS,
-  REFLECTION_AUTODISMISS_SECONDS,
-  NOTE_UNDO_SECONDS,
-} from '@learning-hub/core'
+import { highlightRanges, REFLECTION_AUTODISMISS_SECONDS, NOTE_UNDO_SECONDS } from '@learning-hub/core/focus/session-notes'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
 import {
   deleteOffline,
   planFlush,

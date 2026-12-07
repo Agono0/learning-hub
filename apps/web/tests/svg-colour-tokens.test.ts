@@ -72,17 +72,20 @@ function colourAttributeSites(): Site[] {
 }
 
 /**
- * The one paint that must stay a literal: a QR symbol.
+ * The one paint that must not follow the theme: a QR symbol.
  *
  * A QR code is read by a camera, not by a person. A decoder needs near-black modules on a
  * near-white background, in both modes and in every palette, so a theme token here is the defect:
  * a mode-aware fill inverts the symbol in dark mode, and a palette tint or a contrast-adjusted
- * token drops the module-to-background ratio below what a scanner tolerates. The literal is the
- * point, so this one file's black and white are excused by name, and nothing else in it is.
+ * token drops the module-to-background ratio below what a scanner tolerates.
+ *
+ * That paint used to be the literals `#fff` and `#000`, excused by name. It is now two tokens,
+ * `--qr-ink` and `--qr-paper`, declared once in `globals.css` outside every palette and mode block
+ * (#3451). So nothing in that file needs an exemption any more, and a literal there fails with
+ * everything else: the guard below checks the tokens are the ones painted AND that they are still
+ * pure black and white, which is the property the exemption used to protect.
  */
 const QR_SYMBOL_FILE = 'src/components/capture/QrCreatePanel.tsx'
-const isQrSymbolPaint = (site: Site) =>
-  site.file === QR_SYMBOL_FILE && /^#(?:fff|000)$/i.test(site.value)
 
 const sites = colourAttributeSites()
 
@@ -95,18 +98,23 @@ describe('SVG colour attributes resolve through the theme', () => {
   it('no literal colour in a stroke, fill or stopColor', () => {
     // `url(#id)` is a paint-server reference, not a colour: strip the reference, then look for one.
     const literals = sites
-      .filter((s) => !isQrSymbolPaint(s))
       .filter((s) => /#|rgba?\(|hsla?\(/.test(s.value.replace(/url\([^)]*\)/g, '')))
       .map((s) => `${s.file}: ${s.attr}="${s.value}"`)
     expect(literals).toEqual([])
   })
 
-  it("excuses exactly the QR symbol's black and white, nothing else in that file", () => {
-    // The exemption is by name and by value: a third literal in the same file still fails above.
-    expect(sites.filter(isQrSymbolPaint).map((s) => `${s.attr}=${s.value}`)).toEqual([
-      'fill=#fff',
-      'fill=#000',
-    ])
+  it('paints the QR symbol from the two fixed tokens, and they are still black and white', () => {
+    // The exemption this replaces was by file and by value; the property it protected is that the
+    // symbol is pure black on pure white in every mode and palette, so that is what is asserted.
+    const qr = sites.filter((s) => s.file === QR_SYMBOL_FILE).map((s) => `${s.attr}=${s.value}`)
+    expect(qr).toEqual(['fill=var(--qr-paper)', 'fill=var(--qr-ink)'])
+
+    const declaredColour = (name: string) => {
+      const found = blocks.map((b) => b.decls[name]).filter((v) => v !== undefined)
+      return found.length === 1 ? found[0].trim().toLowerCase() : found
+    }
+    expect(declaredColour('--qr-ink')).toBe('#000')
+    expect(declaredColour('--qr-paper')).toBe('#fff')
   })
 
   it('no mode-independent ramp step (--n-*) in a colour attribute', () => {

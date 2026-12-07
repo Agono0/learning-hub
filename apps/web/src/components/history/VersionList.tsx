@@ -18,6 +18,7 @@ import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
+import './history-lane-catalogs'
 
 const button =
   'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
@@ -93,6 +94,8 @@ export function VersionList({
   }, [pageId, workspaceId])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let current = true
     setSelected(null)
     setPreview(null)
@@ -106,6 +109,8 @@ export function VersionList({
   }, [pageId, workspaceId, refreshKey])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     if (selected === null) return
     let current = true
     setError('')
@@ -176,7 +181,7 @@ export function VersionList({
 
   return (
     <section
-      aria-label="Page history"
+      aria-label={t?.('l11b.versions.pageHistory') ?? 'Page history'}
       className="mt-4 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
     >
       {confirmDialog}

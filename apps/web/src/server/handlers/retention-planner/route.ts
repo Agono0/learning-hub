@@ -15,11 +15,13 @@ import {
   MIN_GRID_POINTS,
   MIN_HORIZON_DAYS,
   MIN_RETENTION,
+} from '@learning-hub/core/retention-planner/model'
+import {
   PlannerBoundsError,
   fingerprintInput,
-  runRetentionPlanner,
-} from '@learning-hub/core'
-import { loadRetentionPlannerData } from '@learning-hub/db'
+} from '@learning-hub/core/retention-planner/recommend'
+import { runRetentionPlanner } from '@learning-hub/core/retention-planner/recommend'
+import { loadRetentionPlannerData } from '@learning-hub/db/repos/retention-planner'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -42,7 +44,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const data = loadRetentionPlannerData({ deckId: body.deckId })
   try {
@@ -61,7 +63,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     bounds: {

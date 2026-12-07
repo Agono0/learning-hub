@@ -19,8 +19,15 @@
  *
  * Existing violations are recorded in scripts/hooks-baseline.json and new ones fail, so the count
  * can only go down. Same shape as check:plural and check:callers: a baseline that only shrinks, a
- * failure for anything new, and a failure for a baseline entry that no longer matches (fixed, or
- * the file is gone) so nobody has to guess whether the number is still true.
+ * failure for anything new, and a failure for a baseline entry the tree no longer reaches — fixed,
+ * fixed partway, or the file is gone — so nobody has to guess whether the number is still true.
+ *
+ * The partway case is deliberate and it is the reason this gate is trusted: three sites in one file
+ * with the same message, two of them fixed, is a baseline that records 3 against a tree of 1. It
+ * fails here and the fix is `--update`, which is also the only thing that lowers the number. A PR
+ * that fixes one of several identical findings therefore has to run `--update` before it can go
+ * green. That is the point, not an accident: an entry that is allowed to stay wrong is how the
+ * number stops meaning anything.
  *
  *   node scripts/check-hooks.mjs            check (exit 1 on a new violation or a stale entry)
  *   node scripts/check-hooks.mjs --update   rewrite the baseline from this tree
@@ -83,8 +90,8 @@ function lintTree() {
 }
 
 const current = findingsFrom(lintTree())
-const allowlist = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : {}
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+const allowlist = requireBaseline(ALLOWLIST, 'allowlist')
+const baseline = requireBaseline(BASELINE, 'baseline')
 
 if (process.argv.includes('--update')) {
   const next = Object.fromEntries(
@@ -116,12 +123,14 @@ if (bad.length) {
 }
 
 if (stale.length) {
-  for (const key of stale) {
-    const { path, rule } = describe(key)
-    console.error(`hooks: baseline entry ${path} ${rule} no longer matches a finding`)
+  for (const entry of stale) {
+    const { path, rule } = describe(entry.key)
+    console.error(
+      `hooks: baseline entry ${path} ${rule} records ${entry.was}, the tree has ${entry.now} — stale by ${entry.was - entry.now}`,
+    )
   }
   console.error(
-    'If it was fixed, run `node scripts/check-hooks.mjs --update` in this PR so the baseline goes down. If the file is gone, the entry was a blind spot; remove it the same way.',
+    'Run `node scripts/check-hooks.mjs --update` in this PR so the baseline goes down. A count the tree no longer reaches is the same defect as an entry with nothing left: the number has to be true, whether it is fixed outright or fixed partway.',
   )
 }
 
@@ -132,3 +141,17 @@ const allowed = Object.keys(allowlist).reduce((a, key) => a + (current[key] ?? 0
 console.log(
   `hooks: ok (${baselined} baselined in ${Object.keys(baseline).length} entries, ${allowed} allowlisted, ${total} findings in all, none new or stale)`,
 )
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
+}

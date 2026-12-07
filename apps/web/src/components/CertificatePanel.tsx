@@ -12,7 +12,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface CertificateRow {
   courseTitle: string
@@ -55,7 +55,7 @@ export function expiryLine(
 export function CertificateBody({
   cert,
   t,
-  locale = 'en',
+  locale,
 }: {
   cert: CertificateRow | null
   t: Translator
@@ -77,14 +77,14 @@ export function CertificateBody({
         {t.t(`l9.cert.state.${cert.state}`)}
       </p>
       <p className="text-xs text-faint">
-        {t.t('l9.cert.issued')} {day(cert.issuedAt, locale)}
+        {t.t('l9.cert.issued')} {day(cert.issuedAt, t.locale)}
         {cert.reissuedAt
-          ? ` · ${t.t('l9.cert.reissuedOn', { date: day(cert.reissuedAt, locale) })}`
+          ? ` · ${t.t('l9.cert.reissuedOn', { date: day(cert.reissuedAt, t.locale) })}`
           : ''}
       </p>
       {cert.state !== 'revoked' ? (
         <p className="text-xs text-faint" data-testid="cert-expiry">
-          {expiryLine(cert, t, locale)}
+          {expiryLine(cert, t, t.locale)}
         </p>
       ) : null}
       {cert.revoked ? (
@@ -99,7 +99,7 @@ export function CertificateBody({
           <ul className="space-y-1 text-xs text-faint">
             {cert.history.map((h, i) => (
               <li key={`${h.code}-${i}`}>
-                <bdi dir="ltr">{h.code}</bdi> · {day(h.issuedAt, locale)} ·{' '}
+                <bdi dir="ltr">{h.code}</bdi> · {day(h.issuedAt, t.locale)} ·{' '}
                 {t.t(`l9.cert.history.${h.reason}`)}
               </li>
             ))}
@@ -113,7 +113,7 @@ export function CertificateBody({
 export function CheckResult({
   check,
   t,
-  locale = 'en',
+  locale,
 }: {
   check: CheckRow
   t: Translator
@@ -138,11 +138,11 @@ export function CheckResult({
       ) : null}
       {check.issuedAt ? (
         <p>
-          {t.t('l9.cert.check.date')}: {day(check.issuedAt, locale)}
+          {t.t('l9.cert.check.date')}: {day(check.issuedAt, t.locale)}
         </p>
       ) : null}
       {check.state === 'expired' && check.expiresAt ? (
-        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, locale) })}</p>
+        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, t.locale) })}</p>
       ) : null}
       {check.holderName ? <p dir="auto">{check.holderName}</p> : null}
       {check.legacy ? <p className="text-xs text-faint">{t.t('l9.cert.check.legacy')}</p> : null}
@@ -154,7 +154,7 @@ const REASONS = ['issued_in_error', 'course_withdrawn', 'integrity_finding'] as 
 
 export function CertificatePanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string
@@ -257,7 +257,7 @@ export function CertificatePanel({
   }
 
   const field =
-    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="certificate-panel">

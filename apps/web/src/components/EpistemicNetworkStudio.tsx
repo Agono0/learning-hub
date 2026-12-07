@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState, useEffect } from 'react'
 import {
   Network,
@@ -12,9 +13,13 @@ import {
   AlertTriangle,
   Lightbulb,
 } from 'lucide-react'
-import { Button, Panel, Badge, EpistemicNetworkHUD } from '@/ui'
+import { Button, Panel, Badge } from '@/ui'
+import { EpistemicNetworkHUD } from '@/ui/EpistemicNetworkHUD'
 import { apiGet, apiSend } from '@/lib/transport'
-import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/core'
+import {
+  type EpistemicDiscourseModel,
+  type DiscourseUtterance,
+} from '@learning-hub/core/epistemic/ena-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -411,7 +416,7 @@ export function EpistemicNetworkStudio() {
       <div className="flex flex-wrap gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
         <button
           onClick={() => setActiveTab('discourse')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'discourse'
               ? 'bg-blue-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -422,7 +427,7 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('network')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'network'
               ? 'bg-emerald-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -433,7 +438,7 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('space')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'space'
               ? 'bg-violet-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -444,7 +449,7 @@ export function EpistemicNetworkStudio() {
         </button>
         <button
           onClick={() => setActiveTab('gaps')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'gaps'
               ? 'bg-amber-600 text-white shadow-xs'
               : 'text-secondary hover:text-strong hover:bg-neutral-100 dark:hover:bg-(--hub-surface)'
@@ -741,11 +746,11 @@ export function EpistemicNetworkStudio() {
                   return (
                     <div
                       key={idx}
-                      className="absolute flex flex-col items-center cursor-pointer group"
+                      className="absolute flex flex-col items-center"
                       style={{ left: `${posX}%`, top: `${posY}%` }}
                     >
                       <div
-                        className={`h-4 w-4 rounded-full border-2 transition-transform group-hover:scale-125 ${
+                        className={`h-4 w-4 rounded-full border-2 ${
                           isExpert
                             ? 'bg-amber-500 border-amber-300'
                             : isCurrent
@@ -790,7 +795,7 @@ export function EpistemicNetworkStudio() {
                         {pt.y})
                       </span>
                       <span className="text-11 italic">
-                        Density: {Math.round(pt.networkDensity * 100)}%
+                        Density: {formatAppPercent(pt.networkDensity)}
                       </span>
                     </div>
                   </div>
@@ -826,7 +831,7 @@ export function EpistemicNetworkStudio() {
                             Missing Connection: {gap.codeA} ↔ {gap.codeB}
                           </span>
                         </div>
-                        <Badge tone="warning">Gap: +{Math.round(gap.gapMagnitude * 100)}%</Badge>
+                        <Badge tone="warning">Gap: +{formatAppPercent(gap.gapMagnitude)}</Badge>
                       </div>
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">

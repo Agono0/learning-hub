@@ -1,9 +1,16 @@
 'use client'
 
 /**
- * Keyboard shortcuts settings (spec 25, PLAT-049, PLAT-061, PLAT-170). Shows the one shared table
- * with this platform's modifier, the global quick-capture switch with the reason it cannot
- * register, and the conflict line so a clash is named rather than silently dropped.
+ * Keyboard shortcuts settings (spec 25, PLAT-049, PLAT-061). Shows the one shared table with this
+ * platform's modifier and the conflict line so a clash is named rather than silently dropped.
+ *
+ * There is no global quick-capture switch here. The page used to draw one over the device setting
+ * `platform.shortcuts.global-capture`, and no shell in this repo registers a global hotkey: the
+ * web app binds nothing for it, `apps/native` has no global-shortcut binding, and the core
+ * `registerGlobalHotkey` is a predicate over a flag the app never learns (PLAT-170). A switch whose
+ * value no shell acts on is a promise the code cannot keep, so it is gone rather than rewired to
+ * say "active" over nothing. The quick-capture row stays in the table below with the rest of the
+ * inventory.
  *
  * Key names stay in English in every language (the Arabic and RTL note on PLAT-049): only the
  * action labels are translated.
@@ -12,26 +19,17 @@ import React, { useEffect, useState } from 'react'
 import {
   APP_SHORTCUTS,
   findConflicts,
-  globalCaptureShortcut,
-  globalHotkeyState,
   shortcutRows,
   type ShellPlatform,
   type ShortcutGroup,
 } from '@learning-hub/core/platform-shortcuts'
-import {
-  shown as shellFeatureShown,
-  wordingCheck as unavailableWordingCheck,
-} from '@learning-hub/core/shells/unavailable'
-import type { Shell } from '@learning-hub/core/shells/shells'
 import { MotionSurface } from '@/motion'
-import { Callout, PageHeader, Toggle } from '@/ui'
-import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
-import { detectShell } from '@/lib/platform-surface-facts'
+import { Callout, PageHeader, Panel } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
-const GLOBAL_CAPTURE_SETTING = 'platform.shortcuts.global-capture'
 
 /** The shell this page is running in, from the user agent. Server render says `web`. */
 export function shellPlatformOf(userAgent: string | null): ShellPlatform {
@@ -47,33 +45,13 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   const { t, dir } = useAppTranslator(locale)
 
   const [platform, setPlatform] = useState<ShellPlatform>('web')
-  const [shell, setShell] = useState<Shell>('tab')
-  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
     setPlatform(shellPlatformOf(typeof navigator === 'undefined' ? null : navigator.userAgent))
-    setShell(
-      detectShell(
-        typeof navigator === 'undefined' ? null : navigator.userAgent,
-        typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window,
-      ),
-    )
-    setEnabled(Boolean(readStoredSetting(GLOBAL_CAPTURE_SETTING)))
   }, [])
 
   const rows = shortcutRows(platform)
   const conflicts = findConflicts(APP_SHORTCUTS, platform)
-  const state = globalHotkeyState({ enabled, fullscreenExclusive: false, osOwnsCombo: false })
-  const captureCombo = rows.find((row) => row.action === globalCaptureShortcut().action)?.combo
-  // A global hotkey needs the native shell: on a tab or a phone the switch is disabled and the
-  // copy names the shell that has it, never "coming soon" (AMB-3605 rules 1 and 2).
-  const captureAvailability = shellFeatureShown('global-capture', shell)
-  // The disabled-state copy is checked against the prohibited wording before it renders
-  // (AMB-3605 rule 2): a help line that ever said "coming soon" would not show.
-  const captureNote =
-    captureAvailability.help && unavailableWordingCheck(captureAvailability.help).clean
-      ? captureAvailability.help
-      : null
 
   return (
     <div className="flex w-full flex-col gap-6" dir={dir}>
@@ -84,14 +62,8 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
         />
 
         {GROUPS.map((group) => (
-          <section
-            key={group}
-            className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)"
-          >
-            <h2 className="text-sm font-medium text-strong">
-              {t(`platform.shortcuts.group.${group}`)}
-            </h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-secondary">
+          <Panel key={group} title={t(`platform.shortcuts.group.${group}`)}>
+            <ul className="flex flex-col gap-2 text-sm text-secondary">
               {rows
                 .filter((row) => row.group === group)
                 .map((row) => (
@@ -106,47 +78,10 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
                   </li>
                 ))}
             </ul>
-          </section>
+          </Panel>
         ))}
 
-        <section className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)">
-          <Toggle
-            checked={enabled}
-            disabled={captureAvailability.state !== 'enabled'}
-            onChange={(next) => {
-              setEnabled(next)
-              writeStoredSetting(GLOBAL_CAPTURE_SETTING, next)
-            }}
-            label={t('platform.shortcuts.global.label')}
-            description={t('platform.shortcuts.global.description')}
-            stateLabel={t(
-              enabled ? 'platform.shortcuts.state.active' : 'platform.shortcuts.state.off',
-            )}
-          />
-          {captureNote ? (
-            <p className="mt-2 text-sm text-secondary" data-testid="global-capture-shell-note">
-              {captureNote}
-            </p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <kbd
-              className="rounded border border-neutral-200 bg-surface-elevated px-2 py-0.5 font-mono text-xs text-strong dark:border-(--hub-border)"
-              dir="ltr"
-            >
-              {captureCombo}
-            </kbd>
-            {state === 'blocked-fullscreen' || state === 'os-conflict' ? (
-              <span className="text-sm text-secondary">
-                {t(`platform.shortcuts.state.${state}`)}
-              </span>
-            ) : null}
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)">
-          <h2 className="text-sm font-medium text-strong">
-            {t('platform.shortcuts.conflicts.title')}
-          </h2>
+        <Panel title={t('platform.shortcuts.conflicts.title')}>
           {conflicts.length === 0 ? (
             <p className="mt-1 text-sm text-secondary">{t('platform.shortcuts.conflicts.none')}</p>
           ) : (
@@ -165,7 +100,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
             </Callout>
           )}
           <p className="mt-3 text-xs text-tertiary">{t('platform.shortcuts.keyLanguage')}</p>
-        </section>
+        </Panel>
       </MotionSurface>
     </div>
   )

@@ -3,14 +3,14 @@
  * web layer (command-palette actions + dashboard widgets). Boots the plugin
  * loader and the in-app engines on first call.
  */
-import { getPluginContributions } from '@learning-hub/core'
+import { getPluginContributions } from '@learning-hub/core/plugin-loader'
 import { ensurePluginsLoaded } from '@/lib/plugins'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   await ensurePluginsLoaded()
   ensureEnginesLoaded()
   const { paletteActions, dashboardWidgets } = getPluginContributions()

@@ -9,8 +9,9 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
-import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
+import { viewerHandle } from '@/server/share-viewer-handle'
 
 const bodySchema = z.object({
   token: z.string().min(1).max(200),
@@ -21,12 +22,15 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // A member copies under their own handle in the seat that owns the share, which is the handle the
+  // invite named; a share addressed to someone else resolves to the same 404 a stranger reads.
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'sharing.publish')
   const { token, today } = await readJson(req, bodySchema)
   const result = copySharedPlanIntoAccount({
     token,
     viewerId: principal.actorId,
-    signedInHandle: requireOwnerHandle(principal),
+    signedInHandle: viewerHandle(req, token),
     today: today ?? new Date().toISOString().slice(0, 10),
   })
   if (!result.ok) {
@@ -45,6 +49,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A member lists the plans their own account copied, with a seat in the workspace they joined;
+  // the owner holds one everywhere. The list is read by actor id, so the seat is the whole check.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   return Response.json({ plans: listPlanCopies(principal.actorId) })
 })

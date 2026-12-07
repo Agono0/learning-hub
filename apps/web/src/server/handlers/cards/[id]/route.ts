@@ -4,14 +4,13 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  cards,
-  clearNoteBulletCardLinksForCards,
-  recordCardVersion,
-  withTransaction,
-} from '@learning-hub/db'
-import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { recordCardVersion } from '@learning-hub/db/repos/card-versions'
+import { clearNoteBulletCardLinksForCards } from '@learning-hub/db/repos/note-card-links'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
+import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -46,7 +45,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const [card] = await db
     .select()
@@ -58,7 +57,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const cardId = parseId(id)
   const body = await readJson(req, patchCardSchema)
@@ -127,7 +126,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const cardId = parseId(id)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)

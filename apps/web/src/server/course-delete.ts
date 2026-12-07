@@ -3,7 +3,9 @@
  * exam attempt is never deleted and the refusal names every reason; a course that other courses
  * require is refused with their identifiers; an empty course deletes with a count of what goes.
  */
-import { courseRecords, deleteCourse, listCoursePrerequisites, lifecycleOf } from '@learning-hub/db'
+import { listCoursePrerequisites } from '@learning-hub/db/repos/course-dependencies'
+import { deleteCourse } from '@learning-hub/db/repos/curriculum'
+import { courseRecords, lifecycleOf } from '@learning-hub/db/repos/lifecycle'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { callerRefusal } from '@/server/authority'
 

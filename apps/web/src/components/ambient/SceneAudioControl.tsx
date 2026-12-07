@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, Volume2 } from 'lucide-react'
-import type { MixerState } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 import { AudioSession, type AudioSessionStatus } from '@/lib/audio-session'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -104,7 +104,7 @@ export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
           <button
             type="button"
             onClick={resume}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25 [@media(pointer:coarse)]:min-h-11"
           >
             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             {t('audio.session.resume')}

@@ -9,7 +9,7 @@
  * Validation and overlap resolution live in core and the db repo; this route only parses and maps errors.
  */
 import { z } from 'zod'
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import { layoutFor, readingOrder, type Breakpoint } from '@learning-hub/core/layout-engine'
 import {
   LayoutConflictError,
@@ -22,13 +22,13 @@ import {
   renameLayout,
   reorderLayouts,
   saveLayout,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/designer-layouts'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
 export const GET = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.read' })
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   if (id) {
@@ -81,7 +81,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.edit' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

@@ -208,7 +208,7 @@ function when(at: number, locale: string): string {
 export function LessonDiscussion({
   courseId,
   lessonId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   lessonId: number
@@ -333,7 +333,7 @@ export function LessonDiscussion({
               key={q.id}
               q={q}
               t={t}
-              locale={locale}
+              locale={t.locale}
               viewer={viewer}
               busy={busy}
               onAnswer={(body) =>
@@ -360,7 +360,7 @@ export function LessonDiscussion({
       {viewer.teacher && data.unanswered ? (
         <ModeratorQueue
           t={t}
-          locale={locale}
+          locale={t.locale}
           rows={data.unanswered}
           reports={data.reports ?? []}
           onResolveReport={(reportId) =>
@@ -426,7 +426,7 @@ function Composer({
         onChange={(e) => setBody(e.target.value)}
         error={tooLong ? t.t('lmsd.err.too-long') : undefined}
       />
-      <label className="flex items-start gap-2 text-xs text-faint">
+      <label className="flex items-start gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           className="mt-0.5"

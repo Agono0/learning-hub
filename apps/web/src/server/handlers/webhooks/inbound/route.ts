@@ -4,7 +4,7 @@
  * the `signature` scheme) ONCE (spec 14.6 WHK-007; the once-only rule mirrors WHK-001 rule 3).
  */
 import { z } from 'zod'
-import { inboundWebhooksRepo } from '@learning-hub/db'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
@@ -17,7 +17,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const { workspaceId } = readQuery(req, querySchema)
   const workspace = principal.workspaceId ?? workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const body = await readJson(req, postSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

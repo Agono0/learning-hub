@@ -12,7 +12,8 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { eventBus } from '@learning-hub/core'
+import type { Principal } from '@learning-hub/core/auth/index'
+import { eventBus } from '@learning-hub/core/events'
 import {
   computeLexicalCoverage,
   exposureBatchSchema,
@@ -20,18 +21,18 @@ import {
   normalizeExposureToken,
   tokenizeText,
 } from '@learning-hub/core/exposure'
+import { db } from '@learning-hub/db/client'
 import {
-  cards,
-  db,
-  decks,
   findCardFronts,
   getKnownTokensSet,
   getWordExposureSummaries,
   recordExposure,
   recordExposureBatch,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exposure'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 /** Cap analysed text so a pasted book can't stall the request. */
 const MAX_ANALYZE_CHARS = 200_000
@@ -59,7 +60,7 @@ function analyze(text: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit, analyzeText } = readQuery(req, getQuerySchema)
   return Response.json({
     ok: true,
@@ -87,8 +88,23 @@ async function resolveDeckId(requested?: number): Promise<number | null> {
   return created!.id
 }
 
+/**
+ * The source a recorded encounter is filed against, resolved the way every other route in this
+ * family resolves one (`sourceFor` in ../guard.ts): the row's workspace decides, and an id the
+ * caller may not act on is the same 404 a missing row gets. Exposure tokens are not source content,
+ * so the id is only a label on the counter row: it is checked against the read need, while the write
+ * itself stays gated by this route's `content.edit`.
+ */
+function resolveSourceId(
+  principal: Principal,
+  sourceId: number | undefined,
+): number | undefined {
+  if (sourceId === undefined) return undefined
+  return sourceFor(principal, sourceId, 'content.read').id
+}
+
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postBodySchema)
 
   switch (body.action) {
@@ -99,14 +115,14 @@ export const POST = withRoute(async (req: Request) => {
           { status: 400 },
         )
       }
-      const event = recordExposure(body)
+      const event = recordExposure({ ...body, sourceId: resolveSourceId(principal, body.sourceId) })
       return Response.json({ ok: true, action: 'record', event })
     }
 
     case 'record_batch': {
       const insertedCount = recordExposureBatch(body.tokens, {
         sourceType: body.sourceType,
-        sourceId: body.sourceId,
+        sourceId: resolveSourceId(principal, body.sourceId),
         contextSnippet: body.contextSnippet,
       })
       return Response.json({ ok: true, action: 'record_batch', insertedCount })

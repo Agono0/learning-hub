@@ -22,7 +22,7 @@
  * The export guard is the end-to-end check and needs a full `next build` export; this is the part
  * that holds without one, and it fails on the exact edit that would silently undo the fix.
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
@@ -79,6 +79,8 @@ const SURFACES: Surface[] = [
     ],
   },
 ]
+
+const ROOT = join(WEB, '..', '..')
 
 const read = (file: string): string => readFileSync(join(WEB, file), 'utf8')
 const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
@@ -142,6 +144,44 @@ describe.each(SURFACES)('$route parses', (surface) => {
   })
 })
 
+/**
+ * Where a static import lands on disk, or null for a package this test cannot resolve without
+ * node_modules. `transformSync` above answers "does this parse", and it resolves nothing, so an
+ * import of a module that does not exist passes it (#3027). This closes that: every relative,
+ * `@/` and `@learning-hub/core/` specifier in the file has to name a module that is really there.
+ * Other workspace packages are left alone rather than guessed at.
+ */
+const resolveSpecifier = (specifier: string, file: string): string | null => {
+  if (specifier.startsWith('@learning-hub/core/')) {
+    return join(ROOT, 'packages', 'core', 'src', specifier.slice('@learning-hub/core/'.length))
+  }
+  if (specifier.startsWith('@/')) return join(WEB, 'src', specifier.slice(2))
+  if (specifier.startsWith('.')) return join(dirname(join(WEB, file)), specifier)
+  return null
+}
+
+const resolvesToAFile = (base: string): boolean =>
+  ['', '.ts', '.tsx', '.mts', '/index.ts', '/index.tsx'].some((ext) => existsSync(`${base}${ext}`))
+
+const specifiersIn = (source: string): string[] => {
+  const found: string[] = []
+  for (const match of source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) found.push(match[1])
+  for (const match of source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)) found.push(match[1])
+  return found
+}
+
+describe.each(SURFACES)('$route resolves its imports', (surface) => {
+  it('names modules that exist, so its registration is in a file that can build', () => {
+    const specifiers = specifiersIn(read(surface.file))
+    expect(specifiers.length).toBeGreaterThan(0)
+    const missing = specifiers.filter((specifier) => {
+      const base = resolveSpecifier(specifier, surface.file)
+      return base !== null && !resolvesToAFile(base)
+    })
+    expect(missing, `${surface.file} imports modules that do not exist`).toEqual([])
+  })
+})
+
 describe('every file that registers a lane catalog parses', () => {
   const roots = ['app', 'src']
   const files: string[] = []
@@ -161,5 +201,54 @@ describe('every file that registers a lane catalog parses', () => {
   it.each(files)('%s', (file) => {
     const failure = parseError(file, read(file))
     expect(failure, `${file} does not parse: ${failure}`).toBeNull()
+  })
+})
+
+/**
+ * Surfaces whose lane module registers itself (#5084).
+ *
+ * A generated subset under `ui/lane-catalogs/subsets` calls `registerLaneCatalogs` at import time
+ * and exports nothing, so the file that paints the keys imports it for the side effect alone. The
+ * subset for `/schedule` existed and nothing imported it, which neither gate could see:
+ * `check:surface-lanes` checks that a surface's manifest names the lane, not that the module which
+ * registers it is imported, and a rendered-tree test passes because `useAppTranslator` loads lanes
+ * after mount, so the browser shows words while the served HTML carried the sentence core sent.
+ */
+interface SubsetSurface {
+  route: string
+  /** The file that paints the keys and must import the subset. */
+  file: string
+  /** The subset's specifier, relative to that file. */
+  subset: string
+  /** The lane tag the subset registers. */
+  tag: string
+}
+
+const SUBSET_SURFACES: SubsetSurface[] = [
+  {
+    route: '/schedule',
+    file: 'src/components/schedule/NextSessionCard.tsx',
+    subset: '../../ui/lane-catalogs/subsets/src-components--t1-schedule-sitting',
+    tag: 't1-schedule-sitting',
+  },
+]
+
+describe.each(SUBSET_SURFACES)('$route imports the subset that registers its lane', (surface) => {
+  it('imports the subset for its side effect', () => {
+    expect(
+      new RegExp(`^import\\s+['"]${escape(surface.subset)}['"]`, 'm').test(read(surface.file)),
+      `${surface.file} does not import ${surface.subset}`,
+    ).toBe(true)
+  })
+
+  it('the subset exists and registers the lane under its tag', () => {
+    const base = resolveSpecifier(surface.subset, surface.file)
+    expect(base, `${surface.subset} does not resolve from ${surface.file}`).not.toBeNull()
+    expect(resolvesToAFile(base as string), `${surface.subset} names no file`).toBe(true)
+    const source = readFileSync(`${base}.ts`, 'utf8')
+    expect(
+      new RegExp(`['"]${escape(surface.tag)}['"]\\s*:`).test(source),
+      `${surface.subset} does not register ${surface.tag}`,
+    ).toBe(true)
   })
 })

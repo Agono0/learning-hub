@@ -23,6 +23,7 @@ import { AudienceNote } from '@/components/settings/AudienceNote'
 import { BrowserLanguageHint } from '@/components/settings/BrowserLanguageHint'
 import { createAppTranslator } from '@/lib/app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface EnumRowProps {
   id: string
@@ -84,7 +85,12 @@ export function LanguageSection() {
   const now = new Date(2026, 0, 15, 9, 30)
 
   return (
-    <section id="settings-language" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-language"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.language')} />
 
       <EnumRow
@@ -144,7 +150,7 @@ export function LanguageSection() {
         data-preview="language"
         className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)"
       >
-        <span className="label me-2">{t('settings.language.preview')}</span>
+        <span className="label me-2">{t('settings.language.preview')}</span>{' '}
         <span dir="auto">
           <span data-preview-part="date">{fmt.date(now)}</span> ·{' '}
           <span data-preview-part="time">{fmt.time(now)}</span> ·{' '}
@@ -157,6 +163,6 @@ export function LanguageSection() {
           </span>
         </span>
       </div>
-    </section>
+    </GlassPanel>
   )
 }

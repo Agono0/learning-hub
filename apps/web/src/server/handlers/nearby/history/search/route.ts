@@ -9,12 +9,12 @@
  *
  * An empty query is a client error: the plain list already answers "show me everything".
  */
-import { syncHistorySearchRepo } from '@learning-hub/db'
+import * as syncHistorySearchRepo from '@learning-hub/db/repos/sync-history-search'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../../access'
+import { requireOwnerPrincipal } from '../../access'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const query = url.searchParams.get('q') ?? ''
   if (query.trim().length === 0) throw new ApiError(422, 'a search needs a query')

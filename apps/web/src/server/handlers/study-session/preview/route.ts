@@ -10,7 +10,7 @@
  *   GET /api/study-session/preview?tags=bio&states=2&minLapses=3&sort=most-lapses
  *   optional: deckIds=1,2  recallBelow=0.8  dueByDays=7  limit=20
  */
-import { runStudySession } from '@learning-hub/db'
+import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -40,7 +40,7 @@ export function filterFromParams(params: URLSearchParams): Record<string, unknow
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const run = await runStudySession(filterFromParams(url.searchParams), { db })
   if (!run.ok) return Response.json({ ok: false, error: run.error }, { status: run.status })

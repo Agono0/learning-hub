@@ -13,7 +13,9 @@ import Link from 'next/link'
 import { CalendarPlus, CalendarCheck, Check, ChevronDown, Copy, Play } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LoadFailure, PageHeader } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
+import { PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -31,7 +33,7 @@ import {
   type PlannerCourse,
   type WeeklyPlanShape,
 } from '@/components/StudyPlannerMatrix'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { ReminderReconcileCard } from '@/components/planner/ReminderReconcileCard'
@@ -48,6 +50,8 @@ import { WorkloadCard } from '@/components/planner/WorkloadCard'
 import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
+import { PlanExportCard } from '@/components/planner/PlanExportCard'
+import { PlanImportCard } from '@/components/planner/PlanImportCard'
 import { MonthCard } from '@/components/planner/MonthCard'
 import { RebalanceCard } from '@/components/planner/RebalanceCard'
 import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
@@ -56,6 +60,9 @@ import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useOptionalGlobalTimer } from '@/lib/use-global-timer'
+import { focusBlockRunning } from '@/lib/focus-session-running'
+import { idleTimerState } from '@learning-hub/core/focus-timer'
 import { MotionSurface } from '@/motion'
 import './planner-lane-catalogs'
 
@@ -72,6 +79,15 @@ interface PlannerData {
 export default function PlannerPage() {
   const qc = useQueryClient()
   const { t } = useAppTranslator()
+  // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
+  // one global timer, not on this page. Reading it here is what makes that rule reachable: the
+  // sheet used to be handed `false`, so the guard could pop up mid-session.
+  //
+  // Read, not required: with no provider mounted there is no session running, which is a true
+  // answer this page can render. Throwing instead made the whole route blank whenever the planner
+  // was mounted outside `Providers` - a render harness, a story, a route added later.
+  const timer = useOptionalGlobalTimer()
+  const timerState = timer?.state ?? idleTimerState()
   // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
   // read on the client so they follow the learner's own clock rather than the server's zone.
   const todayKey = useMemo(() => {
@@ -282,6 +298,52 @@ export default function PlannerPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
 
+  // One planned block out of today's list (spec 08.05): the row carries the button, the route
+  // removes that block and nothing else, and the day is refetched so the counts and the conflict
+  // marks are read again rather than adjusted here.
+  const [deletingBlockId, setDeletingBlockId] = useState<string | null>(null)
+  const deleteBlockMutation = useMutation({
+    onError: (err) => {
+      setDeletingBlockId(null)
+      reportWriteFailure(err, 'failure.what.plannedBlock')
+    },
+    mutationFn: (id: number) => apiSend(`/api/planner/blocks/${id}`, 'DELETE'),
+    onSuccess: () => {
+      setDeletingBlockId(null)
+      void qc.invalidateQueries({ queryKey: ['planner-blocks', todayKey] })
+    },
+  })
+
+  // The night guard's move answer needs the block that is still open tonight, and a write that really
+  // moves it: the block keeps its id, and tomorrow takes it at the earliest free time that holds it.
+  // A block with any time on it is not offered, because the route refuses to carry state across days.
+  const tonightBlock = useMemo(() => {
+    const open = (todayBlocks?.blocks ?? [])
+      .filter(
+        (block) =>
+          block.status !== 'done' &&
+          (block.actualSeconds ?? 0) === 0 &&
+          (block.partialSeconds ?? 0) === 0,
+      )
+      .sort((a, b) => (a.startMinute ?? 0) - (b.startMinute ?? 0))[0]
+    return open ? { id: String(open.id), minutes: open.minutes } : null
+  }, [todayBlocks])
+  // No `onError` here: the sheet catches the rejection so it can tell "tomorrow is full" (409) from a
+  // write that failed, and reports the second one itself.
+  const moveBlockMutation = useMutation({
+    mutationFn: (args: { id: string; date: string }) =>
+      apiSend<{ ok: boolean; block: { startMinute: number } }>(
+        `/api/planner/blocks/${args.id}`,
+        'PATCH',
+        { date: args.date },
+      ),
+    onSuccess: () => {
+      // Both readers of the day: this page's list and the today-blocks card, which asks under its own key.
+      void qc.invalidateQueries({ queryKey: ['planner-blocks'] })
+      void qc.invalidateQueries({ queryKey: ['planner-today-blocks'] })
+    },
+  })
+
   const derivedExams = (data?.courses ?? [])
     .filter((c): c is PlannerCourse & { examDate: string } => !!c.examDate)
     .map((c) => ({
@@ -405,6 +467,11 @@ export default function PlannerPage() {
           today={todayKey}
           calendarFailed={busyFailed}
           loading={blocksLoading}
+          deletingId={deletingBlockId}
+          onDelete={(block) => {
+            setDeletingBlockId(block.id)
+            deleteBlockMutation.mutate(block.id)
+          }}
         />
       </section>
 
@@ -476,6 +543,8 @@ export default function PlannerPage() {
           <DeadlinesCard />
 
           <WeekSuggestionsCard />
+          <PlanExportCard />
+          <PlanImportCard />
 
           <MonthCard />
 
@@ -511,7 +580,17 @@ export default function PlannerPage() {
             today={todayKey}
           />
 
-          <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
+          <NightGuardSheet
+            today={todayKey}
+            nowMinute={nowMinute}
+            sessionRunning={focusBlockRunning(timerState)}
+            block={tonightBlock ?? undefined}
+            onMovedToTomorrow={(block) =>
+              moveBlockMutation
+                .mutateAsync(block)
+                .then((res) => ({ startMinute: res.block.startMinute }))
+            }
+          />
 
           <ExamPaceLines paces={data?.paces ?? []} />
 
@@ -577,6 +656,7 @@ const hhmm = (minute: number) =>
 function CalendarSubscriptionCard() {
   const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [origin, setOrigin] = useState('')
 
   useEffect(() => {
@@ -587,13 +667,14 @@ function CalendarSubscriptionCard() {
   const webcalUrl = feedUrl.replace(/^https?:/, 'webcal:')
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(feedUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      /* clipboard unavailable (e.g. insecure context) — the anchor still works */
+    const ok = await writeClipboardText(feedUrl)
+    if (!ok) {
+      setCopyFailed(true)
+      setTimeout(() => setCopyFailed(false), 3000)
+      return
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -620,6 +701,11 @@ function CalendarSubscriptionCard() {
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? t('pln.page.copied') : t('pln.page.copy')}
         </button>
+        {copyFailed && (
+          <span role="status" className="text-xs text-rose-700 dark:text-rose-400">
+            {t('common.copy.failed')}
+          </span>
+        )}
       </div>
     </div>
   )

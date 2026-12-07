@@ -6,7 +6,7 @@
  * device storage under one key; `core/discover/profiles` owns the shape and the refusals.
  */
 import React, { useEffect, useState } from 'react'
-import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core/settings/registry'
 import {
   applyProfile,
   createProfile,
@@ -19,6 +19,7 @@ import { Button } from '@/ui'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export const PROFILES_STORAGE_KEY = 'lh-settings-profiles'
 
@@ -94,7 +95,8 @@ export function ProfilesPanel() {
     let changed = 0
     for (const [id, value] of Object.entries(next)) {
       if (!SETTINGS_REGISTRY.has(id) || sameValue(current[id] as SettingValue, value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      // The status line below names the profile and the count, so the shell stays quiet here.
+      if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     setError('')
     setStatus(t('s6a.profiles.applied', { name: profile.name, count: changed }))
@@ -122,7 +124,12 @@ export function ProfilesPanel() {
   }
 
   return (
-    <section aria-labelledby="profiles-title" className="panel space-y-3" data-settings-profiles>
+    <GlassPanel
+      as="section"
+      aria-labelledby="profiles-title" data-settings-profiles
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <h2 id="profiles-title" className="text-base font-semibold">
         {t('s6a.profiles.title')}
       </h2>
@@ -182,6 +189,6 @@ export function ProfilesPanel() {
       <p role="alert" data-profiles-error className="text-sm text-danger-text">
         {error}
       </p>
-    </section>
+    </GlassPanel>
   )
 }

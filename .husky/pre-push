@@ -1,1 +1,11 @@
-node scripts/check-commit-identity.mjs --range origin/main..HEAD
+# Advisory, not coverage: this hook does not fire in CI, from a worktree, or where husky was never
+# installed. The enforcement is the identity step in .github/workflows/pr-checks.yml (#3082).
+# The merge rule lives here rather than there because a push is not squashed, so a merge commit
+# pushed to main carries its branch's identities with it.
+# The range is the commits this push adds, so it starts at the merge base and not at origin/main.
+# A stale origin/main would otherwise drag main's own landed commits into the check, and those carry
+# the co-author trailers the audit reports as debt: a pusher would be refused for commits they did
+# not write, with a message about identities they have never seen. Measured 06 Dec: with origin/main
+# 250 commits behind, this hook failed 15 of 206 commits, all of them main's.
+base=$(git merge-base origin/main HEAD 2>/dev/null) || base=origin/main
+node scripts/check-commit-identity.mjs --range "$base..HEAD"

@@ -56,7 +56,11 @@ export interface ChannelPolicy {
    * product decision (NTF-005 rule 4), so every shipped channel is false.
    */
   timeSensitive: boolean
-  /** Catalog key: what this channel sends. */
+  /**
+   * Catalog key: what this channel sends. The same sentence the channel's own registry entry
+   * carries (`notif.channel.<id>.description`), so the panel and the toggle row cannot describe one
+   * channel two ways and a translator has one string to keep true.
+   */
   descriptionKey: string
   /** Catalog key: the most it can send, matching the enforced cadence. */
   maxFrequencyKey: string
@@ -66,7 +70,7 @@ export interface ChannelPolicy {
 
 const policy = (id: NotificationChannelId): ChannelPolicy => ({
   timeSensitive: false,
-  descriptionKey: `notifications.channel.${id}.description`,
+  descriptionKey: `notif.channel.${id}.description`,
   maxFrequencyKey: `notifications.channel.${id}.maxFrequency`,
   offConsequenceKey: `notifications.channel.${id}.offConsequence`,
 })
@@ -97,6 +101,8 @@ export const CHANNEL_DEEP_LINK: Readonly<Record<NotificationChannelId, string>> 
   capture_waiting: '/inbox',
   // A subscription date opens the billing screen, which is where the period end and the renewal live.
   billing_renewal: '/billing',
+  // A course announcement opens the courses page, where the announcement itself stays listed.
+  course_announcement: '/courses',
   // Collaboration channels (spec 09 COL-021) all open the comment inbox, which groups them.
   collab_mention: '/comments',
   collab_reply: '/comments',

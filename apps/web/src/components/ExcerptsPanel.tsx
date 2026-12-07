@@ -33,7 +33,9 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l6x-excerpts'
+import '@/ui/lane-catalogs/subsets/src-components--t7-ambient-resurface'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const STALE_KEY = {
   intact: 'l6x.excerpts.moved',
@@ -42,7 +44,7 @@ const STALE_KEY = {
   orphan: 'l6x.excerpts.orphan',
 } as const
 
-const day = () => new Date().toISOString().slice(0, 10)
+const day = () => readerTodayKey()
 const uid = (p: string) =>
   `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
@@ -156,7 +158,9 @@ export function ExcerptsPanel() {
           onChange={(e) => setMeta({ ...meta, text: e.target.value })}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={saveSource}>{t('t7.excerpts.saveSource')}</Button>
+          <Button onClick={saveSource} disabled={!meta.text.trim()}>
+            {t('t7.excerpts.saveSource')}
+          </Button>
           <input
             className="input w-28"
             value={page}
@@ -186,7 +190,7 @@ export function ExcerptsPanel() {
           aria-label={t('t7.excerpts.tag')}
           onChange={(e) => setTag(e.target.value)}
         />
-        <label className="flex items-center gap-1 text-xs">
+        <label className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={hideFair}
@@ -296,7 +300,7 @@ export function ExcerptsPanel() {
             <option value="markdown">Markdown</option>
             <option value="text">{t('t7.excerpts.plainText')}</option>
           </select>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={withComments}

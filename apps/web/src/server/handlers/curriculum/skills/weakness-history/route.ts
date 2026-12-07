@@ -13,8 +13,11 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, db, revlog, weaknessSnapshotsRepo } from '@learning-hub/db'
-import { LEECH_LAPSE_THRESHOLD, weaknessTrend } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { cards, revlog } from '@learning-hub/db/schema/01-content'
+import * as weaknessSnapshotsRepo from '@learning-hub/db/repos/weakness-snapshots'
+import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
+import { weaknessTrend } from '@learning-hub/core/weakness'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,7 +41,7 @@ function view(row: ReturnType<typeof weaknessSnapshotsRepo.recordSnapshot>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, getQuerySchema)
   const rows = weaknessSnapshotsRepo.listSnapshots(principal.actorId, limit)
   return Response.json(
@@ -48,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   await readJson(req, postSchema)
 
   const [total] = await db

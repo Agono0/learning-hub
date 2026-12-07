@@ -11,7 +11,9 @@
 
 import { useEffect, useState } from 'react'
 import { BookmarkPlus, Trash2 } from 'lucide-react'
-import { SOUND_GENERATORS, formatNumber, type MixerState } from '@learning-hub/core'
+import { SOUND_GENERATORS } from '@learning-hub/core/audio/generators'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 import { MAX_SAVED_MIXES, type SavedMix } from '@learning-hub/core/audio/layering/presets'
 import {
   addSavedMix,
@@ -22,6 +24,7 @@ import {
 } from '@learning-hub/core/audio/layering/saved-mixes'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import type { Translator } from '@learning-hub/core/i18n'
+import { currentNumerals } from '@/lib/format'
 
 const MIXES_KEY = 'ambient.mixes.v1'
 
@@ -99,7 +102,7 @@ export function SavedMixes({
 
   return (
     <details className="group mt-2" data-testid="saved-mixes">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800 h-6 [@media(pointer:coarse)]:min-h-11">
         <BookmarkPlus className="h-3 w-3" />
         {t('l6.mix.title')}
       </summary>
@@ -107,7 +110,7 @@ export function SavedMixes({
         <p className="text-11 text-tertiary">
           {t('l6.mix.count', {
             count: mixes.length,
-            max: formatNumber(MAX_SAVED_MIXES, locale),
+            max: formatNumber(MAX_SAVED_MIXES, locale, undefined, currentNumerals()),
           })}
         </p>
         {mixes.length === 0 ? (
@@ -153,7 +156,7 @@ export function SavedMixes({
                       type="button"
                       onClick={() => setConfirming(mix.name)}
                       aria-label={t('l6.mix.deleteLabel', { name: mix.name })}
-                      className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+                      className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>

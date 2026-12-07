@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { formatAppNumber } from '@/lib/format'
+import { formatAppNumber, formatAppPercent } from '@/lib/format'
 import Link from 'next/link'
 import { ArrowRight, Flame, Repeat2, Sparkles, Timer } from 'lucide-react'
 import { FOCUS_TARGET_MINUTES } from '@learning-hub/core/agenda'
@@ -10,7 +10,7 @@ import { BentoTile } from '@/ui'
 import { ProgressBar, ProgressRing } from '@/ui/Progress'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
-import { EN_COPY, en, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { EN_COPY, en, loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 
 /**
  * What the learner should do right now, chosen from data the dashboard already has, in this
@@ -66,7 +66,7 @@ export function nextAction(
     return {
       kind: 'loop',
       title: bidi(loop.title),
-      detail: bidi(loop.context),
+      detail: bidi(loopDetail(loop, cp)),
       href: loop.href,
       cta: c('dash.hero.loop.cta', 'Pick it back up'),
     }
@@ -183,7 +183,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
           className="mt-3"
         />
         <p className="mt-2 text-xs text-tertiary tnum">
-          {c('dash.stat.pctToLevel', `${Math.round(lvl * 100)}% to level ${level + 1}`, {
+          {c('dash.stat.pctToLevel', `${formatAppPercent(lvl)} to level ${level + 1}`, {
             pct: Math.round(lvl * 100),
             level: level + 1,
           })}

@@ -7,14 +7,17 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, db, userSettings, withTransaction } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { withTransaction } from '@learning-hub/db/transaction'
 import {
   balanceWorkload,
   catchUpBacklog,
   forecastWorkload,
   workloadBalanceSchema,
   type WorkloadCardItem,
-} from '@learning-hub/core'
+} from '@learning-hub/core/workload'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -52,7 +55,7 @@ async function fetchCandidateCards(deckId?: number): Promise<WorkloadCardItem[]>
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = getQuerySchema.safeParse({
     deckId: url.searchParams.get('deckId') || undefined,
@@ -82,7 +85,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, workloadBalanceSchema)
   const cardItems = await fetchCandidateCards(body.deckId)
   const now = new Date()

@@ -19,7 +19,11 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l11_template_builder } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l11d_template_publish } from '@learning-hub/core/i18n/catalogs/lanes/l11d-template-publish'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l11-template-builder': en_l11_template_builder,
+  'l11d-template-publish': en_l11d_template_publish,
 })

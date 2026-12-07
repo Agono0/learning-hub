@@ -174,6 +174,28 @@ describe('CPA-004 what works without access', () => {
     expect(withAll.find((row) => row.feature === 'blocking')?.works).toBe(true)
   })
 
+  it('shows no pairing sentence when pairing cannot reach the hub', () => {
+    const without = capabilityRows({ allSites: false, loopback: false })
+    const pairing = without.find((row) => row.feature === 'pairing')
+    expect(pairing?.works).toBe(false)
+    // The catalogs carry one pairing sentence and it says pairing works, so the off row carries
+    // none rather than one that contradicts its own state word.
+    expect(pairing?.template).toBeNull()
+    const withLoopback = capabilityRows({ allSites: false, loopback: true })
+    expect(withLoopback.find((row) => row.feature === 'pairing')?.template).toBe(
+      'capture.a11y.access.pairingWorks',
+    )
+  })
+
+  it('does not branch the capture row on a state capture does not depend on', () => {
+    const all = capabilityRows({ allSites: true, loopback: true })
+    const none = capabilityRows({ allSites: false, loopback: true })
+    const capture = (rows: ReturnType<typeof capabilityRows>) =>
+      rows.find((row) => row.feature === 'capture')
+    expect(capture(all)?.template).toBe('capture.a11y.access.captureWorks')
+    expect(capture(none)?.template).toBe(capture(all)?.template)
+  })
+
   it('lists what works at first run and keeps capture alive during a lock', () => {
     expect(firstRunList().needsPageAccess).toBe(false)
     expect(firstRunList().lines).toHaveLength(2)

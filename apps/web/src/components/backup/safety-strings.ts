@@ -21,7 +21,11 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'Cancel',
     working: 'Restoring',
     done: 'The copy was put back. Your current data was kept as a new safety copy first.',
-    keep: 'The newest 3 copies are kept.',
+    refusalNeedsUndo: 'Type UNDO in the box to confirm. Nothing was replaced.',
+    refusalUnknown: 'That is not one of the copies kept here. Reload the page to see the list.',
+    refusalGone: 'That copy is no longer here. Reload the page to see what is left.',
+    refusalRefused: 'The copy was not put back. Your current data is unchanged.',
+    keep: 'The newest {n} copies are kept.',
   },
   ar: {
     title: 'النسخ الاحتياطية الآمنة',
@@ -42,7 +46,11 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'إلغاء',
     working: 'جارٍ الاستعادة',
     done: 'أُعيدت النسخة. حُفظت بياناتك الحالية أولاً كنسخة آمنة جديدة.',
-    keep: 'نحتفظ بأحدث 3 نسخ.',
+    refusalNeedsUndo: 'اكتب UNDO في الحقل للتأكيد. لم يُستبدل شيء.',
+    refusalUnknown: 'هذه ليست إحدى النسخ المحفوظة هنا. أعد تحميل الصفحة لترى القائمة.',
+    refusalGone: 'هذه النسخة لم تعد هنا. أعد تحميل الصفحة لترى ما تبقّى.',
+    refusalRefused: 'لم تُعَد النسخة. بياناتك الحالية كما هي.',
+    keep: 'نحتفظ بأحدث {n} نسخ.',
   },
 }
 

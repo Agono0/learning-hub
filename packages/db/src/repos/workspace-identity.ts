@@ -5,7 +5,7 @@
  * touches the slug, and writes one `workspace.identity.changed` audit entry with the old and new name in the
  * same transaction. A rename to the current name writes nothing.
  */
-import { and, eq } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import {
   captureCheckDisplayName,
   roleCan,
@@ -15,6 +15,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
+import { withTransaction } from '../transaction'
 
 function loadWorkspace(db: LearningHubDB, workspaceId: string) {
   const ws = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get()
@@ -38,16 +39,23 @@ export function renameWorkspace(
   const now = opts.now ?? new Date().toISOString()
   const checked = captureCheckDisplayName(input.name)
   if (!checked.ok) throw new ValidationError(checked.reason)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const ws = loadWorkspace(t, input.workspaceId)
+    // The actor arrives as the session's ACCOUNT actor id, the value the other workspace repos take;
+    // `workspace_members.id` is a different column, so resolving by id alone found no row and every
+    // rename answered 400 (#4862). Either column matches, the way `principalLookup` resolves its
+    // principal, so a caller that already passes a member row id keeps working.
     const actor = t
       .select()
       .from(workspaceMembers)
       .where(
         and(
           eq(workspaceMembers.workspaceId, input.workspaceId),
-          eq(workspaceMembers.id, input.actorId),
+          or(
+            eq(workspaceMembers.actorId, input.actorId),
+            eq(workspaceMembers.id, input.actorId),
+          ),
         ),
       )
       .get()
@@ -80,5 +88,5 @@ export function renameWorkspace(
       identity: captureWorkspaceIdentity({ name: checked.name, slug: ws.slug }),
       changed: true,
     }
-  })
+  }, db)
 }

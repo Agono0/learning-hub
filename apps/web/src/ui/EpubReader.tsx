@@ -8,6 +8,7 @@
  * reader uses (the row's page holds the chapter number), so the shelf and a reload agree for both kinds.
  * Typography is the reader's own: text size, line height, line length and theme, all clamped by core.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Highlighter, List, Minus, Plus, Trash2 } from 'lucide-react'
 import {
@@ -27,10 +28,11 @@ import {
   type Typography,
 } from '@learning-hub/core/epub/reader'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annotations/layer'
-import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l6-learning-capture'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 interface Highlight {
   key: string
@@ -47,13 +49,32 @@ export interface EpubReaderProps {
   content: string
 }
 
-/** Typography is stored as four scalars, so each one is a plain stored setting. */
+/**
+ * Typography is stored as four scalars on this device. They are the reader's own keys, not rows in
+ * the settings registry (which throws on an id it does not declare, and crashed the reader on
+ * open), so they are read and written here, tolerating blocked storage and corrupt values.
+ */
 const TYPOGRAPHY_KEYS = {
   fontScale: 'reader.fontScale',
   lineHeight: 'reader.lineHeight',
   measure: 'reader.measure',
   theme: 'reader.theme',
 } as const
+function readTypographyKey(key: string): unknown {
+  try {
+    const raw = window.localStorage.getItem(key)
+    return raw === null ? undefined : JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+}
+function writeTypographyKey(key: string, value: number | string): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Blocked storage: the choice still applies for this session.
+  }
+}
 const newKey = (prefix: string) =>
   `${prefix}-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
 
@@ -63,20 +84,25 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })
-  const [typo, setTypo] = useState<Typography>(() =>
-    clampTypography({
-      fontScale: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
-      ),
-      lineHeight: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
-      ),
-      measure: Number(readStoredSetting(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
-      theme:
-        (readStoredSetting(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
-        DEFAULT_TYPOGRAPHY.theme,
-    }),
-  )
+  // The server and the first client paint use the defaults; the stored choice is read after mount, so
+  // the markup matches and a stored value cannot cause a hydration mismatch.
+  const [typo, setTypo] = useState<Typography>(DEFAULT_TYPOGRAPHY)
+  useEffect(() => {
+    setTypo(
+      clampTypography({
+        fontScale: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
+        ),
+        lineHeight: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
+        ),
+        measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
+        theme:
+          (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
+          DEFAULT_TYPOGRAPHY.theme,
+      }),
+    )
+  }, [])
   const [highlights, setHighlights] = useState<Highlight[]>([])
   const [loaded, setLoaded] = useState(false)
   const [showContents, setShowContents] = useState(false)
@@ -136,10 +162,10 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const changeTypography = useCallback((next: Typography) => {
     const clamped = clampTypography(next)
     setTypo(clamped)
-    writeStoredSetting(TYPOGRAPHY_KEYS.fontScale, clamped.fontScale)
-    writeStoredSetting(TYPOGRAPHY_KEYS.lineHeight, clamped.lineHeight)
-    writeStoredSetting(TYPOGRAPHY_KEYS.measure, clamped.measure)
-    writeStoredSetting(TYPOGRAPHY_KEYS.theme, clamped.theme)
+    writeTypographyKey(TYPOGRAPHY_KEYS.fontScale, clamped.fontScale)
+    writeTypographyKey(TYPOGRAPHY_KEYS.lineHeight, clamped.lineHeight)
+    writeTypographyKey(TYPOGRAPHY_KEYS.measure, clamped.measure)
+    writeTypographyKey(TYPOGRAPHY_KEYS.theme, clamped.theme)
   }, [])
 
   const readSelection = useCallback(() => {
@@ -213,14 +239,16 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => previous && setAt(previous)}
           disabled={!previous}
           aria-label={t('l6.epub.previousChapter')}
@@ -232,7 +260,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => next && setAt(next)}
           disabled={!next}
           aria-label={t('l6.epub.nextChapter')}
@@ -241,7 +269,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setShowContents((v) => !v)}
           aria-expanded={showContents}
           data-testid="epub-contents-toggle"
@@ -253,17 +281,17 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         <span className="flex items-center gap-1 text-sm">
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, -1))}
             aria-label={t('l6.epub.smallerText')}
             data-testid="epub-text-smaller"
           >
             <Minus className="h-3 w-3" aria-hidden />
           </button>
-          <span className="w-10 text-center text-xs">{Math.round(typo.fontScale * 100)}%</span>
+          <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, 1))}
             aria-label={t('l6.epub.biggerText')}
             data-testid="epub-text-bigger"
@@ -277,7 +305,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepLineHeight(typo, 1))}
           data-testid="epub-line-height"
         >
-          {t('l6.epub.lineHeight')} {typo.lineHeight.toFixed(1)}
+          {t('l6.epub.lineHeight', { value: typo.lineHeight })}
         </button>
         <button
           type="button"
@@ -285,7 +313,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepMeasure(typo, 1))}
           data-testid="epub-measure"
         >
-          {t('l6.epub.measure')} {typo.measure}
+          {t('l6.epub.measure', { value: typo.measure })}
         </button>
         <label className="flex items-center gap-1 text-xs">
           <span className="sr-only">{t('l6.epub.theme')}</span>
@@ -302,7 +330,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
             <option value="night">{t('l6.epub.theme.night')}</option>
           </select>
         </label>
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -346,14 +374,14 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                       onClick={() => setColor(c)}
                       aria-pressed={color === c}
                       aria-label={t(`l6.reader.color.${c}`)}
-                      className={`h-5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
+                      className={`h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
                       data-color={c}
                     />
                   ))}
                   <button
                     type="button"
                     onClick={() => void addHighlight()}
-                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
                     data-testid="epub-highlight"
                   >
                     <Highlighter className="h-4 w-4" aria-hidden />
@@ -380,7 +408,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                     >
                       {entry.title}
                       <span className="ms-1 text-xs opacity-60">
-                        {Math.round(entry.share * 100)}%
+                        {formatAppPercent(entry.share)}
                       </span>
                     </button>
                   </li>

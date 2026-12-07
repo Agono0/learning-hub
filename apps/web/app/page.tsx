@@ -110,10 +110,40 @@ function freshReason(label: string): 'new-year' | 'new-month' | 'new-week' {
   return 'new-week'
 }
 
+/**
+ * Is this the dashboard payload, or only a 200 that carried something else?
+ *
+ * A read that fails outright already lands in the error branch below. The case that killed the
+ * first screen is the other one: the request succeeds and the body is not the shape the page
+ * renders from - a proxy, a partial deploy, a handler answering `{}` - and the page then formats
+ * `undefined` as a date (`formatDate` throws `Invalid time value`) and takes the whole route down.
+ * `/world` answers this by checking the payload's own `ok` before trusting it; `/api/dashboard`
+ * carries no flag, so the guard is the fields this page reads. Anything else is a failed read, and
+ * the error branch offers the retry.
+ */
+function isDashboardData(value: unknown): value is DashboardData {
+  const v = value as Partial<DashboardData> | null | undefined
+  if (!v || typeof v !== 'object') return false
+  return (
+    // A string is not a date: `formatDate` is Intl.DateTimeFormat().format(date), which throws
+    // RangeError on an Invalid Date, so the day has to parse before the header may format it. This
+    // is the check the guard was missing - `{dateKey: 'unknown'}` passed a typeof test and still
+    // killed the first screen.
+    typeof v.dateKey === 'string' &&
+    !Number.isNaN(new Date(`${v.dateKey}T12:00:00`).getTime()) &&
+    typeof v.xpTotal === 'number' &&
+    typeof v.xpToday === 'number' &&
+    typeof v.freshStart === 'boolean' &&
+    Boolean(v.streak) &&
+    typeof v.streak === 'object' &&
+    Array.isArray(v.openLoops)
+  )
+}
+
 export default function DashboardPage() {
   const {
-    data: d,
-    isError,
+    data: payload,
+    isError: requestFailed,
     refetch,
     error: queryError,
     dataUpdatedAt,
@@ -128,6 +158,12 @@ export default function DashboardPage() {
     refetchOnWindowFocus: true,
   })
 
+  // The read's own guard: a resolved query is only data when it has the shape this page renders.
+  // A resolved-but-wrong payload is treated as a failed read, so the error branch shows instead of
+  // the date formatter throwing on `undefined`.
+  const d = isDashboardData(payload) ? payload : undefined
+  const isError = requestFailed || (payload !== undefined && d === undefined)
+
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
   const numerals = useStoredSetting<string>('language.numerals')
@@ -141,6 +177,18 @@ export default function DashboardPage() {
   // does in the current system, so "customize" never means two different things on one page.
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const editing = editingId === system.id
+
+  // A dashboard switch is a change of document: the editor edits the one it opened with, so it
+  // closes rather than letting the next save land on whichever dashboard just became active
+  // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
+  const activeDashboard = React.useRef(layout.activeId)
+  React.useEffect(() => {
+    // The active dashboard is the key this reset turns on, so it is read here and not only listed:
+    // a change of dashboard closes the editor, a re-render of the same one does not.
+    if (activeDashboard.current === layout.activeId) return
+    activeDashboard.current = layout.activeId
+    setEditingId(null)
+  }, [layout.activeId])
 
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
@@ -161,7 +209,8 @@ export default function DashboardPage() {
       <Callout tone="danger" title={c('dash.page.loadError', "Couldn't load today's dashboard")}>
         <div className="mt-1 space-y-2">
           <p>
-            <span className="font-medium">{err.title}.</span> {err.recovery}
+            <span className="font-medium">{c(`s4.el.failure.title.${err.code}`, err.title)}.</span>{' '}
+            {c(`s4.el.failure.recovery.${err.code}`, err.recovery)}
           </p>
           {err.canRetry && (
             <Button variant="secondary" onClick={() => void refetch()}>
@@ -220,8 +269,15 @@ export default function DashboardPage() {
     },
     numerals,
   )
-  const freshDate = (loc: string) =>
-    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
+  // The digits follow the reader's `language.numerals`, which `formatDate` takes as its fourth
+  // argument; without it the banner printed Latin digits inside an Arabic sentence (#3189).
+  const freshDate = (loc: string, numerals: string = cp.numerals) =>
+    formatDate(
+      new Date(),
+      loc,
+      { weekday: 'long', month: 'long', day: 'numeric', year: undefined },
+      numerals,
+    )
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -250,6 +306,18 @@ export default function DashboardPage() {
       }
     }),
   )
+
+  /** One widget body, rendered the same way in reading mode and in customize mode. */
+  const renderWidget = (widgetId: string) => {
+    const w = widgets.find((x) => x.id === widgetId)
+    if (!w) return null
+    const Widget = w.component
+    return (
+      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+        <Widget data={d} />
+      </ErrorBoundary>
+    )
+  }
 
   return (
     <div className="space-y-5 overflow-x-clip">
@@ -346,7 +414,7 @@ export default function DashboardPage() {
             <Sparkles className="h-4 w-4" />
             {c(
               'dash.page.freshStart',
-              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+              `Fresh start — ${freshDate('en-US', 'latn')}. Today is a perfect day to begin again.`,
               { date: freshDate(cp.locale) },
             )}
           </div>
@@ -384,6 +452,7 @@ export default function DashboardPage() {
           {editing ? (
             <DashboardCustomizer
               initial={layout.editable}
+              renderPreview={renderWidget}
               widgets={widgets.map((w) => ({
                 id: w.id,
                 title: c(`dash.widget.${w.id}`, w.title),
@@ -406,20 +475,7 @@ export default function DashboardPage() {
               titles={Object.fromEntries(
                 widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]),
               )}
-              render={(widgetId) => {
-                const w = widgets.find((x) => x.id === widgetId)
-                if (!w) return null
-                const Widget = w.component
-                return (
-                  <ErrorBoundary
-                    key={w.id}
-                    label={c(`dash.widget.${w.id}`, w.title)}
-                    resetKey={dataUpdatedAt}
-                  >
-                    <Widget data={d} />
-                  </ErrorBoundary>
-                )
-              }}
+              render={renderWidget}
             />
           ) : (
             <>

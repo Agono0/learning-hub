@@ -2,7 +2,11 @@
  * Canvas view rename, move and delete (spec 05.46 KNW-593 rules 4 and 6).
  */
 import { z } from 'zod'
-import { CanvasViewError, deleteCanvasView, updateCanvasView } from '@learning-hub/db'
+import {
+  CanvasViewError,
+  deleteCanvasView,
+  updateCanvasView,
+} from '@learning-hub/db/repos/canvas-views'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -26,7 +30,7 @@ function mapError(err: unknown): Response {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { viewId } = await ctx.params
   const body = await readJson(req, patchSchema)
   try {
@@ -37,7 +41,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { viewId } = await ctx.params
   try {
     deleteCanvasView(viewId)

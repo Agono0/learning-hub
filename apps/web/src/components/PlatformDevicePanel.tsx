@@ -10,7 +10,7 @@
  * with it: search the rules, hide the private ones, and test where a link will open.
  */
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   INITIAL_CONNECTION,
   connectionSignalsOf,
@@ -35,7 +35,7 @@ import { DeviceReportView } from '@/components/DeviceReportView'
 import { readStoredSetting } from '@/lib/settings-store'
 import { readDirection } from '@/lib/use-direction'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
 const VISITS_KEY = 'platform.device.visits'
 const DISMISSED_KEY = 'platform.device.install-dismissed-at'
@@ -49,6 +49,16 @@ function bumpVisits(): number {
     return next
   } catch {
     return 1
+  }
+}
+
+/** The running total, without counting this read as a visit. */
+function readVisits(): number {
+  try {
+    const previous = Number(window.localStorage.getItem(VISITS_KEY) ?? '0')
+    return Number.isFinite(previous) ? previous : 0
+  } catch {
+    return 0
   }
 }
 
@@ -77,7 +87,15 @@ function storedChannel(): 'stable' | 'nightly' {
 }
 
 /** Reads this device. Everything it cannot answer stays at the documented default. */
-export async function readDevice(locale: string): Promise<DeviceSnapshot> {
+/**
+ * The device as it is now. `countVisit` defaults to true so a caller that opens the report once
+ * still counts a visit; the settings screen passes false and counts the visit itself, because it
+ * re-reads the device when the language changes and a re-read is not a visit.
+ */
+export async function readDevice(
+  locale: string,
+  countVisit = true,
+): Promise<DeviceSnapshot> {
   const base = defaultDeviceSnapshot()
   // One computation for the whole shell: the banner and this report both read their state from
   // `observeConnection`, and this reader only hands it the signals. `navigator.onLine` is the one
@@ -103,7 +121,7 @@ export async function readDevice(locale: string): Promise<DeviceSnapshot> {
     rtl: readDirection() === 'rtl',
     locale,
     appOrigin: window.location.origin,
-    visits: bumpVisits(),
+    visits: countVisit ? bumpVisits() : readVisits(),
     installPromptDismissedDaysAgo: dismissedDaysAgo(),
     installed: window.matchMedia?.('(display-mode: standalone)').matches ?? false,
     storageQuotaBytes: quota,
@@ -149,9 +167,18 @@ export function PlatformDevicePanel({ locale: localeProp }: { locale?: string })
   const [hidePrivate, setHidePrivate] = useState(false)
   const [testUrl, setTestUrl] = useState('https://example.com/article')
 
+  const countedVisit = useRef(false)
+
   useEffect(() => {
     let cancelled = false
-    void readDevice(locale).then((next) => {
+    // A visit is this screen opening, not every read of the device. The panel re-renders when the
+    // language changes (the translator subscribes to it), this effect re-runs with the new locale,
+    // and each run used to add a visit to the count the install rule consumes.
+    if (!countedVisit.current) {
+      countedVisit.current = true
+      bumpVisits()
+    }
+    void readDevice(locale, false).then((next) => {
       if (!cancelled) setSnapshot(next)
     })
     return () => {

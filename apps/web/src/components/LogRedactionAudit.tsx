@@ -11,7 +11,7 @@ import { EyeOff, FileText, ScrollText } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface PolicyRow {
   field: string
@@ -64,7 +64,14 @@ export function LogRedactionAudit({ locale }: { locale?: string }) {
                   className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
                   <span className="font-mono text-secondary break-words">{row.field}</span>
-                  <p className="text-tertiary sm:col-start-3">{t(row.descriptionKey ?? '')}</p>
+                  {/* A row without a description key is a row whose sentence the policy did not
+                      name. Printing an empty string left a cell that looks like a translation that
+                      failed to load; the field name is what the page still knows for certain, so it
+                      is what the row says. A key the catalog does not carry is left to the
+                      translator, which prints the key itself: loud, and fixable. */}
+                  <p className="text-tertiary sm:col-start-3">
+                    {row.descriptionKey ? t(row.descriptionKey) : row.field}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -84,7 +91,9 @@ export function LogRedactionAudit({ locale }: { locale?: string }) {
                   <span className="font-mono text-secondary break-words">{row.field}</span>
                   <span className="flex items-center gap-2 sm:contents">
                     <Badge tone="warning">{t('logs.redacted.badge')}</Badge>
-                    <span className="text-tertiary">{t(row.reasonKey ?? '')}</span>
+                    <span className="text-tertiary">
+                      {row.reasonKey ? t(row.reasonKey) : row.field}
+                    </span>
                   </span>
                 </li>
               ))}

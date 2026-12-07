@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'route.title.cards': 'متصفح البطاقات',
   'cards.browser.title': 'متصفح البطاقات',
   'cards.browser.subtitle': 'رشّح بطاقاتك، ثم اعمل عليها كلها في خطوة واحدة.',
   'cards.browser.deck': 'المجموعة',
@@ -76,8 +75,16 @@ export const ar: Record<string, string> = {
   'cards.browser.applied':
     '{n, plural, zero {لم تتغيّر أي بطاقة.} one {تم تغيير بطاقة واحدة.} two {تم تغيير بطاقتين.} few {تم تغيير # بطاقات.} many {تم تغيير # بطاقة.} other {تم تغيير # بطاقة.}}',
   'cards.browser.undo': 'تراجع',
+  'cards.browser.undo.lastChange': 'لا يزال بإمكانك التراجع عن آخر تغيير.',
   'cards.browser.pagePrev': 'الصفحة السابقة',
   'cards.browser.pageNext': 'الصفحة التالية',
+  'cards.browser.sort': 'ترتيب حسب',
+  'cards.browser.sort.created': 'أحدث إضافة',
+  'cards.browser.sort.due': 'تاريخ الاستحقاق',
+  'cards.browser.sort.text': 'نص البطاقة',
+  'cards.browser.sort.dir': 'اتجاه الترتيب',
+  'cards.browser.sort.asc': 'تصاعدي',
+  'cards.browser.sort.desc': 'تنازلي',
   'cards.browser.undone':
     '{n, plural, zero {لم تُعَد أي بطاقة.} one {أُعيدت بطاقة واحدة.} two {أُعيدت بطاقتان.} few {أُعيدت # بطاقات.} many {أُعيدت # بطاقة.} other {أُعيدت # بطاقة.}}',
   'cards.browser.undo.refused.reviewed-since':
@@ -102,6 +109,7 @@ export const ar: Record<string, string> = {
   'cards.browser.bulkScopeFilter':
     '{n, plural, zero {لا بطاقات مطابقة لهذا الترشيح، فلا شيء لتعمل عليه.} one {تُنفَّذ هذه الإجراءات على البطاقة المطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} two {تُنفَّذ هذه الإجراءات على البطاقتين المطابقتين لهذا الترشيح، لا على الصفحة المعروضة وحدها.} few {تُنفَّذ هذه الإجراءات على # بطاقات مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} many {تُنفَّذ هذه الإجراءات على # بطاقة مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} other {تُنفَّذ هذه الإجراءات على # بطاقة مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.}}',
   'cards.browser.bulkScopeNone': 'لا شيء مطابق بعد، فلا شيء لتعمل عليه.',
+  'cards.browser.moreActions': 'مزيد من الإجراءات',
   'cards.browser.addCard': 'إضافة بطاقة',
   'cards.browser.addCard.front': 'الوجه',
   'cards.browser.addCard.back': 'الظهر',

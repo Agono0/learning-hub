@@ -271,3 +271,26 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** `packages/core/src/templates/builtins/`, `apps/web/src/server/handlers/templates/route.ts`, `apps/web/src/server/handlers/pages/route.ts`, `apps/web/src/components/pages/NewPageStarterPicker.tsx`, `PageWorkspace.tsx`, `TemplateGallery.tsx`, their tests. No migration, no schema change, no new dependency.
 - **Status:** Active.
 - **Not decided here:** whether a starter may also create child pages or seed cards. It does neither; a starter writes one page body.
+
+## 2026-12-05 - Lexicon checks match whole words, in every script
+
+- **Decision:** A cue, risk phrase or audit marker in the Feedback Studio and the Implementation Intentions rubric counts only when it stands as a whole word or phrase, judged with Unicode letter and digit lookarounds. ASCII `\b` is not used for this: it sees no boundary around an Arabic word. Text is folded with `normalizeArabic` before matching, and an Arabic cue may wear the article "ال".
+- **Why:** Substring matching read "deadline" as a specific reference, "wince" as a reason and "checkout" as a verification prompt, and non-English feedback matched nothing at all, so Arabic feedback scored as English task feedback with zero confidence. Scores for English text change only where a marker used to match inside a longer word.
+- **Scope:** `packages/core/src/feedback-studio`, `packages/core/src/implementation-intentions`. Not the other engines.
+- **Status:** Active.
+## 2026-12-05 - A vault version is a whole body under its own wrapped key, and the cap is a count
+
+- **Decision:** A saved version of a private vault item is the whole body sealed under a fresh content key, and that content key is wrapped by the item key with the vault, the item and the version number as associated data. Identical content is recognised by a keyed fingerprint of the plaintext before anything is sealed, so a save that changes nothing writes no version. The number of versions an item keeps is a count of 200 by default, adjustable between 10 and 200, and a pinned version is never dropped by it.
+- **Why:** ENC-380 rules 1 and 2 ask for a full body per version and a key per version, and both fall out of the same choice: rotating the item key rewraps 32 bytes per version instead of re-encrypting every body, and an old version opens with the key the person still has rather than a diff against a body they may have lost. Binding the version number means a stored row cannot be renumbered or moved to another item without failing the tag, which is what makes the list's ordering trustworthy. The count over a duration follows ENC-1079's recorded ruling: a count is deterministic and visible, an age rule makes versions vanish for age rather than replacement, and copy that states retention in days promises something the enforcement cannot show.
+- **Scope:** `packages/core/src/private-vault/versions.ts`, `packages/core/tests/vault-versions.test.ts`, the `vault_item_versions` table (migration 717), `packages/db/src/repos/vault-versions.ts`, `apps/web/src/components/VaultHistoryPanel.tsx`, and the `vault-items` i18n lane in both locales. No existing table changes shape and no dependency is added.
+- **Status:** Active.
+- **Not decided here:** ENC-382's 365-day retention default, which the same ruling supersedes and which this change does not build. If a time-based deletion policy is ever wanted it needs its own entry and its own enforcement, because a duration hidden inside the count rule is exactly the silent loss ENC-1079 argues against.
+
+
+## 2026-12-06 - Account browse of a Drive is not requested; an embed is a URL a person hands us
+
+- **Decision:** The app does not ask for a Drive-wide read scope and does not browse a connected account's files. A Drive file reaches a page the way any other embed does: the person pastes its link, the host is recognised, and the sandboxed frame renders it. BLK-053.3's "account browse" half is decided against, not deferred.
+- **Why:** Browsing an account needs an OAuth grant that reads every file the account can see, held by a product with no evidence that anyone wants to browse rather than paste. The narrow permission story is the harder thing to get back: once the grant exists it is in every consent screen and every security review, and it buys a feature that a pasted link already covers. The spec's own rule asked for a decision record before any browse work; this is that record.
+- **Scope:** `packages/core/src/blocks/embeds.ts` and `apps/web/src/components/pages/editor/renderers/EmbedBlock.tsx` keep their paste-a-link path unchanged. No OAuth scope, no Drive client, no new dependency, no migration.
+- **Status:** Active.
+- **Not decided here:** what happens if a real user asks to browse their Drive. That reopens on evidence of the request, and the grant is reviewed on its own terms then.

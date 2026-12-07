@@ -24,7 +24,9 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import {
   SCOPE_KINDS,
+  SEARCH_GROUPS,
   SEARCH_SCOPES,
+  UNGROUPED_KINDS,
   defaultScopeForArea,
   shouldOfferSeeAll,
 } from '@learning-hub/core/capture/global-search'
@@ -40,10 +42,14 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import type { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './search-lane-catalogs'
 import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
@@ -95,9 +101,6 @@ interface ManualEnvelope {
 }
 
 const KIND_LABELS = SEARCH_KIND_LABELS
-
-/** The groups the overview lists, in the order the page shows them (QRY-006 rule 5). */
-const GROUP_ORDER = ['captures', 'notes', 'reading', 'cards'] as const
 
 /**
  * Search tips (F-09, rule 9): the nl-search manual mode's guided steps,
@@ -211,6 +214,13 @@ function SearchPageInner() {
   const { data, isFetching, error: searchError } = search
 
   const shown = data?.hits ?? []
+  // #5074: the kinds no named scope covers (project, mindmap, canvas, palace). The grouped
+  // sections below can only show a scope's kinds, so without this list the overview holds these
+  // hits and renders none of them.
+  const ungroupedHits = shown.filter((hit) =>
+    (UNGROUPED_KINDS as readonly string[]).includes(hit.kind),
+  )
+  const ungroupedCount = data?.counts?.ungrouped ?? null
   const nlRequest = useRef(0)
 
   async function runNlSearch() {
@@ -245,7 +255,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -385,6 +395,11 @@ function SearchPageInner() {
               {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
+          {/* The question leaves the device to be turned into keywords. A reader has to be told
+              before they type, not after a result arrives. */}
+          <p className="mt-1.5 text-xs text-tertiary" data-testid="nl-disclosure">
+            {t('search.nl.disclosure')}
+          </p>
 
           {nlLimit !== null && (
             <div className="mt-2">
@@ -486,7 +501,7 @@ function SearchPageInner() {
                   {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
                   {isFetching ? ' · loading…' : ''}
                 </p>
-                {activeScope === 'all' && (
+                {activeScope === 'all' && search.offset === 0 && (
                   <Callout tone="neutral">
                     Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
                     scope, or use See all, to reach the matches this overview leaves out.
@@ -494,7 +509,7 @@ function SearchPageInner() {
                 )}
                 {activeScope === 'all' && (
                   <div className="space-y-4">
-                    {GROUP_ORDER.map((group) => {
+                    {SEARCH_GROUPS.map((group) => {
                       const groupHits = shown.filter((hit) =>
                         (SCOPE_KINDS[group] as readonly string[]).includes(hit.kind),
                       )
@@ -536,41 +551,55 @@ function SearchPageInner() {
                         />
                       </section>
                     )}
+                    {/* The kinds no scope covers, last (#5074): they are in no group above, and
+                        leaving them out made a project, mindmap, canvas or palace hit
+                        unreachable from this page. */}
+                    {ungroupedHits.length > 0 && (
+                      <section className="space-y-2">
+                        <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                          {t('search.scope.ungrouped')}
+                          {ungroupedCount && ungroupedCount !== '0' ? ` · ${ungroupedCount}` : ''}
+                        </h3>
+                        <ResultList hits={ungroupedHits} query={debounced} />
+                      </section>
+                    )}
                   </div>
                 )}
-                <MotionSurface
-                  id="search.page.list"
-                  key={`${debounced}|${activeScope}`}
-                  className="space-y-2"
-                >
-                  {shown.map((hit, i) => (
-                    <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
-                      <Link
-                        // Every result is a route: a page of results would prefetch the lot.
-                        prefetch={false}
-                        href={hit.href}
-                        className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-sm">
-                            <Marked text={hit.title || '(untitled)'} />
-                            {hit.kind === 'task' && hit.done ? (
-                              <Badge tone="neutral" className="ms-2 align-middle">
-                                done
-                              </Badge>
-                            ) : null}
-                          </span>
-                          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                            {KIND_LABELS[hit.kind] ?? hit.kind}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                          <Marked text={hit.snippet} ranges={hit.snippetRanges} />
-                        </p>
-                      </Link>
-                    </MotionItem>
-                  ))}
-                </MotionSurface>
+                {activeScope !== 'all' && (
+                  <MotionSurface
+                    id="search.page.list"
+                    key={`${debounced}|${activeScope}`}
+                    className="space-y-2"
+                  >
+                    {shown.map((hit, i) => (
+                      <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
+                        <Link
+                          // Every result is a route: a page of results would prefetch the lot.
+                          prefetch={false}
+                          href={hit.href}
+                          className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-sm">
+                              <Marked text={hit.title || '(untitled)'} />
+                              {hit.kind === 'task' && hit.done ? (
+                                <Badge tone="neutral" className="ms-2 align-middle">
+                                  done
+                                </Badge>
+                              ) : null}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                              {KIND_LABELS[hit.kind] ?? hit.kind}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm text-tertiary leading-relaxed">
+                            <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                          </p>
+                        </Link>
+                      </MotionItem>
+                    ))}
+                  </MotionSurface>
+                )}
                 {!search.more && shown.length >= 5000 && (
                   <Callout tone="neutral">
                     You reached the browsing limit. Narrow the query to find more specific records.
@@ -642,6 +671,8 @@ function useSearch(q: string, kind: string) {
     }
   }
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retry
     if (!q.trim()) {
       sequence.current++
       setState({ key, loading: false, error: null, offset: 0 })
@@ -658,6 +689,9 @@ function useSearch(q: string, kind: string) {
     data: visible.data,
     isFetching: visible.loading,
     error: visible.error,
+    // The offset of the last request, so the page can tell the first page from a list the reader
+    // has loaded more of.
+    offset: visible.offset,
     more: canLoadMore(visible),
     loadMore: () => {
       if (canLoadMore(visible)) void request(visible.data!.nextOffset!)

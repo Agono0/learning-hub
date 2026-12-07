@@ -17,10 +17,10 @@
  * Arabic fields, and the list shows the one that matches the interface
  * language.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type MessageParams } from '@learning-hub/core'
+import { type MessageParams } from '@learning-hub/core/i18n'
 import {
   DEFAULT_REMINDER_SETTINGS,
   REMINDER_MILESTONES,
@@ -51,6 +51,7 @@ import {
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>
@@ -226,7 +227,7 @@ export function ExamReminderForm({
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {REMINDER_MILESTONES.map((days) => (
-            <label key={days} className="flex min-h-11 items-center gap-2 text-sm">
+            <label key={days} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={value.milestones.includes(days)}
@@ -244,7 +245,7 @@ export function ExamReminderForm({
           ))}
         </div>
       </fieldset>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={value.morningOf}
@@ -368,7 +369,13 @@ export function ExamDatesStudio() {
   })
 
   // Opening the screen delivers whatever came due; a row whose exam is gone is removed there.
+  // Guarded, because this is a write triggered by a view: React's development double-invoke runs the
+  // effect twice, and a route change back to this screen mounts it again, so the dispatch could fire
+  // more than once per visit with nothing on screen to show it happened.
+  const dispatched = useRef(false)
   useEffect(() => {
+    if (dispatched.current) return
+    dispatched.current = true
     apiSend('/api/exam-dates/reminders/dispatch', 'POST')
       .then(() => qc.invalidateQueries({ queryKey: ['exam-date-reminders'] }))
       .catch(() => undefined)
@@ -421,10 +428,20 @@ export function ExamDatesStudio() {
     },
   })
 
+/** The values a sentence names, narrowed to the ones a translator can fill. */
+const fillable = (details?: Record<string, unknown>) => {
+  if (!details) return undefined
+  const out: Record<string, string | number> = {}
+  for (const [name, value] of Object.entries(details)) {
+    if (typeof value === 'string' || typeof value === 'number') out[name] = value
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
   const dateViolations = editingDate ? validateExamDate(editingDate.draft) : []
   const calendarViolations = editingCalendar ? validateAcademicCalendar(editingCalendar.draft) : []
   const violationText = (violations: ExamDateViolation[]) => [
-    ...new Set(violations.map((v) => t(`exam.error.${v.code}`))),
+    ...new Set(violations.map((v) => t(`exam.error.${v.code}`, fillable(v.details)))),
   ]
 
   const profileName = (id: number | null) => {
@@ -464,7 +481,13 @@ export function ExamDatesStudio() {
         }
       />
 
-      {activeDates.length === 0 ? (
+      {datesQ.error && !datesQ.data ? (
+        <LocalizedLoadFailure
+          error={datesQ.error}
+          what={t('exam.dates.title')}
+          onRetry={() => void datesQ.refetch()}
+        />
+      ) : activeDates.length === 0 ? (
         <EmptyState title={t('exam.dates.empty.title')}>{t('exam.dates.empty.body')}</EmptyState>
       ) : (
         <ul className="space-y-3">

@@ -36,24 +36,26 @@ import { en as en_foc_room } from '@learning-hub/core/i18n/catalogs/lanes/foc-ro
 import { en as en_c4c_focus_wiring } from '@learning-hub/core/i18n/catalogs/lanes/c4c-focus-wiring'
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a15-route-focus': en_a15_route_focus,
+  'a15-settings-a11y': en_a15_settings_a11y,
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
+  'a6f-focus-goal': en_a6f_focus_goal,
   'c4-focus-scene': en_c4_focus_scene,
   'c4b-focus-long': en_c4b_focus_long,
   'c4c-focus-movement': en_c4c_focus_movement,
-  'foc-notes': en_foc_notes,
-  'l10c-studios': en_l10c_studios,
-  't5-platform-edges': en_t5_platform_edges,
-  'a6f-focus-goal': en_a6f_focus_goal,
-  'foc-week': en_foc_week,
-  'foc-strip': en_foc_strip,
-  'foc-start': en_foc_start,
-  'foc-end': en_foc_end,
+  'c4c-focus-wiring': en_c4c_focus_wiring,
+  'failure-what': en_failure_what,
   'foc-block-start': en_foc_block_start,
+  'foc-end': en_foc_end,
+  'foc-notes': en_foc_notes,
   'foc-phone': en_foc_phone,
   'foc-room': en_foc_room,
-  'c4c-focus-wiring': en_c4c_focus_wiring,
-  'a15-settings-a11y': en_a15_settings_a11y,
+  'foc-start': en_foc_start,
+  'foc-strip': en_foc_strip,
+  'foc-week': en_foc_week,
+  'l10c-studios': en_l10c_studios,
+  't5-platform-edges': en_t5_platform_edges,
 })

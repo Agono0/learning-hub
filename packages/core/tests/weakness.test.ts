@@ -20,7 +20,10 @@ describe('weaknessRadar', () => {
       overconfidentCards: 0,
     })
     expect(radar.skills.map((s) => s.name)).toEqual(['weak', 'mid', 'strong'])
-    expect(radar.summary).toContain('weak')
+    expect(radar.summary.key).toBe('cls.mock.radar.skill')
+    expect(radar.summary.params?.skill).toBe('weak')
+    // The raw percentage, not a rounded string: the screen's number block rounds and writes it.
+    expect(radar.summary.params?.pct).toBeCloseTo(30)
   })
 
   it('ranks leeches by lapses and names the worst in the summary', () => {
@@ -33,13 +36,29 @@ describe('weaknessRadar', () => {
       overconfidentCards: 2,
     })
     expect(radar.leeches.map((l) => l.cardId)).toEqual([12, 11])
-    expect(radar.summary).toContain('Chain rule')
+    // The count travels as a number: a plural block selects on it, and the screen writes the digits.
+    expect(radar.summary).toEqual({
+      key: 'cls.mock.radar.skillAndLeech',
+      params: { skill: 's', leech: 'Chain rule', count: 14 },
+    })
     expect(radar.overconfidentCards).toBe(2)
   })
 
   it('stays calm when there is nothing to report', () => {
     const radar = weaknessRadar({ skills: [], leeches: [], overconfidentCards: 0 })
-    expect(radar.summary).toMatch(/keep reviewing/i)
+    expect(radar.summary).toEqual({ key: 'cls.mock.radar.none' })
+  })
+
+  it('names a card without a preview by its number, in its own message', () => {
+    const radar = weaknessRadar({
+      skills: [],
+      leeches: [{ cardId: 42, lapses: LEECH_LAPSE_THRESHOLD }],
+      overconfidentCards: 0,
+    })
+    expect(radar.summary).toEqual({
+      key: 'cls.mock.radar.leech',
+      params: { leech: { key: 'cls.mock.cardRef', params: { id: 42 } } },
+    })
   })
 })
 
@@ -78,8 +97,8 @@ describe('one leech threshold (spec 46.06 MTC-605)', () => {
       leeches: [{ cardId: 12, lapses: LEECH_LAPSE_THRESHOLD, preview: 'Raft leader commit' }],
       overconfidentCards: 0,
     })
-    expect(radar.summary).toContain('Worst leech')
-    expect(radar.summary).toContain('Raft leader commit')
+    expect(radar.summary.key).toBe('cls.mock.radar.skillAndLeech')
+    expect(radar.summary.params?.leech).toBe('Raft leader commit')
   })
 
   it('does not call a card below the threshold the worst leech', () => {
@@ -88,8 +107,8 @@ describe('one leech threshold (spec 46.06 MTC-605)', () => {
       leeches: [{ cardId: 12, lapses: LEECH_LAPSE_THRESHOLD - 1, preview: 'nearly' }],
       overconfidentCards: 0,
     })
-    expect(radar.summary).not.toContain('Worst leech')
-    expect(radar.summary).toContain('weak')
+    expect(radar.summary.key).not.toBe('cls.mock.radar.skillAndLeech')
+    expect(radar.summary.params?.skill).toBe('weak')
   })
 })
 

@@ -9,7 +9,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { SUPPORT_SCRIPTS } from '@learning-hub/core/support/scripts'
 import { SupportPanel } from '../../src/components/SupportPanel'
 

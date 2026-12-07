@@ -29,7 +29,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = pathResolve(here, '..')
@@ -176,8 +176,14 @@ function wiringFor(id: string): Wiring {
           text.includes(`writeStoredSetting('${id}'`) ||
           (file.endsWith('.tsx') && text.includes('writeStoredSetting(')),
       ),
+    // A reader may name its type argument (`readStoredSetting<string>('id')`), which is the idiomatic
+    // form, so the pattern has to accept the generic as well as the bare call. Missing it reported
+    // three settings as unread that the app reads every time it renders.
     read: mentions.some(
-      ({ text }) => text.includes('useStoredSetting<') || text.includes('readStoredSetting('),
+      ({ text }) =>
+        text.includes('useStoredSetting<') ||
+        text.includes('readStoredSetting(') ||
+        text.includes('readStoredSetting<'),
     ),
   }
 }

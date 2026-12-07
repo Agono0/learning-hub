@@ -15,7 +15,7 @@
  * readable instead of turning a cap into a truncated download.
  */
 import { z } from 'zod'
-import { listPageWorkspaces } from '@learning-hub/db'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   SEARCH_EXPORT_FORMATS,
@@ -62,7 +62,7 @@ function localeFor(req: Request, asked?: string): string {
 const MAX_EXPORT_BODY_BYTES = 8 * 1024 * 1024
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   // A set at the 10,000-row cap is about 1.2 MB of JSON, over the 1 MB default: without room for
   // it the cap refusal would arrive as a bare 413 with no count, which is the answer rule 5 says
   // not to give. Anything past this bound is beyond the cap anyway and still gets its 413.

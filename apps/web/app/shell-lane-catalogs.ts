@@ -23,6 +23,7 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
+import { en as en_context_variability_page } from '@learning-hub/core/i18n/catalogs/lanes/context-variability-page'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
@@ -36,24 +37,35 @@ import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-we
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tutor-page'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+
+// Two lanes the shell surface paints but its manifest names without a whole-lane import:
+// the card-report actions and the share-recipient pages. Generated subsets, so the shell ships
+// the keys it paints and not the two lanes entire.
+import '@/ui/lane-catalogs/subsets/app--l11b-card-reports'
+import '@/ui/lane-catalogs/subsets/app--share-recipient-pages-S52'
 
 registerLaneCatalogs({
+  'a11-weakness-radar': en_a11_weakness_radar,
   'a15-route-focus': en_a15_route_focus,
+  'a6f-focus-goal': en_a6f_focus_goal,
+  'bulk-share-S6-U': en_bulk_share_S6_U,
+  'c1-capture-intake': en_c1_capture_intake,
+  'context-variability-page': en_context_variability_page,
+  'failure-what': en_failure_what,
+  'foc-week': en_foc_week,
   'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
-  'a11-weakness-radar': en_a11_weakness_radar,
-  'c1-capture-intake': en_c1_capture_intake,
+  'l6-learning-capture': en_l6_learning_capture,
   's4-ar-leftovers': en_s4_ar_leftovers,
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,
   's4-page-titles': en_s4_page_titles,
   's4-s50': en_s4_s50,
-  'a6f-focus-goal': en_a6f_focus_goal,
-  'bulk-share-S6-U': en_bulk_share_S6_U,
   's6j-product-areas': en_s6j_product_areas,
-  'wiring-S6-AE': en_wiring_S6_AE,
-  'foc-week': en_foc_week,
-  'l6-learning-capture': en_l6_learning_capture,
   'tutor-page': en_tutor_page,
+  't2-plan-sharing': en_t2_plan_sharing,
+  'wiring-S6-AE': en_wiring_S6_AE,
 })

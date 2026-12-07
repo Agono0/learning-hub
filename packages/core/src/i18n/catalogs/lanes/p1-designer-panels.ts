@@ -6,15 +6,12 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'designerPanels.title': 'Layout designer',
   'designerPanels.subtitle': 'Place widgets, change their settings, check the layout and print it.',
   'designerPanels.list.title': 'Layouts',
   'designerPanels.list.empty': 'No layout yet.',
   'designerPanels.list.new': 'New layout',
   'designerPanels.widgets': '{count} widgets',
-  'designerPanels.open': 'Open',
   'designerPanels.save': 'Save',
-  'designerPanels.saved': 'Saved',
   'designerPanels.publish': 'Publish',
   'designerPanels.publishBlocked': '{count} blocking accessibility problems must be fixed first.',
   'designerPanels.readOnly': 'Read only',
@@ -115,7 +112,6 @@ export const en: Record<string, string> = {
   'designerPanels.safe.repair': 'Repair',
   'designerPanels.safe.repairRemoves': 'Removes {what}',
   'designerPanels.safe.confirm': 'This deletes the layout and needs a confirmation.',
-  'designerPanels.safe.done': '{action}: {changed}',
   'designerPanels.safe.access': 'Access: {mode}',
   'designerPanels.safe.locked': 'The owner locked this widget.',
   'designerPanels.safe.regions': 'Regions',

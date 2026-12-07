@@ -54,6 +54,22 @@ export type HighlightRow = typeof highlights.$inferSelect
 export type Sq3rSessionRow = typeof sq3rSessions.$inferSelect
 export type { HighlightTriage, SourceKind }
 
+/**
+ * The workspace a source read or write acts in.
+ *
+ * Required, not optional, and that is the point: a source is read and written through the same
+ * scope, so no caller can filter one call and forget the next. The compiler asks every call site
+ * for the workspace, and the one rule that answers it is `sourcesWorkspace`
+ * (apps/web/src/server/handlers/reading/_workspace.ts, 623's exam rule: a pin wins, the unpinned
+ * install owner gets 'local', anyone else is refused). The local-first callers that have no
+ * workspace of their own (the CLI and MCP learning-path commands) pass LOCAL_WORKSPACE_ID, which
+ * is the workspace their rows are written to.
+ */
+export interface SourceWorkspaceOptions {
+  workspaceId: string
+  db?: LearningHubDB
+}
+
 export interface CreateSourceInput {
   title: string
   content: string
@@ -105,36 +121,41 @@ export type ConvertSq3rCardsResult =
  * List sources ordered by priority descending (SuperMemo 0-100 queue).
  */
 export function listSources(
-  opts: {
-    status?: 'queued' | 'reading' | 'done'
-    limit?: number
-    db?: LearningHubDB
-  } = {},
+  opts: SourceWorkspaceOptions & { status?: 'queued' | 'reading' | 'done'; limit?: number },
 ): SourceRow[] {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 200
-  let query = db.select().from(sources).$dynamic()
-  if (opts.status) {
-    query = query.where(eq(sources.status, opts.status))
-  }
-  return query.orderBy(desc(sources.priority)).limit(rowLimit(limit)).all()
+  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  if (opts.status) filters.push(eq(sources.status, opts.status))
+  return db
+    .select()
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority))
+    .limit(rowLimit(limit))
+    .all()
 }
 
 /** Source-title-only paging. Offset pages are not a consistent snapshot. */
-export interface SourceLibraryScope {
+export interface SourceLibraryScope extends SourceWorkspaceOptions {
   query?: string
   kind?: string
   status?: string
   limit?: number
   offset?: number
-  db?: LearningHubDB
 }
-export function listSourceLibrary(opts: SourceLibraryScope = {}) {
+export function listSourceLibrary(opts: SourceLibraryScope) {
+  // A required scope, enforced at runtime as well as in the type: `{}` is the widest query, and no
+  // workflow type-checks a head, so a caller that forgets the argument would read everything
+  // (#4467, #4981, #5113).
+  if (opts === undefined) {
+    throw new TypeError('listSourceLibrary needs a scope: omitting it is the widest query')
+  }
   const db = opts.db ?? getDb()
   const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
-  const filters: SQL[] = []
+  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
   if (query) {
@@ -175,9 +196,33 @@ export function listSourceLibrary(opts: SourceLibraryScope = {}) {
 /**
  * Fetch a single source by id.
  */
-export function getSource(id: number, opts: { db?: LearningHubDB } = {}): SourceRow | null {
+/**
+ * The workspace a source row belongs to, by id, and nothing else.
+ *
+ * The door needs to know which workspace a row is in before it can name a workspace to the scoped
+ * reads: `getSource` takes the workspace as a required argument, so it cannot answer "which one is
+ * this". This returns the id's workspace and never its content, and it is the one read here that is
+ * not scoped - it exists so that every other read can be.
+ */
+export function sourceWorkspaceOf(id: number, opts: { db?: LearningHubDB } = {}): string | null {
   const db = opts.db ?? getDb()
-  const [row] = db.select().from(sources).where(eq(sources.id, id)).limit(1).all()
+  const row = db
+    .select({ workspaceId: sources.workspaceId })
+    .from(sources)
+    .where(eq(sources.id, id))
+    .limit(1)
+    .get()
+  return row?.workspaceId ?? null
+}
+
+export function getSource(id: number, opts: SourceWorkspaceOptions): SourceRow | null {
+  const db = opts.db ?? getDb()
+  const [row] = db
+    .select()
+    .from(sources)
+    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .limit(1)
+    .all()
   return row ?? null
 }
 
@@ -186,13 +231,10 @@ export function getSource(id: number, opts: { db?: LearningHubDB } = {}): Source
  */
 export function getSourceDetail(
   id: number,
-  opts: {
-    fragmentLength?: number
-    db?: LearningHubDB
-  } = {},
+  opts: SourceWorkspaceOptions & { fragmentLength?: number },
 ): SourceDetail | null {
   const db = opts.db ?? getDb()
-  const source = getSource(id, { db })
+  const source = getSource(id, opts)
   if (!source) return null
 
   const rows = db.select().from(highlights).where(eq(highlights.sourceId, id)).all()
@@ -245,10 +287,10 @@ export function createSource(
 export function updateSource(
   id: number,
   patch: PatchSourceInput,
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: SourceWorkspaceOptions & { now?: Date },
 ): SourceRow | null {
   const db = opts.db ?? getDb()
-  const source = getSource(id, { db })
+  const source = getSource(id, opts)
   if (!source) return null
 
   const now = (opts.now ?? new Date()).toISOString()
@@ -298,7 +340,12 @@ export function updateSource(
   }
 
   const commitKeyChange = pendingKeyChangeTombstone('sources', id, db.$client)
-  const [updated] = db.update(sources).set(values).where(eq(sources.id, id)).returning().all()
+  const [updated] = db
+    .update(sources)
+    .set(values)
+    .where(and(eq(sources.id, id), eq(sources.workspaceId, opts.workspaceId)))
+    .returning()
+    .all()
   if (updated) commitKeyChange()
   return updated ?? null
 }
@@ -308,7 +355,7 @@ export function updateSource(
  * with their card links, SQ3R sessions, book chapters and pages) go to the source trash for 30 days
  * (`restoreSource`), and the permanent sync tombstone is recorded. Returns false for an unknown id.
  */
-export function deleteSource(id: number, opts: { now?: Date; db?: LearningHubDB } = {}): boolean {
+export function deleteSource(id: number, opts: SourceWorkspaceOptions & { now?: Date }): boolean {
   return trashSource(id, opts) !== null
 }
 
@@ -333,14 +380,18 @@ export function listHighlights(
  * Passive read: strength/lastReviewedAt are NOT touched (Rule: no hidden mutations).
  */
 export function resurfaceHighlightsQuery(
-  opts: {
-    limit?: number
-    now?: Date
-    db?: LearningHubDB
-  } = {},
+  opts: SourceWorkspaceOptions & { limit?: number; now?: Date },
 ): ResurfacedHighlight[] {
   const db = opts.db ?? getDb()
-  const rows = db.select().from(highlights).all()
+  // A highlight has no workspace column of its own, so the join to its source is what keeps two
+  // workspaces apart: here, and in the title lookup below.
+  const rows = db
+    .select({ highlight: highlights })
+    .from(highlights)
+    .innerJoin(sources, eq(sources.id, highlights.sourceId))
+    .where(eq(sources.workspaceId, opts.workspaceId))
+    .all()
+    .map((row) => row.highlight)
   const limit = opts.limit ?? 10
   const now = opts.now ?? new Date()
 
@@ -349,7 +400,7 @@ export function resurfaceHighlightsQuery(
     const [src] = db
       .select({ title: sources.title })
       .from(sources)
-      .where(eq(sources.id, h.sourceId))
+      .where(and(eq(sources.id, h.sourceId), eq(sources.workspaceId, opts.workspaceId)))
       .limit(1)
       .all()
     return {
@@ -473,12 +524,19 @@ export function triageHighlight(
  */
 export function createManualHighlight(
   input: { sourceId: number; text: string; note?: string | null; cardId?: number | null },
-  opts: { db?: LearningHubDB } = {},
+  opts: SourceWorkspaceOptions,
 ): HighlightRow | null {
   const db = opts.db ?? getDb()
   const text = input.text.trim()
   if (!text) return null
-  const [source] = db.select().from(sources).where(eq(sources.id, input.sourceId)).limit(1).all()
+  // The source is checked in the caller's workspace: a highlight is a write against it, and a
+  // foreign source must be as absent here as it is on a read.
+  const [source] = db
+    .select()
+    .from(sources)
+    .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+    .limit(1)
+    .all()
   if (!source) return null
   if (input.cardId != null && !cardExists(db, input.cardId)) return null
   const [row] = db
@@ -756,10 +814,10 @@ export function purgeHighlightTrash(opts: { now?: Date; db?: LearningHubDB } = {
  */
 export function getOrCreateSq3rSession(
   sourceId: number,
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: SourceWorkspaceOptions & { now?: Date },
 ): Sq3rSessionRow | null {
   const db = opts.db ?? getDb()
-  const source = getSource(sourceId, { db })
+  const source = getSource(sourceId, opts)
   if (!source) return null
 
   const [existing] = db
@@ -796,10 +854,10 @@ export function getOrCreateSq3rSession(
 export function upsertSq3rSession(
   sourceId: number,
   input: UpsertSq3rSessionInput,
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: SourceWorkspaceOptions & { now?: Date },
 ): Sq3rSessionRow | null {
   const db = opts.db ?? getDb()
-  const source = getSource(sourceId, { db })
+  const source = getSource(sourceId, opts)
   if (!source) return null
 
   const now = (opts.now ?? new Date()).toISOString()
@@ -850,10 +908,14 @@ export function convertSq3rToCards(
     deckId?: number
     now?: Date
   },
-  opts: { db?: LearningHubDB } = {},
+  opts: SourceWorkspaceOptions,
 ): ConvertSq3rCardsResult {
   return withTransaction((tx) => {
-    const source = tx.select().from(sources).where(eq(sources.id, input.sourceId)).get()
+    const source = tx
+      .select()
+      .from(sources)
+      .where(and(eq(sources.id, input.sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .get()
     if (!source) return { success: false, error: 'source_not_found' }
 
     const session = tx
@@ -884,6 +946,7 @@ export function convertSq3rToCards(
             name: deckName,
             description: `SQ3R active-reading questions from "${source.title}"`,
             emoji: '📖',
+            workspaceId: opts.workspaceId,
           })
           .returning()
           .all()
@@ -908,6 +971,7 @@ export function convertSq3rToCards(
           },
           tags: ['sq3r'],
           source: `sq3r:${source.id}`,
+          workspaceId: opts.workspaceId,
           due: now,
           createdAt: now,
         })

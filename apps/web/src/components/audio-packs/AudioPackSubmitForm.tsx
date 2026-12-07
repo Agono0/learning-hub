@@ -9,6 +9,7 @@
  * them would be inventing numbers. The field rules below are the ones `validatePackManifest` and
  * the submit route already enforce; nothing is invented here.
  */
+import type { Translator } from '@learning-hub/core/i18n/index'
 import { useState } from 'react'
 
 export interface PackSubmissionBody {
@@ -36,8 +37,9 @@ export function AudioPackSubmitForm({
   busy,
   onSubmit,
 }: {
-  /** The form only looks keys up; it passes no params. */
-  t: (key: string) => string
+  /** The form looks keys up, and passes `n` on the two sentences that carry it. */
+  t: (key: string, params?: Record<string, string | number>) => string
+
   busy: boolean
   onSubmit: (body: PackSubmissionBody) => void
 }) {
@@ -64,12 +66,12 @@ export function AudioPackSubmitForm({
     if (!KEBAB.test(id)) next.id = t('audioPacks.form.errKebab')
     if (name.trim() === '') next.name = t('audioPacks.form.errRequired')
     if (!Number.isInteger(Number(version)) || Number(version) < 1)
-      next.version = t('audioPacks.form.errVersion')
+      next.version = t('audioPacks.form.errVersion', { n: 1 })
     files.forEach((file, i) => {
       if (file.path.trim() === '' || file.path.includes('..'))
         next[`file.${i}.path`] = t('audioPacks.form.errPath')
       if (!(Number(file.bytes) > 0)) next[`file.${i}.bytes`] = t('audioPacks.form.errBytes')
-      if (!SHA256.test(file.sha256)) next[`file.${i}.sha256`] = t('audioPacks.form.errSha')
+      if (!SHA256.test(file.sha256)) next[`file.${i}.sha256`] = t('audioPacks.form.errSha', { n: 64 })
     })
     if (license.trim() === '') next.license = t('audioPacks.form.errRequired')
     let parsed: Record<string, unknown> | null = null

@@ -26,8 +26,18 @@ name: PR checks
 #                    changed and their verdicts.
 #
 # It does not run check:members: 56 steps is half an hour, and a PR should learn what it broke in a
-# couple of minutes. The full list stays main-only.
+# couple of minutes. That list still runs for a code-changing pull request, from ci.yml's static job,
+# where scripts/static-check-verdict.mjs fails only a red the change added. "This file does not run
+# it" and "it does not run on pull requests" are different statements, and this comment made the
+# second one until 2026-12-06.
 
+#
+# The small JavaScript programs the steps below need live in scripts/pr-checks/*.cjs and are
+# called by path. They used to be `node -e '...'` strings inside the shell blocks, where one
+# apostrophe added to a comment closed the quote and handed the rest of the program to bash,
+# failing the step with `syntax error near unexpected token` and nothing about what broke
+# (#3780). A file never passes through bash quoting, and a failing step names the file.
+#
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -94,14 +104,7 @@ jobs:
           set -euo pipefail
           cd /tmp/base
           node scripts/check-route-bytes.mjs --json > /tmp/base-route-bytes.json
-          node -e '
-            const d = require("/tmp/base-route-bytes.json")
-            if (!d.rows || d.rows.length === 0) {
-              console.error("base route-bytes run produced no rows; refusing to compare against it")
-              process.exit(1)
-            }
-            console.log(`base routes: ${d.rows.length} (esbuild ${d.esbuild})`)
-          '
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-base-guard.cjs"
 
       - name: Plural forms at the merge base
         run: |
@@ -109,93 +112,19 @@ jobs:
           cd /tmp/base
           ./node_modules/.bin/tsx scripts/check-plural-forms.mjs --update
           test -s scripts/plural-baseline.json
-          node -e '
-            const b = require("/tmp/base/scripts/plural-baseline.json")
-            console.log(`base plural findings: ${Object.keys(b).length}`)
-          '
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/plural-base-count.cjs"
 
       # The head run's baseline is the merge base's measurement, written for this run only. The
       # script's own tolerance decides, per route, so nothing here reimplements its rules.
       - name: Route bytes on this branch, against the merge base
         run: |
           set -euo pipefail
-          node -e '
-            const fs = require("fs")
-            const base = JSON.parse(fs.readFileSync("/tmp/base-route-bytes.json", "utf8"))
-            const routes = Object.fromEntries(base.rows.map((r) => [r.route, r.bytes]))
-            // keep the stated debt of the head: its accepted map stays, the routes come from the base
-            const accepted = JSON.parse(fs.readFileSync("scripts/route-bytes-baseline.json", "utf8")).accepted ?? {}
-            // An accepted route whose merge-base measurement is already over its accepted bytes is
-            // debt this branch inherited, not debt it added. Left in this run-only baseline it is
-            // compared against the accepted number instead of the base, so it fails on every pull
-            // request whatever the branch did: at dce6669d2 /courses/course/progress and
-            // /settings/updates are both over, with the merge base measured twice and nothing
-            // changed in between.
-            const pct = Number(process.env.ROUTE_BYTES_TOLERANCE_PCT ?? 2)
-            const inherited = Object.keys(accepted).filter(
-              (route) => (routes[route] ?? 0) > accepted[route].bytes * (1 + pct / 100),
-            )
-            const live = Object.fromEntries(
-              Object.entries(accepted).filter(([route]) => !inherited.includes(route)),
-            )
-            fs.writeFileSync(
-              "scripts/route-bytes-baseline.json",
-              JSON.stringify(
-                {
-                  generatedAt: new Date().toISOString(),
-                  note: "the merge base measurement, written by pr-checks.yml for this run only",
-                  esbuild: base.esbuild,
-                  routes,
-                  accepted: live,
-                },
-                null,
-                2,
-              ) + "\n",
-            )
-            console.log(`baseline for this run: ${Object.keys(routes).length} routes from the merge base`)
-            for (const route of inherited) {
-              console.log(
-                `already over its accepted bytes at the merge base, so it is measured against the base: ${route}`,
-              )
-            }
-          '
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-baseline.cjs"
           set +e
           node scripts/check-route-bytes.mjs --strict --json > /tmp/head-route-bytes.json
           echo $? > /tmp/route-bytes.exit
           set -e
-          node -e '
-            const fs = require("fs")
-            const base = JSON.parse(fs.readFileSync("/tmp/base-route-bytes.json", "utf8"))
-            const head = JSON.parse(fs.readFileSync("/tmp/head-route-bytes.json", "utf8"))
-            if (!head.rows || head.rows.length === 0) {
-              console.error("head route-bytes run produced no rows; the numbers below mean nothing")
-              process.exit(1)
-            }
-            const added = head.failures ?? []
-            const lines = [
-              "### Route bytes (esbuild static eager-reach, an upper bound, not a browser measurement)",
-              "",
-              `- merge base: ${base.rows.length} routes measured`,
-              `- this branch: ${head.rows.length} routes measured`,
-              `- added by this PR: ${added.length}`,
-            ]
-            if (added.length) {
-              lines.push("", "| route | change |", "| --- | --- |")
-              for (const f of added.slice(0, 25)) {
-                const detail =
-                  f.kind === "grew"
-                    ? `grew ${Math.round(f.growth / 1024)} KB (${Math.round(f.was / 1024)} KB -> ${Math.round(f.bytes / 1024)} KB)`
-                    : f.kind === "new-route-over-budget"
-                      ? `new route at ${Math.round(f.bytes / 1024)} KB (over ${Math.round(f.limit / 1024)} KB)`
-                      : f.kind === "accepted-route-grew"
-                        ? `over its accepted bytes: ${Math.round(f.bytes / 1024)} KB now, ${Math.round(f.was / 1024)} KB accepted (+${Math.round(f.growth / 1024)} KB)`
-                        : `${f.kind}`
-                lines.push(`| \`${f.route}\` | ${detail} |`)
-              }
-            }
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n")
-            console.log(lines.join("\n"))
-          '
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/route-bytes-summary.cjs"
 
       - name: Plural forms on this branch, against the merge base
         run: |
@@ -205,21 +134,7 @@ jobs:
           ./node_modules/.bin/tsx scripts/check-plural-forms.mjs > /tmp/plural.out 2>&1
           echo $? > /tmp/plural.exit
           set -e
-          node -e '
-            const fs = require("fs")
-            const base = Object.keys(JSON.parse(fs.readFileSync("/tmp/base/scripts/plural-baseline.json", "utf8")))
-            const out = fs.readFileSync("/tmp/plural.out", "utf8")
-            const found = out.split("\n").filter((l) => l.startsWith("plural: ") && !l.includes("baseline entry")).length
-            const lines = [
-              "### Arabic plural forms",
-              "",
-              `- merge base: ${base.length} findings baselined`,
-              `- added by this PR: ${fs.readFileSync("/tmp/plural.exit", "utf8").trim() === "0" ? 0 : found}`,
-            ]
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n")
-            console.log(out)
-            console.log(lines.join("\n"))
-          '
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/plural-summary.cjs"
 
       - name: Render manifest for the pages this PR changed
         run: |
@@ -231,12 +146,35 @@ jobs:
           cat /tmp/render.out
           { echo "### Render manifest"; echo ""; sed 's/^/    /' /tmp/render.out; } >> "$GITHUB_STEP_SUMMARY"
 
+      # The identity that reaches main is the squash author GitHub writes, so until this step nothing
+      # read what the branch itself carried (#3082). The hooks are advisory: they do not fire in CI,
+      # from a worktree, or where husky was never installed, and a rule that runs only where a person
+      # happens to have husky is not coverage.
+      #
+      # The range starts at the merge base, so it is this branch's own commits and nothing that was
+      # already on main. It is not origin/main..HEAD: on a pull_request event HEAD is GitHub's merge
+      # commit, which would be refused on every pull request. And --no-merge-check is deliberate:
+      # main is squash-only, so a branch's merge commit cannot reach main, while refusing it here
+      # failed 85 of the 100 newest open branches for merging main in (measured 2026-12-06 04:20 EET
+      # at origin/main 2255fdba; 94 of those 100 are drafts).
+      - name: Commit identity in this pull request's range
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-commit-identity.mjs --range "$BASE..$PR_HEAD" --no-merge-check > /tmp/identity.out 2>&1
+          echo $? > /tmp/identity.exit
+          set -e
+          cat /tmp/identity.out
+          { echo "### Commit identity"; echo ""; sed 's/^/    /' /tmp/identity.out; } >> "$GITHUB_STEP_SUMMARY"
+
       # Every check runs even when an earlier one fails, so one push shows everything it broke.
       - name: Verdict
         run: |
           set -euo pipefail
           fail=0
-          for name in route-bytes plural render; do
+          for name in route-bytes plural render identity; do
             code=$(cat "/tmp/$name.exit")
             echo "== $name: exit $code"
             if [ "$code" != "0" ]; then fail=1; fi

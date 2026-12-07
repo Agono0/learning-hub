@@ -4,6 +4,8 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'planner.day.coveragePace': 'Coverage pace',
+  'planner.day.target': 'Daily target',
   'planner.day.energyTitle': 'Energy fit',
   'planner.day.energyDefault': 'Default curve. It is a default, not a reading of you.',
   'planner.day.energyFitted': 'Fitted from your last {sessions} rated sessions.',
@@ -38,14 +40,13 @@ export const en: Record<string, string> = {
   'planner.day.guardStart': 'Start anyway',
   'planner.day.guardTomorrow': 'Schedule for tomorrow',
   'planner.day.guardOff': 'Turn off the guard',
-  'planner.day.guardMoved': 'Moved to tomorrow. Tonight is closed.',
-  'planner.day.guardQuiet': 'The guard stays quiet for a while.',
+  'planner.day.guardMoved': 'Moved to tomorrow at {time}. Tonight is closed. It stays there until the plan is regenerated for that range.',
+  'planner.day.guardNoRoom': 'Tomorrow has no free time that holds it, so nothing moved.',
   'planner.day.conflictBanner': '{count} blocks moved off busy time',
   'planner.day.conflictMoved': 'Moved from {from} to {to}',
   'planner.day.conflictUnresolved': '{count} blocks could not be moved',
   'planner.day.conflictDegraded':
     'The calendar could not be read. Your plan is shown without busy times.',
-  'planner.day.conflictNone': 'No clashes with your calendar.',
   'planner.day.blocksTitle': "Today's plan",
   'planner.day.blocksCount': '{count} blocks, {minutes} min planned',
   'planner.day.blocksCountOne': '{count} block, {minutes} min planned',
@@ -64,8 +65,6 @@ export const en: Record<string, string> = {
   'planner.day.windowDeferred': '{count} items moved to {date}',
   'planner.day.windowMerged': 'Two windows overlap, so they are read as one: {name}',
   'planner.day.windowNoMaterial': 'This window has no exam material yet.',
-  'planner.day.windowImport': 'Import a curriculum',
-  'planner.day.windowEnd': 'Ends after {date}',
   'planner.day.windowEditorTitle': 'Exam windows',
   'planner.day.windowEditorBody':
     'A window leans the plan toward one exam until its last day. Nothing is deleted; work that does not fit moves to the day after the window.',
@@ -82,4 +81,5 @@ export const en: Record<string, string> = {
   'planner.day.windowError.from': 'Pick the first day.',
   'planner.day.windowError.to': 'Pick the exam day.',
   'planner.day.windowError.order': 'The exam day cannot come before the first day.',
+  'planner.day.blocksDeleteLabel': 'Delete {label}',
 }

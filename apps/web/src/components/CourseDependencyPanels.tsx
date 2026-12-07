@@ -13,8 +13,9 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface DeckReachCourseView {
   courseId: string
@@ -128,7 +129,10 @@ export function TrackOrderPanel({ view, t }: { view: TrackOrderView; t: Translat
  * waits on the other. A refusal is a plain line, never an empty list pretending to be real.
  */
 export function CourseDependencyPanels({ deckId, trackId }: { deckId?: number; trackId?: number }) {
-  const t = useAppTranslator()
+  // The reader's own language, like every other panel in the app. This container used to pin 'en',
+  // so the Arabic mirror the catalogs and the tests already carry never reached the screen.
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
   const [reach, setReach] = useState<DeckReachView | null>(null)
   const [order, setOrder] = useState<TrackOrderView | null>(null)
   const [error, setError] = useState(false)

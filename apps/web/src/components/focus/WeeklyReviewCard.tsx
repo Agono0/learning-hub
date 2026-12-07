@@ -15,10 +15,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import { apiGet } from '@/lib/transport'
-import { Button, Callout, LoadFailure, Panel, Skeleton } from '@/ui'
+import { writeDeviceStorage } from '@/lib/device-storage'
+import { Button, Callout, Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
@@ -70,7 +72,7 @@ export function readWeeklyReviewState(): WeeklyReviewState {
 }
 
 function writeWeeklyReviewState(state: WeeklyReviewState): void {
-  window.localStorage.setItem(WEEKLY_REVIEW_STORAGE_KEY, JSON.stringify(state))
+  writeDeviceStorage(WEEKLY_REVIEW_STORAGE_KEY, JSON.stringify(state))
 }
 
 /** Rule 3: a skip is its own record, one per week. */
@@ -118,10 +120,18 @@ export function WeeklyReviewCard() {
     enabled: week !== null,
   })
 
+  // A 200 is not a payload: the week's rows come from `sessions.sessions`, and a body without that
+  // list (a proxy, a partial deploy, a handler answering `{}`) is a failed read, not a week with
+  // nothing in it. Reading `.sessions` off `{}` threw before the failure branch below could run.
+  const sessionsShapeFailed =
+    sessions.data !== undefined && !Array.isArray((sessions.data as { sessions?: unknown }).sessions)
+
   const weekSessions = useMemo(
     () =>
-      week === null || !sessions.data ? [] : sessionsFromRecords(sessions.data.sessions, week),
-    [week, sessions.data],
+      week === null || sessionsShapeFailed || !sessions.data
+        ? []
+        : sessionsFromRecords(sessions.data.sessions, week),
+    [week, sessions.data, sessionsShapeFailed],
   )
   const review = useMemo(
     () => (week === null || !sessions.data ? null : buildWeeklyReview(week.week, weekSessions)),
@@ -170,7 +180,7 @@ export function WeeklyReviewCard() {
     )
   }
 
-  if (sessions.isError) {
+  if (sessions.isError || sessionsShapeFailed) {
     return (
       <LoadFailure
         error={sessions.error}

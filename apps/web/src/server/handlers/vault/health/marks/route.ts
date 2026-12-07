@@ -8,9 +8,13 @@
  * session could otherwise read or write another workspace's marks.
  */
 import { z } from 'zod'
-import { acceptHealthGroup, forgetHealthGroup, listHealthMarks } from '@learning-hub/db'
+import {
+  acceptHealthGroup,
+  forgetHealthGroup,
+  listHealthMarks,
+} from '@learning-hub/db/repos/vault-health'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -22,14 +26,16 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   return Response.json({ marks: listHealthMarks(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  requireSeat(principal, body.workspaceId)
   if (body.forget) {
     return Response.json(
       forgetHealthGroup({ workspaceId: body.workspaceId, groupKey: body.groupKey }),

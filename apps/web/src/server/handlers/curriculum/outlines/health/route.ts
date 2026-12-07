@@ -7,7 +7,7 @@
  *
  * Identity comes from the session through requirePrincipal; nothing here reads a learner id.
  */
-import { getCourseOverview, listCourses } from '@learning-hub/db'
+import { getCourseOverview, listCourses } from '@learning-hub/db/repos/learning'
 import { buildCourseOutline, summariseOutlineHealth } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -15,7 +15,7 @@ import { requirePrincipal } from '@/lib/auth'
 const MAX_COURSES = 100
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const courses = listCourses(principal.actorId).slice(0, MAX_COURSES)
   const inputs = []
   for (const course of courses) {

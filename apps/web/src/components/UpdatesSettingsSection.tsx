@@ -39,7 +39,7 @@ import {
 import { UpdateChangelog } from '@/components/UpdateChangelog'
 import { Badge, Button, Callout, SelectField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 /** Channel options in stable SP-parity order (most volatile first). */
 const CHANNEL_OPTIONS: UpdateChannel[] = ['nightly', 'beta', 'stable']
@@ -176,7 +176,7 @@ export function UpdatesSettingsSection(): React.ReactElement {
         >
           {INTERVAL_OPTIONS.map((value) => (
             <option key={value} value={value}>
-              {t(`updates.interval.${value}`)}
+              {t(`updates.interval.${value}`, { hours: value, days: value / 24 })}
             </option>
           ))}
         </SelectField>

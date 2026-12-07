@@ -39,12 +39,10 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import {
-  LanSessionServer,
-  SessionAdmission,
-  negotiateProtocol,
-  peerLabel,
-} from '@learning-hub/core'
+import { LanSessionServer } from '@learning-hub/core/local-sync/lan-server'
+import { SessionAdmission } from '@learning-hub/core/local-sync/session-admission'
+import { negotiateProtocol } from '@learning-hub/core/local-sync/protocol-version'
+import { peerLabel } from '@learning-hub/core/local-sync/trust'
 import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
 import { SyncHealthMetrics } from '@learning-hub/core/local-sync/metrics'
 import {
@@ -52,13 +50,11 @@ import {
   outcomeForSuccess,
   type SyncOutcome,
 } from '@learning-hub/core/local-sync/outcome'
-import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
-import {
-  backupAll,
-  createMergeBackupExecutor,
-  syncSessionsRepo,
-  trustedPeersRepo,
-} from '@learning-hub/db'
+import { type SessionSummary, type SyncSessionRecord } from '@learning-hub/core/local-sync/session'
+import { backupAll } from '@learning-hub/db/backup'
+import { createMergeBackupExecutor } from '@learning-hub/db/local-sync-merge'
+import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { createHostedLanBridge, type HostedLanBridge } from '@/server/nearby/lan-bridge-factory'
 import {
   createHostSession,
@@ -71,7 +67,7 @@ import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { recordMergedChangeSet } from '@/server/nearby/event-stream'
 import { recordSessionConflicts } from '@/server/nearby/conflict-records'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 /** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
 const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
@@ -347,7 +343,7 @@ function isLocalNetworkHost(host: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   admission.prune(now)
   syncHealth.prune(now)
@@ -364,7 +360,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A key authenticates reads within its scopes; it does not start a sync session. A session moves
+  // this install's content to a peer, so the caller has to be a person at a signed-in session.
+  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
+  if (principal.via === 'api_key')
+    throw new ApiError(
+      403,
+      'Starting a sync session is not a key action. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   admission.prune(now)

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { solveChallenge } from '@learning-hub/core/forms'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -17,6 +18,8 @@ const Req = (u: string | URL, init: RequestInit = {}) =>
   })
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-forms-abuse-')), 'forms.db')
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 const url = (p: string) => `http://localhost${p}`
 const json = (method: string, body: unknown, headers: Record<string, string> = {}) => ({
@@ -45,6 +48,9 @@ const properties = [
 ]
 
 async function publishedForm(settings: Record<string, unknown> = {}) {
+  // The create and publish check the caller's seat in the workspace, and an id with no row
+  // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+  seatWorkspace('ws-a')
   const form = await readJson(
     await H.forms.POST(
       Req(
@@ -73,11 +79,13 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
       ),
     ),
   )
-  const pub = await readJson(
-    await H.publish.POST(
-      Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: ownerActorId() })),
-    ),
+  const published = await H.publish.POST(
+    Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: ownerActorId() })),
   )
+  // A refusal here used to be silent: the fixture read `.publicId` off the refusal body and every
+  // test failed later on a 404 built from an empty id.
+  expect(published.status).toBe(200)
+  const pub = await readJson(published)
   return {
     formId: form.id as string,
     publicId: pub.publicId as string,

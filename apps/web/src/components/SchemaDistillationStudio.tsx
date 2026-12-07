@@ -265,7 +265,13 @@ export function SchemaDistillationStudio({
   }, [builderPhrase])
 
   return (
-    <div className={`flex flex-col gap-6 ${className || ''}`}>
+    // Intentional dark surface (ux-audit D1), the same call the scaffolding, socratic,
+    // adaptive-exam and memory-palace studios make: the surface is designed dark in both
+    // themes, so `dark` scopes the dark token ramp to this subtree and an opaque backdrop
+    // gives the translucent panels the ground they assume. Without it, light mode resolves
+    // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
+    // --hub-bg on --hub-bg, so the dark render is identical.
+    <div className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}>
       <MotionSurface id="studio.schema-distillation" className="flex flex-col gap-6">
         {/* Top Header Controls: Schema Selector */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
@@ -427,6 +433,14 @@ export function SchemaDistillationStudio({
 
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={node.id}
                             onClick={() => handleSelectConcept(node.id)}
                             className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
@@ -563,7 +577,7 @@ export function SchemaDistillationStudio({
                       setActiveTab('proposition_builder')
                       hapticLight()
                     }}
-                    className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                    className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Synthesize Proposition with {activeConcept.label}</span>

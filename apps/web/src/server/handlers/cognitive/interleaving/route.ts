@@ -5,11 +5,7 @@
  * POST → Compute optimal interleaved sequence for candidate items with category entropy and reflection prompts.
  */
 import { z } from 'zod'
-import {
-  computeInterleavingSchedule,
-  interleavingItemSchema,
-  interleavingScheduleOptionsSchema,
-} from '@learning-hub/core'
+import { computeInterleavingSchedule, interleavingItemSchema, interleavingScheduleOptionsSchema } from '@learning-hub/core/interleaving'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,7 +15,7 @@ const interleavingRequestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const sampleItems = [
     { id: '1', categoryId: 'calculus', difficulty: 0.8, urgency: 0.9, title: 'Derivatives' },
     { id: '2', categoryId: 'calculus', difficulty: 0.7, urgency: 0.8, title: 'Integrals' },
@@ -33,7 +29,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { items, options } = await readJson(req, interleavingRequestSchema)
   const result = computeInterleavingSchedule(items, options ?? {})
   return Response.json({ ok: true, result })

@@ -15,7 +15,7 @@
  *   network background (video/YouTube/stream - never fetched otherwise).
  */
 
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import Link from 'next/link'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -23,6 +23,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDuckController } from '@/lib/audio-duck'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Percent display for the 0.1-0.8 volume limit slider. */
 function capPercent(v: number): number {
@@ -51,7 +52,12 @@ export function AmbientSection() {
   }
 
   return (
-    <section id="settings-ambient" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-ambient"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.ambient')} />
 
       <Toggle
@@ -99,6 +105,6 @@ export function AmbientSection() {
           {t('settings.packs.manageLink')}
         </Link>
       </p>
-    </section>
+    </GlassPanel>
   )
 }

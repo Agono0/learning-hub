@@ -18,21 +18,17 @@
  */
 
 import { useMemo, useState } from 'react'
-import {
-  ACCENT_EXCLUDED,
-  ACCENT_MIN_RATIO,
-  ACCENT_PRESETS,
-  SETTINGS_REGISTRY,
-  accentPreset,
-  checkAccent,
-  normalizeAccent,
-  type SettingDef,
-} from '@learning-hub/core'
+import { ACCENT_EXCLUDED, ACCENT_MIN_RATIO, ACCENT_PRESETS, accentPreset, checkAccent, normalizeAccent } from '@learning-hub/core/settings/accent-choice'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import './settings-lane-catalogs'
 
 const SETTING_ID = 'appearance.accent'
+
+/** A contrast ratio reads to two places; the digits and the decimal mark are the reader's. */
+const RATIO_DIGITS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
 
 export function AccentPicker() {
   const locale = useStoredSetting<string>('language.locale')
@@ -63,7 +59,7 @@ export function AccentPicker() {
                 writeStoredSetting(SETTING_ID, preset.id)
                 setDraft('')
               }}
-              className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm [@media(pointer:coarse)]:min-h-11"
               style={active ? { borderColor: preset.value } : undefined}
             >
               <span
@@ -104,13 +100,13 @@ export function AccentPicker() {
             {draftCheck.value === null
               ? t('settings.appearance.accent.notColour')
               : draftCheck.passes
-                ? t('settings.appearance.accent.passes', { ratio: draftCheck.worst.toFixed(2) })
+                ? t('settings.appearance.accent.passes', { ratio: draftCheck.worst })
                 : t('settings.appearance.accent.fails', {
                     surface: t(
                       `settings.appearance.accent.surface.${draftCheck.dark <= draftCheck.light ? 'dark' : 'light'}`,
                     ),
-                    ratio: draftCheck.worst.toFixed(2),
-                    required: ACCENT_MIN_RATIO.toFixed(1),
+                    ratio: draftCheck.worst,
+                    required: ACCENT_MIN_RATIO,
                   })}
           </p>
         ) : null}
@@ -125,7 +121,7 @@ export function AccentPicker() {
               setDraft('')
             }
           }}
-          className="w-fit rounded-md border border-line px-3 py-1 text-sm disabled:opacity-50"
+          className="w-fit rounded-md border border-line px-3 py-1 text-sm [@media(pointer:coarse)]:min-h-11 disabled:opacity-50"
         >
           {t('settings.appearance.accent.use')}
         </button>
@@ -133,7 +129,9 @@ export function AccentPicker() {
 
       {ACCENT_EXCLUDED.length > 0 ? (
         <p className="mt-3 text-xs text-tertiary" data-testid="accent-excluded">
-          {ACCENT_EXCLUDED.map((e) => `${e.id} ${e.worst.toFixed(2)}:1`).join(', ')}
+          {ACCENT_EXCLUDED.map(
+            (e) => `${e.id} ${formatAppNumber(e.worst, RATIO_DIGITS)}:1`,
+          ).join(', ')}
         </p>
       ) : null}
     </fieldset>

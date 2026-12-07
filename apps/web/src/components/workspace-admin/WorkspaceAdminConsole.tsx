@@ -17,8 +17,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
+import { consolePanelVisible } from '@learning-hub/core/workspace/capabilities'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useViewerPowers } from '@/lib/console-workspace'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
 import { MembersPanel } from './MembersPanel'
@@ -60,7 +62,12 @@ export function WorkspaceAdminConsole() {
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
+  const [workspacesAttempt, setWorkspacesAttempt] = useState(0)
   const [workspaceId, setWorkspaceId] = useState('')
+  // The member list is `members.read` on this workspace; a seat without it is not shown a list its
+  // own route would refuse. Same table, same answer as the nav entry for /workspace-members.
+  const held = useViewerPowers(workspaceId || null)
+  const canReadMembers = held === null ? null : held.includes('members.read')
   const [renaming, setRenaming] = useState(false)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
   const [identityFailed, setIdentityFailed] = useState(false)
@@ -68,9 +75,57 @@ export function WorkspaceAdminConsole() {
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
   const [tab, setTab] = useState<AdminTabKey>('members')
+  // WIC-001 rule 2: the rename is a field on this page, not a browser prompt. A prompt carried
+  // the browser's own words, could not show the refusal beside the field, and could be suppressed
+  // so the control did nothing.
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [renameValue, setRenameValue] = useState('')
+
+  const submitRename = useCallback(
+    async (target: WorkspaceRow) => {
+      const name = renameValue.trim()
+      if (!name || name === target.name) {
+        setRenameOpen(false)
+        return
+      }
+      setRenaming(true)
+      setIdentityNotice(null)
+      setIdentityFailed(false)
+      try {
+        const body = await apiSend<{ workspace?: { name: string; slug: string } }>(
+          `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(target.id)}`,
+          'PATCH',
+          { name },
+        )
+        const renamed = body.workspace?.name ?? name
+        setWorkspaces((list) =>
+          list ? list.map((w) => (w.id === target.id ? { ...w, name: renamed } : w)) : list,
+        )
+        setIdentityFailed(false)
+        setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
+        setRenameOpen(false)
+      } catch (error) {
+        // A refusal is not a failure. Only a 403 is about the permission, and that line sits next
+        // to the control; a 500, a timeout or an offline browser says the change did not go through
+        // and says nothing about what this person may do.
+        setIdentityFailed(true)
+        setIdentityNotice(
+          error instanceof HubApiError && error.status === 403
+            ? t('l7.admin.identity.refused')
+            : writeFailureText(error, 'failure.what.newName'),
+        )
+      } finally {
+        setRenaming(false)
+      }
+    },
+    [renameValue, t],
+  )
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void workspacesAttempt
     let alive = true
+    setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
       .then((body) => {
         if (!alive) return
@@ -78,14 +133,16 @@ export function WorkspaceAdminConsole() {
         setWorkspaces(list)
         setWorkspaceId((cur) => (cur && list.some((w) => w.id === cur) ? cur : (list[0]?.id ?? '')))
       })
-      .catch(() => alive && (setWorkspacesFailed(true), setWorkspaces([])))
+      // A failed read is not an empty list: leave `workspaces` null so the failure branch,
+      // not the no-workspace state, answers.
+      .catch(() => alive && setWorkspacesFailed(true))
     return () => {
       alive = false
     }
-  }, [])
+  }, [workspacesAttempt])
 
   const loadMembers = useCallback(async () => {
-    if (!workspaceId) return
+    if (!workspaceId || canReadMembers !== true) return
     setMembersFailed(false)
     try {
       const body = await apiGet<MembersResponse>('/api/admin/members', {
@@ -99,7 +156,7 @@ export function WorkspaceAdminConsole() {
       setMembers([])
       setSelfMemberId(null)
     }
-  }, [workspaceId])
+  }, [workspaceId, canReadMembers])
 
   useEffect(() => {
     setMembers(null)
@@ -112,10 +169,24 @@ export function WorkspaceAdminConsole() {
     [members, selfMemberId],
   )
 
+  // A panel is drawn only for a seat that holds the capability its own route asks for (#4439):
+  // the route refuses the panel's read and every action on it, so drawing it would hand the
+  // viewer a screen of controls that cannot work. The map is in core beside the nav's, so the
+  // console and the navigation answer from one table.
   const tabs = useMemo(
-    () => ADMIN_TABS.map((entry) => ({ key: entry.key, label: t(entry.labelKey) })),
-    [t],
+    () =>
+      ADMIN_TABS.filter((entry) => consolePanelVisible(held, entry.key)).map((entry) => ({
+        key: entry.key,
+        label: t(entry.labelKey),
+      })),
+    [held, t],
   )
+  // The tab whose panel renders: the one the reader asked for when this seat may open it, else the
+  // first it may open. This is derived, not state, so a powers answer that arrives after the first
+  // paint moves the selection instead of leaving it on a panel that is no longer offered.
+  const activeTab: AdminTabKey | null = tabs.some((entry) => entry.key === tab)
+    ? tab
+    : (tabs[0]?.key ?? null)
 
   if (workspaces === null) {
     return (
@@ -126,7 +197,19 @@ export function WorkspaceAdminConsole() {
           icon={<Building2 className="h-5 w-5" />}
         />
         {workspacesFailed ? (
-          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <div className="space-y-2" data-testid="workspace-admin-workspaces-failed">
+            <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setWorkspaces(null)
+                setWorkspacesAttempt((n) => n + 1)
+              }}
+            >
+              {t('l7.admin.common.retry')}
+            </Button>
+          </div>
         ) : (
           <Skeleton className="h-48 w-full" />
         )}
@@ -198,45 +281,50 @@ export function WorkspaceAdminConsole() {
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="ghost"
+          data-testid="admin-rename-open"
           disabled={!workspace || renaming}
           onClick={() => {
             if (!workspace) return
-            const name = window.prompt(t('l7.admin.identity.name.label'), workspace.name)
-            if (!name || name === workspace.name) return
-            setRenaming(true)
+            setRenameValue(workspace.name)
             setIdentityNotice(null)
             setIdentityFailed(false)
-            void apiSend<{ workspace?: { name: string; slug: string } }>(
-              `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
-              'PATCH',
-              { name },
-            )
-              .then((body) => {
-                const renamed = body.workspace?.name ?? name
-                setWorkspaces((list) =>
-                  list
-                    ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
-                    : list,
-                )
-                setIdentityFailed(false)
-                setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
-              })
-              .catch((error: unknown) => {
-                // A refusal is not a failure. Only a 403 is about the permission, and that line
-                // sits next to the control; a 500, a timeout or an offline browser says the change
-                // did not go through and says nothing about what this person may do.
-                setIdentityFailed(true)
-                setIdentityNotice(
-                  error instanceof HubApiError && error.status === 403
-                    ? t('l7.admin.identity.refused')
-                    : writeFailureText(error, 'failure.what.newName'),
-                )
-              })
-              .finally(() => setRenaming(false))
+            setRenameOpen(true)
           }}
         >
           {t('l7.admin.identity.rename')}
         </Button>
+        {renameOpen && workspace ? (
+          <form
+            data-testid="admin-rename"
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void submitRename(workspace)
+            }}
+          >
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-tertiary">{t('l7.admin.identity.name.label')}</span>
+              <input
+                className="rounded border px-2 py-1"
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+                disabled={renaming}
+              />
+            </label>
+            <Button variant="secondary" size="sm" type="submit" disabled={renaming}>
+              {t('l7.admin.identity.rename.save')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              disabled={renaming}
+              onClick={() => setRenameOpen(false)}
+            >
+              {t('l7.admin.identity.rename.cancel')}
+            </Button>
+          </form>
+        ) : null}
         {identityNotice && (
           <span
             role={identityFailed ? 'alert' : undefined}
@@ -247,32 +335,48 @@ export function WorkspaceAdminConsole() {
         )}
       </div>
 
-      {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
+      {membersFailed ? (
+        <div className="space-y-2" data-testid="workspace-admin-members-failed">
+          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setMembers(null)
+              void loadMembers()
+            }}
+          >
+            {t('l7.admin.common.retry')}
+          </Button>
+        </div>
+      ) : null}
 
       {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
       {members === null ? null : <ActivityNote members={members} />}
 
-      <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
-
-      {shared === null ? (
-        <Skeleton className="h-64 w-full" />
-      ) : tab === 'members' ? (
-        <MembersPanel {...shared} />
-      ) : tab === 'ownership' ? (
-        <OwnershipPanel {...shared} />
-      ) : tab === 'domain' ? (
-        <DomainPanel {...shared} />
-      ) : tab === 'plan' ? (
-        <PlanLimitsPanel {...shared} />
-      ) : tab === 'policy' ? (
-        <PolicyPanel {...shared} />
-      ) : tab === 'announcements' ? (
-        <AnnouncementsPanel {...shared} />
-      ) : tab === 'handover' ? (
-        <HandoverPanel {...shared} />
-      ) : (
-        <DangerZonePanel {...shared} />
+      {activeTab === null ? null : (
+        <Tabs items={tabs} value={activeTab} onChange={setTab} label={t('l7.admin.page.tabs')} />
       )}
+
+      {activeTab === null || membersFailed ? null : shared === null ? (
+        <Skeleton className="h-64 w-full" />
+      ) : activeTab === 'members' ? (
+        <MembersPanel {...shared} />
+      ) : activeTab === 'ownership' ? (
+        <OwnershipPanel {...shared} />
+      ) : activeTab === 'domain' ? (
+        <DomainPanel {...shared} />
+      ) : activeTab === 'plan' ? (
+        <PlanLimitsPanel {...shared} />
+      ) : activeTab === 'policy' ? (
+        <PolicyPanel {...shared} />
+      ) : activeTab === 'announcements' ? (
+        <AnnouncementsPanel {...shared} />
+      ) : activeTab === 'handover' ? (
+        <HandoverPanel {...shared} />
+      ) : activeTab === 'danger' ? (
+        <DangerZonePanel {...shared} />
+      ) : null}
     </div>
   )
 }

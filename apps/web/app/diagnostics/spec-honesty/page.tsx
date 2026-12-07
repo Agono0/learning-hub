@@ -39,14 +39,41 @@ interface SpecHonesty {
   unpinned: Array<{ path: string }>
 }
 
+/** A body the server did not describe is not a measurement: the report reads `commit`, `counts`
+ * and three lists on every row, so an unshaped one shows the same "unmeasured" callout a failed
+ * read shows instead of throwing. */
+function isSpecHonesty(value: SpecHonesty | undefined): value is SpecHonesty {
+  return Boolean(
+    value &&
+      typeof value.commit === 'string' &&
+      value.counts &&
+      Array.isArray(value.dangling) &&
+      Array.isArray(value.duplicates) &&
+      Array.isArray(value.unpinned),
+  )
+}
+
 const GITHUB = 'https://github.com/Agono0/learning-hub/blob'
 
-/** A citation is a place someone can go to, so every row is a link rather than a label. */
-function CitationLink({ path, line, id }: { path: string; line: number; id: string }) {
+/**
+ * A citation is a place someone can go to, so every row is a link rather than a label. The link
+ * names the commit the check measured, so a line number still points at the line it was taken from.
+ */
+function CitationLink({
+  path,
+  line,
+  id,
+  commit,
+}: {
+  path: string
+  line: number
+  id: string
+  commit: string
+}) {
   return (
     <a
       className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={`${GITHUB}/docs/product-spec/${path}#L${line}`}
+      href={`${GITHUB}/${commit}/docs/product-spec/${path}#L${line}`}
       rel="noreferrer"
       target="_blank"
     >
@@ -78,9 +105,11 @@ export default function SpecHonestyPage() {
 
       {isLoading && <Skeleton className="h-40 w-full" />}
 
-      {isError && <Callout tone="warning">{t('diagnostics.spec.unmeasured')}</Callout>}
+      {(isError || (data !== undefined && !isSpecHonesty(data))) && (
+        <Callout tone="warning">{t('diagnostics.spec.unmeasured')}</Callout>
+      )}
 
-      {data && (
+      {isSpecHonesty(data) && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone="neutral">
@@ -142,7 +171,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.dangling.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} />
+                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
                       </li>
                     ))}
                   </ul>
@@ -173,7 +202,7 @@ export default function SpecHonestyPage() {
                   <ul className="rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.duplicates.map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} />
+                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
                       </li>
                     ))}
                   </ul>

@@ -4,6 +4,10 @@
  * pattern; composition lives in ./index.ts.
  */
 import { asc, eq } from 'drizzle-orm'
+import {
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
@@ -22,8 +26,6 @@ import {
   createGenerationLadder,
   evaluateGenerationTrial,
   evaluateFeynmanExplanation,
-  evaluateHypercorrection,
-  evaluateMetacognitiveProfile,
   generationTierEnum,
   generationTrialInputSchema,
   feynmanEvaluationInputSchema,
@@ -32,27 +34,15 @@ import {
   auditInterleaving,
   auditSpacing,
   SELF_REPORT_PROMPTS,
-  prioritizeRelearningQueue,
   sessionTelemetrySchema,
   sleepProfileSchema,
   toConsolidationCandidates,
   fragilityScore,
-  judgmentOfLearningFromRevlogRows,
   buildPretestQuestion,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
   CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
   evaluateComprehensiveCognitiveLoad,
   evaluateFlowState,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards,
   analyzeDualCoding,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-  judgmentOfLearningSchema,
   pretestRelatedness,
   selectPretestCandidates,
   propagateGktBelief,
@@ -62,6 +52,28 @@ import {
   type GktNode,
 } from '@learning-hub/core'
 import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveProfile,
+  prioritizeRelearningQueue,
+  judgmentOfLearningFromRevlogRows,
+} from '@learning-hub/core/metacognition'
+import {
+  CALIBRATED_FLEXIBILITY_SUITES,
+  evaluateCognitiveFlexibility,
+  exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
+  CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
+  CALIBRATED_EQUILIBRIUM_SUITES,
+  evaluateReflectiveEquilibrium,
+  exportEquilibriumToFSRSCards,
+} from '@learning-hub/core/equilibrium'
+
+import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogyEvaluateInputSchema,
   evaluateStructureMappingAttempt,
@@ -69,6 +81,7 @@ import {
 } from '@learning-hub/core/analogy'
 import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
 const generationChallengeSchema = z.object({
   concept: z.string().min(1),
@@ -126,7 +139,8 @@ const gktQuerySchema = z.object({
 /** GET /cognitive/flow-state quick-assessment query (parity with the web handler). */
 const flowQuerySchema = z.object({
   elapsedMinutes: z.coerce.number().min(0).default(0),
-  accuracy: z.coerce.number().min(0).max(1).default(0.85),
+  // Required, with no default: a default accuracy is a number nobody measured (see the web handler).
+  accuracy: z.coerce.number().min(0).max(1),
 })
 
 /** GET /cognitive/dual-coding query (parity with the web handler). */
@@ -198,10 +212,7 @@ async function getDifficultyAudit(
   res: ServerResponse,
   url: URL,
 ): Promise<void> {
-  const q = readQuery(
-    url,
-    z.object({ tzOffset: z.coerce.number().int().min(-720).max(840).optional() }),
-  )
+  const q = readQuery(url, z.object({ tzOffset: tzOffsetQueryValueSchema.optional() }))
   const measured = deriveMeasuredBehavior(q.tzOffset ?? 0, 7)
   sendJson(res, 200, {
     ok: true,
@@ -225,7 +236,7 @@ async function postDifficultyAudit(req: IncomingMessage, res: ServerResponse): P
     z.object({
       windowDays: z.number().int().min(1).max(28).default(7),
       minutesByTechnique: z.record(z.string(), z.number().min(0).max(10000)),
-      tzOffset: z.number().int().min(-720).max(840).optional(),
+      tzOffset: tzOffsetValueSchema.optional(),
     }),
   )
   // Measured telemetry is always recomputed server-side.
@@ -592,7 +603,9 @@ async function getTmrPlan(_req: IncomingMessage, res: ServerResponse, url: URL):
       .map((r) => ({ id: r.id, stability: r.stability, difficulty: r.difficulty, due: r.due })),
   )
     .sort((a, b) => fragilityScore(b) - fragilityScore(a))
-    .slice(q.limit ?? 12)
+    // slice(0, n) — the head of a descending sort is the most fragile n. `slice(n)` dropped them
+    // and kept the least fragile, and a night with fewer than n candidates was planned from none.
+    .slice(0, q.limit ?? 12)
 
   const plan = buildTonightPlan(profile, candidates)
   sendJson(res, 200, {
@@ -737,13 +750,8 @@ async function postGkt(req: IncomingMessage, res: ServerResponse): Promise<void>
 /** GET /cognitive/flow-state — quick assessment of the current focus block and ultradian phase. */
 async function getFlowState(_req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const { elapsedMinutes, accuracy } = readQuery(url, flowQuerySchema)
-  const evaluation = evaluateFlowState({
-    accuracy,
-    averageLatencyMs: 2500,
-    expectedLatencyMs: 2500,
-    cardsAnswered: Math.round(elapsedMinutes * 2),
-    elapsedFocusMinutes: elapsedMinutes,
-  })
+  // Only what the caller stated: no latency, no card count, nothing invented to fill the shape.
+  const evaluation = evaluateFlowState({ accuracy, elapsedFocusMinutes: elapsedMinutes })
   sendJson(res, 200, { ok: true, flow: evaluation })
 }
 

@@ -9,13 +9,15 @@
  * (FRS-004 rule 2). The answer is the reference, the time and the
  * submission token — never another response (FRM-008, FRS-009 rule 1).
  */
+import '../public-form-lane-catalogs'
 import { z } from 'zod'
+import { dispatchFormSubmission } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
 import {
   countAbuseEvent,
   getAttempt,
   markAttemptSubmitted,
-  createStoredExecutor,
-  dispatchFormSubmission,
   claimUploads,
   countSubmissions,
   findResponseByIdentity,
@@ -28,8 +30,7 @@ import {
   recordResponseIdentity,
   recordSubmission,
   updateForm,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   attemptState,
   bodyKey,
@@ -45,7 +46,9 @@ import {
 } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import type { DatabaseProperty } from '@learning-hub/core/databases/types'
-import { readJson, withRoute } from '@/lib/api'
+import { readJson, withRoute, ApiError } from '@/lib/api'
+import { resolvePrincipal } from '@/lib/auth'
+import { constantTimeEqual, hmacSha256, toHex, utf8 } from '@learning-hub/core/crypto-sync'
 import {
   clientHashOf,
   notFound,
@@ -59,8 +62,6 @@ const bodySchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(200).optional(),
   /** Draft resume (FFM-004 rule 6): submitting deletes the draft. */
   draftToken: z.string().max(300).optional(),
-  /** Anonymous by default; present only on signed-in forms (FRS-006). */
-  submitterAccountId: z.string().max(200).nullable().optional(),
   /** The honeypot (FRS-005 rule 1): invisible to people, filled by bots. */
   _hp: z.string().max(200).optional(),
   /** A solved challenge (FRS-005 rule 4): the issued challenge and its answer. */
@@ -89,11 +90,63 @@ const bodySchema = z.object({
   partialOnly: z.string().max(100).optional(),
 })
 
+/**
+ * The single-question marker's proof (EMB-004 rule 2).
+ *
+ * A single-question embed validates only the question it asked and skips every
+ * other question's required rules, so the marker has to come from the server that
+ * rendered the question and never from a body a respondent can write. The plain
+ * post knows the question because it came from its URL, and it hands this route a
+ * body; without a signature that body is indistinguishable from a stranger's. So
+ * the plain post signs `form|question|expiry` with the server's rate secret, and
+ * `partialOnly` is honoured only when the signature covers this form, this
+ * question, and a moment that has not passed.
+ */
+const PARTIAL_PROOF_TTL_MS = 10 * 60 * 1000
+
+function partialMac(secret: string, formId: string, fieldId: string, expires: number): string {
+  return toHex(hmacSha256(utf8(secret), utf8(`${formId}|${fieldId}|${expires}`)))
+}
+
+/** The proof a plain post sends for a question it read from its own URL. */
+export function signPartialProof(
+  secret: string,
+  formId: string,
+  fieldId: string,
+  nowMs: number,
+): string {
+  const expires = nowMs + PARTIAL_PROOF_TTL_MS
+  return `${expires}.${partialMac(secret, formId, fieldId, expires)}`
+}
+
+/** True only for a proof this server signed, for this form and this question, in time. */
+export function partialProofValid(
+  secret: string,
+  formId: string,
+  fieldId: string,
+  proof: string | undefined,
+  nowMs: number,
+): boolean {
+  if (!proof) return false
+  const [rawExpires, mac] = proof.split('.')
+  const expires = Number(rawExpires)
+  if (!Number.isFinite(expires) || nowMs > expires) return false
+  return constantTimeEqual(mac ?? '', partialMac(secret, formId, fieldId, expires))
+}
+
 const today = () => new Date().toISOString().slice(0, 10)
 
 export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
   if (!form || form.state === 'draft' || form.state === 'broken') return notFound()
+  // A public route refuses an API key outright (#2816, #5971). The form's own public id is the
+  // credential here, and a key resolves to the account that minted it, so a submission carrying one
+  // would be recorded under the owner's account - an escalation on a door that needs no account at
+  // all. Refused before the body is parsed, because identity comes before a payload.
+  const keyed = resolvePrincipal(req)
+  if (keyed.ok && keyed.principal.via === 'api_key') {
+    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
+  }
   const body = await readJson(req, bodySchema)
 
   // FRS-005 rules 1 and 6: refused and counted, with a generic message that
@@ -128,16 +181,24 @@ export const POST = withRoute(async (req: Request) => {
   // "you already answered" (rule 4). A second attempt hears the fact and
   // nothing else: no copy of the old answers goes back at this door (rule 2).
   const oneResponsePer = parseOneResponseMode((form as { oneResponsePer?: string }).oneResponsePer)
-  // `account` is the strength this path can honour today: the surface carries
-  // the signed-in account. `email` needs the verification link, so an attempt
-  // without a proven identity is refused as needing one rather than accepted
-  // unrecorded.
+  // FRS-006 and the identity contract: who is answering is what the server
+  // resolved from the transport, never a field in the body. `lib/auth.ts` opens
+  // with "A handler never reads who is asking from its payload" and this route
+  // read `body.submitterAccountId`, so the account a response was recorded under,
+  // and the identity the one-response limit counted, were whatever the client
+  // typed. `resolvePrincipal` does not throw, so a public route can ask without
+  // turning an anonymous respondent away.
+  const resolved = resolvePrincipal(req)
+  const signedInAccountId = resolved.ok ? resolved.principal.actorId : null
+  // `account` is the strength this path can honour: the signed-in account.
+  // `email` needs the verification link, so an attempt without a proven identity
+  // is refused as needing one rather than accepted unrecorded.
   // The verified address of an email-mode form lives in the form's settings
   // until the verification flow stores it per attempt.
   const formSettings = form.settings as { verifiedRespondentEmail?: string | null }
   const respondentIdentity =
     oneResponsePer === 'account'
-      ? (body.submitterAccountId ?? null)
+      ? signedInAccountId
       : oneResponsePer === 'email'
         ? (formSettings.verifiedRespondentEmail ?? null)
         : null
@@ -208,6 +269,23 @@ export const POST = withRoute(async (req: Request) => {
   // cannot be widened from outside.
   let asked = fields
   if (body.partialOnly) {
+    // EMB-004 rule 2: the marker is the plain post's decision, taken from the URL
+    // the server rendered. This route honours it only with the signature that post
+    // sends, because otherwise it is a public field: send it and every required
+    // question on the form is skipped.
+    if (
+      !partialProofValid(
+        rateSecret,
+        form.id,
+        body.partialOnly,
+        req.headers.get('x-lh-partial-proof') ?? undefined,
+        now,
+      )
+    )
+      return Response.json(
+        { error: 'This question cannot be answered on its own here', code: 'partial_unproven' },
+        { status: 400 },
+      )
     const only = fields.find((field) => field.id === body.partialOnly)
     if (!only)
       return Response.json({ error: 'This question is no longer on the form' }, { status: 410 })
@@ -240,9 +318,22 @@ export const POST = withRoute(async (req: Request) => {
     submittedBy: 'person' | 'timeout'
     extensionMinutes: number
   } | null = null
+  // TMF-001 rule 2, the other half: a timed form is submitted on its own clock, so a submission
+  // that brings no attempt token is refused rather than graded outside the window it was meant to
+  // answer in. An untimed form is unaffected, because it has no window to be outside of (#3477).
+  if (form.timeLimitMinutes !== null && !body.attemptToken)
+    return Response.json(
+      { error: 'Start the timed attempt before submitting', code: 'attempt_required' },
+      { status: 409 },
+    )
   if (body.attemptToken) {
     const attempt = getAttempt(body.attemptToken)
-    if (!attempt)
+    // TMF-001 rule 2: the token belongs to the attempt it was issued for. An attempt started on
+    // another form is not this form's clock, and reading it here would stamp this form's row with
+    // a window somebody else's form granted. A token for another form is refused exactly as an
+    // unknown or spent one is - same status, same body - so the answer never says which half of
+    // the pair was wrong.
+    if (!attempt || attempt.formId !== form.id)
       return Response.json(
         { error: 'This attempt is no longer open', code: 'attempt_spent' },
         { status: 409 },
@@ -271,9 +362,10 @@ export const POST = withRoute(async (req: Request) => {
     // The marker lives on the row, because analytics reads rows, not requests.
     partial: Boolean(body.partialOnly),
     idempotencyKey: body.idempotencyKey,
-    // FRS-006 rule 3: an anonymous submission records no account id.
-    submitterAccountId:
-      settings.identity === 'signed-in' ? (body.submitterAccountId ?? null) : null,
+    // FRS-006 rule 3: an anonymous submission records no account id, and a signed-in
+    // form records the account the server resolved. The public page never sent one, so
+    // every signed-in form stored null here until now.
+    submitterAccountId: settings.identity === 'signed-in' ? signedInAccountId : null,
     startedAt: timing?.startedAt ?? null,
     submittedBy: timing?.submittedBy ?? null,
     extensionMinutes: timing?.extensionMinutes ?? null,
@@ -307,7 +399,7 @@ export const POST = withRoute(async (req: Request) => {
       identityKey(oneResponsePer, respondentIdentity),
       outcome.submission.id,
     )
-  if (body.draftToken) deleteFormDraft(body.draftToken)
+  if (body.draftToken) deleteFormDraft(body.draftToken, form.id)
   if (outcome.kind === 'created' && uploadIds.length > 0)
     claimUploads(outcome.submission.id, uploadIds)
   // Second write: a real database row via the row store (best effort, the

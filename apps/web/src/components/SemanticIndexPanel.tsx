@@ -8,10 +8,11 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Boxes, Loader2 } from 'lucide-react'
+import { formatAppNumber } from '@/lib/format'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface IndexStatus {
   ok: boolean
@@ -154,7 +155,7 @@ export function SemanticIndexPanel() {
                 {t(`semantic.kind.${k.kind}`)}{' '}
                 <span dir="ltr">
                   <bdi dir="ltr">
-                    {k.indexed}/{k.total}
+                    {formatAppNumber(k.indexed)}/{formatAppNumber(k.total)}
                   </bdi>
                 </span>
               </span>

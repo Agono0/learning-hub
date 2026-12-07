@@ -6,7 +6,6 @@
 export const en: Record<string, string> = {
   'capture.provenance.unknownApp': 'unknown app',
   'capture.privacy.notSaved': 'Not saved. That capture could not be sent and was removed.',
-  'capture.privacy.queueFull': 'The queue is full. That capture was not stored.',
   'capture.device.guestWarning': 'Items captured as a guest are removed when you sign out.',
   'capture.device.notice': 'This is a shared device.',
   'capture.device.noticeGuest': 'A guest can capture, and the items leave when the session ends.',

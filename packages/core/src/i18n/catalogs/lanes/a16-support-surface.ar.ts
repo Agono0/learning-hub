@@ -4,8 +4,11 @@ export const ar: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'ما قد يرسله هذا الجهاز عندما يتوقف التطبيق عن العمل. يُحفظ هنا ولا يُزامن.',
 
+  'settings.privacy.analyticsMode.label': 'إحصاءات الاستخدام',
+  'settings.privacy.analyticsMode.description':
+    'هل يجوز لهذا الجهاز إرسال أعداد استخدام مجهولة أثناء عمل التطبيق. الإيقاف يعني ألا يغادر هذا الجهاز أي شيء. يُحفظ هنا ولا يُزامن.',
+
   'shell.nav.settings-support': 'المساعدة والدعم',
-  'support.title': 'المساعدة والدعم',
   'support.intro':
     'افحص التطبيق بنفسك، وجمّع ملفاً للدعم، واقرأ ما سيطلبه الدعم منك وما لن يطلبه. كل ما في هذه الصفحة يعمل على هذا الجهاز.',
   'support.localOnly': 'لا يُرسل أي شيء من هذه الصفحة إلى أي مكان. تُحفظ الملفات حيث تختار.',
@@ -57,7 +60,7 @@ export const ar: Record<string, string> = {
     'إصدار التطبيق، والمنصة، ورموز الأحداث التي أدت إلى العطل، وأثر مكدّس منقّى بالطريقة نفسها التي تُنقّى بها كل مسارات الأعطال.',
   'support.crash.never':
     'لا لقطة ذاكرة، ولا تفريغ كومة، ولا تفريغ خيوط، ولا معرّف مساحة العمل، ولا حتى بصيغة تجزئة.',
-  'support.crash.cap': 'الحد 256 ك.ب، ويُقص من الوسط حتى تبقى الأحداث الأخيرة.',
+  'support.crash.cap': 'الحد {kb} ك.ب، ويُقص من الوسط حتى تبقى الأحداث الأخيرة.',
   'support.crash.preview': 'عاين تقريراً',
   'support.crash.notSent':
     'لا توجد نقطة استقبال للأعطال في هذا الإصدار، لذا يُحفظ اختيارك ولا يُرسل شيء.',
@@ -108,9 +111,24 @@ export const ar: Record<string, string> = {
   'support.script.quota': 'لا مساحة متاحة للكتابة. حرّر مساحة من إعدادات التطبيق ثم حاول مجدداً.',
   'support.script.noKeyNoCode': 'لا يمكن استعادة المحتوى دون المفتاح. لم تبقَ إلا إعادة الضبط.',
 
+  'support.checklist.locked.0': 'قل إنه ليس عطلاً.',
+  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية.',
+  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة.',
+  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ.',
+  'support.checklist.corrupt.0': 'اسأل عن استعادة أو كتابة انقطعت.',
+  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط.',
+  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق.',
+  'support.checklist.unsupported_version.1': 'لا تعد الضبط.',
+  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً.',
+  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة.',
+  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح.',
+  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين.',
+  'support.checklist.no_key_no_code.0': 'صرّح بأن المحتوى لا يمكن استعادته.',
+  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط.',
   'support.case.title': 'إذا أرسلت ملفاً',
   'support.case.intro': 'لا يصل السجل إلى الدعم إلا كملف ترفقه بقضيتك أنت.',
-  'support.case.retention': 'تحتفظ القضية به {days} يوماً ثم تحذفه.',
+  'support.case.retention':
+    'تحتفظ القضية به {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ثم تحذفه.',
   'support.case.noRemoteRead': 'لا توجد نقطة تُرجع سجل جهاز، ولا يستطيع الدعم قراءته عن بُعد.',
   'support.case.noExcerpt': 'يُحفظ الملف كاملاً. لا يُخزَّن أي مقتطف بجانبه.',
 
@@ -120,15 +138,6 @@ export const ar: Record<string, string> = {
     'تستخدم المعاينة حدثاً تجريبياً وسطر مكدّس تجريبياً، حتى ترى ما يفعله المنقّي.',
   'support.recovery.notHere':
     'هذه الشاشة لا تحذف شيئاً بنفسها: إعادة الضبط تجري في الخزنة، ولا توجد نقطة لها في هذا الإصدار بعد.',
-  'support.triage.no_action_it_is_not_a_fault': 'لا إجراء. هذا ليس عطلاً، فانتظر المحاولة التالية.',
-  'support.triage.recovery_key_then_a_second_device':
-    'مفتاح الاستعادة أولاً، ثم جهاز ثانٍ بانضمام معتمد.',
-  'support.triage.restore_or_interrupted_write_then_reset':
-    'استعد آخر نسخة سليمة، أو أعد الضبط إن لم توجد.',
-  'support.triage.update_the_app': 'حدّث التطبيق. لا تعد الضبط.',
-  'support.triage.join_or_recovery': 'انضم من جديد عبر جهاز معتمد، أو استخدم مفتاح الاستعادة.',
-  'support.triage.storage_settings': 'حرّر مساحة من إعدادات التطبيق ثم حاول مجدداً.',
-  'support.triage.unknown_code': 'لا نص لهذا الرمز بعد. أرسل الحزمة حتى يُطابق الرمز.',
   'support.bundle.unavailableReason.ceremonyRecord':
     'سجل الإعداد يُكتب على الجهاز ولا تقرأه أي نقطة',
   'support.bundle.unavailableReason.diagnosticEntries':
@@ -140,18 +149,4 @@ export const ar: Record<string, string> = {
   'support.crash.modeLabel': 'عند حدوث عطل',
   'support.crash.settingsLine':
     'الإصدار والمنصة ورموز الأحداث وأثر مكدّس منقّى؛ لا لقطة ذاكرة ولا معرّف مساحة العمل',
-  'support.checklist.locked.0': 'قل إنه ليس عطلاً',
-  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية',
-  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة',
-  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ',
-  'support.checklist.corrupt.0': 'اسأل عن نسخة استعادة أو كتابة انقطعت',
-  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط',
-  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق',
-  'support.checklist.unsupported_version.1': 'لا تعد الضبط',
-  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً',
-  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة',
-  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح',
-  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين',
-  'support.checklist.no_key_no_code.0': 'قل بوضوح إن المحتوى لا يمكن استعادته',
-  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط',
 }

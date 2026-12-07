@@ -20,8 +20,12 @@ type Kind = (typeof KINDS)[number]
 export interface CardReportSheetProps {
   channelId: string
   sourceKey: string
-  /** True when the channel's manifest says reports are not monitored. */
-  reportsMonitored: boolean
+  /**
+   * True when the channel's manifest says the publisher does not read reports. The notice is shown
+   * for that case only: an unmonitored queue presented as a promise is the status lie this spec
+   * refuses, and a monitored channel warned about as unread is the same lie the other way round.
+   */
+  reportsNotMonitored: boolean
   onClose?: () => void
   onFiled?: () => void
 }
@@ -29,7 +33,7 @@ export interface CardReportSheetProps {
 export function CardReportSheet({
   channelId,
   sourceKey,
-  reportsMonitored,
+  reportsNotMonitored,
   onClose,
   onFiled,
 }: CardReportSheetProps) {
@@ -37,7 +41,7 @@ export function CardReportSheet({
   const [kind, setKind] = useState<Kind>('typo')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<'sent' | 'rateLimited' | null>(null)
+  const [message, setMessage] = useState<'sent' | 'rateLimited' | 'failed' | null>(null)
 
   const submit = async () => {
     setBusy(true)
@@ -54,7 +58,7 @@ export function CardReportSheet({
         setMessage('sent')
         onFiled?.()
       } else {
-        setMessage(result.error?.includes('too many') ? 'rateLimited' : 'rateLimited')
+        setMessage(result.error?.includes('too many') ? 'rateLimited' : 'failed')
       }
     } finally {
       setBusy(false)
@@ -62,10 +66,10 @@ export function CardReportSheet({
   }
 
   return (
-    <Panel className="space-y-3">
+    <Panel className="space-y-3" data-testid="card-report-sheet">
       <h2 className="text-base font-medium">{t('l11b.report.title')}</h2>
       <p className="text-sm text-secondary">{t('l11b.report.purpose')}</p>
-      {!reportsMonitored && <Callout tone="warning">{t('l11b.report.notMonitored')}</Callout>}
+      {reportsNotMonitored && <Callout tone="warning">{t('l11b.report.notMonitored')}</Callout>}
 
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('l11b.report.title')}>
         {KINDS.map((option) => (
@@ -101,6 +105,9 @@ export function CardReportSheet({
       )}
       {message === 'rateLimited' && (
         <p className="text-sm text-status-warning-text">{t('l11b.report.rateLimited')}</p>
+      )}
+      {message === 'failed' && (
+        <p role="alert" className="text-sm text-danger-text">{t('l11b.report.failed')}</p>
       )}
 
       <div className="flex justify-end gap-2">

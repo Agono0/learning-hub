@@ -6,8 +6,8 @@
  * POST { deckId?, mode: 'optimize'|'set'|'reset', weights?, desiredRetention?, reschedule? }
  */
 import { z } from 'zod'
-import { fsrsWeightsSchema } from '@learning-hub/core'
-import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db'
+import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
+import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -20,7 +20,7 @@ const optimizeBodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const rawDeckId = url.searchParams.get('deckId')
   let deckId: number | undefined
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, optimizeBodySchema)
   if (body.mode === 'set' && !body.weights) {
     throw new ApiError(400, 'weights are required when mode is "set"')

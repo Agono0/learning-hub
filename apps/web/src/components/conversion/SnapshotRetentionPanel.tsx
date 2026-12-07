@@ -12,6 +12,7 @@
  * `/api/snapshots`, which reads the stored expiry; nothing is recomputed here, so the countdown and
  * the purge cannot disagree.
  */
+import { formatAppSize } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { HardDrive } from 'lucide-react'
@@ -40,8 +41,19 @@ interface SnapshotsView {
 /** Bytes as a short readable size: the screen says what is stored without a six-digit number. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return formatAppSize(bytes)
+}
+
+/** A body the server did not describe is not a retention view: the panel reads `setting` and
+ * `items` on every row, so an unshaped one reads as the failed read it is. */
+function isSnapshotsView(value: SnapshotsView | undefined): value is SnapshotsView {
+  return Boolean(
+    value &&
+      value.setting &&
+      typeof value.setting.keepSource === 'boolean' &&
+      typeof value.explainerKey === 'string' &&
+      Array.isArray(value.items),
+  )
 }
 
 export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }) {
@@ -67,7 +79,7 @@ export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }
   })
 
   if (query.isLoading) return <Skeleton className="h-20 w-full" />
-  if (query.isError || !query.data) {
+  if (query.isError || !isSnapshotsView(query.data)) {
     return (
       <Callout tone="danger" title={t.t('s6l.snapshot.deleteFailed')}>
         <Button variant="secondary" onClick={() => void query.refetch()}>

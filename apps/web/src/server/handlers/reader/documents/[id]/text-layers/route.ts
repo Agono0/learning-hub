@@ -8,12 +8,14 @@
  * POST { language } -> { status, ... }: run recognition over the pages that have no text. With no
  *      recognizer configured on this build it answers `unavailable` and writes nothing.
  *
- * Owner-only (requirePrincipal first), `reading.write`.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace, and both writes need `content.edit`.
  */
 import { z } from 'zod'
-import { readingStateRepo } from '@learning-hub/db'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 import {
   configuredRecognizer,
   runRecognition,
@@ -50,6 +52,14 @@ const putSchema = z.object({
 })
 const postSchema = z.object({ language: z.string().min(2).max(16) })
 
+/**
+ * Reader cap: the largest value the schema declares is one page's text at 2,000,000 characters, so
+ * the cap is that at four bytes per UTF-8 character (the repo's worst-case allowance for a
+ * JSON-escaped string, as in databases/import), plus room for the boxes and the wrapper. The 1 MiB
+ * default refused any real page.
+ */
+const MAX_PAGES_BODY_BYTES = 2_000_000 * 4 + 64 * 1024
+
 type Ctx = { params: Promise<{ id: string }> }
 
 function documentIdOf(raw: string): number {
@@ -60,9 +70,10 @@ function documentIdOf(raw: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const documentId = documentIdOf((await ctx.params).id)
-  const body = await readJson(req, putSchema)
+  sourceFor(principal, documentId, 'content.edit')
+  const body = await readJson(req, putSchema, { maxBytes: MAX_PAGES_BODY_BYTES })
   const known = new Set(readingStateRepo.listPages(documentId).map((p) => p.page))
   const missing = body.pages.find((p) => !known.has(p.page))
   if (missing)
@@ -72,8 +83,9 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const documentId = documentIdOf((await ctx.params).id)
+  sourceFor(principal, documentId, 'content.edit')
   const body = await readJson(req, postSchema)
   const outcome = await runRecognition({
     documentId,

@@ -2,7 +2,7 @@
  * POST /api/pages/[id]/guests/[guestId]/resend?workspaceId= — send the invite again; the 7 day
  * expiry restarts from this send (PGS-325).
  */
-import { resendPageGuestInvite } from '@learning-hub/db'
+import { resendPageGuestInvite } from '@learning-hub/db/repos/page-guests'
 import { GUEST_INVITE_TTL_MS } from '@learning-hub/core/pages/guests'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -13,7 +13,7 @@ type Context = { params: Promise<{ id: string; guestId: string }> }
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { guestId } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'sharing.invite')
   return pageAction(() => {
     const guest = resendPageGuestInvite({
       id: guestId,

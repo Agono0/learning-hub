@@ -1,7 +1,7 @@
 /**
  * Value model, AST and errors for the database formula language.
  *
- * Spec: docs/product-spec/03-databases/04-formulas-and-calculations.md
+ * Spec: 03-databases/04-formulas-and-calculations.md, recorded in docs/spec-inventory.md
  * (DBS-060 language and parser, DBS-062 safe evaluation, DBS-063 result types).
  *
  * This module is pure: no storage, network or DOM. Everything a formula may read
@@ -92,11 +92,13 @@ export type FormulaNode =
   | { kind: 'binary'; op: BinaryOp; left: FormulaNode; right: FormulaNode; at: Position }
   | { kind: 'call'; name: string; args: FormulaNode[]; at: Position }
   | { kind: 'method'; receiver: FormulaNode; name: string; args: FormulaNode[]; at: Position }
-  | { kind: 'lambda'; param: string; body: FormulaNode; at: Position }
+  | { kind: 'lambda'; params: string[]; body: FormulaNode; at: Position }
   | { kind: 'list'; items: FormulaNode[]; at: Position }
 
 /** The row a formula is evaluated against. Structural, so callers pass their own row type. */
 export interface FormulaRow {
+  /** The row's own id. `id()` returns it, so a formula can name the row it is computed for. */
+  id: string
   title: string
   values: Record<string, unknown>
   createdAt: number
@@ -117,6 +119,23 @@ export interface FormulaProperty {
   config?: { options?: FormulaOption[] }
 }
 
+/**
+ * One row reached through a relation property. `value` reads a property of that
+ * row by name and returns null when the row has no such property.
+ */
+export interface FormulaRelatedRow {
+  id: string
+  title: string
+  value(name: string): FormulaValue
+}
+
+/**
+ * Rows a relation property points at, by relation property name (FN-084 to
+ * FN-086). The engine never loads storage itself: a caller that has the related
+ * database supplies this, and an absent resolver makes those functions empty.
+ */
+export type FormulaRelationResolver = (relationName: string) => FormulaRelatedRow[]
+
 export interface FormulaContext {
   row: FormulaRow
   properties: readonly FormulaProperty[]
@@ -132,6 +151,8 @@ export interface FormulaContext {
   depthLimit?: number
   /** Already-computed sibling formulas, keyed by property id. */
   formulaValues?: Record<string, FormulaValue>
+  /** Injected related rows; absent resolver returns an empty relation. */
+  relations?: FormulaRelationResolver
   /** Locale for text comparisons and sorting. Defaults to `en`. */
   locale?: string
 }

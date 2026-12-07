@@ -8,6 +8,7 @@
  * days you actually practiced. Neither is a competitive ranking and neither
  * affects coins or scheduling.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useState } from 'react'
 import { Medal } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n'
@@ -65,11 +66,11 @@ export function bestsLines(
   if (bests.bestScore) out.push([t.t('arena.progress.bestScore'), String(bests.bestScore.value)])
   if (bests.bestCombo) out.push([t.t('arena.progress.bestCombo'), String(bests.bestCombo.value)])
   if (bests.bestAccuracy)
-    out.push([t.t('arena.progress.bestAccuracy'), `${Math.round(bests.bestAccuracy.value * 100)}%`])
+    out.push([t.t('arena.progress.bestAccuracy'), `${formatAppPercent(bests.bestAccuracy.value)}`])
   if (bests.fastestPerCard) {
     out.push([
       t.t('arena.progress.fastestPace'),
-      t.t('arena.progress.perCard', { seconds: (bests.fastestPerCard.value / 1000).toFixed(1) }),
+      t.t('arena.progress.perCard', { seconds: bests.fastestPerCard.value / 1000 }),
     ])
   }
   if (bests.longestWinStreak > 0)
@@ -126,6 +127,8 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<ProgressPayload>('/api/arena/progress', {

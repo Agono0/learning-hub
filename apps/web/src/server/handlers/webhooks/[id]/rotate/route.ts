@@ -5,18 +5,19 @@
  * (WMG-003 rules 1, 5 and 8).
  */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireEndpointWorkspace } from '../../_seat'
 import { emitWebhookManageEvent } from '../../manage-events'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.secrets' })
   const { id } = await ctx.params
   const { workspaceId } = await readJson(req, schema)
+  requireEndpointWorkspace(principal, workspaceId)
   const out = webhooksRepo.rotateEndpointSecretAudited(id, workspaceId, {
     actor: principal.actorId,
   })

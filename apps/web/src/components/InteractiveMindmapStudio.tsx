@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Download, FileText, Network, Plus, Save, Sparkles } from 'lucide-react'
 import {
@@ -144,7 +145,7 @@ export function InteractiveMindmapStudio({
     <MotionSurface
       id="studio.interactive-mindmap"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'dark relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >
@@ -175,7 +176,7 @@ export function InteractiveMindmapStudio({
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isMiningOpen
-                ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
+                ? 'border-indigo-500/40 bg-indigo-600/30 text-ac-text'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
             )}
           >
@@ -310,17 +311,15 @@ export function InteractiveMindmapStudio({
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(2.0, z + 0.15))}
-              className="h-7 w-7 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
+              className="h-7 w-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
             >
               +
             </button>
-            <span className="px-1 text-11 font-mono text-faint">
-              {Math.round(zoomLevel * 100)}%
-            </span>
+            <span className="px-1 text-11 font-mono text-faint">{formatAppPercent(zoomLevel)}</span>
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(0.4, z - 0.15))}
-              className="h-7 w-7 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
+              className="h-7 w-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
             >
               -
             </button>
@@ -330,7 +329,7 @@ export function InteractiveMindmapStudio({
                 setZoomLevel(1.0)
                 setPanOffset({ x: 0, y: 0 })
               }}
-              className="px-2 h-7 rounded-lg hover:bg-white/10 text-11"
+              className="px-2 h-7 [@media(pointer:coarse)]:min-h-11 rounded-lg hover:bg-white/10 text-11"
             >
               Reset
             </button>
@@ -356,7 +355,7 @@ export function InteractiveMindmapStudio({
                 <button
                   type="button"
                   onClick={handleAddChild}
-                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                  className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add Branch</span>

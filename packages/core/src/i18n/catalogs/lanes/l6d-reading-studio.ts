@@ -6,7 +6,6 @@
  * this lane's alone; both locales are written here so parity is a property of one file.
  */
 export const en: Record<string, string> = {
-  'l6d.studio.title': 'Reading studio',
   'l6d.studio.description':
     'How you read: the shelf, your progress, the marks and words you keep, the page and the voice.',
   'l6d.studio.back': 'Back to reading',
@@ -50,7 +49,6 @@ export const en: Record<string, string> = {
   'l6d.shelf.resetField': 'Clear',
   'l6d.shelf.removeFilter': 'Remove filter',
 
-  'l6d.progress.title': 'Progress and goals',
   'l6d.progress.note': 'A goal is a number you set for yourself. Nothing is scored or graded.',
   'l6d.progress.empty': 'No reading time recorded yet.',
   'l6d.progress.emptyNote': 'Start a session and the time you read is counted here.',
@@ -77,7 +75,6 @@ export const en: Record<string, string> = {
   'l6d.ann.pickTitle': 'Pick an annotation',
   'l6d.ann.pickNote': 'Choose a mark to see the words it holds.',
   'l6d.ann.pick': 'Choose',
-  'l6d.ann.note': 'Note',
   'l6d.ann.document': 'Document',
   'l6d.ann.nothingMatched': 'No annotation matches these filters.',
   'l6d.ann.removeFilter': 'Remove filter',
@@ -183,14 +180,11 @@ export const en: Record<string, string> = {
   'l6d.layout.zoom': 'Zoom',
   'l6d.layout.marks': 'Bookmarks',
   'l6d.layout.searchMarks': 'Search bookmarks',
-  'l6d.layout.corner': 'Marks sit on the {corner} edge.',
   'l6d.layout.threads': 'Threads',
   'l6d.layout.showResolved': 'Show resolved threads',
   'l6d.layout.resolve': 'Resolve',
   'l6d.layout.reopen': 'Reopen',
   'l6d.layout.repliesOn': 'Replies on {mark}',
-  'l6d.layout.reply': 'Reply',
-  'l6d.layout.postReply': 'Post reply',
   'l6d.layout.edit': 'Edit',
   'l6d.layout.delete': 'Delete',
   'l6d.layout.edited': 'edited',
@@ -252,7 +246,6 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'l6d.studio.title': 'استوديو القراءة',
   'l6d.studio.description':
     'كيف تقرأ: الرف، وتقدّمك، والعلامات والكلمات التي تحتفظ بها، والصفحة والصوت.',
   'l6d.studio.back': 'العودة إلى القراءة',
@@ -296,7 +289,6 @@ export const ar: Record<string, string> = {
   'l6d.shelf.resetField': 'مسح',
   'l6d.shelf.removeFilter': 'إزالة المرشّح',
 
-  'l6d.progress.title': 'التقدّم والأهداف',
   'l6d.progress.note': 'الهدف رقم تضعه لنفسك. لا درجات ولا تقييم.',
   'l6d.progress.empty': 'لا وقت قراءة مسجّل بعد.',
   'l6d.progress.emptyNote': 'ابدأ جلسة يُحتسب وقت قراءتك هنا.',
@@ -322,7 +314,6 @@ export const ar: Record<string, string> = {
   'l6d.ann.pickTitle': 'اختر تعليقًا',
   'l6d.ann.pickNote': 'اختر علامة لترى الكلمات التي تحملها.',
   'l6d.ann.pick': 'اختيار',
-  'l6d.ann.note': 'ملاحظة',
   'l6d.ann.document': 'المستند',
   'l6d.ann.nothingMatched': 'لا تعليق يطابق هذه المرشّحات.',
   'l6d.ann.removeFilter': 'إزالة المرشّح',
@@ -425,14 +416,11 @@ export const ar: Record<string, string> = {
   'l6d.layout.zoom': 'التكبير',
   'l6d.layout.marks': 'الفواصل',
   'l6d.layout.searchMarks': 'ابحث في الفواصل',
-  'l6d.layout.corner': 'تقع العلامات على الحافة {corner}.',
   'l6d.layout.threads': 'الخيوط',
   'l6d.layout.showResolved': 'إظهار الخيوط المحلولة',
   'l6d.layout.resolve': 'حلّ',
   'l6d.layout.reopen': 'أعد الفتح',
   'l6d.layout.repliesOn': 'الردود على {mark}',
-  'l6d.layout.reply': 'ردّ',
-  'l6d.layout.postReply': 'أرسل الردّ',
   'l6d.layout.edit': 'تحرير',
   'l6d.layout.delete': 'حذف',
   'l6d.layout.edited': 'محرَّر',

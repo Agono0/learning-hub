@@ -8,6 +8,7 @@ import {
   exportStepToFSRS,
   getStepFadingStatus,
 } from '../src/scaffolding/worked-example-engine'
+import { strategyChangesFading } from '../src/scaffolding/fading'
 
 describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
   const raftProblem = CALIBRATED_SCAFFOLDING_PROBLEMS.raft_leader_election!
@@ -120,6 +121,76 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
         strategy: 'backward',
       })
       expect(statusLast.isOmitted).toBe(true)
+    })
+
+    it('omits the first step in Stage 2 when the strategy is forward', () => {
+      // Forward fading is the mirror of backward: the first step is the one the learner fills in and
+      // the rest stay worked. Before this, 'forward' matched neither branch of stage 2 and fell out
+      // of the function fading nothing, so the button that selects it changed nothing on screen.
+      //
+      // Synthetic steps, because the calibrated problems carry per-step omitted flags of their own
+      // (`isOmittedInBackwardFading` on Raft's third step, for one) and this test is about the rule,
+      // not about that content.
+      const bare = (stepIndex: number) =>
+        ({ stepIndex, isOmittedInBackwardFading: false, isOmittedInForwardFading: false }) as unknown as Parameters<
+          typeof getStepFadingStatus
+        >[0]['step']
+
+      const first = getStepFadingStatus({
+        step: bare(1),
+        totalSteps,
+        stage: 2,
+        strategy: 'forward',
+      })
+      expect(first.isOmitted).toBe(true)
+      for (let i = 2; i <= totalSteps; i++) {
+        const rest = getStepFadingStatus({
+          step: bare(i),
+          totalSteps,
+          stage: 2,
+          strategy: 'forward',
+        })
+        expect(rest.isOmitted).toBe(false)
+        expect(rest.promptType).toBe('read_only')
+      }
+    })
+
+    it('keeps backward and forward mirrored in Stage 2', () => {
+      const bare = (stepIndex: number) =>
+        ({ stepIndex, isOmittedInBackwardFading: false, isOmittedInForwardFading: false }) as unknown as Parameters<
+          typeof getStepFadingStatus
+        >[0]['step']
+      const faded = (strategy: 'backward' | 'forward') =>
+        Array.from({ length: totalSteps }, (_, i) =>
+          getStepFadingStatus({ step: bare(i + 1), totalSteps, stage: 2, strategy }).isOmitted,
+        )
+      expect(faded('backward')).toEqual([false, false, false, true])
+      expect(faded('forward')).toEqual([true, false, false, false])
+    })
+
+    it('changes nothing for any strategy outside Stage 2, and says so', () => {
+      for (const stage of [1, 3, 4] as const) {
+        for (let i = 0; i < totalSteps; i++) {
+          const backward = getStepFadingStatus({
+            step: raftProblem.steps[i]!,
+            totalSteps,
+            stage,
+            strategy: 'backward',
+          })
+          for (const strategy of ['forward', 'adaptive'] as const) {
+            const other = getStepFadingStatus({
+              step: raftProblem.steps[i]!,
+              totalSteps,
+              stage,
+              strategy,
+            })
+            expect(other).toEqual(backward)
+          }
+        }
+      }
+      // The HUD asks this instead of testing the stage itself, so a control is never offered where
+      // picking between its options changes nothing.
+      expect(([1, 2, 3, 4] as const).map(strategyChangesFading)).toEqual([false, true, false, false])
     })
 
     it('omits intermediate steps in Stage 3 (Forward/Intermediate Fading)', () => {
@@ -245,7 +316,7 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       expect(session.getState().currentStepIndex).toBe(3)
 
       // Hint usage
-      const hint = session.useHint()
+      const hint = session.takeHint()
       expect(hint).toContain('Hint for Step 3')
       expect(session.getState().hintsUsed).toBe(1)
 
@@ -283,9 +354,9 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       expect(run(2, true).sess.getState().learnerExpertise).toBe(0)
 
       const s = new WorkedExampleSession('raft_leader_election', 2, 0.0)
-      s.useHint()
-      s.useHint()
-      s.useHint()
+      s.takeHint()
+      s.takeHint()
+      s.takeHint()
       const ok = s.evaluateCurrentStepAnswer('Quorum(Commit) \\cap Quorum(Voters) \\neq \\emptyset')
       expect(ok.hintsRemaining).toBe(0)
       expect(s.evaluateCurrentStepAnswer('0abc').isCorrect).toBe(false)

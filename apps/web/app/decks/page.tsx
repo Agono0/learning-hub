@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -15,6 +16,7 @@ import Link from 'next/link'
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { dayPlaceholder, displayDay, readTypedDay } from '@/lib/day-field'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
@@ -30,6 +32,7 @@ import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  CalendarDays,
   FilePlus2,
   Gauge,
   Layers,
@@ -58,11 +61,11 @@ import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
   IconButton,
   LeitnerProgression,
-  LoadFailure,
   Menu,
   PageHeader,
   SelectField,
@@ -71,6 +74,7 @@ import {
   EmptyState,
   type LeitnerBoxData,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -89,7 +93,19 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
+
+/**
+ * The body of a pause request.
+ *
+ * `today` is the reader's day, not UTC's: the handler plans the pause and answers
+ * `paused: isPausedOn(plan.pausedUntil, today)` from it, so a UTC day shifts whether a deck reads as
+ * paused for everyone east or west of it, for part of every day (#2905).
+ */
+export function pauseBody(until: string): { until: string; today: string } {
+  return { until, today: readerTodayKey() }
+}
 
 interface DeckInfo {
   id: number
@@ -285,10 +301,10 @@ export default function DecksPage() {
     ]
     const intervals = [
       t('l7.decks.interval.d1'),
-      t('l7.decks.interval.d3'),
-      t('l7.decks.interval.d7'),
-      t('l7.decks.interval.d14'),
-      t('l7.decks.interval.d30'),
+      t('l7.decks.interval.d3', { days: 3 }),
+      t('l7.decks.interval.d7', { days: 7 }),
+      t('l7.decks.interval.d14', { days: 14 }),
+      t('l7.decks.interval.d30', { n: 30 }),
     ]
     const retentions = [0.65, 0.75, 0.85, 0.92, 0.98]
 
@@ -311,6 +327,9 @@ export default function DecksPage() {
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
+      // A deck is created here, which is why the event lives here and not in the ingest studios:
+      // those add cards to a deck that already exists.
+      void trackEvent('deck.created', '/decks', { source: 'manual' })
       setNewDeckName('')
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
@@ -321,9 +340,12 @@ export default function DecksPage() {
   // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
+  // What the reader has typed so far, so a half-typed day is not thrown away mid-keystroke.
+  const [pauseUntilText, setPauseUntilText] = useState('')
+  const pauseUntilPickerRef = useRef<HTMLInputElement>(null)
   const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
-  const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
+  const optionsDeck = decks.data?.decks?.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: (payload: {
@@ -365,7 +387,7 @@ export default function DecksPage() {
   })
   const [deckFsrsNote, setDeckFsrsNote] = useState<string | null>(null)
   const selectedDeckObj = useMemo(
-    () => decks.data?.decks.find((d) => d.id === activeDeck) ?? null,
+    () => decks.data?.decks?.find((d) => d.id === activeDeck) ?? null,
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
@@ -385,10 +407,7 @@ export default function DecksPage() {
   // be re-read; the cards are untouched by design.
   const pauseDeck = useMutation({
     mutationFn: (payload: { id: number; until: string }) =>
-      apiSend(`/api/decks/${payload.id}/pause`, 'POST', {
-        until: payload.until,
-        today: new Date().toISOString().slice(0, 10),
-      }),
+      apiSend(`/api/decks/${payload.id}/pause`, 'POST', pauseBody(payload.until)),
     onSuccess: () => {
       setPauseFor(null)
       setPauseUntil('')
@@ -403,7 +422,27 @@ export default function DecksPage() {
     onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
-  const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
+  /**
+   * A deck the app created for a studio stores an id; the name a person reads comes from the
+   * catalog, so the same row is "Self Explanation" in English and its own name in Arabic. A deck
+   * the learner named has no key and is shown exactly as they typed it.
+   */
+  const deckLabel = (name: string) => {
+    // Literal calls, because the subset generator cannot see a key that arrives through a lookup and
+    // these two names were dropped from the surface it built.
+    switch (name) {
+      case 'self-explanation':
+      case 'Self Explanation':
+        return t('l7.decks.system.selfExplanation')
+      case 'dual-coding':
+      case 'Dual Coding':
+        return t('l7.decks.system.dualCoding')
+      default:
+        return name
+    }
+  }
+  const deckName = (id: number) =>
+    deckLabel(decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`)
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['cards'] })
     void qc.invalidateQueries({ queryKey: queryKeys.decks })
@@ -462,6 +501,13 @@ export default function DecksPage() {
                 href="/cards"
               >
                 {t('cards.browser.title')}
+              </Link>
+              {/* The print sheet (/print) prints the selected deck or cards; it was not reachable from here. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/print"
+              >
+                {t('l11b.print.menu')}
               </Link>
               <Button
                 variant="primary"
@@ -546,7 +592,7 @@ export default function DecksPage() {
             disabled={!newDeckName.trim() || createDeck.isPending}
             onClick={() => createDeck.mutate()}
           >
-            Create
+            {t('l7.decks.create')}
           </Button>
         </div>
         {/* Deck chips cascade in (40ms steps, capped <300ms); StaggerItem is
@@ -564,7 +610,7 @@ export default function DecksPage() {
                 : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
+            <Layers className="h-3.5 w-3.5" aria-hidden /> {t('l7.decks.allDecks')}
           </button>
           {(decks.data?.decks ?? []).map((d, deckIdx) => (
             <MotionItem
@@ -589,16 +635,20 @@ export default function DecksPage() {
                     className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
                   />
                 ) : null}
-                {d.emoji} {d.name}
-                <span className="ms-2 text-xs text-tertiary">
-                  <bdi dir="ltr">
-                    {d.due}/{d.total}
-                  </bdi>{' '}
-                  due
-                </span>
+                {d.emoji} {deckLabel(d.name)}
+                {/* A deck whose counts have not arrived has nothing to say here; the row showed
+                    "/ due" until the numbers landed. */}
+                {typeof d.due === 'number' && typeof d.total === 'number' ? (
+                  <span className="ms-2 text-xs text-tertiary">
+                    <bdi dir="ltr">
+                      {d.due}/{d.total}
+                    </bdi>{' '}
+                    {t('l7.decks.due')}
+                  </span>
+                ) : null}
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
-                    {Math.round(d.desiredRetention * 100)}%
+                    {formatAppPercent(d.desiredRetention)}
                   </span>
                 )}
                 {d.dailyGoal ? (
@@ -807,13 +857,13 @@ export default function DecksPage() {
             {selectedBox
               ? t('l7.decks.count.box', {
                   shown: displayedCards.length,
-                  total: cards.data?.cards.length ?? 0,
+                  total: cards.data?.cards?.length ?? 0,
                   box: selectedBox,
                 })
-              : t('l7.decks.count.all', { count: cards.data?.cards.length ?? 0 })}
+              : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
-        {(cards.data?.cards.length ?? 0) > 0 && (
+        {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
             selectedLevel={selectedBox}
@@ -874,7 +924,7 @@ export default function DecksPage() {
               </span>
             </div>
           ))}
-          {cards.data && cards.data.cards.length === 0 && (
+          {(cards.data?.cards?.length ?? 0) === 0 && (
             <EmptyState
               title={
                 hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')
@@ -949,6 +999,7 @@ export default function DecksPage() {
           if (!open) {
             setPauseFor(null)
             setPauseUntil('')
+            setPauseUntilText('')
             setPauseNote(null)
           }
         }}
@@ -964,13 +1015,48 @@ export default function DecksPage() {
             <label className="text-sm text-secondary" htmlFor="deck-pause-until">
               {t('l11b.pause.until')}
             </label>
-            <input
-              id="deck-pause-until"
-              type="date"
-              className="panel-inset h-11 w-full px-2 text-sm"
-              value={pauseUntil}
-              onChange={(e) => setPauseUntil(e.target.value)}
-            />
+            <div className="flex items-center gap-2">
+              <input
+                id="deck-pause-until"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={dayPlaceholder(locale)}
+                className="panel-inset h-11 w-full px-2 text-sm"
+                value={pauseUntilText}
+                onChange={(e) => {
+                  const typed = e.target.value
+                  setPauseUntilText(typed)
+                  setPauseUntil(readTypedDay(typed, locale) ?? '')
+                }}
+              />
+              <button
+                type="button"
+                aria-label={t('l11b.pause.until')}
+                className="panel-inset flex h-11 w-11 shrink-0 items-center justify-center"
+                onClick={() => {
+                  const picker = pauseUntilPickerRef.current as
+                    (HTMLInputElement & { showPicker?: () => void }) | null
+                  if (!picker) return
+                  if (picker.showPicker) picker.showPicker()
+                  else picker.click()
+                }}
+              >
+                <CalendarDays className="h-4 w-4" aria-hidden />
+              </button>
+              <input
+                ref={pauseUntilPickerRef}
+                type="date"
+                aria-hidden
+                tabIndex={-1}
+                className="sr-only"
+                value={pauseUntil}
+                onChange={(e) => {
+                  setPauseUntil(e.target.value)
+                  setPauseUntilText(e.target.value ? displayDay(e.target.value, locale) : '')
+                }}
+              />
+            </div>
             <p className="text-xs text-faint">{t('l11b.pause.openEnded')}</p>
             {pauseNote ? (
               <p role="alert" className="text-sm text-danger-text">
@@ -1229,7 +1315,10 @@ function CardEditorModal({
         </div>
 
         {errors.length > 0 && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text">
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text"
+          >
             {errors.map((e, i) => (
               <div key={i}>{e}</div>
             ))}
@@ -1394,13 +1483,15 @@ function FormatEditor({
         />
         {v.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="mcq-correct"
-              checked={v.correctIndex === i}
-              onChange={() => patch('mcq', { ...v, correctIndex: i })}
-              title={t('l7.decks.field.correctAnswer')}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+              <input
+                type="radio"
+                name="mcq-correct"
+                checked={v.correctIndex === i}
+                onChange={() => patch('mcq', { ...v, correctIndex: i })}
+                title={t('l7.decks.field.correctAnswer')}
+              />
+            </label>
             <input
               className="input"
               placeholder={t('l7.decks.field.option', { letter: String.fromCharCode(65 + i) })}
@@ -1669,7 +1760,7 @@ function OcclusionEditor({
           </span>
         )}
         {uploadError && (
-          <span dir="auto" className="text-xs text-danger-text">
+          <span role="alert" dir="auto" className="text-xs text-danger-text">
             {uploadError}
           </span>
         )}
@@ -1842,7 +1933,7 @@ function BasicImageAttach({
         />
       )}
       {error && (
-        <p dir="auto" className="text-xs text-danger-text">
+        <p role="alert" dir="auto" className="text-xs text-danger-text">
           {error}
         </p>
       )}

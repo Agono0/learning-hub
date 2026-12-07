@@ -16,16 +16,12 @@ import { gradeExercise } from '@learning-hub/core/practice'
 import { examEligible } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import {
-  courses,
-  effectivePassMark,
-  examDates,
-  examItemsForCourse,
-  getCourseOverview,
-  examShuffleKey,
-  getExamAttempts,
-  recordExamAttempt,
-} from '@learning-hub/db'
+import { getExamAttempts } from '@learning-hub/db/repos/exam-attempts'
+import { examShuffleKey } from '@learning-hub/db/repos/exam-shuffle'
+import { getCourseOverview, recordExamAttempt } from '@learning-hub/db/repos/learning'
+import { effectivePassMark } from '@learning-hub/db/repos/pass-marks'
+import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
+import { courses, examDates } from '@learning-hub/db/schema/04-curriculum'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -57,7 +53,8 @@ function examOf(courseId: number) {
   const bank = frozen ? { ...frozen, items: examEligible(frozen.items) } : null
   if (bank && bank.items.length > 0) {
     return {
-      passScore: spec?.passScore ?? 0.8,
+      // No default: a course that states no pass mark leaves this null, so the attempt is a score only.
+      passScore: spec?.passScore ?? null,
       minutes: spec?.minutes,
       exercises: bank.items.map((i) => i.exercise) as unknown as Exercise[],
       /** The stable key of each question, so a learner's wrong-answer report names the same item. */
@@ -71,7 +68,7 @@ function examOf(courseId: number) {
 export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -83,7 +80,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
         publicExercise(e, await keyedRandom(shuffleKey, `exam:${actorId}:${id}:${i}`)),
       ),
     ),
-    passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
+    passScore: effectivePassMark(id, exam.passScore ?? null),
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
@@ -98,13 +95,13 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
   const { answers } = await readJson(req, submitSchema)
   // The author's retake rules (LMS-224): a gap between attempts and an optional limit.
-  const attempts = getExamAttempts(id!)
+  const attempts = getExamAttempts(id!, Date.now(), undefined, actorId)
   if (attempts && !attempts.retake.allowed) {
     return Response.json(
       { error: attempts.retake.reason, message: attempts.retake.message },
@@ -114,14 +111,27 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const graded = exam.exercises.map((exercise, i) =>
     gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
   )
-  const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
-  const { score, passed } = recordExamAttempt(
+  const passScore = effectivePassMark(id, exam.passScore ?? null)
+  const attempt = recordExamAttempt(
     id,
     graded.map((g) => g.score),
     passScore,
-    undefined,
-    exam.bank,
+    {
+      bank: exam.bank,
+      // The attempt belongs to the learner who sat it: without this, the next learner on the same
+      // database would see this score as their best and have this attempt count against their limit.
+      learner: actorId,
+      questionCount: exam.exercises.length,
+      // Kept so the review can show what the learner wrote (LMS-226 rule 3).
+      answers: exam.exercises.map((exercise, i) => restoreAnswer(exercise, answers[i])),
+    },
   )
+  // The write path validates the attempt itself (LMS-223), so a refusal is a real answer here and
+  // nothing was stored.
+  if (!attempt.ok) {
+    return Response.json({ error: attempt.error.code, detail: attempt.error }, { status: 422 })
+  }
+  const { score, passed } = attempt
   const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({
     score,

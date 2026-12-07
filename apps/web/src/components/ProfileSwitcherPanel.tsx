@@ -18,10 +18,11 @@ import {
   type Profile,
   type SharedDeviceState,
 } from '@learning-hub/core/privacy/profiles'
+import { useState } from 'react'
 import { Button, Callout } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 /** The stored list, tolerating anything a previous build or a hand edit left behind. */
 export function parseProfiles(raw: string): Profile[] {
@@ -83,6 +84,14 @@ export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
     locked: EMPTY_DEVICE.locked,
   }
 
+  // The rename and the add are fields on the page, not browser prompts: a prompt carries the
+  // browser's own words, cannot be styled for the direction the page is in, and can be suppressed
+  // so the control does nothing.
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [addValue, setAddValue] = useState('')
+
   const save = (next: readonly Profile[], nextActive: string) => {
     writeStoredSetting('device.profiles', serializeProfiles(next))
     writeStoredSetting('device.active-profile', nextActive)
@@ -137,8 +146,31 @@ export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
             const active = profile.id === state.activeId
             return (
               <li key={profile.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {profile.name}
+                <div>
+                  {renamingId === profile.id ? (
+                    <form
+                      data-testid="profile-rename"
+                      className="flex flex-wrap items-center gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault()
+                        rename(profile.id, renameValue)
+                        setRenamingId(null)
+                        setRenameValue('')
+                      }}
+                    >
+                      <input
+                        className="rounded border px-2 py-1"
+                        value={renameValue}
+                        onChange={(event) => setRenameValue(event.target.value)}
+                        aria-label={t('privacy.profiles.renamePrompt')}
+                      />
+                      <Button variant="secondary" size="sm" type="submit">
+                        {t('privacy.profiles.rename')}
+                      </Button>
+                    </form>
+                  ) : (
+                    profile.name
+                  )}
                   {active ? (
                     <span className="ms-2 text-xs text-secondary">
                       {t('privacy.profiles.active')}
@@ -149,7 +181,7 @@ export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
                       {t('privacy.profiles.locked')}
                     </span>
                   ) : null}
-                </span>
+                </div>
                 <span className="flex gap-2">
                   <Button
                     variant="secondary"
@@ -162,8 +194,8 @@ export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
                   <Button
                     variant="ghost"
                     onClick={() => {
-                      const name = window.prompt(t('privacy.profiles.renamePrompt'), profile.name)
-                      if (name !== null) rename(profile.id, name)
+                      setRenamingId((cur) => (cur === profile.id ? null : profile.id))
+                      setRenameValue(profile.name)
                     }}
                     aria-label={`${t('privacy.profiles.rename')} ${profile.name}`}
                   >
@@ -182,14 +214,30 @@ export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
           })}
         </ul>
       )}
-      <Button
-        onClick={() => {
-          const name = window.prompt(t('privacy.profiles.addPrompt'), '')
-          if (name !== null) add(name)
-        }}
-      >
-        {t('privacy.profiles.add')}
-      </Button>
+      {adding ? (
+        <form
+          data-testid="profile-add"
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            add(addValue)
+            setAdding(false)
+            setAddValue('')
+          }}
+        >
+          <input
+            className="rounded border px-2 py-1"
+            value={addValue}
+            onChange={(event) => setAddValue(event.target.value)}
+            aria-label={t('privacy.profiles.addPrompt')}
+          />
+          <Button variant="secondary" size="sm" type="submit">
+            {t('privacy.profiles.add')}
+          </Button>
+        </form>
+      ) : (
+        <Button onClick={() => setAdding(true)}>{t('privacy.profiles.add')}</Button>
+      )}
     </section>
   )
 }

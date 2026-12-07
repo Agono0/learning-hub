@@ -7,13 +7,13 @@
  * read-only (no coins, no SRS, no settlement involvement).
  */
 import { z } from 'zod'
-import { listArenaRunsForExport } from '@learning-hub/db'
+import { listArenaRunsForExport } from '@learning-hub/db/repos/arena'
 import {
   buildArenaActivityHeatmap,
   paceStats,
-  personalBests,
   practiceRank,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena/progression'
+import { personalBests } from '@learning-hub/core/arena/share'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,7 +22,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { days } = readQuery(req, querySchema)
   const tzOffset = tzOffsetFromQuery(req)
   const runs = listArenaRunsForExport({ limit: 5000 })

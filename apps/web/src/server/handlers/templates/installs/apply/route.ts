@@ -7,7 +7,7 @@
  * (downgrade, different template) is a 400.
  */
 import { z } from 'zod'
-import { applyTemplateUpdate } from '@learning-hub/db'
+import { applyTemplateUpdate } from '@learning-hub/db/repos/template-builder'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -17,7 +17,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const result = applyTemplateUpdate(body.installId, body.version)
   if (!result.ok) {

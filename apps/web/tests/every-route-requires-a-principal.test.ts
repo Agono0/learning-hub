@@ -11,12 +11,13 @@
  * handler's imports say. A route that cannot answer at all anonymously because it throws is a
  * failure too, not a pass: an exception is not a refusal.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES, isPublicRoute } from '@learning-hub/core'
+import { PUBLIC_ROUTES, isPublicRoute } from '@learning-hub/core/permissions/guard'
 import baseline from './fixtures/routes-without-principal.json'
+import publicMethods from './fixtures/public-route-methods.json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 
@@ -91,6 +92,39 @@ const KNOWN = new Set<string>([
   ...Object.keys(OWNER_SCOPED),
 ])
 
+/**
+ * The routes this file does not exercise, and the declaration it is supposed to equal.
+ *
+ * `isPublicRoute` is the skip predicate, so the two sets are equal by construction today. Asserting
+ * it is still worth a line: the day the skip is narrowed or widened by something else - a prefix, a
+ * hardcoded list, a second mechanism - the sets stop matching and the suite says so, instead of
+ * quietly testing fewer routes than its name claims.
+ *
+ * The declarations outside `app/api` are named, not filtered away. This test walks `app/api`, so a
+ * declaration anywhere else would be invisible to it: the skip set would still equal the api/ keys,
+ * every assertion would pass, and a route could become public by being added to `PUBLIC_ROUTES`
+ * under a path this file never looks at. `share-target` is the one today (Next refuses a route
+ * handler and a page at the same path, so it lives at `app/capture/share-target`); a second entry
+ * fails until someone writes both this list and the test named beside it.
+ */
+const SKIPPED = ROUTES.filter((path) => isPublicRoute(path))
+const DECLARED = Object.keys(PUBLIC_ROUTES).sort()
+const DECLARED_IN_TREE = DECLARED.filter((path) => path.startsWith('api/'))
+const DECLARED_OUTSIDE_API: Record<string, string> = {
+  'capture/share-target': 'capture-share-target-route.test.ts',
+}
+const DECLARED_ELSEWHERE = DECLARED.filter((path) => !path.startsWith('api/'))
+
+/**
+ * The method surface recorded for every public route, measured when this file was written.
+ *
+ * A reason is free text that nothing compares with a handler (#3476), so the one thing this file can
+ * check about a declared route without inventing a `writes` field is its shape: a public route that
+ * grows a POST is a new unauthenticated write surface, and it has to show up in a diff here before
+ * it can ship. The record is exact, not a ceiling - a method that disappears fails too.
+ */
+const RECORDED: Record<string, string[]> = publicMethods.routes
+
 describe('every API route requires a principal or is declared public', () => {
   it('found the tree', () => {
     expect(ROUTES.length).toBeGreaterThan(600)
@@ -101,8 +135,24 @@ describe('every API route requires a principal or is declared public', () => {
     expect(declared.length, 'some routes are declared public').toBeGreaterThan(0)
     for (const [path, reason] of declared) {
       expect(reason.length, `${path} carries a reason`).toBeGreaterThan(40)
-      expect(ROUTES, `${path} exists in the tree`).toContain(path)
+      // Both sets: a declaration outside app/api still has to be a route in the tree, and the one
+      // that is gets its own coverage from the test named in DECLARED_OUTSIDE_API below.
+      expect(existsSync(join(APP, `${path}/route.ts`)), `${path} exists in the tree`).toBe(true)
     }
+  })
+
+  it('names every declaration outside app/api, and the test that covers it', () => {
+    expect(DECLARED_ELSEWHERE, 'a declaration outside app/api is named here').toEqual(
+      Object.keys(DECLARED_OUTSIDE_API).sort(),
+    )
+    for (const [path, testFile] of Object.entries(DECLARED_OUTSIDE_API)) {
+      const source = readFileSync(join(here, testFile), 'utf8')
+      expect(source.includes(path), `${testFile} covers ${path}`).toBe(true)
+    }
+  })
+
+  it('records the method surface of every public route, and only those', () => {
+    expect(Object.keys(RECORDED).sort(), 'one record per declaration').toEqual(DECLARED)
   })
 
   it('gives every owner-scoped route a reason and the seam it resolves through', () => {
@@ -130,11 +180,56 @@ describe('every API route requires a principal or is declared public', () => {
     }
   })
 
+  it('skips exactly the routes the declaration names, in both directions', () => {
+    // Every skipped route is declared, and every declared route under app/api is skipped: a route
+    // that went public without a declaration, or a declaration the loop no longer reaches, fails in
+    // one direction or the other.
+    expect(SKIPPED).toEqual(DECLARED_IN_TREE)
+  })
+
   it('lists no route that has since started refusing', () => {
     const now = new Set(ROUTES)
     const gone = [...KNOWN].filter((p) => !now.has(p))
     expect(gone, 'these routes no longer exist; delete their baseline lines').toEqual([])
   })
+
+  // The public routes are exercised too, and for the one claim their declaration makes: that this
+  // route answers a caller with no credentials. Skipping them left the part of the tree where a
+  // mistake is reachable without an account outside the test that names it.
+  for (const path of SKIPPED) {
+    it(`${path} answers an anonymous caller, as its declaration says`, async () => {
+      const file = join(APP, `${path}/route.ts`)
+      const mod = (await import(/* @vite-ignore */ handlerOf(file))) as unknown as Record<
+        string,
+        Handler | undefined
+      >
+      const methods = METHODS.filter((m) => typeof mod[m] === 'function')
+      expect(methods.length, `${path} exports a method`).toBeGreaterThan(0)
+      // The surface first: a public route that gained a method is a new unauthenticated surface, and
+      // the failure has to say so rather than only failing the 401 assertion below for a POST.
+      expect([...methods].sort(), `${path} exports the recorded method surface`).toEqual(
+        RECORDED[path],
+      )
+      const statuses: number[] = []
+      for (const method of methods) {
+        const req = new Request(urlOf(path), {
+          method,
+          headers: {
+            host: 'localhost',
+            'sec-fetch-site': 'same-origin',
+            'content-type': 'application/json',
+          },
+          body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify({}),
+        })
+        const res = await mod[method]!(req, ctx)
+        statuses.push(res.status)
+      }
+      // The declaration is what is asserted, not the answer: 404, 400, 429 and 503 are all answers
+      // a public route may give an anonymous caller. 401 is not - it says this route does require a
+      // principal, which would make its entry in PUBLIC_ROUTES a false claim.
+      expect(statuses, `${path} is declared public but demands a principal`).not.toContain(401)
+    })
+  }
 
   for (const path of ROUTES) {
     if (isPublicRoute(path)) continue

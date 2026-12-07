@@ -19,11 +19,13 @@
  *   state, with the way to ask for access again.
  */
 import { useCallback } from 'react'
-import { capabilityLabel } from '@learning-hub/core/access/overview'
+import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { MotionItem, MotionSurface, duration } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-access-overview'
 
 export interface OverviewRow {
   workspaceId: string
@@ -85,30 +87,26 @@ export interface AccessOverviewViewProps {
   locale: string
   data: OverviewPayload | null
   failed: boolean
+  loading?: boolean
   forMember: string | null
   selected: string | null
   manageOnly: boolean
   onSelect: (workspaceId: string | null) => void
   onToggleManage: () => void
-}
-
-const ROLE_KEYS: Record<string, string> = {
-  owner: 'access.overview.role.owner',
-  admin: 'access.overview.role.admin',
-  editor: 'access.overview.role.editor',
-  commenter: 'access.overview.role.commenter',
-  viewer: 'access.overview.role.viewer',
+  onRetry?: () => void
 }
 
 export function AccessOverviewView({
   locale,
   data,
   failed,
+  loading = false,
   forMember,
   selected,
   manageOnly,
   onSelect,
   onToggleManage,
+  onRetry,
 }: AccessOverviewViewProps) {
   const translator = useAppTranslator(locale)
   const { t } = translator
@@ -120,18 +118,54 @@ export function AccessOverviewView({
     [t, translator],
   )
 
+  // The lists are joined with the locale's own separator. A hardcoded Arabic comma showed up in
+  // English too, and a hardcoded cap would lie the day the server's cap changed.
+  const joinPowers = useCallback(
+    (ids: string[]) => {
+      const labels = ids.map((id) => powerLabel(id))
+      try {
+        return new Intl.ListFormat(locale, { style: 'long', type: 'unit' }).format(labels)
+      } catch {
+        return labels.join(', ')
+      }
+    },
+    [locale, powerLabel],
+  )
+
   const rows = data?.rows ?? []
   const detail = data?.detail ?? null
+  // The ring follows the detail that is actually rendered, not the row that was just pressed: while
+  // a switch is in flight the two differ, and a ring on the new row would claim a panel it is not
+  // showing.
+  const shownWorkspaceId = detail?.workspaceId ?? selected
   const empty = data !== null && rows.length === 0
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6">
-      <PageHeader
-        title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
-        subtitle={t('access.overview.subtitle')}
-      />
+    <div className="mx-auto w-full max-w-5xl px-6 py-8 sm:px-8 sm:py-10">
+      {/* The blur reveal: the heading arrives out of focus, as one gesture, at the page's own
+          opening duration. The pane behind it is decoration and takes no box. */}
+      <MotionSurface id="access.header" blur={8} durationMs={duration.reveal}>
+        <div className="relative isolate mb-6 rounded-3xl p-5 sm:p-6">
+          {/* The pane bounds the padded block exactly, so the heading sits the same distance inside
+              its card as a workspace name sits inside its row. */}
+          <LiquidGlassPane feather className="absolute inset-0 -z-10 rounded-3xl" />
+          <PageHeader
+            title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
+            subtitle={t('access.overview.subtitle')}
+          />
+        </div>
+      </MotionSurface>
 
-      {failed && <Callout tone="danger">{t('access.overview.error.load')}</Callout>}
+      {failed && (
+        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="access-overview-failed">
+          <Callout tone="danger">{t('access.overview.error.load')}</Callout>
+          {onRetry && (
+            <Button variant="secondary" onClick={onRetry}>
+              {t('access.overview.retry')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {forMember && (
         <Callout tone="info">{t('access.overview.admin.banner', { person: forMember })}</Callout>
@@ -161,28 +195,31 @@ export function AccessOverviewView({
       )}
 
       {rows.length > 0 && (
-        <section className="mt-4 space-y-3" aria-label={t('access.overview.rows.label')}>
-          {rows.map((row) => {
-            const roleKey = row.role ? ROLE_KEYS[row.role] : null
-            const active = row.workspaceId === selected
+        <section className="mt-8 space-y-4" aria-label={t('access.overview.rows.label')}>
+          <MotionSurface id="access.overview" blur={6} durationMs={duration.reveal}>
+          {rows.map((row, index) => {
+            const roleKey = row.role
+            const active = row.workspaceId === shownWorkspaceId
             return (
-              <article
-                key={row.workspaceId}
-                className={`glass rounded-3xl p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
-              >
+              <MotionItem key={row.workspaceId} index={index}>
+                <GlassPanel
+                  as="article"
+                  radius={24}
+                  className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
+                >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-medium">{row.name}</h2>
-                    <p className="text-sm text-faint">
+                    <p className="mt-1 text-sm text-faint">
                       {row.suspended
                         ? t('access.overview.row.items.hidden')
                         : t('access.overview.row.items', {
-                            count: String(row.reachableCount ?? 0),
+                            count: row.reachableCount ?? 0,
                           })}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {roleKey && <Badge>{t(roleKey)}</Badge>}
+                    {roleKey && <Badge>{t(`access.overview.role.${roleKey}`)}</Badge>}
                     {row.guest && <Badge>{t('access.overview.badge.guest')}</Badge>}
                     {row.suspended && <Badge>{t('access.overview.badge.suspended')}</Badge>}
                     {row.archived && <Badge>{t('access.overview.badge.archived')}</Badge>}
@@ -195,103 +232,120 @@ export function AccessOverviewView({
                     </Button>
                   </div>
                 </div>
-              </article>
+                </GlassPanel>
+              </MotionItem>
             )
           })}
+          </MotionSurface>
         </section>
       )}
 
+      {loading && data && (
+        <p className="mt-6 text-sm text-faint" role="status" data-testid="access-overview-busy">
+          {t('access.overview.loading')}
+        </p>
+      )}
+
       {detail && (
-        <section className="mt-6 space-y-4" aria-label={t('access.overview.powers.heading')}>
-          <div className="glass rounded-3xl p-4 sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-medium">
-              <ShieldCheck aria-hidden className="h-4 w-4" />
-              {t('access.overview.powers.heading')}
-            </h2>
-            <ul className="mt-2 space-y-1 text-sm">
-              {detail.powers.held.map((id) => (
-                <li key={id}>{powerLabel(id)}</li>
-              ))}
-            </ul>
-            {detail.powers.readOnly && (
-              <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
-            )}
-            <p className="mt-2 text-sm text-faint">
-              {t('access.overview.powers.cannot', {
-                list: detail.powers.missing
-                  .slice(0, 3)
-                  .map((id) => powerLabel(id))
-                  .join('، '),
-              })}
-            </p>
-            <p className="mt-1 text-sm text-faint">
-              {t('access.overview.powers.owner', {
-                list: detail.powers.ownerExclusive.map((id) => powerLabel(id)).join('، '),
-              })}
-            </p>
-          </div>
-
-          <div className="glass rounded-3xl p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        <section
+          className="mt-10 space-y-6"
+          aria-busy={loading}
+          aria-label={t('access.overview.powers.heading')}
+        >
+          <MotionSurface
+            id="access.powers"
+            when="view"
+            blur={8}
+            durationMs={duration.reveal}
+            className="space-y-6"
+          >
+            <GlassPanel radius={24} className="p-4 sm:p-5">
               <h2 className="flex items-center gap-2 text-base font-medium">
-                <FolderOpen aria-hidden className="h-4 w-4" />
-                {t('access.overview.items.heading')}
+                <ShieldCheck aria-hidden className="h-4 w-4" />
+                {t('access.overview.powers.heading')}
               </h2>
-              <Button variant="ghost" aria-pressed={manageOnly} onClick={onToggleManage}>
-                {t('access.overview.items.manageOnly')}
-              </Button>
-            </div>
-
-            {detail.list.matched === 0 && (
-              <p className="mt-3 text-sm text-faint">{t('access.overview.items.empty')}</p>
-            )}
-
-            <div className="mt-3 space-y-4">
-              {detail.list.groups.map((group) => (
-                <div key={group.folderId ?? 'root'}>
-                  <h3 className="text-xs uppercase tracking-wide text-faint">
-                    {group.folderTitle ?? t('access.overview.items.root')}
-                  </h3>
-                  <ul className="mt-1 space-y-1 text-sm">
-                    {group.items.map((item) => (
-                      <li key={item.pageId} className="flex flex-wrap items-center gap-2">
-                        <span className="min-w-0 truncate">{item.title}</span>
-                        {item.role && (
-                          <Badge>{t(ROLE_KEYS[item.role] ?? 'access.overview.role.viewer')}</Badge>
-                        )}
-                        {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
-                        {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            {detail.list.truncated && (
-              <p className="mt-3 text-sm text-faint">
-                {t('access.overview.items.truncated', {
-                  shown: String(detail.list.cap),
-                  total: String(detail.list.matched),
+              <ul className="mt-2 space-y-1 text-sm">
+                {detail.powers.held.map((id) => (
+                  <li key={id}>{powerLabel(id)}</li>
+                ))}
+              </ul>
+              {detail.powers.readOnly && (
+                <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
+              )}
+              <p className="mt-2 text-sm text-faint" data-testid="access-powers-cannot">
+                {t('access.overview.powers.cannot', {
+                  list: joinPowers(detail.powers.missing.slice(0, 3)),
                 })}
               </p>
-            )}
-          </div>
+              <p className="mt-1 text-sm text-faint" data-testid="access-powers-owner">
+                {t('access.overview.powers.owner', {
+                  list: joinPowers(detail.powers.ownerExclusive),
+                })}
+              </p>
+            </GlassPanel>
+
+            <GlassPanel radius={24} className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base font-medium">
+                  <FolderOpen aria-hidden className="h-4 w-4" />
+                  {t('access.overview.items.heading')}
+                </h2>
+                <Button variant="ghost" aria-pressed={manageOnly} onClick={onToggleManage}>
+                  {t('access.overview.items.manageOnly')}
+                </Button>
+              </div>
+
+              {detail.list.matched === 0 && (
+                <p className="mt-3 text-sm text-faint">{t('access.overview.items.empty')}</p>
+              )}
+
+              <div className="mt-3 space-y-4">
+                {detail.list.groups.map((group) => (
+                  <div key={group.folderId ?? 'root'}>
+                    <h3 className="text-xs uppercase tracking-wide text-faint">
+                      {group.folderTitle ?? t('access.overview.items.root')}
+                    </h3>
+                    <ul className="mt-1 space-y-1 text-sm">
+                      {group.items.map((item) => (
+                        <li key={item.pageId} className="flex flex-wrap items-center gap-2">
+                          <span className="min-w-0 truncate">{item.title}</span>
+                          {item.role && (
+                            <Badge>{t(`access.overview.role.${item.role}`)}</Badge>
+                          )}
+                          {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
+                          {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {detail.list.truncated && (
+                <p className="mt-3 text-sm text-faint">
+                  {t('access.overview.items.truncated', {
+                    shown: detail.list.cap,
+                    total: detail.list.matched,
+                  })}
+                </p>
+              )}
+            </GlassPanel>
+          </MotionSurface>
         </section>
       )}
 
       {data && !forMember && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center gap-3">
           <a
-            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm [@media(pointer:coarse)]:min-h-11"
             href="/api/access/overview?format=csv"
             download
           >
             <Download aria-hidden className="h-4 w-4" />
             {t('access.overview.export.action')}
           </a>
-          <p className="text-sm text-faint">
-            {t('access.overview.export.warning', { cap: '200' })}
+          <p className="text-sm text-faint" data-testid="access-export-warning">
+            {t('access.overview.export.warning', { cap: String(OVERVIEW_ITEM_CAP) })}
           </p>
         </div>
       )}
@@ -314,7 +368,7 @@ export function AccessOverviewView({
       )}
 
       {data?.notice && (
-        <p className="mt-4 text-sm text-faint" role="status">
+        <p className="mt-6 text-sm text-faint" role="status">
           {t('access.overview.admin.notice', {
             admin: data.notice.adminName,
             time: data.notice.at,
@@ -322,5 +376,39 @@ export function AccessOverviewView({
         </p>
       )}
     </div>
+  )
+}
+
+/**
+ * `LiquidGlassPane` - a refractive pane that sits *behind* content and moves nothing.
+ *
+ * Local to this screen: it is the backdrop the heading rises over, not a surface anyone else
+ * renders. The recipe is the app's own glass tokens plus two things glass alone does not do: the
+ * pane saturates and blurs what is behind it, and one soft specular sheen crosses it once as the
+ * page opens. That sheen is the only thing that moves, it moves over the pane and never over the
+ * words, and under reduced motion it is simply already at rest.
+ *
+ * Deliberately not an SVG displacement map: a displacement pass over a full-width pane is a
+ * per-frame raster cost on the very page that has to stay calm, and it would bend the text sitting
+ * on it. This pane is decoration; it never takes a box, never takes a click, and never carries text.
+ *
+ * (It is not `components/ui/liquid-glass.tsx`: that file is Aceternity's vendored component and
+ * stays byte-identical to the registry.)
+ */
+function LiquidGlassPane({
+  className,
+  feather = false,
+}: {
+  className?: string
+  /** Fade the pane out along its bottom edge, so it reads as light behind the heading and not as
+   *  a card that ends. A hard edge under a line of text looks like a mistake in light mode. */
+  feather?: boolean
+}) {
+  return (
+    <div
+      aria-hidden
+      className={`liquid-glass pointer-events-none ${feather ? 'liquid-glass--feather' : ''} ${className ?? ''}`}
+      data-liquid-glass=""
+    />
   )
 }

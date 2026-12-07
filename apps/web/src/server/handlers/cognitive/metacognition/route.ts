@@ -20,17 +20,20 @@
  */
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
+
 import {
-  evaluateMetacognitiveCalibrationProfile,
   evaluateMetacognitiveProfile,
-  judgmentOfLearningSchema,
-  toTrialMetacognitiveRecords,
-} from '@learning-hub/core'
-import { getRevlogTrialRows } from '@learning-hub/db'
+  judgmentOfLearningFromRevlogRows,
+} from '@learning-hub/core/metacognition'
+
+import { toTrialMetacognitiveRecords } from '@learning-hub/core/metacognition/correction-crucible'
+import { getRevlogTrialRows } from '@learning-hub/db/repos/cognitive-trials'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
@@ -41,7 +44,7 @@ const METACOGNITION_CAPABILITY = 'cognitive.metacognition'
 
 /** GET /api/cognitive/metacognition — real calibration profile from revlog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   requirePrincipal(req, { capability: METACOGNITION_CAPABILITY })
   // Shared repo query: undone reviews excluded, so every host derives the
   // same trials from the same effective history (packages/db repos/cognitive-trials).
@@ -75,15 +78,18 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     profile,
+    // The same rows the profile came from, in the shape a calibration card plots, so a caller can
+    // draw the reader's own curve instead of a sample one.
+    trials: judgmentOfLearningFromRevlogRows(rows),
+    sampleSize: records.length,
     crucibleDrillIds: confidentMissIds,
     cruciblePreviews: previewRows,
-    sampleSize: records.length,
   })
 })
 
 /** POST /api/cognitive/metacognition — evaluate explicit JOL trials. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { trials } = await readJson(req, metacognitionInputSchema)
   const report = evaluateMetacognitiveProfile(trials)
   return Response.json({ ok: true, report })

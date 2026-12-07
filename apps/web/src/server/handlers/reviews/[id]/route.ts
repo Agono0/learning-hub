@@ -3,7 +3,7 @@
  * Only the assignee answers; only the assigner cancels; anything else answers 403.
  */
 import { z } from 'zod'
-import { answerReview } from '@learning-hub/db'
+import { answerReview } from '@learning-hub/db/repos/reviews'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../pages/_collab'
@@ -19,7 +19,7 @@ const schema = z
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.edit')
   const { id } = await ctx.params
   if (!id) notFound('Review request')
   const input = await readJson(req, schema)

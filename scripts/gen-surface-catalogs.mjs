@@ -1,0 +1,234 @@
+#!/usr/bin/env node
+/**
+ * Generates a per-surface subset catalog from the keys that surface's files actually paint.
+ *
+ * Why. A lane module (`apps/web/src/ui/lane-catalogs/<lane>.ts`) registers a whole English lane, so
+ * every route that reaches it pays for every key in that lane. Measured with the route-bytes gate,
+ * that is 47 to 84 KB on each of 158 routes. This writes one module per surface holding only the
+ * keys the surface's own files call, so a surface ships its words and not its neighbour's.
+ *
+ * A surface is a directory holding a `*-lanes.ts` manifest (see scripts/check-surface-lanes.mjs),
+ * and its subtree until a nested manifest takes over.
+ *
+ *   tsx scripts/gen-surface-catalogs.mjs           # write, and say how many it rewrote
+ *   tsx scripts/gen-surface-catalogs.mjs --check   # exit 1 when a committed subset is stale
+ *
+ *   bun run gen:surface-catalogs            # write
+ *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
+ *
+ * It runs under plain node as well as under tsx. LANE_FILES comes from the TypeScript catalog, whose
+ * lane modules import their siblings without an extension, which node's resolver refuses; the script
+ * registers the hook in `scripts/lib/ts-extensionless.mjs` and imports that catalog dynamically,
+ * because a static import is resolved before the hook could be installed (#5973).
+ * `check:surface-catalogs` is the npm script for `--check` and it is listed in `scripts/run-checks.mjs`,
+ * so the runner fails on a stale subset under src/ui/lane-catalogs/subsets.
+ *
+ * A call written as a template - `t(\`studios.repr.tier.${tier}\`)` - is read as the namespace its
+ * head names, and every lane key under that namespace joins the subset, so the key is there when the
+ * surface paints it. A key chosen by a ternary, held in a variable or built by string concatenation
+ * is still invisible here; scripts/check-i18n-dynamic-keys.mjs ratchets that population so it only
+ * shrinks.
+ *
+ * That sentence used to claim `check:surface-catalogs` was part of `check:i18n` and that CI proved
+ * the committed subsets current. It was not and CI did not: no package script named it, so twelve
+ * stale subsets accumulated behind a gate that was described in this header and never applied. A
+ * comment describing a guard that does not run is worse than no comment, because it stops the next
+ * reader from looking.
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import './lib/ts-extensionless.mjs'
+const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
+import { templateKeyStem } from './lib/i18n-key-args.mjs'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const WEB = join(root, 'apps/web')
+const OUT = join(WEB, 'src/ui/lane-catalogs/subsets')
+const ROOTS = [join(WEB, 'app'), join(WEB, 'src')]
+const MANIFEST = /-lanes\.ts$/
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  '.next-route-bytes',
+  '.rbx',
+  '.next-rb-chunks',
+  // Its own output. Counting the generated subsets as surface source would credit every lane in the
+  // repo to `src/ui`, which is where they all live.
+  'subsets',
+])
+
+const walk = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name) || name.startsWith('.')) continue
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (/\.(tsx?|mts)$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+const files = ROOTS.filter(existsSync).flatMap((r) => walk(r))
+const surfaces = new Map()
+for (const file of files) {
+  if (!MANIFEST.test(basename(file))) continue
+  const m = /export\s+const\s+\w+\s*(?::[^=]+)?=\s*\[([^\]]*)\]/.exec(readFileSync(file, 'utf8'))
+  if (!m) continue
+  surfaces.set(dirname(file), [...m[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]))
+}
+if (surfaces.size === 0) throw new Error('no surface manifests found')
+
+const owner = (file) => {
+  for (let d = dirname(file); ; d = dirname(d)) {
+    if (surfaces.has(d)) return d
+    if (d === dirname(d) || d === root) return undefined
+  }
+}
+
+const CALLS = [
+  /\bt\.t\(\s*'([^'\\]+)'/g,
+  /\bt\.t\(\s*"([^"\\]+)"/g,
+  /\bt\(\s*'([^'\\]+)'/g,
+  /\bt\(\s*"([^"\\]+)"/g,
+  /\bkey:\s*'([^'\\]+)'/g,
+]
+
+/**
+ * A key a template literal names: `t(\`studios.repr.tier.${tier}\`)`. Without this the generator
+ * saw nothing in that call, dropped the key from the subset, and the surface painted the raw dotted
+ * key - in English too, because the fallback chain ends at the key. The stem comes from
+ * `templateKeyStem`, which ends it at a dot so `studios.repr.tier.` can never swallow
+ * `studios.repr.tiered.`.
+ */
+const TEMPLATE_CALLS = [/\bt\.t\(\s*`([^`]*)`/g, /\bt\(\s*`([^`]*)`/g]
+
+const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+
+const wanted = new Map()
+for (const file of files) {
+  const dir = owner(file)
+  if (!dir) continue
+  const text = readFileSync(file, 'utf8')
+  if (!text.includes('t(') && !text.includes('key:')) continue
+  const lanes = surfaces.get(dir)
+  const set = wanted.get(dir) ?? new Map()
+  const addKey = (key) => {
+    for (const lane of lanes) {
+      const map = LANE_FILES[lane]?.en
+      if (map && key in map) {
+        const s = set.get(lane) ?? new Set()
+        s.add(key)
+        set.set(lane, s)
+      }
+    }
+  }
+  const addPrefix = (stem) => {
+    for (const lane of lanes) {
+      const map = LANE_FILES[lane]?.en
+      if (!map) continue
+      const s = set.get(lane) ?? new Set()
+      for (const key of Object.keys(map)) if (key.startsWith(stem)) s.add(key)
+      set.set(lane, s)
+    }
+  }
+  for (const re of CALLS) {
+    re.lastIndex = 0
+    let m
+    while ((m = re.exec(text)) !== null) addKey(m[1])
+  }
+  for (const re of TEMPLATE_CALLS) {
+    re.lastIndex = 0
+    let m
+    while ((m = re.exec(text)) !== null) {
+      const spec = templateKeyStem(m[1])
+      if (!spec) continue
+      if (spec.kind === 'key') addKey(spec.value)
+      else addPrefix(spec.value)
+    }
+  }
+  wanted.set(dir, set)
+}
+
+const banner = (dir, lanes) => {
+  const rel = relative(root, dir).split(sep).join('/')
+  const lines = [
+    `The catalog keys ${rel} paints, and nothing else.`,
+    '',
+    `Lanes this surface declares: ${lanes.join(', ') || 'none'}.`,
+    'A lane it renders whole stays on the whole-lane module; the lanes here are subsets.',
+    '',
+    'GENERATED by scripts/gen-surface-catalogs.mjs. Do not edit by hand.',
+  ]
+  return ['/**', ...lines.map((l) => (l ? ` * ${l}` : ' *')), ' */'].join('\n')
+}
+
+const written = new Map()
+/**
+ * One module per surface and lane, not one per surface. A surface's files import different lanes:
+ * folding them into a single module made a component that painted one lane carry every lane its
+ * surface names, which grew `/review` by 246 KB (issue #3813). Per lane, a file pays for the lanes it
+ * imports and the keys its surface calls in them - never the surface's other lanes.
+ */
+for (const [dir, lanes] of surfaces) {
+  const set = wanted.get(dir) ?? new Map()
+  for (const lane of lanes) {
+    const keys = [...(set.get(lane) ?? [])].sort()
+    if (keys.length === 0) continue
+    const map = LANE_FILES[lane].en
+    const pairs = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(map[k])},`).join('\n')
+    const text = `${banner(dir, [lane])}
+import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+
+registerLaneCatalogs({
+  ${JSON.stringify(lane)}: {
+${pairs}
+  },
+})
+`
+    written.set(join(OUT, `${slug(dir)}--${lane}.ts`), text)
+  }
+}
+
+const check = process.argv.includes('--check')
+const stale = []
+// A committed subset this run would not write is not a subset any more: the surface stopped painting
+// those keys, or a lane it registers whole took the file over. `--check` compared only the files it
+// wrote, so an orphan sat in the tree green forever, and the next `--write` put a hand-deleted one
+// back (issue #4932).
+const orphans = existsSync(OUT)
+  ? readdirSync(OUT)
+      .filter((name) => name.endsWith('.ts'))
+      .map((name) => join(OUT, name))
+      .filter((path) => !written.has(path))
+  : []
+// A write run reports what it actually rewrote, not what it looked at. Every run regenerates all
+// subsets in memory, so "wrote 484 subset(s)" was printed whether or not a byte changed, and that
+// line read as evidence of 484 changed files when the diff had none. A subset whose text already
+// matches is not written and is not counted.
+const rewritten = []
+for (const [path, text] of written) {
+  if (check) {
+    if (!existsSync(path) || readFileSync(path, 'utf8') !== text) stale.push(relative(root, path))
+  } else {
+    if (existsSync(path) && readFileSync(path, 'utf8') === text) continue
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, text)
+    rewritten.push(relative(root, path))
+  }
+}
+if (check) {
+  for (const path of orphans) stale.push(`${relative(root, path)} (no surface writes it: orphan)`)
+  if (stale.length) {
+    console.error(`surface catalogs: ${stale.length} stale subset(s) - run scripts/gen-surface-catalogs.mjs`)
+    for (const p of stale) console.error(`  ${p}`)
+    process.exit(1)
+  }
+  console.log(`surface catalogs: ${written.size} subset(s) current`)
+  process.exit(0)
+}
+for (const path of orphans) {
+  rmSync(path)
+  console.log(`  removed ${relative(root, path)} (no surface writes it)`)
+}
+console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`)
+for (const p of rewritten) console.log(`  ${p}`)

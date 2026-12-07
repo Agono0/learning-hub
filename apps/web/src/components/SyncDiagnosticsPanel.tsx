@@ -11,12 +11,15 @@
  */
 import React, { useState, type ReactNode } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { formatAppDateTime, formatAppTime } from '@/lib/format'
+import { formatAppDateTime, formatAppTime, formatAppSize } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import '@/ui/lane-catalogs/subsets/src-components--s40-diagnostics-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SyncErrorEntry {
   at: string
@@ -82,8 +85,7 @@ interface SyncDiagnosticsView {
 function formatBytes(bytes: number | null): string {
   if (bytes === null) return 'unknown size'
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return formatAppSize(bytes)
 }
 
 function Time({ iso }: { iso: string | null }) {
@@ -116,7 +118,9 @@ const STATE_TEXT: Record<SyncDiagnosticsView['status']['state'], string> = {
 }
 
 export function SyncDiagnosticsPanel() {
+  const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const query = useQuery({
     queryKey: ['sync-diagnostics'],
     queryFn: () =>
@@ -125,11 +129,15 @@ export function SyncDiagnosticsPanel() {
   })
   const d = query.data?.diagnostics
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!d) return
-    void navigator.clipboard.writeText(JSON.stringify(d, null, 2))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(JSON.stringify(d, null, 2))
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   const handleSave = () => {
@@ -146,7 +154,7 @@ export function SyncDiagnosticsPanel() {
   return (
     <section
       className="panel space-y-3"
-      aria-label="Sync diagnostics"
+      aria-label={t('s40.diag.syncPanel')}
       data-testid="sync-diagnostics"
     >
       <SectionHeader title="Sync diagnostics" />
@@ -160,7 +168,7 @@ export function SyncDiagnosticsPanel() {
 
         <div className="mt-3 space-y-4">
           {query.isPending && (
-            <div className="space-y-2" aria-busy="true" aria-label="Loading sync diagnostics">
+            <div className="space-y-2" aria-busy="true" aria-label={t('s40.diag.loading')}>
               <Skeleton className="h-5" />
               <Skeleton className="h-5" />
             </div>
@@ -177,7 +185,7 @@ export function SyncDiagnosticsPanel() {
 
           {d && (
             <>
-              <div className="space-y-1.5" aria-label="Status">
+              <div className="space-y-1.5" aria-label={t('s40.diag.status')}>
                 <Row label="State">{STATE_TEXT[d.status.state]}</Row>
                 <Row label="Pending changes">
                   {d.pendingChanges === null ? (
@@ -210,7 +218,7 @@ export function SyncDiagnosticsPanel() {
                 </Row>
                 {d.status.lastError && (
                   <Row label="Last error">
-                    <span className="text-danger">
+                    <span role="alert" className="text-danger">
                       <span className="font-mono text-xs">{d.status.lastError.code}</span>:{' '}
                       {d.status.lastError.message}
                     </span>
@@ -219,7 +227,7 @@ export function SyncDiagnosticsPanel() {
               </div>
 
               {d.lastPush && (
-                <div className="space-y-1.5" aria-label="Last push">
+                <div className="space-y-1.5" aria-label={t('s40.diag.lastPush')}>
                   <h3 className="font-medium">Last push</h3>
                   <Row label="When">
                     <Time iso={d.lastPush.at} />
@@ -232,7 +240,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.lastMerge && (
-                <div className="space-y-1.5" aria-label="Last merge">
+                <div className="space-y-1.5" aria-label={t('s40.diag.lastMerge')}>
                   <h3 className="font-medium">Last merge into this device</h3>
                   <Row label="When">
                     <Time iso={new Date(d.lastMerge.at).toISOString()} />
@@ -247,7 +255,7 @@ export function SyncDiagnosticsPanel() {
                   </Row>
                   {d.lastMerge.error && (
                     <Row label="Refused">
-                      <span dir="auto" className="text-danger">
+                      <span role="alert" dir="auto" className="text-danger">
                         {d.lastMerge.error}
                       </span>
                     </Row>
@@ -288,7 +296,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.status.recentErrors.length > 0 && (
-                <div className="space-y-1.5" aria-label="Recent errors">
+                <div className="space-y-1.5" aria-label={t('s40.diag.recentErrors')}>
                   <h3 className="font-medium">Recent errors ({d.status.recentErrors.length})</h3>
                   <ul className="space-y-1">
                     {d.status.recentErrors.map((e, i) => (
@@ -303,7 +311,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.recentConflicts.length > 0 && (
-                <div className="space-y-1.5" aria-label="Recent conflicts">
+                <div className="space-y-1.5" aria-label={t('s40.diag.recentConflicts')}>
                   <h3 className="font-medium">
                     Recent conflicts ({d.recentConflicts.length}
                     {d.mergeTotals.conflicts > d.recentConflicts.length
@@ -329,9 +337,9 @@ export function SyncDiagnosticsPanel() {
               )}
 
               <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <button className="btn" onClick={handleCopy}>
+                <button className="btn" onClick={() => void handleCopy()}>
                   <Copy className="h-4 w-4" aria-hidden="true" />{' '}
-                  {copied ? 'Copied' : 'Copy as JSON'}
+                  {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy as JSON'}
                 </button>
                 <button className="btn" onClick={handleSave}>
                   <Download className="h-4 w-4" aria-hidden="true" /> Save to file

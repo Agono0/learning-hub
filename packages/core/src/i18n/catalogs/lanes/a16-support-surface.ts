@@ -9,8 +9,11 @@ export const en: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'What this device may send when the app stops working. Saved here and not synced.',
 
+  'settings.privacy.analyticsMode.label': 'Usage analytics',
+  'settings.privacy.analyticsMode.description':
+    'Whether this device may send anonymous usage counts while the app is working. Off means nothing leaves this device. Saved here and not synced.',
+
   'shell.nav.settings-support': 'Help and support',
-  'support.title': 'Help and support',
   'support.intro':
     'Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.',
   'support.localOnly': 'Nothing on this page is sent anywhere. Files are saved where you choose.',
@@ -65,7 +68,7 @@ export const en: Record<string, string> = {
   'support.crash.never':
     'Never a memory snapshot, a heap dump, a thread dump, or the workspace id, not even hashed.',
   'support.crash.cap':
-    'Capped at 256 KB and shortened from the middle, so the last events survive.',
+    'Capped at {kb} KB and shortened from the middle, so the last events survive.',
   'support.crash.preview': 'Preview a report',
   'support.crash.notSent':
     'This build has no crash endpoint, so your choice is saved and nothing is sent.',
@@ -123,6 +126,23 @@ export const en: Record<string, string> = {
   'support.script.noKeyNoCode':
     'The contents cannot be recovered without the key. The reset is the only step left.',
 
+  // The support scripts module owns each checklist line; the lane owns its words, one key
+  // per line, so a support person reads the same list in their own language instead of the
+  // module's English fallback. tests/dom/support-panel.test.tsx guards the pair.
+  'support.checklist.locked.0': 'Say it is not a fault.',
+  'support.checklist.locked.1': 'Ask for the next unlock attempt.',
+  'support.checklist.wrong_key.0': 'Guide to the recovery key.',
+  'support.checklist.wrong_key.1': 'Check for a second device.',
+  'support.checklist.corrupt.0': 'Ask about a restore or an interrupted write.',
+  'support.checklist.corrupt.1': 'Offer the reset path.',
+  'support.checklist.unsupported_version.0': 'Ask the person to update the app.',
+  'support.checklist.unsupported_version.1': 'Do not reset.',
+  'support.checklist.missing_device_key.0': 'Offer an approved join.',
+  'support.checklist.missing_device_key.1': 'Offer the recovery key path.',
+  'support.checklist.quota.0': 'Say it is not an unlock fault.',
+  'support.checklist.quota.1': 'Point at the storage settings.',
+  'support.checklist.no_key_no_code.0': 'State plainly that the contents cannot be recovered.',
+  'support.checklist.no_key_no_code.1': 'Offer the reset.',
   'support.case.title': 'If you send a file',
   'support.case.intro': 'A log reaches support only as a file you attach to your own case.',
   'support.case.retention': 'The case keeps it for {days} days and then deletes it.',
@@ -136,17 +156,6 @@ export const en: Record<string, string> = {
     'The preview uses a sample event and a sample stack line, so you can see what the filter does.',
   'support.recovery.notHere':
     'This screen does not delete anything by itself: the reset runs in the vault, and this build has no reset route yet.',
-  'support.triage.no_action_it_is_not_a_fault':
-    'No action. It is not a fault, so wait for the next attempt.',
-  'support.triage.recovery_key_then_a_second_device':
-    'The recovery key first, then a second device with an approved join.',
-  'support.triage.restore_or_interrupted_write_then_reset':
-    'Restore the last good copy, or reset if there is none.',
-  'support.triage.update_the_app': 'Update the app. Do not reset.',
-  'support.triage.join_or_recovery': 'Join again from an approved device, or use the recovery key.',
-  'support.triage.storage_settings': 'Free storage in the app settings, then try again.',
-  'support.triage.unknown_code':
-    'No script for this code yet. Send the bundle so the code can be matched.',
   'support.bundle.unavailableReason.ceremonyRecord':
     'the setup record is written on the device and no route reads it',
   'support.bundle.unavailableReason.diagnosticEntries':
@@ -158,18 +167,4 @@ export const en: Record<string, string> = {
   'support.crash.modeLabel': 'When a crash happens',
   'support.crash.settingsLine':
     'version, platform, event codes and a filtered stack trace; never a memory snapshot or the workspace id',
-  'support.checklist.locked.0': 'say it is not a fault',
-  'support.checklist.locked.1': 'ask for the next unlock attempt',
-  'support.checklist.wrong_key.0': 'guide to the recovery key',
-  'support.checklist.wrong_key.1': 'check for a second device',
-  'support.checklist.corrupt.0': 'ask about a restore or an interrupted write',
-  'support.checklist.corrupt.1': 'offer the reset path',
-  'support.checklist.unsupported_version.0': 'ask the person to update the app',
-  'support.checklist.unsupported_version.1': 'do not reset',
-  'support.checklist.missing_device_key.0': 'offer an approved join',
-  'support.checklist.missing_device_key.1': 'offer the recovery key path',
-  'support.checklist.quota.0': 'say it is not an unlock fault',
-  'support.checklist.quota.1': 'point at the storage settings',
-  'support.checklist.no_key_no_code.0': 'state plainly that the contents cannot be recovered',
-  'support.checklist.no_key_no_code.1': 'offer the reset',
 }

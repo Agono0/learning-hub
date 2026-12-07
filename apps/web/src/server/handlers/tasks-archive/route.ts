@@ -10,14 +10,14 @@
  * header should not lie about how much is in the other section.
  */
 import { z } from 'zod'
-import { listArchivedTasks } from '@learning-hub/db'
+import { listArchivedTasks } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ tier: z.enum(['young', 'old', 'all']).default('all') })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const all = listArchivedTasks({})
   const rows = q.tier === 'all' ? all : all.filter((row) => row.tier === q.tier)

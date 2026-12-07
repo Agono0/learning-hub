@@ -4,7 +4,7 @@
  * the audit, and writes the audit row and its log row in one transaction, so an audit never exists
  * without its record. The audit changes no learner state.
  */
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   auditFingerprint,
   auditIsStale,
@@ -169,7 +169,7 @@ export function setCompletionRule(
       summary: { ...input },
     })
     return version
-  })
+  }).immediate
   const version = run()
   return { ok: true, rule: { version, ...input } }
 }
@@ -228,10 +228,22 @@ export function runAudit(
     .from(courseProjectStages)
     .where(eq(courseProjectStages.courseId, courseId))
     .all()
+  // Scoped to the runner, like the completed lessons above: the audit is a statement about one
+  // learner, and course-wide attempts beside actor-scoped progress would let one learner's pass
+  // satisfy the exam item on another learner's audit. A row with no learner was written before the
+  // column existed and belongs to nobody, so it cannot be this learner's; `bestExamScore` leaves
+  // those out of eligibility for the same reason, and the certificate stays the authority on them.
   const attempts = db
     .select()
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    // A deleted attempt is gone for the learner (LMS-228), so the audit must not count it.
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        eq(courseExamAttempts.learnerId, actor.id),
+        isNull(courseExamAttempts.deletedAt),
+      ),
+    )
     .all()
   const enrolled = db
     .select({ id: enrollments.id })
@@ -279,7 +291,7 @@ export function runAudit(
       },
     })
     return row
-  })
+  }).immediate
   const row = write()
   return { ok: true, audit: viewOf(row, currentVersions(courseId, db)) }
 }

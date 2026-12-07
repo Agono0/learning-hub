@@ -12,7 +12,7 @@ import './_react-global'
 import { writeFileSync } from 'node:fs'
 import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { IntakeHub } from '@/components/capture/intake/IntakeHub'
 
 const out = process.argv[2] ?? '/tmp/capture-ar.html'

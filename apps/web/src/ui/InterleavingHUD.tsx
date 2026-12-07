@@ -11,6 +11,7 @@
  * - Kornell-Bjork metacognitive illusion indicator (practice vs predicted accuracy)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   CategoryContrastCell,
@@ -24,7 +25,7 @@ import { AlertTriangle, CheckCircle2, Grid3X3, Shuffle, Target, TrendingUp } fro
 import { MetricText } from '@/ui/MetricText'
 import { isolateFigure } from '@/lib/studio-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface InterleavingHUDProps {
   telemetry: DiscriminationTelemetry
@@ -68,9 +69,7 @@ export function InterleavingHUD({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-strong">{t('s57.interleavinghud.01')}</h3>
-            <p className="text-xs text-tertiary">
-              Rohrer &amp; Taylor (2007) • Kornell &amp; Bjork (2008) • Gick &amp; Holyoak (1983)
-            </p>
+            <p className="text-xs text-tertiary">{t('s57.interleavinghud.32')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -204,7 +203,7 @@ export function InterleavingHUD({
                         )
                       })}
                       <td className="px-1.5 ps-2 text-10 text-tertiary tabular-nums">
-                        {rowTotal ? `${Math.round(rowTotal.recall * 100)}%` : '—'}
+                        {rowTotal ? `${formatAppPercent(rowTotal.recall)}` : '—'}
                       </td>
                     </tr>
                   )

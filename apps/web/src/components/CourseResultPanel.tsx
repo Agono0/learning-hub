@@ -9,8 +9,9 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 /** One plain line for a refusal. */
 export function resultErrorKey(code: unknown): string {
@@ -43,7 +44,7 @@ export function ResultCard({ result, locale }: { result: LearnerResult; locale?:
         {result.criteria.map((criterion) => (
           <li
             key={criterion.criterionId}
-            className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2"
+            className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2"
           >
             <p className="text-sm font-medium">
               {criterion.criterionId} · {criterion.level} · {criterion.points}

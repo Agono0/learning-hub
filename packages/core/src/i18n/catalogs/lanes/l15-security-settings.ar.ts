@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'security.title': 'الأمان',
   'security.intro':
     'من يستطيع الوصول إلى مساحة العمل هذه وما يجب أن يثبته للدخول. تُطبَّق التغييرات على الأعضاء عند تسجيل دخولهم التالي.',
   'security.adminOnly':

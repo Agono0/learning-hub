@@ -9,12 +9,14 @@
  *
  * A mark is stored as a text anchor with a share of the document beside it, so a bookmark made before a
  * reflow still lands on the same words, and the panel says so when it had to fall back to the share. A
- * reply is only offered on a shared document, because a private document has nobody to reply to. Every
- * pane keeps its landmark role in both directions: the reading order of the panes mirrors, the roles do
- * not.
+ * reply is only offered on a shared document, because a private document has nobody to reply to: a
+ * reading source has no sharing of its own (the studio's shelf carries no share state), so this panel
+ * says comments are private and offers no reply box. The composer that used to sit here was gated on a
+ * `shared` prop the only caller passed as `false`, so it could never appear. Every pane keeps its
+ * landmark role in both directions: the reading order of the panes mirrors, the roles do not.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Panel, SelectField, Slider, TextArea, TextField, Toggle } from '@/ui'
+import { Button, Panel, SelectField, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { formatAppNumber } from '@/lib/format'
 import { createAnchor, type TextAnchor } from '@learning-hub/core/anchors'
@@ -36,13 +38,10 @@ import {
   type SplitPref,
 } from '@learning-hub/core/reading/split'
 import {
-  MAX_ZOOM,
-  MIN_ZOOM,
   currentPageInSpread,
   pagesInSpread,
   pairPages,
   spreadMode,
-  spreadZoom,
   toggleSpread,
   type SpreadMode,
 } from '@learning-hub/core/reading/spread'
@@ -67,17 +66,13 @@ import {
   type BookmarkColor,
 } from '@learning-hub/core/reading/bookmark-meta'
 import {
-  REPLY_MAX,
-  addReply,
   canDelete,
   deleteReply,
   editReply,
-  threadsAvailable,
   visibleReplies,
   type Reply,
 } from '@learning-hub/core/reading/comments'
 import {
-  openThread,
   openThreadCount,
   reopenThread,
   resolveThread,
@@ -116,7 +111,6 @@ export function LayoutPanel({
   page,
   widthPx,
   deviceId,
-  shared,
   className,
 }: {
   sourceId: number
@@ -124,8 +118,6 @@ export function LayoutPanel({
   page: number
   widthPx: number
   deviceId: string
-  /** Whether the document is shared, which is what makes a reply possible at all. */
-  shared: boolean
   className?: string
 }) {
   const { t } = useReadingTranslator()
@@ -134,7 +126,6 @@ export function LayoutPanel({
   const [closeReason, setCloseReason] = useState<PaneCloseReason>('toggle')
   const [spread, setSpread] = useState<SpreadMode>('single')
   const [coverOffset, setCoverOffset] = useState(false)
-  const [zoom, setZoom] = useState(1)
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
   const [colors, setColors] = useState<Record<number, string>>({})
   const [color, setColor] = useState<BookmarkColor>('blue')
@@ -143,7 +134,6 @@ export function LayoutPanel({
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [replies, setReplies] = useState<Reply[]>([])
   const [threads, setThreads] = useState<ThreadState[]>([])
-  const [replyDraft, setReplyDraft] = useState('')
   const [showResolved, setShowResolved] = useState(false)
   const [doc, setDoc] = useState('')
   const [announcements, setAnnouncements] = useState<{ id: string; label: string }[]>([])
@@ -231,33 +221,6 @@ export function LayoutPanel({
     query,
   )
   const selected = bookmarks.find((mark) => mark.key === selectedKey) ?? null
-  const threadFor = (annotationId: string) =>
-    threads.find((state) => state.annotationId === annotationId) ?? openThread(annotationId)
-
-  const postReply = () => {
-    if (selected === null) return
-    const added = addReply(replies, {
-      id: `r-${Date.now()}`,
-      annotationId: selected.key,
-      authorId: ACTOR.id,
-      authorName: ACTOR.name,
-      text: replyDraft,
-      createdAt: new Date().toISOString(),
-      shared,
-    })
-    if (!added.ok) return
-    setReplies(added.replies)
-    save(REPLIES_KEY, added.replies)
-    setReplyDraft('')
-    // Answering a resolved thread reopens it.
-    const reopened = reopenThread(threadFor(selected.key))
-    const nextThreads = [
-      ...threads.filter((state) => state.annotationId !== selected.key),
-      reopened.next,
-    ]
-    setThreads(nextThreads)
-    save(THREADS_KEY, nextThreads)
-  }
 
   return (
     <Panel className={className} title={t('l6d.layout.title')} data-testid="layout-panel">
@@ -275,7 +238,9 @@ export function LayoutPanel({
                   checked={contentsOpen}
                   onChange={(next) => {
                     setContentsOpen(next)
-                    setCloseReason(next ? 'toggle' : 'toggle')
+                    // A close reason is only recorded when the pane closes (#2845): opening it is
+                    // not a close, and the sentence below reads the last reason.
+                    if (!next) setCloseReason('toggle')
                   }}
                 />
               ) : null}
@@ -351,15 +316,6 @@ export function LayoutPanel({
             page: String(current),
           })}
         </p>
-        <Slider
-          label={t('l6d.layout.zoom')}
-          value={zoom}
-          min={MIN_ZOOM}
-          max={MAX_ZOOM}
-          step={0.1}
-          onChange={(next) => setZoom(spreadZoom(next))}
-          format={(value) => `${formatAppNumber(Math.round(value * 100))}%`}
-        />
       </section>
 
       <section aria-label={t('l6d.layout.marks')} className="space-y-1">
@@ -471,27 +427,9 @@ export function LayoutPanel({
             <p className="text-xs text-tertiary" dir="auto">
               {t('l6d.layout.repliesOn', { mark: selected.name ?? excerptOf(selected.excerpt) })}
             </p>
-            {!threadsAvailable(shared) ? (
-              <p className="text-xs text-tertiary">{t('l6.comments.private')}</p>
-            ) : (
-              <>
-                <TextArea
-                  label={t('l6d.layout.reply')}
-                  value={replyDraft}
-                  maxLength={REPLY_MAX}
-                  rows={2}
-                  onChange={(event) => setReplyDraft(event.target.value)}
-                />
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={postReply}
-                  disabled={replyDraft.trim() === ''}
-                >
-                  {t('l6d.layout.postReply')}
-                </Button>
-              </>
-            )}
+            {/* A reading source has no sharing, so a reply has nobody to reach: the line says so
+                rather than a composer that cannot post. */}
+            <p className="text-xs text-tertiary">{t('l6.comments.private')}</p>
             <ul className="space-y-1 text-sm">
               {visibleReplies(replies, [])
                 .filter((reply) => reply.annotationId === selected.key && reply.deletedAt === null)

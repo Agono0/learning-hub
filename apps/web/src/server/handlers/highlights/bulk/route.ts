@@ -8,13 +8,13 @@
  * action only builds the draft list (capped at 50); it creates no card.
  */
 import { z } from 'zod'
-import { draftCardsFromAnnotations } from '@learning-hub/core'
+import { draftCardsFromAnnotations } from '@learning-hub/core/annotations/filter'
 import {
   MAX_BULK_IDS,
   bulkTriageAnnotations,
   listAnnotations,
   undoBulkTriage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/annotations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,7 +38,7 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   if (body.action === 'undo') {
     return Response.json({ ok: true, restored: undoBulkTriage(body.changed, body.undoOf) })

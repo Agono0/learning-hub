@@ -25,6 +25,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { tagKey } from '@learning-hub/core/capture/folders-tags'
 import {
   TAG_COUNT_REFRESH_MS,
@@ -111,7 +112,10 @@ export default function InboxOrganizePage() {
     queryKey: ['capture-organize-items'],
     queryFn: () => apiGet<{ items: OrganizeItem[] }>('/api/capture/organize/items'),
   })
-  const items = useMemo(() => itemsQuery.data?.items ?? [], [itemsQuery.data])
+  const items = useMemo(
+    () => (Array.isArray(itemsQuery.data?.items) ? itemsQuery.data.items : []),
+    [itemsQuery.data],
+  )
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['capture-organize-items'] })
@@ -347,9 +351,18 @@ export default function InboxOrganizePage() {
     },
     onError: fail,
   })
+  // Each list below is read twice, once to decide "empty" and once to map. A body that carries the
+  // key without a list passes the empty check and throws in the map, so each list is taken once,
+  // behind an array check, and the render uses these.
+  const archived = Array.isArray(archivedQuery.data?.archived) ? archivedQuery.data.archived : []
+  const merges = Array.isArray(mergesQuery.data?.merges) ? mergesQuery.data.merges : []
+  const tags = Array.isArray(tagsQuery.data?.tags) ? tagsQuery.data.tags : []
+  const stale = Array.isArray(staleQuery.data?.items) ? staleQuery.data.items : []
+  const folderRoot = Array.isArray(foldersQuery.data?.root) ? foldersQuery.data.root : []
+
   const textOf = (id: number) =>
     items.find((c) => c.id === id)?.text ??
-    archivedQuery.data?.archived.find((c) => c.id === id)?.text ??
+    archived.find((c) => c.id === id)?.text ??
     ''
 
   // ─── links (PWR-001) ────────────────────────────────────────────────────────────────────────
@@ -409,13 +422,15 @@ export default function InboxOrganizePage() {
           <ul data-testid="organize-list" className="m-0 list-none space-y-2 p-0">
             {items.map((c) => (
               <li key={c.id} className={`flex items-start gap-2 p-3 ${GLASS}`}>
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={selected.has(c.id)}
-                  onChange={() => toggle(c.id)}
-                  aria-label={`#${c.id}`}
-                />
+                <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={selected.has(c.id)}
+                    onChange={() => toggle(c.id)}
+                    aria-label={`#${c.id}`}
+                  />
+                </label>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm" dir="auto">
                     {c.text}
@@ -424,7 +439,7 @@ export default function InboxOrganizePage() {
                     #{c.id} · {c.state}
                     {c.course ? ` · ${c.course}` : ''}
                     {c.folder ? ` · ${c.folder}` : ''}
-                    {c.tags.length > 0 ? ` · ${c.tags.map((tg) => `#${tg}`).join(' ')}` : ''}
+                    {c.tags?.length ? ` · ${c.tags.map((tg) => `#${tg}`).join(' ')}` : ''}
                   </p>
                 </div>
                 <Button
@@ -572,11 +587,11 @@ export default function InboxOrganizePage() {
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <Merge className="h-4 w-4" aria-hidden /> {t('caporg.mergesTitle')}
         </h2>
-        {(mergesQuery.data?.merges ?? []).length === 0 ? (
+        {merges.length === 0 ? (
           <p className="text-xs text-tertiary">{t('caporg.mergesEmpty')}</p>
         ) : (
           <ul className="m-0 list-none space-y-1 p-0">
-            {mergesQuery.data!.merges.map((m) => (
+            {merges.map((m) => (
               <li key={m.mergeKey} className="flex items-center gap-2 text-sm">
                 <span className="flex-1">
                   {t('caporg.mergeCount', { n: m.count })} ·{' '}
@@ -596,11 +611,11 @@ export default function InboxOrganizePage() {
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <Tags className="h-4 w-4" aria-hidden /> {t('caporg.tagsTitle')}
         </h2>
-        {(tagsQuery.data?.tags ?? []).length === 0 ? (
+        {tags.length === 0 ? (
           <p className="text-xs text-tertiary">{t('caporg.tagsEmpty')}</p>
         ) : (
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {tagsQuery.data!.tags.map((tg) => (
+            {tags.map((tg) => (
               <li key={tg.tag} className="text-xs">
                 #{tg.tag} · {t('caporg.tagCount', { n: tg.count })}
               </li>
@@ -653,7 +668,7 @@ export default function InboxOrganizePage() {
         {pendingTag &&
           (() => {
             const name = pendingTag.kind === 'rename' ? pendingTag.from : pendingTag.tag
-            const known = (tagsQuery.data?.tags ?? []).find(
+            const known = tags.find(
               (entry) => tagKey(entry.tag) === tagKey(name),
             )
             const count = known?.count ?? 0
@@ -706,10 +721,17 @@ export default function InboxOrganizePage() {
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <FolderTree className="h-4 w-4" aria-hidden /> {t('caporg.foldersTitle')}
         </h2>
+        {foldersQuery.isError && (
+          <LocalizedLoadFailure
+            error={foldersQuery.error}
+            what={t('failure.what.folders')}
+            onRetry={() => void foldersQuery.refetch()}
+          />
+        )}
         {foldersQuery.data && (
           <p className="text-xs text-tertiary">
             {t('caporg.unfiled')}: {foldersQuery.data.unfiled}
-            {foldersQuery.data.root.map((f) => ` · ${f.path} (${f.total})`).join('')}
+            {folderRoot.map((f) => ` · ${f.path} (${f.total})`).join('')}
           </p>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -807,16 +829,16 @@ export default function InboxOrganizePage() {
             value={String(days)}
             onChange={(e) => setDays(Number(e.target.value) || 14)}
           />
-          {(staleQuery.data?.items.length ?? 0) > 0 && (
+          {stale.length > 0 && (
             <Button variant="ghost" type="button" onClick={() => archiveStale.mutate()}>
-              {t('caporg.archiveAll')} ({staleQuery.data!.items.length})
+              {t('caporg.archiveAll')} ({stale.length})
             </Button>
           )}
         </div>
-        {staleQuery.data && staleQuery.data.items.length === 0 && (
+        {staleQuery.data && stale.length === 0 && (
           <p className="text-xs text-tertiary">{t('caporg.staleEmpty')}</p>
         )}
-        {(staleQuery.data?.items ?? []).map((s) => (
+        {stale.map((s) => (
           <p key={s.id} className="truncate text-xs" dir="auto">
             #{s.id} · {t('caporg.ageDays', { n: s.ageDays })} · {textOf(s.id)}
           </p>
@@ -825,11 +847,11 @@ export default function InboxOrganizePage() {
 
       <section className={`space-y-2 p-4 ${GLASS}`}>
         <h2 className="text-sm font-medium">{t('caporg.archivedTitle')}</h2>
-        {(archivedQuery.data?.archived ?? []).length === 0 ? (
+        {archived.length === 0 ? (
           <p className="text-xs text-tertiary">{t('caporg.archivedEmpty')}</p>
         ) : (
           <ul className="m-0 list-none space-y-1 p-0">
-            {archivedQuery.data!.archived.map((c) => (
+            {archived.map((c) => (
               <li key={c.id} className="flex items-center gap-2 text-sm">
                 <span className="min-w-0 flex-1 truncate" dir="auto">
                   #{c.id} · {c.text}

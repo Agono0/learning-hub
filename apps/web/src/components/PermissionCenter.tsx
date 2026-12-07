@@ -44,18 +44,18 @@ import {
 } from '@/lib/use-permissions'
 import { usePermissionCopy } from '@/lib/permission-copy'
 import { currentPlatform, sendTestNotification } from '@/platform/permissions'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 /** Status → badge tone, icon and text (icon+text so color is never the only signal). Exported for the wiring-contract test. */
 export const STATUS_PRESENTATION: Record<
   PermissionStatus,
-  { tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'; icon: LucideIcon; label: string }
+  { tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'; icon: LucideIcon; labelKey: string }
 > = {
-  granted: { tone: 'success', icon: CheckCircle2, label: 'Granted' },
-  denied: { tone: 'danger', icon: XCircle, label: 'Denied' },
-  undetermined: { tone: 'accent', icon: CircleHelp, label: 'Not asked yet' },
-  manual: { tone: 'warning', icon: ShieldOff, label: 'Check in OS settings' },
-  unsupported: { tone: 'neutral', icon: CircleHelp, label: 'Not on this platform' },
+  granted: { tone: 'success', icon: CheckCircle2, labelKey: 'permission.status.granted' },
+  denied: { tone: 'danger', icon: XCircle, labelKey: 'permission.status.denied' },
+  undetermined: { tone: 'accent', icon: CircleHelp, labelKey: 'permission.status.undetermined' },
+  manual: { tone: 'warning', icon: ShieldOff, labelKey: 'permission.status.manual' },
+  unsupported: { tone: 'neutral', icon: CircleHelp, labelKey: 'permission.status.unsupported' },
 }
 
 export function PermissionCenter() {
@@ -111,7 +111,7 @@ export function PermissionCenter() {
             ? t('permission.center.announce.granted', { name })
             : t('permission.center.announce.now', {
                 name,
-                status: pc.status(next, STATUS_PRESENTATION[next].label).toLowerCase(),
+                status: pc.status(next, t(STATUS_PRESENTATION[next].labelKey)).toLowerCase(),
               }),
         )
       }
@@ -151,9 +151,14 @@ export function PermissionCenter() {
 
   if (snapshot.isError) {
     return (
-      <Callout tone="danger" title={t('permission.center.loadError.title')}>
-        {t('permission.center.loadError.body')}
-      </Callout>
+      <div className="space-y-2" data-testid="permission-center-load-error">
+        <Callout tone="danger" title={t('permission.center.loadError.title')}>
+          {t('permission.center.loadError.body')}
+        </Callout>
+        <Button variant="secondary" size="sm" onClick={() => void snapshot.refetch()}>
+          {t('permission.center.loadError.retry')}
+        </Button>
+      </div>
     )
   }
 
@@ -230,7 +235,7 @@ export function PermissionCenter() {
                     tone={presentation.tone}
                     icon={<presentation.icon className="h-3.5 w-3.5" aria-hidden />}
                   >
-                    {pc.status(status, presentation.label)}
+                    {pc.status(status, t(presentation.labelKey))}
                   </Badge>
                   {blockedBy && (
                     <Badge tone="warning">

@@ -9,7 +9,7 @@
  *      stored.
  */
 import { z } from 'zod'
-import { getHomePrefs, setHomePrefs } from '@learning-hub/db'
+import { getHomePrefs, setHomePrefs } from '@learning-hub/db/repos/home-prefs'
 import {
   defaultHomeLayout,
   moveHomeSection,
@@ -48,7 +48,7 @@ const putSchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const prefs = getHomePrefs(workspaceId, principal.actorId)
   return Response.json({
     layout: normalizeHomeLayout(
@@ -60,7 +60,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PUT = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, putSchema)
   const prefs = getHomePrefs(workspaceId, principal.actorId)
   let layout = normalizeHomeLayout(

@@ -15,13 +15,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
-import {
-  MIN_RATED_SESSIONS_FOR_FIT,
-  defaultEnergyCurve,
-  fitEnergyCurve,
-  type EnergyCurve,
-  type FocusRating,
-} from '@learning-hub/core'
+import { MIN_RATED_SESSIONS_FOR_FIT, defaultEnergyCurve, fitEnergyCurve, type EnergyCurve, type FocusRating } from '@learning-hub/core/planner/energy'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
@@ -38,6 +32,7 @@ import {
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** The hour with the highest and the lowest attention, for the two summary lines. */
 function extremes(curve: EnergyCurve): { peak: number; dip: number } {
@@ -107,7 +102,12 @@ export function EnergyCurveCard() {
   }
 
   return (
-    <section className="panel space-y-3" aria-labelledby="energy-fit-title">
+    <GlassPanel
+      as="section"
+      aria-labelledby="energy-fit-title"
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <header className="flex items-start justify-between gap-3">
         <div>
           <h2 id="energy-fit-title" className="flex items-center gap-2 text-sm font-medium">
@@ -176,6 +176,6 @@ export function EnergyCurveCard() {
           {cleared ? t('planner.day.energyResetDone') : t('planner.day.energyReset')}
         </Button>
       ) : null}
-    </section>
+    </GlassPanel>
   )
 }

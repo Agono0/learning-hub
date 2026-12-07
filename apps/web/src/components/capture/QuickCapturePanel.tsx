@@ -45,6 +45,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { readerDayKey } from '@/lib/reader-day'
 import './capture-lane-catalogs'
 
 const DRAFT_KEY = 'lh.capture.draft.v1'
@@ -86,12 +87,6 @@ function writeDraft(record: DraftRecord | null): void {
   else store.setItem(DRAFT_KEY, JSON.stringify(record))
 }
 
-function localDay(now: number): string {
-  const d = new Date(now)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
 /** The captures in the last minute on this device (QCP-010 rule 1). */
 function readBurst(now: number): number[] {
   const raw = storage()?.getItem(BURST_KEY)
@@ -111,7 +106,7 @@ function readDay(now: number): number {
   if (!raw) return 0
   try {
     const parsed = JSON.parse(raw) as { day?: string; count?: number }
-    return parsed?.day === localDay(now) && typeof parsed.count === 'number' ? parsed.count : 0
+    return parsed?.day === readerDayKey(now) && typeof parsed.count === 'number' ? parsed.count : 0
   } catch {
     return 0
   }
@@ -122,7 +117,7 @@ function bumpCounters(now: number): void {
   if (!store) return
   const burst = [...readBurst(now), now]
   store.setItem(BURST_KEY, JSON.stringify(burst))
-  store.setItem(DAY_KEY, JSON.stringify({ day: localDay(now), count: readDay(now) + 1 }))
+  store.setItem(DAY_KEY, JSON.stringify({ day: readerDayKey(now), count: readDay(now) + 1 }))
 }
 
 interface LinkFacts {
@@ -264,6 +259,8 @@ export function QuickCapturePanel({
   // QCP-009: a link's details are fetched once the URL stops changing, at most three times, and a
   // failure keeps the raw URL rather than blocking the capture.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retryToken
     const url = view.sourceUrl
     if (url === null) {
       setFacts(null)

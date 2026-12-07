@@ -13,16 +13,12 @@
  */
 import { z } from 'zod'
 import { canBackfill } from '@learning-hub/core/automations'
-import {
-  automationsRepo,
-  backfillRule,
-  createStoredExecutor,
-  planRuleBackfill,
-  toRule,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { backfillRule, planRuleBackfill, toRule } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requireRuleWorkspace } from '../../rule-guard'
 import { l7Guard } from '../../../l7-errors'
@@ -41,6 +37,7 @@ function loadRule(principal: Principal, id: string, workspaceId: string) {
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.read')
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   const cur = loadRule(principal, id, workspaceId)
@@ -59,6 +56,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'automation.write')
   const { id } = await ctx.params
   const body = await readJson(req, postSchema)
   const cur = loadRule(principal, id, body.workspaceId)

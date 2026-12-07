@@ -12,6 +12,7 @@
  *        and returns the full integrated audit: dividend, fluency-illusion
  *        risk, spacing/interleaving verdicts, substitution plan, composite.
  */
+import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   auditDesirableDifficulty,
@@ -20,14 +21,14 @@ import {
   measuredBehaviorSchema,
   selfReportedBehaviorSchema,
   SELF_REPORT_PROMPTS,
-} from '@learning-hub/core'
-import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db'
+} from '@learning-hub/core/difficulty-audit'
+import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db/repos/difficulty-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
-  tzOffset: z.number().int().min(-720).max(840).optional(),
+  tzOffset: tzOffsetValueSchema.optional(),
 })
 
 /** How many days back the GET audit window looks. */
@@ -35,7 +36,7 @@ const WINDOW_DAYS = AUDIT_WINDOW_DAYS
 
 /** GET /api/cognitive/difficulty-audit — real telemetry audits + prompt catalog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tzOffset = Number(url.searchParams.get('tzOffset') ?? '0')
   const measured = deriveMeasuredBehavior(tzOffset)
@@ -57,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/difficulty-audit — full integrated audit. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, auditInputSchema)
   const { tzOffset, ...selfReported } = body
   // The measured stream is ALWAYS recomputed server-side — clients may not

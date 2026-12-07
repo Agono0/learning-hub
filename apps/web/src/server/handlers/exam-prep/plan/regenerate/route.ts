@@ -8,7 +8,10 @@
  * exam whose row is gone is refused rather than regenerated (rule 7).
  */
 import { z } from 'zod'
-import { getReadinessExam, runExamPrep, saveExamPlan, savePlanVersion } from '@learning-hub/db'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { savePlanVersion } from '@learning-hub/db/repos/prep-plan-versions'
+import { getReadinessExam } from '@learning-hub/db/repos/readiness'
+import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
@@ -30,7 +33,7 @@ function inputsHash(inputs: Record<string, number>): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })

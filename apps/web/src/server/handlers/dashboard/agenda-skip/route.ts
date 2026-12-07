@@ -7,8 +7,9 @@
  * dashboard uses), so a skip ends by itself when the day changes. Device-local (spec 35, AGD-114).
  */
 import { z } from 'zod'
-import { skipAgendaKind, unskipAgendaKind } from '@learning-hub/db'
-import { dayKey, isSkippableAgendaKind } from '@learning-hub/core'
+import { skipAgendaKind, unskipAgendaKind } from '@learning-hub/db/repos/agenda-skips'
+import { dayKey } from '@learning-hub/core/streaks'
+import { isSkippableAgendaKind } from '@learning-hub/core/agenda'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,7 +23,7 @@ function skippableKind(kind: string): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   skipAgendaKind(day, skippableKind(kind))
@@ -30,7 +31,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   const removed = unskipAgendaKind(day, skippableKind(kind))

@@ -13,9 +13,10 @@
  * (`reader/highlights`, `reader/documents/:id/outline`), so a principal without it is refused before
  * any row is read.
  */
-import { readBookPage } from '@learning-hub/db'
+import { readBookPage } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
@@ -33,9 +34,11 @@ function parseOrdinal(ordinal: string): number {
 
 export const GET = withRoute(
   async (req: Request, ctx: { params: Promise<{ id: string; ordinal: string }> }) => {
-    requirePrincipal(req, { capability: 'reading.read' })
+    const principal = requirePrincipal(req, { capability: 'reading.read' })
     const { id, ordinal } = await ctx.params
-    const page = readBookPage(parseId(id), parseOrdinal(ordinal))
+    const sourceId = parseId(id)
+    sourceFor(principal, sourceId, 'reading.read')
+    const page = readBookPage(sourceId, parseOrdinal(ordinal))
     if (!page) throw new ApiError(404, 'no such page', undefined, 'page_not_found')
 
     // `page.bytes` is a view over a buffer that may be shared; a body takes an ArrayBuffer, and

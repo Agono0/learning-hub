@@ -34,7 +34,8 @@ import {
   summary,
 } from '@/lib/vault-health-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string
@@ -73,6 +74,20 @@ export function VaultHealthStudio() {
     setWorkspaces(sharedWorkspaces as WorkspaceRow[])
     setWorkspaceId((cur) => cur || (sharedWorkspaces[0]?.id ?? ''))
   }, [sharedWorkspaces])
+
+  // The pasted list is plaintext the vault was protecting. Like the private vault, drop it (and the
+  // report built from it) when the tab goes to the background, and stop a run still in flight.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return
+      signal.current.aborted = true
+      setRunning(false)
+      setText('')
+      setReport(clearedReport())
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
 
   const [marksAttempt, setMarksAttempt] = useState(0)
   const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
@@ -172,7 +187,7 @@ export function VaultHealthStudio() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('health.title')} subtitle={t('health.subtitle')} />
 
-      <section className="glass rounded-3xl p-4 sm:p-5">
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm">
             <span className="font-medium">{t('health.pick.workspace')}</span>
@@ -228,7 +243,11 @@ export function VaultHealthStudio() {
             </Button>
           ) : null}
         </div>
-        {error ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            {t(error)}
+          </p>
+        ) : null}
         {marksUnknown ? (
           <Callout tone="warning" title={t('health.marks.unknown.title')}>
             {t('health.marks.unknown.body')}
@@ -237,7 +256,7 @@ export function VaultHealthStudio() {
             </Button>
           </Callout>
         ) : null}
-      </section>
+      </GlassPanel>
 
       {!report ? (
         <EmptyState title={t('health.empty.title')}>
@@ -249,7 +268,7 @@ export function VaultHealthStudio() {
         </Callout>
       ) : (
         <>
-          <section className="glass rounded-2xl p-3 sm:p-4" aria-live="polite">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4" aria-live="polite">
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="size-4 text-tertiary" aria-hidden />
               <p className="text-sm font-medium">
@@ -264,10 +283,10 @@ export function VaultHealthStudio() {
                 {t('health.skipped', { n: report.skipped })}
               </p>
             ) : null}
-          </section>
+          </GlassPanel>
 
           {report.groups.length > 0 ? (
-            <section className="glass rounded-2xl p-3 sm:p-4">
+            <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
               <p className="text-sm font-medium">{t('health.groups.title')}</p>
               <ul className="mt-2 flex flex-col gap-2">
                 {report.groups.map((group) => (
@@ -290,10 +309,10 @@ export function VaultHealthStudio() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </GlassPanel>
           ) : null}
 
-          <section className="glass rounded-2xl p-3 sm:p-4">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
             <p className="text-sm font-medium">{t('health.flags.title')}</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {report.flags.map((flag, index) => (
@@ -310,7 +329,7 @@ export function VaultHealthStudio() {
                 </li>
               ))}
             </ul>
-          </section>
+          </GlassPanel>
         </>
       )}
 

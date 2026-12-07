@@ -12,7 +12,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--l9b-tutor-attendance'
 
 export const ATTEND_ERROR_KEYS: Record<string, string> = {
   not_party: 'l9.attend.err.notParty',
@@ -30,12 +31,15 @@ export function attendErrorKey(code: unknown): string {
 }
 
 /** Empty means no limit. Otherwise a whole number from 1 to 50, as the route accepts. */
+const CAP_MIN = 1
+const CAP_MAX = 50
+
 export function parseCapInput(raw: string): { ok: true; cap: number | null } | { ok: false } {
   const text = raw.trim()
   if (text === '') return { ok: true, cap: null }
   if (!/^\d{1,2}$/.test(text)) return { ok: false }
   const n = Number(text)
-  return n >= 1 && n <= 50 ? { ok: true, cap: n } : { ok: false }
+  return n >= CAP_MIN && n <= CAP_MAX ? { ok: true, cap: n } : { ok: false }
 }
 
 /** Only a session that has not ended can still be joined or cancelled. */
@@ -74,7 +78,7 @@ export function AttendanceRow({
 }) {
   return (
     <li
-      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="attendance-row"
     >
       <div className="min-w-0">
@@ -165,7 +169,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
   const saveCap = async () => {
     const parsed = parseCapInput(capText)
     if (!parsed.ok) {
-      setCapLine(t.t('l9.cap.err.bad'))
+      setCapLine(t.t('l9.cap.err.bad', { min: CAP_MIN, max: CAP_MAX }))
       return
     }
     setBusy(true)
@@ -227,7 +231,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
           ))}
         </ul>
       )}
-      <div className="space-y-2 border-t border-white/10 pt-3">
+      <div className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-3">
         <h3 className="text-sm font-semibold">{t.t('l9.cap.title')}</h3>
         <p className="text-xs text-faint">{t.t('l9.cap.intro')}</p>
         <div className="flex flex-wrap items-end gap-2">
@@ -237,7 +241,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
               inputMode="numeric"
               value={capText}
               onChange={(e) => setCapText(e.target.value)}
-              className="block w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="block w-24 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveCap()}>

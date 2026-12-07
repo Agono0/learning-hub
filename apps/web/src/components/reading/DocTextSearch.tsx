@@ -89,6 +89,8 @@ export function DocTextSearch({ documentId, t, dir, onJump, fetchSearch }: DocTe
   const fetcher = fetchSearch ?? defaultFetch
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const q = query.trim()
     setActive(null)
     if (q.length < MIN_CHARS) {
@@ -227,7 +229,7 @@ export function DocTextSearch({ documentId, t, dir, onJump, fetchSearch }: DocTe
             <span className="ms-auto flex items-center gap-1">
               <button
                 type="button"
-                className="btn-ghost inline-flex min-h-8 min-w-8 items-center justify-center rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className="btn-ghost inline-flex min-h-8 min-w-8 items-center justify-center rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 onClick={() => step(-1)}
                 aria-label={t('s5.rv5a.previous')}
                 data-testid="doc-text-search-prev"
@@ -236,7 +238,7 @@ export function DocTextSearch({ documentId, t, dir, onJump, fetchSearch }: DocTe
               </button>
               <button
                 type="button"
-                className="btn-ghost inline-flex min-h-8 min-w-8 items-center justify-center rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                className="btn-ghost inline-flex min-h-8 min-w-8 items-center justify-center rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 onClick={() => step(1)}
                 aria-label={t('s5.rv5a.next')}
                 data-testid="doc-text-search-next"

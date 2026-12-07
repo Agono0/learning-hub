@@ -14,7 +14,7 @@
  *   overview, so a request with both `forMember` and `format=csv` is refused (PRM-1075 rule 5).
  */
 import { z } from 'zod'
-import { accessOverviewRepo } from '@learning-hub/db'
+import * as accessOverviewRepo from '@learning-hub/db/repos/access-overview'
 import {
   OVERVIEW_LIMIT_KEYS,
   adminOverviewRead,
@@ -24,7 +24,7 @@ import {
   type OverviewRow,
 } from '@learning-hub/core/access/overview'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200).optional(),
@@ -38,6 +38,8 @@ const ADMIN_CAPABILITIES = ['members.role', 'members.remove', 'members.invite'] 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
+  // A workspace named in the query is a claim: prove the seat before the overview answers for it.
+  if (q.workspaceId) requireWorkspaceMember(principal, q.workspaceId)
   const now = new Date().toISOString()
 
   if (q.forMember) {
