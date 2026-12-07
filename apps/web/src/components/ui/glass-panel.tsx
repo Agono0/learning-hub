@@ -74,11 +74,11 @@ export interface GlassPanelOwnProps {
  */
 export function GlassLayer({
   radius = 24,
-  tint = 0.14,
-  bevelDepth = 14,
+  tint = 0.12,
+  bevelDepth = 37,
   scale = 48,
-  aberration = 6,
-  frost = 0.2,
+  aberration = 14,
+  frost = 0.4,
 }: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'>) {
   return (
     <LiquidGlass

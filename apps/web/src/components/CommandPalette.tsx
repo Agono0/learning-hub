@@ -223,8 +223,6 @@ export function CommandPalette() {
        */}
       <GlassPanel
         radius={16}
-        tint={0.22}
-        frost={6}
         positioned
         className="fixed inset-x-4 top-[12dvh] mx-auto max-w-xl overflow-hidden shadow-2xl"
       >
