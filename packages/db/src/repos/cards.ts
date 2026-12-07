@@ -111,12 +111,18 @@ export function createBasicCards(
   const due = (opts.now ?? new Date()).toISOString()
 
   const cardIds = withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     const ids: number[] = []
     for (const c of withBack) {
       const [card] = tx
         .insert(cards)
         .values({
           deckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: 'basic',
           content: { basic: c },
           due,

@@ -227,6 +227,11 @@ export function importMindmapCards(
   const nowIso = new Date().toISOString()
 
   return withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, targetDeckId))
+      .get()
     const existing = new Set(
       tx
         .select({ source: cards.source })
@@ -249,6 +254,7 @@ export function importMindmapCards(
         .insert(cards)
         .values({
           deckId: targetDeckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: card.format,
           content: card.content,
           tags: card.tags,
