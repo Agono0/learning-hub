@@ -30,6 +30,7 @@ export const en: Record<string, string> = {
   'l9.cap.save': 'Save limit',
   'l9.cap.saved': 'Limit saved.',
   'l9.cap.none': 'No limit is set.',
+  'l9.cap.state': 'the weekly limit',
   'l9.cap.current': 'Limit: {cap} a week. Slots left this week: {left}.',
   'l9.cap.err.bad': 'Use a whole number from {min} to {max}, or leave it empty.',
   'l9.cap.err.generic': 'The limit did not save. Try again in a moment.',

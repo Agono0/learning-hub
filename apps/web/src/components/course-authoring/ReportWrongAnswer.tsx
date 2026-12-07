@@ -10,6 +10,8 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { Flag, RotateCcw } from 'lucide-react'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { useReadResult } from '@/lib/read-state'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -30,6 +32,7 @@ const COPY = {
     retry: 'Try again',
     outcomes: 'What the owner decided',
     none: 'No report of yours has been decided yet.',
+    reports: 'your reports',
     itemProp: 'Item',
   },
   ar: {
@@ -44,6 +47,7 @@ const COPY = {
     retry: 'حاول مرة أخرى',
     outcomes: 'قرار المالك',
     none: 'لم يُبتّ في أي بلاغ لك بعد.',
+    reports: 'بلاغاتك',
     itemProp: 'العنصر',
   },
 } as const
@@ -60,7 +64,7 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [itemId, setItemId] = useState(fixedItemId ?? '')
   const [answer, setAnswer] = useState('')
-  const [outcomes, setOutcomes] = useState<Outcome[]>([])
+
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -69,14 +73,15 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
     setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
-  const loadOutcomes = useCallback(async () => {
-    if (!workspaceId) return
-    try {
+  // The learner's own outcomes keep their read's outcome. The catch here used to set the list to
+  // empty, so a read that failed drew "no report of yours has been decided yet" - a claim about the
+  // owner's decisions that a failed read cannot make (#2854).
+  const read = useReadResult<Outcome[]>(
+    async () => {
       const result = await apiGet<{ outcomes: Outcome[] }>('/api/course-authoring', {
         workspaceId,
         view: 'learner',
       })
-      setOutcomes(result.outcomes)
       // Each outcome is told once: mark it seen after it has been read here.
       for (const outcome of result.outcomes) {
         await apiSend(`/api/course-authoring?workspaceId=${workspaceId}`, 'POST', {
@@ -84,14 +89,11 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
           id: outcome.report.id,
         })
       }
-    } catch {
-      setOutcomes([])
-    }
-  }, [workspaceId])
-
-  useEffect(() => {
-    void loadOutcomes()
-  }, [loadOutcomes])
+      return result.outcomes
+    },
+    workspaceId ?? '',
+    { enabled: workspaceId !== null },
+  )
 
   const send = useCallback(async () => {
     if (!workspaceId || itemId.trim() === '') return
@@ -161,18 +163,24 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
         <p className="text-xs font-semibold tracking-wide text-tertiary uppercase">
           {copy.outcomes}
         </p>
-        {outcomes.length === 0 ? (
-          <EmptyState title={copy.none} />
-        ) : (
-          <ul className="space-y-1 text-sm">
-            {outcomes.map((outcome) => (
-              <li key={outcome.report.id} className="flex flex-wrap items-center gap-2">
-                <Badge>{outcome.report.state}</Badge>
-                <span>{outcome.message}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ReadOutcome
+          state={read.state}
+          what={copy.reports}
+          onRetry={read.reload}
+          empty={<EmptyState title={copy.none} />}
+          isEmpty={(rows) => rows.length === 0}
+        >
+          {(rows) => (
+            <ul className="space-y-1 text-sm">
+              {rows.map((outcome) => (
+                <li key={outcome.report.id} className="flex flex-wrap items-center gap-2">
+                  <Badge>{outcome.report.state}</Badge>
+                  <span>{outcome.message}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </ReadOutcome>
       </div>
     </Panel>
   )
