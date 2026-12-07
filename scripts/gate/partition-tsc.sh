@@ -117,6 +117,16 @@ if [ ! -x "$tsc_bin" ]; then
   echo "no tsc binary at $native or $repo_root/node_modules/.bin/tsc" >&2
   exit 2
 fi
+# Ask the binary whether it takes --singleThreaded instead of inferring it from the version string:
+# a native build that does not accept it answers `error TS5023` to every partition and compiles
+# nothing, so the gate covers zero files while each cell prints a diagnostic.
+st=0
+if "$tsc_bin" --singleThreaded --version >/dev/null 2>&1; then
+  st=1
+elif ! "$tsc_bin" --singleThreaded --version 2>&1 | grep -qE 'error TS5023'; then
+  st=1
+fi
+st_label=$([ "$st" -eq 1 ] && echo "on" || echo "off(unsupported)")
 type_roots="$repo_root/node_modules/@types"
 
 showconfig=$(mktemp)
@@ -179,12 +189,12 @@ json.dump({"compilerOptions": opts, "files": files}, open(cfg, "w"), indent=2)
 PY
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   out="/tmp/part-$name.log"
-  stats=$(python3 - "$tsc_bin" "$cfg" "$heap" "$out" "$compiler_label" <<'PY'
+  stats=$(python3 - "$tsc_bin" "$cfg" "$heap" "$out" "$compiler_label" "$st" <<'PY'
 import resource, subprocess, sys, time
 tsc, cfg, heap, out = sys.argv[1:5]
 start = time.time()
 with open(out, "w") as fh:
-    extra = ["--singleThreaded"] if "native" in sys.argv[5] else []
+    extra = ["--singleThreaded"] if sys.argv[6] == "1" else []
     proc = subprocess.run([tsc, "-p", cfg, "--listFiles"] + extra,
                           stdout=fh, stderr=subprocess.STDOUT,
                           env={"NODE_OPTIONS": f"--max-old-space-size={heap}", "PATH": "/usr/bin:/bin"})
@@ -210,6 +220,14 @@ PY
     fail=1
     echo "--- $name diagnostics (last 15 lines of $out) ---"
     tail -15 "$out"
+    # A configuration diagnostic (TS5xxx) means the compiler refused an option and opened no file:
+    # the partition is unread, not red, and saying which is the difference between "your change is
+    # wrong" and "nothing was checked".
+    errs=$(grep -cE 'error TS[0-9]+' "$out" || true)
+    cfg=$(grep -cE 'error TS5[0-9][0-9][0-9]' "$out" || true)
+    if [ "$cfg" -gt 0 ] && [ "$cfg" -eq "$errs" ]; then
+      echo "not-checked: the compiler refused its configuration ($cfg TS5xxx diagnostic(s)) and opened no file, so all $count file(s) here are unread. This is not a verdict on them."
+    fi
   fi
 done
 
@@ -219,7 +237,7 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label single_threaded=$st_label heap=$heap_label box_ram=$boxram"
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
   echo "project files no partition covered:"; printf '%s\n' "$missing"; fail=1
