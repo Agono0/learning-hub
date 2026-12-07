@@ -416,7 +416,7 @@ export default function Palace3dPage() {
                 ) : null}
                 <div
                   className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
-                  lang="en" aria-label="Movement controls"
+                  aria-label="Movement controls"
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
                     <RotateCcw className="h-4 w-4" />

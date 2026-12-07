@@ -1,4 +1,6 @@
 import type { Migration } from './runner'
+import type { BackfillRun } from '@learning-hub/core/integrity/backfill-run'
+import { verifyBackfill } from '@learning-hub/core/integrity/backfill-check'
 
 /**
  * 750, intake ownership: one owner column on each of the two platform-intake tables.
@@ -14,6 +16,14 @@ import type { Migration } from './runner'
  * every row it already stamped alone. No index: every read is by owner over a table capped at 200
  * rows, or by (owner, batch) over a handful of batches.
  */
+const MIGRATION = 'intake-owner'
+
+/** The two tables the copy stamps, each with the key a sample id is named by. */
+const COPIED = [
+  { table: 'platform_intake_log', key: 'id' },
+  { table: 'import_manifests', key: 'batch_id' },
+] as const
+
 export const intakeOwnerMigration: Migration = {
   id: 750,
   name: 'intake-owner',
@@ -29,5 +39,54 @@ export const intakeOwnerMigration: Migration = {
          SET owner_id = (SELECT actor_id FROM owner_identity LIMIT 1)
        WHERE owner_id IS NULL;
     `)
+  },
+  /**
+   * REL-1005: the copy gave every row without an owner the install owner, so after it every row
+   * holds exactly that id - and `IS NOT` is null-safe, so an install with no `owner_identity` row
+   * is checked against the NULL the copy left rather than passing by comparing nothing.
+   *
+   * Both tables are compared whole rather than only the rows the copy touched: the column did not
+   * exist before this step, so no row can carry a value the copy did not write.
+   */
+  verify(ctx): BackfillRun {
+    const owner =
+      (
+        ctx.raw.prepare('SELECT actor_id FROM owner_identity LIMIT 1').get() as
+          { actor_id?: string } | undefined
+      )?.actor_id ?? null
+    let compared = 0
+    let mismatched = 0
+    const sampleIds: string[] = []
+    for (const { table, key } of COPIED) {
+      if (!ctx.hasTable(table)) continue
+      const total = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n?: number }
+      compared += Number(total?.n ?? 0)
+      const bad = ctx.raw
+        .prepare(`SELECT "${key}" AS id FROM "${table}" WHERE owner_id IS NOT ? ORDER BY "${key}"`)
+        .all(owner) as { id: unknown }[]
+      mismatched += bad.length
+      for (const row of bad.slice(0, Math.max(0, 5 - sampleIds.length))) {
+        sampleIds.push(`${table}/${String(row.id)}`)
+      }
+    }
+    const ranAt = new Date().toISOString()
+    const batches = compared === 0 ? [] : [compared]
+    return {
+      result: verifyBackfill({
+        migration: MIGRATION,
+        compared,
+        mismatched,
+        sampleIds,
+        batches,
+        onCopy: false,
+        ranAt,
+      }),
+      scanned: compared,
+      truncated: false,
+      complete: true,
+      onCopy: false,
+      batches,
+      ranAt,
+    }
   },
 }

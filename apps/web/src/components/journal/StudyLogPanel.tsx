@@ -141,7 +141,6 @@ export function StudyLogPanel() {
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              lang="en"
               aria-label="session date"
             />
             <input
@@ -149,7 +148,6 @@ export function StudyLogPanel() {
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              lang="en"
               aria-label="start time"
             />
             <input
@@ -159,7 +157,6 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              lang="en"
               aria-label="minutes focused"
             />
             <input
@@ -268,7 +265,6 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        lang="en"
                         aria-label="edit rating"
                         onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                       >
@@ -277,7 +273,6 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        lang="en"
                         aria-label="delete session"
                         onClick={() => {
                           void ask({

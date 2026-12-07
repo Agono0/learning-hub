@@ -67,7 +67,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder="Paste the concept text to analyze…"
-        lang="en" aria-label="Text to analyze for dual-coding viability"
+        aria-label="Text to analyze for dual-coding viability"
         className="w-full rounded-xl border border-neutral-300 bg-transparent p-3 text-sm text-neutral-800 dark:border-(--hub-border) dark:text-neutral-100"
       />
       <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-secondary">

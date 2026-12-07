@@ -932,7 +932,7 @@ export const en: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'System font',
   'settings.appearance.arabicFace.systemWarning':
     'The system font differs from device to device, and its diacritics sit differently. Marks may look crowded or clipped on some devices.',
-  'settings.appearance.arabicFace.previewLabel': 'Preview at {percent, number}% text size',
+  'settings.appearance.arabicFace.previewLabel': 'Preview at {percent} text size',
   'settings.appearance.arabicFace.reset': 'Reset to the default font',
   'settings.appearance.arabicFace.attribution': '{family}, {license}',
   'settings.appearance.editorWidth.label': 'Editor width',

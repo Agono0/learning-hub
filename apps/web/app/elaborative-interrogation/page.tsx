@@ -387,7 +387,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              lang="en" aria-label="Exported Markdown"
+              aria-label="Exported Markdown"
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

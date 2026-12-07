@@ -199,7 +199,7 @@ export const ar: Record<string, string> = {
   'taskspanels.repeat-skip-add-label': 'أضف تاريخًا مستثنى',
   'taskspanels.repeat-skip-none': 'لا تواريخ مستثناة.',
   'taskspanels.repeat-skip-remove': 'احذف التاريخ المستثنى {date}',
-  'taskspanels.repeat-err-interval': 'الفاصل يجب أن يكون عددًا صحيحًا بين 1 و999.',
+  'taskspanels.repeat-err-interval': 'الفاصل يجب أن يكون عددًا صحيحًا بين {min} و{max}.',
   'taskspanels.repeat-err-start': 'تاريخ البداية يجب أن يكون بصيغة YYYY-MM-DD.',
   'taskspanels.repeat-err-end-format': 'تاريخ النهاية يجب أن يكون بصيغة YYYY-MM-DD.',
   'taskspanels.repeat-err-end-order': 'تاريخ النهاية لا يسبق البداية.',

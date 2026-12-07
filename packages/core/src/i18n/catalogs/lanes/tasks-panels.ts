@@ -190,7 +190,7 @@ export const en: Record<string, string> = {
   'taskspanels.repeat-skip-add-label': 'Add a skip date',
   'taskspanels.repeat-skip-none': 'No skipped dates.',
   'taskspanels.repeat-skip-remove': 'Remove skip date {date}',
-  'taskspanels.repeat-err-interval': 'Interval must be a whole number between 1 and 999.',
+  'taskspanels.repeat-err-interval': 'Interval must be a whole number between {min} and {max}.',
   'taskspanels.repeat-err-start': 'Start date must be YYYY-MM-DD.',
   'taskspanels.repeat-err-end-format': 'End date must be YYYY-MM-DD.',
   'taskspanels.repeat-err-end-order': 'End date must not be before the start.',
