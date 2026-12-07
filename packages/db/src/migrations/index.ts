@@ -470,6 +470,7 @@ import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owne
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
+import { captureAddressFormatMigration } from './756-capture-address-format'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1134,6 +1135,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // next free number. One table plus one index, additive and idempotent; no backfill, because the
   // studio stored nothing before it and there is no session to invent.
   primingSessionsMigration,
+  // A check and not a change: every stored capture address has the format the app issues. Number
+  // 756: 727 collided with main's xp-dedupe and 755 with its priming-sessions while this was open, so
+  // it takes the ledger's next free number. Writes nothing; a failure names the rows to revoke and re-issue.
+  captureAddressFormatMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
