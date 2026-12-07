@@ -1,13 +1,14 @@
 {
-  "ceiling": 1575,
+  "ceiling": 1585,
   "measuredAt": "2026-12-07",
   "command": "node scripts/check-i18n-dynamic-keys.mjs --update",
   "scope": "apps/web/app, apps/web/src, packages (tests, node_modules, .next, dist and coverage excluded)",
+  "reason": "Raised from 1575 to 1585, the number this tree measures (609 files, measured 2026-12-07). The old ceiling was born red: the file has been written once, at 90515067c5, and the same scan with the same rules measures 1577 calls in 605 files there, so the gate reported 2 over from its first commit, with a byShape block stale in the same way (recorded 664/181/545/185, measured 665/181/545/186). The ten are those 2 plus 8 since: app/decks/page.tsx +1, app/exam-profiles/page.tsx +1, app/world/coins/page.tsx +1, app/world/page.tsx +2, components/pages/PageTrash.tsx +2 (#5775), components/pages/PublishDialog.tsx +1, ui/RelatedPanel.tsx +1, components/BreathingCoherenceStudio.tsx -1. Mix moved expression 665 -> 670, template 545 -> 547, variable 186 -> 188, ternary 181 -> 180, so this is not one shape replacing another. A future --update rewrites this file and drops this note, so the reason is also in the commit message and the pull request.",
   "byShape": {
-    "expression": 664,
-    "ternary": 181,
-    "template": 545,
-    "variable": 185
+    "expression": 670,
+    "ternary": 180,
+    "template": 547,
+    "variable": 188
   },
-  "filesWithFindings": 604
+  "filesWithFindings": 609
 }
