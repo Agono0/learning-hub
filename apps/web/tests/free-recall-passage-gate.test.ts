@@ -36,6 +36,8 @@ describe('the free recall page uses the gate', () => {
   it('disables the start button through canStartStudy and labels the threshold from the constant', () => {
     expect(page).toContain('disabled={!canStartStudy(passage)}')
     expect(page).not.toMatch(/passage\.trim\(\)\.length\s*<\s*40/)
-    expect(page).toContain('at least {MIN_PASSAGE_LENGTH} characters')
+    expect(page).toContain(
+      "t('s4.el.freeRecall.passageLabel', { count: MIN_PASSAGE_LENGTH })",
+    )
   })
 })
