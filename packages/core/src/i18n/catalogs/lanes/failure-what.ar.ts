@@ -163,4 +163,5 @@ export const ar: Record<string, string> = {
   'failure.what.graph': 'الرسم البياني',
   'failure.what.prerequisiteChains': 'سلاسل المتطلبات السابقة',
   'failure.what.ankiMapping': 'ربط Anki',
+  'failure.what.unscheduledTasks': 'المهام غير المجدولة',
 }

@@ -163,4 +163,5 @@ export const en: Record<string, string> = {
   'failure.what.graph': 'the graph',
   'failure.what.prerequisiteChains': 'your prerequisite chains',
   'failure.what.ankiMapping': 'the Anki mapping',
+  'failure.what.unscheduledTasks': 'the unscheduled tasks',
 }
