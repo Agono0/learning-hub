@@ -49,12 +49,12 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
-  { id: 'all', label: 'All Skills' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'pedagogy', label: 'Pedagogy' },
-  { id: 'metacognition', label: 'Metacognition' },
-  { id: 'architecture', label: 'Architecture' },
+const CATEGORIES: Array<{ id: 'all' | SkillCategory; labelKey: string }> = [
+  { id: 'all', labelKey: 's4m.skills.41' },
+  { id: 'engineering', labelKey: 's4m.skills.42' },
+  { id: 'pedagogy', labelKey: 's4m.skills.43' },
+  { id: 'metacognition', labelKey: 's4m.skills.44' },
+  { id: 'architecture', labelKey: 's4m.skills.45' },
 ]
 
 export function SkillsStudio() {
@@ -218,7 +218,7 @@ export function SkillsStudio() {
                     : 'bg-neutral-100 dark:bg-white/5 text-tertiary hover:bg-neutral-200 dark:hover:bg-white/10 hover:text-strong'
                 }`}
               >
-                {c.label}
+                {t(c.labelKey)}
               </button>
             ))}
           </div>
@@ -595,16 +595,14 @@ export function SkillsStudio() {
                         <ShieldCheck className="h-8 w-8 text-status-success-text mx-auto" />
                         <h4 className="text-sm font-bold text-strong">{t('s4m.skills.15')}</h4>
                         <p className="text-xs text-secondary max-w-md mx-auto">
-                          Zero violations detected. Code satisfies all 18 hard engineering rules of
-                          AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants,
-                          and untrusted markdown sanitization).
+                          {t('s4m.skills.47')}
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-3">
                         <div className="flex items-center gap-2 text-danger-text text-xs font-bold">
                           <AlertTriangle className="h-4 w-4" />
-                          <span>{violations.length} Hard Invariant Violation(s) Found:</span>
+                          <span>{t('s4m.skills.48', { n: violations.length })}</span>
                         </div>
                         {violations.map((v, i) => (
                           <div
@@ -634,8 +632,7 @@ export function SkillsStudio() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between pb-1">
                     <span className="text-xs text-secondary font-semibold">
-                      {currentResult.generatedCards.length} Deliberate Practice Flashcards
-                      Synthesized
+                      {t('s4m.skills.46', { n: currentResult.generatedCards.length })}
                     </span>
                     <Button
                       variant="primary"
