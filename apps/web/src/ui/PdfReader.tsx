@@ -73,6 +73,7 @@ import {
   type HideState,
 } from '@learning-hub/core/ink/visibility'
 import { pageIsHeavy } from '@learning-hub/core/ink/heavy-page'
+import { pdfPageOwnerId } from '@learning-hub/core/ink/page'
 import { InkSaveQueue } from '@learning-hub/core/ink/save-queue'
 import { documentTextState, searchWording } from '@learning-hub/core/pdf/text-state'
 import { InkLayerPanel } from '@/components/ink/InkLayerPanel'
@@ -162,7 +163,9 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
   const pageCount = pages.length > 0 ? Math.max(...pages.map((p) => p.page)) : 0
   const current = pages.find((p) => p.page === page) ?? null
-  const strokesUrl = `/api/ink/pdf-page/${documentId}-${page}/strokes`
+  // One ink owner per page of one document, built where the route parses it, so the pen and the
+  // server cannot disagree about the id again (#5116).
+  const strokesUrl = `/api/ink/pdf-page/${pdfPageOwnerId(documentId, page)}/strokes`
   // What kind of document this is (TLR-001): computed from the pages already loaded, so a 400 page
   // scan costs nothing extra, and an empty search can tell "no match" from "no text yet".
   const textReport = documentTextState(pages)
