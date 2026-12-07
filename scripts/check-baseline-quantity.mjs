@@ -17,6 +17,11 @@
  *   3. `count` equals the number of units actually in the file, so an edited baseline that did not
  *      update its registry entry fails here rather than quietly moving a gate
  *   4. `measuredBy` is a path that exists
+ *   5. `recordedAt` is the commit that last changed the baseline file, so the distance from HEAD is
+ *      the age of the number. A baseline recorded 2,000 commits ago is not wrong, it is unverified,
+ *      and that is a different and much faster diagnosis than "this baseline is wrong" (#5213).
+ *      When the clone is shallow and the commit is not present, the age is printed as unknown and
+ *      this rule does not fire: a shallow clone cannot tell staleness from absent history.
  *
  * It is deliberately not a style check: it cannot judge whether a quantity is the right one. It can
  * only refuse a baseline that will not say.
@@ -24,6 +29,7 @@
  *   node scripts/check-baseline-quantity.mjs           # report and exit 1 on a finding
  *   node scripts/check-baseline-quantity.mjs --list    # every entry, for a reader
  */
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -85,6 +91,23 @@ const units = (data, shape) => {
   }
 }
 
+/** The commit that last changed a file, or null when this clone cannot see it. */
+const lastCommit = (file) => {
+  const r = spawnSync('git', ['log', '-1', '--format=%H', '--', file], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  return r.status === 0 ? r.stdout.trim() || null : null
+}
+/** How many commits HEAD is ahead of a commit, or null when it is not in this clone. */
+const distance = (sha) => {
+  const r = spawnSync('git', ['rev-list', '--count', `${sha}..HEAD`], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  return r.status === 0 ? Number(r.stdout.trim()) : null
+}
+
 const registry = JSON.parse(readFileSync(REGISTRY, 'utf8')).baselines ?? {}
 const onDisk = readdirSync(join(root, 'scripts'))
   .filter(
@@ -108,6 +131,17 @@ for (const [file, entry] of Object.entries(registry)) {
   }
   if (!entry.quantity || typeof entry.quantity !== 'string') findings.push(`${file}: no quantity`)
   if (!entry.unit || typeof entry.unit !== 'string') findings.push(`${file}: no unit`)
+  if (!/^[0-9a-f]{40}$/.test(entry.recordedAt ?? ''))
+    findings.push(
+      `${file}: recordedAt must be the full 40-character commit the count was recorded at`,
+    )
+  else {
+    const last = lastCommit(file)
+    if (last && last !== entry.recordedAt)
+      findings.push(
+        `${file}: recordedAt says ${entry.recordedAt.slice(0, 9)}, the file was last changed at ${last.slice(0, 9)} - record the sha you measured at`,
+      )
+  }
   if (!entry.measuredBy) findings.push(`${file}: no measuredBy`)
   else if (!existsSync(join(root, entry.measuredBy)))
     findings.push(`${file}: measuredBy ${entry.measuredBy} does not exist`)
@@ -127,14 +161,27 @@ for (const [file, entry] of Object.entries(registry)) {
     findings.push(`${file}: registry says ${entry.count} ${entry.unit}, the file holds ${actual}`)
 }
 
+const ages = Object.entries(registry)
+  .map(([file, entry]) => ({ file, age: distance(entry.recordedAt ?? '') }))
+  .filter((a) => a.age !== null)
+  .sort((a, b) => b.age - a.age)
 if (process.argv.includes('--list')) {
+  const byFile = new Map(ages.map((a) => [a.file, a.age]))
   for (const [file, entry] of Object.entries(registry)) {
+    const age = byFile.get(file)
+    const behind = age === undefined ? 'age unknown' : `${String(age).padStart(5)} commits behind`
     console.log(
-      `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  <- ${entry.measuredBy}`,
+      `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  ${behind}  <- ${entry.measuredBy}`,
     )
   }
 }
 for (const f of findings) console.log(f)
+if (ages.length) {
+  const oldest = ages[0]
+  console.log(
+    `baseline age: oldest ${oldest.age} commits behind HEAD (${oldest.file}), median ${ages[Math.floor(ages.length / 2)].age} of ${ages.length} known`,
+  )
+}
 console.log(
   `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s)`,
 )
