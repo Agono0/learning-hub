@@ -226,6 +226,16 @@ export function CommandPalette() {
         positioned
         className="fixed inset-x-4 top-[12dvh] mx-auto max-w-xl overflow-hidden shadow-2xl"
       >
+        {/*
+         * The padding ring. The rim band bends whatever sits inside it, and anything with an edge of
+         * its own - the search input's bottom border, a selected row's rounded background - gets that
+         * edge folded by the displacement, which reads as a drawn line inside the border. iOS and macOS
+         * solve it the same way: the material owns a ring of empty space and the content starts inside
+         * the refraction. The ring is the band (14) plus two, so nothing edge-like is in the band at
+         * all. Anything that must reach the edge of a glass panel cannot use this and has to accept
+         * the folded edges.
+         */}
+        <div className="p-3.5">
         <Command.Input
           autoFocus
           value={query}
@@ -586,6 +596,7 @@ export function CommandPalette() {
               </Command.Group>
             ))}
         </Command.List>
+        </div>
       </GlassPanel>
     </Command.Dialog>
   )
