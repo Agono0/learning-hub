@@ -66,6 +66,9 @@ export interface FailureFact {
   rule: string
 }
 
+/** The platforms the version question can be asked about. */
+export type FailurePlatform = 'android' | 'ios' | 'macos' | 'windows' | 'browser'
+
 /** The case the panel asks about. Every field is something a person can set. */
 export interface FailureCase {
   /** How many times Bluetooth permission has been refused in this session. */
@@ -80,15 +83,23 @@ export interface FailureCase {
   launchCrashesLastMinute: number
   /** Background sync failures in a row. */
   backgroundFailuresInARow: number
-  /** The platform the version question is about. */
-  platform: 'android' | 'ios' | 'macos' | 'windows' | 'browser'
-  /** That platform's version: API level, OS major, or browser major. */
-  version: number
+  /**
+   * The platform the version question is about, or null before the reader has chosen one. Null is
+   * not a platform: the panel opens with the question unasked rather than answered for a device
+   * nobody measured.
+   */
+  platform: FailurePlatform | null
+  /** That platform's version: API level, OS major, or browser major; null when it is not set. */
+  version: number | null
   /** The published end-of-support date, when there is one to name. */
   endsSoonDate: string | null
 }
 
-/** A starting case: nothing has failed yet, on the platform the browser reports. */
+/**
+ * A starting case: nothing has failed yet, and no platform or version is set. The panel used to
+ * open on Android at its own floor, which the version rule can only answer with "supported" - a
+ * claim about a device the reader never described.
+ */
 export function defaultFailureCase(today: string): FailureCase {
   return {
     bleDenialsThisSession: 1,
@@ -97,14 +108,21 @@ export function defaultFailureCase(today: string): FailureCase {
     crashesLastFiveMinutes: 0,
     launchCrashesLastMinute: 0,
     backgroundFailuresInARow: 0,
-    platform: 'android',
-    version: VERSION_FLOORS.androidApi,
+    platform: null,
+    version: null,
     endsSoonDate: null,
   }
 }
 
-/** The floor a version is measured against, per platform. Browsers are floors of two majors back. */
-export function versionFloor(platform: FailureCase['platform'], version: number): number {
+/**
+ * The floor a version is measured against, per platform. Browsers are floors of two majors back.
+ * Null when either side is missing: a floor for a platform nobody chose is not a floor.
+ */
+export function versionFloor(
+  platform: FailurePlatform | null,
+  version: number | null,
+): number | null {
+  if (platform === null || version === null || !Number.isFinite(version)) return null
   switch (platform) {
     case 'android':
       return VERSION_FLOORS.androidApi
@@ -125,7 +143,16 @@ const BLE_STEP_TEXT: Record<BleDenialStep, string> = {
   silent: 'Stay quiet for the rest of this session.',
 }
 
-const PLATFORM_LABEL: Record<FailureCase['platform'], string> = {
+/** The platform as a person names it, for a sentence that is not about a floor. */
+const PLATFORM_NAME: Record<FailurePlatform, string> = {
+  android: 'Android',
+  ios: 'iOS',
+  macos: 'macOS',
+  windows: 'Windows',
+  browser: 'this browser',
+}
+
+const PLATFORM_LABEL: Record<FailurePlatform, string> = {
   android: 'Android API level',
   ios: 'iOS major',
   macos: 'macOS major',
@@ -135,20 +162,24 @@ const PLATFORM_LABEL: Record<FailureCase['platform'], string> = {
 
 /** The decisions that depend on the case in front of us. */
 export function failureFacts(input: FailureCase): FailureFact[] {
-  const floor = versionFloor(input.platform, input.version)
-  const verdict = versionSupport(
-    input.version,
-    floor,
-    input.endsSoonDate ?? 'its published end date',
-  )
+  const platform = input.platform
+  const floor = versionFloor(platform, input.version)
+  const verdict =
+    platform === null || floor === null || input.version === null
+      ? null
+      : versionSupport(input.version, floor, input.endsSoonDate ?? 'its published end date')
   const support =
-    verdict.kind === 'supported'
-      ? `Supported. The floor is ${PLATFORM_LABEL[input.platform]} ${floor}.`
-      : verdict.kind === 'warn-ends-soon'
-        ? `One step behind: warned, with support ending ${verdict.endDate}. Reading and export keep working.`
-        : verdict.kind === 'unknown'
-          ? 'No version reported, so no support claim is made. Reading and export keep working.'
-          : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
+    platform === null
+      ? 'No platform set, so no support claim is made. Reading and export keep working.'
+      : verdict === null
+        ? `No version set for ${PLATFORM_NAME[platform]}, so no support claim is made. Reading and export keep working.`
+        : verdict.kind === 'supported'
+          ? `Supported. The floor is ${PLATFORM_LABEL[platform]} ${floor}.`
+          : verdict.kind === 'warn-ends-soon'
+            ? `One step behind: warned, with support ending ${verdict.endDate}. Reading and export keep working.`
+            : verdict.kind === 'unknown'
+              ? 'No version reported, so no support claim is made. Reading and export keep working.'
+              : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
   const launchCrashes = input.launchCrashesLastMinute
   const crashLoop = crashLoopDetected(input.crashesLastFiveMinutes)
   const nativeAction = nativeCrashAction(launchCrashes)
@@ -268,7 +299,10 @@ export function failureFacts(input: FailureCase): FailureFact[] {
     {
       key: 'version-support',
       group: 'version',
-      label: `${PLATFORM_LABEL[input.platform]} ${input.version}`,
+      label:
+        platform === null
+          ? 'Platform and version'
+          : `${PLATFORM_LABEL[platform]} ${input.version ?? 'not set'}`,
       value: support,
       rule: 'platform-versions: versionSupport, PLAT-190 rules 3-4',
     },
