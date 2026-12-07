@@ -53,18 +53,18 @@ export const en: Record<string, string> = {
   'editor.prefs.autoformat.heading.hint':
     'Turns "## " at the start of a line into a heading as you type.',
   'editor.prefs.autoformat.list.hint':
-    'Turns "- " or "1. " at the start of a line into a list item as you type.',
+    'Turns "- ", "* ", "+ ", "1. ", "1) " or "[ ] " at the start of a line into a list item as you type.',
   'editor.prefs.autoformat.quote.hint': 'Turns "> " at the start of a line into a quote as you type.',
   'editor.prefs.autoformat.callout.hint':
     'Turns "> [!note]" into a callout box as you type.',
   'editor.prefs.autoformat.code-fence.hint':
-    'Turns three backticks into a code block as you type.',
+    'Turns three backticks and Enter into a code block.',
   'editor.prefs.autoformat.divider.hint':
-    'Turns three dashes alone on a line into a divider as you type.',
+    'Turns three or more dashes, asterisks or underscores alone on a line into a divider.',
   'editor.prefs.autoformat.inline-marks.hint':
-    'Turns **bold** and *italic* into formatted text as you type.',
+    'Turns **bold**, *italic*, ~~strike~~ and `code` into formatted text as you type.',
   'editor.prefs.autoformat.equation.hint':
-    'Turns $$ around a formula into a rendered equation as you type.',
+    'Turns "$$ " at the start of a line into an equation block as you type.',
   'editor.prefs.autoformat.smart-punctuation.hint':
-    'Turns straight quotes and -- into typographic quotes and a dash as you type.',
+    'Turns straight quotes into typographic quotes and three dots into an ellipsis as you type.',
 }
