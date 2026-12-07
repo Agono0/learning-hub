@@ -178,10 +178,12 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:hub-registry",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
         "verify:changed:test"
@@ -439,10 +441,12 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:hub-registry",
         "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
+        "test:surface-subsets",
         "typecheck",
         "typecheck:changed",
         "verify:changed:test",
@@ -639,7 +643,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "b60315e0316d3b92ea1f2f348f2bf077567ca05a2964c9602b180c150ef1331b",
+      "sha256": "2e3aea6ae8c7259ca49eb47ee0394446b629bada8eb6bf64f1c448a52264b2cf",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -1004,7 +1008,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "c30a3e054c709a495b43af25ed8e4efcc58259526d696266a79c6b5a2a9e3fec",
+      "sha256": "dd276fe7b4c85012424f5c6975503f629b1521aad6bd4702fb0eb3d6862884de",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1099,7 +1103,7 @@
     },
     {
       "path": "scripts/check-unrun-tests.mjs",
-      "sha256": "12b1c5be99f08acf4f6e2bff3bb3fd2a435f0137502e0281e7f5e1c26090963c",
+      "sha256": "875e2ed40c8cd6df1b0dc6481063fb6caf5bcab3efd9686919b4be175289034a",
       "directScriptReferences": [
         "check:unrun-tests"
       ]
@@ -2728,6 +2732,18 @@
       ]
     },
     {
+      "name": "test:hub-registry",
+      "command": "node --test scripts/check-hub-registry.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "test:ink-on-fill",
       "command": "node --test scripts/check-ink-on-fill.test.mjs",
       "groups": [
@@ -2766,6 +2782,18 @@
     {
       "name": "test:shot-manifest",
       "command": "node --test scripts/check-shot-manifest.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:surface-subsets",
+      "command": "node --test scripts/check-surface-subsets-against-base.test.mjs",
       "groups": [
         "members"
       ],
