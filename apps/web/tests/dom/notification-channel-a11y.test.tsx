@@ -31,6 +31,11 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 import { ChannelDetails } from '@/components/NotificationExtras'
 
+// The expected names are read from the catalog by key: a test that types them would pass even
+// if the panel stopped asking the catalog, and it would compare the catalog to itself.
+const en = CATALOGS.en as Record<string, string>
+const ar = CATALOGS.ar as Record<string, string>
+
 beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
 
@@ -51,23 +56,23 @@ it('names the two allowed-hours fields for what each one sets', () => {
   const names = fields.map((field) => field.getAttribute('aria-label'))
   // A name on each field, and not the same name on both: "Only between" and "and" named the group
   // and the word between the fields, which leaves a reader with two fields they cannot tell apart.
-  expect(names).toEqual(['From', 'Until'])
-  expect(screen.queryAllByLabelText('Only between')).toHaveLength(0)
+  expect(names).toEqual([en['focus.history.from'], en['notif.quiet.until']])
+  expect(screen.queryAllByLabelText(en['notifications.extras.channels.hours'])).toHaveLength(0)
 })
 
 it('asks the catalog for the channel name instead of printing the core English one', () => {
   // The restore that puts these keys back in the catalogs is not merged yet, so the test supplies
   // the key the panel is supposed to read and asserts it wins over the English literal. Before this
   // change the panel never asked, so the supplied key could not appear.
-  const ar = CATALOGS.ar as Record<string, string>
   const key = 'notif.channel.review_due.title'
   const previous = ar[key]
-  ar[key] = 'المراجعات المستحقة'
+  const supplied = ar['widgets.content.due']
+  ar[key] = supplied
   window.localStorage.setItem('language.locale', JSON.stringify('ar'))
 
   try {
     wrap(<ChannelDetails prefs={defaultNotificationPrefs()} onHours={() => {}} />)
-    expect(screen.getByText('المراجعات المستحقة')).toBeTruthy()
+    expect(screen.getByText(supplied)).toBeTruthy()
     expect(screen.queryByText(NOTIFICATION_CHANNELS.review_due.title)).toBeNull()
   } finally {
     if (previous === undefined) delete ar[key]
