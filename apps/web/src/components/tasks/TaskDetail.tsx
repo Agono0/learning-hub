@@ -372,6 +372,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 }}
               />
             </div>
+            {projectsQ.isError && (
+              <LocalizedLoadFailure
+                error={projectsQ.error}
+                what={t('failure.what.taskProjects')}
+                onRetry={() => void projectsQ.refetch()}
+              />
+            )}
             <div className="flex gap-3">
               <SelectField
                 label={t('taskspanels.detail-priority')}
@@ -411,6 +418,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           {/* ── Tags ── */}
           <div>
             <p className="mb-1.5 text-sm font-medium">{t('taskspanels.detail-tags')}</p>
+            {tagsQ.isError && (
+              <LocalizedLoadFailure
+                error={tagsQ.error}
+                what={t('failure.what.taskTags')}
+                onRetry={() => void tagsQ.refetch()}
+              />
+            )}
             <div className="flex flex-wrap gap-1.5">
               {(tagsQ.data?.tags ?? []).map((tg) => {
                 const on = draft.tagIds.includes(tg.id)
@@ -444,6 +458,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
               <ListPlus className="size-4" aria-hidden />
               {t('taskspanels.detail-subtasks')}
             </p>
+            {subtasksQ.isError && (
+              <LocalizedLoadFailure
+                error={subtasksQ.error}
+                what={t('failure.what.subtasks')}
+                onRetry={() => void subtasksQ.refetch()}
+              />
+            )}
             <ul className="mb-2 flex flex-col gap-1">
               {(subtasksQ.data?.tasks ?? []).map((sub) => (
                 <li key={sub.id} className="flex items-center gap-2 text-sm">
@@ -496,6 +517,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
               <Bell className="size-4" aria-hidden />
               {t('taskspanels.detail-reminders')}
             </p>
+            {remindersQ.isError && (
+              <LocalizedLoadFailure
+                error={remindersQ.error}
+                what={t('failure.what.taskReminders')}
+                onRetry={() => void remindersQ.refetch()}
+              />
+            )}
             <ul className="mb-2 flex flex-col gap-1">
               {(remindersQ.data?.reminders ?? []).map((r) => (
                 <li key={r.id} className="flex items-center gap-2 text-sm">
@@ -530,7 +558,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </IconButton>
                 </li>
               ))}
-              {(remindersQ.data?.reminders.length ?? 0) === 0 && (
+              {!remindersQ.isError && (remindersQ.data?.reminders.length ?? 0) === 0 && (
                 <li className="text-sm text-tertiary">{t('taskspanels.detail-no-reminders')}</li>
               )}
             </ul>
@@ -602,6 +630,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
               <Link2 className="size-4" aria-hidden />
               {t('taskspanels.detail-attachments')}
             </p>
+            {attachmentsQ.isError && (
+              <LocalizedLoadFailure
+                error={attachmentsQ.error}
+                what={t('failure.what.taskAttachments')}
+                onRetry={() => void attachmentsQ.refetch()}
+              />
+            )}
             <ul className="mb-2 flex flex-col gap-1">
               {(attachmentsQ.data?.attachments ?? []).map((a) => (
                 <li key={a.id} className="flex items-center gap-2 text-sm">
@@ -627,7 +662,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </IconButton>
                 </li>
               ))}
-              {(attachmentsQ.data?.attachments.length ?? 0) === 0 && (
+              {!attachmentsQ.isError && (attachmentsQ.data?.attachments.length ?? 0) === 0 && (
                 <li className="text-sm text-tertiary">{t('taskspanels.detail-no-attachments')}</li>
               )}
             </ul>
