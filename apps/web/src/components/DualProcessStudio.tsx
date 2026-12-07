@@ -39,6 +39,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { DualProcessHUD } from '@/ui/DualProcessHUD'
 import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -81,6 +82,7 @@ export function DualProcessStudio() {
     'emergency_medicine_chest_pain',
   )
   const [stage, setStage] = useState<StudioStage>('stage_1_system1')
+  const { t } = useAppTranslator()
 
   // Scenario corpus + bias catalog — served by the runtime-neutral handler
   // (GET /api/dual-process). The shipped content is both the initial data and
@@ -442,16 +444,15 @@ export function DualProcessStudio() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Dual-Process & Forcing Studio
+              {t('s4m.dualprocess.01')}
             </span>
-            <Badge tone="accent">Kahneman · Stanovich · Croskerry</Badge>
+            <Badge tone="accent">{t('s4m.dualprocess.49')}</Badge>
           </div>
           <h1 className="text-2xl font-bold text-strong tracking-tight">
-            Cognitive Forcing & Diagnostic Calibration
+            {t('s4m.dualprocess.02')}
           </h1>
           <p className="text-sm text-secondary mt-1">
-            Deconstruct heuristic System 1 traps, engage algorithmic cognitive decoupling, and
-            execute structured Cognitive Forcing Functions (CFFs).
+            {t('s4m.dualprocess.58')}
           </p>
         </div>
 
@@ -468,10 +469,10 @@ export function DualProcessStudio() {
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
-              {sc.domain === 'emergency_medicine' && 'Emergency Medicine'}
-              {sc.domain === 'distributed_systems' && 'Distributed Raft'}
-              {sc.domain === 'macro_finance' && 'Macro-Finance ABCP'}
-              {sc.domain === 'gpu_architecture' && 'GPU MoE Kernels'}
+              {sc.domain === 'emergency_medicine' && t('s4m.dualprocess.74')}
+              {sc.domain === 'distributed_systems' && t('s4m.dualprocess.75')}
+              {sc.domain === 'macro_finance' && t('s4m.dualprocess.76')}
+              {sc.domain === 'gpu_architecture' && t('s4m.dualprocess.77')}
             </button>
           ))}
         </div>
@@ -500,10 +501,10 @@ export function DualProcessStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>Stage 1: System 1</span>
+            <span>{t('s4m.dualprocess.03')}</span>
             {system1ChoiceId && <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />}
           </div>
-          <p className="text-11 text-secondary">Rapid Autonomous Triage</p>
+          <p className="text-11 text-secondary">{t('s4m.dualprocess.04')}</p>
         </button>
 
         <button
@@ -519,14 +520,14 @@ export function DualProcessStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>Stage 2: Forcing</span>
+            <span>{t('s4m.dualprocess.05')}</span>
             <span className="text-10 text-status-info-text dark:text-status-info-text">
               <bdi dir="ltr">
                 {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
               </bdi>
             </span>
           </div>
-          <p className="text-11 text-secondary">Croskerry CFF Checkpoints</p>
+          <p className="text-11 text-secondary">{t('s4m.dualprocess.06')}</p>
         </button>
 
         <button
@@ -542,10 +543,10 @@ export function DualProcessStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>Stage 3: Reflection</span>
+            <span>{t('s4m.dualprocess.07')}</span>
             {system2ChoiceId && <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />}
           </div>
-          <p className="text-11 text-secondary">Stanovich Reflective Audit</p>
+          <p className="text-11 text-secondary">{t('s4m.dualprocess.08')}</p>
         </button>
 
         <button
@@ -558,10 +559,10 @@ export function DualProcessStudio() {
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
-            <span>Stage 4: FSRS Deck</span>
+            <span>{t('s4m.dualprocess.09')}</span>
             <Badge tone="success">{debiasingCards.length}</Badge>
           </div>
-          <p className="text-11 text-secondary">Spaced Debiasing Practice</p>
+          <p className="text-11 text-secondary">{t('s4m.dualprocess.10')}</p>
         </button>
       </div>
 
@@ -571,8 +572,8 @@ export function DualProcessStudio() {
           <div className="flex items-start justify-between gap-4 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="warning">System 1 Autonomous Mind</Badge>
-                <span className="text-xs text-secondary">Simulated Time-Sensitive Pressure</span>
+                <Badge tone="warning">{t('s4m.dualprocess.11')}</Badge>
+                <span className="text-xs text-secondary">{t('s4m.dualprocess.12')}</span>
               </div>
               <h2 className="text-lg font-bold text-strong">{scenario.title}</h2>
               <p className="text-sm text-secondary mt-1 leading-relaxed">
@@ -585,7 +586,7 @@ export function DualProcessStudio() {
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-secondary mb-2 flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5 text-status-warning-text" />
-              Salient Triage Telemetry (High-Arousal Cues)
+              {t('s4m.dualprocess.13')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {scenario.initialSalientData.map((cue, idx) => (
@@ -605,11 +606,9 @@ export function DualProcessStudio() {
           {/* Rapid Triage Selection */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-strong">
-                Select Your Immediate Gut Impression (System 1 Candidate)
-              </h3>
+              <h3 className="text-sm font-bold text-strong">{t('s4m.dualprocess.14')}</h3>
               <span className="text-xs text-secondary">
-                Latency logged:{' '}
+                {t('s4m.dualprocess.59')}{' '}
                 <strong className="text-strong">
                   {(metrics.system1DecisionLatencyMs / 1000).toFixed(1)}s
                 </strong>
@@ -646,7 +645,8 @@ export function DualProcessStudio() {
                     </div>
                     <p className="text-xs text-secondary line-clamp-2">{hyp.systemicMechanism}</p>
                     <div className="mt-2 text-11 text-tertiary">
-                      Base rate: <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
+                      {t('s4m.dualprocess.15')}{' '}
+                      <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
                     </div>
                   </button>
                 )
@@ -659,12 +659,12 @@ export function DualProcessStudio() {
             <div className="p-4 rounded-xl bg-amber-50/40 dark:bg-amber-950/10 border border-amber-200 dark:border-amber-900/30 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-strong">
-                  Initial Gut Confidence Level: {(system1Confidence * 100).toFixed(0)}%
+                  {t('s4m.dualprocess.60', { n: (system1Confidence * 100).toFixed(0) })}
                 </span>
                 <span className="text-xs text-secondary">
                   {system1Confidence > 0.8
-                    ? 'High certainty (Heuristic Anchor risk)'
-                    : 'Moderate certainty'}
+                    ? t('s4m.dualprocess.61')
+                    : t('s4m.dualprocess.62')}
                 </span>
               </div>
               <input
@@ -681,7 +681,7 @@ export function DualProcessStudio() {
                 <div className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 text-xs text-danger-text dark:text-danger-text">
                   <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-danger-text dark:text-danger-text" />
                   <div>
-                    <strong className="font-bold">Heuristic Trap Triggered: </strong>
+                    <strong className="font-bold">{t('s4m.dualprocess.16')} </strong>
                     {scenario.vividHeuristicTrapDescription}
                   </div>
                 </div>
@@ -689,7 +689,7 @@ export function DualProcessStudio() {
 
               <div className="flex justify-end pt-2">
                 <Button variant="primary" onClick={handleProceedToForcing}>
-                  Engage Cognitive Forcing (Stage 2)
+                  {t('s4m.dualprocess.17')}
                   <ArrowRight className="w-4 h-4 ms-1.5 inline rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -704,31 +704,30 @@ export function DualProcessStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="accent">Pat Croskerry (2002)</Badge>
+                <Badge tone="accent">{t('s4m.dualprocess.18')}</Badge>
                 <span className="text-xs text-secondary">
-                  Active Forcing Checkpoints ({completedForcingStepIds.length}/
-                  {scenario.cognitiveForcingSteps.length})
+                  {t('s4m.dualprocess.63', {
+                    done: completedForcingStepIds.length,
+                    total: scenario.cognitiveForcingSteps.length,
+                  })}
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
-                System 2 Cognitive Forcing Functions (CFFs)
-              </h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.19')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Mandatory metacognitive gates designed to interrupt automatic System 1 closure,
-                audit search satisficing, and force cognitive decoupling.
+                {t('s4m.dualprocess.50')}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={() => setStage('stage_1_system1')}>
-                Back to System 1
+                {t('s4m.dualprocess.20')}
               </Button>
               <Button
                 variant="primary"
                 disabled={completedForcingStepIds.length === 0}
                 onClick={handleProceedToReflective}
               >
-                Proceed to Reflective Audit
+                {t('s4m.dualprocess.21')}
                 <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -738,11 +737,13 @@ export function DualProcessStudio() {
           {isPausing && (
             <div className="p-4 rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900/40 text-center space-y-2">
               <div className="text-xs font-bold uppercase tracking-wider text-ac-text dark:text-ac-text">
-                Universal Metacognitive Timeout Active
+                {t('s4m.dualprocess.22')}
               </div>
-              <div className="text-3xl font-extrabold text-strong">{pauseCountdown}s remaining</div>
+              <div className="text-3xl font-extrabold text-strong">
+                {pauseCountdown} {t('s4m.dualprocess.57')}
+              </div>
               <p className="text-xs text-secondary">
-                Halt all execution. Interrogate: &ldquo;What else could this presentation be?&rdquo;
+                {t('s4m.dualprocess.51')}
               </p>
             </div>
           )}
@@ -751,7 +752,7 @@ export function DualProcessStudio() {
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
               <ShieldAlert className="w-3.5 h-3.5 text-status-info-text" />
-              Mandatory Diagnostic Forcing Gates
+              {t('s4m.dualprocess.23')}
             </h3>
 
             <div className="space-y-3">
@@ -770,7 +771,9 @@ export function DualProcessStudio() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-strong">{step.title}</span>
-                        <Badge tone="violet">Mitigates: {bias.label}</Badge>
+                        <Badge tone="violet">
+                          {t('s4m.dualprocess.64', { name: bias.label })}
+                        </Badge>
                       </div>
 
                       <Button
@@ -782,10 +785,10 @@ export function DualProcessStudio() {
                         {isCompleted ? (
                           <>
                             <CheckCircle2 className="w-3.5 h-3.5 me-1 text-status-success-text" />
-                            Completed
+                            {t('s4m.dualprocess.24')}
                           </>
                         ) : (
-                          <>Execute Gate ({step.minimumExecutionSeconds}s)</>
+                          <>{t('s4m.dualprocess.65', { n: step.minimumExecutionSeconds })}</>
                         )}
                       </Button>
                     </div>
@@ -797,7 +800,7 @@ export function DualProcessStudio() {
                     <div className="panel-inset p-3 text-xs">
                       <strong className="text-strong font-semibold flex items-center gap-1 mb-0.5">
                         <Compass className="w-3.5 h-3.5 text-ac-text" />
-                        Forcing Question to Demand:
+                        {t('s4m.dualprocess.25')}
                       </strong>
                       <span className="text-secondary italic">
                         &ldquo;{step.forcingQuestion}&rdquo;
@@ -814,17 +817,16 @@ export function DualProcessStudio() {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
                 <Search className="w-3.5 h-3.5 text-danger-text" />
-                Disconfirmation Crucible: Hidden Counter-Anomalies
+                {t('s4m.dualprocess.26')}
               </h3>
               <span className="text-xs text-secondary">
-                Uncovered: <strong>{discoveredAnomalies.length}</strong> /{' '}
+                {t('s4m.dualprocess.27')} <strong>{discoveredAnomalies.length}</strong> /{' '}
                 {scenario.subtleAnomalies.length}
               </span>
             </div>
 
             <p className="text-xs text-secondary">
-              Default System 1 ignores anomalies that contradict the favored theory. Click to
-              investigate and audit each critical diagnostic anomaly:
+              {t('s4m.dualprocess.52')}
             </p>
 
             <div className="space-y-2">
@@ -852,12 +854,11 @@ export function DualProcessStudio() {
                     </div>
                     <div className="text-xs flex-1">
                       <div className="font-medium text-strong">
-                        {isDiscovered ? anom : 'Click to inspect diagnostic anomaly telemetry...'}
+                        {isDiscovered ? anom : t('s4m.dualprocess.66')}
                       </div>
                       {isDiscovered && (
                         <p className="text-11 text-danger-text dark:text-danger-text mt-1">
-                          Directly contradicts the default hypothesis (&ldquo;
-                          {scenario.defaultSystem1DiagnosisId}&rdquo;).
+                          {t('s4m.dualprocess.67', { id: scenario.defaultSystem1DiagnosisId })}
                         </p>
                       )}
                     </div>
@@ -875,24 +876,21 @@ export function DualProcessStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="violet">Keith Stanovich (2011)</Badge>
-                <span className="text-xs text-secondary">Reflective Mind Heuristic Override</span>
+                <Badge tone="violet">{t('s4m.dualprocess.28')}</Badge>
+                <span className="text-xs text-secondary">{t('s4m.dualprocess.29')}</span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
-                Final Diagnostic Synthesis & Override Decision
-              </h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.30')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Having applied Cognitive Forcing and investigated contradictory anomalies, commit
-                your final calibrated System 2 diagnosis.
+                {t('s4m.dualprocess.53')}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={() => setStage('stage_2_forcing')}>
-                Back to Forcing
+                {t('s4m.dualprocess.31')}
               </Button>
               <Button variant="primary" onClick={() => setStage('stage_4_deck')}>
-                View Spaced Debiasing Deck
+                {t('s4m.dualprocess.32')}
                 <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -901,7 +899,7 @@ export function DualProcessStudio() {
           {/* Differential Diagnostic Decision Matrix */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Commit Final Diagnosis (System 2 Reflective Judgment)
+              {t('s4m.dualprocess.33')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -922,7 +920,9 @@ export function DualProcessStudio() {
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-strong line-clamp-1">{hyp.name}</span>
-                      {hyp.isTargetOptimalSolution && <Badge tone="success">Optimal Target</Badge>}
+                      {hyp.isTargetOptimalSolution && (
+                        <Badge tone="success">{t('s4m.dualprocess.34')}</Badge>
+                      )}
                     </div>
                     <p className="text-xs text-secondary line-clamp-2 mb-2">
                       {hyp.systemicMechanism}
@@ -930,12 +930,13 @@ export function DualProcessStudio() {
 
                     <div className="text-11 space-y-1 text-tertiary border-t border-neutral-200 dark:border-(--hub-border) pt-2">
                       <div>
-                        Prior P(H): <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
+                        {t('s4m.dualprocess.35')}{' '}
+                        <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
                       </div>
                       <div>
-                        Contradictions:{' '}
+                        {t('s4m.dualprocess.68')}{' '}
                         <strong>
-                          {hyp.contradictoryAnomalies.length || 'None (Explains All)'}
+                          {hyp.contradictoryAnomalies.length || t('s4m.dualprocess.69')}
                         </strong>
                       </div>
                     </div>
@@ -951,32 +952,32 @@ export function DualProcessStudio() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-ac-text" />
-                  <h4 className="text-sm font-bold text-strong">Reflective Override Analysis</h4>
+                  <h4 className="text-sm font-bold text-strong">{t('s4m.dualprocess.36')}</h4>
                 </div>
                 {metrics.reflectiveOverrideOccurred ? (
-                  <Badge tone="success">Heuristic Override Successful</Badge>
+                  <Badge tone="success">{t('s4m.dualprocess.37')}</Badge>
                 ) : (
-                  <Badge tone="neutral">Diagnosis Unchanged</Badge>
+                  <Badge tone="neutral">{t('s4m.dualprocess.38')}</Badge>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="panel-inset p-3">
-                  <div className="text-11 text-secondary">Initial System 1 Choice</div>
+                  <div className="text-11 text-secondary">{t('s4m.dualprocess.39')}</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system1ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
                 <div className="panel-inset p-3">
-                  <div className="text-11 text-secondary">Final System 2 Choice</div>
+                  <div className="text-11 text-secondary">{t('s4m.dualprocess.40')}</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system2ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
                 <div className="panel-inset p-3">
-                  <div className="text-11 text-secondary">Stanovich Reflective Tier</div>
+                  <div className="text-11 text-secondary">{t('s4m.dualprocess.41')}</div>
                   <div className="text-xs font-bold text-ac-text dark:text-ac-text mt-0.5 uppercase">
                     {reflectiveTier.replace(/_/g, ' ')}
                   </div>
@@ -986,13 +987,13 @@ export function DualProcessStudio() {
               <div className="panel p-4 space-y-2">
                 <div className="text-xs font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-status-success-text" />
-                  Authoritative Diagnostic Resolution
+                  {t('s4m.dualprocess.42')}
                 </div>
                 <p className="text-xs text-secondary leading-relaxed">
                   {scenario.authoritativeResolution}
                 </p>
                 <div className="text-xs font-medium text-strong pt-1">
-                  Epistemic Takeaway:{' '}
+                  {t('s4m.dualprocess.70')}{' '}
                   <span className="text-secondary">{scenario.epistemicTakeaway}</span>
                 </div>
               </div>
@@ -1007,24 +1008,21 @@ export function DualProcessStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="success">FSRS-6 Debiasing Bridge</Badge>
+                <Badge tone="success">{t('s4m.dualprocess.43')}</Badge>
                 <span className="text-xs text-secondary">
-                  Spaced Repetition Cognitive Forcing Cards ({debiasingCards.length} generated)
+                  {t('s4m.dualprocess.55')} ({debiasingCards.length} {t('s4m.dualprocess.56')})
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
-                Cognitive Debiasing Spaced Repetition Deck
-              </h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.dualprocess.44')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Retain Croskerry forcing functions and Popperian falsification rules in long-term
-                memory using FSRS-6 spaced retrieval.
+                {t('s4m.dualprocess.54')}
               </p>
             </div>
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={handleCopyDeck}>
                 <Copy className="w-3.5 h-3.5 me-1.5 inline" />
-                {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
+                {isDeckCopied ? t('s4m.dualprocess.71') : t('s4m.dualprocess.72')}
               </Button>
               <Button
                 variant="primary"
@@ -1037,7 +1035,7 @@ export function DualProcessStudio() {
                   )
                 }}
               >
-                Next Challenge Scenario
+                {t('s4m.dualprocess.45')}
                 <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -1048,23 +1046,23 @@ export function DualProcessStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="violet">{card.biasType.replace(/_/g, ' ')}</Badge>
-                  <span className="text-11 text-tertiary">Card #{idx + 1}</span>
+                  <span className="text-11 text-tertiary">{t('s4m.dualprocess.73', { n: idx + 1 })}</span>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-xs font-bold text-strong">Retrieval Prompt:</div>
+                  <div className="text-xs font-bold text-strong">{t('s4m.dualprocess.46')}</div>
                   <p className="text-xs text-secondary font-medium leading-relaxed">
                     {card.question}
                   </p>
                 </div>
 
                 <div className="panel-inset p-3 space-y-2">
-                  <div className="text-11 font-bold text-strong">Antidote & Resolution:</div>
+                  <div className="text-11 font-bold text-strong">{t('s4m.dualprocess.47')}</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}
                   </p>
                   <div className="text-10 text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                    Croskerry Rule: <em>{card.croskerryRule}</em>
+                    {t('s4m.dualprocess.48')} <em>{card.croskerryRule}</em>
                   </div>
                 </div>
               </div>
