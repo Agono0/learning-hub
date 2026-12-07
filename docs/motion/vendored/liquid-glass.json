@@ -4,7 +4,7 @@
     "library": "React Bits",
     "path": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
     "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Micro/StatusMark/StatusMark.tsx",
-    "sha256": "3b91e0f1b3493de7335e0d492559607123e81663f51acef47a63c9cab6bb76a4",
+    "sha256": "035241987cdb3e9040f10e4fec021710d8ff5dd497e21354c873b784f92e7f5e",
     "upstreamSha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d",
     "adapted": true,
     "adaptedWhy": "writeDash is a useCallback taking (c, p) so the subscription effect does not re-subscribe on every render and the layout effect still re-runs when the radius changes; the geometry arrives as arguments instead of through the ref, which is why the two dependency lists differ from upstream."
