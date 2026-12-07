@@ -140,11 +140,9 @@ export function NextSessionCard() {
           // read, and asking again will probably give the same answer. The sentence says that, and
           // the offer is to look again rather than to retry a load that already succeeded.
           <Callout tone="danger" className="mt-2">
-            The next-session answer came back and could not be read, so this card cannot say what
-            your next sitting is. Nothing on your side needs changing; looking again will ask the
-            same question.{' '}
+            {tr.t('sched.nextSession.unreadable')}{' '}
             <button type="button" className="underline" onClick={() => void refetch()}>
-              Look again
+              {tr.t('sched.nextSession.lookAgain')}
             </button>
           </Callout>
         ) : (
