@@ -73,9 +73,12 @@ describe('the preference store', () => {
 
 describe('Settings > Editor', () => {
   it('has an English and an Arabic string for every row and group', () => {
-    const keys = EDITOR_PREF_ROWS.flatMap((r) => [r.labelKey, r.hintKey]).filter(
-      Boolean,
-    ) as string[]
+    const keys = EDITOR_PREF_ROWS.flatMap((r) => {
+      const rowKeys: string[] = [r.labelKey, r.hintKey]
+      // The option labels are drawn on the same row, so a missing one is a raw key in the select.
+      if (r.kind === 'choice') rowKeys.push(...r.options.map((option) => r.optionKey(option)))
+      return rowKeys
+    }).filter(Boolean) as string[]
     keys.push('editor.prefs.autoformat.group')
     for (const k of keys) {
       expect(enLane[k], `en ${k}`).toBeTruthy()
