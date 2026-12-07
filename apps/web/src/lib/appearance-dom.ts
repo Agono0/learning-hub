@@ -38,6 +38,15 @@ export interface StoredAppearance {
   hyphenation?: unknown
   minTextFloorPx?: unknown
   imageDimming?: unknown
+  /**
+   * Live captions and screen-reader hints (L3 a11y settings). Core's `AppearanceInput` declares
+   * both and the registry writes `data-lh-captions` / `data-lh-sr-hints` from them; this mirror was
+   * written before the applier read them, so the applier's own object literal failed to type-check.
+   * Optional for the same reason as the reading-typography fields: a missing value resolves to the
+   * default.
+   */
+  captions?: unknown
+  srHints?: unknown
 }
 
 /** Resolve and write only what changed. Returns the state to pass in next time. */
