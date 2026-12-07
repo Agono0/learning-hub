@@ -163,24 +163,77 @@ const CONFIRM_EXEMPTIONS: {
   removeWhen: string
 }[] = []
 
+// --- ghost vocabulary (§3.4) ----------------------------------------------------------------
+
+/** shadcn's names for a palette this app does not have. Matched, then resolved against the theme. */
+const BANNED_GHOST =
+  /\b(?:[\w-]+:)*(?:bg|text|border|ring|divide|fill|stroke)-(?:card|popover|background|muted|accent|destructive|ring)(?:-\w+)?(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:text|fill|stroke)-(?:primary|foreground|muted-foreground|accent-foreground)(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:bg|border|ring)-(?:primary|secondary)(?:\/\d+)?(?=[\s"'`)}])/g
+
+/** The colour name a utility names: `hover:text-primary` -> `primary`, `bg-card/50` -> `card`. */
+function ghostColourName(utility: string): string {
+  const base = utility.slice(utility.lastIndexOf(':') + 1)
+  return base.replace(/^(?:bg|text|border|ring|divide|fill|stroke)-/, '').replace(/\/\d+$/, '')
+}
+
+/**
+ * The colour names this app's CSS and Tailwind's theme define, as `--color-<name>`.
+ *
+ * Derived rather than listed: a hand-kept list of "names that exist" goes stale the day a token is
+ * renamed, and the ghost list then reports working code with no way to tell it apart from a real
+ * hole. The token law below reads the same two sources for the same reason.
+ */
+function themeColourNames(): Set<string> {
+  return new Set(
+    [...definedCustomProperties()]
+      .filter((name) => name.startsWith('--color-'))
+      .map((name) => name.slice('--color-'.length)),
+  )
+}
+
+/** Banned utilities on a line that nothing in the theme defines. */
+function ghostUtilities(line: string, colourNames: Set<string>): string[] {
+  const out: string[] = []
+  for (const match of line.matchAll(BANNED_GHOST)) {
+    const utility = match[0]
+    if (!colourNames.has(ghostColourName(utility))) out.push(utility)
+  }
+  return out
+}
+
 describe('design laws (ui-design-signature §3.4-3.6)', () => {
   it('has source files to scan', () => {
     expect(files.length).toBeGreaterThan(50)
   })
 
   it('renders zero ghost utility classes (§3.4 banned vocabulary)', () => {
-    // The shadcn-style names that have no --color-* in this @theme, so the
-    // generated utilities resolve to nothing (they were silently invisible).
-    const banned =
-      /\b(?:[\w-]+:)*(?:bg|text|border|ring|divide|fill|stroke)-(?:card|popover|background|muted|accent|destructive|ring)(?:-\w+)?(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:text|fill|stroke)-(?:primary|foreground|muted-foreground|accent-foreground)(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:bg|border|ring)-(?:primary|secondary)(?:\/\d+)?(?=[\s"'`)}])/
+    // The shadcn-style names that resolve to nothing in this @theme, so the generated utilities
+    // paint nothing (they were silently invisible). The vocabulary is the list of names to check,
+    // not a verdict: a name on it that this app does define is not a ghost. `border-secondary` is
+    // the case that proved it - `app/globals.css:77` defines `--color-secondary:
+    // var(--text-secondary)`, so the two settings panels that use it draw a real border and the law
+    // was reporting correct code. A name nothing defines still fails.
+    const colourNames = themeColourNames()
     const offenders: string[] = []
     for (const [file, src] of sourceOf) {
-      const lines = src.split('\n')
-      lines.forEach((line, i) => {
-        if (banned.test(line)) offenders.push(`${rel(file)}:${i + 1}: ${line.trim().slice(0, 140)}`)
+      src.split('\n').forEach((line, i) => {
+        for (const utility of ghostUtilities(line, colourNames)) {
+          offenders.push(`${rel(file)}:${i + 1}: ${utility} in ${line.trim().slice(0, 140)}`)
+        }
       })
     }
     expect(offenders, `ghost classes found:\n${offenders.join('\n')}`).toEqual([])
+  })
+
+  it('the ghost law fires on a name nothing defines and passes one the theme carries', () => {
+    // Both directions, because a law that stops firing is not fixed and a law that fires on code
+    // that works gets switched off instead of read.
+    const theme = new Set(['secondary'])
+    expect(ghostUtilities('className="border border-secondary p-4"', theme)).toEqual([])
+    expect(ghostUtilities('className="text-primary"', theme)).toEqual(['text-primary'])
+    expect(ghostUtilities('className="hover:bg-card focus:text-muted-foreground"', theme)).toEqual([
+      'hover:bg-card',
+      'focus:text-muted-foreground',
+    ])
   })
 
   it('uses rose, never red, for danger (§3.2 one hue per meaning)', () => {
@@ -205,7 +258,9 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
     // not use rose more often than the baseline records. A new rose use fails here; if it really is
     // danger (an error, a wrong answer, a destructive confirm), prefer the --danger-* tokens
     // (text-danger-text, bg-danger-soft); if the utility is right, raise that file's count in
-    // tests/design-laws-rose-baseline.json in the same change, and say why in the PR.
+    // tests/design-laws-rose-baseline.json in the same change, and say why in the PR. A row whose
+    // count has dropped is pruned in the same change: the row is a ceiling, and a ceiling above the
+    // tree is allowance, not a record.
     const rose =
       /\b(?:[\w-]+:)*(?:bg|text|border|ring|from|to|via|divide|fill|stroke|accent|shadow|outline)-rose-\d+/g
     const counts: Record<string, number> = {}
@@ -220,6 +275,13 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
       .filter(([f, n]) => n > (baseline[f] ?? 0))
       .map(([f, n]) => `${f}: ${n} rose classes, baseline ${baseline[f] ?? 0}`)
     expect(grew, `rose used beyond the baseline:\n${grew.join('\n')}`).toEqual([])
+    // The other half of a ratchet, and the half this law was missing: a row above the tree is
+    // allowance a new rose class can spend without this test noticing. The dark-token law below
+    // already works this way; 13 rows had drifted (33 occurrences of allowance) before it was added.
+    const stale = Object.keys(baseline)
+      .filter((f) => (counts[f] ?? 0) < baseline[f]!)
+      .map((f) => `${f}: baseline ${baseline[f]}, now ${counts[f] ?? 0} - prune the row`)
+    expect(stale, `rose baseline rows that no longer match:\n${stale.join('\n')}`).toEqual([])
   })
 
   it('never uses dead or undefined animation classes (§3.5)', () => {
@@ -351,19 +413,23 @@ function definedCustomProperties(): Set<string> {
  * The body of every `style={{ ... }}` expression container in a file, braces balanced. A class list
  * is not the only place a component sets a custom property: `style={{ '--col-grow': ... }}` on
  * ColumnsBlock.tsx is the same declaration written the other way, and it resolves at runtime.
+ *
+ * Whitespace between the two braces is not a different construct: prettier writes `style={` and the
+ * object on the next line when the object ends with a cast, which is how StatusMark.tsx's ten
+ * `--sm-*` properties - all of them set on its own element, all of them read as undefined - stayed
+ * invisible to a scan that looked for the literal `style={{`.
  */
 function styleObjectBodies(src: string): string[] {
   const bodies: string[] = []
-  const open = 'style={{'
-  for (let i = src.indexOf(open); i !== -1; i = src.indexOf(open, i + open.length)) {
-    const first = i + 'style='.length
-    let depth = 0
+  for (const match of src.matchAll(/style=\s*\{\s*\{/g)) {
+    const first = match.index + match[0].length
+    let depth = 1
     let j = first
     for (; j < src.length; j++) {
       if (src[j] === '{') depth++
       else if (src[j] === '}' && --depth === 0) break
     }
-    if (j < src.length) bodies.push(src.slice(first + 1, j))
+    if (j < src.length) bodies.push(src.slice(first, j))
   }
   return bodies
 }
@@ -466,6 +532,26 @@ describe('design laws: custom properties resolve', () => {
       ],
     ])
     expect(undefinedTokenUses(set, definedFrom(set))).toEqual([])
+
+    // The shape StatusMark.tsx is written in: prettier breaks after `style={` because the object
+    // ends with `as React.CSSProperties`, so the property is set on the element and still not
+    // behind the literal `style={{`.
+    const wrapped = new Map([
+      [
+        'src/planted.tsx',
+        [
+          '<div',
+          '  style={',
+          '    {',
+          "      '--sm-size': `${size}px`,",
+          '    } as React.CSSProperties',
+          '  }',
+          '  className="[gap:calc(var(--sm-size)*0.5)]"',
+          '/>',
+        ].join('\n'),
+      ],
+    ])
+    expect(undefinedTokenUses(wrapped, definedFrom(wrapped))).toEqual([])
 
     // One property set, a different one consumed. The set one must not vouch for the other, or
     // accepting style objects would switch the law off for every file that sets any property.

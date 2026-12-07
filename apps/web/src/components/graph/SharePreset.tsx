@@ -82,7 +82,7 @@ export function SharePreset(props: SharePresetProps) {
           </button>
         )}
         {copyFailed && (
-          <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <span role="alert" className="text-xs text-danger-text">
             {t('graph.share.copy-failed')}
           </span>
         )}

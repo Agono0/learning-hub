@@ -79,14 +79,14 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
               key={view.id}
               className={`flex items-center gap-1 rounded-xl border px-2 py-1 text-xs ${
                 active
-                  ? 'border-indigo-400 bg-indigo-500/10 text-primary'
+                  ? 'border-indigo-400 bg-indigo-500/10 text-ac-text'
                   : 'border-subtle text-secondary'
               }`}
             >
               <button
                 type="button"
                 aria-pressed={active}
-                className="flex items-center gap-1.5 rounded-lg px-1 py-0.5 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="flex items-center gap-1.5 rounded-lg px-1 py-0.5 hover:text-ac-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 onClick={() => onApply(view)}
               >
                 <Bookmark className="size-3" aria-hidden />

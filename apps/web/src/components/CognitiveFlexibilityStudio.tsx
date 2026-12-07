@@ -583,11 +583,11 @@ export function CognitiveFlexibilityStudio({
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1 rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3">
+                    <div className="flex flex-col gap-1 rounded-lg border border-danger-strong/40 bg-danger-soft p-3">
                       <span className="text-11 font-bold text-danger-text uppercase tracking-wider">
                         {t('s4m.cognitiveflexibility.20')}
                       </span>
-                      <p className="text-xs text-rose-800 dark:text-rose-100/90 leading-relaxed">
+                      <p className="text-xs text-danger-text leading-relaxed">
                         {trap.superficialModel}
                       </p>
                     </div>
@@ -694,7 +694,7 @@ export function CognitiveFlexibilityStudio({
                       <span>{isCopied ? t('s4q.cogni.013') : t('s4q.cogni.014')}</span>
                     </Button>
                     {copyFailedCardId === card.id && (
-                      <span role="status" className="ms-2 text-11 text-rose-700 dark:text-rose-400">
+                      <span role="status" className="ms-2 text-11 text-danger-text">
                         {t('common.copy.failed')}
                       </span>
                     )}

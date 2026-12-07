@@ -74,7 +74,7 @@ export function PrimingHistoryPanel({
         ) : null}
       </div>
       {state === 'failed' ? (
-        <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+        <p role="alert" className="text-xs text-danger-text">
           {t('physiology.priming.failed')}
         </p>
       ) : state === 'loading' ? (
