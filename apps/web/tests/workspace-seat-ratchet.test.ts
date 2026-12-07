@@ -17,23 +17,23 @@
  * violation, and a check that fires on line shifts is one people re-baseline without reading.
  *
  * What the number is not. It counts one thing: handlers the scanner reads as taking a workspace id
- * and asking for no seat in it. It is not a count of exploits, and reading it as one is the mistake
- * this comment exists to prevent. Three kinds of entry sit in the list and they are worth different
- * amounts:
+ * from the request and asking for no seat in it. It is not a count of exploits, and reading it as one
+ * is the mistake this comment exists to prevent.
  *
- * - Fixed, and proved live. A real key, pinned to another workspace, drove the route and read the
- *   other workspace's row before the fix: `cards/[id]` PATCH (200, and it rewrote the content),
- *   `capture/items/[id]/accept` POST (200), `decks/[id]/reset-settings` GET and POST (200). Each
- *   carries a PR with the before and the after.
- * - Pin-only. `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the row's workspace
- *   against the caller's pin. That refuses a key pinned elsewhere, but it never asks for a seat, so
- *   it does not cover a session whose workspace label and seat disagree. Eight entries, all in the
- *   deck family.
- * - Unclassified. The other forty-one. No probe has been run on any of them. They may be reachable
- *   cross-tenant, or guarded by a shape the scanner does not recognise - it has already learned
- *   `requireVaultHistoryScope`, `getOwnedForm` and `requireInstallRowSessionOnly` that way - or they
- *   may name a workspace in the request and check membership by some other means. Until each one is
- *   read, the count says only that that many handlers look alike to a regex.
+ * Where the id comes from decides whether a handler is in the list at all. Until this branch the
+ * scanner flagged a handler when `workspaceId` appeared anywhere in it, so a route that passed the
+ * principal's own workspace to a guard - `requireDeckInWorkspace(body.deckId, principal.workspaceId)`
+ * - counted as taking an id from the request. Thirty-four of the fifty-four entries were that: the
+ * principal's own id, a row the route resolved (`workspaceId: form.workspaceId`), a literal the route
+ * chose, or a value it derived from the principal. The scanner now asks where the id came from, and
+ * only an id the caller named is a finding.
+ *
+ * The twenty that remain are three kinds, and each entry says which in its own `removedBy`: seventeen
+ * read a workspace id the caller named and pass it to something that does not ask for a seat; one is a
+ * machine webhook authenticated by a shared secret with no principal at all, kept rather than cleared
+ * because the rule has no seat to ask for; and two are limits of the scanner - an arrow parameter and a
+ * local helper's own parameter - which clearing would need a sharper rule than "a bare workspaceId
+ * reaches a call".
  *
  * What the file does guarantee: the number cannot go up silently. A new handler that reads a
  * workspace id and checks no seat fails the test the day it is written.
@@ -101,6 +101,71 @@ it('the baseline is not stale: every entry still names a handler in the tree', (
   const found = new Set(scanSeatViolations(files).map(key))
   const stale = baseline.filter((v) => !found.has(key(v)))
   expect(stale.map(key), 'these are fixed - delete them from the baseline').toEqual([])
+})
+
+it('asks where the workspace id came from before flagging the handler', () => {
+  // A workspace id the route resolved from a row is not the caller naming a workspace. The share link
+  // is the case: the token is the credential and the workspace is the link's own, so there is no seat
+  // question to answer. Before this case the scanner flagged it because `workspaceId` appeared in the
+  // handler at all, which rewards the wrong shape.
+  const rowResolved = {
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {',
+      '  const { token } = await ctx.params',
+      '  const resolved = await resolveShareLink(token)',
+      '  return Response.json({ workspaceId: resolved.workspaceId, token })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(rowResolved)).toHaveLength(0)
+
+  // A literal the route chose, and an id the block derives from the principal itself.
+  const literal = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const body = await readJson(req, bodySchema)',
+      "  return Response.json({ workspaceId: 'dry-run', ok: body.ok })",
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(literal)).toHaveLength(0)
+
+  const fromThePrincipal = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const body = await readJson(req, bodySchema)',
+      '  const workspaceId = examDatesWorkspace(principal)',
+      '  return Response.json({ workspaceId, ok: body.ok })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(fromThePrincipal)).toHaveLength(0)
+
+  // The same id taken from the query object is the caller's, and the read is not always awaited.
+  const fromTheQuery = {
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request) => {',
+      '  const q = readQuery(req, querySchema)',
+      '  return Response.json({ workspaceId: q.workspaceId })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(fromTheQuery)).toHaveLength(1)
+
+  const fromSearch = {
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request) => {',
+      "  const workspaceId = url.searchParams.get('workspaceId') ?? principal.workspaceId",
+      '  return Response.json({ workspaceId })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(fromSearch)).toHaveLength(1)
 })
 
 it('says what the rule says: flags the unguarded handler, passes the guarded one', () => {

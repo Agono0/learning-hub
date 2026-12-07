@@ -1,280 +1,110 @@
 {
   "measuredAt": {
-    "sha": "aecc9ac32",
+    "sha": "4e6d777d3",
     "date": "2026-12-07",
-    "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts, with the entries emptied so the failure diff prints the whole flagged set",
-    "note": "Every entry is a handler the scanner reads as reading a workspace id and checking no seat on this sha. A count measured on a branch or on a tree behind main is not this count."
+    "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts",
+    "note": "Measured on 4e6d777d3 with the scanner in this branch, which asks where the workspace id comes from before flagging the handler. The handlers are that tree; the count is this scanner. It was 54 with the previous scanner, and 32 of those 34 were the scanner matching `principal.workspaceId` inside a guard call, a row the route resolved, or a literal."
   },
   "entries": [
     {
       "file": "access/links/route.ts",
       "method": "DELETE",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads q.workspaceId from readQuery. actingMemberId and memberIdForActor are lookups that take the caller's actor id and return a member row; neither asks for a seat. No seat check."
     },
     {
       "file": "admin/audit/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads q.workspaceId from readQuery. The explicit `principal.workspaceId !== q.workspaceId` holds an api key to its pin (lib/api.ts:167) and does nothing for a session, which carries no pin; memberIdForActor is a lookup, not a seat. No seat check."
     },
     {
       "file": "admin/invite-mail/events/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "ai/feynman/grade/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "automations/dry-run/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "capture/items/[id]/accept/route.ts",
-      "method": "POST",
-      "removedBy": "#6659"
-    },
-    {
-      "file": "cards/[id]/route.ts",
-      "method": "PATCH",
-      "removedBy": "#6656"
-    },
-    {
-      "file": "cards/bulk/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "cards/from-note/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "cards/occlusion/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "curriculum/import/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "curriculum/skills/weakness-v2/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "decks/[id]/daily-goal/route.ts",
-      "method": "GET",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/[id]/daily-goal/route.ts",
-      "method": "PUT",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/[id]/history/route.ts",
-      "method": "GET",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/[id]/reset-settings/route.ts",
-      "method": "GET",
-      "removedBy": "#6658 guards GET too; delete this entry when that PR lands"
-    },
-    {
-      "file": "decks/[id]/reset-settings/route.ts",
-      "method": "POST",
-      "removedBy": "#6658"
-    },
-    {
-      "file": "decks/[id]/route.ts",
-      "method": "DELETE",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/[id]/route.ts",
-      "method": "PATCH",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/doctor/route.ts",
-      "method": "GET",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/doctor/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
-    },
-    {
-      "file": "decks/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
+      "removedBy": "Out of the rule's scope, kept here rather than cleared: the route is authenticated by the shared secret in x-learning-hub-mail-token against LEARNING_HUB_MAIL_WEBHOOK_TOKEN in constant time, and has no principal at all. The body's workspaceId is the workspace the mail system reports on, not one a caller chooses, so there is no seat to ask for."
     },
     {
       "file": "deletion-restore/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads workspaceId from searchParams.get('workspaceId') with the principal's own workspace only as a fallback. planPageRestore takes an actor id and plans a restore; it never asks whether the caller holds a seat in the workspace named. No seat check."
     },
     {
       "file": "deletion-restore/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "dual-coding/cards/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "exam-dates/[id]/reminders/route.ts",
-      "method": "PUT",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "exam-dates/[id]/route.ts",
-      "method": "PATCH",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "exam-dates/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "f/[publicId]/submit/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "f/[publicId]/upload/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "forms/[id]/publish/route.ts",
-      "method": "POST",
-      "removedBy": "#6660 recognises getOwnedForm as a seat check"
-    },
-    {
-      "file": "import/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "import/undo/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads workspaceId from body.workspaceId with the principal's own workspace only as a fallback, and passes it to restoreDeletedPages with an actor id. No seat check."
     },
     {
       "file": "invites/accept/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "marketplace/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "Scanner limit, not a route finding: the only bare `workspaceId` in the block is the arrow parameter in `seatLimitOf: (workspaceId) => seatLimit(workspaceId, ...)`. The handler takes no workspace id from the request - the token is the invite, and the workspace comes from the accepted row. Clearing this needs the scanner to tell a lambda parameter from a request field."
     },
     {
       "file": "me/reads/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads q.workspaceId from readQuery. memberIdForActor is a lookup that takes the workspace and the caller's actor and returns a member row or nothing, so it never proves the caller belongs there; the list is the caller's own reads, which is a filter rather than a seat. No seat check."
     },
     {
       "file": "public/pages/[token]/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "representations/translation-deck/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "Scanner limit, not a route finding: the id is the token's page record and the local helpers' own parameter (readsAsMember, allowsGuestSessions). The route reads no session by design - the address is the whole credential - and its readsAsMember does compare principal.workspaceId to the record's."
     },
     {
       "file": "security/quarantine/queue/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "self-explanation/cards/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "share/[token]/route.ts",
-      "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "share/import/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
-    },
-    {
-      "file": "social/shared-decks/route.ts",
-      "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertClaim and requireKeyHolds bound the caller's key by its claims and scopes; neither reads the workspace the request names. No seat check."
     },
     {
       "file": "workspace/principals/merge/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId and passes it to memberIdForActor as a lookup. No seat check."
     },
     {
       "file": "workspace/principals/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads query.workspaceId from readQuery and passes it to listPrincipals and memberIdForActor. No seat check."
     },
     {
       "file": "workspaces/delete-empty/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/domains/join-switch/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/domains/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/invites/extend/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/invites/resend/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/invites/revoke/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/invites/route.ts",
       "method": "GET",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads q.workspaceId from readQuery, the read that holds a key to its pin, and then assertMemberClaim(principal, q.workspaceId, q.viewerId), which returns when the member id is null and never reads principal.workspaceId (auth.ts:332). No seat check."
     },
     {
       "file": "workspaces/invites/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     },
     {
       "file": "workspaces/slug/route.ts",
       "method": "POST",
-      "removedBy": "no PR yet - carried from the previous baseline, read and classify"
+      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
     }
   ]
 }
