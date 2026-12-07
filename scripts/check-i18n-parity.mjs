@@ -219,13 +219,16 @@ const couldStartKey = (head) => [...keyHeads].some((h) => h.startsWith(head) || 
 function reachedByDomain(files, texts) {
   const reached = new Set()
   const unresolved = []
+  const notTranslator = []
   files.forEach((file, i) => {
     if (!KEY_EXPRESSION.test(texts[i])) return
     const found = dynamicKeysFromSource(texts[i], file, (k) => keySet.has(k), couldStartKey)
     for (const k of found.keys) reached.add(k)
     for (const u of found.unresolved) unresolved.push({ file: relative(root, file), ...u })
+    for (const u of found.notTranslator ?? [])
+      notTranslator.push({ file: relative(root, file), ...u })
   })
-  return { reached, unresolved }
+  return { reached, unresolved, notTranslator }
 }
 const prodDynamic = reachedByDomain(prodFiles, prodTexts)
 const testDynamic = reachedByDomain(testFiles, testTexts)
@@ -310,9 +313,12 @@ if (errors.length > 0) {
   process.exit(1)
 }
 const unresolvedExpressions = [...prodDynamic.unresolved, ...testDynamic.unresolved]
+const notTranslatorExpressions = [...prodDynamic.notTranslator, ...testDynamic.notTranslator]
 const reachedByDomainCount = new Set([...prodDynamic.reached, ...testDynamic.reached]).size
 console.log(
   `i18n key expressions: ${reachedByDomainCount} key(s) reached through a provable domain, ${unresolvedExpressions.length} expression(s) with none (their keys stay unreferenced)`,
+  `i18n key expressions not passed to a translator: ${notTranslatorExpressions.length} (a storage key, a template id or an error code is not a key use)`,
+  ...notTranslatorExpressions.slice(0, 20).map((u) => `  not translated: ${u.file}:${u.line} ${u.text}`),
 )
 if (process.argv.includes('--list-expressions'))
   for (const u of unresolvedExpressions)
