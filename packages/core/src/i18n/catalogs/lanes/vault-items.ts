@@ -52,6 +52,7 @@ const EN = {
   'vaultitems.history.limit': 'Keeping the last {n} versions',
   'vaultitems.history.limitRange': 'Choose between {min} and {max} versions',
   'vaultitems.history.dropped': 'An old version was removed so the newest ones fit',
+  'vaultitems.history.pinAction': 'Pin this version',
   'vaultitems.history.pinned': 'Pinned, so the count never removes it',
   'vaultitems.history.pinLimit': 'You can pin up to {max} versions',
   'vaultitems.history.quota':

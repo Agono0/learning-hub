@@ -52,6 +52,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.history.limitRange':
     'اختر بين {min, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} و{max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.dropped': 'حُذفت نسخة قديمة لتتسع الأحدث',
+  'vaultitems.history.pinAction': 'ثبّت هذه النسخة',
   'vaultitems.history.pinned': 'مثبّتة، فلا يحذفها العدّ',
   'vaultitems.history.pinLimit':
     'يمكنك تثبيت {max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} كحد أقصى',
