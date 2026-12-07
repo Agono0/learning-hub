@@ -30,10 +30,17 @@
  *   it does not cover a session whose workspace label and seat disagree. Eight entries, all in the
  *   deck family.
  * - Unclassified. The other forty-one. No probe has been run on any of them. They may be reachable
- *   cross-tenant, or guarded by a shape the scanner does not recognise - it has already learned
- *   `requireVaultHistoryScope`, `getOwnedForm` and `requireInstallRowSessionOnly` that way - or they
- *   may name a workspace in the request and check membership by some other means. Until each one is
- *   read, the count says only that that many handlers look alike to a regex.
+ *   cross-tenant, or guarded by a shape the scanner does not recognise - it has learned
+ *   `requireVaultHistoryScope` by name, and that is the only helper it recognises for this rule - or
+ *   they may name a workspace in the request and check membership by some other means. Until each one
+ *   is read, the count says only that that many handlers look alike to a regex.
+ *
+ *   This paragraph used to say the scanner had also learned `getOwnedForm` and
+ *   `requireInstallRowSessionOnly` that way. Neither is recognised: the names are in neither
+ *   `SEAT_CHECKS` nor any other shape this scanner knows, and the handlers that call them are rows in
+ *   the baseline because of it. A row discharged on the strength of a name that might check a session
+ *   rather than a seat is the `requireKeyHolds` mistake, so the rows stay until a probe or a shape
+ *   proves them.
  *
  * What the file does guarantee: the number cannot go up silently. A new handler that reads a
  * workspace id and checks no seat fails the test the day it is written.
