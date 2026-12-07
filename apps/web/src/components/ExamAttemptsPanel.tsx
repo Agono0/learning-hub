@@ -18,7 +18,7 @@ import { retakeNoticeKey } from '@learning-hub/core/courses/exam-attempts'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import { currentNumerals } from '@/lib/format'
 
 export interface AttemptRow {

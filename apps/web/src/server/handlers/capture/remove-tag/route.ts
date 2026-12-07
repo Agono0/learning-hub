@@ -11,7 +11,7 @@ import { requirePrincipal } from '@/lib/auth'
 const schema = z.object({ captureId: z.number().int().positive(), tag: z.string().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, schema)
   if (!captureAutoTagsRepo.removeTagFromCapture(body.captureId, body.tag)) {
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })

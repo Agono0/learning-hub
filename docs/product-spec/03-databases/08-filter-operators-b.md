@@ -18,7 +18,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
 - **Data:** clause `{ op: 'date.is' | 'date.before' | 'date.after' | 'date.on_or_before' | 'date.on_or_after', day: 'YYYY-MM-DD' }`.
 - **API and events:** as DBS-100; the view's time zone id is part of the query context, not the clause.
 - **UI:** date picker following the calendar settings (week start, optional Hijri display, CAL-003); the operand shows in the user's numerals.
-- **Repo placement:** core `packages/core/src/databases/filter-date.ts` (new), tests `packages/core/tests/filter-date.test.ts` (new).
+- **Repo placement:** core `packages/core/src/databases/operators.ts` (the `date.overlaps` entry in `specs`, with `dayWindow`, `rowDayRange` and `dateRangeMode`), tests `packages/core/tests/database-view-operators.test.ts`.
 - **Dependencies:** DBS-003, DBS-014, DBS-124, CAL-003, CAL-004.
 - **Acceptance:**
   - [ ] All boundary tests pass, including the two daylight change days.
@@ -59,22 +59,22 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
 - **Parent / sub-features:** DBS-113. Children: none.
 - **What it does:** filters a date-range property (DBS-014) by how its range relates to the operand day or window.
 - **Rules and edge cases:**
-  1. Match modes: `overlaps` (any shared day), `starts within`, `ends within`, `contains` (the row's range fully covers the operand window). Mode is part of the clause; default `overlaps` (proposal).
-  2. A range with an open end (start only) is treated as that single day for `overlaps`, and as unbounded for `contains`, which then never matches a finite window (proposal; documented because it surprises).
+  1. Match modes: `overlaps` (any shared day), `starts within`, `ends within`, `contains` (the row's range fully covers the operand window). Mode is part of the clause and defaults to `overlaps` when it is absent, so a clause saved before the modes existed matches as it did.
+  2. A range with an open end (start only) is treated as that single day, in every mode.
   3. A range whose end is before its start is a data issue (badge), matches nothing, and is not a filter error (proposal).
   4. Boundary inclusivity follows DBS-113 rule 2 per operator.
   5. Empty ranges never match (DBS-124).
-- **Data:** clause `{ op: 'date_range.filter', mode: 'overlaps' | 'starts_within' | 'ends_within' | 'contains', day?: 'YYYY-MM-DD', window?: { from: string, to: string } }`.
+- **Data:** clause `{ op: 'date.overlaps', value: 'YYYY-MM-DD', value2?: 'YYYY-MM-DD', mode?: 'overlaps' | 'starts_within' | 'ends_within' | 'contains' }`. `value` is the operand window's first day, `value2` its last, so a single day is a one-day window; `mode` is `DateRangeMode` in `packages/core/src/databases/types.ts`.
 - **API and events:** as DBS-100.
 - **UI:** mode dropdown beside the operand; helper text for the `contains` mode.
 - **Repo placement:** core `packages/core/src/databases/filter-date.ts` (new), tests `packages/core/tests/filter-date.test.ts` (new).
 - **Dependencies:** DBS-003, DBS-014, DBS-113, DBS-124.
 - **Acceptance:**
-  - [ ] Each mode has an overlap-matrix test (9 range pairs each).
-  - [ ] Open-end and inverted-range rules tested and documented.
+  - [x] Each mode has an overlap-matrix test: ten row ranges against one window, per mode, in `packages/core/tests/database-view-operators.test.ts`.
+  - [x] Open-end and inverted-range rules tested and documented.
 - **Test plan:** unit overlap matrices; manual with a project-plan fixture.
 - **Sources:** proposal; date ranges as a property in `notion-inventory-01-databases.md` (verified as concept).
-- **Baseline:** [x] existing in `packages/core/src/databases/operators.ts` - the `date.overlaps` entry in `specs`, with `dayWindow` for the operand window and `rowDayRange` for the row's own range; the second operand is `FilterCondition.value2` in `packages/core/src/databases/types.ts`; tests in `packages/core/tests/database-view-operators.test.ts`.
+- **Baseline:** [x] existing in `packages/core/src/databases/operators.ts` - the `date.overlaps` entry in `specs`, with `dayWindow` for the operand window and `rowDayRange` for the row's own range; the second operand is `FilterCondition.value2` in `packages/core/src/databases/types.ts`. The four modes are in that same match through `dateRangeMode`, with both ends of the operand window inclusive (a range starting on the window's last day starts within it, and one ending on its first day ends within it); an unknown mode is an `invalid_filter` error rather than a clause that matches nothing. Tests in `packages/core/tests/database-view-operators.test.ts`.
 - **Arabic and RTL:** ranges render with the start on the right in RTL; comparison logic is direction-neutral.
 
 ### DBS-116 Checkbox operators (is checked, is unchecked)

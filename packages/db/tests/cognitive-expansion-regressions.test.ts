@@ -248,7 +248,7 @@ describe('3D palace sources', () => {
 describe('listUntestedMaterial', () => {
   it('never returns a blank title (the response schema requires min 1)', () => {
     db.insert(notes).values({ title: '   ', content: 'Body text worth testing.' }).run()
-    const items = listUntestedMaterial({ workspaceId: WS, limit: 100, db: db })
+    const items = listUntestedMaterial({ workspaceId: WS, limit: 100, db: db }).items
     expect(items.length).toBeGreaterThan(0)
     expect(items.every((i) => i.title.trim().length > 0)).toBe(true)
     expect(items.some((i) => i.title === 'Untitled note')).toBe(true)

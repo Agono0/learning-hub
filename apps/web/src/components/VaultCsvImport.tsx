@@ -23,7 +23,7 @@ const { SOURCE_FILE_NOTICE, TARGET_FIELDS, parseCsv, planImport, proposeMapping 
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
 import { Button, SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 /** Body lines of one imported row. The password is a line of its own, as the editor stores it. */
 export function bodyOf(

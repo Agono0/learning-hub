@@ -38,7 +38,7 @@ const query = z.object({
 const COUNT_LIMIT = 500
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, query)
   const now = new Date()
   const nowMs = now.getTime()

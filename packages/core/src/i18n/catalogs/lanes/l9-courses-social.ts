@@ -72,7 +72,6 @@ export const en: Record<string, string> = {
   'l9.shared.enrolFailedBody':
     'Nothing was changed, so you can try again. If you are not signed in, sign in first.',
 
-  'l9.harness.title': 'Theme check before publishing',
   'l9.harness.run': 'Run the checks',
   'l9.harness.counts': '{pass} pass, {warn} warn, {fail} fail, {skipped} skipped',
   'l9.harness.notUploaded': 'Nothing was uploaded and the published theme was not touched.',
@@ -1519,7 +1518,6 @@ export const en: Record<string, string> = {
   'l9.sheet.badge.issued': 'Current',
   'l9.sheet.badge.revoked': 'Revoked',
   'l9.sheet.badge.expired': 'Expired',
-  'l9.sheet.listTitle': 'My certificates',
   'l9.sheet.listIntro': 'Only your own certificates, newest first.',
   'l9.sheet.listEmpty': 'You have no certificates yet.',
   'l9.sheet.listLoading': 'Loading your certificates',
@@ -1568,7 +1566,6 @@ export const en: Record<string, string> = {
   'l9.verify.err': 'The check could not run. Try again.',
   'l9.verify.privacy':
     'The check shows the course title, the state and the dates. It shows a name only if the holder chose to show one. It never shows scores.',
-  'l9.verify.title.page': 'Check a certificate',
   'l9.rec.keepsPointer':
     'What this record holds is limited. The limits are listed once, under “{title}”, on this page.',
   'l9.exp.sameLimits': 'The same limits apply to this file.',
@@ -1702,7 +1699,6 @@ export const en: Record<string, string> = {
   'l9.outline.print.counts': '{modules} modules, {lessons} lessons, about {minutes} minutes',
   'l9.outline.print.hint':
     'Printing gives the syllabus alone. What you have finished is not printed.',
-  'l9.outline.health.title': 'Syllabus health',
   'l9.outline.health.lead':
     'Every course checked by the same rules a single course is checked by, worst first.',
   'l9.outline.health.loading': 'Checking the catalog…',
@@ -1713,7 +1709,6 @@ export const en: Record<string, string> = {
   'l9.outline.health.empty': 'No course has a syllabus yet.',
   'l9.outline.health.clean': 'Nothing to fix.',
   'l9.outline.health.counts': '{lessons} lessons, {cards} cards, {minutes} minutes',
-  'l9.outline.import.title': 'Check a pasted syllabus',
   'l9.outline.import.lead':
     'Paste a syllabus to see what it reads as and how it differs from the course as it stands now.',
   'l9.outline.import.missing': 'Open this page from a course to check a syllabus against it.',
@@ -1743,7 +1738,6 @@ export const en: Record<string, string> = {
   'l9.outline.import.change.moved': 'Moved',
   'l9.outline.import.change.recounted': 'Recounted',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
-  'l9.outline.progresspage.title': 'Your progress',
   'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',
   'l9.outline.progresspage.loading': 'Reading your progress…',
   'l9.outline.progresspage.missing': 'Open this page from a course to see your progress in it.',
@@ -1754,8 +1748,6 @@ export const en: Record<string, string> = {
   'l9.outline.health.retry': 'Try again',
   'l9.certificate.claimNote':
     'Claiming records this course on your certificate with its title, the issue date and a verification code. It is a personal record of completion, not an accredited credential.',
-  'l9.bank.listTitle': 'Question banks',
-  'l9.bank.title': 'Question bank',
   'l9.bank.intro':
     'A bank holds questions that more than one course can use. A course reads a version you pin, so an edit here reaches it only when you accept the new version.',
   'l9.bank.empty': 'No banks yet. Make one to share questions between courses.',

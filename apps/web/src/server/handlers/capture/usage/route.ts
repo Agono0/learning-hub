@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ dayStart: z.string().datetime() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const q = readQuery(req, querySchema)
   const usage = captureUsageRepo.captureUsage(q.dayStart)
   return Response.json({

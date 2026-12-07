@@ -116,7 +116,7 @@ function store(day: string, blocks: PlanStoredBlock[]) {
 
 /** POST /api/planner/reschedule */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const stored = dayBlocks(body.date)
 

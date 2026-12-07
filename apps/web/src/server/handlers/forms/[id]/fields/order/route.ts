@@ -12,7 +12,7 @@ import { formParams, notFound } from '../../../guard'
 const bodySchema = z.object({ ids: z.array(z.string().trim().min(1).max(100)).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { ids } = await readJson(req, bodySchema)

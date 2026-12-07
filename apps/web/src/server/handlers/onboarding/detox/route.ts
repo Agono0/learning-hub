@@ -65,7 +65,7 @@ function getSettingsRow() {
 
 /** GET /api/onboarding/detox — current wizard state + step definitions. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const row = getSettingsRow()
   const state = row?.detoxWizard ?? {}
   return Response.json({
@@ -82,7 +82,7 @@ const detoxStepSchema = z.object({
 
 /** POST /api/onboarding/detox { step, done? } — mark one step complete (merge into JSON state). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, detoxStepSchema)
   const stepDef = DETOX_STEPS.find((s) => s.id === body.step)
   if (!stepDef) return Response.json({ error: `Unknown step "${body.step}"` }, { status: 400 })

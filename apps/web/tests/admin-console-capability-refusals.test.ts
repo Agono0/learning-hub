@@ -320,6 +320,8 @@ const DRIVEN: Row[] = [
       const m = await import('@/server/handlers/admin/flags/route')
       return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
     },
+  },
+  {
     id: 'admin/audit',
     method: 'GET',
     run: async (c) => {
@@ -363,6 +365,8 @@ const DRIVEN: Row[] = [
       )
     },
     untouched: () => workspaceName(),
+  },
+  {
     id: 'admin/settings',
     method: 'PATCH',
     run: async (c) => {
@@ -545,4 +549,32 @@ describe('the owner, whose session holds every capability', () => {
     )
     expect(created.status).toBe(201)
   })
+})
+
+/**
+ * The negative control for every read-only row. A refusal row alone cannot tell a gate that asks
+ * for the capability from a route that refuses everybody (a wrong path, a body that never parses,
+ * a handler that throws first): both answer 403 to the key. The owner's session holds `*`, so the
+ * same request through the same `run` must get past the gate. A real key cannot stand in here:
+ * no scope in SCOPE_CAPABILITIES carries audit.read, members.* or settings.*, so there is no key that
+ * holds these capabilities. Write rows are not repeated as the owner because a success would change
+ * the shared fixture (a role, a seat, the owner); the two owner writes above cover that shape.
+ */
+const OWNER_REACHES: Record<string, number> = {
+  // The id names no bundle in this fixture: the owner gets past the gate and the lookup says 404.
+  'admin/export-bundles/[id]/download': 404,
+}
+
+describe('the owner session on each read-only row', () => {
+  for (const row of DRIVEN.filter((r) => r.method === 'GET')) {
+    it(`gets past the gate of GET /api/${row.id}`, async () => {
+      const ctx: Ctx = {
+        workspaceId,
+        ownerMemberId,
+        keyHeaders: { cookie: owner.cookie, host: new URL(ORIGIN).host, 'sec-fetch-site': 'same-origin' },
+      }
+      const res = await row.run(ctx)
+      expect(res.status).toBe(OWNER_REACHES[row.id] ?? 200)
+    })
+  }
 })

@@ -12,7 +12,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = new Date().toISOString()
   const resolved = resolveWorkspaceEntitlements(now)
   return Response.json({

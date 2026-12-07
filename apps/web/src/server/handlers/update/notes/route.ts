@@ -31,7 +31,7 @@ const POINTER_BASE =
   'https://github.com/Agono0/learning-hub/releases/download/channel-pointers/'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { channel } = readQuery(req, querySchema)
   const url = `${POINTER_BASE}${channel}.json`
 

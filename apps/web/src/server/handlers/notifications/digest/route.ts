@@ -13,7 +13,7 @@ import { runDigestFor } from '@learning-hub/db/repos/digest-runner'
 import { latestDigestRun } from '@learning-hub/db/repos/digest-runs'
 import { saveDigestSettings } from '@learning-hub/db/repos/digest-settings'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
@@ -34,6 +34,7 @@ const runSchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   pageScope(req, 'content.read')
   readQuery(req, querySchema)
   const run = latestDigestRun(principal.actorId)
@@ -42,6 +43,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, runSchema)
   const now = Date.now()

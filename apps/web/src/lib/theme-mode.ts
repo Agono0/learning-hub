@@ -20,7 +20,7 @@ import {
 export type PaletteMode = 'light' | 'dark'
 
 /** The palette a fresh install starts with, and the one whose mode is the last fallback. */
-export const DEFAULT_PALETTE_ID = 'atelier'
+const DEFAULT_PALETTE_ID = 'atelier'
 
 /** The mode each palette opens in. Mirrors `modes` in `src/ui/theme/palettes.json`. */
 export const PALETTE_MODES: Readonly<Record<string, PaletteMode>> = {

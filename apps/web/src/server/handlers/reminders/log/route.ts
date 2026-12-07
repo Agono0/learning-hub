@@ -20,7 +20,7 @@ const logReminderSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 100)
   const logs = listRecentReminderLogs(limit)
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, logReminderSchema)
   const row = logReminderSent({
     kind: body.kind as ReminderKind,

@@ -25,7 +25,6 @@ registerLaneCatalogs({
     "focWeek.skip": "Skip this week",
     "focWeek.skipped": "Skipped. This week stays quiet.",
     "focWeek.suggestions.title": "One or two things to try",
-    "focWeek.title": "Weekly review",
     "focWeek.weekOf": "Week of {from} to {to}",
     "focWeek.weeklyLink": "The week’s totals and trend are on the weekly review page.",
   },

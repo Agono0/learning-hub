@@ -10,7 +10,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // Awaited so the suite's principal mock, which is async, hands over the acting account rather than a promise.
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const left = leavePartyRaid(id, principal.actorId)
   if (!left.ok) {

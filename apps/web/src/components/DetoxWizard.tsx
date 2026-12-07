@@ -22,7 +22,7 @@ import {
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 export interface DetoxWizardProps {
   className?: string

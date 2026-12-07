@@ -18,7 +18,11 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { SETTINGS_REGISTRY, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
+import {
+  SETTINGS_REGISTRY,
+  type SettingDef,
+  type SettingValue,
+} from '@learning-hub/core/settings/registry'
 import { A11Y_HOME_PATH } from '@learning-hub/core/discover/home'
 import { sameValue } from '@learning-hub/core/discover/explain'
 import {

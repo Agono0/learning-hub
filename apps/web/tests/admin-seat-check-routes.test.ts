@@ -3,20 +3,25 @@
  *
  * `admin/settings` GET and `admin/roles` GET both take `workspaceId` from the query (#2917). A key
  * carries a pin, and the pin is the whole of its reach: a key made for one workspace and pointed at
- * another is refused 403 `wrong_workspace`, and a key made for the workspace it names reads it.
+ * another is refused 403 `wrong_workspace`.
  *
  * What this file does not isolate, and used to claim it did: TWO guards refuse that request. The
  * query parser holds a key to its pin (`holdKeyToItsWorkspace` in `lib/api.ts`), and the route's own
  * `requireWorkspaceMember` checks the pin again before the seat lookup. Removing either one leaves
- * these four cases green, which was measured by mutating each in turn, so the suite pins down the
+ * these two cases green, which was measured by mutating each in turn, so the suite pins down the
  * route's behaviour and not the line. The seat lookup inside `requireWorkspaceMember` cannot refuse
  * the install owner, who belongs to every workspace, and cannot refuse a key whose pin matches the
  * workspace it names, because the pin implies a seat there; that line is unproven here.
  *
- * Both keys are minted for real, one per workspace, and sent as bearers. They used to be a single
- * constant with a mocked `authenticateKey` and a `pin` variable; #4814 moved `lib/auth.ts` onto
- * `@learning-hub/db/repos/owner-auth`, the package-index mock stopped intercepting, and all four
- * cases answered 401.
+ * The admitted half is gone. It asserted 200 for a key pinned to the workspace it names, and no
+ * scope in `SCOPE_CAPABILITIES` (`packages/core/src/publicapi/scopes.ts`) grants `settings.workspace`
+ * or `settings.roles`: a key can never read either route, so that assertion could never be green.
+ * Both routes are owner-session surfaces. The capability refusal a key does get is #5278's case.
+ *
+ * The key is minted for real and sent as a bearer. It used to be a single constant with a mocked
+ * `authenticateKey` and a `pin` variable; #4814 moved `lib/auth.ts` onto
+ * `@learning-hub/db/repos/owner-auth`, the package-index mock stopped intercepting, and every case
+ * answered 401.
  *
  * Refs #3196 (row 2).
  */
@@ -44,8 +49,6 @@ let roles: Roles
 let owner: TestOwner
 /** Pinned to OTHER: it names a workspace it does not hold. */
 let otherKey: RestrictedKey
-/** Pinned to WS: it names its own workspace. */
-let seatKey: RestrictedKey
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
@@ -70,7 +73,6 @@ beforeAll(async () => {
       .run()
   }
   otherKey = mintRestrictedKey(owner, { workspaceId: OTHER, label: 'pinned elsewhere' })
-  seatKey = mintRestrictedKey(owner, { workspaceId: WS, label: 'pinned here' })
   settings = await import('@/server/handlers/admin/settings/route')
   roles = await import('@/server/handlers/admin/roles/route')
 })
@@ -88,19 +90,5 @@ describe('a key pinned to another workspace', () => {
     const res = await roles.GET(keyed(otherKey, `/api/admin/roles?workspaceId=${WS}`), ctx)
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'wrong_workspace' })
-  })
-})
-
-describe('a key pinned to the workspace it names', () => {
-  it('reads the settings registry', async () => {
-    const res = await settings.GET(keyed(seatKey, `/api/admin/settings?workspaceId=${WS}`), ctx)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ registry: expect.anything() })
-  })
-
-  it('reads the custom roles', async () => {
-    const res = await roles.GET(keyed(seatKey, `/api/admin/roles?workspaceId=${WS}`), ctx)
-    expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ customRoles: expect.any(Array) })
   })
 })

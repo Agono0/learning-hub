@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requireOwnerHandle, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
 
 const bodySchema = z.object({
@@ -22,6 +22,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'sharing.publish')
   const { token, today } = await readJson(req, bodySchema)
   const result = copySharedPlanIntoAccount({
     token,

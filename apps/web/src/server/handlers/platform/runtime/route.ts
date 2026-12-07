@@ -47,7 +47,7 @@ function boolParam(raw: string | null, fallback = false): boolean {
 
 /** The report the screen renders, from the request's headers and the device's own readings. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   const params = url.searchParams
 
@@ -134,7 +134,7 @@ function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   // `readJson` takes a schema: zod at the boundary, as every other route does. The body is checked
   // field by field below, so the schema is `z.unknown()`; the size cap is the route's own, because
   // a queue dump is legitimately larger than the default body limit.

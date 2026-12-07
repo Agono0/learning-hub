@@ -89,7 +89,12 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
     }
   }
 
-  const items = useMemo(() => (data ? [...data.items, ...extra] : []), [data, extra])
+  // `data.items` is spread and then mapped, so a body that carries the key without a list would
+  // throw before the empty state could render.
+  const items = useMemo(
+    () => (data ? [...(Array.isArray(data.items) ? data.items : []), ...extra] : []),
+    [data, extra],
+  )
   const set = <K extends keyof BrowseFilters>(key: K, value: BrowseFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }))
 
