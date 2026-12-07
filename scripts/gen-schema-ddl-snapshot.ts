@@ -23,23 +23,24 @@
  * "620 tables, not 619" does not say which table.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { schemaIndexSql, schemaTableSql } from '../packages/db/src/schema-ddl'
+import { getRawDb } from '../packages/db/src/client'
+import '../packages/db/src/migrations'
+import { renderSchemaDdlSnapshot } from '../packages/db/src/schema-ddl'
 
 const target = join('packages', 'db', 'tests', 'fixtures', 'schema-ddl.snapshot.sql')
 
-function render(): { body: string; tables: number; indexes: number } {
-  const tables = schemaTableSql()
-  const indexes = schemaIndexSql()
-  const body = [
-    `-- schema-ddl snapshot: ${tables.length} CREATE TABLE, ${indexes.length} CREATE INDEX`,
-    ...tables.map((sql) => sql + ';'),
-    ...indexes.map((sql) => sql + ';'),
-    '',
-  ].join('\n')
-  return { body, tables: tables.length, indexes: indexes.length }
+function render() {
+  // The views, triggers and FTS5 declarations exist only in a migrated database, so the snapshot
+  // builds one - in a temp file, through the production open path, and deletes it afterwards. The
+  // fixture is then "what a fresh database really has", not "what schema.ts says it has".
+  const dir = mkdtempSync(join(tmpdir(), 'schema-ddl-db-'))
+  process.env.LEARNING_HUB_DB = join(dir, 'snapshot.db')
+  const { body, counts } = renderSchemaDdlSnapshot(getRawDb())
+  rmSync(dir, { recursive: true, force: true })
+  return { body, ...counts }
 }
 
 /** How many parentheses a line opens, net. A statement ends when the balance is back to zero. */
@@ -57,7 +58,9 @@ function statements(text: string): Map<string, string> {
   const out = new Map<string, string>()
   const lines = text.split('\n')
   for (let i = 0; i < lines.length; i += 1) {
-    const match = /^CREATE (?:UNIQUE )?(TABLE|INDEX) IF NOT EXISTS `([^`]+)`/.exec(lines[i])
+    const match =
+      /^CREATE (?:UNIQUE )?(TABLE|INDEX) IF NOT EXISTS `([^`]+)`/.exec(lines[i]) ??
+      /^CREATE (VIEW|TRIGGER|VIRTUAL TABLE) "?([A-Za-z0-9_]+)"?/.exec(lines[i])
     if (!match) continue
     const body = [lines[i]]
     // A CREATE INDEX is usually one line, but a partial index ends in `WHERE ...;` and a CREATE
@@ -76,7 +79,10 @@ function statements(text: string): Map<string, string> {
   }
   return out
 }
-function count(map: Map<string, string>, kind: 'TABLE' | 'INDEX'): number {
+function count(
+  map: Map<string, string>,
+  kind: 'TABLE' | 'INDEX' | 'VIEW' | 'TRIGGER' | 'VIRTUAL TABLE',
+): number {
   return [...map.keys()].filter((key) => key.startsWith(`${kind} `)).length
 }
 
@@ -104,11 +110,13 @@ if (unknown.length > 0) {
   process.exit(2)
 }
 
-const { body, tables, indexes } = render()
+const { body, tables, indexes, views, triggers, virtualTables } = render()
 
 if (write) {
   writeFileSync(target, body)
-  console.log(`wrote ${target}: ${tables} tables, ${indexes} indexes`)
+  console.log(
+    `wrote ${target}: ${tables} tables, ${indexes} indexes, ${views} views, ${triggers} triggers, ${virtualTables} virtual tables`,
+  )
   process.exit(0)
 }
 
@@ -121,14 +129,21 @@ try {
 }
 
 if (committed === body) {
-  console.log(`gen-schema-ddl-snapshot: ${target} matches: ${tables} tables, ${indexes} indexes`)
+  console.log(
+    `gen-schema-ddl-snapshot: ${target} matches: ${tables} tables, ${indexes} indexes, ${views} views, ${triggers} triggers, ${virtualTables} virtual tables`,
+  )
   process.exit(0)
 }
 
 const before = statements(committed)
 console.error(`gen-schema-ddl-snapshot: ${target} is not what schema.ts renders.`)
-console.error(`  committed: ${count(before, 'TABLE')} tables, ${count(before, 'INDEX')} indexes`)
-console.error(`  rendered:  ${tables} tables, ${indexes} indexes`)
+console.error(
+  `  committed: ${count(before, 'TABLE')} tables, ${count(before, 'INDEX')} indexes, ` +
+    `${count(before, 'VIEW')} views, ${count(before, 'TRIGGER')} triggers, ${count(before, 'VIRTUAL TABLE')} virtual tables`,
+)
+console.error(
+  `  rendered:  ${tables} tables, ${indexes} indexes, ${views} views, ${triggers} triggers, ${virtualTables} virtual tables`,
+)
 reportMoved(committed, body)
 
 // The diff goes through a temp file rather than a string comparison, so the reader sees the

@@ -14,29 +14,45 @@
  * `npm run check:schema-ddl` is the read-only half of that pair: it renders the DDL,
  * compares it with the fixture and prints the statements that moved.
  */
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { schemaIndexSql, schemaTableSql } from '../src/schema-ddl'
+import { getRawDb } from '../src/client'
+import '../src/migrations'
+import {
+  renderSchemaDdlSnapshot,
+  schemaIndexSql,
+  schemaTableSql,
+  unmodelledSchemaSql,
+} from '../src/schema-ddl'
 
 const TABLE_COUNT = 623
 const INDEX_COUNT = 683
+const VIEW_COUNT = 3
+const TRIGGER_COUNT = 69
+const VIRTUAL_TABLE_COUNT = 19
 
+/** The snapshot, rendered once: the schema's own DDL plus what only a migrated database has. */
+let cached: string | null = null
 function render(): string {
-  const tables = schemaTableSql()
-  const indexes = schemaIndexSql()
-  return [
-    `-- schema-ddl snapshot: ${tables.length} CREATE TABLE, ${indexes.length} CREATE INDEX`,
-    ...tables.map((sql) => sql + ';'),
-    ...indexes.map((sql) => sql + ';'),
-    '',
-  ].join('\n')
+  if (cached) return cached
+  const dir = mkdtempSync(join(tmpdir(), 'schema-ddl-test-'))
+  process.env.LEARNING_HUB_DB = join(dir, 'snapshot.db')
+  const { body } = renderSchemaDdlSnapshot(getRawDb())
+  rmSync(dir, { recursive: true, force: true })
+  cached = body
+  return body
 }
 
 describe('schema DDL snapshot', () => {
   it('renders every table and index the fixture records', () => {
     expect(schemaTableSql()).toHaveLength(TABLE_COUNT)
     expect(schemaIndexSql()).toHaveLength(INDEX_COUNT)
+    const unmodelled = unmodelledSchemaSql(getRawDb())
+    expect(unmodelled.views).toHaveLength(VIEW_COUNT)
+    expect(unmodelled.triggers).toHaveLength(TRIGGER_COUNT)
+    expect(unmodelled.virtualTables).toHaveLength(VIRTUAL_TABLE_COUNT)
   })
 
   it('renders the same DDL as the committed fixture, byte for byte', () => {
