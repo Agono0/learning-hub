@@ -87,7 +87,7 @@ export * from './privacy-at-rest'
 export * from './shared-device'
 export * from './capture-consent'
 export * from './abuse'
-export * from './diagnostics/bundle'
+export * from '../diagnostics/bundle'
 export * from './qr'
 export * from './policy'
 

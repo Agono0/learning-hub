@@ -64,6 +64,8 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-dynamic-keys",
+        "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
         "check:i18n-parity",
         "check:jsx-scope",
@@ -260,6 +262,8 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-dynamic-keys",
+        "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
         "check:i18n-parity",
         "check:jsx-scope",
@@ -540,6 +544,13 @@
       "sha256": "8b0c3109c593f3743af3484f49ee91b23dfc5df181158bbd6dbf3b0950f60c8d",
       "directScriptReferences": [
         "check:hub-registry"
+      ]
+    },
+    {
+      "path": "scripts/check-i18n-dynamic-keys.mjs",
+      "sha256": "b3d340854149df42442fd627661a45abdb4b1a8a8042d71eeb05dc21b0c56a5f",
+      "directScriptReferences": [
+        "check:i18n-dynamic-keys"
       ]
     },
     {
@@ -1276,6 +1287,30 @@
     {
       "name": "check:i18n-coverage",
       "command": "tsx scripts/i18n-coverage.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-dynamic-keys",
+      "command": "node scripts/check-i18n-dynamic-keys.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-dynamic-keys:test",
+      "command": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
       "groups": [
         "members"
       ],

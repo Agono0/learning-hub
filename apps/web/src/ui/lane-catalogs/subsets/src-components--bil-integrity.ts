@@ -10,12 +10,16 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "bil-integrity": {
+    "bil-integrity.seller.address": "Registered address",
     "bil-integrity.seller.body": "These four values print in the seller block of every invoice: the legal name, the registered address, the registration or tax number and a contact line. An invoice cannot be numbered until all four are filled in.",
+    "bil-integrity.seller.contact": "Contact line",
     "bil-integrity.seller.error": "The seller block could not be saved.",
     "bil-integrity.seller.future": "A correction applies to invoices issued from now on. An invoice already issued keeps what it was issued with.",
     "bil-integrity.seller.hint": "Printed exactly as written, with no reformatting.",
+    "bil-integrity.seller.legalName": "Legal name",
     "bil-integrity.seller.missing": "Numbering is refused until all four are present: {fields}",
     "bil-integrity.seller.ok": "The seller block is complete: {name}",
+    "bil-integrity.seller.registration": "Registration or tax number",
     "bil-integrity.seller.save": "Save the seller block",
     "bil-integrity.seller.saved": "The seller block was saved.",
     "bil-integrity.seller.title": "The seller block",

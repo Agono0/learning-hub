@@ -11,5 +11,16 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "s4-english-leftovers": {
     "s4.el.failure.loadTitle": "Couldn't load {what}.",
+    "s4.el.failure.recovery.conflict": "Refresh to see the newest version, then make your change again.",
+    "s4.el.failure.recovery.not_found": "Try again in a moment.",
+    "s4.el.failure.recovery.offline": "Showing what was already loaded. Reconnect and retry — nothing was lost.",
+    "s4.el.failure.recovery.rate_limited": "Wait a moment, then try again. It will retry by itself after the pause.",
+    "s4.el.failure.recovery.server": "Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    "s4.el.failure.recovery.storage": "Free up storage or close other tabs, then try again. Your work in the current session is safe.",
+    "s4.el.failure.recovery.timeout": "Try again — a retry is usually faster than the first attempt.",
+    "s4.el.failure.recovery.too_large": "Make it smaller or split it, then try again. Retrying as it is will not help.",
+    "s4.el.failure.recovery.unauthorized": "Sign in again, then continue where you left off.",
+    "s4.el.failure.recovery.unknown": "Try again. If it repeats, copy the details below and report it.",
+    "s4.el.failure.recovery.validation": "Check the highlighted fields and try again.",
   },
 })

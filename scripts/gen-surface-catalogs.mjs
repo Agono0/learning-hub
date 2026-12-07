@@ -21,6 +21,12 @@
  * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
  * under src/ui/lane-catalogs/subsets.
  *
+ * A call written as a template - `t(\`studios.repr.tier.${tier}\`)` - is read as the namespace its
+ * head names, and every lane key under that namespace joins the subset, so the key is there when the
+ * surface paints it. A key chosen by a ternary, held in a variable or built by string concatenation
+ * is still invisible here; scripts/check-i18n-dynamic-keys.mjs ratchets that population so it only
+ * shrinks.
+ *
  * That sentence used to claim `check:surface-catalogs` was part of `check:i18n` and that CI proved
  * the committed subsets current. It was not and CI did not: no package script named it, so twelve
  * stale subsets accumulated behind a gate that was described in this header and never applied. A
@@ -31,6 +37,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { templateKeyStem } from './lib/i18n-key-args.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps/web')
@@ -83,6 +90,15 @@ const CALLS = [
   /\bkey:\s*'([^'\\]+)'/g,
 ]
 
+/**
+ * A key a template literal names: `t(\`studios.repr.tier.${tier}\`)`. Without this the generator
+ * saw nothing in that call, dropped the key from the subset, and the surface painted the raw dotted
+ * key - in English too, because the fallback chain ends at the key. The stem comes from
+ * `templateKeyStem`, which ends it at a dot so `studios.repr.tier.` can never swallow
+ * `studios.repr.tiered.`.
+ */
+const TEMPLATE_CALLS = [/\bt\.t\(\s*`([^`]*)`/g, /\bt\(\s*`([^`]*)`/g]
+
 const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
 
 const wanted = new Map()
@@ -93,19 +109,38 @@ for (const file of files) {
   if (!text.includes('t(') && !text.includes('key:')) continue
   const lanes = surfaces.get(dir)
   const set = wanted.get(dir) ?? new Map()
+  const addKey = (key) => {
+    for (const lane of lanes) {
+      const map = LANE_FILES[lane]?.en
+      if (map && key in map) {
+        const s = set.get(lane) ?? new Set()
+        s.add(key)
+        set.set(lane, s)
+      }
+    }
+  }
+  const addPrefix = (stem) => {
+    for (const lane of lanes) {
+      const map = LANE_FILES[lane]?.en
+      if (!map) continue
+      const s = set.get(lane) ?? new Set()
+      for (const key of Object.keys(map)) if (key.startsWith(stem)) s.add(key)
+      set.set(lane, s)
+    }
+  }
   for (const re of CALLS) {
     re.lastIndex = 0
     let m
+    while ((m = re.exec(text)) !== null) addKey(m[1])
+  }
+  for (const re of TEMPLATE_CALLS) {
+    re.lastIndex = 0
+    let m
     while ((m = re.exec(text)) !== null) {
-      const key = m[1]
-      for (const lane of lanes) {
-        const map = LANE_FILES[lane]?.en
-        if (map && key in map) {
-          const s = set.get(lane) ?? new Set()
-          s.add(key)
-          set.set(lane, s)
-        }
-      }
+      const spec = templateKeyStem(m[1])
+      if (!spec) continue
+      if (spec.kind === 'key') addKey(spec.value)
+      else addPrefix(spec.value)
     }
   }
   wanted.set(dir, set)
