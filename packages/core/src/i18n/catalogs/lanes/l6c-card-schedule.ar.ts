@@ -29,6 +29,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.setDue.early': 'هذه البطاقة لم يحن موعدها بعد. ستظهر قبل الموعد الذي خطّط له المجدول.',
   'l6c.cs.setDue.confirm': 'التحديد إلى {date}',
   'l6c.cs.setDue.done': 'تم تحديد الموعد إلى {date}.',
+  'l6c.cs.forget.preview': 'اعرض تكلفة النسيان',
   'l6c.cs.forget.title': 'نسيان هذه البطاقة',
   'l6c.cs.forget.lost':
     'سيُمحى من الذاكرة {reps, plural, zero {لا مراجعات} =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} و{lapses, plural, zero {لا تعثّرات} =0 {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّرًا}}. وتعود البطاقة إلى قائمة البطاقات الجديدة.',
