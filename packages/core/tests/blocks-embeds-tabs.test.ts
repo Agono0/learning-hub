@@ -86,7 +86,12 @@ describe('one allowlist decides what may be framed', () => {
 
   it('a host an admin added to the workspace list still gets a link card, never a frame', () => {
     const url = 'https://docs.example.org/page'
-    expect(decideEmbed({ url, workspaceHosts: ['docs.example.org'] }).kind).toBe('bookmark')
+    // #4791: the decision names the list instead of borrowing `no-id`, which says the link has
+    // nothing to embed - a different fact, and not true of a listed host.
+    expect(decideEmbed({ url, workspaceHosts: ['docs.example.org'] })).toEqual({
+      kind: 'bookmark',
+      reason: 'listed-host',
+    })
     expect(resolveEmbed(url)).toBeNull()
   })
 
