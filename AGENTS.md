@@ -325,14 +325,13 @@ Give the worktree its own farm once, right after `git worktree add`:
 
 ```bash
 cd <worktree>
-mkdir -p node_modules
-for e in <main-checkout>/node_modules/* <main-checkout>/node_modules/.bin; do ln -s "$e" node_modules/; done
-mkdir -p node_modules/@learning-hub
-for d in packages/* apps/*; do ln -s "$PWD/$d" node_modules/@learning-hub/$(basename "$d"); done
+cp -al <main-checkout>/node_modules node_modules
 ```
 
-The first loop shares the installed third-party packages. The second loop is the point: it points
-`@learning-hub/*` at **this** worktree's packages, so a gate measures the tree it was asked about.
+A hardlink copy, not a symlink. The workspace links inside `node_modules` are relative
+(`node_modules/@learning-hub/core -> ../../packages/core`), so a copy resolves them inside the
+worktree, which is what a gate needs. A symlinked `node_modules` sends them back to the main
+checkout, so the gate measures the wrong tree - or dies on a module it cannot resolve.
 
 Then gates run normally, e.g. `node scripts/check-route-bytes.mjs --strict` in about seven seconds
 instead of dying on `Could not resolve "@learning-hub/core/src/streaks"`.
