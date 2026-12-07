@@ -241,6 +241,7 @@ export const ar: Record<string, string> = {
   'history.diff': '{added} مضاف، {removed} محذوف، {changed} معدل، {moved} منقول',
   'history.diff-none': 'لا فروق عن الحالي.',
   'history.failed': 'تعذر قراءة السجل.',
+  'history.retry': 'حاول مرة أخرى',
   'history.name': 'اسم هذا الإصدار',
   'history.cleanup': 'نظف الإصدارات القديمة',
   'history.cleanup-none': 'لا شيء لتنظيفه: كل الإصدارات محفوظة.',
