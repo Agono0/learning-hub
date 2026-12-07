@@ -549,19 +549,19 @@ function OverviewTab({
             }}
           >
             <TextField
-              label="League id"
+              label={t('leagues.page.create.leagueId')}
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               data-testid="create-league-slug"
             />
             <TextField
-              label="Title"
+              label={t('leagues.page.create.title')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               data-testid="create-league-title"
             />
             <TextField
-              label="Round length (days)"
+              label={t('leagues.page.create.roundLength')}
               value={roundDays}
               onChange={(e) => setRoundDays(e.target.value)}
               data-testid="create-league-days"
@@ -571,7 +571,7 @@ function OverviewTab({
               data-testid="create-league-submit"
               disabled={!slug.trim() || !title.trim()}
             >
-              Create league
+              {t('leagues.page.create.submit')}
             </Button>
           </form>
         </Panel>
@@ -588,13 +588,13 @@ function OverviewTab({
             }}
           >
             <TextField
-              label="League id"
+              label={t('leagues.page.join.leagueId')}
               value={joinLeague}
               onChange={(e) => setJoinLeague(e.target.value)}
               data-testid="join-league-slug"
             />
             <TextField
-              label="Your handle"
+              label={t('leagues.page.join.handle')}
               value={joinHandle}
               onChange={(e) => setJoinHandle(e.target.value)}
               data-testid="join-league-handle"
@@ -604,7 +604,7 @@ function OverviewTab({
               data-testid="join-league-submit"
               disabled={!joinLeague.trim() || !joinHandle.trim()}
             >
-              Join in bronze
+              {t('leagues.page.join.submit')}
             </Button>
           </form>
         </Panel>
@@ -648,12 +648,10 @@ function TransferPanel({
     <Panel>
       <h2 className="mb-2 text-base font-semibold">{t('leagues.page.transfer.title')}</h2>
       <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
-        Move a league between devices as a portable, tamper-checked file — players, rounds, duels,
-        tournaments, seasons and Elo history travel together. Import always creates a new league; it
-        never overwrites an existing one.
+        {t('leagues.page.transfer.body')}
       </p>
       {transferError && (
-        <Callout tone="danger" title="Transfer failed">
+        <Callout tone="danger" title={t('leagues.page.transfer.failed')}>
           <Bidi>{transferError}</Bidi>
         </Callout>
       )}
@@ -661,7 +659,7 @@ function TransferPanel({
         <div className="flex items-end gap-2">
           <div className="flex-1">
             <TextField
-              label="League id to export"
+              label={t('leagues.page.transfer.exportId')}
               value={exportSlug}
               onChange={(e) => setExportSlug(e.target.value)}
               placeholder={selected ?? ''}
@@ -674,12 +672,12 @@ function TransferPanel({
             disabled={!effectiveSlug.trim()}
             onClick={() => void doExport()}
           >
-            Export
+            {t('leagues.page.transfer.export')}
           </Button>
         </div>
         {exportJson && (
           <TextArea
-            label="Exported transfer file (copy and save as .json)"
+            label={t('leagues.page.transfer.exportedFile')}
             value={exportJson}
             onChange={() => undefined}
             data-testid="export-league-json"
@@ -693,23 +691,23 @@ function TransferPanel({
             try {
               parsed = JSON.parse(importText)
             } catch {
-              setTransferError('That is not valid JSON — paste the exported transfer file.')
+              setTransferError(t('leagues.page.transfer.notJson'))
               return
             }
             void act(
               { action: 'import', transfer: parsed },
-              'League imported as a new league.',
+              t('leagues.page.transfer.imported'),
             ).then(() => setImportText(''))
           }}
         >
           <TextArea
-            label="Import a transfer file (paste its JSON)"
+            label={t('leagues.page.transfer.importFile')}
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
             data-testid="import-league-json"
           />
           <Button type="submit" data-testid="import-league-submit" disabled={!importText.trim()}>
-            Import as new league
+            {t('leagues.page.transfer.import')}
           </Button>
         </form>
       </div>

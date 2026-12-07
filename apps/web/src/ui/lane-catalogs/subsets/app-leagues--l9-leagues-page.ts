@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l9-leagues-page": {
+    "leagues.page.create.leagueId": "League id",
+    "leagues.page.create.roundLength": "Round length (days)",
+    "leagues.page.create.submit": "Create league",
+    "leagues.page.create.title": "Title",
     "leagues.page.digest.title": "Weekly digest",
     "leagues.page.division.empty": "Empty division.",
     "leagues.page.division.movement": "Movement",
@@ -24,6 +28,9 @@ registerLaneCatalogs({
     "leagues.page.empty.noLeagues": "No leagues yet",
     "leagues.page.empty.noLeaguesBody": "Create a season and invite study partners — everyone starts in bronze.",
     "leagues.page.headToHead.title": "Head-to-head",
+    "leagues.page.join.handle": "Your handle",
+    "leagues.page.join.leagueId": "League id",
+    "leagues.page.join.submit": "Join in bronze",
     "leagues.page.overview.create": "Create a league",
     "leagues.page.overview.join": "Join a league",
     "leagues.page.overview.yourLeagues": "Your leagues",
@@ -45,6 +52,15 @@ registerLaneCatalogs({
     "leagues.page.tournaments.new": "New tournament",
     "leagues.page.tournaments.pickLeagueBody": "Tournaments are seeded from league rivals.",
     "leagues.page.tournaments.recordResult": "Record a match result",
+    "leagues.page.transfer.body": "Move a league between devices as a portable, tamper-checked file — players, rounds, duels, tournaments, seasons and Elo history travel together. Import always creates a new league; it never overwrites an existing one.",
+    "leagues.page.transfer.export": "Export",
+    "leagues.page.transfer.exportId": "League id to export",
+    "leagues.page.transfer.exportedFile": "Exported transfer file (copy and save as .json)",
+    "leagues.page.transfer.failed": "Transfer failed",
+    "leagues.page.transfer.import": "Import as new league",
+    "leagues.page.transfer.importFile": "Import a transfer file (paste its JSON)",
+    "leagues.page.transfer.imported": "League imported as a new league.",
+    "leagues.page.transfer.notJson": "That is not valid JSON — paste the exported transfer file.",
     "leagues.page.transfer.title": "Export / import",
   },
 })
