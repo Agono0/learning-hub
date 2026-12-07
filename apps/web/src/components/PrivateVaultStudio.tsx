@@ -43,6 +43,9 @@ import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 import { VaultArchivePanel } from './VaultArchivePanel'
+import { VaultHistoryPanel } from './VaultHistoryPanel'
+import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
+import { formatAppSize } from '@/lib/format'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
@@ -610,6 +613,19 @@ function Editor({
   /** The message key a failed reveal shows, or null. Its own state, so "behind" is not "locked". */
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
+  /**
+   * The revisions kept beside this item, read from the device. The history is as local as the item:
+   * the vault key never leaves the device, so neither can a revision (ENC-380 to ENC-389).
+   */
+  const [versions, setVersions] = useState<VersionRecord[]>([])
+  // The count this device asks an item to keep (ENC-1079 rule 7). It is the number as it was asked
+  // for, not the number in force: the panel applies it and, when it is outside the range the rules
+  // allow, shows the count in force with the sentence that says why.
+  const historyLimit = useStoredSetting<number>('vault.history.limit')
+
+  useEffect(() => {
+    setVersions(id ? ctl.versions(id) : [])
+  }, [ctl, id])
   const [copyNote, setCopyNote] = useState(false)
 
   const reveal = async () => {
@@ -774,6 +790,37 @@ function Editor({
         </div>
       )}
       {revealed && <VaultTotpCode body={body} />}
+      {id ? (
+        <VaultHistoryPanel
+          itemId={id}
+          versions={versions}
+          limit={historyLimit}
+          canWrite
+          locale={fmt.locale}
+          formatSavedAt={(savedAt) =>
+            fmt.date(new Date(savedAt), { dateStyle: 'medium', timeStyle: 'short' })
+          }
+          formatSize={formatAppSize}
+          onPin={(version) => {
+            if (!id) return
+            if (ctl.pinVersion(id, version, true)) setVersions(ctl.versions(id))
+          }}
+          // A restore writes a new version of the note from the revision, so the editor shows what
+          // the item now holds. The revision list is re-read from the device, not patched here.
+          onRestore={(version) => {
+            if (!id) return
+            void ctl.restoreVersion(id, version).then((r) => {
+              if (!r.ok) return
+              setVersions(ctl.versions(id))
+              setTitle(r.item.title)
+              setBody(r.item.body)
+              setExpiry(r.item.expiry ?? null)
+              setRevealedAt(Date.now())
+              setRevealed(true)
+            })
+          }}
+        />
+      ) : null}
       {revealed && (
         <VaultExpiryField
           value={expiry}

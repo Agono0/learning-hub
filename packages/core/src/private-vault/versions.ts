@@ -128,7 +128,13 @@ export interface VersionRecord {
   restoredFrom: number | null
   fingerprint: string
   bytes: number
-  sealed: SealedVersion
+  /**
+   * The version's own seal, with the content key wrapped by the item key. Absent on a store that
+   * seals whole bodies under the item key instead of one content key per version: the device-local
+   * vault (`apps/web/src/lib/private-vault-controller.ts`) keeps its revisions that way. The list,
+   * the count and the pin rules need nothing from it; only opening a version does.
+   */
+  sealed?: SealedVersion
 }
 
 /**
