@@ -240,8 +240,14 @@ export const SURFACE_NOTES = {
   'settings.readingTypography': {
     purpose: 'confirm interaction',
     cue: 'position-change',
-    note: 'ReadingTypographyStudio.tsx: the selected pill morphs between the choices of one control (layoutId, duration.micro), the shared hint line crossfades, and the sample settles once per change rather than on every render.',
+    note: 'ReadingTypographyStudio.tsx: the sample card arrives once (Magic UI BlurFade), its heading rises word by word once (React Bits SplitText), the chosen pill morphs between the choices of one control (layoutId, duration.micro), the hint line crossfades under the control under the pointer or focus, and the sample settles once per change rather than on every render. No pointer-following light: the sample is the thing being read.',
     implementedIn: 'src/components/settings/ReadingTypographyStudio.tsx',
+  },
+  'settings.readingSizeStepper': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'ReadingTypographyStudio.tsx: the text-size percentage rolls from one step to the next (Motion Primitives SlidingNumber, adapted), and the two step buttons take the kit press treatment; under reduced motion the number swaps instantly.',
+    implementedIn: 'src/components/motion-primitives/sliding-number.tsx',
   },
   'settings.shortcuts': {
     purpose: 'static',

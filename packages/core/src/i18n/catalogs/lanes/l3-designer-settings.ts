@@ -28,6 +28,8 @@ export const en: Record<string, string> = {
     'Good spacing is never noticed; it is only felt. When a line runs too long or sits too close, the eye walks back looking for a beginning it lost, and the page turns into work.',
   'settings.study.readingPreview.hint':
     'These six choices set every page of reading text in the app.',
+  'settings.study.readingPreview.smaller': 'Smaller text',
+  'settings.study.readingPreview.larger': 'Larger text',
 
   'settings.study.readingLeading.option.default': 'Default',
   'settings.study.readingMeasure.option.full': 'Full width',

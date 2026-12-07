@@ -22,6 +22,8 @@ export const ar: Record<string, string> = {
   'settings.study.readingPreview.body2':
     'التباعد الجيّد لا يُلاحَظ، بل يُشعَر به. وحين يطول السطر أو يتلاصق، تعود العين إلى الوراء بحثًا عن بداية ضاعت، فيصير النصّ عملًا.',
   'settings.study.readingPreview.hint': 'هذه الخيارات الستة تضبط كل صفحة قراءة في التطبيق.',
+  'settings.study.readingPreview.smaller': 'نص أصغر',
+  'settings.study.readingPreview.larger': 'نص أكبر',
 
   'settings.study.readingLeading.option.default': 'افتراضي',
   'settings.study.readingMeasure.option.full': 'عرض كامل',
