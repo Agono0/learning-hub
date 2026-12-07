@@ -51,6 +51,7 @@ import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
 import type { Expiry } from '@learning-hub/core/vault-items/lifecycle'
+import { useSessionKind } from '@/lib/capture-session'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -163,6 +164,13 @@ export function PrivateVaultStudio() {
       c.lock('manual')
     }
   }, [])
+
+  // A guest or kiosk tab is a shared device (spec 27.14), so the vault keeps the shared lock times
+  // there: a hidden tab locks in 30 s and an idle one in five minutes.
+  const sessionKind = useSessionKind()
+  useEffect(() => {
+    ctl?.setSharedSession(sessionKind !== 'account')
+  }, [ctl, sessionKind])
 
   if (!ctl) {
     return (
