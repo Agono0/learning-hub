@@ -8,6 +8,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AcademicCalendarDraft, ExamDateDraft } from '@learning-hub/core/exam-dates'
+import { en as tipsEn } from '../../core/src/i18n/catalogs/lanes/onboarding-tips-S6-G'
+
+const laterLabel = tipsEn['tips.skip.later']
 
 const WORKSPACE = 'local'
 const dateOptions = { workspaceId: WORKSPACE }
@@ -88,7 +91,7 @@ describe('exam date repo (ARE-080)', () => {
   it('creates, updates, lists ascending and deletes', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    const later = examDatesRepo.createExamDate(dateDraft({ title: 'Later', date: '2027-01-10' }), {
+    const later = examDatesRepo.createExamDate(dateDraft({ title: laterLabel, date: '2027-01-10' }), {
       db,
       ...dateOptions,
     })
@@ -96,7 +99,7 @@ describe('exam date repo (ARE-080)', () => {
       dateDraft({ title: 'Sooner', date: '2026-12-05', time: '09:00', zoneId: 'Africa/Cairo' }),
       { db, ...dateOptions },
     )
-    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Sooner', 'Later'])
+    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Sooner', laterLabel])
     const updated = examDatesRepo.updateExamDate(sooner.id, dateDraft({ title: 'Sooner v2' }), {
       db,
       ...dateOptions,
