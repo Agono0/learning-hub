@@ -67,6 +67,7 @@ import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
+import { isCorrectGrade } from '@learning-hub/core/grades'
 
 const DAY_MS = 86_400_000
 
@@ -331,7 +332,7 @@ export const GET = withRoute(async (req: Request) => {
     const accuracyDeckIds = [...new Set(ordered.map((c) => c.deckId))]
     const recentRatings = recentRatingsForDecks({ deckIds: accuracyDeckIds, limit: 50, db })
     if (recentRatings.length >= 10) {
-      recentAccuracy = recentRatings.filter((rating) => rating >= 3).length / recentRatings.length
+      recentAccuracy = recentRatings.filter(isCorrectGrade).length / recentRatings.length
     }
   }
 

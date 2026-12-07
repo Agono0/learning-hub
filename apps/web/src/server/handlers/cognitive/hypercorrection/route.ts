@@ -2,7 +2,7 @@
  * /api/cognitive/hypercorrection — Butterfield & Metcalfe (2001) crucible.
  *
  * GET  → Derive error-correction trials from REAL revlog history: every miss
- *        (`rating < 3`) committed with a recorded confidence, and whether a
+ *        (not `isCorrectGrade`) committed with a recorded confidence, and whether a
  *        later review of the same card succeeded (correction). Returns the
  *        crucible report plus the FSRS relearning-priority queue built from
  *        each card's latest FSRS state.
