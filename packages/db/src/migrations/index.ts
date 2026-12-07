@@ -474,6 +474,7 @@ import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
+import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
 import { taskTemplatesMigration } from './736-task-templates'
 
@@ -1147,6 +1148,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
   // old index was stricter than the new one.
   deckNamePerWorkspaceMigration,
+  // A merge report keeps a code beside the message the caught error carried, so the sync card can
+  // say it in the person's language and keep the message as a technical detail (#6445 class 2).
+  mergeReportErrorCodeMigration,
   // One nullable `workspace_id` on the three ambient-scene tables, backfilled only where a single
   // workspace makes the answer knowable (#6955). Number 760: 758 and 759 went to the drafts that
   // already held them, so this takes the number the integration lead allocated. Step 1 of two; NOT
