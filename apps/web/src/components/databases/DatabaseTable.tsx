@@ -45,6 +45,9 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import type { Translator } from '@learning-hub/core/i18n/index'
+import type { WorkspaceFileView } from '@/lib/database-files'
+import { useWorkspaceFiles } from './useWorkspaceFiles'
 import { MotionSurface } from '@/motion'
 import './databases-lane-catalogs'
 
@@ -63,18 +66,53 @@ function rollupText(value: CellValue | undefined): string {
 /**
  * A checkbox or a select is its own control; text, number and date cells open an editor on use.
  *
- * A files cell is its own control too: the value is a list of `workspace_files.id` values, and a
- * cell that rendered them as text would show ids rather than names. The editor is the only place
- * that knows the names, so it is what the cell shows (#6388).
+ * A files cell is not: it reads as a count and opens the file editor on use. Six files must not be
+ * six ids wide, and a table of upload inputs is a picker in every row (#6388).
  */
 function inlineControl(property: DatabaseProperty): boolean {
   return (
     property.type === 'checkbox' ||
     property.type === 'select' ||
     property.type === 'multi_select' ||
-    property.type === 'files' ||
     property.type === 'created_time' ||
     property.type === 'edited_time'
+  )
+}
+
+/**
+ * A files cell reads as a count of its `workspace_files.id` values, never as the ids themselves.
+ *
+ * An id whose file is gone is still shown, by id, exactly as the editor shows it: the quiet view
+ * must not be the one that hides a broken reference. While the list is still loading nothing is
+ * called missing, because nothing is known yet (#6388).
+ */
+function FilesCell({
+  value,
+  files,
+  t,
+}: {
+  value: CellValue
+  files: WorkspaceFileView[] | null
+  t: Translator['t']
+}) {
+  const ids = Array.isArray(value) ? value.map(String) : []
+  if (!ids.length) return null
+  const known = new Set((files ?? []).map((file) => file.id))
+  const missing = files ? ids.filter((id) => !known.has(id)) : []
+  return (
+    <span dir="auto" className="block min-h-6 w-full break-words py-1">
+      {t('database.files.count', { count: ids.length })}
+      {missing.map((id) => (
+        <span
+          key={id}
+          dir="ltr"
+          data-missing-file={id}
+          className="ms-1 font-mono text-xs text-rose-700 dark:text-rose-300"
+        >
+          {id}
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -149,6 +187,7 @@ export function DatabaseTable({
   // The cell whose editor is open; every other text cell shows its value as text.
   const [editing, setEditing] = useState<GridAnchor | null>(null)
   const [dragTarget, setDragTarget] = useState<GridAnchor | null>(null)
+  const workspaceFiles = useWorkspaceFiles()
   const locale = useStoredSetting<string>('language.locale'),
     fmt = useAppFormatters(),
     // Database dates read Gregorian whatever calendar the rest of the app uses.
@@ -499,7 +538,11 @@ export function DatabaseTable({
                             </>
                           )
                         })()
-                      : cellText(row, p, locale, fmt.numerals, cellDate)}
+                      : p.type === 'files' ? (
+                        <FilesCell value={cellValue(row, p)} files={workspaceFiles} t={t} />
+                      ) : (
+                        cellText(row, p, locale, fmt.numerals, cellDate)
+                      )}
                   </button>
                 ))}
               {(p.type === 'url' || p.type === 'email') &&

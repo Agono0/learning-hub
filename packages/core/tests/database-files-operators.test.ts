@@ -9,7 +9,13 @@
  * the value and, for the count three, the clause's number.
  */
 import { describe, expect, it } from 'vitest'
-import { operatorsFor, type DatabaseProperty, type FilterCondition } from '../src/databases/index'
+import {
+  cellText,
+  operatorsFor,
+  type DatabaseProperty,
+  type DatabaseRow,
+  type FilterCondition,
+} from '../src/databases/index'
 
 const PROPERTY = { id: 'p-files', name: 'Files', type: 'files' } as unknown as DatabaseProperty
 const CTX = {
@@ -76,5 +82,22 @@ describe('files operators', () => {
     expect(matches('files.is_empty', [])).toBe(true)
     expect(matches('files.is_empty', null)).toBe(true)
     expect(matches('files.is_empty', ['f1'])).toBe(false)
+  })
+})
+
+describe('files cell text', () => {
+  it('keeps the stored ids on the data path, so copy and CSV carry them', () => {
+    const row = {
+      id: 'r1',
+      pageId: 'pg1',
+      title: 'Row',
+      values: { 'p-files': ['f-2', 'f-1'] },
+      position: 'a',
+      createdAt: 0,
+      updatedAt: 0,
+      deletedAt: null,
+    } as unknown as DatabaseRow
+    expect(cellText(row, PROPERTY)).toBe('f-2, f-1')
+    expect(cellText({ ...row, values: { 'p-files': [] } }, PROPERTY)).toBe('')
   })
 })

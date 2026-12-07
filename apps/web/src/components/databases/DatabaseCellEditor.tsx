@@ -10,12 +10,8 @@ import {
 import type { Translator } from '@learning-hub/core/i18n/index'
 import './databases-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import {
-  listWorkspaceFiles,
-  storeWorkspaceFile,
-  toBase64,
-  type WorkspaceFileView,
-} from '@/lib/database-files'
+import { storeWorkspaceFile, toBase64, type WorkspaceFileView } from '@/lib/database-files'
+import { rememberWorkspaceFile, useWorkspaceFiles } from './useWorkspaceFiles'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
@@ -297,19 +293,15 @@ function FilesCellEditor({
   error: string
   onCommit: (value: CellValue) => Promise<void>
 }) {
-  const [files, setFiles] = React.useState<WorkspaceFileView[] | null>(null)
+  const shared = useWorkspaceFiles()
+  const [uploaded, setUploaded] = React.useState<WorkspaceFileView[]>([])
   const [uploading, setUploading] = React.useState(false)
   const [uploadError, setUploadError] = React.useState('')
 
-  React.useEffect(() => {
-    let live = true
-    listWorkspaceFiles()
-      .then((rows) => live && setFiles(rows))
-      .catch(() => live && setFiles([]))
-    return () => {
-      live = false
-    }
-  }, [])
+  const files = React.useMemo(
+    () => (shared ? [...shared, ...uploaded] : uploaded.length ? uploaded : null),
+    [shared, uploaded],
+  )
 
   const nameOf = (id: string) => files?.find((file) => file.id === id)?.name ?? id
 
@@ -319,7 +311,8 @@ function FilesCellEditor({
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
       const stored = await storeWorkspaceFile(file.name, toBase64(bytes))
-      setFiles((current) => [...(current ?? []), stored])
+      rememberWorkspaceFile(stored)
+      setUploaded((current) => [...current, stored])
       await onCommit([...ids, stored.id])
     } catch (e) {
       setUploadError(writeFailureText(e, 'failure.what.change'))

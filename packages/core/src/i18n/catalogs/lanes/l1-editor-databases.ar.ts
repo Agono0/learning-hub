@@ -104,6 +104,8 @@ export const ar: Record<string, string> = {
   'database.workspace.propertyType.formula': 'معادلة',
   'database.workspace.propertyType.relation': 'ربط',
   'database.workspace.propertyType.files': 'ملفات',
+  'database.files.count':
+    '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'database.workspace.propertyType.rollup': 'تجميع',
   'database.workspace.propertyType.unique_id': 'معرّف فريد',
   'database.workspace.propertyType.auto_number': 'ترقيم تلقائي',

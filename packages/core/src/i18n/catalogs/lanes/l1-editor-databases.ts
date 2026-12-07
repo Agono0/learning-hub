@@ -112,6 +112,7 @@ export const en: Record<string, string> = {
   'database.workspace.propertyType.formula': 'Formula',
   'database.workspace.propertyType.relation': 'Relation',
   'database.workspace.propertyType.files': 'Files',
+  'database.files.count': '{count, plural, one {# file} other {# files}}',
   'database.workspace.propertyType.rollup': 'Rollup',
   'database.workspace.propertyType.unique_id': 'Unique ID',
   'database.workspace.propertyType.auto_number': 'Auto number',
