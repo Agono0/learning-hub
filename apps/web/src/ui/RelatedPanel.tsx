@@ -60,6 +60,9 @@ export function RelatedPanel({
 
   React.useEffect(() => {
     let cancelled = false
+    // `attempt` is the retry counter, and reading it here is what turns a Retry click into a new
+    // request. The body does not otherwise depend on it.
+    void attempt
     setHits(null)
     setNotFound(false)
     setFailed(null)

@@ -170,6 +170,7 @@ export const ar: Record<string, string> = {
   'graph.display.force.distance': 'المسافة',
   'graph.display.reset-forces': 'إعادة القوى',
   'graph.share.title': 'مشاركة',
+  'graph.share.copy-failed': 'تعذّر نسخ الرابط. اسمح بالوصول إلى الحافظة ثم حاول مرة أخرى.',
   'graph.share.to-workspace': 'شارك مع مساحة العمل',
   'graph.share.unshare': 'ألغ المشاركة',
   'graph.share.copy-link': 'انسخ الرابط',

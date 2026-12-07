@@ -28,6 +28,7 @@ export const ar: Record<string, string> = {
   'l6c.scan.w.non_default_port': 'يستخدم الرابط منفذًا غير معتاد.',
   'l6c.scan.copy': 'نسخ',
   'l6c.scan.copied': 'تم النسخ',
+  'l6c.scan.copyFailed': 'تعذّر النسخ. اسمح بالوصول إلى الحافظة ثم حاول مرة أخرى.',
   'l6c.scan.open': 'فتح الرابط',
   'l6c.scan.wifiNote': 'يُحفظ اسم الشبكة فقط. لا تُحفظ كلمة المرور أبدًا.',
   'l6c.scan.title.label': 'العنوان (اختياري)',

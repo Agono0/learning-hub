@@ -16,7 +16,6 @@
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
-    "packages/core/src/annotations/index.ts",
     "packages/core/src/announce/index.ts",
     "packages/core/src/assignments/states.ts",
     "packages/core/src/audio/catalogue.ts",
