@@ -140,7 +140,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
                 type="button"
                 onClick={() => playFrom(0)}
                 disabled={!isSpeechAvailable()}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 disabled:opacity-50"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-ac-fill px-4 py-2.5 text-sm font-bold text-white hover:bg-ac-fill-hover disabled:opacity-50"
               >
                 <Play className="h-4 w-4" /> {t('s4n.commute.play')}
               </button>

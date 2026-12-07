@@ -414,7 +414,7 @@ export function AudioCommuteStudio({
                 className={cx(
                   'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   speechRate === rate
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'text-neutral-600 hover:text-neutral-900 dark:text-white/50 dark:hover:text-white',
                 )}
               >
@@ -535,7 +535,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={handleReveal}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-ac-fill px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-ac-fill-hover active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span>{t('s4n.commute.reveal')}</span>
             </button>

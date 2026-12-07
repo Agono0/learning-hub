@@ -656,7 +656,7 @@ export function VectorInkPad({
                 className={cx(
                   'flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400',
                   state.tool === tool
-                    ? 'bg-indigo-500 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'text-secondary hover:bg-black/5 hover:text-strong dark:hover:bg-white/10',
                 )}
               >
@@ -680,7 +680,7 @@ export function VectorInkPad({
                   className={cx(
                     'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150',
                     active.id === p.id
-                      ? 'bg-indigo-500 text-white'
+                      ? 'bg-ac-fill text-white'
                       : 'text-secondary hover:text-strong',
                   )}
                 >
@@ -772,7 +772,7 @@ export function VectorInkPad({
                     className={cx(
                       'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150',
                       state.pattern === pt
-                        ? 'bg-indigo-500 text-white'
+                        ? 'bg-ac-fill text-white'
                         : 'text-secondary hover:text-strong',
                     )}
                   >
@@ -836,7 +836,7 @@ export function VectorInkPad({
                 className={cx(
                   'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150',
                   state.width === w.value
-                    ? 'bg-indigo-500 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'text-secondary hover:text-strong',
                 )}
               >

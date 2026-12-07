@@ -295,7 +295,7 @@ export function InkPad({
                 onClick={() => setLineWidth(w.value)}
                 className={`rounded px-2 py-0.5 text-11 font-medium transition-colors ${
                   lineWidth === w.value
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-ac-fill text-white'
                     : 'text-tertiary hover:text-neutral-200'
                 }`}
               >
@@ -315,7 +315,7 @@ export function InkPad({
               aria-pressed={shapeMode}
               className={`flex items-center gap-1 rounded px-2 py-1 text-11 transition-colors ${
                 shapeMode
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-ac-fill text-white'
                   : 'text-tertiary hover:bg-neutral-800 hover:text-neutral-200'
               } h-6 [@media(pointer:coarse)]:min-h-11`}
               title="Tidy a rough line, box, circle or triangle: draw it and hold still"

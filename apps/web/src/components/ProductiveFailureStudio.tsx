@@ -683,7 +683,7 @@ export function ProductiveFailureStudio() {
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                           isChecked
-                            ? 'bg-indigo-500 border-indigo-500 text-white'
+                            ? 'bg-ac-fill border-indigo-500 text-white'
                             : 'border-neutral-300 dark:border-neutral-600'
                         }`}
                       >

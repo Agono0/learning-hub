@@ -89,7 +89,7 @@ export function problemText(t: Translate, p: PromptProblem): string {
 
 function StepBadge({ n }: { n: number }) {
   return (
-    <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-600 text-xs text-white">
+    <span className="grid h-6 w-6 place-items-center rounded-full bg-ac-fill text-xs text-white">
       {n}
     </span>
   )

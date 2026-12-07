@@ -311,7 +311,7 @@ export function DeckPresetControls({
               type="button"
               aria-pressed={(easy & (1 << day)) !== 0}
               onClick={() => setEasy((mask) => toggleEasyWeekday(mask, day))}
-              className={`min-w-11 rounded-xl px-3 py-1.5 text-sm ${easy & (1 << day) ? 'bg-indigo-500 text-white' : 'bg-black/5 text-secondary dark:bg-white/10'}`}
+              className={`min-w-11 rounded-xl px-3 py-1.5 text-sm ${easy & (1 << day) ? 'bg-ac-fill text-white' : 'bg-black/5 text-secondary dark:bg-white/10'}`}
             >
               {weekdayNames[day]}
             </button>

@@ -212,7 +212,7 @@ export function SkillsStudio() {
                 onClick={() => setSelectedCategory(c.id)}
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   selectedCategory === c.id
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-ac-fill text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-white/5 text-tertiary hover:bg-neutral-200 dark:hover:bg-white/10 hover:text-strong'
                 }`}
               >
@@ -430,7 +430,7 @@ export function SkillsStudio() {
                     onClick={() => setActiveTab('output')}
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'output'
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-ac-fill text-white'
                         : 'text-tertiary hover:text-strong'
                     }`}
                   >
@@ -442,7 +442,7 @@ export function SkillsStudio() {
                       onClick={() => setActiveTab('tickets')}
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'tickets'
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
@@ -455,7 +455,7 @@ export function SkillsStudio() {
                       onClick={() => setActiveTab('audit')}
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'audit'
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
@@ -468,7 +468,7 @@ export function SkillsStudio() {
                       onClick={() => setActiveTab('cards')}
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'cards'
-                          ? 'bg-indigo-600 text-white'
+                          ? 'bg-ac-fill text-white'
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
@@ -480,7 +480,7 @@ export function SkillsStudio() {
                     onClick={() => setActiveTab('skillmd')}
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'skillmd'
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-ac-fill text-white'
                         : 'text-tertiary hover:text-strong'
                     }`}
                   >

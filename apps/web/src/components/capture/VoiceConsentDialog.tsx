@@ -51,7 +51,7 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm text-white"
+          className="rounded-md bg-ac-fill px-3 py-1.5 text-sm text-white"
           onClick={() => onAnswer('granted')}
         >
           {t('capture.dictation.consentAllow')}

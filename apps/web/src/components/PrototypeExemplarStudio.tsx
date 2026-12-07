@@ -641,7 +641,7 @@ export function PrototypeExemplarStudio() {
                         title={`${rating} — ${ratingLabel(t, rating)}`}
                         className={`h-11 w-11 rounded-lg border text-xs font-semibold transition-colors ${
                           selected
-                            ? 'border-indigo-500 bg-indigo-600 text-white'
+                            ? 'border-indigo-500 bg-ac-fill text-white'
                             : 'border-neutral-200 text-secondary hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                         }`}
                       >
@@ -714,7 +714,7 @@ export function PrototypeExemplarStudio() {
                           aria-pressed={selected}
                           className={`min-h-11 flex-1 rounded-lg border px-3 text-xs font-semibold transition-colors ${
                             selected
-                              ? 'border-indigo-500 bg-indigo-600 text-white'
+                              ? 'border-indigo-500 bg-ac-fill text-white'
                               : 'border-neutral-200 text-secondary hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                           }`}
                         >

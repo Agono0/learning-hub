@@ -96,7 +96,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           className={cx('[@media(pointer:coarse)]:min-h-11',
             'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
             text.trim().length >= 8 && !deep.isPending
-              ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+              ? 'bg-ac-fill text-white hover:bg-ac-fill-hover'
               : 'cursor-not-allowed bg-neutral-200 text-tertiary dark:bg-neutral-800',
           )}
         >

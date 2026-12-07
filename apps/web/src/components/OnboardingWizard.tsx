@@ -684,7 +684,7 @@ export function OnboardingWizard() {
                     <span
                       className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border ${
                         checked
-                          ? 'border-indigo-600 bg-indigo-600 text-white'
+                          ? 'border-indigo-600 bg-ac-fill text-white'
                           : 'border-neutral-300 dark:border-neutral-600'
                       }`}
                     >

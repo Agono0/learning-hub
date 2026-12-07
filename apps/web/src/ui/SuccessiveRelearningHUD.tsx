@@ -75,7 +75,7 @@ export function SuccessiveRelearningHUD({
           <button
             type="button"
             onClick={onAdvanceSession}
-            className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+            className="rounded-lg bg-ac-fill px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
           >
             {t('s57.successiverelearninghud.07')}
           </button>

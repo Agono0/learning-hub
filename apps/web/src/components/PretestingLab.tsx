@@ -211,7 +211,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
               <button
                 type="button"
                 onClick={submitGuess}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-ac-fill px-4 py-2.5 text-sm font-bold text-white hover:bg-ac-fill-hover"
               >
                 <EyeOff className="h-4 w-4" /> Lock the guess and reveal
               </button>
@@ -308,7 +308,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
             <button
               type="button"
               onClick={reset}
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-ac-fill px-4 py-2.5 text-sm font-bold text-white hover:bg-ac-fill-hover"
             >
               <RotateCcw className="h-4 w-4" /> Run again
             </button>

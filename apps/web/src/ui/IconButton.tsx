@@ -74,7 +74,7 @@ export function IconButton({
         variant === 'ghost'
           ? 'text-tertiary hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-(--hub-panel-2) dark:hover:text-neutral-200'
           : variant === 'primary'
-            ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+            ? 'bg-ac-fill text-white hover:bg-indigo-700'
             : variant === 'secondary'
               ? 'border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-secondary dark:hover:bg-(--hub-border)'
               : '',
