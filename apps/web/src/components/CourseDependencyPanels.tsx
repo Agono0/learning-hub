@@ -72,7 +72,7 @@ export function DeckReachPanel({ reach, t }: { reach: DeckReachView; t: Translat
           <li
             key={course.courseId}
             data-testid="deck-reach-course"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-white/5 px-4 py-2"
           >
             <span className="min-w-0 truncate text-sm">{course.title}</span>
             <span className="text-xs text-faint">

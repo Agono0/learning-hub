@@ -374,7 +374,7 @@ export function WorkspaceAuditStudio() {
         </div>
 
         {showFilters && (
-          <div id="audit-filters" className="mt-4 space-y-4 border-t border-white/10 pt-4">
+          <div id="audit-filters" className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label={t('audit.filter.from')}
@@ -411,7 +411,7 @@ export function WorkspaceAuditStudio() {
                       className={
                         on
                           ? 'rounded-full bg-hub-accent px-3 py-1 text-xs text-ac-text'
-                          : 'rounded-full border border-white/15 px-3 py-1 text-xs text-faint hover:text-body'
+                          : 'rounded-full border border-neutral-200 dark:border-white/15 px-3 py-1 text-xs text-faint hover:text-body'
                       }
                     >
                       {action}
