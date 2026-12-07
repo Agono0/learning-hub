@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "failure-what": {
     "failure.what.allowlistPresets": "your allowlist presets",
     "failure.what.batteryReading": "the battery reading",
+    "failure.what.buddyPairing": "the pairing details",
     "failure.what.courseStaff": "the course staff",
     "failure.what.digestStatus": "the digest status",
     "failure.what.exemplarSets": "your example sets",
