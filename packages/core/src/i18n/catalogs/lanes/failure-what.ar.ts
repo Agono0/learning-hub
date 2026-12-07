@@ -130,6 +130,7 @@ export const ar: Record<string, string> = {
   'failure.what.taskAttachments': 'المرفقات',
   'failure.what.libraryRows': 'قائمة المكتبة',
   'failure.what.libraryThemes': 'السمات',
+  'failure.what.examCalendars': 'تقاويمك الدراسية',
   'failure.what.exemplarSets': 'مجموعات الأمثلة',
   'failure.what.digestStatus': 'حالة الملخص',
 }

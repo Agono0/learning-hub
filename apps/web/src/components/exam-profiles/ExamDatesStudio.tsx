@@ -586,7 +586,15 @@ export function ExamDatesStudio() {
           </Button>
         </div>
 
-        {(calendarsQ.data?.calendars ?? []).length === 0 ? (
+        {calendarsQ.isError && (
+          <LocalizedLoadFailure
+            error={calendarsQ.error}
+            what={t('failure.what.examCalendars')}
+            onRetry={() => void calendarsQ.refetch()}
+          />
+        )}
+
+        {!calendarsQ.isError && (calendarsQ.data?.calendars ?? []).length === 0 ? (
           <Callout tone="accent">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden /> {t('exam.cal.empty')}

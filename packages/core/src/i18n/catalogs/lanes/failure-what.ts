@@ -130,6 +130,7 @@ export const en: Record<string, string> = {
   'failure.what.taskAttachments': 'the attachments',
   'failure.what.libraryRows': 'the library checklist',
   'failure.what.libraryThemes': 'the themes',
+  'failure.what.examCalendars': 'your academic calendars',
   'failure.what.exemplarSets': 'your example sets',
   'failure.what.digestStatus': 'the digest status',
 }
