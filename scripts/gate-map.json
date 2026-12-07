@@ -877,7 +877,7 @@
     },
     {
       "path": "scripts/check-render-manifest.mjs",
-      "sha256": "8c0d1e60f86152eaf1e7b1d27ad31214cfd806ab0ae3454ce196bd11aada693f",
+      "sha256": "816d08825ebf514b186054de320f3363473b51e34a6b9fb3ad6df2f7150c15ac",
       "directScriptReferences": [
         "check:render-manifest"
       ]
