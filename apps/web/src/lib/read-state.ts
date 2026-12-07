@@ -45,15 +45,15 @@ export function readState(input: {
 export type ReadResult<T> =
   { status: 'loading' } | { status: 'failed'; error: unknown } | { status: 'ready'; data: T }
 
-export function loadingResult<T>(): ReadResult<T> {
+function loadingResult<T>(): ReadResult<T> {
   return { status: 'loading' }
 }
 
-export function failedResult<T>(error: unknown): ReadResult<T> {
+function failedResult<T>(error: unknown): ReadResult<T> {
   return { status: 'failed', error }
 }
 
-export function readyResult<T>(data: T): ReadResult<T> {
+function readyResult<T>(data: T): ReadResult<T> {
   return { status: 'ready', data }
 }
 
@@ -80,18 +80,23 @@ export function readResultOf<T>(read: {
  * `key` names everything the load depends on (`${workspaceId}`). When it changes the read runs
  * again; the loader may be a fresh closure on every render and is read through a ref, so a caller
  * does not have to memoize it. `reload` re-runs the same read, which is what the failure notice's
- * retry calls.
+ * retry calls. `enabled: false` holds the read until the surface needs it (a sheet that is closed,
+ * a page whose clock has not been read), and the state stays `loading` rather than pretending the
+ * read answered.
  */
 export function useReadResult<T>(
   load: () => Promise<T>,
   key = '',
+  options: { enabled?: boolean } = {},
 ): { state: ReadResult<T>; reload: () => void } {
   const [state, setState] = useState<ReadResult<T>>(loadingResult<T>())
   const [attempt, setAttempt] = useState(0)
   const loadRef = useRef(load)
   loadRef.current = load
+  const enabled = options.enabled ?? true
 
   useEffect(() => {
+    if (!enabled) return
     let live = true
     setState(loadingResult<T>())
     loadRef.current().then(
@@ -105,7 +110,7 @@ export function useReadResult<T>(
     return () => {
       live = false
     }
-  }, [key, attempt])
+  }, [key, attempt, enabled])
 
   const reload = useCallback(() => setAttempt((n) => n + 1), [])
   return { state, reload }

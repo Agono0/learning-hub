@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * CounterStatsSection (S3-31) — `CounterStatsPanel` with the page's own data.
+ * CounterStatsSection (S3-31) - `CounterStatsPanel` with the page's own data.
  *
  * The panel was written for the habits page and never mounted there: the page mounted
  * `SimpleCounters`, which owns the write (tap, undo, archive, create, delete). This section gives
@@ -12,15 +12,19 @@
  * Reads go through the same routes the cards use, and the query key sits under the shared
  * `['tasks-counters']` prefix, so a tap in the cards invalidates this read with them.
  *
- * Renders nothing until the day key resolves (the page reads the clock after mount) and while there
+ * Renders nothing until the day key resolves (the page reads the clock after mount) and when there
  * are no live counters: the counters section above already says what a counter is, and a second
- * empty state would say it twice.
+ * empty state would say it twice. A read that *failed* is not that silence (#2854): it says so and
+ * offers the retry, because "the stats section is not here" and "your stats could not be read" are
+ * two different things to tell someone.
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { CounterLogDay } from '@learning-hub/core/tasks/counters'
 import { apiGet } from '@/lib/transport'
+import { ReadOutcome } from '@/components/ReadOutcome'
 import { SectionHeader } from '@/components/ui/section-header'
+import { readResultOf } from '@/lib/read-state'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { CounterStatsPanel, type CounterRow } from './CounterStatsPanel'
@@ -60,20 +64,29 @@ export function CounterStatsSection({ today }: CounterStatsSectionProps) {
     },
   })
 
-  const data = statsQ.data
-  if (today === null || data === undefined || data.active.length === 0) return null
+  if (today === null) return null
 
   return (
-    <section className="mt-6">
-      <SectionHeader title={t('counter.stats.title')} />
-      <div className="mt-2">
-        <CounterStatsPanel
-          counters={data.active}
-          logsByCounter={data.logsByCounter}
-          today={today}
-          showTap={false}
-        />
-      </div>
-    </section>
+    <ReadOutcome
+      state={readResultOf(statsQ)}
+      what={t('counter.stats.title')}
+      onRetry={() => void statsQ.refetch()}
+      isEmpty={(data) => data.active.length === 0}
+      empty={null}
+    >
+      {(data) => (
+        <section className="mt-6">
+          <SectionHeader title={t('counter.stats.title')} />
+          <div className="mt-2">
+            <CounterStatsPanel
+              counters={data.active}
+              logsByCounter={data.logsByCounter}
+              today={today}
+              showTap={false}
+            />
+          </div>
+        </section>
+      )}
+    </ReadOutcome>
   )
 }

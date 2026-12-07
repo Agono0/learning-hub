@@ -8,7 +8,7 @@
  * only when there is one, so a render cannot reach the empty branch with an error in hand.
  */
 import { describe, expect, it } from 'vitest'
-import { failedResult, loadingResult, readResultOf, readyResult } from '@/lib/read-state'
+import { readResultOf } from '@/lib/read-state'
 
 describe('readResultOf', () => {
   it('a read that has not answered yet is loading, not empty', () => {
@@ -39,9 +39,9 @@ describe('readResultOf', () => {
     expect(readResultOf({ data: '' }).status).toBe('ready')
   })
 
-  it('constructors are the only way to reach each state', () => {
-    expect(loadingResult()).toEqual({ status: 'loading' })
-    expect(failedResult('nope')).toEqual({ status: 'failed', error: 'nope' })
-    expect(readyResult([])).toEqual({ status: 'ready', data: [] })
+  it('a rejected read keeps its error, and an answered one keeps its payload', () => {
+    const error = new Error('boom')
+    expect(readResultOf({ error })).toEqual({ status: 'failed', error })
+    expect(readResultOf({ data: ['a'] })).toEqual({ status: 'ready', data: ['a'] })
   })
 })

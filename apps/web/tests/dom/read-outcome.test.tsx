@@ -34,7 +34,7 @@ describe('ReadOutcome', () => {
     const onRetry = vi.fn()
     render(
       <ReadOutcome
-        state={failedResult(new Error('boom'))}
+        state={{ status: 'failed', error: new Error('boom') }}
         what="your versions"
         onRetry={onRetry}
         isEmpty={() => true}
@@ -52,7 +52,7 @@ describe('ReadOutcome', () => {
   it('draws the empty sentence only when the read answered and the answer is empty', () => {
     render(
       <ReadOutcome
-        state={readyResult<string[]>([])}
+        state={{ status: 'ready', data: [] as string[] }}
         what="your versions"
         isEmpty={(rows) => rows.length === 0}
         empty={<p>{emptySentence}</p>}
@@ -67,7 +67,7 @@ describe('ReadOutcome', () => {
   it('draws the content from the payload when the read answered with something', () => {
     render(
       <ReadOutcome
-        state={readyResult(['a', 'b'])}
+        state={{ status: 'ready', data: ['a', 'b'] }}
         what="your versions"
         isEmpty={(rows) => rows.length === 0}
         empty={<p>{emptySentence}</p>}
@@ -83,7 +83,7 @@ describe('ReadOutcome', () => {
   it('a read still in flight is loading, and says neither thing', () => {
     render(
       <ReadOutcome
-        state={loadingResult<string[]>()}
+        state={{ status: 'loading' }}
         what="your versions"
         loading={<p>Loading versions</p>}
         isEmpty={(rows) => rows.length === 0}
@@ -100,7 +100,11 @@ describe('ReadOutcome', () => {
   it('cannot be given an empty sentence without saying what empty means', () => {
     // @ts-expect-error `empty` without `isEmpty` is a guard that never looked at the payload.
     const broken = (
-      <ReadOutcome state={readyResult([])} what="x" empty={<p>nothing</p>}>
+      <ReadOutcome
+        state={{ status: 'ready', data: [] } as ReadResult<string[]>}
+        what="x"
+        empty={<p>nothing</p>}
+      >
         {() => null}
       </ReadOutcome>
     )

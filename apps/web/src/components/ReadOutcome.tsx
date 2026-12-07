@@ -27,7 +27,7 @@ type EmptyBranch<T> =
       isEmpty: (data: T) => boolean
     }
 
-export type ReadOutcomeProps<T> = {
+type ReadOutcomeProps<T> = {
   state: ReadResult<T>
   /** The thing that did not load, already translated ("your versions"). */
   what: string
