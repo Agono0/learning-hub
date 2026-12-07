@@ -9,7 +9,7 @@ bound nothing.
 The class, in one sentence: **a key is bounded by the operation, and a route that asks only for a
 seat answers a key on identity alone.**
 
-Two commits have narrowed it:
+Three commits have narrowed it:
 
 - `#3371` (`b49bef4b`, 2026-12-05 23:05) bounds the page routes by the operation rather than by the
   page's declared need: `pageScope` derives `read`/`write` from the method and a mutating request
@@ -17,6 +17,10 @@ Two commits have narrowed it:
 - `#4006` (`fa48da6ff`, 2026-12-06 02:39) binds the two routes that decide by a member seat -
   `access/links` and `admin/audit/retention` - to the key's own scopes, and makes a link name an
   existing page (`404` otherwise).
+- the databases change (2026-12-07) gives `databaseScope` the treatment `pageScope` got in `#3371`:
+  the capability comes from the method, so a read needs `content.read` and anything else needs
+  `content.edit`. It guards 41 method handlers, and until this it asked for a seat and never for a
+  capability, so a key minted for any scope reached all of them.
 
 Both are proven by `apps/web/tests/key-scopes-bound-seat-routes.test.ts` and
 `apps/web/tests/page-scope-key-operation.test.ts`. Neither changes what a bare `requirePrincipal`
@@ -51,9 +55,10 @@ At main `a576c0cbf`:
 | **total**           |        **1688** | across 1057 app routes                                                  |
 
 **1067 of 1688 method handlers - 63% - answer a key on identity alone** (`refuse` plus `seat`). The
-`seat` class is the one to keep distinct: `requireWorkspaceMember` and `databaseScope` check that the
-key is pinned to the workspace the request names, which reads the key's _pin_ and not its _scopes_,
-so a `page:read` key reaches `/api/databases` exactly as its owner does.
+`seat` class is the one to keep distinct: `requireWorkspaceMember` checks that the key is pinned to
+the workspace the request names, which reads the key's _pin_ and not its _scopes_, so a `page:read`
+key reaches a route guarded by a pin check exactly as its owner does. `databaseScope` no longer
+belongs to that class: it names a capability now.
 
 ## Why the fail-closed default is not in this change
 

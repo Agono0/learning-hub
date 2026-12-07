@@ -95,8 +95,28 @@ export const cell = z.union([
   z.null(),
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
+/** Reads need `content.read`; anything that can change a database needs `content.edit`. */
+function databaseCapability(method: string): 'content.read' | 'content.edit' {
+  const m = method.toUpperCase()
+  return m === 'GET' || m === 'HEAD' || m === 'OPTIONS' ? 'content.read' : 'content.edit'
+}
+
+/**
+ * The workspace this request names, checked, and the capability the request needs.
+ *
+ * `requirePrincipal` on its own admitted a key on identity: the seat check below answers for the
+ * key's owner, who holds a seat in every live workspace, so the scopes the key was minted with bound
+ * nothing on any of the 41 method handlers this helper guards. The capability comes from the method,
+ * not from the caller's seat - the treatment `pageScope` got in #3371 - so a mutating request needs a
+ * key that may write, whatever route it is, and a read needs a key that may read.
+ *
+ * A POST that only reads (`query`, `export`, `chart`, `calendar`, `timeline`) therefore needs a key
+ * that may write. That is the safe direction on purpose: the method is the one fact a call site
+ * cannot forget, and a route that reads through a POST is given its own argument the day one is
+ * needed.
+ */
 export function databaseScope(req: Request): string {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: databaseCapability(req.method) })
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, parsed.data)
