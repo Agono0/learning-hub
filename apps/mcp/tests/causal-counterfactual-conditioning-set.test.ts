@@ -42,7 +42,7 @@ async function call(args: Record<string, unknown>) {
     factualValue: number
     isBackdoorAdmissible: boolean
     dSeparationPathsEvaluated: number
-    adjustmentSet: string[]
+    conditioningSet: string[]
   }
 }
 
@@ -52,7 +52,7 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
       evidence,
       interventions: { StudyHours: 18 },
       targetVariableId: 'ExamScore',
-      adjustmentSet: ['WorkingMemoryStrain'],
+      conditioningSet: ['WorkingMemoryStrain'],
     })
     const expectedBackdoor = evaluateBackdoorAdmissibility(model, 'StudyHours', 'ExamScore', [
       'WorkingMemoryStrain',
@@ -62,7 +62,7 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
     ])
     const aptitude = evaluateBackdoorAdmissibility(model, 'StudyHours', 'ExamScore', ['Aptitude'])
 
-    expect(data.adjustmentSet).toEqual(['WorkingMemoryStrain'])
+    expect(data.conditioningSet).toEqual(['WorkingMemoryStrain'])
     expect(data.isBackdoorAdmissible).toBe(expectedBackdoor.isAdmissible)
     expect(data.dSeparationPathsEvaluated).toBe(expectedDsep.paths.length)
     // The two sets disagree, so an answer that matches [Aptitude] is an answer the tool supplied.
@@ -74,11 +74,11 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
       evidence,
       interventions: { StudyHours: 18 },
       targetVariableId: 'ExamScore',
-      adjustmentSet: [],
+      conditioningSet: [],
     })
     const expectedBackdoor = evaluateBackdoorAdmissibility(model, 'StudyHours', 'ExamScore', [])
 
-    expect(data.adjustmentSet).toEqual([])
+    expect(data.conditioningSet).toEqual([])
     expect(data.isBackdoorAdmissible).toBe(expectedBackdoor.isAdmissible)
   })
 
@@ -91,7 +91,7 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
         evidence,
         interventions: { StudyHours: 18 },
         targetVariableId: 'ExamScore',
-        adjustmentSet: ['PriorKnowledge'],
+        conditioningSet: ['PriorKnowledge'],
       }),
     ).rejects.toThrow(/Unknown conditioning variable: PriorKnowledge\. Known: /)
   })
@@ -102,14 +102,14 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
         evidence,
         interventions: { StudyHours: 18 },
         targetVariableId: 'ExamScore',
-        adjustmentSet: ['constructor'],
+        conditioningSet: ['constructor'],
       }),
     ).rejects.toThrow(/Unknown conditioning variable: constructor/)
   })
 
   it('refuses a request that names no intervention instead of simulating do(StudyHours = ...)', () => {
     expect(() =>
-      parse({ evidence, interventions: {}, targetVariableId: 'ExamScore', adjustmentSet: [] }),
+      parse({ evidence, interventions: {}, targetVariableId: 'ExamScore', conditioningSet: [] }),
     ).toThrow(/at least one intervention/)
   })
 

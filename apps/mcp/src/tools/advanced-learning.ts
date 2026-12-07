@@ -426,15 +426,18 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('Outcome variable to predict under counterfactual condition.'),
       // The adjustment set is the caller's decision, not a computation: the tool used to condition
       // on a literal ['Aptitude'] whatever the caller asked (#5850), so isBackdoorAdmissible and
-      // dSeparationPathsEvaluated described a set nobody chose. Required, as on the REST route, so a
-      // caller has to state the set it wants the answer for; an empty array is a real answer.
-      adjustmentSet: z
+      // dSeparationPathsEvaluated described a set nobody chose. The name matches the REST route
+      // (`conditioningSet`, apps/server/src/routes/advanced.ts, landed as 63d8ac63f6) so one payload
+      // means the same thing on both hosts. Required here, unlike the route's optional field: a tool
+      // that fills a set in for a caller who named none answers about a set nobody chose, which is
+      // the defect. An empty array is a real answer.
+      conditioningSet: z
         .array(z.string())
         .describe(
-          'Variables to condition on for the admissibility and d-separation answers, e.g. ["PriorKnowledge"]. Empty means none.',
+          'Variables to condition on for the admissibility and d-separation answers, e.g. ["WorkingMemoryStrain"]. Empty means none. Required: state the set the answer is about.',
         ),
     },
-    async ({ evidence, interventions, targetVariableId, adjustmentSet }) => {
+    async ({ evidence, interventions, targetVariableId, conditioningSet }) => {
       const model = createStandardEducationSCM()
       const result = evaluateCounterfactual(model, {
         modelId: model.id,
@@ -449,7 +452,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       if (interventionKey === undefined) {
         throw new Error('interventions must name at least one variable to intervene on')
       }
-      const conditioned = adjustmentSet ?? []
+      const conditioned = conditioningSet ?? []
       // A variable id the graph does not contain would be conditioned on as if it were a node, and
       // the admissibility answer would describe a graph the caller did not name. Object.hasOwn, not
       // `in`: `'constructor' in model.variables` is Object.prototype's and would pass (#5851).
@@ -476,7 +479,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         isBackdoorAdmissible: backdoor.isAdmissible,
         dSeparationPathsEvaluated: dsep.paths.length,
         // Echoed so a caller can tell which set the two answers above are about.
-        adjustmentSet: conditioned,
+        conditioningSet: conditioned,
       })
     },
   ),
