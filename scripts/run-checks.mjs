@@ -62,6 +62,10 @@ export const MEMBERS = [
   // The same rule one package down: an app file may not import the core barrel by name, because
   // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
   'check:core-barrel-imports',
+  // A close is only as good as the commit it names: this gate reads the comment an issue close
+  // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
+  // its test and nothing calling either (#2370's class).
+  'check:close-proof',
   // A component rendered from two places is how a settings panel ends up on screen twice
   // with two copies of its state; the multi-mount set is baselined and only a new one fails.
   'check:mounts',
