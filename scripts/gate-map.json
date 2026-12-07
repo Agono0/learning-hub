@@ -700,7 +700,7 @@
     },
     {
       "path": "scripts/check-number-formatting.mjs",
-      "sha256": "7311d7f24392bf109bbb855a445b7eda3d7544cf2cb8df334ccdc057236c9203",
+      "sha256": "c1e9f52f3527267b2a69fd4e4b7dbab53d14211ef5a1653b7d2e241e5dcbfa8d",
       "directScriptReferences": [
         "check:numbers"
       ]
