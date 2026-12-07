@@ -6,14 +6,13 @@
  * are usually overconfident on shallow understanding (Dunning & Kruger 1999;
  * Bjork, Dunlosky & Kornell 2013 on illusions of knowing). Pure and deterministic.
  */
+import { z } from 'zod'
 
-/** One calibration point: what the learner predicted against what they scored, both 0-100. */
-export interface CalibrationPoint {
-  /** Predicted score, 0-100. */
-  predicted: number
-  /** Actual score, 0-100. */
-  actual: number
-}
+export const calibrationPointSchema = z.object({
+  predicted: z.number().min(0).max(100),
+  actual: z.number().min(0).max(100),
+})
+export type CalibrationPoint = z.infer<typeof calibrationPointSchema>
 
 export type CalibrationBias = 'overconfident' | 'underconfident' | 'well-calibrated'
 
