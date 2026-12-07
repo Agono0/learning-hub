@@ -110,6 +110,7 @@ import { en as en_audio_packs_s6_ac } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_foc_flow_readiness } from '@learning-hub/core/i18n/catalogs/lanes/foc-flow-readiness'
 
 // The billing documents lane, as the generated subset: BillingScreen paints its words from this
 // surface, and the whole lane belongs to the billing surface's own catalogs file.
@@ -138,6 +139,7 @@ registerLaneCatalogs({
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
   'editor-prefs-S6-C': en_editor_prefs_S6_C,
   'failure-what': en_failure_what,
+  'foc-flow-readiness': en_foc_flow_readiness,
   'insights-method': en_insights_method,
   'l10a-arena-economy': en_l10a_arena_economy,
   'l10b-inbox-insights': en_l10b_inbox_insights,

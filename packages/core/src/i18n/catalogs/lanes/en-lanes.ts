@@ -106,6 +106,7 @@ import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
+import { en as en_foc_flow_readiness } from './foc-flow-readiness'
 import { en as en_foc_notes } from './foc-notes'
 import { en as en_foc_phone } from './foc-phone'
 import { en as en_foc_room } from './foc-room'
@@ -426,6 +427,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_failure_what,
   en_foc_block_start,
   en_foc_end,
+  en_foc_flow_readiness,
   en_foc_notes,
   en_foc_phone,
   en_foc_room,

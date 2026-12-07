@@ -107,6 +107,7 @@ import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
+import { en as en_foc_flow_readiness } from './foc-flow-readiness'
 import { en as en_foc_notes } from './foc-notes'
 import { en as en_foc_phone } from './foc-phone'
 import { en as en_foc_room } from './foc-room'
@@ -425,6 +426,7 @@ import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
+import { ar as ar_foc_flow_readiness } from './foc-flow-readiness.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
 import { ar as ar_foc_phone } from './foc-phone.ar'
 import { ar as ar_foc_room } from './foc-room.ar'
@@ -754,6 +756,7 @@ export const LANE_FILES: Record<
   'failure-what': { en: en_failure_what, ar: ar_failure_what },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
+  'foc-flow-readiness': { en: en_foc_flow_readiness, ar: ar_foc_flow_readiness },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
   'foc-phone': { en: en_foc_phone, ar: ar_foc_phone },
   'foc-room': { en: en_foc_room, ar: ar_foc_room },

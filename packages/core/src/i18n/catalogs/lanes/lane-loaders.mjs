@@ -109,6 +109,7 @@ export const LANE_LOADERS = {
   'failure-what': () => import('./failure-what'),
   'foc-block-start': () => import('./foc-block-start'),
   'foc-end': () => import('./foc-end'),
+  'foc-flow-readiness': () => import('./foc-flow-readiness'),
   'foc-notes': () => import('./foc-notes'),
   'foc-phone': () => import('./foc-phone'),
   'foc-room': () => import('./foc-room'),
