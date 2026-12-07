@@ -28,6 +28,12 @@ function plantedRepo(generatorSource) {
     // A box without node_modules will fail these tests loudly on the typescript message instead.
   }
   writeFileSync(join(root, 'scripts/gen-lane-catalogs.mjs'), generatorSource)
+  // The build verdict runs `node --test` on this file, so a fixture without it reports the step as
+  // could-not-run instead of exercising it.
+  writeFileSync(
+    join(root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    "import test from 'node:test'\ntest('the worker bundles', () => {})\n",
+  )
   writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 1\n')
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
   git('init', '-q')
@@ -242,4 +248,77 @@ test('a generated file this branch carries is reported when the base regenerated
   assert.match(output, /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/)
   assert.match(output, new RegExp(`would undo ${regeneratedBy}`))
   assert.doesNotMatch(output, /FAIL/)
+})
+
+test('the touched list is the branch\'s own commits, not the base\'s', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-fork-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 1\n')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 1\n')
+  git('add', '-A')
+  git('commit', '-qm', 'branch point')
+  git('branch', '-M', 'work')
+  git('checkout', '-qb', 'main')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 2\nexport const c = 3\n')
+  git('add', '-A')
+  git('commit', '-qm', 'main edits its own file')
+  git('checkout', '-q', 'work')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 2\n')
+  git('add', '-A')
+  git('commit', '-qm', 'the branch change')
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts/check-land-ready.mjs'), '--root', root, '--base', 'main', '--touched-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, output)
+  assert.match(output, /apps\/web\/mine\.ts/, 'the branch\'s own change is in the touched list')
+  assert.doesNotMatch(output, /apps\/web\/theirs\.ts/, 'a file only main touched is not this landing\'s work')
+})
+
+test('a tree that does not build is a refusal, naming the file, the line and the export', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  writeFileSync(
+    join(repo.root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    [
+      "import test from 'node:test'",
+      "import assert from 'node:assert/strict'",
+      "test('the lazy registry serves the same route table as the eager one', () => {",
+      "  assert.equal(1, 0, 'packages/core/src/coherence/priming.ts:20:9: ERROR: No matching export in \"coherence.schema.ts\" for import \"breathingProtocolSchema\"')",
+      '})',
+      '',
+    ].join('\n'),
+  )
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a tree that does not build must not land')
+  assert.match(output, /hub worker registry: .*priming\.ts:20:9/, 'the failure names the file and the line')
+  assert.match(output, /No matching export/, 'and the export that is missing')
+  assert.match(output, /does not build/, 'the step says what it means')
+})
+
+test('a tree that builds reports the build step as ok', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.match(output, /hub worker registry: ok/)
+  assert.doesNotMatch(output, /hub worker registry: FAIL/)
+})
+
+test('a skipped worker test is could-not-run, never a green build', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  writeFileSync(
+    join(repo.root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    "import test from 'node:test'\ntest('x', () => {})\nconsole.log('skipping running files')\n",
+  )
+  const { status, output } = landReady(repo)
+  assert.match(output, /hub worker registry: COULD-NOT-RUN/)
+  assert.doesNotMatch(output, /hub worker registry: ok/)
+  assert.notEqual(status, 0, 'a verdict that proved nothing is not a pass')
 })
