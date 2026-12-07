@@ -31,7 +31,10 @@ afterEach(() => vi.clearAllMocks())
 describe('the Arabic countdown announcement', () => {
   it('speaks the few form for 3 seconds', () => {
     render(<CountdownOverlay remainingSeconds={3} onSkip={() => {}} locale="ar" />)
-    expect(said.map(stripIsolates)).toContain('يبدأ بعد 3 ثوانٍ')
+    // Arabic-Indic digits: an Arabic reader with no numerals preference gets them since #6352
+    // (`resolveNumberingSystem('ar')` is 'arab', pinned in i18n-format-numerals.test.ts:19).
+    // The category is what this test guards and it is unchanged: 3 is `few`, «ثوانٍ».
+    expect(said.map(stripIsolates)).toContain('يبدأ بعد ٣ ثوانٍ')
   })
 
   it('speaks the dual for 2 seconds', () => {

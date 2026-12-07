@@ -11,7 +11,10 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { SessionHistory } from '../../src/components/focus/SessionHistory'
 
-const ar = createTranslator('ar').t
+// The app translator is built with the reader's numerals preference, so an Arabic reader with no
+// preference gets Arabic-Indic digits (`resolveNumberingSystem('ar', 'auto')` is 'arab', #6352).
+// A translator without that option writes Latin digits, which is not what the screen renders.
+const ar = createTranslator('ar', undefined, { numerals: 'auto' }).t
 
 /** The product writes bidi isolates around numbers; the words are what this test is about. */
 const strip = (text: string) => text.replace(/[\u2066-\u2069\u200e\u200f]/g, '')
