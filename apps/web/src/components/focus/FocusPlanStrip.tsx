@@ -118,11 +118,15 @@ export function FocusPlanStrip({
       </div>
 
       {plan.current && (
-        <p className="text-sm" data-testid="focus-plan-current">
-          <span className="text-tertiary">{t('focus.plan.now')}</span>{' '}
-          <span className="font-medium">{plan.current.title}</span>{' '}
+        // Same order as the rows below: the time leads so the column scans, and the badge carries
+        // the emphasis that the position used to.
+        <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="focus-plan-current">
           <span className="text-tertiary" dir="ltr">
             {timeRange(plan.current, locale, numerals)}
+          </span>
+          <span className="font-medium">{plan.current.title}</span>
+          <span className="rounded-md bg-hub-accent/10 px-1.5 py-0.5 text-xs font-semibold text-ac-text">
+            {t('focus.plan.now')}
           </span>
         </p>
       )}
@@ -139,9 +143,6 @@ export function FocusPlanStrip({
                 {timeRange(view, locale, numerals)}
               </span>
               <span className="font-medium">{view.title}</span>
-              <span className="text-tertiary">
-                {t('focus.plan.length', { minutes: blockMinutes(view) })}
-              </span>
               <Button variant="secondary" className="ms-auto" onClick={() => onStart(view)}>
                 <Play className="h-3.5 w-3.5" /> {t('focus.plan.start')}
               </Button>

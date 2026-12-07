@@ -641,7 +641,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           plannedMinutes: minutes,
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
-          protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
         .finally(() => {
@@ -667,6 +666,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
             extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
             extraApps: extraApps.length > 0 ? extraApps : undefined,
             task: maxTask.trim() || undefined,
+            protocol: protocolTicks(),
           },
         )
 
@@ -885,6 +885,14 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
       )
     : null
 
+  // The card's button starts the block at the block's length, so the block also owns the honest end
+  // time it can show. Nothing planned means no end time, because the length is still the person's.
+  const waitingBlockEndsAt = plan.current
+    ? formatMoment(plan.current.endsAt, locale ?? currentAppLocale(), 'time', {
+        format: { hour: 'numeric', minute: '2-digit' },
+      })
+    : null
+
   return (
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
@@ -926,13 +934,13 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           minutes={waitingBlockMinutes ?? minutes}
           onMinutes={setMinutes}
           blockMinutes={waitingBlockMinutes}
+          endsAt={waitingBlockEndsAt}
           task={task}
           onTask={setTask}
           onStart={() =>
             startSession.mutate({
               plannedMinutes: waitingBlockMinutes ?? minutes,
               task: task.trim() || undefined,
-              protocol: protocolTicks(),
             })
           }
           starting={startSession.isPending}
@@ -1096,7 +1104,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
                     task: draft.taskLabel,
-                    protocol: protocolTicks(),
                   })
                 }
                 onRequestLegacyEnd={() => void endSession(false, leaks)}
@@ -1543,6 +1550,29 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     confirmed={precheckConfirmed}
                     onConfirmedChange={setPrecheckConfirmed}
                   />
+
+                  {/* The phone protocol checklist lives here: Max Focus is the mode where the
+                      phone is the point, so the pre-commit card is where it is agreed to. A
+                      standard start does not send it at all. */}
+                  <div className="rounded-lg border border-(--hub-border) p-3">
+                    <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-strong">
+                      <Phone className="h-3.5 w-3.5" />
+                      {tShared('focPhone.protocol.title')}
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {phoneProtocolChecklist.map((item) => (
+                        <label key={item.id} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 accent-(--ac-accent)"
+                            checked={protocol[item.id] === true}
+                            onChange={(e) => setProtocol((p) => ({ ...p, [item.id]: e.target.checked }))}
+                          />
+                          <span>{tShared(`focPhone.protocol.${item.id}`)}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
 
                   {/* Start Button — gated on the explicit confirm */}
                   <Button
