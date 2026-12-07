@@ -95,10 +95,10 @@ export const cell = z.union([
   z.null(),
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
-/** Reads need `content.read`; anything that can change a database needs `content.edit`. */
-function databaseCapability(method: string): 'content.read' | 'content.edit' {
+/** Reads need `row.read`; anything that can change a database needs `row.write`. */
+function databaseCapability(method: string): 'row.read' | 'row.write' {
   const m = method.toUpperCase()
-  return m === 'GET' || m === 'HEAD' || m === 'OPTIONS' ? 'content.read' : 'content.edit'
+  return m === 'GET' || m === 'HEAD' || m === 'OPTIONS' ? 'row.read' : 'row.write'
 }
 
 /**
@@ -109,6 +109,10 @@ function databaseCapability(method: string): 'content.read' | 'content.edit' {
  * nothing on any of the 41 method handlers this helper guards. The capability comes from the method,
  * not from the caller's seat - the treatment `pageScope` got in #3371 - so a mutating request needs a
  * key that may write, whatever route it is, and a read needs a key that may read.
+ *
+ * `row.read` and `row.write` are capabilities of their own, because a row is not a page. No scope
+ * grants either of them yet, so until one does a key is refused every database route: the mapping
+ * from a scope to these two is a product decision and is not guessed here.
  *
  * A POST that only reads (`query`, `export`, `chart`, `calendar`, `timeline`) therefore needs a key
  * that may write. That is the safe direction on purpose: the method is the one fact a call site

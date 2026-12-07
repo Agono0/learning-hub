@@ -18,9 +18,10 @@ Three commits have narrowed it:
   `access/links` and `admin/audit/retention` - to the key's own scopes, and makes a link name an
   existing page (`404` otherwise).
 - the databases change (2026-12-07) gives `databaseScope` the treatment `pageScope` got in `#3371`:
-  the capability comes from the method, so a read needs `content.read` and anything else needs
-  `content.edit`. It guards 41 method handlers, and until this it asked for a seat and never for a
-  capability, so a key minted for any scope reached all of them.
+  the capability comes from the method, so a read needs `row.read` and anything else needs
+  `row.write`. It guards 41 method handlers, and until this it asked for a seat and never for a
+  capability. No scope grants `row.read` or `row.write` yet, so a key is refused these routes until
+  one does.
 
 Both are proven by `apps/web/tests/key-scopes-bound-seat-routes.test.ts` and
 `apps/web/tests/page-scope-key-operation.test.ts`. Neither changes what a bare `requirePrincipal`
@@ -56,9 +57,8 @@ At main `a576c0cbf`:
 
 **1067 of 1688 method handlers - 63% - answer a key on identity alone** (`refuse` plus `seat`). The
 `seat` class is the one to keep distinct: `requireWorkspaceMember` checks that the key is pinned to
-the workspace the request names, which reads the key's _pin_ and not its _scopes_, so a `page:read`
-key reaches a route guarded by a pin check exactly as its owner does. `databaseScope` no longer
-belongs to that class: it names a capability now.
+the workspace the request names, which reads the key's _pin_ and not its _scopes_, so a pin check is
+not a scope bound. `databaseScope` no longer belongs to that class: it names a capability now.
 
 ## Why the fail-closed default is not in this change
 
