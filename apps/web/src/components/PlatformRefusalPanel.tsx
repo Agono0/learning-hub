@@ -13,6 +13,8 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   defaultRefusalCase,
   refusalFacts,
@@ -22,24 +24,27 @@ import {
   type RefusalGroup,
 } from '@/lib/platform-refusal-facts'
 
-const GROUPS: Array<{ id: RefusalGroup; title: string }> = [
-  { id: 'policy', title: 'A managed device' },
-  { id: 'lockdown', title: 'A hardened mode' },
-  { id: 'signin', title: 'A session' },
-  { id: 'signing', title: 'A release' },
+const GROUPS: Array<{ id: RefusalGroup; titleKey: string }> = [
+  { id: 'policy', titleKey: 'platform.refusal.group.policy' },
+  { id: 'lockdown', titleKey: 'platform.refusal.group.lockdown' },
+  { id: 'signin', titleKey: 'platform.refusal.group.signin' },
+  { id: 'signing', titleKey: 'platform.refusal.group.signing' },
 ]
 
-const CHECKS: Array<{ key: keyof RefusalCase; label: string }> = [
-  { key: 'managedNetwork', label: 'The network is managed' },
-  { key: 'metered', label: 'The connection is metered' },
-  { key: 'iosLockdown', label: 'iOS Lockdown Mode is on' },
-  { key: 'androidAdvancedProtection', label: 'Android Advanced Protection is on' },
-  { key: 'definitiveInvalidGrant', label: 'The refresh failed with an invalid grant' },
+const CHECKS: Array<{ key: keyof RefusalCase; labelKey: string }> = [
+  { key: 'managedNetwork', labelKey: 'platform.refusal.check.managedNetwork' },
+  { key: 'metered', labelKey: 'platform.refusal.check.metered' },
+  { key: 'iosLockdown', labelKey: 'platform.refusal.check.iosLockdown' },
+  {
+    key: 'androidAdvancedProtection',
+    labelKey: 'platform.refusal.check.androidAdvancedProtection',
+  },
+  { key: 'definitiveInvalidGrant', labelKey: 'platform.refusal.check.definitiveInvalidGrant' },
 ]
 
-const SWITCHES: Array<{ key: 'cloudSwitch' | 'deviceSwitch'; label: string }> = [
-  { key: 'cloudSwitch', label: 'Cloud says export' },
-  { key: 'deviceSwitch', label: 'Device says export' },
+const SWITCHES: Array<{ key: 'cloudSwitch' | 'deviceSwitch'; labelKey: string }> = [
+  { key: 'cloudSwitch', labelKey: 'platform.refusal.switch.cloudSwitch' },
+  { key: 'deviceSwitch', labelKey: 'platform.refusal.switch.deviceSwitch' },
 ]
 
 function FactList({ facts }: { facts: RefusalFact[] }) {
@@ -57,6 +62,7 @@ function FactList({ facts }: { facts: RefusalFact[] }) {
 }
 
 export function PlatformRefusalPanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<RefusalCase>(() => defaultRefusalCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -73,21 +79,18 @@ export function PlatformRefusalPanel() {
 
   return (
     <Panel
-      title="What this install refuses"
+      title={t('platform.refusal.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.copy.summary')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What a managed policy, a hardened mode, an expired session and a release each refuse, and
-        what still works when they do. Set the case below; nothing here is applied, stored or sent.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.refusal.intro')}</p>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-tertiary">A pushed policy payload</span>
+        <span className="text-tertiary">{t('platform.refusal.payload')}</span>
         <textarea
           className="min-h-24 rounded border px-2 py-1 font-mono text-xs"
           value={input.payloadJson}
@@ -100,7 +103,7 @@ export function PlatformRefusalPanel() {
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {SWITCHES.map((entry) => (
           <label key={entry.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{entry.label}</span>
+            <span className="text-tertiary">{t(entry.labelKey)}</span>
             <select
               className="rounded border px-2 py-1"
               value={input[entry.key]}
@@ -111,14 +114,14 @@ export function PlatformRefusalPanel() {
                 }))
               }
             >
-              <option value="unset">unset</option>
-              <option value="on">on</option>
-              <option value="off">off</option>
+              <option value="unset">{t('platform.refusal.value.unset')}</option>
+              <option value="on">{t('platform.refusal.value.on')}</option>
+              <option value="off">{t('platform.refusal.value.off')}</option>
             </select>
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Channel you chose</span>
+          <span className="text-tertiary">{t('platform.refusal.channel')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.userChannel}
@@ -129,12 +132,12 @@ export function PlatformRefusalPanel() {
               }))
             }
           >
-            <option value="stable">stable</option>
-            <option value="beta">beta</option>
+            <option value="stable">{t('platform.refusal.channelOption.stable')}</option>
+            <option value="beta">{t('platform.refusal.channelOption.beta')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Signing in on</span>
+          <span className="text-tertiary">{t('platform.refusal.signInOn')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.authPlatform}
@@ -145,14 +148,14 @@ export function PlatformRefusalPanel() {
               }))
             }
           >
-            <option value="web">web</option>
+            <option value="web">{t('platform.refusal.authPlatform.web')}</option>
             <option value="ios">iOS</option>
             <option value="android">Android</option>
-            <option value="desktop">desktop</option>
+            <option value="desktop">{t('platform.refusal.authPlatform.desktop')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Days since a biometric unlock</span>
+          <span className="text-tertiary">{t('platform.refusal.biometricDays')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -168,7 +171,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Version code</span>
+          <span className="text-tertiary">{t('platform.refusal.versionCode')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -184,7 +187,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Highest published</span>
+          <span className="text-tertiary">{t('platform.refusal.highestPublished')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -202,7 +205,7 @@ export function PlatformRefusalPanel() {
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-tertiary">An entitlement justification</span>
+        <span className="text-tertiary">{t('platform.refusal.entitlement')}</span>
         <input
           className="rounded border px-2 py-1"
           value={input.entitlementComment}
@@ -222,7 +225,7 @@ export function PlatformRefusalPanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label}
+            {t(check.labelKey)}
           </label>
         ))}
       </div>
@@ -230,17 +233,15 @@ export function PlatformRefusalPanel() {
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title}
+            {t(group.titleKey)}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
         </div>
       ))}
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.copy.clipboard')}</Callout>
       ) : null}
     </Panel>
   )

@@ -13,6 +13,8 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   SHELL_PARITY_STATEMENT,
   defaultSurfaceCase,
@@ -24,50 +26,50 @@ import {
   type SurfaceGroup,
 } from '@/lib/platform-surface-facts'
 
-const GROUPS: Array<{ id: SurfaceGroup; title: string }> = [
-  { id: 'layout', title: 'On this screen' },
-  { id: 'window', title: 'In this window' },
-  { id: 'desktop', title: 'On the desktop build' },
-  { id: 'mobile', title: 'On the mobile builds' },
-  { id: 'webview', title: 'Inside the shell' },
-  { id: 'shells', title: 'Across the three shells' },
+const GROUPS: Array<{ id: SurfaceGroup; titleKey: string }> = [
+  { id: 'layout', titleKey: 'platform.surface.group.layout' },
+  { id: 'window', titleKey: 'platform.surface.group.window' },
+  { id: 'desktop', titleKey: 'platform.surface.group.desktop' },
+  { id: 'mobile', titleKey: 'platform.surface.group.mobile' },
+  { id: 'webview', titleKey: 'platform.surface.group.webview' },
+  { id: 'shells', titleKey: 'platform.surface.group.shells' },
 ]
 
-const PLATFORMS: Array<{ id: SurfaceCase['platform']; label: string }> = [
-  { id: 'web', label: 'Web' },
-  { id: 'android', label: 'Android' },
-  { id: 'ios', label: 'iOS' },
-  { id: 'desktop', label: 'Desktop' },
+const PLATFORMS: Array<{ id: SurfaceCase['platform']; labelKey: string }> = [
+  { id: 'web', labelKey: 'platform.surface.platform.web' },
+  { id: 'android', labelKey: 'platform.surface.platform.android' },
+  { id: 'ios', labelKey: 'platform.surface.platform.ios' },
+  { id: 'desktop', labelKey: 'platform.surface.platform.desktop' },
 ]
 
-const SECOND_LAUNCH: Array<{ id: SurfaceCase['secondLaunchState']; label: string }> = [
-  { id: 'running-unlocked', label: 'Already running, unlocked' },
-  { id: 'running-locked', label: 'Already running, locked' },
-  { id: 'stale-marker', label: 'A stale marker after a crash' },
+const SECOND_LAUNCH: Array<{ id: SurfaceCase['secondLaunchState']; labelKey: string }> = [
+  { id: 'running-unlocked', labelKey: 'platform.surface.second.running-unlocked' },
+  { id: 'running-locked', labelKey: 'platform.surface.second.running-locked' },
+  { id: 'stale-marker', labelKey: 'platform.surface.second.stale-marker' },
 ]
 
-const CHECKS: Array<{ key: keyof SurfaceCase; label: string }> = [
-  { key: 'savedWindowOffscreen', label: 'The saved window position is off every display' },
-  { key: 'savedFullscreen', label: 'The saved window mode was fullscreen' },
-  { key: 'savedDisplayConnected', label: 'That display is still connected' },
-  { key: 'keepRunningInBackground', label: 'Keep running in the tray when closed' },
-  { key: 'sessionOrSyncActive', label: 'A session or sync is running' },
-  { key: 'modalOpen', label: 'A modal is open' },
-  { key: 'belowMinimumWebview', label: 'The webview is below the minimum version' },
-  { key: 'overMemoryBudget', label: 'The webview is over its memory budget' },
-  { key: 'cachesTrimmable', label: 'Caches can still be trimmed' },
-  { key: 'deviceOwner', label: 'This device is the device owner' },
-  { key: 'lockTaskPermitted', label: 'Lock-task mode is permitted' },
-  { key: 'sideloadGrant', label: 'The sideload grant is present' },
-  { key: 'hasRealData', label: 'Real data exists' },
-  { key: 'privateMode', label: 'Private mode' },
+const CHECKS: Array<{ key: keyof SurfaceCase; labelKey: string }> = [
+  { key: 'savedWindowOffscreen', labelKey: 'platform.surface.check.savedWindowOffscreen' },
+  { key: 'savedFullscreen', labelKey: 'platform.surface.check.savedFullscreen' },
+  { key: 'savedDisplayConnected', labelKey: 'platform.surface.check.savedDisplayConnected' },
+  { key: 'keepRunningInBackground', labelKey: 'platform.surface.check.keepRunningInBackground' },
+  { key: 'sessionOrSyncActive', labelKey: 'platform.surface.check.sessionOrSyncActive' },
+  { key: 'modalOpen', labelKey: 'platform.surface.check.modalOpen' },
+  { key: 'belowMinimumWebview', labelKey: 'platform.surface.check.belowMinimumWebview' },
+  { key: 'overMemoryBudget', labelKey: 'platform.surface.check.overMemoryBudget' },
+  { key: 'cachesTrimmable', labelKey: 'platform.surface.check.cachesTrimmable' },
+  { key: 'deviceOwner', labelKey: 'platform.surface.check.deviceOwner' },
+  { key: 'lockTaskPermitted', labelKey: 'platform.surface.check.lockTaskPermitted' },
+  { key: 'sideloadGrant', labelKey: 'platform.surface.check.sideloadGrant' },
+  { key: 'hasRealData', labelKey: 'platform.surface.check.hasRealData' },
+  { key: 'privateMode', labelKey: 'platform.surface.check.privateMode' },
 ]
 
-const NUMBERS: Array<{ key: keyof SurfaceCase; label: string }> = [
-  { key: 'viewportWidth', label: 'Viewport width (logical px)' },
-  { key: 'screenWidth', label: 'Display width' },
-  { key: 'screenHeight', label: 'Display height' },
-  { key: 'webviewCrashes', label: 'Webview crashes in a minute' },
+const NUMBERS: Array<{ key: keyof SurfaceCase; labelKey: string }> = [
+  { key: 'viewportWidth', labelKey: 'platform.surface.number.viewportWidth' },
+  { key: 'screenWidth', labelKey: 'platform.surface.number.screenWidth' },
+  { key: 'screenHeight', labelKey: 'platform.surface.number.screenHeight' },
+  { key: 'webviewCrashes', labelKey: 'platform.surface.number.webviewCrashes' },
 ]
 
 function FactList({ facts }: { facts: SurfaceFact[] }) {
@@ -85,6 +87,7 @@ function FactList({ facts }: { facts: SurfaceFact[] }) {
 }
 
 export function PlatformSurfacePanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<SurfaceCase>(() => defaultSurfaceCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -102,23 +105,20 @@ export function PlatformSurfacePanel() {
 
   return (
     <Panel
-      title="Screens and windows"
+      title={t('platform.surface.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.copy.summary')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does with the screen it is on, the window it is in, and the shell
-        around the page. Set the case below; nothing here is stored, sent, or changed.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.surface.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {NUMBERS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{field.label}</span>
+            <span className="text-tertiary">{t(field.labelKey)}</span>
             <input
               className="rounded border px-2 py-1"
               type="number"
@@ -135,7 +135,7 @@ export function PlatformSurfacePanel() {
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Build</span>
+          <span className="text-tertiary">{t('platform.surface.build')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.platform}
@@ -148,13 +148,13 @@ export function PlatformSurfacePanel() {
           >
             {PLATFORMS.map((platform) => (
               <option key={platform.id} value={platform.id}>
-                {platform.label}
+                {t(platform.labelKey)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Second launch</span>
+          <span className="text-tertiary">{t('platform.surface.secondLaunch')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.secondLaunchState}
@@ -167,13 +167,13 @@ export function PlatformSurfacePanel() {
           >
             {SECOND_LAUNCH.map((state) => (
               <option key={state.id} value={state.id}>
-                {state.label}
+                {t(state.labelKey)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-tertiary">A link to open</span>
+          <span className="text-tertiary">{t('platform.surface.link')}</span>
           <input
             className="rounded border px-2 py-1"
             type="url"
@@ -195,7 +195,7 @@ export function PlatformSurfacePanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label}
+            {t(check.labelKey)}
           </label>
         ))}
       </div>
@@ -203,7 +203,7 @@ export function PlatformSurfacePanel() {
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title}
+            {t(group.titleKey)}
           </h3>
           {group.id === 'shells' ? (
             <p className="text-sm text-secondary" data-testid="shell-parity-statement">
@@ -216,16 +216,14 @@ export function PlatformSurfacePanel() {
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          Whatever the case is
+          {t('platform.surface.standing')}
         </h3>
         <FactList facts={standing} />
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.copy.clipboard')}</Callout>
       ) : null}
     </Panel>
   )

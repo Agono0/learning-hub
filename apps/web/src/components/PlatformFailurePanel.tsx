@@ -14,6 +14,8 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   defaultFailureCase,
   failureFacts,
@@ -25,19 +27,19 @@ import {
 } from '@/lib/platform-failure-facts'
 import { readerTodayKey } from '@/lib/reader-day'
 
-const GROUPS: Array<{ id: FailureGroup; title: string }> = [
-  { id: 'permission', title: 'A permission is refused' },
-  { id: 'crash', title: 'Something crashes' },
-  { id: 'recovery', title: 'What survives the crash' },
-  { id: 'version', title: 'This platform is too old' },
+const GROUPS: Array<{ id: FailureGroup; titleKey: string }> = [
+  { id: 'permission', titleKey: 'platform.failure.group.permission' },
+  { id: 'crash', titleKey: 'platform.failure.group.crash' },
+  { id: 'recovery', titleKey: 'platform.failure.group.recovery' },
+  { id: 'version', titleKey: 'platform.failure.group.version' },
 ]
 
-const PLATFORMS: Array<{ id: FailureCase['platform']; label: string }> = [
-  { id: 'android', label: 'Android' },
-  { id: 'ios', label: 'iOS' },
-  { id: 'macos', label: 'macOS' },
-  { id: 'windows', label: 'Windows' },
-  { id: 'browser', label: 'Browser' },
+const PLATFORMS: Array<{ id: FailureCase['platform']; labelKey: string }> = [
+  { id: 'android', labelKey: 'platform.failure.option.android' },
+  { id: 'ios', labelKey: 'platform.failure.option.ios' },
+  { id: 'macos', labelKey: 'platform.failure.option.macos' },
+  { id: 'windows', labelKey: 'platform.failure.option.windows' },
+  { id: 'browser', labelKey: 'platform.failure.option.browser' },
 ]
 
 function todayIso(): string {
@@ -59,6 +61,7 @@ function FactList({ facts }: { facts: FailureFact[] }) {
 }
 
 export function PlatformFailurePanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<FailureCase>(() => defaultFailureCase(todayIso()))
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -84,22 +87,19 @@ export function PlatformFailurePanel() {
 
   return (
     <Panel
-      title="When something fails"
+      title={t('platform.failure.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.copy.summary')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does in each case, and the rule behind it. Set the case below; the
-        answers come from the app&apos;s own rules, computed here and not sent anywhere.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.failure.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Platform</span>
+          <span className="text-tertiary">{t('platform.failure.platform')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.platform}
@@ -112,13 +112,13 @@ export function PlatformFailurePanel() {
           >
             {PLATFORMS.map((platform) => (
               <option key={platform.id} value={platform.id}>
-                {platform.label}
+                {t(platform.labelKey)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Version</span>
+          <span className="text-tertiary">{t('platform.failure.version')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -128,7 +128,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Bluetooth refusals this session</span>
+          <span className="text-tertiary">{t('platform.failure.ble')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -139,7 +139,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Crashes in five minutes</span>
+          <span className="text-tertiary">{t('platform.failure.crashesFive')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -150,7 +150,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Crashes within a minute of launch</span>
+          <span className="text-tertiary">{t('platform.failure.launchCrashes')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -161,7 +161,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Background failures in a row</span>
+          <span className="text-tertiary">{t('platform.failure.backgroundFailures')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -184,13 +184,13 @@ export function PlatformFailurePanel() {
             }))
           }
         />
-        The local-network banner already showed today
+        {t('platform.failure.bannerShown')}
       </label>
 
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title}
+            {t(group.titleKey)}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
         </div>
@@ -198,16 +198,14 @@ export function PlatformFailurePanel() {
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          Whatever the case is
+          {t('platform.failure.standing')}
         </h3>
         <FactList facts={standing} />
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.copy.clipboard')}</Callout>
       ) : null}
     </Panel>
   )
