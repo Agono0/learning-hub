@@ -35,6 +35,7 @@
   "collab.presence.more": "a signed overflow count (\"+{count}\"); no counted noun",
   "collab.search.export.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
+  "consistency.reconcile.agrees": "a bare tally in parentheses; the count names no noun and the English does not select on it either",
   "dash.action.review.meta": "a fraction (\"{done} of {target}\"); {target} is the denominator and no noun agrees with it, so no category changes the wording",
   "dash.quick.graded": "a bare tally after a verb (\"تم تقييم {count}\"); no counted noun in the sentence",
   "dash.quick.position": "a position label (\"card {position} of {total}\"); it names which card, not how many",

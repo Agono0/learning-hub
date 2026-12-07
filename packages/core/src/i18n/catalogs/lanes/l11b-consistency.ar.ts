@@ -10,7 +10,7 @@ export const ar: Record<string, string> = {
   'consistency.whatCounts':
     'يُحسب اليوم بمراجعة واحدة أو جلسة تركيز واحدة أو عادة مسجّلة. لا شيء غير ذلك يُحسب، واليوم الذي لا تسجيل فيه لا يُحسب أبدًا.',
   'consistency.standing.counted':
-    'اليوم محسوب. {n, plural, zero {لا أيام متتابعة} one {يوم واحد متتابع} two {يومان متتابعان} few {{digits} أيام متتابعة} many {{digits} يومًا متتابعًا} other {{digits} يوم متتابع}}.',
+    'اليوم محسوب. {n, plural, zero {لا أيام متتابعة} one {يوم واحد متتابع} two {يومان متتابعان} few {# أيام متتابعة} many {# يومًا متتابعًا} other {# يوم متتابع}}.',
   'consistency.standing.open': 'لا تسجيل اليوم بعد. السلسلة ما زالت قائمة.',
   'consistency.standing.empty': 'لا سلسلة بعد. اليوم يمكن أن يبدأ واحدة.',
   'consistency.standing.paused': 'موقوفة حتى {date}. اليوم الموقوف لا يضيف ولا يقطع.',
@@ -19,17 +19,17 @@ export const ar: Record<string, string> = {
   'consistency.standing.broken': 'انقطعت السلسلة في {date}.',
   'consistency.reconcile.agrees': 'سلسلتك ({recorded}) تطابق الأيام المسجّلة هنا.',
   'consistency.reconcile.recordAhead':
-    'سلسلتك تقول {recorded}، لكن المسجّل هنا {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{historyDigits} أيام} many {{historyDigits} يومًا} other {{historyDigits} يوم}} فقط. هذه هي الأيام التي تعرضها هذه الشاشة.',
+    'سلسلتك تقول {recorded}، لكن المسجّل هنا {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}} فقط. هذه هي الأيام التي تعرضها هذه الشاشة.',
   'consistency.reconcile.historyAhead':
-    'الأيام هنا مجموعها {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{historyDigits} أيام} many {{historyDigits} يومًا} other {{historyDigits} يوم}}، لكن سلسلتك تقول {recorded}. قد يكون نشاط اليوم لم يصل إلى السلسلة بعد.',
+    'الأيام هنا مجموعها {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}، لكن سلسلتك تقول {recorded}. قد يكون نشاط اليوم لم يصل إلى السلسلة بعد.',
   'consistency.reconcile.title': 'الرقم والأيام لا يتفقان',
   'consistency.window':
-    'آخر {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{digits} أيام} many {{digits} يومًا} other {{digits} يوم}}، من {from} إلى {to}',
+    'آخر {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، من {from} إلى {to}',
   'consistency.source.reviews': 'المراجعات',
   'consistency.source.focus': 'جلسات التركيز',
   'consistency.source.habits': 'العادات',
   'consistency.source.days':
-    '{n, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{digits} أيام} many {{digits} يومًا} other {{digits} يوم}}',
+    '{n, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'consistency.counts.title': 'هذه الفترة',
   'consistency.mark.counted': 'محسوب',
   'consistency.mark.frozen': 'غطّاه تجميد',
