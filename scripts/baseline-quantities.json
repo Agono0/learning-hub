@@ -30,9 +30,9 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1073,
+      "count": 1072,
       "measuredBy": "scripts/check-copy-literals.mjs",
-      "recordedAt": "5ff8b6a230163206fd9a523456cf2267d61d7e38"
+      "recordedAt": "578ea3e1efe33a9dafb6f31d914d38079557637b"
     },
     "scripts/hooks-baseline.json": {
       "quantity": "React hook dependency findings accepted as standing",
