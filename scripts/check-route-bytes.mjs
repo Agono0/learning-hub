@@ -204,6 +204,22 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
  *    so a 253-route baseline cut to 127 passed. An unrecorded route is a route with no budget, and
  *    five of those in one change is the tolerance the shrink guard already uses.
  */
+/**
+ * Whether the shrink guard could run at all. It compares against the base branch's baseline, so a
+ * detached HEAD or a shallow clone without `origin/main` leaves it with nothing to compare, and the
+ * old code skipped it silently (#5161, hole 2). A guard that did not run is reported as not-run and
+ * the check exits 3: the unrecorded guard still covers the wipe case without a base branch, but a
+ * green line for a run where a third of the check was absent is the thing this repository keeps
+ * having to fix.
+ */
+export const shrinkGuardNotRun = (previousRoutes) => previousRoutes === null
+
+/**
+ * The exit code a strict run reports: 1 for a failure, 3 when the only thing wrong is that the shrink
+ * guard could not run, 0 otherwise. Exported so the rule is testable without a build.
+ */
+export const exitCodeFor = (failures, shrinkNotRun) => (failures.length ? 1 : shrinkNotRun ? 3 : 0)
+
 export const BASELINE_MIN_ROWS = 20
 export const BASELINE_MIN_COVERAGE = 0.5
 export const BASELINE_MAX_DROPPED = 5
@@ -569,9 +585,11 @@ function main(argv) {
       ? JSON.parse(readFileSync(BASELINE, 'utf8'))
       : { esbuild: esbuildVersion, routes: {} }
     const drift = totalDrift(rows, baseline, { pct: totalPct, kb: totalKb })
+    const previousRoutes = strict ? previousBaselineRoutes() : null
+    const shrinkNotRun = strict && shrinkGuardNotRun(previousRoutes)
     const failures = strict
       ? [
-          ...baselineGuards(rows, baseline, previousBaselineRoutes()),
+          ...baselineGuards(rows, baseline, previousRoutes),
           ...regressions(rows, baseline, { pct, kb, newRouteKb, total: drift }),
         ]
       : []
@@ -635,7 +653,7 @@ function main(argv) {
           2,
         ),
       )
-      return failures.length ? 1 : 0
+      return exitCodeFor(failures, shrinkNotRun)
     }
 
     const kbf = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
@@ -688,6 +706,11 @@ function main(argv) {
         `paid down: ${paidDown.join(', ')} ${paidDown.length === 1 ? 'is' : 'are'} under the bytes ${paidDown.length === 1 ? 'it' : 'they'} cost before #3544 - each entry's own removal rule says to delete ${paidDown.length === 1 ? 'it' : 'them'}`,
       )
     }
+    if (shrinkNotRun) {
+      console.log(
+        'NOT-RUN baseline-shrink: no base branch in this clone (detached HEAD, or a shallow clone without origin/main), so the shrink guard had nothing to compare against. The unrecorded guard still ran: it needs no base branch and catches a wipe after it has merged.',
+      )
+    }
     if (strict && failures.length === 0) {
       const named = Object.keys(accepted)
       console.log(
@@ -708,9 +731,9 @@ function main(argv) {
                   ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the tolerance is ${BASELINE_MAX_DROPPED}. A route with no entry has no budget; regenerate with --write-baseline and say why in the PR.`
                   : failure.kind === 'baseline-shrank'
                     ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
-                  : failure.kind === 'accepted-cap-exceeded'
-                    ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-                    : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+                    : failure.kind === 'accepted-cap-exceeded'
+                      ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                      : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {
@@ -719,7 +742,7 @@ function main(argv) {
         `\n${overCount} route(s) over their own budget of ${rows.length}; the tree is ${kbf(Math.abs(drift.growth))} ${drift.growth >= 0 ? 'over' : 'under'} the ${kbf(drift.recorded)} the baseline records. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
       )
     }
-    return failures.length ? 1 : 0
+    return exitCodeFor(failures, shrinkNotRun)
   })
 }
 

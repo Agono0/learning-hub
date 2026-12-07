@@ -8,10 +8,12 @@ import { fileURLToPath } from 'node:url'
 import {
   ACCEPTED_CAP,
   baselineGuards,
+  exitCodeFor,
   firstLoadBytes,
   paidDownEntries,
   pressureOf,
   regressions,
+  shrinkGuardNotRun,
   routePathOf,
   totalDrift,
 } from './check-route-bytes.mjs'
@@ -411,11 +413,16 @@ test('the gate goes red on a route that grows past its recorded bytes, and green
     assert.match(total.stdout, /FAIL every route the 2 route\(s\) the baseline records measure/)
     assert.match(total.stdout, /total drift: 47 KB over the 1 KB recorded for the same routes/)
 
-    // The fixture restored: same command, same baseline, must pass.
+    // The fixture restored: same command, same baseline, nothing over budget. The fixture is a temp
+    // directory rather than a git checkout, so the shrink guard has no base branch to compare and the
+    // run reports not-run (exit 3) instead of a bare 0 - which is the point of #5161 hole 2: a green
+    // line for a run where part of the check was absent is what used to happen.
     writeWeights(weights, 1)
     const green = runGate(root, '--strict')
-    assert.equal(green.status, 0, `expected the gate to pass\n${green.stdout}`)
+    assert.equal(green.status, 3, `expected not-run without a base branch\n${green.stdout}`)
+    assert.match(green.stdout, /NOT-RUN baseline-shrink: no base branch/)
     assert.match(green.stdout, /ok: no route grew past its recorded bytes/)
+    assert.doesNotMatch(green.stdout, /FAIL /)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -482,7 +489,13 @@ test('baselineGuards fails a baseline that has no entry for many measured routes
   const five = Object.fromEntries(rows.slice(0, 25).map((r) => [r.route, 1000]))
   assert.deepEqual(baselineGuards(rows, { routes: five }, null), [])
   // An accepted entry is a budget: the route is not counted as unrecorded.
-  const accepted = { '/r25': { bytes: 1000 }, '/r26': { bytes: 1000 }, '/r27': { bytes: 1000 }, '/r28': { bytes: 1000 }, '/r29': { bytes: 1000 } }
+  const accepted = {
+    '/r25': { bytes: 1000 },
+    '/r26': { bytes: 1000 },
+    '/r27': { bytes: 1000 },
+    '/r28': { bytes: 1000 },
+    '/r29': { bytes: 1000 },
+  }
   assert.deepEqual(baselineGuards(rows, { routes: five, accepted }, null), [])
   // One wipe, one failure: the coverage guard speaks first and the unrecorded guard stays quiet.
   assert.deepEqual(
@@ -509,4 +522,17 @@ test('paidDownEntries says nothing when the file or the row is missing', () => {
   assert.deepEqual(paidDownEntries({ '/a': {} }, rows, {}), [])
   // an accepted route the run did not measure is not evidence of a paid-down debt
   assert.deepEqual(paidDownEntries({ '/x': {} }, rows, { '/x': 500 }), [])
+})
+
+test('the shrink guard reports not-run when git cannot name a base branch (#5161 hole 2)', () => {
+  assert.equal(shrinkGuardNotRun(null), true)
+  assert.equal(shrinkGuardNotRun([]), false)
+  assert.equal(shrinkGuardNotRun(['/a', '/b']), false)
+})
+
+test('a not-run shrink guard exits 3, a failure still exits 1', () => {
+  assert.equal(exitCodeFor([], true), 3)
+  assert.equal(exitCodeFor([], false), 0)
+  assert.equal(exitCodeFor([{ kind: 'grew' }], true), 1)
+  assert.equal(exitCodeFor([{ kind: 'grew' }], false), 1)
 })
