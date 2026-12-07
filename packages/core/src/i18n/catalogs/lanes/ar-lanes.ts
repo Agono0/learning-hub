@@ -102,6 +102,7 @@ import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
@@ -422,6 +423,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_curriculum_mock,
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
+  ar_ext_render,
   ar_failure_what,
   ar_foc_block_start,
   ar_foc_end,
