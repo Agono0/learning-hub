@@ -17,7 +17,7 @@ import { listInvoicesForWorkspace } from '@learning-hub/db/repos/invoices'
 import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { resolveBillingWorkspace } from '../workspace'
+import { resolveBillingWorkspace, type BillingCapability } from '../workspace'
 
 const querySchema = z.object({ workspaceId: z.string().min(1).max(64).optional() }).strict()
 
@@ -33,10 +33,17 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
   return row ? row.value : workspaceSettingDef(key)?.default
 }
 
-function workspaceOf(req: Request) {
+/**
+ * The workspace this request may touch, and the capability it needs to touch it.
+ *
+ * Reading the screen and writing it are two operations behind one helper, so the capability is the
+ * caller's to name: the GET leaves the default read capability in place, and the POST asks for the
+ * capability that authorises moving what the workspace is billed under.
+ */
+function workspaceOf(req: Request, capability: BillingCapability = 'billing.view') {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
-  const resolved = resolveBillingWorkspace(principal, query.workspaceId ?? null)
+  const resolved = resolveBillingWorkspace(principal, query.workspaceId ?? null, capability)
   return { workspaceId: resolved.workspaceId, actorId: resolved.memberId }
 }
 
@@ -56,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId, actorId } = workspaceOf(req)
+  const { workspaceId, actorId } = workspaceOf(req, 'billing.manage')
   const input = await readJson(req, bodySchema)
   if (input.key === 'billingCurrency') {
     const invoiceCount = listInvoicesForWorkspace(workspaceId).length

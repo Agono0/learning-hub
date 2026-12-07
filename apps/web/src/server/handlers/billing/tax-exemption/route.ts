@@ -62,9 +62,13 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // Filing a claim changes what the workspace is billed, so it asks for the capability that
+  // authorises a billing write. Without the argument the default is `billing.view`, and the role
+  // check below answers for the caller's own seat, which a key inherits from its owner.
   const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,
     body.workspaceId ?? null,
+    'billing.manage',
   )
   if (role !== 'owner')
     throw new ApiError(403, 'Not allowed', undefined, 'billing.tax_exemption.owner_only')
