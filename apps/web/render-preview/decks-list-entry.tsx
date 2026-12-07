@@ -1,7 +1,7 @@
 /**
  * Browser harness for the decks list's names (#2245 / #5770).
  *
- * The list draws a deck through `systemDeckNameKey` and the catalog, so the same row reads "Self
+ * The list draws a deck through the catalog, so the same row reads "Self
  * Explanation" in English and "الشرح الذاتي" in Arabic, and a deck the learner named himself reads
  * exactly as he typed it in both. A diff of that lookup looks correct either way; this harness
  * mounts the real page with fixtures so the frames can be looked at.
