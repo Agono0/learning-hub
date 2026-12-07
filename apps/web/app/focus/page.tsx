@@ -1672,34 +1672,34 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <div className="flex items-center justify-between">
                     <div className="font-semibold text-strong flex items-center gap-2">
                       <Monitor className="h-4 w-4 text-indigo-400" />
-                      Chrome Extension Companion Status
+                      {tShared('focus.extension.title')}
                     </div>
                     {bridge.data?.lastHeartbeatAt ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text border border-emerald-500/30">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Extension Connected
+                        {tShared('focus.extension.connected')}
                       </span>
                     ) : (
-                      <span className="text-tertiary text-xs">Awaiting Extension Heartbeat</span>
+                      <span className="text-tertiary text-xs">{tShared('focus.extension.awaiting')}</span>
                     )}
                   </div>
                   <p className="text-tertiary text-xs leading-relaxed">
-                    Install the Learning HUB companion extension in Chrome from{' '}
+                    {tShared('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
                     </code>
-                    . Paste this pairing token into the extension popup:
+                    {tShared('focus.extension.installB')}
                   </p>
                   <div className="flex items-center gap-2">
                     <input
                       type="password"
                       readOnly
                       className="input text-xs font-mono"
-                      value={bridge.data?.pairingToken ?? 'Loading token…'}
+                      value={bridge.data?.pairingToken ?? tShared('focus.extension.loadingToken')}
                     />
                     <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
                       <Copy className="h-3.5 w-3.5 me-1" />
-                      {copiedToken ? 'Copied' : 'Copy'}
+                      {copiedToken ? tShared('focus.extension.copied') : tShared('focus.extension.copy')}
                     </Button>
                   </div>
                 </div>

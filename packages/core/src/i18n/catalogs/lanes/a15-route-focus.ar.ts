@@ -32,4 +32,12 @@ export const ar: Record<string, string> = {
   'focus.max.extraAppsPlaceholder': 'مثال: Code.exe, Anki.exe',
   'focus.max.minutes': '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'focus.max.add': 'أضف',
+  'focus.extension.title': 'إضافة كروم هي اللي بتحظر المواقع',
+  'focus.extension.connected': 'متوصّلة',
+  'focus.extension.awaiting': 'مش متوصّلة لسه',
+  'focus.extension.installA': 'ثبّت الإضافة في كروم من',
+  'focus.extension.installB': 'وبعدين الزق الكود ده في نافذتها.',
+  'focus.extension.loadingToken': 'بنجيب الكود…',
+  'focus.extension.copy': 'انسخ',
+  'focus.extension.copied': 'اتنسخ',
 }

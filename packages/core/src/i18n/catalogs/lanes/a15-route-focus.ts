@@ -38,4 +38,12 @@ export const en: Record<string, string> = {
   'focus.max.extraAppsPlaceholder': 'e.g. Code.exe, Anki.exe',
   'focus.max.minutes': '{minutes} min',
   'focus.max.add': 'Add',
+  'focus.extension.title': 'The Chrome extension is what blocks sites',
+  'focus.extension.connected': 'Connected',
+  'focus.extension.awaiting': 'Not connected yet',
+  'focus.extension.installA': 'Install the extension in Chrome from',
+  'focus.extension.installB': 'then paste this code into its popup.',
+  'focus.extension.loadingToken': 'Loading the code…',
+  'focus.extension.copy': 'Copy',
+  'focus.extension.copied': 'Copied',
 }
