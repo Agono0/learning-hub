@@ -310,7 +310,7 @@ export function TrendPanel({
             {t('exam.insights.trendDelta', {
               value:
                 trend.overallDelta === null ? '-' : isolateNumber(signedPoints(trend.overallDelta)),
-              sittings: trend.points.length,
+              sittings: trend.points.length ?? 0,
             })}
           </p>
           <p className="text-xs text-tertiary">{t('exam.insights.trendBasis')}</p>

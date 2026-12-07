@@ -243,7 +243,7 @@ function AuditCard({
       {encrypt && <p className="text-xs text-tertiary">{t('l7.export.audit.encrypt.note')}</p>}
       {error && <Callout tone="danger">{error}</Callout>}
       {done !== null && (
-        <Callout tone="success">{t('l7.export.audit.done', { rows: String(done) })}</Callout>
+        <Callout tone="success">{t('l7.export.audit.done', { rows: done })}</Callout>
       )}
       <Button
         disabled={busy || !isOwner || !actorId || !from || !to}
@@ -270,7 +270,7 @@ function AuditCard({
                   when: formatMoment(new Date(h.at), currentAppLocale(), 'date-time') ?? '',
                   from: h.range?.from ?? '-',
                   to: h.range?.to ?? '-',
-                  rows: String(h.range?.rows ?? 0),
+                  rows: h.range?.rows ?? 0,
                 })}
               </span>
             </li>
