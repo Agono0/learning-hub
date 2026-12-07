@@ -40,6 +40,22 @@ let siteId = ''
 let publicId = ''
 const pageIds: string[] = []
 
+/**
+ * Publishing more pages than the free plan's five is not what this suite is about: the hosted
+ * `published_pages` limit blocks the sixth publish (USE-001 rule 8), so the workspace gets the paid
+ * set. The limit itself is proved against the route in plan-*.test.ts.
+ */
+function paidPlan(workspaceId: string): void {
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
+}
+
 beforeAll(async () => {
   store = await import('@learning-hub/db')
   H = {
@@ -51,6 +67,7 @@ beforeAll(async () => {
     publicPage: await import('@/server/handlers/s/[publicId]/route'),
   }
   const workspace = store.createPageWorkspace('Site search')
+  paidPlan(workspace.id)
   const root = store.createStoredPage({
     workspaceId: workspace.id,
     title: 'Install guide',
@@ -145,6 +162,7 @@ describe('a visitor search that answers', () => {
 describe('the search box follows the index it reads (NAV-002 rules 8 and 9)', () => {
   it('drops the box when a page leaves the site without a second publish', async () => {
     const workspace = store.createPageWorkspace('Shrinking site')
+    paidPlan(workspace.id)
     const rootPage = store.createStoredPage({
       workspaceId: workspace.id,
       title: 'Shrinking root',

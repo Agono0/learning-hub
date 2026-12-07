@@ -7,7 +7,9 @@ import { MAX_ARTICLE_HTML_CHARS, MAX_CHAPTER_HTML_CHARS } from '@learning-hub/co
 const createSource = vi.hoisted(() => vi.fn())
 let pageHtml = ''
 
-vi.mock('@learning-hub/db', async (orig) => {
+// The routes import createSource from the deep module, not from the package index, so the mock has
+// to name the path the route resolves.
+vi.mock('@learning-hub/db/repos/reading', async (orig) => {
   const real = await orig<Record<string, unknown>>()
   const realCreate = real.createSource as (v: Record<string, unknown>) => unknown
   createSource.mockImplementation((v: Record<string, unknown>) => realCreate(v))
