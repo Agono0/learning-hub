@@ -127,6 +127,14 @@ export const en: Record<string, string> = {
   'online.hub.library.panel.publish.field.licence': 'Licence',
   'online.hub.library.panel.publish.callout': 'Publish',
   'online.hub.library.panel.publish.refused': 'The publish was refused.',
+  'online.hub.library.panel.publish.refused.register':
+    'This device is not registered with the online server. Register it in Identity, then publish again.',
+  'online.hub.library.panel.publish.refused.unverified':
+    'The online server is not set up for verified publishing yet.',
+  'online.hub.library.panel.publish.refused.signature':
+    "The online server rejected this device's signature.",
+  'online.hub.library.panel.publish.refused.closed':
+    'The online library is closed right now. Try again later.',
   'online.hub.library.panel.publish.savedLocal':
     'Saved as a local copy. An all-rights item is never uploaded.',
   'online.hub.library.panel.publish.localOnly':
