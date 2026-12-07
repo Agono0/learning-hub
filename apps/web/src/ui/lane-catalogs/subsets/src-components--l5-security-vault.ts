@@ -165,6 +165,7 @@ registerLaneCatalogs({
     "privatevault.limits.3": "The wait after wrong tries lives on this device. A copy of the stored vault can be guessed at without it, so a short passphrase is weak.",
     "privatevault.limits.4": "The number of notes and when they changed are not hidden.",
     "privatevault.limits.5": "While the vault is open, anything on the device that can see the screen can read it.",
+    "privatevault.limits.6": "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
     "privatevault.limits.heading": "What this cannot promise",
     "privatevault.list.damaged": "{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.",
     "privatevault.list.emptyBody": "Add a note for anything private: a code, a recovery phrase, a few honest lines.",

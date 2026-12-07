@@ -88,6 +88,7 @@
         "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
+        "check:i18n-namespaces",
         "check:i18n-parity",
         "check:jsx-scope",
         "check:key-routes",
@@ -322,6 +323,7 @@
         "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
+        "check:i18n-namespaces",
         "check:i18n-parity",
         "check:jsx-scope",
         "check:key-routes",
@@ -663,9 +665,16 @@
       ]
     },
     {
-      "path": "scripts/check-i18n-namespaces.mjs",
-      "sha256": "7855927dcc7cf9396d3d784c8addf9bf011d9a4830b3ef68ae8c3921707ebc1a",
+      "path": "scripts/check-i18n-keys.mjs",
+      "sha256": "ded893564d86affe3bc1945cf1a4ae1a82c5536a69620821a9649c7d56df1289",
       "directScriptReferences": []
+    },
+    {
+      "path": "scripts/check-i18n-namespaces.mjs",
+      "sha256": "7aaa9fea46a7f9d6c19a035ed484b5dfbcebb4cca587e9e873250203c17766d0",
+      "directScriptReferences": [
+        "check:i18n-namespaces"
+      ]
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
@@ -730,7 +739,7 @@
     },
     {
       "path": "scripts/check-migration-order.ts",
-      "sha256": "d080009d06ba48b8e753e403e2401f277275d1f30c4274940eea4029fcb75cc3",
+      "sha256": "8266eedb0cfd2a4355734c503f2aa43c96259c2345bd4199b922cfaa3acde134",
       "directScriptReferences": [
         "check:migration-order"
       ]
@@ -883,7 +892,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "8527b11f993b0df40ed06ee3de0e7429353212f76b2a8cb6255303afc37168f7",
+      "sha256": "3afa41cc7d623aacabdd360fbb6d1019e9f9c6dbf67e960dfb7601f5214594c9",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1007,7 +1016,7 @@
     },
     {
       "path": "scripts/check-zod-doors.mjs",
-      "sha256": "d902567aa4176c81c0de3eaa084e145687801a5244e1e1c53ca766c532ffe187",
+      "sha256": "6b3766bd8ef8181a9502e00f6c1b4c4ce1b4ac7acf4c50a8e47d4ab0fdbbc847",
       "directScriptReferences": []
     }
   ],
@@ -1538,6 +1547,18 @@
     {
       "name": "check:i18n-keys-used:test",
       "command": "node --test scripts/check-i18n-keys-used.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-namespaces",
+      "command": "node scripts/check-i18n-namespaces.mjs --strict",
       "groups": [
         "members"
       ],

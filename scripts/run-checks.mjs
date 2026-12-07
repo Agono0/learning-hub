@@ -270,6 +270,13 @@ export const MEMBERS = [
   // plants an identity-only POST and proves the gate names it rather than passing.
   'check:key-routes',
   'check:key-routes:test',
+  // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
+  // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
+  // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
+  // is frozen against a setting the reader chose. The step class lives in globals.css's @theme
+  // block (text-7 ... text-13); its own self-test plants a px size and proves the gate names it.
+  'check:text-scale',
+  'check:text-scale:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -282,8 +289,6 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
-  'check:tooling:sharded':
-    'the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
