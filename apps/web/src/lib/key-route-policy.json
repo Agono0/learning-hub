@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 51,
+    "refuse": 42,
     "scopes": 277,
     "seat": 87,
-    "capability": 1193,
+    "capability": 1202,
     "none": 127
   },
   "routes": {
@@ -2985,11 +2985,11 @@
       "GET": "capability:content.read"
     },
     "/api/search/export": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/search/index": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/search/ink": {
       "GET": "capability",
@@ -3000,18 +3000,18 @@
       "GET": "capability:content.read"
     },
     "/api/search/nl": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/search/result-link": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/search": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/search/saved": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/search/shared": {
       "GET": "capability:content.read"
