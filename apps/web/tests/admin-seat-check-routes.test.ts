@@ -5,13 +5,13 @@
  * carries a pin, and the pin is the whole of its reach: a key made for one workspace and pointed at
  * another is refused 403 `wrong_workspace`.
  *
- * What this file does not isolate, and used to claim it did: TWO guards refuse that request. The
- * query parser holds a key to its pin (`holdKeyToItsWorkspace` in `lib/api.ts`), and the route's own
- * `requireWorkspaceMember` checks the pin again before the seat lookup. Removing either one leaves
- * these two cases green, which was measured by mutating each in turn, so the suite pins down the
- * route's behaviour and not the line. The seat lookup inside `requireWorkspaceMember` cannot refuse
- * the install owner, who belongs to every workspace, and cannot refuse a key whose pin matches the
- * workspace it names, because the pin implies a seat there; that line is unproven here.
+ * What refuses that request, now that there is one guard rather than two: the query parser holds a
+ * key to its pin (`holdKeyToItsWorkspace` in `lib/api.ts`). The route's own `requireWorkspaceMember`
+ * was deleted by the maintainer's ruling on #3196 row 2, because it could not fire: a member session
+ * is refused by `requirePrincipal` before it, and the seat lookup inside it cannot refuse the install
+ * owner or a key whose pin matches the workspace it names. So these two cases now prove the parser's
+ * pin hold rather than the route's line, and they stay green for the same reason they did when both
+ * guards were there, which is why the ruling could delete one without touching them.
  *
  * The admitted half is gone. It asserted 200 for a key pinned to the workspace it names, and no
  * scope in `SCOPE_CAPABILITIES` (`packages/core/src/publicapi/scopes.ts`) grants `settings.workspace`
