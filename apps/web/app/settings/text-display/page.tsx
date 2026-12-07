@@ -142,7 +142,7 @@ export default function TextDisplaySettingsPage() {
             </Button>
           ))}
         </div>
-        <figure className="rounded border border-secondary p-4">
+        <figure className="rounded border border-border-subtle p-4">
           <figcaption className="text-xs text-tertiary">
             {t('l23.vocalization.sampleCaption')}
           </figcaption>
@@ -177,7 +177,7 @@ export default function TextDisplaySettingsPage() {
         >
           {contrastOk ? t('l23.marks.contrastOk') : t('l23.marks.contrastFail')}
         </p>
-        <div className="flex gap-6 rounded border border-secondary p-4" lang="ar" dir="rtl">
+        <div className="flex gap-6 rounded border border-border-subtle p-4" lang="ar" dir="rtl">
           {WORST_CASE_MARK_SAMPLES.map((sample) => (
             <span
               key={sample.id}
