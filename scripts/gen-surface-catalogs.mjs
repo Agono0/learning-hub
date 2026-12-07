@@ -160,6 +160,61 @@ const banner = (dir, lanes) => {
 }
 
 const written = new Map()
+
+/**
+ * Every module path a static import specifier in the tree names, whether or not the file exists.
+ *
+ * A subset exists to be imported: a component paints keys, the generator writes the module, the
+ * component imports it. A subset no specifier names delivers nothing, and `check:unused` counts it
+ * (issue #4932, where the generator wrote one for a lane the surface also registers whole).
+ *
+ * Resolving the specifiers is what makes skipping safe. A name match cannot tell that
+ * `'./subsets/x'`, `'../lane-catalogs/subsets/x'` and `'@/ui/lane-catalogs/subsets/x'` are one file,
+ * and the earlier attempt that guessed from file names would have deleted subsets that components
+ * import. Existence is deliberately ignored: a component may name a subset before it is generated,
+ * and the file still has to be written for that import to resolve.
+ */
+const importedPaths = (() => {
+  const paths = new Set()
+  const files = []
+  const SKIP_DIRS = new Set(['node_modules', '.next', '.next-route-bytes', '.rbx', '.next-rb-chunks', 'dist', 'out', 'coverage'])
+  const SOURCE = /\.(tsx?|mts)$/
+  const collect = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (SKIP_DIRS.has(name) || name.startsWith('.')) continue
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) collect(path)
+      else if (SOURCE.test(name)) files.push(path)
+    }
+  }
+  for (const top of ['apps', 'packages']) if (existsSync(join(root, top))) collect(join(root, top))
+  const EXT = ['', '.ts', '.tsx', '.mts', '/index.ts', '/index.tsx']
+  const SPECIFIERS = [
+    /(?:import|export)[\s\S]{0,600}?from\s*['"]([^'"]+)['"]/g,
+    /import\s*['"]([^'"]+)['"]/g,
+    /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+    /require\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+  ]
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8')
+    // Only subset specifiers matter; skipping the rest keeps the walk cheap.
+    if (!text.includes('lane-catalogs/subsets')) continue
+    for (const re of SPECIFIERS) {
+      for (const m of text.matchAll(re)) {
+        const spec = m[1]
+        let base = null
+        if (spec.startsWith('.')) base = resolve(dirname(file), spec)
+        else if (spec.startsWith('@/')) base = join(WEB, 'src', spec.slice(2))
+        else continue
+        for (const ext of EXT) paths.add(base + ext)
+      }
+    }
+  }
+  return paths
+})()
+
+/** Subsets this run did not write because no specifier in the tree names them. */
+const skipped = []
 /**
  * One module per surface and lane, not one per surface. A surface's files import different lanes:
  * folding them into a single module made a component that painted one lane carry every lane its
@@ -171,6 +226,13 @@ for (const [dir, lanes] of surfaces) {
   for (const lane of lanes) {
     const keys = [...(set.get(lane) ?? [])].sort()
     if (keys.length === 0) continue
+    const target = join(OUT, `${slug(dir)}--${lane}.ts`)
+    // Nothing imports it, so it carries nothing to the reader: the keys it would hold are painted
+    // by files that do not load it. Leaving it out keeps `check:unused` honest and saves the file.
+    if (!importedPaths.has(target)) {
+      skipped.push(relative(root, target))
+      continue
+    }
     const map = LANE_FILES[lane].en
     const pairs = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(map[k])},`).join('\n')
     const text = `${banner(dir, [lane])}
@@ -182,7 +244,7 @@ ${pairs}
   },
 })
 `
-    written.set(join(OUT, `${slug(dir)}--${lane}.ts`), text)
+    written.set(target, text)
   }
 }
 
@@ -220,12 +282,12 @@ if (check) {
     for (const p of stale) console.error(`  ${p}`)
     process.exit(1)
   }
-  console.log(`surface catalogs: ${written.size} subset(s) current`)
+  console.log(`surface catalogs: ${written.size} subset(s) current, ${skipped.length} not written (no importer)`)
   process.exit(0)
 }
 for (const path of orphans) {
   rmSync(path)
   console.log(`  removed ${relative(root, path)} (no surface writes it)`)
 }
-console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed`)
+console.log(`surface catalogs: ${written.size} subset(s) current, ${rewritten.length} rewritten, ${orphans.length} removed, ${skipped.length} not written (no importer)`)
 for (const p of rewritten) console.log(`  ${p}`)
