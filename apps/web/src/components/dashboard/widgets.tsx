@@ -35,15 +35,12 @@ import {
   CirclePlay,
   Coins,
   ExternalLink,
-  Eye,
   FileText,
-  Flame,
   Pickaxe,
   Quote as QuoteIcon,
   Repeat2,
   ShieldAlert,
   Shapes,
-  Snowflake,
   Sparkles,
   Sprout,
   Telescope,
@@ -148,80 +145,18 @@ function CountUpValue({ value }: { value: number }) {
   return <span ref={ref}>{formatAppNumber(value)}</span>
 }
 
+// #2242: this widget used to repeat the Today hero. Its "Due now" card and its "Streak" card
+// showed figures the hero already puts on the same screen - the due count in the hero's own copy
+// and call to action, the streak in TodayStatTiles - so the same number appeared twice and only
+// one of the two could be arranged. What is left is what the hero does not show: lifetime XP with
+// its level progress, and the daily quest. Nothing was added to keep the widget populated.
 function StatsWidget({ data: d }: WidgetProps) {
   const { c } = useDashCopy()
   const level = levelFromXp(d.xpTotal)
   const progress = levelProgress(d.xpTotal)
   const questDone = d.quest?.completed ?? false
   return (
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <StatCard
-        label={c('dash.loop.dueNow', 'Due now')}
-        value={formatAppNumber(d.dueCount)}
-        icon={<Repeat2 className="h-4 w-4" />}
-        accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
-        variant="elevated"
-        badge={
-          d.dueCount > 0 ? (
-            <Badge tone="accent" dot pulse>
-              {c('dash.stats.ready', 'Ready')}
-            </Badge>
-          ) : (
-            <Badge tone="success" dot>
-              {c('dash.stats.clean', 'Clean')}
-            </Badge>
-          )
-        }
-        hint={
-          d.dueCount > 0
-            ? c('dash.stats.hintDue', 'Cards scheduled for review')
-            : c('dash.stats.hintClear', 'All caught up for now')
-        }
-      />
-      <StatCard
-        label={c('dash.stat.streak', 'Streak')}
-        value={
-          <span className="flex items-baseline gap-1.5">
-            {formatAppNumber(d.streak.current)}
-            <span className="text-sm font-normal text-tertiary">
-              {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
-            </span>
-          </span>
-        }
-        icon={<Flame className="h-4 w-4" />}
-        accent="amber"
-        variant="elevated"
-        badge={
-          d.streak.current > 0 ? (
-            <Badge tone="warning" dot pulse>
-              {c('dash.stats.active', 'Active')}
-            </Badge>
-          ) : undefined
-        }
-        hint={
-          /* Lucide icons instead of raw emoji (audit G5): the snowflake marks
-             streak freezes, the eye the weekend amulet — sized to the hint's
-             text (text-xs ⇒ 14px icons), meaning carried by the words. */
-          <span className="flex flex-wrap items-center gap-1">
-            <Snowflake className="h-3.5 w-3.5" aria-hidden />
-            <span>
-              {/* The fallback carries the plural too, not just the catalog: a number glued to
-                  an English noun has no six-category Arabic form, and the fallback is what renders
-                  before the lane catalog arrives. */}
-              {c('dash.stats.freezeCount', '{count, plural, one {# freeze} other {# freezes}}', {
-                count: d.streak.freezes,
-              })}
-            </span>
-            {d.streak.weekendAmulet && (
-              <>
-                <span aria-hidden="true">·</span>
-                <Eye className="h-3.5 w-3.5" aria-hidden />
-                <span>{c('dash.stats.amulet', 'amulet')}</span>
-              </>
-            )}
-          </span>
-        }
-      />
+    <section className="grid grid-cols-2 gap-3">
       <StatCard
         label={c('dash.stats.totalXp', 'Total XP')}
         value={<CountUpValue value={d.xpTotal} />}
