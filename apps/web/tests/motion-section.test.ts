@@ -13,7 +13,9 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { TRANSITIONS } from '@learning-hub/core/transitions/catalog'
+import { en as platformA11yEn } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { MAX_TRANSITION_MS, TRANSITIONS } from '@learning-hub/core/transitions/catalog'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const stored: Record<string, string> = {
   'language.locale': 'en',
@@ -80,8 +82,19 @@ describe('the motion section', () => {
 
   it('says on screen that no transition is over budget, so a broken table is visible', () => {
     const out = withPreference('allow')
-    expect(out).toContain('No transition runs longer than 300 ms')
-    expect(out).toContain('The app never uses parallax.')
+    expect(out).toContain(
+      formatMessage(platformA11yEn['settings.motion.budgetOk'], { max: MAX_TRANSITION_MS }, 'en'),
+    )
+    expect(out).toContain(platformA11yEn['settings.motion.noParallax'])
+  })
+
+  it('names the ambient scene as outside the budget, so the ceiling is not read as app-wide', () => {
+    // The budget is a check over the catalog table. The ambient scene's fade floor is 800 ms
+    // (MOTION_LIMITS.fadeMinMs), and a line that says "no transition runs longer than 300 ms" with
+    // nothing beside it reads as a rule the scene is breaking. The copy has to say which
+    // animations the number covers (#6611).
+    const out = withPreference('allow')
+    expect(out).toContain('The ambient scene has its own fades, pulse and drift')
   })
 
   it('offers the three preferences and writes the real setting', () => {
