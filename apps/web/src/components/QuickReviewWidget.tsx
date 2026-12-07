@@ -79,8 +79,14 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
     staleTime: 60_000,
   })
 
+  const cards = q.data?.cards ?? []
+
   /** When the first card in this queue was graded, so the session's length is its own span. */
   const firstGradeAt = useRef<number | null>(null)
+  /** How many this queue has graded, and how big it is: the callback reads refs, not a stale render. */
+  const gradedCount = useRef(0)
+  const queueSize = useRef(0)
+  queueSize.current = cards.length
 
   const gradeMutation = useMutation({
     onError: (err) => reportWriteFailure(err, 'your review'),
@@ -94,16 +100,19 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       }),
     onSuccess: (_data, input) => {
       setDone((d) => d + 1)
-      // The queue is what a session is here, so the event fires when its last card is graded,
-      // with a count and a duration band: the per-card detail already lives in the database.
-      if (done + 1 >= cards.length) {
-        const started = firstGradeAt.current ?? Date.now()
+      // The queue is what a session is here, so the event fires when its last card is graded, with
+      // a count and a duration band: the per-card detail already lives in the database. The refs
+      // are what make that reliable, because this callback outlives the render that made it.
+      const started = firstGradeAt.current ?? Date.now()
+      firstGradeAt.current = started
+      gradedCount.current += 1
+      if (gradedCount.current >= queueSize.current) {
         void trackEvent('review.session.ended', '/dashboard', {
-          cards: bucketCount(done + 1),
+          cards: bucketCount(gradedCount.current),
           durationS: bucketSeconds(Math.round((Date.now() - started) / 1000)),
         })
-      } else if (firstGradeAt.current === null) {
-        firstGradeAt.current = Date.now()
+        gradedCount.current = 0
+        firstGradeAt.current = null
       }
       setRevealed(false)
       setGradedIds((prev) => new Set(prev).add(input.cardId))
@@ -118,7 +127,6 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
     },
   })
 
-  const cards = q.data?.cards ?? []
   const card = pickCurrent(cards, gradedIds)
   const progress = progressOf(cards, gradedIds)
   const cardId = card?.id

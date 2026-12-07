@@ -92,6 +92,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
 
 interface DeckInfo {
@@ -314,6 +315,9 @@ export default function DecksPage() {
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
+      // A deck is created here, which is why the event lives here and not in the ingest studios:
+      // those add cards to a deck that already exists.
+      void trackEvent('deck.created', '/decks', { source: 'manual' })
       setNewDeckName('')
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },

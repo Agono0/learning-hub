@@ -519,14 +519,20 @@ written down next to it. Clicks are not events.
 
 | Event | Call site | Data | Question |
 | --- | --- | --- | --- |
-| `signup.completed` | the setup/signup submit (`app/api/auth/setup`) | `method: 'password' | 'passkey'` | how many people finish signup per week |
-| `session.started` | `apps/web/app/study-session/timer/page.tsx` | `kind: 'timer' | 'manual'` | sessions per day, per active learner |
-| `deck.created` | `apps/web/src/components/UniversalIngestStudio.tsx`, `components/capture/ScanToCards.tsx` | `source: 'manual' | 'ingest' | 'scan'` | do new learners create a deck in their first session |
-| `ingest.completed` | `apps/web/src/components/UniversalIngestStudio.tsx` | `kind: 'text' | 'file' | 'scan'`, `cards` (bucketed) | is ingest the way cards get in |
-| `review.session.ended` | `apps/web/src/components/QuickReviewWidget.tsx` | `cards`, `durationS` (bucketed) | how long a review session runs |
+| `signup.completed` | the setup submit (`apps/web/src/components/FirstRunGate.tsx`, `POST /api/auth/setup`) | `method: 'device'` | how many people finish setup per week |
+| `session.started` | `apps/web/app/study-session/timer/page.tsx` | `kind: 'timer'` | sessions per day, per active learner |
+| `deck.created` | `apps/web/app/decks/page.tsx` (`createDeck`) | `source: 'manual'` | do new learners create a deck in their first session |
+| `ingest.completed` | `apps/web/src/components/UniversalIngestStudio.tsx`, `components/capture/ScanToCards.tsx` | `kind` (the ingest kind the request carried, or `scan`), `cards` (banded) | is ingest the way cards get in |
+| `review.session.ended` | `apps/web/src/components/QuickReviewWidget.tsx` | `cards`, `durationS` (both banded) | how long a review session runs |
 | `exam.submitted` | `apps/web/src/components/exam-profiles/ExamSittingStudio.tsx` | `questions`, `scoreBucket` | exam sittings per week, and pass rate |
-| `subscription.changed` | `apps/web/src/components/billing/SubscriptionSection.tsx` | `plan`, `direction: 'up' | 'down' | 'cancel'` | upgrades, downgrades, churn |
-| `share.created` | share sheet | `channel: 'link' | 'embed'` | is sharing used |
+| `subscription.changed` | `apps/web/src/components/billing/SubscriptionSection.tsx` | `plan`, `action: 'cancel' | 'pause' | 'resume' | 'uncancel'` | cancellations, pauses, churn |
+| `share.created` | `apps/web/src/components/share/PlanSharePanel.tsx` | `channel: 'link'` | is sharing used |
+
+**Corrected against the code, not the other way round.** Four of these rows first named data the app
+cannot produce: `/api/auth/setup` has no password or passkey, neither ingest studio creates a deck,
+the ingest kind is the request's own vocabulary rather than a second one, and the billing route
+speaks in `cancel | pause | resume | uncancel`. A plan a reviewer cannot check against the code is
+worse than no plan, so the rows moved to what the call sites actually have.
 
 That is 8 client events plus 9 bus events mapped. It is deliberately not 100: an event per click
 makes a dashboard nobody trusts.
