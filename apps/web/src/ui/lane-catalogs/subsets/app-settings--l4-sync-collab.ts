@@ -29,5 +29,9 @@ registerLaneCatalogs({
     "deletions.search.placeholder": "Search by title...",
     "deletions.subtitle": "Everything deleted in the last 30 days, with what can still be restored.",
     "deletions.title": "Deletion log",
+    "deletions.type.canvas": "Canvas",
+    "deletions.type.deck": "Deck",
+    "deletions.type.note": "Note",
+    "deletions.type.page": "Page",
   },
 })
