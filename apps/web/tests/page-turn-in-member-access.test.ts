@@ -132,7 +132,7 @@ const listFor = async (r: Room, as: string, asTeacher = false) =>
   ).submissions as Array<{ id: string }>
 
 it('lets a member turn in a page their access reaches, recorded as them (5712)', async () => {
-  const r = await room('Allowed')
+  const r = await room('Allowed flow')
   expect((await makeAssignment(r)).status).toBe(201)
   const res = await turnIn(r, STUDENT, r.open)
   expect(res.status).toBe(201)
@@ -140,7 +140,7 @@ it('lets a member turn in a page their access reaches, recorded as them (5712)',
 })
 
 it('refuses a member a page a deny row hides from them, and freezes nothing (5712)', async () => {
-  const r = await room('Hidden')
+  const r = await room('Hidden flow')
   await makeAssignment(r)
   const res = await turnIn(r, STUDENT, r.hidden)
   expect(res.status).toBe(404)
@@ -171,7 +171,7 @@ it('lets only a workspace admin make an assignment (5695)', async () => {
 })
 
 it('lets only a teacher on the row open, reopen or split, and a teacher can (5673)', async () => {
-  const r = await room('Teacher')
+  const r = await room('Teacher flow')
   await makeAssignment(r)
   const made = await (await turnIn(r, STUDENT, r.open)).json()
   const submissionId = made.submission.id as string
@@ -195,7 +195,7 @@ it('lets only a teacher on the row open, reopen or split, and a teacher can (567
 })
 
 it('lets only a member of the work or a teacher share it as an example (5673)', async () => {
-  const r = await room('Share')
+  const r = await room('Share flow')
   await makeAssignment(r)
   const made = await (await turnIn(r, STUDENT, r.open)).json()
   const submissionId = made.submission.id as string
@@ -212,7 +212,7 @@ it('lets only a member of the work or a teacher share it as an example (5673)', 
 })
 
 it('lets only a member of the work withdraw it (5696)', async () => {
-  const r = await room('Withdraw')
+  const r = await room('Withdraw flow')
   await makeAssignment(r)
   const made = await (await turnIn(r, STUDENT, r.open)).json()
   const id = made.submission.id as string
@@ -224,7 +224,7 @@ it('lets only a member of the work withdraw it (5696)', async () => {
 })
 
 it("does not show a student another student's turn in (5712)", async () => {
-  const r = await room('Read')
+  const r = await room('Read flow')
   await makeAssignment(r)
   const made = await (await turnIn(r, STUDENT, r.open)).json()
   const id = made.submission.id as string
