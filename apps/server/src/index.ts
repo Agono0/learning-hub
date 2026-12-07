@@ -34,6 +34,7 @@ import { reportServerError } from './crash'
 import { setupWebhooks } from './webhooks'
 import { setupAutomations } from './automation-runtime'
 import { setupDeletionRuns } from './deletion-runtime'
+import { setupPagePurges } from './page-purge-runtime'
 
 /** Boot the server: load plugins, wire webhooks, then listen. */
 async function main(): Promise<void> {
@@ -53,6 +54,8 @@ async function main(): Promise<void> {
   const automations = setupAutomations()
   // Scheduled account deletions (spec 22.17): hourly, and a no-op when nothing is due.
   setupDeletionRuns()
+  // The page trash purge (PGS-004 rule 5): hourly, and a no-op when nothing is past its window.
+  setupPagePurges()
 
   const guard = { ...readGuardConfig(process.env), exposed: !isLoopbackBind(config.host) }
   if (guard.exposed && !guard.token) {
