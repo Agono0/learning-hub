@@ -3,8 +3,21 @@
  * Arabic note, FFM-006 Arabic note). The form's own labels, help and consent
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
+ *
+ * The copy itself lives in the `l29-published-form` lane, so `check:arabic`,
+ * `check-i18n-parity` and the plural ratchet see it; it used to sit here as two
+ * hand-written objects that no gate could reach. The lane is imported rather
+ * than loaded: this page renders in the visitor's language, taken from the form
+ * and the `?lang=` override, not from the account's setting, so the Arabic has
+ * to be in the route's bundle before the module renders. Waiting for a lane
+ * chunk after mount would flash English first, which is the thing this module
+ * exists to prevent.
  */
+import { layerCatalogs, type Translator } from '@learning-hub/core/i18n/index'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { en as publishedFormEn } from '@learning-hub/core/i18n/catalogs/lanes/l29-published-form'
+import { ar as publishedFormAr } from '@learning-hub/core/i18n/catalogs/lanes/l29-published-form.ar'
+import { createAppTranslator } from '@/lib/app-translator'
 
 export type FormLang = 'en' | 'ar'
 
@@ -44,7 +57,6 @@ export interface FormStrings {
   uploadingName: (name: string) => string
   sendBlocked: string
   honeypotLabel: string
-  /** The credit line on the page footer (PMK-001); the owner's page, our name. */
   madeWith: string
   madeWithLink: string
   tooManyTries: string
@@ -52,10 +64,8 @@ export interface FormStrings {
   noScriptLink: string
   checkAnswers: string
   uploadFailedNetwork: string
-  /** RSF-001: the rating row. One point, announced as "4 of 5". */
   ratingPoint: (point: number, scale: number) => string
   ratingScale: (scale: number) => string
-  /** WSC-001: the welcome screen's start button when the owner wrote no label. */
   start: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
   /** TMF-001 rule 1: the disclosure, before anyone starts. */
@@ -83,6 +93,9 @@ export interface FormStrings {
     other: string
   }
 }
+
+/** The product name, which is the same word in both languages and so is not catalog copy. */
+const MADE_WITH_LINK = 'Learning HUB'
 
 const MIME_LABEL: Record<string, string> = {
   'image/png': 'PNG',
@@ -114,159 +127,112 @@ const enNum = (n: number) => formatNumber(n, 'en')
 /** Arabic-Indic digits and the Arabic separators, which ar-EG resolves to. */
 const arNum = (n: number) => formatNumber(n, 'ar', undefined, 'arab')
 
-const en: FormStrings = {
-  lang: 'en',
-  dir: 'ltr',
-  num: enNum,
-  loading: 'Loading the form',
-  notAvailable: 'This form is not available',
-  notAvailableBody: 'The link may be wrong or the form may not be published.',
-  incompleteLink: 'The link is incomplete.',
-  opensAt: (moment, zone) => `This form opens on ${moment} (${zone}). Please come back then.`,
-  opensAtHint: 'The questions appear once the form opens.',
-  closed: {
-    switch: 'This form is no longer accepting responses.',
-    date: 'This form closed on its closing date.',
-    count: 'This form reached its response limit.',
-  },
-  sensitive:
-    'This form collects sensitive information. Share only what you are comfortable sharing.',
-  errorsToFix: (n) => `${n} ${n === 1 ? 'error' : 'errors'} to fix`,
-  errorPrefix: 'Error',
-  required: 'required',
-  requiredMsg: (l) => `${l} is required`,
-  chooseOne: 'Choose one',
-  yes: 'Yes',
-  send: 'Send response',
-  sentTitle: 'Response sent',
-  sentBody: (t) => `Thank you. Your response to ${t} was received.`,
-  reference: 'Reference',
-  attachFiles: 'Attach files',
-  files: 'Files',
-  waiting: 'Waiting',
-  uploading: 'Uploading',
-  uploaded: 'Uploaded',
-  failed: (r) => `Failed: ${r}`,
-  retry: (n) => `Retry ${n}`,
-  remove: (n) => `Remove ${n}`,
-  uploadingName: (n) => `Uploading ${n}`,
-  sendBlocked: 'Send is available when every file is uploaded. Retry or remove a failed file.',
-  honeypotLabel: 'Leave this empty',
-  // Attribution only, never 'powered by' (PMK-002 rule 1): a respondent
-  // must never think their answers go to the platform.
-  madeWith: 'Made with',
-  madeWithLink: 'Learning HUB',
-  tooManyTries: 'Too many tries. Wait a moment and send again.',
-  sendFailed: 'The form could not be sent. Your answers are still here, try again.',
-  noScriptLink: 'Scripts are off. Open the version of this form that works without them.',
-  checkAnswers: 'The form could not be sent. Check your answers.',
-  uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
-  ratingPoint: (p, scale) => `${enNum(p)} of ${enNum(scale)}`,
-  ratingScale: (scale) => `Out of ${enNum(scale)}`,
-  start: 'Start',
-  bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
-  limits: (f, b, types) =>
-    `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
-  timedTitle: (m) => `This form has a ${m === 1 ? 'one-minute' : `${enNum(m)}-minute`} limit`,
-  timedAtZero: 'When the time runs out, the answers you have written are sent as they are.',
-  timedCannotPause: 'The clock starts when you begin answering and cannot be paused.',
-  timedRemaining: (clock) => `Time left ${clock}`,
-  clockText: (ms) => clockText(ms, enNum),
-  timedFinalMinute: 'Less than a minute left.',
-  timedExpired: 'The time is up. Send now to keep what you have written.',
-  prefilledHint: 'Filled in from your link. You can change it.',
-  timedSentByClock: 'The clock reached zero, so the answers you had written were sent.',
-  timedAttemptSpent: 'This attempt is closed. Open the form link again to start a new one.',
-  timedStartFailed: 'The clock could not start. Check your connection and try again.',
-  refusal: {
-    tooLarge: (b) => `This file is larger than ${sizeText(b, enNum, ['MB', 'KB', 'B'])}.`,
-    tooMany: (n) => `You can attach at most ${n} files.`,
-    typeNotAccepted: (t) => `This file type is not accepted. Use ${typeList(t, ', ')}.`,
-    markup: 'Web page and SVG files are not accepted.',
-    mismatch: 'The file does not match its type.',
-    empty: 'The file is empty.',
-    other: 'The file could not be uploaded.',
-  },
+/** One view per module, so the translator memo sees the same object every render. */
+const FORM_CATALOGS = layerCatalogs({ en: publishedFormEn, ar: publishedFormAr })
+
+const translators = new Map<FormLang, Translator>()
+
+/** The translator for a form language, built once. Digits follow the language, not the account. */
+function translatorFor(lang: FormLang): Translator {
+  const cached = translators.get(lang)
+  if (cached) return cached
+  const built = createAppTranslator(lang, lang === 'ar' ? 'arab' : 'latn', {
+    catalogs: FORM_CATALOGS,
+  })
+  translators.set(lang, built)
+  return built
 }
 
-const arUnits: [string, string, string] = ['ميغابايت', 'كيلوبايت', 'بايت']
-const ar: FormStrings = {
-  lang: 'ar',
-  dir: 'rtl',
-  num: arNum,
-  loading: 'جارٍ تحميل النموذج',
-  notAvailable: 'هذا النموذج غير متاح',
-  notAvailableBody: 'ربما الرابط غير صحيح أو النموذج غير منشور.',
-  incompleteLink: 'الرابط غير مكتمل.',
-  opensAt: (moment, zone) => `يفتح هذا النموذج في ${moment} (${zone}). عُد حينها.`,
-  opensAtHint: 'تظهر الأسئلة عند فتح النموذج.',
-  closed: {
-    switch: 'هذا النموذج لم يعد يقبل الردود.',
-    date: 'أُغلق هذا النموذج في تاريخ الإغلاق.',
-    count: 'وصل هذا النموذج إلى الحد الأقصى للردود.',
-  },
-  sensitive: 'يجمع هذا النموذج معلومات حساسة. شارك فقط ما ترتاح لمشاركته.',
-  errorsToFix: (n) => `${arNum(n)} ${n === 1 ? 'خطأ' : 'أخطاء'} للتصحيح`,
-  errorPrefix: 'خطأ',
-  required: 'مطلوب',
-  requiredMsg: (l) => `${l} مطلوب`,
-  chooseOne: 'اختر واحدًا',
-  yes: 'نعم',
-  send: 'إرسال الرد',
-  sentTitle: 'تم إرسال الرد',
-  sentBody: (t) => `شكرًا لك. تم استلام ردك على ${t}.`,
-  reference: 'المرجع',
-  attachFiles: 'إرفاق ملفات',
-  files: 'الملفات',
-  waiting: 'في الانتظار',
-  uploading: 'جارٍ الرفع',
-  uploaded: 'تم الرفع',
-  failed: (r) => `فشل: ${r}`,
-  retry: (n) => `إعادة المحاولة ${n}`,
-  remove: (n) => `إزالة ${n}`,
-  uploadingName: (n) => `جارٍ رفع ${n}`,
-  sendBlocked: 'يتوفر الإرسال بعد رفع كل الملفات. أعد المحاولة أو أزل الملف الذي فشل.',
-  honeypotLabel: 'اتركه فارغًا',
-  madeWith: 'صُنع بـ',
-  madeWithLink: 'Learning HUB',
-  tooManyTries: 'محاولات كثيرة. انتظر قليلًا ثم أرسل مرة أخرى.',
-  sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
-  noScriptLink: 'السكربتات متوقفة. افتح نسخة النموذج التي تعمل بدونها.',
-  checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
-  uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
-  ratingPoint: (p, scale) => `${arNum(p)} من ${arNum(scale)}`,
-  ratingScale: (scale) => `من أصل ${arNum(scale)}`,
-  start: 'ابدأ',
-  bytes: (n) => sizeText(n, arNum, arUnits),
-  limits: (f, b, types) =>
-    `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
-  timedTitle: (m) => `لهذا النموذج حد زمني ${m === 1 ? 'دقيقة واحدة' : `${arNum(m)} دقيقة`}`,
-  timedAtZero: 'عند انتهاء الوقت تُرسَل الإجابات التي كتبتها كما هي.',
-  timedCannotPause: 'تبدأ الساعة عند أول إجابة ولا يمكن إيقافها مؤقتًا.',
-  timedRemaining: (clock) => `الوقت المتبقي ${clock}`,
-  clockText: (ms) => clockText(ms, arNum),
-  timedFinalMinute: 'بقي أقل من دقيقة.',
-  timedExpired: 'انتهى الوقت. أرسل الآن لتحتفظ بما كتبته.',
-  prefilledHint: 'تمت تعبئته من رابطك. يمكنك تغييره.',
-  timedSentByClock: 'وصلت الساعة إلى الصفر، لذا أُرسلت الإجابات التي كتبتها.',
-  timedAttemptSpent: 'انتهت هذه المحاولة. افتح رابط النموذج من جديد لبدء محاولة أخرى.',
-  timedStartFailed: 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',
-  refusal: {
-    tooLarge: (b) => `حجم هذا الملف أكبر من ${sizeText(b, arNum, arUnits)}.`,
-    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ملفات كحد أقصى.`,
-    typeNotAccepted: (t) => `نوع هذا الملف غير مقبول. استخدم ${typeList(t, '، ')}.`,
-    markup: 'ملفات صفحات الويب وSVG غير مقبولة.',
-    mismatch: 'الملف لا يطابق نوعه.',
-    empty: 'الملف فارغ.',
-    other: 'تعذّر رفع الملف.',
-  },
+function build(lang: FormLang): FormStrings {
+  const { t, dir } = translatorFor(lang)
+  const num = lang === 'ar' ? arNum : enNum
+  const units: [string, string, string] = [
+    t('form.unit.mb'),
+    t('form.unit.kb'),
+    t('form.unit.b'),
+  ]
+  const size = (n: number) => sizeText(n, num, units)
+  const list = (types: string[]) => typeList(types, lang === 'ar' ? '، ' : ', ')
+  return {
+    lang,
+    dir,
+    num,
+    loading: t('form.loading'),
+    notAvailable: t('form.notAvailable'),
+    notAvailableBody: t('form.notAvailableBody'),
+    incompleteLink: t('form.incompleteLink'),
+    opensAt: (moment, zone) => t('form.opensAt', { moment, zone }),
+    opensAtHint: t('form.opensAtHint'),
+    closed: {
+      switch: t('form.closed.switch'),
+      date: t('form.closed.date'),
+      count: t('form.closed.count'),
+    },
+    sensitive: t('form.sensitive'),
+    errorsToFix: (n) => t('form.errorsToFix', { count: n }),
+    errorPrefix: t('form.errorPrefix'),
+    required: t('form.required'),
+    requiredMsg: (label) => t('form.requiredMsg', { label }),
+    chooseOne: t('form.chooseOne'),
+    yes: t('form.yes'),
+    send: t('form.send'),
+    sentTitle: t('form.sentTitle'),
+    sentBody: (title) => t('form.sentBody', { title }),
+    reference: t('form.reference'),
+    attachFiles: t('form.attachFiles'),
+    files: t('form.files'),
+    waiting: t('form.waiting'),
+    uploading: t('form.uploading'),
+    uploaded: t('form.uploaded'),
+    failed: (reason) => t('form.failed', { reason }),
+    retry: (name) => t('form.retry', { name }),
+    remove: (name) => t('form.remove', { name }),
+    uploadingName: (name) => t('form.uploadingName', { name }),
+    sendBlocked: t('form.sendBlocked'),
+    honeypotLabel: t('form.honeypotLabel'),
+    // Attribution only, never 'powered by' (PMK-002 rule 1): a respondent
+    // must never think their answers go to the platform.
+    madeWith: t('form.madeWith'),
+    madeWithLink: MADE_WITH_LINK,
+    tooManyTries: t('form.tooManyTries'),
+    sendFailed: t('form.sendFailed'),
+    noScriptLink: t('form.noScriptLink'),
+    checkAnswers: t('form.checkAnswers'),
+    uploadFailedNetwork: t('form.uploadFailedNetwork'),
+    ratingPoint: (point, scale) => t('form.ratingPoint', { point, scale }),
+    ratingScale: (scale) => t('form.ratingScale', { scale }),
+    start: t('form.start'),
+    bytes: size,
+    limits: (maxFiles, maxBytes, types) =>
+      t('form.limits', { files: maxFiles, size: size(maxBytes), types: list(types) }),
+    timedTitle: (minutes) => t('form.timedTitle', { minutes }),
+    timedAtZero: t('form.timedAtZero'),
+    timedCannotPause: t('form.timedCannotPause'),
+    timedRemaining: (clock) => t('form.timedRemaining', { clock }),
+    clockText: (ms) => clockText(ms, num),
+    timedFinalMinute: t('form.timedFinalMinute'),
+    timedExpired: t('form.timedExpired'),
+    prefilledHint: t('form.prefilledHint'),
+    timedSentByClock: t('form.timedSentByClock'),
+    timedAttemptSpent: t('form.timedAttemptSpent'),
+    timedStartFailed: t('form.timedStartFailed'),
+    refusal: {
+      tooLarge: (maxBytes) => t('form.refusal.tooLarge', { size: size(maxBytes) }),
+      tooMany: (n) => t('form.refusal.tooMany', { count: n }),
+      typeNotAccepted: (types) => t('form.refusal.typeNotAccepted', { types: list(types) }),
+      markup: t('form.refusal.markup'),
+      mismatch: t('form.refusal.mismatch'),
+      empty: t('form.refusal.empty'),
+      other: t('form.refusal.other'),
+    },
+  }
 }
 
-export const FORM_STRINGS: Record<FormLang, FormStrings> = { en, ar }
+export const FORM_STRINGS: Record<FormLang, FormStrings> = { en: build('en'), ar: build('ar') }
 
 /** Strings for a form language code; anything but Arabic reads English. */
 export function formStrings(language: string | undefined): FormStrings {
-  return (language ?? 'en').toLowerCase().startsWith('ar') ? ar : en
+  return (language ?? 'en').toLowerCase().startsWith('ar') ? FORM_STRINGS.ar : FORM_STRINGS.en
 }
 
 /**

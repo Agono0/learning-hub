@@ -58,5 +58,4 @@ export const UNCHECKED_COPY_SOURCES: readonly UncheckedCopySource[] = [
   { path: 'src/components/settings/BrowserLanguageHint.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/settings/EmbedHostsPanel.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/settings/StorageSizePanel.tsx', shape: 'en-ar-properties' },
-  { path: 'src/lib/form-strings.ts', shape: 'en-ar-consts' },
 ] as const
