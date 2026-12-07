@@ -23,6 +23,17 @@ import { type SceneBackground } from '@learning-hub/core/ambient/scene'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { MOTION_LIMITS, motionDecision } from '@learning-hub/core/ambient/motion'
 import { useStillness } from '@/motion/capability'
+import { EMBED_PROVIDERS } from '@learning-hub/core/embeds/hosts'
+
+/**
+ * The ambient frame is a provider frame, so its sandbox comes from the one table that decides what
+ * may be framed (`packages/core/src/embeds/hosts.ts`) instead of a literal here. A literal is how
+ * this frame kept `allow-same-origin` after the provider table dropped it: with `allow-scripts`
+ * beside it the framed page can reach this document.
+ */
+const AMBIENT_FRAME_SANDBOX = (
+  EMBED_PROVIDERS.find((p) => p.id === 'youtube')?.sandbox ?? ['allow-scripts']
+).join(' ')
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -295,7 +306,7 @@ function BackgroundLayer({
           src={`https://www.youtube-nocookie.com/embed/${background.videoId}?autoplay=1&mute=1&loop=1&controls=0&playlist=${background.videoId}`}
           title={t('ambient.background.videoTitle')}
           allow="autoplay; encrypted-media"
-          sandbox="allow-scripts allow-same-origin allow-presentation"
+          sandbox={AMBIENT_FRAME_SANDBOX}
         />
       )
     }
