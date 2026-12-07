@@ -57,6 +57,9 @@ export function KnowledgeSpaceStudio() {
 
   // 1. Fetch canonical spaces on mount
   useEffect(() => {
+    // `spacesAttempt` is the retry counter, and reading it here is what makes the list true: the read
+    // below is the same one every time, and the counter is the only thing that says to run it again.
+    void spacesAttempt
     async function loadSpaces() {
       try {
         const res = await apiGet<{ success: boolean; spaces: KnowledgeStructure[] }>(
@@ -72,8 +75,6 @@ export function KnowledgeSpaceStudio() {
       }
     }
     loadSpaces()
-    // `spacesAttempt` is the retry counter: the body reads nothing else that changes on a retry, so
-    // the counter is what says when to run again.
   }, [spacesAttempt])
 
   // 2. Start a new Markovian session

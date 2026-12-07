@@ -217,6 +217,9 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [undo, setUndo] = useState<ScheduleUndo | null>(null)
 
   useEffect(() => {
+    // `decksReload` is the retry counter, and reading it here is what makes the list true: a retry
+    // re-runs this same read, and the counter is the only thing that says so.
+    void decksReload
     let live = true
     apiGet<{ decks: DeckRow[] }>('/api/decks', { offsetMinutes })
       .then((res) => {
@@ -228,8 +231,6 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
     return () => {
       live = false
     }
-    // `decksReload` is the retry counter: the body reads the offset and the deck list, and a retry
-    // has to re-read them, so the counter is what says when to run again.
   }, [offsetMinutes, decksReload])
 
   useEffect(() => {
