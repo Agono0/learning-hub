@@ -14,6 +14,11 @@
  * Driver-agnostic: consumes the structural RawSqliteHandle, so it works over
  * better-sqlite3 AND the sqlite-wasm shim. A handle argument lets tests target
  * a throwaway connection; the default is the active app DB.
+ *
+ * A backup carries no credentials. `DEVICE_LOCAL_TABLES` below is the one classification that
+ * decides what a backup may not carry and what a restore may not replace, and it includes this
+ * device's session, API key and install-secret rows, so an envelope is safe to download, share or
+ * upload. `restoreAll` reports what it emptied and what it skipped for that reason in its result.
  */
 import { getTableName, is, Table } from 'drizzle-orm'
 import { z } from 'zod'
@@ -118,6 +123,17 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'page_reports',
   // Reminder catch-up dismissals (RMD-005): a read marker for the device that showed the group, like the sync skip list.
   'reminder_catchup_acks',
+  // Credentials and the identity this device acts with. These were excluded only by a delete-list
+  // in the cloud-sync caller, which meant every other reader of a backup envelope (a downloaded
+  // file, a share, a restore-merge) carried session token hashes, API key hashes, pairing code
+  // hashes and the install_secrets values. A rule enforced by one caller is not a rule: the
+  // classification lives here, where backupAll and restoreAll both read it.
+  'user_sessions',
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
+  'api_keys',
+  'install_secrets',
 ])
 
 /**
@@ -376,6 +392,21 @@ export function inspectBackup(
 export interface RestoreResult {
   tables: number
   rows: number
+  /**
+   * Tables this restore deleted every row from and put nothing back into, sorted.
+   *
+   * A whole-database restore empties a table the file does not carry. That is the documented
+   * behaviour, and until now the result could not say it had happened: a caller showed a row count
+   * and reported success. A backup taken before a table existed therefore dropped that table's
+   * rows and looked like a clean restore.
+   */
+  emptied: readonly string[]
+  /**
+   * Tables skipped because they are device-local, sorted: this device's credentials, pairing and
+   * session state, which a file may not replace. Named so a caller can say what a restore did not
+   * touch instead of leaving the person to assume it replaced everything.
+   */
+  skippedDeviceLocal: readonly string[]
 }
 
 /**
@@ -474,7 +505,21 @@ export function restoreAll(data: unknown, database: RawSqliteHandle = getRawDb()
     }
     void savedSyncConfigs
 
-    return { tables: Object.keys(backupTables).length, rows: rowCount }
+    // What this restore removed and did not put back, and what it deliberately left alone. Both
+    // lists are computed here rather than by a caller: only this function knows which tables it
+    // emptied, and a caller that re-derived the answer would be a second copy of the rule.
+    const emptied = present
+      .filter((table) => !DEVICE_LOCAL_TABLES.has(table))
+      .filter((table) => (backupTables[table]?.length ?? 0) === 0)
+      .sort()
+    const skippedDeviceLocal = present.filter((table) => DEVICE_LOCAL_TABLES.has(table)).sort()
+
+    return {
+      tables: Object.keys(backupTables).length,
+      rows: rowCount,
+      emptied,
+      skippedDeviceLocal,
+    }
   }).immediate
 
   return restore()
