@@ -176,7 +176,10 @@ export function mergeCaptures(ids: number[], opts: Opts = {}): OrganizeResult<Me
       return fail(409, 'A discarded capture cannot be merged.')
     const plan = planMerge(mergeInputs(rows), now)
     if (!plan.ok) return fail(400, MERGE_ERRORS[plan.error] ?? plan.error)
+    // A merged capture is install-level content for the same reason an accepted one is:
+    // quick_captures carries no workspace column (MIG-002, #2421).
     const { note } = createNote(
+      { workspaceId: null },
       { title: plan.plan.title.slice(0, 120), content: plan.plan.body, status: 'inbox' },
       { db: tx as unknown as LearningHubDB },
     )

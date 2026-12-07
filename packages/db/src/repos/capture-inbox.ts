@@ -240,7 +240,10 @@ export function acceptCapture(
           .find((l) => l.trim() !== '')
           ?.trim() ?? ''
       const title = (typed || firstLine || 'Untitled capture').slice(0, 120)
+      // quick_captures has no workspace column, so an accepted capture becomes install-level
+      // content until the capture family is converted (MIG-002, #2421).
       const { note } = createNote(
+        { workspaceId: null },
         { title, content: row.text, status: 'inbox' },
         { db: tx as unknown as LearningHubDB },
       )
