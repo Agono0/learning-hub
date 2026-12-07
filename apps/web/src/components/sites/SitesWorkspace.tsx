@@ -894,11 +894,15 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
         }}
         onCancel={() => setConfirmRemove(null)}
       />
-      <input
-        type="file"
-        className="text-xs text-secondary"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      />
+      {/* #2794: the file input had no label, so a screen reader announced an unnamed control. */}
+      <label className="text-xs text-secondary">
+        {t('l7.sites.assets.add')}
+        <input
+          type="file"
+          className="mt-1 block text-xs text-secondary"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </label>
       <TextField
         label={t('l7.sites.assets.licence')}
         hint={t('l7.sites.assets.licence.hint')}
