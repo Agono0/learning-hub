@@ -183,3 +183,34 @@ describe('locale parity', () => {
     assert.equal(found[0].arg, 'nights')
   })
 })
+
+describe('a word ending in s is only a count when it reads as a plural noun', () => {
+  const AR = 'x {name} y'
+  const shapes = [
+    ['a template called {name} exists; rename to {other} or replace it.', 'exists;'],
+    ['{name} needs a paid pack, so it was not installed.', 'needs a'],
+    ['{name} uses a variable this app does not know.', 'uses a'],
+    ['Old address {name} stops accepting mail at {time}.', 'stops accepting'],
+    ['Exports use the print set {name} stores, version {v}.', 'stores, version'],
+  ]
+  for (const [en, what] of shapes) {
+    it(`does not read the verb in "${what}" as a plural noun`, () => {
+      assert.deepEqual(scanValue('k', AR, en), [])
+    })
+  }
+
+  it('still reads a real plural noun after the argument', () => {
+    const found = scanValue('k', 'x {count} y', 'A note holds {count} characters, so anything longer is cut.')
+    assert.equal(found.length, 1)
+    assert.equal(found[0].arg, 'count')
+  })
+
+  it('still reads a plural noun that closes a parenthetical', () => {
+    const found = scanValue('k', 'x {limit} y', 'This collection is full ({limit} notes).')
+    assert.equal(found.length, 1)
+  })
+
+  it('does not read a unit abbreviation as a plural noun', () => {
+    assert.deepEqual(scanValue('k', 'x {ms} y', 'opened in {ms} ms'), [])
+  })
+})

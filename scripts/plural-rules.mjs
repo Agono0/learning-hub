@@ -92,12 +92,45 @@ export function analyse(message) {
   return { args: [...args], blocks }
 }
 
+/** Words that open a noun phrase: a plural noun does not take one after it, a verb does. */
+const DETERMINERS = new Set([
+  'a', 'an', 'the', 'this', 'that', 'these', 'those', 'its', 'their', 'our', 'your', 'his', 'her',
+  'any', 'each', 'every', 'no', 'some', 'one', 'another',
+])
+
+/** Words that open a new clause rather than a new noun phrase. */
+const CLAUSE_OPENERS = new Set([
+  'so', 'and', 'but', 'or', 'then', 'than', 'which', 'that', 'where', 'when', 'while', 'because',
+  'if', 'unless', 'plus', 'with', 'to', 'in', 'on', 'at', 'for', 'from', 'of', 'per', 'as',
+])
+
 /**
- * True when the English value puts a plural noun straight after the argument: " every {recommended}
- * days" is a count whatever the argument is called. English marks the plural with a trailing `s`,
- * which is why the shape is read from the English source and the Arabic value only decides whether
- * the argument selects on itself.
+ * True when the word ending the match reads as a third-person verb rather than a plural noun.
+ *
+ * The old test only asked whether the word ended in `s`, so "a template called {name} exists",
+ * "{name} needs a paid pack", "{address} stops accepting mail" and "the print set {name} stores,
+ * version {v}" all read as counts. A plural noun keeps its noun phrase going - a preposition, a
+ * conjunction, a clause boundary, the end of the sentence - while a verb is followed by its object
+ * ("a paid pack"), a participle ("accepting") or a new clause that starts with a bare noun or verb.
  */
+function readsAsVerb(rest) {
+  const tail = rest.replace(/^\s+/, '')
+  if (tail === '') return false
+  // Punctuation right after the word: a clause opener keeps the noun reading ("characters, so
+  // anything longer is cut"), a bare word does not ("stores, version 3", "exists; rename to").
+  if (/^[.,;:]/.test(tail)) {
+    const next = /^[.,;:]\s*([A-Za-z][A-Za-z'-]*)/.exec(tail)
+    if (!next) return false
+    return !CLAUSE_OPENERS.has(next[1].toLowerCase())
+  }
+  const nextWord = /^([A-Za-z][A-Za-z'-]*)/.exec(tail)
+  if (!nextWord) return false
+  const first = nextWord[1].toLowerCase()
+  if (DETERMINERS.has(first)) return true
+  if (first.endsWith('ing') && first.length > 4) return true
+  return false
+}
+
 function besidePluralNoun(en, arg) {
   if (typeof en !== 'string') return false
   const re = new RegExp('\\{\\s*' + arg + '\\s*\\}([^{}]{0,32})', 'g')
@@ -106,8 +139,12 @@ function besidePluralNoun(en, arg) {
     // A word that reads as a plural noun: two or more characters, ending in `s`. Function words
     // that end in s ("is", "was", "has", "this", "less") are not nouns and would make every sentence
     // with a copula a finding.
-    const word = /^\s+([A-Za-z][A-Za-z'-]*s)(?:\s|[.,;:!?]|$)/.exec(m[1])
-    if (word && !STOP_WORDS.has(word[1].toLowerCase())) return true
+    const word = /^\s+([A-Za-z][A-Za-z'-]*s)(?![A-Za-z'-])([\s\S]*)$/.exec(m[1])
+    if (!word || STOP_WORDS.has(word[1].toLowerCase())) continue
+    // A unit abbreviation is not a plural noun: "{ms} ms" is one value, whatever it counts.
+    if (!/[aeiou]/.test(word[1].toLowerCase())) continue
+    if (readsAsVerb(word[2])) continue
+    return true
   }
   return false
 }
