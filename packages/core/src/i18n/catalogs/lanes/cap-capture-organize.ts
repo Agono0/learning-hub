@@ -114,6 +114,9 @@ export const en: Record<string, string> = {
   'capsrc.add': 'Add source',
   'capsrc.edit': 'Edit',
   'capsrc.delete': 'Delete',
+  'capsrc.deleteTitle': 'Delete "{title}"?',
+  'capsrc.deleteBody':
+    'Its captures stay in your library. If this was a mistake, Undo in the notice puts the source back.',
   'capsrc.save': 'Save',
   'capsrc.cancel': 'Cancel',
   'capsrc.kind': 'Kind',
@@ -139,6 +142,8 @@ export const en: Record<string, string> = {
   'capsrc.dupes': '{n} possible duplicates',
   'capsrc.saved': 'Source saved.',
   'capsrc.deleted': 'Source deleted. Its captures are untouched.',
+  'capsrc.restored': 'Source restored.',
+  'capsrc.undo': 'Undo',
   'capsrc.attach': 'Attach captures',
   'capsrc.attachIds': 'Capture ids, comma separated',
   'capsrc.attached': 'Captures attached.',

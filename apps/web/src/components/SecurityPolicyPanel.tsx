@@ -139,11 +139,11 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   })
 
   const current = <T,>(key: string, fallback: T): T => {
-    const stored = settings.data?.values.find((row) => row.key === key)?.value
+    const stored = settings.data?.values?.find((row) => row.key === key)?.value
     return (stored as T | undefined) ?? fallback
   }
   const defaults = <T,>(key: string, fallback: T): T => {
-    const entry = settings.data?.registry.find((row) => row.key === key)
+    const entry = settings.data?.registry?.find((row) => row.key === key)
     return (entry?.default as T | undefined) ?? fallback
   }
   const write = (key: string, value: unknown) => save.mutate({ key, value })

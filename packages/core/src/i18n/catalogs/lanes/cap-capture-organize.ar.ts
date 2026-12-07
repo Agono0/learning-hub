@@ -124,6 +124,9 @@ export const ar: Record<string, string> = {
   'capsrc.add': 'أضف مصدرًا',
   'capsrc.edit': 'تعديل',
   'capsrc.delete': 'حذف',
+  'capsrc.deleteTitle': 'أتحذف "{title}"؟',
+  'capsrc.deleteBody':
+    'تبقى لقطاته في مكتبتك. وإن كان ذلك بالخطأ، فالتراجع في الإشعار يعيد المصدر.',
   'capsrc.save': 'حفظ',
   'capsrc.cancel': 'إلغاء',
   'capsrc.kind': 'النوع',
@@ -150,6 +153,8 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا تكرارات محتملة} one {تكرار محتمل واحد} two {تكراران محتملان} few {# تكرارات محتملة} many {# تكرارًا محتملًا} other {# تكرار محتمل}}',
   'capsrc.saved': 'حُفظ المصدر.',
   'capsrc.deleted': 'حُذف المصدر. لقطاته لم تُمس.',
+  'capsrc.restored': 'أُعيد المصدر.',
+  'capsrc.undo': 'تراجع',
   'capsrc.attach': 'إرفاق لقطات',
   'capsrc.attachIds': 'أرقام اللقطات، مفصولة بفواصل',
   'capsrc.attached': 'أُرفقت اللقطات.',

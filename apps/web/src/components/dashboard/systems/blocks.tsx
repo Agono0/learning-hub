@@ -88,6 +88,11 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   }
   const loop = d.openLoops?.[0]
   if (!loop) return null
+  // How far in the learner is, from the only place the app records it: the lesson's
+  // `lesson_progress.time_spent_sec`, which the dashboard now selects (#3912). Under half a minute
+  // there is no honest number to print, so the card keeps the line it has always had.
+  const recordedSec = loop.kind === 'lesson' ? (loop.timeSpentSec ?? 0) : 0
+  const minutesIn = recordedSec >= 30 ? Math.max(1, Math.round(recordedSec / 60)) : 0
   return {
     id,
     // The heading names what is being continued and nothing else: the card's own label above it
@@ -96,7 +101,10 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
     // reads as a second kaf.
     title: bidi(loop.title),
     detail: bidi(loop.context),
-    meta: c('dash.action.continue.meta', 'Picked up where you stopped'),
+    meta:
+      minutesIn > 0
+        ? c('dash.action.continue.metaMinutes', '{count} min in', { count: minutesIn })
+        : c('dash.action.continue.meta', 'Picked up where you stopped'),
     href: loop.href,
     cta: c('dash.action.continue.cta', 'Continue'),
     icon: <Play className="h-4 w-4" aria-hidden />,

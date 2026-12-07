@@ -178,9 +178,15 @@ export function AnalogicalTransferStudio({
   }
 
   // Copy FSRS cards
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    } catch {
+      // A refused clipboard makes no copy, and this studio has no words for that, so it claims
+      // nothing: the cards stay on screen to select by hand.
+      return
+    }
     setCopyStatus('Copied Analogical FSRS JSON to clipboard!')
     setTimeout(() => setCopyStatus(null), 3000)
   }

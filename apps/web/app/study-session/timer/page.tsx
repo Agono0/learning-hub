@@ -37,6 +37,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 import '../study-session-lane-catalogs'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
@@ -139,6 +140,7 @@ export default function StudyTimerPage() {
         },
       ),
     onSuccess: (r) => {
+      void trackEvent('session.started', '/study-session/timer', { kind: 'timer' })
       setSessionId(r.session?.id ?? r.sessionId ?? null)
       lastTick.current = Date.now()
       setTimer(

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { examCertificates, examDisputes, examQuestionFlags } from '@learning-hub/db/schema'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-ws-')), 'r.db')
 
@@ -54,6 +55,8 @@ let PROFILES: typeof import('../src/server/handlers/exam-profiles/route')
 let PROFILE: typeof import('../src/server/handlers/exam-profiles/[id]/route')
 let STARTS: typeof import('../src/server/handlers/exam-profiles/[id]/attempts/route')
 let PACKS: typeof import('../src/server/handlers/exam-packs/[id]/route')
+let DISPUTES: typeof import('../src/server/handlers/exam-attempts/disputes/route')
+let CERTIFICATES: typeof import('../src/server/handlers/exam-attempts/certificates/route')
 
 /** A request carrying one workspace's key. */
 function keyRequest(key: string, path: string, init: RequestInit = {}): Request {
@@ -162,6 +165,8 @@ beforeAll(async () => {
   PROFILE = await import('../src/server/handlers/exam-profiles/[id]/route')
   STARTS = await import('../src/server/handlers/exam-profiles/[id]/attempts/route')
   PACKS = await import('../src/server/handlers/exam-packs/[id]/route')
+  DISPUTES = await import('../src/server/handlers/exam-attempts/disputes/route')
+  CERTIFICATES = await import('../src/server/handlers/exam-attempts/certificates/route')
 })
 
 describe('a sitting read', () => {
@@ -196,6 +201,124 @@ describe('a sitting read', () => {
       await ATTEMPTS.GET(keyRequest(otherKey, '/api/exam-attempts?running=1'))
     ).json()) as { sittings: unknown[] }
     expect(running.sittings).toEqual([])
+  })
+})
+
+describe('exam dispute and certificate reads', () => {
+  it('only returns flags, disputes, and certificates in the caller workspace', async () => {
+    const db = await import('@learning-hub/db')
+    const { randomCodeBytes } = await import('@learning-hub/core/exam-profiles')
+    const flag = db.examDisputesRepo.recordQuestionFlag(
+      submittedId,
+      {
+        cardId: 1,
+        kind: 'unclear',
+        note: 'Review this answer',
+        actor: { role: 'learner', id: owner.actorId },
+      },
+      HOME,
+    )
+    expect(flag.ok).toBe(true)
+    const dispute = db.examDisputesRepo.openDisputeOnAttempt(
+      submittedId,
+      {
+        cardId: 2,
+        reason: 'The accepted answer is wrong',
+        actor: { role: 'learner', id: owner.actorId },
+      },
+      HOME,
+    )
+    expect(dispute.ok).toBe(true)
+    const certificate = db.examCertificatesRepo.issueCertificateForAttempt(submittedId, {
+      workspaceId: HOME,
+      rule: 'single_sitting',
+      requirePassed: false,
+      random: randomCodeBytes(16),
+      issuedBy: owner.actorId,
+    })
+    expect(certificate.ok).toBe(true)
+
+    db.getDb()
+      .insert(examQuestionFlags)
+      .values({
+        attemptId: submittedId,
+        workspaceId: OTHER,
+        cardId: 1,
+        kind: 'unclear',
+        note: 'Other workspace row',
+        createdAt: iso(NOW),
+        createdBy: owner.actorId,
+      })
+      .run()
+    db.getDb()
+      .insert(examDisputes)
+      .values({
+        attemptId: submittedId,
+        workspaceId: OTHER,
+        cardId: 2,
+        state: 'open',
+        reason: 'Other workspace row',
+        evidence: [],
+        creditBefore: 0,
+        openedBy: owner.actorId,
+        openedAt: iso(NOW),
+        createdAt: iso(NOW),
+        updatedAt: iso(NOW),
+      })
+      .run()
+    db.getDb()
+      .insert(examCertificates)
+      .values({
+        attemptId: submittedId,
+        workspaceId: OTHER,
+        code: '00000000000000000000000000',
+        examNameEn: 'Other workspace',
+        examNameAr: 'فضاء آخر',
+        issuerName: 'Other workspace',
+        points: 1,
+        maxPoints: 2,
+        fraction: 0.5,
+        rule: 'single_sitting',
+        resultVersion: null,
+        issuedAt: iso(NOW),
+        issuedBy: owner.actorId,
+        state: 'issued',
+        revokedAt: null,
+        revocationClass: null,
+        createdAt: iso(NOW),
+        updatedAt: iso(NOW),
+      })
+      .run()
+
+    const homeDisputes = await DISPUTES.GET(
+      keyRequest(homeKey, `/api/exam-attempts/disputes?attemptId=${submittedId}`),
+    )
+    expect(homeDisputes.status).toBe(200)
+    const homeBody = (await homeDisputes.json()) as {
+      flags: unknown[]
+      disputes: unknown[]
+      certificates: unknown[]
+    }
+    expect(homeBody.flags).toHaveLength(1)
+    expect(homeBody.disputes).toHaveLength(1)
+    expect(homeBody.certificates).toHaveLength(1)
+
+    const otherDisputes = await DISPUTES.GET(
+      keyRequest(otherKey, `/api/exam-attempts/disputes?attemptId=${submittedId}`),
+    )
+    expect(otherDisputes.status).toBe(404)
+
+    const homeCertificates = await CERTIFICATES.GET(
+      keyRequest(homeKey, `/api/exam-attempts/certificates?attemptId=${submittedId}`),
+    )
+    expect(homeCertificates.status).toBe(200)
+    expect(
+      ((await homeCertificates.json()) as { certificates: unknown[] }).certificates,
+    ).toHaveLength(1)
+    const otherCertificates = await CERTIFICATES.GET(
+      keyRequest(otherKey, `/api/exam-attempts/certificates?attemptId=${submittedId}`),
+    )
+    expect(otherCertificates.status).toBe(404)
   })
 })
 
