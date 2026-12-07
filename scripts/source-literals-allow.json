@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "file": "apps/web/app/focus/page.tsx",
+    "text": "console.warn('Native focus watchdog apply note:', err)",
+    "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
+  }
+]
