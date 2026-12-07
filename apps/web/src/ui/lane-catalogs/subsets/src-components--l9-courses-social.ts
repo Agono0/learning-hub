@@ -1133,7 +1133,6 @@ registerLaneCatalogs({
     "l9.sheet.score": "final exam {n}%",
     "l9.staff.back": "All courses",
     "l9.staff.desks": "Teaching desk",
-    "l9.staff.error": "The courses did not load. Try again shortly.",
     "l9.staff.loading": "Loading your courses",
     "l9.staff.noCourses": "There are no courses yet.",
     "l9.staff.pickCourse": "Pick the course you teach",
