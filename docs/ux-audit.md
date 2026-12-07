@@ -28,6 +28,18 @@
 
 ### P0-1 · Light mode still fails AA in ~460 spots outside the core pages
 
+> **Corrected 2026-12-07: resolved at the token layer, and the count below is no longer a defect
+> count.** The status hues this finding names are aliased onto mode-aware tokens in
+> `apps/web/app/globals.css` (`--color-emerald-300/400/500` → `--status-success-text`/`-strong`, and
+> the same for amber, rose, sky and cyan), so an unconditioned `text-emerald-400` now resolves to
+> emerald-800 in light mode. Measured light mode, on white / on `--n-50`: `text-emerald-400`
+> 7.68/7.24, `text-amber-500` 5.02/4.73, `text-sky-500` 5.93/5.59, `text-indigo-300` 9.52/8.98. The
+> 306 unconditioned status-hue utilities still in the tree are safe because the palette remaps the
+> utility, not because 275 files were edited - which is the better fix and the one that landed. Two
+> sites still missed AA as text and were fixed on 2026-12-07: `text-rose-500` on `--n-50` (4.43:1) in
+> `apps/web/src/ui/VectorInkPad.tsx`, now `text-danger-text` at 5.92:1, and `text-indigo-500`
+> (4.21:1) in `apps/web/src/components/planner/DeadlinesCard.tsx`, now `text-indigo-400` at 8.98:1.
+
 The token sprint taught the _semantic_ layer AA compliance, but the raw Tailwind
 **status hues** were never aliased, so every unconditioned `text-emerald-500`,
 `text-amber-500`, `text-rose-500`, `text-sky-500`, `text-violet-500`, `text-cyan-500`,

@@ -118,6 +118,10 @@
   --color-cyan-300: var(--status-info-text);
   --color-cyan-400: var(--status-info-text);
   --color-cyan-500: var(--status-info-strong);
+  /* purple-500 is deliberately NOT aliased. All four uses are ICONS (Compass, GitBranch,
+     CheckCircle2), where WCAG 1.4.11 asks 3:1, and the raw step measures 3.88:1 on --n-50 and 4.12:1
+     on white. As text it would miss 4.5:1, so if a text use ever appears, alias it then - not now,
+     because aliasing it would darken four icons for no accessibility gain. Measured 2026-12-07. */
 
   /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
      `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
@@ -1523,12 +1527,7 @@ html.theme-e-ink .glass-field {
   content: '';
   position: absolute;
   inset: -40%;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    var(--glass-highlight) 50%,
-    transparent 62%
-  );
+  background: linear-gradient(105deg, transparent 38%, var(--glass-highlight) 50%, transparent 62%);
   opacity: 0;
   transform: translateX(-55%);
   /* Tokens, not literals (MO-3): the longest non-loop duration in the scale, on the standard
