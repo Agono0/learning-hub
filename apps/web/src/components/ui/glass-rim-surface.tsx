@@ -49,7 +49,7 @@ export function GlassRimSurface({
   band = 14,
   gain = 28,
   frost = 8,
-  bandBlur = 6,
+  bandBlur = 10,
   aberration = 0,
   className,
 }: GlassRimSurfaceProps) {
@@ -111,7 +111,7 @@ export function GlassRimSurface({
     setMasks({
       ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 0 }),
       edge: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band: 16, inset: 0 }),
-      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 6, invert: true }),
+      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 0, invert: true }),
     })
   }, [mode, size.w, size.h, radius, band, gain, aberration, filterId])
 
