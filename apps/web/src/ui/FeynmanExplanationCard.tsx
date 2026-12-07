@@ -244,7 +244,7 @@ export function FeynmanExplanationCard({
                     onSaveGapCard?.({ front: card.front, back: card.back, tags: card.tags })
                     setSavedCardIndex(i)
                   }}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60 h-6 [@media(pointer:coarse)]:min-h-11"
                 >
                   {savedCardIndex === i ? (
                     <>

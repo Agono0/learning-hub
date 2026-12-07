@@ -196,7 +196,7 @@ function KeySheet({
           <legend className="mb-1 text-sm font-medium">{t('l7.keys.scopes')}</legend>
           <p className="mb-2 text-xs text-tertiary">{t('l7.keys.scopes.note')}</p>
           {scopes.map((s) => (
-            <label key={s.scope} className="flex min-h-11 items-center gap-2 text-sm">
+            <label key={s.scope} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={picked.includes(s.scope)}

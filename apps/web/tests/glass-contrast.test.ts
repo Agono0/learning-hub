@@ -141,12 +141,24 @@ describe('glass fallbacks exist', () => {
     expect(css).toContain('@media print')
   })
 
-  it('never animates the decorative layers (reduced-motion safe by construction)', () => {
+  it('never animates the static aura layers (reduced-motion safe by construction)', () => {
     // The aura layers are static: a `@keyframes` or an `animation:` on them would need a
-    // reduced-motion gate, and the simplest way to keep that promise is to have none.
-    const auraRules = css.slice(css.indexOf('.ambient-aura'), css.indexOf('.card-aura svg'))
+    // reduced-motion gate, and the simplest way to keep that promise is to have none. The slice
+    // starts at the RULE, not at the first mention of the name: the glass field's comment above
+    // names `.ambient-aura`, and starting there would have pulled the field's own keyframes in.
+    const auraRules = css.slice(css.indexOf('.ambient-aura {'), css.indexOf('.card-aura svg'))
     expect(auraRules).not.toContain('animation')
     expect(auraRules).not.toContain('@keyframes')
+  })
+
+  it('gates the glass field behind prefers-reduced-motion', () => {
+    // The field is animated on purpose (a still field gives the glass nothing to refract), so the
+    // promise is not "no animation" but "the animation stops when the reader asks it to".
+    const field = css.slice(css.indexOf('.glass-field {'), css.indexOf('.glass-panel {'))
+    expect(field).toContain('@keyframes glass-field-drift')
+    const gate = field.slice(field.indexOf('@media (prefers-reduced-motion: reduce)'))
+    expect(gate).toContain('.glass-field__wash')
+    expect(gate).toContain('animation: none')
   })
 })
 

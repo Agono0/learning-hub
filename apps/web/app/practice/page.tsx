@@ -25,7 +25,7 @@ import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Eye, Layers, RotateCcw, Sparkles } from 'lucide-react'
 import type { Grade } from '@learning-hub/core/types'
-import type { IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
 import { PRACTICE_CHROME } from '@learning-hub/core/cards/practice'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatIntervalParts } from '@/lib/interval-label'
@@ -212,7 +212,7 @@ function PracticeSession() {
           <div
             ref={cardRef}
             tabIndex={-1}
-            className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 outline-none dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
+            className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge>{t('l6.practice.badge')}</Badge>

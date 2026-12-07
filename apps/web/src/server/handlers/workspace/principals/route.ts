@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { listPrincipals } from '@learning-hub/db/repos/principals'
 import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -21,7 +21,10 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  // The pin is read before the capability: a key pointed at another workspace is told so, rather
+  // than learning which capability it would have needed.
   const query = readQuery(req, querySchema)
+  requireKeyHolds(principal, 'settings.workspace')
   const principals = listPrincipals(query.workspaceId, {
     includeRemoved: query.includeRemoved === '1',
   })

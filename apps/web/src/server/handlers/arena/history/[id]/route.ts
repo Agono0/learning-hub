@@ -26,7 +26,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'invalid run id')
 

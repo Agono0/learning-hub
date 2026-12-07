@@ -139,12 +139,15 @@ curl "http://127.0.0.1:3300/cards?deckId=1&due=1"
 
 ### `POST /review` — grade one card
 
-Body: `{ cardId, grade, confidence?, timeMs?, today? }`
+Body: `{ cardId, grade, confidence?, timeMs?, tzOffset? }`
 
 - `grade`: `1` Again · `2` Hard · `3` Good · `4` Easy (required)
 - `confidence`: `0` unsure / `1` sure (optional, default 1)
 - `timeMs`: milliseconds spent (optional, default 5000)
-- `today`: ISO timestamp override for backdated logs (optional)
+- `tzOffset`: `new Date().getTimezoneOffset()` at review time (optional; negative east of UTC, so
+  `-120` for UTC+2). The server's clock is the review time; this only says which local day the
+  review belongs to, for the streak and for the day the `revlog` row records. The client cannot date
+  a review: a timestamp the server did not produce is refused.
 
 Runs the canonical `executeReview()` from packages/db: one atomic transaction
 covering the FSRS-6 card update, append-only `revlog` row, XP event, streak and
@@ -177,7 +180,7 @@ zod issue details.
 
 ### `POST /review/batch` — grade many cards
 
-Body: `{ "reviews": [ {cardId, grade, confidence?, timeMs?, today?}, … ] }`
+Body: `{ "reviews": [ {cardId, grade, confidence?, timeMs?, tzOffset?}, … ] }`
 (1+ items). All reviews run through `executeBatchReview()` inside **one atomic
 transaction** — either every grade lands or none does; the first invalid card
 fails the whole batch.

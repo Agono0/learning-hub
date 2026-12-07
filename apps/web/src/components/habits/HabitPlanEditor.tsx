@@ -14,10 +14,9 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { HABIT_ANCHORS } from '@learning-hub/core/habits/stack'
 import { type HabitSchedule, type HabitTarget } from '@learning-hub/core/habits/schedule'
-import { type WeekStart } from '@learning-hub/core'
+import type { WeekStart } from '@learning-hub/core/habits/schedule'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface PlanDto {
@@ -307,7 +306,7 @@ export function HabitPlanEditor({
         </label>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={plan.lateNight}

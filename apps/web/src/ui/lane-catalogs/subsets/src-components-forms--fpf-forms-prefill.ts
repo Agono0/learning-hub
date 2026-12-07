@@ -21,6 +21,8 @@ registerLaneCatalogs({
     "fpf.builder.loading": "Loading the fields a link can fill.",
     "fpf.builder.no": "No",
     "fpf.builder.output": "Link to share",
+    "fpf.builder.personal.email": "This value looks like an email address. It is personal data, and anyone with the link can see it.",
+    "fpf.builder.personal.phone": "This value looks like a phone number. It is personal data, and anyone with the link can see it.",
     "fpf.builder.subtitle": "Build a link that opens the form with these answers already filled in. The person can still change every one of them.",
     "fpf.builder.title": "Link that fills answers",
     "fpf.builder.unpublished": "Publish the form to get its link. Until then there is no link to build.",

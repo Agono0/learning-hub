@@ -29,6 +29,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Columns3, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import {
@@ -63,9 +64,9 @@ function localToday(): string {
 type BuiltinKey = 'kanban' | 'eisenhower'
 
 /** Preset rule chips for building custom views (label + the full chip). */
-const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
+const PRESET_CHIPS: Array<{ labelKey: string; chip: BoardRuleChip }> = [
   {
-    preset: 'High priority',
+    labelKey: 'boards.preset.high',
     chip: {
       id: 'preset:high',
       label: 'High',
@@ -74,7 +75,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Medium priority',
+    labelKey: 'boards.preset.medium',
     chip: {
       id: 'preset:medium',
       label: 'Medium',
@@ -83,7 +84,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Overdue',
+    labelKey: 'boards.preset.overdue',
     chip: {
       id: 'preset:overdue',
       label: 'Overdue',
@@ -92,7 +93,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Due this week',
+    labelKey: 'boards.preset.week',
     chip: {
       id: 'preset:week',
       label: 'Due soon',
@@ -101,7 +102,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Someday (no due)',
+    labelKey: 'boards.preset.someday',
     chip: {
       id: 'preset:someday',
       label: 'Someday',
@@ -110,7 +111,7 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
     },
   },
   {
-    preset: 'Done',
+    labelKey: 'boards.preset.done',
     chip: {
       id: 'preset:done',
       label: 'Done',
@@ -131,6 +132,14 @@ const COLUMN_KEYS: Record<string, string> = {
   'eisenhower-q2': 'boards.column.q2',
   'eisenhower-q3': 'boards.column.q3',
   'eisenhower-q4': 'boards.column.q4',
+  // A saved custom view stores the preset chip beside each column, so the column can be named
+  // from the catalog at read time instead of showing the English label it was built with (#5198).
+  'preset:high': 'boards.column.high',
+  'preset:medium': 'boards.column.medium',
+  'preset:overdue': 'boards.column.overdue',
+  'preset:week': 'boards.column.dueSoon',
+  'preset:someday': 'boards.column.someday',
+  'preset:done': 'boards.column.done',
 }
 
 function columnLabel(t: (key: string) => string, id: string, fallback: string): string {
@@ -239,13 +248,13 @@ export default function BoardsPage() {
   const [boardOnly, setBoardOnly] = useState(false)
 
   useEffect(() => {
-    setBoardOnly(window.localStorage.getItem(BOARD_ONLY_KEY) === '1')
+    setBoardOnly(readDeviceStorage(BOARD_ONLY_KEY) === '1')
   }, [])
 
   const toggleBoardOnly = (): void => {
     const next = !boardOnly
     setBoardOnly(next)
-    window.localStorage.setItem(BOARD_ONLY_KEY, next ? '1' : '0')
+    writeDeviceStorage(BOARD_ONLY_KEY, next ? '1' : '0')
   }
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
@@ -454,7 +463,7 @@ export default function BoardsPage() {
           ) : null}
           {board.columns.map(({ column, tasks: colTasks }) => {
             const focused = tab === 'eisenhower' && quadrantCursor === column.id
-            const label = columnLabel(t, column.id, column.label)
+            const label = columnLabel(t, column.chip?.id ?? column.id, column.label)
             return (
               <section
                 key={column.id}
@@ -569,37 +578,36 @@ export default function BoardsPage() {
           icon={<Columns3 className="h-8 w-8" aria-hidden />}
           title={t('boards.custom.empty')}
         >
-          Build one below: pick rule chips as columns, name it, save. Dragging applies the chips.
+          {t('boards.custom.emptyBody')}
         </EmptyState>
       ) : null}
 
       {tab === 'custom' ? (
-        <section className="panel space-y-3" aria-label="Build a custom board view">
-          <h2 className="text-sm font-semibold text-strong">Build a custom view</h2>
-          <p className="text-xs text-tertiary">
-            Tap chips to add them as columns (in order) — dropping a task onto a column applies its
-            rule.
-          </p>
+        <section className="panel space-y-3" aria-label={t('boards.custom.builderAria')}>
+          <h2 className="text-sm font-semibold text-strong">{t('boards.custom.builderTitle')}</h2>
+          <p className="text-xs text-tertiary">{t('boards.custom.builderHint')}</p>
           <div className="scroll-x flex gap-2 pb-1">
-            {PRESET_CHIPS.map(({ preset, chip }) => (
+            {PRESET_CHIPS.map(({ labelKey, chip }) => (
               <Button
                 key={chip.id}
                 variant="secondary"
                 onClick={() => setDraftChips((chips) => [...chips, chip])}
               >
-                <Plus className="h-4 w-4" aria-hidden /> {preset}
+                <Plus className="h-4 w-4" aria-hidden /> {t(labelKey)}
               </Button>
             ))}
           </div>
           {draftChips.length > 0 ? (
             <p className="text-xs text-secondary">
-              Columns: {draftChips.map((c) => c.label).join(' → ')}{' '}
+              {t('boards.custom.columns', {
+                columns: draftChips.map((c) => columnLabel(t, c.id, c.label)).join(' → '),
+              })}{' '}
               <button
                 type="button"
                 className="text-tertiary underline"
                 onClick={() => setDraftChips((chips) => chips.slice(0, -1))}
               >
-                undo last
+                {t('boards.custom.undo')}
               </button>
             </p>
           ) : null}
@@ -626,7 +634,7 @@ export default function BoardsPage() {
 
       {applyMove.isError ? (
         <p role="alert" className="text-sm text-secondary">
-          That move didn&apos;t stick — try again.
+          {t('boards.move.failed')}
         </p>
       ) : null}
 

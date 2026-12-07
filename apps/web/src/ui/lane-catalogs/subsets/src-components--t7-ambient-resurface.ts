@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "t7-ambient-resurface": {
     "t7.excerpts.addTo": "Add to {name}",
     "t7.excerpts.author": "Author",
+    "t7.excerpts.badRange": "That selection is not inside the source text.",
     "t7.excerpts.collectionName": "Collection name",
     "t7.excerpts.collections": "Collections",
     "t7.excerpts.comment": "Comment",

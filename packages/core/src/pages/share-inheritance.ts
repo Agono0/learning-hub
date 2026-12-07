@@ -34,6 +34,22 @@ export function canManageInheritance(input: { level: ShareLevel | null }): boole
   return input.level === 'full'
 }
 
+/**
+ * The caller's level on one page, derived rather than claimed: the owner holds full access, and
+ * anyone else holds the level of their own direct grant, or nothing when they have none. A route
+ * that passes a literal to `canManageInheritance` cannot be refused, so the level has to come from
+ * the rows the page actually has.
+ */
+export function levelOnPage(input: {
+  isOwner: boolean
+  actorId: string
+  grants: readonly { principalId: string; level: ShareLevel }[]
+}): ShareLevel | null {
+  if (input.isOwner) return 'full'
+  const own = input.grants.find((grant) => grant.principalId === input.actorId)
+  return own?.level ?? null
+}
+
 export type BreakResult =
   | { ok: true; rows: ShareRow[]; audit: InheritanceAudit }
   | { ok: false; key: 'share.inheritance.forbidden' | 'share.inheritance.already-broken' }

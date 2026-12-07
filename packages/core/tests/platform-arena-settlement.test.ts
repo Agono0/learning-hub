@@ -9,7 +9,6 @@ import {
   isIdenticalReplay,
   recomputeReward,
   refusalFor,
-  refusalStatus,
   trustsClientReward,
 } from '../src/platform-arena-settlement'
 
@@ -25,10 +24,6 @@ describe('the shipped handler uses these statuses', () => {
     expect(arena).toContain('ApiError(404')
     expect(arena).toContain('400')
     expect(arena).toContain('409')
-    expect(refusalStatus('not-in-queue')).toBe(400)
-    expect(refusalStatus('not-found')).toBe(404)
-    expect(refusalStatus('in-progress')).toBe(409)
-    expect(refusalStatus('altered-log')).toBe(409)
   })
 })
 

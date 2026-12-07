@@ -15,6 +15,7 @@ import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { csvDataRows, importInputs } from '@/server/admin-console'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -31,6 +32,8 @@ export const POST = withRoute(async (req: Request) => {
     workspaceId: body.workspaceId,
   })
   requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // An import seats people: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   // The repositories act as the member row, so an actor with no live seat has nothing to act as.
   const memberId = memberIdForActor(body.workspaceId, principal.actorId)
   if (!memberId)

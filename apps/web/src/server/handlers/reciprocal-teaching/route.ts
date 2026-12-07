@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/reciprocal-teaching'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const ReciprocalActionSchema = z.object({
   action: z
@@ -38,7 +39,7 @@ const ReciprocalActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     passages: CANONICAL_TEXT_PASSAGES,
@@ -46,10 +47,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ReciprocalActionSchema)
-  const passage =
-    CANONICAL_TEXT_PASSAGES.find((p) => p.id === body.passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+  const passage = canonicalOr404(CANONICAL_TEXT_PASSAGES, body.passageId, 'text passage')
 
   if (body.action === 'generate_peer_turn') {
     const peerTurn = generatePeerDialogicTurn(passage, body.turns, body.preferredRole)

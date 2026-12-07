@@ -11,9 +11,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l5-owner-auth": {
     "l5auth.done": "Paired. Opening the app.",
+    "l5auth.error.owner": "This install already has an owner. Use a device pairing code.",
     "l5auth.field.device": "Name for this browser",
     "l5auth.field.devicePlaceholder": "For example, Laptop",
     "l5auth.field.label": "Pairing code",
+    "l5auth.help.codeLength": "A pairing code is at least {min} characters long.",
     "l5auth.help.first": "No code yet? On the machine that runs the app, run \"learning-hub auth init --adopt-actor local\" to keep your existing data, or \"learning-hub auth init\" to start empty. Then paste the code here.",
     "l5auth.help.more": "Already paired elsewhere? Run \"learning-hub auth pair-device\" or ask for a code in Settings.",
     "l5auth.reassure": "Your data is safe. Nothing was deleted or changed. You only need to prove this browser is yours, once.",

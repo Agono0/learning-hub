@@ -49,6 +49,7 @@ export const MEMBERS = [
   'check:gate-map',
   'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -58,6 +59,13 @@ export const MEMBERS = [
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // The same rule one package down: an app file may not import the core barrel by name, because
+  // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
+  'check:core-barrel-imports',
+  // A close is only as good as the commit it names: this gate reads the comment an issue close
+  // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
+  // its test and nothing calling either (#2370's class).
+  'check:close-proof',
   // A component rendered from two places is how a settings panel ends up on screen twice
   // with two copies of its state; the multi-mount set is baselined and only a new one fails.
   'check:mounts',
@@ -71,6 +79,28 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
+  // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
+  // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
+  // with --strict, which is the only mode that fails.
+  'check:i18n-namespaces',
+  // The other half of the same question. The two steps above read the keys a call NAMES; this one
+  // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
+  // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
+  // dotted key in English as well as Arabic. It is a ratchet: the ceiling is today's population and
+  // only a rise fails, because a gate that refused the whole class would be red on main and ignored.
+  'check:i18n-dynamic-keys',
+  // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
+  // a call.
+  'check:i18n-dynamic-keys:test',
+  // The key sweep's own cases: a catalog written inline in a translator call defines its keys for
+  // the file that declares it, a one-line catalog counts, an object literal outside the call does
+  // not, and a key one test declares does not cover a sibling test that asks for it.
+  'check:i18n-keys-used:test',
+  // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
+  // union of literals or an array of ids the file states, with every member a key, and never through
+  // a prefix.
+  'check:i18n-key-domain:test',
   // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
   // language, so English in an aria-label on an Arabic screen is the same defect as an English
   // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
@@ -86,6 +116,12 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // The family half of the subset question. gen-surface-catalogs reads a template written inside a
+  // t() call; a template built into a variable names the same family and reaches nothing, so the
+  // surface ships without it and paints the fallback. That is how the notification center showed
+  // English channel names on an Arabic screen while every other gate stayed green.
+  'check:i18n-key-families',
+  'check:i18n-key-families:test',
   // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
   // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
   // differs), but no script named that mode, so the only thing that ran the generator was a human
@@ -131,11 +167,6 @@ export const MEMBERS = [
   // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
   'check:plan-shape',
   'check:callers',
-  'check:spec',
-  // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
-  // registry key lands and nothing noticed when it did: #4316 landed a manifest generated before
-  // #4301 added two dashboard keys, and the file was wrong at the commit that landed it.
-  'check:spec-13-manifest',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
@@ -151,28 +182,39 @@ export const MEMBERS = [
   'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
-  // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
-  // prints that it skipped. It fails on a collision that could land; a draft-only collision is
-  // printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
+  // COULD-NOT-RUN row, not a clean pass. It fails on a collision that could land; a draft-only
+  // collision is printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
   'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
   'check:jsx-scope',
   'check:motion-numbers',
   'check:render-manifest',
+  // A lane that vendors a component writes docs/motion/vendored/<lane>.json; this fails on the same
+  // component in two fragments, the same path in two fragments, or a row whose hash is not the file.
+  'check:vendored',
+  'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
   'check:source-literals',
+  'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
+  // with no membership in either list, so a build never ran the case and the guard in
+  // run-checks.test.mjs was red on main for it. It passes: one case, exit 0.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
@@ -221,6 +263,13 @@ export const MEMBERS = [
   'check:wiring',
   'check:client-graph:test',
   'check:merge-reverts:test',
+  // The generated key-route table (scripts/gen-key-route-policy.mjs) already says which route methods
+  // answer an API key on identity alone, and its test keeps the table current - but nothing failed
+  // when the number in that bucket grew, because a description is not a bound. This step counts the
+  // mutating methods in the bucket and fails when the count rises above the baseline; its own test
+  // plants an identity-only POST and proves the gate names it rather than passing.
+  'check:key-routes',
+  'check:key-routes:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -236,7 +285,7 @@ export const NOT_IN_RUNNER = {
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
-    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -247,6 +296,8 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
+  'check:tooling:sharded':
+    'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }

@@ -11,7 +11,7 @@ import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export type EnrolmentAvailability =
   | { kind: 'enrolled' }
@@ -92,7 +92,7 @@ export function CourseList({ courses, t }: { courses: LearnerCourseRow[]; t: Tra
       {courses.map((course) => (
         <li
           key={course.courseId}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
         >
           <span className="text-sm font-medium">{course.title}</span>
           <span className="text-xs text-faint">
@@ -213,7 +213,7 @@ export function CourseEnrolmentPanel({
                   <input
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
               ) : null}

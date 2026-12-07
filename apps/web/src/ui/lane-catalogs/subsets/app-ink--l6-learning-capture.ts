@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l6-learning-capture": {
     "l6.ink.clear": "Clear page",
+    "l6.ink.cleared": "Page cleared",
     "l6.ink.download": "Download SVG",
     "l6.ink.pageLoadError": "Your saved page could not be loaded. Nothing was changed.",
     "l6.ink.pageSaveError": "Could not save your last changes. They stay on screen and saving will retry.",

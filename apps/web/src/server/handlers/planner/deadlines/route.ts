@@ -43,7 +43,7 @@ const bodySchema = z.object({
 
 /** POST /api/planner/deadlines */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (!isValidZone(body.zone))
     throw new ApiError(400, 'zone must be an IANA zone, such as Africa/Cairo')

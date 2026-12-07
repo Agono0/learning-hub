@@ -116,3 +116,38 @@ it('answers 404 for an anchor the note does not hold', async () => {
   )
   expect(res.status).toBe(404)
 })
+
+it('gives no href for a heading past the anchor cap, and one for a heading under it', async () => {
+  // 201 headings against a cap of 200: the last one is refused an anchor id, so a link built from it
+  // would be well formed and point at nothing (#5066).
+  const markdown = Array.from({ length: 201 }, (_, i) => `# Heading ${i + 1}`).join('\n\n')
+  const created = await H.pages.POST(
+    req(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Over the cap', markdown }),
+  )
+  const overId = (await created.json()).page.id
+  const plan = await (
+    await H.anchors.GET(req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`), ctx(overId))
+  ).json()
+  expect(plan.limit).toBe(200)
+  expect(plan.refused.length).toBe(1)
+
+  const refused = await H.anchors.POST(
+    req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`, 'POST', {
+      action: 'href',
+      blockId: plan.refused[0],
+    }),
+    ctx(overId),
+  )
+  expect(refused.status).toBe(404)
+  expect(await refused.json()).toEqual({ href: null })
+
+  const assigned = await H.anchors.POST(
+    req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`, 'POST', {
+      action: 'href',
+      blockId: plan.anchors[0].blockId,
+    }),
+    ctx(overId),
+  )
+  expect(assigned.status).toBe(200)
+  expect((await assigned.json()).href).toBe(plan.anchors[0].href)
+})

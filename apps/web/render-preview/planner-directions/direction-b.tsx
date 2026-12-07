@@ -151,7 +151,7 @@ export function DirectionB() {
                 </span>
                 <Link
                   href={`/focus?block=${block.id}`}
-                  className="ms-auto shrink-0 rounded p-1 text-indigo-600 dark:text-indigo-300"
+                  className="ms-auto shrink-0 rounded p-1 text-indigo-600 dark:text-indigo-300 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                   aria-label={`Start ${block.label}`}
                 >
                   <Play className="h-3.5 w-3.5" />
@@ -212,7 +212,7 @@ export function DirectionB() {
             type="button"
             onClick={() => setTab(name)}
             aria-selected={tab === name}
-            className="relative px-3 py-2 text-sm capitalize text-secondary"
+            className="relative px-3 py-2 text-sm capitalize text-secondary h-6 [@media(pointer:coarse)]:min-h-11"
           >
             {tab === name ? (
               <motion.span

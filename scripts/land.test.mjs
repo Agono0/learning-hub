@@ -5,14 +5,23 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
+  assertBaseIsCurrent,
   assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
+  assertNotDraft,
+  assertHeadIsFetched,
   assertSameTree,
+  assertTreeChanges,
   composeSquashMessage,
   OWNER_EMAIL,
   OWNER_NAME,
+  staleBaseCollisions,
   stripCoAuthors,
 } from './land.mjs'
 
@@ -138,4 +147,156 @@ test('an author or committer address that is not the owner stops the landing', (
   assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
   const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
   assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
+})
+
+test('a draft is refused, because a draft is the author saying not yet', () => {
+  assert.throws(
+    () => assertNotDraft({ number: 4773, draft: true }),
+    /pull request #4773 is a draft/,
+  )
+})
+
+test('a ready pull request is not refused', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: false }))
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773 }))
+})
+
+test('a draft lands only when --allow-draft says so', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: true }, { allowDraft: true }))
+})
+
+test('a tree identical to main is refused: the commit would describe a change it does not contain', () => {
+  assert.doesNotThrow(() => assertTreeChanges('aaa111', 'bbb222', 1))
+  assert.throws(() => assertTreeChanges('aaa111', 'aaa111', 4724), /nothing to land/)
+})
+
+test('land() checks the tree before it writes the commit', () => {
+  const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const guard = source.indexOf('assertTreeChanges(tree, git(')
+  const commit = source.indexOf("'commit-tree'")
+  assert.ok(guard > -1, 'land() does not call assertTreeChanges')
+  assert.ok(commit > -1, 'land() has no commit-tree call')
+  assert.ok(guard < commit, 'the tree check runs after the commit is written')
+})
+
+test('a fetched head that is not the pull request head is refused', () => {
+  assert.throws(
+    () => assertHeadIsFetched('a'.repeat(40), 'b'.repeat(40)),
+    /the pull request head moved while landing/,
+  )
+})
+
+test('the same head passes, and so does a pull request with no head reported', () => {
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), 'a'.repeat(40)))
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), undefined))
+})
+
+/** A throwaway repository with a `main` and whatever branches a test builds on it. */
+function tempRepo() {
+  const dir = mkdtempSync(join(tmpdir(), 'land-guard-'))
+  const run = (args) =>
+    execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  const commit = (message) => {
+    execFileSync('git', ['add', '-A'], { cwd: dir })
+    execFileSync(
+      'git',
+      ['-c', 'user.name=Owner', '-c', 'user.email=owner@example.com', 'commit', '-q', '-m', message],
+      { cwd: dir },
+    )
+  }
+  run(['init', '-q', '-b', 'main'])
+  return { dir, run, commit }
+}
+
+test('a file main moved after the branch was cut is a collision, with three line counts', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\nfour\n')
+    commit('the branch adds a line')
+    run(['checkout', '-q', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\nanother lane adds one\n')
+    commit('another lane lands on the same file')
+
+    const found = staleBaseCollisions({ repo: dir, mainSha: 'main', headSha: 'feature' })
+    assert.equal(found.files.length, 1)
+    assert.equal(found.collisions.length, 1)
+    assert.equal(found.collisions[0].file, 'panel.ts')
+    assert.deepEqual(found.collisions[0].lines, { base: 3, head: 4, main: 4 })
+    assert.match(found.collisions[0].commits.join(' '), /another lane lands on the same file/)
+
+    assert.throws(
+      () => assertBaseIsCurrent({ repo: dir, mainSha: 'main', headSha: 'feature' }),
+      /1 of 1 file\(s\) in this branch moved on main since it was cut/,
+    )
+    assert.throws(
+      () => assertBaseIsCurrent({ repo: dir, mainSha: 'main', headSha: 'feature' }),
+      /panel\.ts  base 3  branch 4  main 4/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a branch whose files main did not touch is not refused', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'a.ts'), 'a\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'new.ts'), 'new\n')
+    commit('the branch adds a file of its own')
+    run(['checkout', '-q', 'main'])
+    writeFileSync(join(dir, 'other.ts'), 'other\n')
+    commit('main moves elsewhere')
+
+    const found = staleBaseCollisions({ repo: dir, mainSha: 'main', headSha: 'feature' })
+    assert.equal(found.collisions.length, 0)
+    assert.doesNotThrow(() => assertBaseIsCurrent({ repo: dir, mainSha: 'main', headSha: 'feature' }))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a reconciled branch lands, and the override prints what it overrides and the lane reason', () => {
+  const { dir, run, commit } = tempRepo()
+  try {
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\n')
+    commit('base')
+    run(['checkout', '-q', '-b', 'feature'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\nfour\n')
+    commit('the branch adds a line')
+    run(['checkout', '-q', 'main'])
+    writeFileSync(join(dir, 'panel.ts'), 'one\ntwo\nthree\nanother lane adds one\n')
+    commit('another lane lands on the same file')
+
+    const printed = []
+    assert.doesNotThrow(() =>
+      assertBaseIsCurrent({
+        repo: dir,
+        mainSha: 'main',
+        headSha: 'feature',
+        reconciled: 'merged main into the branch by hand, kept both sides of panel.ts',
+        log: (line) => printed.push(line),
+      }),
+    )
+    const output = printed.join('\n')
+    assert.match(output, /OVERRIDING the stale-base guard/)
+    assert.match(output, /merged main into the branch by hand/)
+    assert.match(output, /panel\.ts  base 3  branch 4  main 4/)
+    assert.match(output, /another lane lands on the same file/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('land() asks the stale-base guard before it pushes', () => {
+  const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const guard = source.indexOf('assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })')
+  const push = source.indexOf("'push', '--quiet'")
+  assert.ok(guard > -1, 'land() does not call assertBaseIsCurrent')
+  assert.ok(push > -1, 'land() has no push call')
+  assert.ok(guard < push, 'the stale-base guard runs after the push')
 })

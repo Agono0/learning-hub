@@ -5,6 +5,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as l3 } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 /** The name the workspace is renamed to. */
@@ -30,9 +31,20 @@ afterEach(cleanup)
 
 describe('renaming a workspace', () => {
   it('opens a field with the current name and sends the typed one', async () => {
-    const prompt = vi.spyOn(window, 'prompt')
+    // jsdom has no `prompt`, so `vi.spyOn(window, 'prompt')` threw before it could assert
+    // anything. A stub gives the same check a real target: if the component went back to a
+    // native prompt, this mock would be the thing that caught it.
+    const prompt = vi.fn()
+    vi.stubGlobal('prompt', prompt)
     send.mockResolvedValue({ workspace: { name: RENAMED_NAME, slug: 'alpha' } })
-    render(<WorkspaceAdminConsole />)
+    // A child of the console reads the query client, so the tree needs a provider the way the
+    // page gives it one.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <WorkspaceAdminConsole />
+      </QueryClientProvider>,
+    )
     fireEvent.click(await screen.findByTestId('admin-rename-open'))
     const form = screen.getByTestId('admin-rename')
     const field = form.querySelector('input') as HTMLInputElement
@@ -45,6 +57,6 @@ describe('renaming a workspace', () => {
       name: RENAMED_NAME,
     })
     await waitFor(() => expect(screen.queryByTestId('admin-rename')).toBeNull())
-    prompt.mockRestore()
+    vi.unstubAllGlobals()
   })
 })

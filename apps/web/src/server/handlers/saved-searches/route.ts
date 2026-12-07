@@ -27,7 +27,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // Additive: each search carries its tag chips so a saved filter whose tag was
   // deleted shows a warning chip instead of looking healthy (PGS-041 rule 6).
   const registry = liveTagRegistry()
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   const result = savedSearchesRepo.addSavedSearch(body)
   if (!result.ok) {

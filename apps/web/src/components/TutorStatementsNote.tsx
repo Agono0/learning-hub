@@ -5,12 +5,13 @@
  * are self-declared, the app checks no qualification, takes no payment and claims no safety. It sits
  * above the tutor list so it comes before the request action. Logical CSS and dir mirror it in Arabic.
  */
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9c-tutor-counter'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 export const STATEMENT_KEYS = [
   'l9.statement.selfDeclared',
@@ -37,11 +38,29 @@ export interface PauseView {
   count?: number
 }
 
-export function TutorStatements({ locale, pause }: { locale: string; pause?: PauseView | null }) {
+export function TutorStatements({
+  locale,
+  pause,
+  pauseError,
+  onRetryPause,
+}: {
+  locale: string
+  pause?: PauseView | null
+  /** The pause read failed. That is not the same as "not paused", and the panel says so. */
+  pauseError?: unknown
+  onRetryPause?: () => void
+}) {
   const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-2 rounded-3xl" dir={t.dir} data-testid="tutor-statements">
       <h2 className="text-base font-semibold">{t.t('l9.statement.title')}</h2>
+      {pauseError ? (
+        <LocalizedLoadFailure
+          error={pauseError}
+          what={t.t('l9.statement.title')}
+          onRetry={onRetryPause}
+        />
+      ) : null}
       {pause?.paused && pause.until ? (
         <p role="status" className="text-sm" data-testid="request-pause">
           {t.t('l9.statement.paused', { window: 90, pause: 14,
@@ -58,10 +77,26 @@ export function TutorStatements({ locale, pause }: { locale: string; pause?: Pau
 export function TutorStatementsNote({ locale }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const [pause, setPause] = useState<PauseView | null>(null)
-  useEffect(() => {
-    apiGet<{ pause: PauseView }>('/api/social/tutor-attendance?pause=1')
-      .then((r) => setPause(r.pause))
-      .catch(() => setPause(null))
+  const [pauseError, setPauseError] = useState<unknown>(null)
+  const loadPause = useCallback(async () => {
+    try {
+      const r = await apiGet<{ pause: PauseView }>('/api/social/tutor-attendance?pause=1')
+      setPause(r.pause)
+      setPauseError(null)
+    } catch (err) {
+      // A failed read used to arrive as null, and null reads as "not paused". It stays a failure.
+      setPauseError(err)
+    }
   }, [])
-  return <TutorStatements locale={locale ?? stored ?? 'en'} pause={pause} />
+  useEffect(() => {
+    void loadPause()
+  }, [loadPause])
+  return (
+    <TutorStatements
+      locale={locale ?? stored ?? 'en'}
+      pause={pause}
+      pauseError={pauseError}
+      onRetryPause={() => void loadPause()}
+    />
+  )
 }

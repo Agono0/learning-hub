@@ -214,7 +214,7 @@ function hydrateSession(snapshot: ScaffoldingSessionState): WorkedExampleSession
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     problems: CALIBRATED_SCAFFOLDING_PROBLEMS,
@@ -222,7 +222,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postScaffoldingBodySchema)
 
   if (body.action === 'newSession') {

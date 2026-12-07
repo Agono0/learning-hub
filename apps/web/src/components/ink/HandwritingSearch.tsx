@@ -104,7 +104,7 @@ export function HandwritingSearch({
   return (
     <Panel title={t('l6.ink.handwriting.title')} description={t('l6.ink.handwriting.subtitle')}>
       <Callout tone="info">{t('l6.ink.handwriting.noRecogniser')}</Callout>
-      <label className="flex min-h-11 items-center gap-2 text-sm text-secondary">
+      <label className="flex min-h-11 items-center gap-2 text-sm text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={page?.optedIn ?? false}

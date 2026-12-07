@@ -24,11 +24,21 @@
  * accepted, and `headers` carries only the few headers a rule reads. Attachment bytes are never
  * posted: the receiver stores the body and the attachment names, and the provider keeps the files.
  *
- * Two headers authenticate every call: `x-capture-mail-token` is the address's own token (the local
- * part), and `x-capture-mail-secret` is the provider shared secret. Both are compared in constant
- * time; a call missing either, or carrying a wrong one, is refused with the same code and no
- * detail. The address token is issued per address by the settings panel, so a caller that does not
- * hold the token for the address it claims cannot deliver to it.
+ * What authenticates a call: the provider shared secret (`x-capture-mail-secret`), compared in
+ * constant time. That is the one credential. The other header (`x-capture-mail-token`) is compared
+ * with the local part of the recipient the caller names in the body, so it is derived from the
+ * request and proves nothing beyond it: it only refuses a call whose header and recipient disagree.
+ * A call missing either header, or carrying a wrong one, is refused with the same code and no
+ * detail.
+ *
+ * What bounds the address: its local part is 24 characters from a 33-character alphabet, about 121
+ * bits from a CSPRNG, and never derived from a name or counter (`newAddress` in
+ * `packages/core/src/capture/addresses.ts`; generator 2d6e3ac6b, table 035ed1396, writer
+ * 232daf7c0). So holding the secret does not let a caller guess an address. It does not stop a
+ * correspondent, who already holds the address, from naming it: the format resists enumeration, not
+ * disclosure. Migration 756 fails loudly on any stored address that is not in that format, so a row
+ * written some other way (a hand insert, an import) is found; it covers what exists when it runs,
+ * not rows added later by a path other than `newAddress`.
  *
  * ## The flag
  *
@@ -205,7 +215,8 @@ export const POST = withRoute(async (req: Request) => {
     return refuse(400, 'bad_request')
   }
 
-  // The token has to be the one issued for the address the provider says it delivered to.
+  // Consistency only: the header value is the recipient's local part, so this does not authenticate.
+  // The shared secret above is the credential.
   if (!constantTimeEqual(token, localPartOf(body.to))) return refuse(401, 'refused')
 
   if (sourceRate.check(hashPathToken(body.from), now) === 'refuse') {

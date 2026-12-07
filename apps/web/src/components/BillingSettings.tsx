@@ -20,6 +20,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { sellerBlock } from '@learning-hub/core/billing/seller-identity'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,7 +86,7 @@ export function BillingSettings() {
   const [sellerBusy, setSellerBusy] = useState(false)
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   const load = useCallback(async () => {

@@ -158,15 +158,15 @@ export function TermsGlossary() {
   }, [load])
 
   const documents = useMemo(
-    () => Object.entries(data?.counts.byDocument ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
+    () => Object.entries(data?.counts?.byDocument ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
     [data],
   )
   const courses = useMemo(
-    () => Object.entries(data?.counts.byCourse ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
+    () => Object.entries(data?.counts?.byCourse ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
     [data],
   )
   const tags = useMemo(
-    () => Object.entries(data?.counts.byTag ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
+    () => Object.entries(data?.counts?.byTag ?? {}).sort((a, b) => a[0].localeCompare(b[0])),
     [data],
   )
 

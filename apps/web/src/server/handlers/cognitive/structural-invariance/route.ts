@@ -84,13 +84,13 @@ function buildPlan(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, planQuerySchema)
   return Response.json({ ok: true, plan: buildPlan(q.mode, q) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, planBodySchema)
   const plan = buildPlan(body.mode, body)
 

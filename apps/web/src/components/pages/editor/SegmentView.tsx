@@ -215,6 +215,13 @@ export interface SegmentViewProps {
   activate: () => void
   /** Replace this segment's raw text (used by the task checkbox). */
   setText: (next: string) => void
+  /**
+   * Let the task checkbox toggle even though this segment is drawn rather than edited. A block
+   * nested in a column or a tab is drawn inactive, but its checkbox still writes through the
+   * parent's body; every other control in it stays off. Callers pass this only when the page is
+   * editable and `setText` really writes somewhere.
+   */
+  taskCheckboxEditable?: boolean
   /** How many toggles with the same title come earlier on the page (per-user view key). */
   toggleOrdinal?: number
 }
@@ -283,12 +290,12 @@ export function SegmentView(p: SegmentViewProps) {
           style={{ paddingInlineStart: `${indent * 0.5}rem` }}
         >
           {s.kind === 'task' ? (
-            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="mt-1"
                 checked={checked}
-                disabled={p.readOnly}
+                disabled={p.readOnly && !p.taskCheckboxEditable}
                 aria-label={p.taskLabel}
                 onClick={(e) => e.stopPropagation()}
                 onChange={() => p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))}

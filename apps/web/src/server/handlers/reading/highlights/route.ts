@@ -45,7 +45,7 @@ import {
   triageHighlight,
   updateHighlightLink,
 } from '@learning-hub/db/repos/reading'
-import { extractHighlightCandidates } from '@learning-hub/core/reading'
+import { extractHighlightCandidates, SNOOZE_DAYS } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -213,7 +213,11 @@ export const PATCH = withRoute(async (req: Request) => {
       return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
     if (next === 'bad-days') {
       return Response.json(
-        { error: 'snoozeDays must be 7, 30 or 90', code: 'invalid_snooze' },
+        {
+          error: `snoozeDays must be ${SNOOZE_DAYS.join(', ')}`,
+          detail: { params: { days: SNOOZE_DAYS.join(', ') } },
+          code: 'invalid_snooze',
+        },
         { status: 400 },
       )
     }

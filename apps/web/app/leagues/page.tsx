@@ -22,6 +22,10 @@ import {
 } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
+import './leagues-lane-catalogs'
+import { parseWholeCount, performAction, pointsAwarded } from '@/lib/league-actions'
 import { RemoteLeaguesPanel } from '@/components/RemoteLeaguesPanel'
 
 // ── Types mirroring the /api/leagues payloads ────────────────────────────────
@@ -210,6 +214,7 @@ const TIER_TONE: Record<string, 'neutral' | 'accent' | 'success' | 'warning' | '
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function LeaguesPage() {
+  const { t } = useAppTranslator()
   const [tab, setTab] = useState('overview')
   const [leagues, setLeagues] = useState<LeagueRow[]>([])
   const [selected, setSelected] = useState<string | null>(null)
@@ -223,10 +228,16 @@ export default function LeaguesPage() {
     return res.leagues
   }, [])
 
+  // The league the person has open now. A detail answer for any other league is dropped, so a slow
+  // reply for league A cannot land under league B.
+  const selectedRef = useRef<string | null>(null)
+  selectedRef.current = selected
+
   const refreshDetail = useCallback(async (slug: string) => {
     const res = await apiGet<{ ok: boolean } & Detail>(
       `/api/leagues?view=detail&slug=${encodeURIComponent(slug)}`,
     )
+    if (selectedRef.current !== slug) return
     setDetail(res)
   }, [])
 
@@ -241,22 +252,46 @@ export default function LeaguesPage() {
   }, [refreshList])
 
   useEffect(() => {
+    // The previous league's table is not shown while the next one loads.
+    setDetail(null)
     if (selected) {
       refreshDetail(selected).catch((err) => setError('failed to load league'))
     }
   }, [selected, refreshDetail])
 
-  async function act(body: Record<string, unknown>, okMessage: string) {
+  /**
+   * Resolves true only when the write landed. Callers clear a field or close a duel on true and
+   * keep what the person typed on false. A refresh that fails after a landed write is reported
+   * as a refresh problem, never as a failed action.
+   */
+  async function act(
+    body: Record<string, unknown>,
+    okMessage: string,
+    check?: (response: unknown) => string | null,
+  ): Promise<boolean> {
     setError(null)
     setNotice(null)
-    try {
-      await apiSend('/api/leagues', 'POST', body)
-      setNotice(okMessage)
-      await refreshList()
-      if (selected) await refreshDetail(selected)
-    } catch (err) {
-      setError('action failed')
+    const result = await performAction<unknown>({
+      write: () => apiSend('/api/leagues', 'POST', body),
+      refresh: async () => {
+        await refreshList()
+        if (selected) await refreshDetail(selected)
+      },
+      check,
+    })
+    if (result.refusal !== null) {
+      setError(result.refusal)
+      return false
     }
+    if (!result.written) {
+      setError(writeFailureText(result.error, 'failure.what.change'))
+      return false
+    }
+    setNotice(okMessage)
+    if (result.refreshFailed) {
+      setError(t('leagues.refresh.failed'))
+    }
+    return true
   }
 
   return (
@@ -323,7 +358,11 @@ type DeckOption = {
   total: number
 }
 
-type ActFn = (body: Record<string, unknown>, okMessage: string) => Promise<void>
+type ActFn = (
+  body: Record<string, unknown>,
+  okMessage: string,
+  check?: (response: unknown) => string | null,
+) => Promise<boolean>
 
 function DigestPanel({ slug }: { slug: string }) {
   const [digest, setDigest] = useState<LeagueDigest | null>(null)
@@ -692,7 +731,9 @@ function StandingsTab({
   onSelect: (slug: string) => void
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [handle, setHandle] = useState('')
+  const [pointsError, setPointsError] = useState<string | null>(null)
   const [reviews, setReviews] = useState('')
   const [focusMinutes, setFocusMinutes] = useState('')
   const [profileHandle, setProfileHandle] = useState<string | null>(null)
@@ -800,17 +841,48 @@ function StandingsTab({
                 className="space-y-3"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  const body: Record<string, unknown> = {
-                    action: 'points',
-                    slug: selected,
-                    handle: handle.trim(),
+                  const reviewCount = parseWholeCount(reviews)
+                  const focusCount = parseWholeCount(focusMinutes)
+                  if (!reviewCount.ok || !focusCount.ok) {
+                    setPointsError(t('leagues.points.wholeNumbers'))
+                    return
                   }
-                  if (reviews.trim()) body.reviews = Number(reviews)
-                  if (focusMinutes.trim()) body.focusMinutes = Number(focusMinutes)
-                  void act(body, `Points logged for ${handle.trim()}.`).then(() => {
+                  if (reviewCount.value === null && focusCount.value === null) {
+                    setPointsError(t('leagues.points.amountMissing'))
+                    return
+                  }
+                  setPointsError(null)
+                  const who = handle.trim()
+                  const notCredited = (response: unknown) =>
+                    pointsAwarded(response)
+                      ? null
+                      : t('leagues.points.notCredited', { handle: who })
+                  // The route reads one amount per request, so two amounts are two requests, and the
+                  // fields clear only after both landed.
+                  const sends: Record<string, unknown>[] = []
+                  if (reviewCount.value !== null) {
+                    sends.push({
+                      action: 'points',
+                      slug: selected,
+                      handle: who,
+                      reviews: reviewCount.value,
+                    })
+                  }
+                  if (focusCount.value !== null) {
+                    sends.push({
+                      action: 'points',
+                      slug: selected,
+                      handle: who,
+                      focusMinutes: focusCount.value,
+                    })
+                  }
+                  void (async () => {
+                    for (const send of sends) {
+                      if (!(await act(send, `Points logged for ${who}.`, notCredited))) return
+                    }
                     setReviews('')
                     setFocusMinutes('')
-                  })
+                  })()
                 }}
               >
                 <TextField
@@ -831,6 +903,11 @@ function StandingsTab({
                   onChange={(e) => setFocusMinutes(e.target.value)}
                   data-testid="points-focus"
                 />
+                {pointsError && (
+                  <p className="text-xs text-danger-text" role="alert" data-testid="points-error">
+                    {pointsError}
+                  </p>
+                )}
                 <Button
                   type="submit"
                   data-testid="points-submit"
@@ -1329,7 +1406,7 @@ function DuelsTab({
   const [answersText, setAnswersText] = useState('')
   const [playSlug, setPlaySlug] = useState<string | null>(null)
 
-  const openDuels = useMemo(() => detail?.duels.filter((d) => d.status === 'open') ?? [], [detail])
+  const openDuels = useMemo(() => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [], [detail])
   const [stats, setStats] = useState<DuelPlayerStats[]>([])
   useEffect(() => {
     if (!selected) return
@@ -1404,7 +1481,7 @@ function DuelsTab({
           </EmptyState>
         ) : (
           <ul className="space-y-2" data-testid="duel-list">
-            {detail?.duels.map((d) => (
+            {(detail?.duels ?? []).map((d) => (
               <li
                 key={d.slug}
                 className="flex items-center justify-between rounded-lg border border-neutral-200 p-2 text-sm dark:border-neutral-700"
@@ -1427,7 +1504,7 @@ function DuelsTab({
                       variant="secondary"
                       data-testid={`duel-rematch-${d.slug}`}
                       onClick={() => {
-                        const taken = new Set(detail?.duels.map((x) => x.slug) ?? [])
+                        const taken = new Set((detail?.duels ?? []).map((x) => x.slug))
                         let n = 2
                         while (taken.has(`${d.slug}-r${n}`)) n += 1
                         void act(
@@ -1481,7 +1558,8 @@ function DuelsTab({
                     }
                   })
               }
-              void act(body, `Duel ${slug} created.`).then(() => {
+              void act(body, `Duel ${slug} created.`).then((ok) => {
+                if (!ok) return
                 setDuelSlug('')
                 setPromptsText('')
               })
@@ -1752,7 +1830,16 @@ function GuidedDuelPlayer({
       void act(
         { action: 'duel-answer', slug: duelSlug, side, answers: next },
         `Answers submitted for ${duelSlug}.`,
-      ).then(onClose)
+      ).then((ok) => {
+        if (ok) {
+          onClose()
+          return
+        }
+        // Nothing was stored: keep the duel open, give the last question back and let the person
+        // press submit again without a duplicate of that answer.
+        setAnswers(answers)
+        setSubmitting(false)
+      })
     } else {
       setIndex(index + 1)
     }
@@ -1866,7 +1953,7 @@ function TournamentsTab({
           </EmptyState>
         ) : (
           <ul className="space-y-3" data-testid="tournament-list">
-            {detail?.tournaments.map((t) => (
+            {(detail?.tournaments ?? []).map((t) => (
               <li
                 key={t.slug}
                 className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700"

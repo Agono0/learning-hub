@@ -19,13 +19,17 @@
 export interface ScopeInfo {
   scope: string
   resource: string
-  action: 'read' | 'write'
+  action: 'read' | 'write' | 'invoke' | 'secrets' | 'deliver'
   /** Catalog key for the plain-word description (translated by the UI). */
   descriptionKey: string
   description: string
 }
 
-const mk = (resource: string, action: 'read' | 'write', description: string): ScopeInfo => ({
+const mk = (
+  resource: string,
+  action: 'read' | 'write' | 'invoke' | 'secrets' | 'deliver',
+  description: string,
+): ScopeInfo => ({
   scope: `${resource}:${action}`,
   resource,
   action,
@@ -49,6 +53,17 @@ export const SCOPE_CATALOG: readonly ScopeInfo[] = [
   mk('usage', 'read', 'Read plan usage and limits'),
   mk('exam', 'read', 'Read exam profiles, sittings and results'),
   mk('exam', 'write', 'Start, answer and submit exam sittings'),
+  mk('webhooks', 'read', 'Read webhook endpoints, events and deliveries'),
+  mk('webhooks', 'write', 'Create and update webhook endpoints'),
+  mk('webhooks', 'secrets', 'Rotate webhook secrets'),
+  mk('webhooks', 'deliver', 'Replay webhook deliveries and test inbound webhooks'),
+  {
+    scope: 'ai:invoke',
+    resource: 'ai',
+    action: 'invoke',
+    descriptionKey: 'api.scope.ai.invoke',
+    description: 'Run AI features and use your AI credit',
+  },
 ]
 
 /**
@@ -72,16 +87,18 @@ export const ADMIN_ONLY_SCOPES = ['billing:write'] as const
  * catalog is the one source), and the table test in
  * `packages/core/tests/publicapi-scopes.test.ts` enumerates that in both directions.
  *
- * FOUR CAPABILITIES NO SCOPE HERE GRANTS, ON PURPOSE. `study.state`, `exam.sit`, `content.delete`
- * and `audit.read` are asked by routes across the personal-learning core and the admin surface, and
- * nothing in this table stands for any of them, so a key cannot hold one however it was minted:
- * `study.state` because a grade, an undo or a schedule change is a learner's own state and a
- * standing credential must not move it while nobody is present; `exam.sit` because an attempt is
- * recorded against a person and a pass issues a certificate; `content.delete` because a delete is
- * the one content write nobody can review afterwards; `audit.read` because the log is the record of
- * what every credential did, so what reads it is a person's session. Adding a scope for one of these
- * is a product decision, not a cleanup: it widens every key minted with it, and the route gates are
- * written expecting the refusal.
+ * Unmapped capabilities, on purpose: `study.state`, `exam.sit`, `content.delete`, `journal.privacy`,
+ * `settings.workspace`, `audit.read` and `content.export` are asked by routes across the
+ * personal-learning core and the admin surface, and nothing in this table stands for any of them, so a
+ * key cannot hold one however it was minted. `journal.privacy` stays fail-closed because a key must not
+ * change who may read the owner's journal. Webhook handlers use four independent webhook capabilities
+ * instead of `settings.workspace`; endpoint DELETE remains session-only because it destroys
+ * delivery/call history. `study.state` is a learner's own state, `exam.sit` records an attempt against
+ * a person, `content.delete` is irreversible content deletion, and `audit.read` exposes the record of
+ * every credential's actions. `content.export` is refused for the reason `ADMIN_ONLY_RESOURCES` names
+ * `export` among the resources no key may hold at all, and the route that hands content out as a file
+ * asks it by name so the refusal is reachable. Adding any of these to a scope is a product decision,
+ * not cleanup.
  */
 export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
   // A capture rule reads and rewrites the owner's own captured items, which is content: the rule's
@@ -103,6 +120,11 @@ export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
   'usage:read': ['billing.view'],
   'exam:read': ['exam.read'],
   'exam:write': ['exam.sit'],
+  'ai:invoke': ['ai:invoke'],
+  'webhooks:read': ['webhooks.read'],
+  'webhooks:write': ['webhooks.write'],
+  'webhooks:secrets': ['webhooks.secrets'],
+  'webhooks:deliver': ['webhooks.deliver'],
 }
 
 export function allScopes(): string[] {
@@ -148,7 +170,10 @@ export function expandScopes(scopes: readonly string[]): Set<string> {
   const out = new Set(scopes)
   for (const s of scopes) {
     const [resource, action] = s.split(':')
-    if (action === 'write' && allScopes().includes(`${resource}:read`)) out.add(`${resource}:read`)
+    // Webhook scopes are intentionally independent: read, write, secret rotation, and outbound
+    // delivery each require their own explicit grant. Other resources keep the established rule.
+    if (resource !== 'webhooks' && action === 'write' && allScopes().includes(`${resource}:read`))
+      out.add(`${resource}:read`)
   }
   return out
 }

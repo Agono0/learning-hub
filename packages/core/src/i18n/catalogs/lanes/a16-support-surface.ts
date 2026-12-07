@@ -9,8 +9,11 @@ export const en: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'What this device may send when the app stops working. Saved here and not synced.',
 
+  'settings.privacy.analyticsMode.label': 'Usage analytics',
+  'settings.privacy.analyticsMode.description':
+    'Whether this device may send anonymous usage counts while the app is working. Off means nothing leaves this device. Saved here and not synced.',
+
   'shell.nav.settings-support': 'Help and support',
-  'support.title': 'Help and support',
   'support.intro':
     'Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.',
   'support.localOnly': 'Nothing on this page is sent anywhere. Files are saved where you choose.',
@@ -123,6 +126,23 @@ export const en: Record<string, string> = {
   'support.script.noKeyNoCode':
     'The contents cannot be recovered without the key. The reset is the only step left.',
 
+  // The support scripts module owns each checklist line; the lane owns its words, one key
+  // per line, so a support person reads the same list in their own language instead of the
+  // module's English fallback. tests/dom/support-panel.test.tsx guards the pair.
+  'support.checklist.locked.0': 'Say it is not a fault.',
+  'support.checklist.locked.1': 'Ask for the next unlock attempt.',
+  'support.checklist.wrong_key.0': 'Guide to the recovery key.',
+  'support.checklist.wrong_key.1': 'Check for a second device.',
+  'support.checklist.corrupt.0': 'Ask about a restore or an interrupted write.',
+  'support.checklist.corrupt.1': 'Offer the reset path.',
+  'support.checklist.unsupported_version.0': 'Ask the person to update the app.',
+  'support.checklist.unsupported_version.1': 'Do not reset.',
+  'support.checklist.missing_device_key.0': 'Offer an approved join.',
+  'support.checklist.missing_device_key.1': 'Offer the recovery key path.',
+  'support.checklist.quota.0': 'Say it is not an unlock fault.',
+  'support.checklist.quota.1': 'Point at the storage settings.',
+  'support.checklist.no_key_no_code.0': 'State plainly that the contents cannot be recovered.',
+  'support.checklist.no_key_no_code.1': 'Offer the reset.',
   'support.case.title': 'If you send a file',
   'support.case.intro': 'A log reaches support only as a file you attach to your own case.',
   'support.case.retention': 'The case keeps it for {days} days and then deletes it.',

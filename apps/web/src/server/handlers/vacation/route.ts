@@ -37,12 +37,12 @@ function todayFrom(req: Request, given?: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, vacation: currentVacation(), size: vacationCoverage() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, startSchema)
   const res = startVacation({ returnDate: body.returnDate, today: todayFrom(req, body.today) })
   if (!res.ok) throw new ApiError(422, res.refusal, undefined, res.refusal)
@@ -56,7 +56,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const ended = endVacation()
   if (!ended) throw new ApiError(404, 'No vacation is running', undefined, 'no_vacation')
   return Response.json({ ok: true, vacation: ended.vacation, resumed: ended.resumed })

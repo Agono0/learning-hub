@@ -3,6 +3,7 @@
  * (spec 09-collaboration). Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'collab.orphan.where': 'Where to put it back',
   'collab.presence.title': 'People on this page',
   'collab.presence.stack-label': '{count} people on this page',
   'collab.presence.only-you': 'Only you are here.',
@@ -45,7 +46,6 @@ export const en: Record<string, string> = {
   'collab.search.source.library': 'your library',
   'collab.search.result-revoked': 'You no longer have access to this page.',
   'notif.cat.collab': 'Collaboration',
-  'route.title.comments': 'Comments',
   'comments.inbox.unread':
     '{count, plural, zero {nothing unread} one {# unread} two {# unread} few {# unread} many {# unread} other {# unread}}',
   'comments.inbox.unread-one': 'Unread',
@@ -113,4 +113,18 @@ export const en: Record<string, string> = {
   'collab.notify.deck.off': 'Off',
   'collab.notify.deck.saved': 'Saved for this deck.',
   'collab.notify.deck.error': 'That change did not save.',
+  'notif.channel.collab_access_granted.description': 'You are given access to a page or workspace.',
+  'notif.channel.collab_access_granted.title': 'Access granted',
+  'notif.channel.collab_access_removed.title': 'Access removed',
+  'notif.channel.collab_assignment.description': 'A comment assigns you something to do.',
+  'notif.channel.collab_assignment.title': 'Assignments',
+  'notif.channel.collab_mention.title': 'Mentions',
+  'notif.channel.collab_reply.description': 'Someone replies in a comment thread you are part of.',
+  'notif.channel.collab_reply.title': 'Comment replies',
+  'notif.channel.collab_resolution.title': 'Thread resolutions',
+  'notif.channel.collab_review_request.description': 'Someone asks you to review a page.',
+  'notif.channel.collab_review_request.title': 'Review requests',
+  'notif.channel.collab_access_removed.description': 'Your access to a page or workspace is removed.',
+  'notif.channel.collab_mention.description': 'Someone mentions you in a comment on a page you can read.',
+  'notif.channel.collab_resolution.description': 'A comment thread you are part of is resolved or reopened.',
 }

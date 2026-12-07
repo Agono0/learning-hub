@@ -35,28 +35,36 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
   const [deckId, setDeckId] = useState<number | null>(null)
   const [noteLine, setNoteLine] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // A read that threw used to land as "no note yet", which offered to create a second note, or as
+  // an empty deck list, which left the review button dead with nothing said. It stays a failure.
+  const [loadFailed, setLoadFailed] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<NoteResponse>(`/api/reading/${sourceId}/literature-note`)
       setNote(res)
-    } catch {
+      setLoadFailed(null)
+    } catch (err) {
       setNote(null)
+      setLoadFailed(err)
     }
   }, [sourceId])
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const loadDecks = useCallback(async () => {
+    try {
+      const res = await apiGet<{ decks: DeckSummary[] }>('/api/decks')
+      setDecks(res.decks)
+      setDeckId((current) => current ?? res.decks[0]?.id ?? null)
+    } catch (err) {
+      setDecks([])
+      setLoadFailed(err)
+    }
+  }, [])
 
   useEffect(() => {
-    void apiGet<{ decks: DeckSummary[] }>('/api/decks')
-      .then((res) => {
-        setDecks(res.decks)
-        setDeckId((current) => current ?? res.decks[0]?.id ?? null)
-      })
-      .catch(() => setDecks([]))
-  }, [])
+    void load()
+    void loadDecks()
+  }, [load, loadDecks])
 
   const create = async () => {
     setBusy(true)
@@ -127,7 +135,22 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       data-testid="literature-note-bar"
     >
       <FileText aria-hidden className="size-4 text-tertiary" />
-      {note?.note ? (
+      {loadFailed ? (
+        <span className="flex flex-wrap items-center gap-2" role="alert">
+          <span className="text-sm">{t('l18.inbox.error')}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              setLoadFailed(null)
+              void load()
+              void loadDecks()
+            }}
+          >
+            {t('s4.failure.retry')}
+          </Button>
+        </span>
+      ) : note?.note ? (
         <>
           <Link href={`/notes?note=${note.note.id}`} className="text-sm hover:underline">
             {t('l18.inbox.note.open')}
@@ -157,6 +180,11 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       ) : null}
       {note?.citation?.changed ? (
         <span className="text-[11px] text-amber-600">{t('l18.inbox.note.citationChanged')}</span>
+      ) : null}
+      {loadFailed ? (
+        <span className="text-[11px] text-danger-text" role="alert">
+          {t('l18.inbox.error')}
+        </span>
       ) : null}
       {noteLine ? (
         <span className="text-[11px] text-tertiary" role="status">

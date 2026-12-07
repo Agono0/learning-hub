@@ -133,7 +133,7 @@ export type LoopbackRead =
  * verifies under the pairing token is read at all (LOK-904). The heartbeat is sent only to a
  * bridge that proved itself.
  */
-export async function readLoopback(deps: NetDeps, state: ExtensionState): Promise<LoopbackRead> {
+async function readLoopback(deps: NetDeps, state: ExtensionState): Promise<LoopbackRead> {
   if (!state.pairingToken) return { kind: 'unreachable' }
   const nonce = b64url(deps.randomBytes(16))
   if (!isValidNonce(nonce)) return { kind: 'unreachable' }
@@ -159,7 +159,7 @@ export async function readLoopback(deps: NetDeps, state: ExtensionState): Promis
 }
 
 /** Web fallback. Accepted only when a fresh-nonce HMAC proof verifies; otherwise null. */
-export async function fromVerifiedFallback(
+async function fromVerifiedFallback(
   deps: NetDeps,
   state: ExtensionState,
 ): Promise<StoredLock | null> {

@@ -1,4 +1,5 @@
 import type { Page } from '@learning-hub/core/pages/index'
+import { writeClipboardText } from '@/lib/clipboard'
 import { pageLink } from '@/lib/page-navigation'
 import { pagesRequest } from '@/lib/pages-api'
 
@@ -15,6 +16,8 @@ export interface PageTreeActionHost {
   ask: (options: { title: string; confirmLabel: string; destructive?: boolean }) => Promise<boolean>
   closeOpenPage: () => void
   setNotice: (text: string) => void
+  /** Shows a failure the way `action` shows its own: the page's error line. */
+  setError: (text: string) => void
   tr: (key: string, params?: Record<string, string | number>) => string
 }
 
@@ -40,8 +43,9 @@ export function pageTreeActions(host: PageTreeActionHost) {
     },
     onCopyLink: (id: string) =>
       void host.action(async () => {
-        await navigator.clipboard.writeText(new URL(pageLink(id), window.location.origin).href)
-        host.setNotice(tr('pagesWs.copied'))
+        const ok = await writeClipboardText(new URL(pageLink(id), window.location.origin).href)
+        if (ok) host.setNotice(tr('pagesWs.copied'))
+        else host.setError(tr('clipboard.copyFailed'))
       }),
     onTrash: async (id: string) => {
       const target = host.pages.find((p) => p.id === id)

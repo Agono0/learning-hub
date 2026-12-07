@@ -39,7 +39,8 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l6-learning-capture'
+import '@/ui/lane-catalogs/subsets/src-components--t7-ambient-resurface'
 
 const TOTAL_WORDS = 1000
 
@@ -261,7 +262,7 @@ export function ResumePanel() {
 
       <div className="space-y-2 text-sm">
         <h3 className="font-medium">{t('t7.resume.history')}</h3>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={shelf.historyOn}

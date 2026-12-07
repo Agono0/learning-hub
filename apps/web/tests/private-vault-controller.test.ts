@@ -262,6 +262,39 @@ describe('locking', () => {
     m.advance(60_000)
     expect(m.c.tick()).toBeNull()
   })
+  it('locks a shared session 30 s after the tab is hidden, not the account setting', async () => {
+    const m = make()
+    await m.c.create(PW, PW)
+    m.c.setSharedSession(true)
+    m.c.setBackground(true)
+    m.advance(29_000)
+    expect(m.c.tick()).toBeNull()
+    m.advance(2_000)
+    expect(m.c.tick()).toBe('background')
+    expect(m.c.lastLockReason).toBe('background')
+    expect(m.c.status()).toBe('locked')
+  })
+  it('locks a shared session after five idle minutes whatever the stored relock says', async () => {
+    const m = make()
+    await m.c.create(PW, PW)
+    m.c.setRelock({ idleMs: 30 * 60_000 })
+    m.c.setSharedSession(true)
+    m.advance(4 * 60_000)
+    expect(m.c.tick()).toBeNull()
+    m.advance(61_000)
+    expect(m.c.tick()).toBe('idle')
+  })
+  it('goes back to the account lock times when the session stops being shared', async () => {
+    const m = make()
+    await m.c.create(PW, PW)
+    m.c.setSharedSession(true)
+    m.c.setSharedSession(false)
+    m.c.setBackground(true)
+    m.advance(16_000)
+    // The account default is 15 s of background, so this still locks; the point is the reason path
+    // went back to the stored relock settings rather than the shared constant.
+    expect(m.c.tick()).toBe('background')
+  })
   it('clears the key on lock so nothing opens until the passphrase is entered again', async () => {
     const m = make()
     await m.c.create(PW, PW)
@@ -379,5 +412,16 @@ describe('a row written before the sealed format carried a version', () => {
     const got = await m.c.reveal('id-old')
     expect(got.ok).toBe(true)
     expect(got.ok && got.item.body).toBe('written before the upgrade')
+  })
+})
+
+describe('exportEnvelope', () => {
+  it('hands back the bytes on this device, and nothing when there is no vault', () => {
+    const storage = new MemStorage()
+    const { c } = make(storage)
+    expect(c.exportEnvelope()).toBeNull()
+    // The copy is the sealed value itself: no decryption, so it is useless without the passphrase.
+    storage.setItem(VAULT_STORAGE_KEY, '{"v":1,"vaultId":"v","wrapped":{},"items":{}}')
+    expect(c.exportEnvelope()).toBe('{"v":1,"vaultId":"v","wrapped":{},"items":{}}')
   })
 })

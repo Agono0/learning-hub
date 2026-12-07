@@ -18,7 +18,6 @@ registerLaneCatalogs({
     "s6l.billing.periodEnd": "This period ends on {date}.",
     "s6l.billing.resume": "Resume now",
     "s6l.billing.sectionTitle": "Subscription",
-    "s6l.billing.stepUp": "Prove it is you before this changes your subscription.",
     "s6l.billing.uncancel": "Keep renewing",
   },
 })

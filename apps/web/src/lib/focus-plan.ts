@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { readerDayKey } from '@/lib/reader-day'
 import {
   PLAN_REFRESH_MINUTES,
   blockView,
@@ -141,8 +142,7 @@ export { MAX_BLOCKS_SHOWN, remainingText }
 
 /** The learner's own day key, the way the planner stores one: local midnight, not UTC. */
 export function localDayKey(now: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return readerDayKey(now)
 }
 
 /**

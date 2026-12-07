@@ -16,19 +16,11 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import {
-  SETTINGS_REGISTRY,
-  detectDeviceZone,
-  formatDatePref,
-  formatTimePref,
-  listZones,
-  optionKey,
-  resolveCalendarPrefs,
-  settingDescription,
-  settingOptionParams,
-  zoneChangePrompt,
-  type SettingDef,
-} from '@learning-hub/core'
+import { formatDatePref, formatTimePref, resolveCalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY, settingDescription, settingOptionParams } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
+import { detectDeviceZone, listZones, zoneChangePrompt } from '@learning-hub/core/time-prefs/zone'
 import { Button, Callout, SelectField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
@@ -36,6 +28,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const DISMISS_KEY = 'lh-zone-dismissed'
@@ -122,7 +115,12 @@ export function CalendarSection() {
   }
 
   return (
-    <section id="settings-calendar" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-calendar"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.calendar')} />
 
       {prompt ? (
@@ -169,7 +167,7 @@ export function CalendarSection() {
             {WEEKDAYS.map((d) => (
               <label
                 key={d}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="checkbox"
@@ -250,6 +248,6 @@ export function CalendarSection() {
       ) : null}
       <PausesPanel t={t} zone={prefs.zone} dayStartHour={prefs.dayStartHour} />
       <FeedsPanel t={t} />
-    </section>
+    </GlassPanel>
   )
 }

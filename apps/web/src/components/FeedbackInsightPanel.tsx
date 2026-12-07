@@ -18,7 +18,7 @@ import {
 } from '@learning-hub/core/courses/feedback-insight'
 import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 export type InsightResponse = FeedbackInsight & { itemsConnected: boolean }
 
@@ -87,7 +87,7 @@ export function FeedbackInsightPanel({
             ) : (
               <ul className="space-y-2">
                 {insight.units.map((u) => (
-                  <li key={u.unitId} className="rounded-xl border border-border p-3 text-sm">
+                  <li key={u.unitId} className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium" dir="auto">
                         {t('lmsfb.insight.unit', { unit: u.unitId })}

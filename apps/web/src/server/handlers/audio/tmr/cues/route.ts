@@ -48,13 +48,13 @@ const tmrQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, tmrQuerySchema)
   return Response.json({ ok: true, cues: getTmrCuesForSleepReplay(limit) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, tmrPostSchema)
 
   switch (body.action) {

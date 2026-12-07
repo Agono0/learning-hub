@@ -118,7 +118,7 @@ describe('exam reminders follow the date', () => {
     const res = await DATE.DELETE(owner.request(`/api/exam-dates/${id}`, json('DELETE')), ctx(id))
     expect(res.status).toBeLessThan(300)
     const db = await import('@learning-hub/db')
-    expect(db.examRemindersRepo.listExamReminders(id)).toEqual([])
+    expect(db.examRemindersRepo.listExamReminders(id, { workspaceId: db.examProfilesRepo.EXAM_WORKSPACE_DEFAULT })).toEqual([])
   })
 })
 

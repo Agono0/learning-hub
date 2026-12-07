@@ -23,8 +23,16 @@ export const en: Record<string, string> = {
   'counter.undo': 'Undo the last tap on {label}',
   'counter.saveFailed': 'That did not save. Try again.',
   'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
-    'counter.skippedMany':
+  'counter.skippedMany':
     '{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.',
+  'counter.stats.title': 'Counter streaks, last two weeks',
+  'counter.stats.streak': '{days}d streak',
+  'counter.stats.best': 'best {best}d · {total} days',
+  'counter.stats.tap': 'Log one {label}',
+  'counter.stats.logged': 'Logged.',
+  'counter.stats.empty.title': 'No counters yet',
+  'counter.stats.empty.body':
+    'Simple counters — water, pages, push-ups — track daily taps with streaks. Add one from the counters row.',
   'exam.profiles.title': 'Exam papers',
   'exam.profiles.subtitle': 'Describe the real paper once, then practise it as often as you like.',
   'exam.profiles.empty.title': 'No exam paper yet',
@@ -133,7 +141,6 @@ export const en: Record<string, string> = {
   'exam.sitting.noQuestions': 'This paper has no questions.',
   'exam.sitting.locked': 'This section is locked; its answers are already saved.',
   'exam.sitting.noDecks': 'You have no decks yet. Add cards first.',
-  'exam.result.title': 'Result',
   'exam.result.score': '{points} of {max}',
   'exam.result.band': 'Band',
   'exam.result.passed': 'Passed',
@@ -193,7 +200,7 @@ export const en: Record<string, string> = {
   'exam.error.date_invalid': 'That is not a real calendar day (YYYY-MM-DD).',
   'exam.error.time_invalid': 'Time must be HH:MM.',
   'exam.error.zone_unknown': 'The runtime does not know that zone.',
-  'exam.error.weight_invalid': 'Weight must be a number from 0 to 100.',
+  'exam.error.weight_invalid': 'Weight must be a number from {min} to {max}.',
   'exam.error.calendar_name_missing': 'Give the calendar a name in at least one language.',
   'exam.error.calendar_no_periods': 'A calendar needs at least one period.',
   'exam.error.calendar_too_many_periods': 'Too many periods.',
@@ -233,11 +240,11 @@ export const en: Record<string, string> = {
   'exam.error.section_minutes_not_total':
     'Section clocks add up to {sum} minutes but the paper lasts {total}.',
   'exam.error.points_invalid': 'Points per question must be above zero.',
-  'exam.error.negative_invalid': 'The subtraction must be from 0 up to, not including, 1.',
+  'exam.error.negative_invalid': 'The subtraction must be from {min} up to, not including, {max}.',
   'exam.error.weight_section_unknown': 'A weight names a section that does not exist ({id}).',
-  'exam.error.weights_not_normalized': 'Section weights add up to {sum}; they must add up to 1.',
-  'exam.error.pass_fraction_invalid': 'The pass mark must be between 0 and 1.',
-  'exam.error.band_bounds_invalid': 'A band must run from 0 to 1 with its end above its start.',
+  'exam.error.weights_not_normalized': 'Section weights add up to {sum}; they must add up to {target}.',
+  'exam.error.pass_fraction_invalid': 'The pass mark must be between {min} and {max}.',
+  'exam.error.band_bounds_invalid': 'A band must run from {min} to {max} with its end above its start.',
   'exam.error.band_name_missing': 'Every band needs both names.',
   'exam.error.band_overlap': 'Two bands overlap around {from}.',
   'exam.error.band_gap': 'A score near {from} falls in no band.',
@@ -419,7 +426,6 @@ export const en: Record<string, string> = {
     'The search stopped after {count} notes before it could answer. Try two notes that are closer together.',
   'note-graph.alt.reason.no-disjoint':
     'Every other route reuses a note from a route above, so there is no separate way through.',
-  'route.title.notes.paths': 'Note paths',
   'notes.paths.title': 'Note paths',
   'notes.paths.subtitle':
     'A title is a path. Browse the workspace by namespace, see which titles cannot be one, and preview what a link to a note reads like.',
@@ -446,7 +452,7 @@ export const en: Record<string, string> = {
   'notes.paths.noNotesHint': 'Create a note and it will show up here, grouped by its path.',
   'notes.paths.createNote': 'Create a note',
   'notes.paths.previewOf': 'Preview for the note "{page}"',
-    'notes.paths.deeper':
+  'notes.paths.deeper':
     '{count, plural, zero {no deeper notes} one {# deeper note} two {# deeper notes} few {# deeper notes} many {# deeper notes} other {# deeper notes}}',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',

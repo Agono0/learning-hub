@@ -4,6 +4,8 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'planner.day.coveragePace': 'Coverage pace',
+  'planner.day.target': 'Daily target',
   'planner.day.energyTitle': 'Energy fit',
   'planner.day.energyDefault': 'Default curve. It is a default, not a reading of you.',
   'planner.day.energyFitted': 'Fitted from your last {sessions} rated sessions.',
@@ -38,7 +40,8 @@ export const en: Record<string, string> = {
   'planner.day.guardStart': 'Start anyway',
   'planner.day.guardTomorrow': 'Schedule for tomorrow',
   'planner.day.guardOff': 'Turn off the guard',
-  'planner.day.guardMoved': 'Moved to tomorrow. Tonight is closed.',
+  'planner.day.guardMoved': 'Moved to tomorrow at {time}. Tonight is closed. It stays there until the plan is regenerated for that range.',
+  'planner.day.guardNoRoom': 'Tomorrow has no free time that holds it, so nothing moved.',
   'planner.day.conflictBanner': '{count} blocks moved off busy time',
   'planner.day.conflictMoved': 'Moved from {from} to {to}',
   'planner.day.conflictUnresolved': '{count} blocks could not be moved',

@@ -22,7 +22,7 @@ import {
   type TotpParams,
 } from '@learning-hub/core/vault-items/totp'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 const SETUP_LINE = /^\s*totp\s*[:=]\s*(.+?)\s*$/im
 const OTPAUTH_LINE = /(otpauth:\/\/totp\/\S+)/i

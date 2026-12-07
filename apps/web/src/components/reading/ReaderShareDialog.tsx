@@ -12,6 +12,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Sheet } from '@/ui'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   defaultShare,
   revokeFile,
@@ -67,7 +68,7 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
     (next: ShareChoices) => {
       setChoices(next)
       if (typeof window !== 'undefined')
-        window.localStorage.setItem(storageKey, JSON.stringify(next))
+        writeDeviceStorage(storageKey, JSON.stringify(next))
     },
     [storageKey],
   )

@@ -5,7 +5,6 @@
  * whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'route.title.cards': 'Card browser',
   'cards.browser.title': 'Card browser',
   'cards.browser.subtitle': 'Filter your cards, then act on all of them at once.',
   'cards.browser.deck': 'Deck',
@@ -82,6 +81,7 @@ export const en: Record<string, string> = {
   'cards.browser.preview.typeWord': 'Type {word} to confirm.',
   'cards.browser.applied': '{n, plural, one {Changed # card.} other {Changed # cards.}}',
   'cards.browser.undo': 'Undo',
+  'cards.browser.undo.lastChange': 'The last change can still be undone.',
   'cards.browser.pagePrev': 'Previous page',
   'cards.browser.pageNext': 'Next page',
   'cards.browser.sort': 'Sort by',

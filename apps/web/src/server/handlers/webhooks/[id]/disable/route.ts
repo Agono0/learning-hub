@@ -15,7 +15,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const { id } = await ctx.params
   const { workspaceId, reason } = await readJson(req, schema)
   requireEndpointWorkspace(principal, workspaceId)

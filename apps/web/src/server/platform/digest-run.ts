@@ -40,6 +40,7 @@ import {
 import { endpointLogPrefix, summarizePush } from '@learning-hub/core/platform-server/push'
 import { evaluateDelivery } from '@learning-hub/core/notification-center'
 import { appendRecords, readLedger, dueRetries, type DeliveryRecord } from './ledger'
+import { getPinnedSender } from '@/server/pinned-sender'
 
 /** The channel the weekly digest is filed under: it is the weekly review, arriving on time. */
 export const DIGEST_CHANNEL = 'review_due' as const
@@ -205,13 +206,15 @@ export interface DigestRunResult {
 }
 
 /** One POST attempt, with the delivery timeout the implementation uses. */
-async function attemptDelivery(
+export async function attemptDigestDelivery(
   url: string,
 ): Promise<{ status?: number; error?: unknown; redirectHost?: string }> {
+  const send = getPinnedSender()
+  if (!send) return { error: new Error('address-pinned delivery is not registered') }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS)
   try {
-    const response = await fetch(url, {
+    const response = await send(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ kind: 'weekly-digest' }),
@@ -264,7 +267,7 @@ export async function runDigest(
 
   for (const item of work) {
     const url = urlById.get(item.target)!
-    const result = await attemptDelivery(url)
+    const result = await attemptDigestDelivery(url)
     const outcome = afterAttempt(result.status, item.attempt, DEFAULT_RETRY_POLICY)
     const record: DeliveryRecord = {
       id: `${runId}:${item.target}:${item.attempt}`,
@@ -339,6 +342,3 @@ export function recentDigestNotifications(limit = 10) {
 }
 
 /** True when this event type is the one the digest carries, for a caller building a filter. */
-export function isDigestEvent(type: string): boolean {
-  return type === DIGEST_EVENT_TYPE
-}

@@ -7,7 +7,6 @@ import {
   coreImportsAdapters,
   manualModeIsSupported,
   registrationIsSideEffect,
-  requireAiStatus,
 } from '../src/platform-ai'
 
 describe('AI provider registration (PLAT-983)', () => {
@@ -33,7 +32,6 @@ describe('AI provider registration (PLAT-983)', () => {
     expect(AI_UNAVAILABLE_MESSAGE).toBe(
       'AI is not configured — pick a provider and model in Settings.',
     )
-    expect(requireAiStatus()).toBe(400)
     expect(coreImportsAdapters()).toBe(false)
     expect(clientInterfaceLocation()).toBe('core')
   })
