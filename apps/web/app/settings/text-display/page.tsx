@@ -172,6 +172,7 @@ export default function TextDisplaySettingsPage() {
           {t('l23.marks.lineHeight')}: {Math.round(layout.lineHeightPx)}px
         </p>
         <p
+          role="alert"
           className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text dark:text-danger-text'}`}
         >
           {contrastOk ? t('l23.marks.contrastOk') : t('l23.marks.contrastFail')}
