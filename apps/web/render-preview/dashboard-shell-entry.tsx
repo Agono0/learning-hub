@@ -52,11 +52,12 @@ const DASHBOARD = {
       kind: 'lesson',
       href: '/lessons/42',
       title: 'Eigenvalues and eigenvectors',
-      // The handler sends the course title alone as the context (route.ts, openLoops). The
-      // '12 minutes in' this fixture used to append was the fixture's own copy, and it made an
-      // English phrase look like untranslated product text.
+      // The handler sends the course title alone as the context (route.ts, openLoops); the
+      // lesson's recorded time now travels beside it as `timeSpentSec` (#3912), so this fixture
+      // shows the number the card really prints instead of a phrase the fixture invented.
       context: 'Linear algebra',
       at: '2026-12-04T19:20:00.000Z',
+      timeSpentSec: 725,
     },
     {
       kind: 'exam',
