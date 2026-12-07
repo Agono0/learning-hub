@@ -22,6 +22,8 @@ export const en: Record<string, string> = {
   's6e.rules.suspend.hint':
     'Pausing stops new work only. Everyone can still read and export. Only a pause you asked for can be lifted here.',
   's6e.rules.refused': 'That was refused.',
+  's6e.rules.wrongWorkspace':
+    'That request belongs to a different workspace. Reload the page and try again.',
 
   's6e.rules.deletion.title': 'Deletion',
   's6e.rules.deletion.none': 'No deletion is scheduled.',
