@@ -149,6 +149,28 @@ export function getForm(id: string, db: LearningHubDB = getDb()): FormRow | null
   return db.select().from(forms).where(eq(forms.id, id)).get() ?? null
 }
 
+/**
+ * The form with this id, only when it lives in this workspace.
+ *
+ * `getForm` answers by id alone, and a form row carries the workspace it belongs to. A handler that
+ * loaded by id and then used the row was acting on a row in a workspace the request had not named,
+ * so the load itself takes the workspace and answers null when the two disagree. Null is the same
+ * answer an unknown id gets, so a refusal never confirms that the form exists elsewhere.
+ */
+export function getFormInWorkspace(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): FormRow | null {
+  return (
+    db
+      .select()
+      .from(forms)
+      .where(and(eq(forms.id, id), eq(forms.workspaceId, workspaceId)))
+      .get() ?? null
+  )
+}
+
 export function getFormByPublicId(publicId: string, db: LearningHubDB = getDb()): FormRow | null {
   return db.select().from(forms).where(eq(forms.publicId, publicId)).get() ?? null
 }
