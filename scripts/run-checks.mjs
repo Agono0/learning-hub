@@ -267,7 +267,7 @@ export const NOT_IN_RUNNER = {
   'check:i18n': 'human-facing chain of the three i18n steps the runner runs separately',
   test: 'every workspace unit suite; its own CI job (ci.yml and release-ci.yml unit)',
   'test:dom': 'its own CI job (ci.yml dom)',
-  'test:e2e': 'its own CI job (release-ci.yml e2e)',
+  'test:e2e': 'its own CI job: release-ci.yml e2e on a tag, and pr-checks.yml e2e on a pull request (inert until Actions is enabled)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',

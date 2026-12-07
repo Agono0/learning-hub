@@ -185,3 +185,63 @@ jobs:
             echo "Nothing added against the merge base. This says nothing about whether main is healthy: that is main CI's job."
           fi
           exit "$fail"
+
+  # The e2e suite (307 tests, vitest.e2e.config.mjs) ran only on a version tag or a manual Release CI
+  # dispatch, and on a pull request nothing executed it: ci.yml typechecked `tests/e2e` and stopped
+  # there (#3993). A change that broke an e2e test was green on every PR and on every main push.
+  #
+  # It lives here and not in ci.yml on purpose. The owner's rule of 2026-12-07 is that ci.yml has a
+  # push-to-main and a manual trigger and nothing else; this file is the one workflow that runs on
+  # pull requests, and the e2e suite is a check on a change, which is what this file is for.
+  #
+  # IT CANNOT RUN YET. Actions is disabled at the repository level, so neither this job nor any other
+  # workflow in this tree starts on its own. The job is shaped correctly and inert: enabling Actions
+  # is what makes it execute, and until then no pull request is checked by it. Do not read this job's
+  # presence as coverage.
+  #
+  # Why the suite and not the browser shards: the e2e job in release-ci.yml needs a database, not a
+  # production build (measured 6.5 minutes there), so it fits inside this workflow's budget. The
+  # Playwright shards need the build and stay in Release CI.
+  e2e:
+    name: E2E suite
+    # Same-repo PRs only, and not while the PR is a draft: the same guard the `added` job uses.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      # A docs-only or catalog-only PR does not pay for the suite. The list is the set of things an
+      # e2e test can reach: the web app, the packages it imports, the suite itself, its config and the
+      # lockfile. Everything else sets run=false and the steps below skip.
+      - name: Does this PR touch what the suite runs?
+        id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          BASE=$(git merge-base "$BASE_SHA" HEAD || true)
+          if [ -z "$BASE" ]; then BASE="$BASE_SHA"; fi
+          echo "merge base: $BASE"
+          if git diff --name-only "$BASE..HEAD" | grep -qE '^(apps/web/|packages/|tests/e2e/|vitest\.e2e\.config\.mjs|bun\.lock|package\.json)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the e2e suite can reach changed in this PR; skipping it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: ./.github/actions/setup
+        if: steps.paths.outputs.run == 'true'
+
+      - name: Create database schema + seed
+        if: steps.paths.outputs.run == 'true'
+        run: |
+          bun run db:push
+          bun run db:seed
+
+      - name: E2E tests
+        if: steps.paths.outputs.run == 'true'
+        run: bunx vitest run --config vitest.e2e.config.mjs
