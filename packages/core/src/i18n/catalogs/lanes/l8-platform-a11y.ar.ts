@@ -417,14 +417,14 @@ export const ar: Record<string, string> = {
   'note-graph.alt.untitled': 'بلا عنوان',
   'note-graph.alt.shortest': 'أقصر مسار',
   'note-graph.alt.alternate': 'المسار البديل {n}',
-  'note-graph.alt.hops': '{count} خطوة',
+  'note-graph.alt.hops': '{count, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'note-graph.alt.reason.pick': 'اختر ملاحظتين لترى المسارات بينهما.',
   'note-graph.alt.reason.ok': 'هذه هي المسارات بين الملاحظتين.',
   'note-graph.alt.reason.none': 'لم يُطلب مسار إضافي.',
   'note-graph.alt.reason.unreachable': 'لا يوجد مسار يصل بين هاتين الملاحظتين.',
   'note-graph.alt.reason.depth': 'المسار موجود لكنه يتجاوز ثماني خطوات.',
   'note-graph.alt.reason.limit':
-    'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
+    'توقف البحث بعد {count, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
   'notes.paths.title': 'مسارات الملاحظات',

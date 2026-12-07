@@ -212,7 +212,7 @@ export const ar: Record<string, string> = {
   'arena.progress.footnote': 'سلّم تدريب شخصي من الإجابات الصحيحة. ليس ترتيبًا تنافسيًا.',
   'arena.nemesis.title': 'بطاقات الخصم اللدود',
   'arena.nemesis.sample':
-    'من {runs, plural, zero {لا جولات مسجّلة} one {جولة مسجّلة واحدة} two {جلوتين مسجّلتين} few {# جولات مسجّلة} many {# جولة مسجّلة} other {# جولة مسجّلة}}، و{cards} بطاقة ظهرت',
+    'من {runs, plural, zero {صفر جولة مسجّلة} one {جولة مسجّلة واحدة} two {جلوتين مسجّلتين} few {# جولات مسجّلة} many {# جولة مسجّلة} other {# جولة مسجّلة}}، و{cards, plural, zero {لا بطاقات ظهرت} one {بطاقة واحدة ظهرت} two {بطاقتان ظهرتا} few {# بطاقات ظهرت} many {# بطاقة ظهرت} other {# بطاقة ظهرت}}',
   'arena.nemesis.emptyTitle': 'لا يوجد سجل للساحة بعد',
   'arena.nemesis.emptyBody': 'أكمل جولة وستظهر هنا البطاقات التي تستمر في التغلب عليك.',
   'arena.nemesis.tier.new': 'جديدة',
@@ -237,7 +237,7 @@ export const ar: Record<string, string> = {
   'arena.nemesis.drillNote':
     'يعرض هذه البطاقات الآن حتى لو لم تكن مستحقة. تمر التقييمات عبر مجدول المراجعة المعتاد.',
   'arena.nemesis.redeemed': 'عاد إلى المسار',
-  'arena.nemesis.redeemedDetail': '{correct} إجابة صحيحة متتالية بعد {misses} من الأخطاء',
+  'arena.nemesis.redeemedDetail': '{correct, plural, zero {لا إجابات صحيحة متتالية} one {إجابة صحيحة واحدة متتالية} two {إجابتان صحيحتان متتاليتان} few {# إجابات صحيحة متتالية} many {# إجابة صحيحة متتالية} other {# إجابة صحيحة متتالية}} بعد {misses, plural, zero {صفر خطأ} one {خطأ واحد} two {خطأين} few {# أخطاء} many {# خطأ} other {# خطأ}}',
   'arena.nemesis.emptyCard': '(بطاقة فارغة)',
   'arena.nemesis.footnote':
     'مبني على التقييمات التي تسجلها بنفسك في الساحة. معين تدريبي وليس نتيجة مقيسة.',

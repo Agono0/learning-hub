@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'studios.notes.count': '{count} / {max}',
-  'studios.notes.left': 'متبقي {left} حرفًا',
-  'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max} حرف، وما زاد عنه يُقتطع.',
+  'studios.notes.left': 'متبقي {left, plural, zero {صفر حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
+  'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، وما زاد عنه يُقتطع.',
   'studios.notes.saving': 'جارٍ الحفظ...',
   'studios.spatial.historyFailed':
     'تعذر تحميل المحاولات السابقة. تظل الإجابات الجديدة محسوبة في هذه الجلسة.',
@@ -9,7 +9,7 @@ export const ar: Record<string, string> = {
   'studios.notes.saved': 'تم الحفظ',
   'studios.notes.loading': 'جارٍ تحميل الملاحظات...',
   'studios.notes.failed': 'تعذر الحفظ. نصك ما زال هنا. تحقق من الاتصال وحاول مرة أخرى.',
-  'studios.notes.tooLong': 'تتجاوز هذه الملاحظة {max} حرف فلم تُحفظ. اختصرها وحاول مرة أخرى.',
+  'studios.notes.tooLong': 'تتجاوز هذه الملاحظة {max, plural, zero {صفر حرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} فلم تُحفظ. اختصرها وحاول مرة أخرى.',
   'studios.notes.retry': 'حاول مرة أخرى',
   'studios.notes.editFailed': 'لم يُحفظ التعديل. الملاحظة كما هي.',
   'studios.load.banner.title': 'شريط صفحة المراجعة',

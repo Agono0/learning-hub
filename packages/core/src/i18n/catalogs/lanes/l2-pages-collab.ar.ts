@@ -407,10 +407,10 @@ export const ar: Record<string, string> = {
   'identity.invalid-icon': 'هذه الأيقونة ليست حرفًا واحدًا.',
   'index.build.progress':
     '{total, plural, zero {{done} من # صفحة} one {{done} من # صفحة واحدة} two {{done} من صفحتين} few {{done} من # صفحات} many {{done} من # صفحة} other {{done} من # صفحة}}',
-  'index.build.done': 'بُنيت {done} صفحة',
-  'index.build.summary': '{changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا',
+  'index.build.done': '{done, plural, zero {لم تُبنَ أي صفحة} one {بُنيت صفحة واحدة} two {بُنيت صفحتان} few {بُنيت # صفحات} many {بُنيت # صفحة} other {بُنيت # صفحة}}',
+  'index.build.summary': '{changed, plural, zero {صفر صفحة متغيرة} one {صفحة واحدة متغيرة} two {صفحتان متغيرتان} few {# صفحات متغيرة} many {# صفحة متغيرة} other {# صفحة متغيرة}}، {skipped, plural, zero {صفر صفحة متجاوزة} one {صفحة واحدة متجاوزة} two {صفحتان متجاوزتان} few {# صفحات متجاوزة} many {# صفحة متجاوزة} other {# صفحة متجاوزة}}، {failed, plural, zero {صفر صفحة فاشلة} one {صفحة واحدة فاشلة} two {صفحتان فاشلتان} few {# صفحات فاشلة} many {# صفحة فاشلة} other {# صفحة فاشلة}}، {rows, plural, zero {صفر صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًّا} other {# صف}}',
   'index.build.stalled': 'توقف البناء عند {pageId}',
-  'index.build.estimate': 'نحو {seconds} ثانية لـ {pages} صفحة و{rows} صفًا',
+  'index.build.estimate': 'نحو {seconds, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} لـ {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} و{rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًّا} other {# صف}}',
   'diagnostics.rebuild': 'أعد بناء الفهرس',
   'diagnostics.rebuild-progress': '{done} من {total} صفحة',
   'diagnostics.rebuild-done':

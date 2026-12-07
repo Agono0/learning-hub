@@ -306,5 +306,11 @@
   "cognitive.steps.text": "a step index label (\"الخطوة {step} من {total}\"), as with a page number",
   "design.preview.versionNew": "a version number label (\"الإصدار {n}\"), not a count",
   "design.preview.versionSame": "a version number label (\"الإصدار {n}\"), not a count",
-  "habits.routine.next": "a step number label (\"الخطوة {n}\"); the minutes count beside it now selects on its own"
+  "habits.routine.next": "a step number label (\"الخطوة {n}\"); the minutes count beside it now selects on its own",
+  "arena.hud.shieldCharges": "a fraction (\"{current}/{max} شحنات\"), not a single count",
+  "nearby.session.queued": "a queue position (\"الترتيب {n} في الصف\"), an ordinal, not a count",
+  "note-graph.alt.alternate": "an alternate route number (\"المسار البديل {n}\"), a label",
+  "rooms.host.capacityHint": "a range (\"بين {min} و{max} مقعدًا\"); no single number for the noun to agree with",
+  "rooms.host.capacityValue": "a ratio (\"{filled} من {capacity}\"), not a single count",
+  "rooms.screen.seats": "a ratio (\"{filled} من {capacity}\"), not a single count"
 }

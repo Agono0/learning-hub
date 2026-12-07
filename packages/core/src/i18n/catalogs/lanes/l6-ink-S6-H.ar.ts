@@ -47,7 +47,7 @@ export const ar: Record<string, string> = {
   'nearby.health.subtitle':
     'الجلسات لكل جهاز خلال آخر ٣٠ يومًا. لا يحمل رمز الجهاز اسمًا ولا عنوانًا ولا مفتاحًا.',
   'nearby.health.empty': 'لم تنتهِ أي جلسة بعد.',
-  'nearby.health.row': '{device} في {day}: {sessions} جلسة، فشل {failed}.',
+  'nearby.health.row': '{device} في {day}: {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}، فشل {failed}.',
   'nearby.health.bytes': 'استُقبل {received}، وأُرسل {sent}.',
   'nearby.health.stage':
     '{stage}: {count, plural, zero {لا إخفاقات} one {إخفاق واحد} two {إخفاقان} few {# إخفاقات} many {# إخفاقًا} other {# إخفاق}}.',
