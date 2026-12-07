@@ -100,6 +100,8 @@ export const ar: Record<string, string> = {
   'capture.scan.cards.ready':
     '{n, plural, zero {لا بطاقات جاهزة} one {بطاقة واحدة جاهزة} two {بطاقتان جاهزتان} few {# بطاقات جاهزة} many {# بطاقة جاهزة} other {# بطاقة جاهزة}}',
   'capture.scan.cards.back': 'الظهر',
+  'capture.scan.cards.type.basic': 'أساسية',
+  'capture.scan.cards.type.cloze': 'ملء فراغ',
   'capture.scan.cards.remove': 'أزل',
   'capture.scan.cards.save': 'احفظ في المجموعة',
   'capture.scan.cards.deckFirst': 'اختر مجموعة أولاً.',
