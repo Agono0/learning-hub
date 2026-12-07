@@ -41,6 +41,8 @@
     "check:close-proof": "node scripts/check-close-proof.mjs",
     "check:conflict-markers": "node scripts/check-conflict-markers.mjs",
     "test:conflict-markers": "node --test scripts/check-conflict-markers.test.mjs",
+  "test:hub-registry": "node --test scripts/check-hub-registry.test.mjs",
+  "test:surface-subsets": "node --test scripts/check-surface-subsets-against-base.test.mjs",
     "check:stray-python": "node scripts/check-stray-python.mjs",
     "check:backfill-verification": "node scripts/check-backfill-verification.mjs",
     "check:handler-reachability": "node scripts/check-handler-reachability.mjs",
