@@ -1,6 +1,6 @@
 /** Attach a context (place, noise, time of day) to every review. */
+import { isCorrectGrade } from '../grades'
 import {
-import { isCorrectGrade } from '../../grades'
   CTX_DEFAULTS,
   UNLOGGED,
   bucketOfHour,
