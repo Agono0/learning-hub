@@ -984,6 +984,7 @@ function PlayerProfilePanel({
   handle: string
   mode: string
 }) {
+  const { t } = useAppTranslator()
   const practice = mode === 'practice'
   const [profile, setProfile] = useState<PlayerProfile | null>(null)
   const [achievements, setAchievements] = useState<
@@ -1079,7 +1080,7 @@ function PlayerProfilePanel({
         {achievementsError ? (
           <LocalizedLoadFailure
             error={achievementsError}
-            what="failure.what.achievements"
+            what={t('failure.what.achievements')}
             onRetry={() => setAchievementsAttempt((n) => n + 1)}
           />
         ) : achievements.length > 0 ? (

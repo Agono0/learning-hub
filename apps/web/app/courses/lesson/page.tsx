@@ -238,7 +238,10 @@ function Lesson() {
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error) return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
+  if (error)
+    return (
+      <LoadFailure error={error} what="failure.what.currentLesson" onRetry={() => void refetch()} />
+    )
   if (!data) return <Callout tone="danger">{t.t('cls.lesson.notFound')}</Callout>
 
   const { lesson, course, module, exercises } = data

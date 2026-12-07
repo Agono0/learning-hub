@@ -13,6 +13,7 @@
 
 import React, { useEffect, useState, useTransition } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import type {
   AdaptiveAssessmentSession,
   KnowledgeStructure,
@@ -41,6 +42,7 @@ type StudioTab =
   'adaptive_assessment' | 'prerequisite_graph' | 'state_lattice' | 'fsrs_deck' | 'curriculum_audit'
 
 export function KnowledgeSpaceStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<StudioTab>('adaptive_assessment')
   const [spaces, setSpaces] = useState<KnowledgeStructure[]>([])
   const [selectedDomainId, setSelectedDomainId] = useState<string>('elementary-algebra')
@@ -196,7 +198,7 @@ export function KnowledgeSpaceStudio() {
       {spacesError ? (
         <LocalizedLoadFailure
           error={spacesError}
-          what="the knowledge spaces"
+          what={t('failure.what.knowledgeSpaces')}
           onRetry={() => {
             setSpacesError(null)
             setSpacesAttempt((n) => n + 1)
@@ -547,7 +549,8 @@ export function KnowledgeSpaceStudio() {
                 Well-Graded Learning Space Lattices
               </h4>
               <p className="text-xs text-neutral-500">
-                {activeStructure?.states?.length ?? 0} valid states • Closed under union & intersection
+                {activeStructure?.states?.length ?? 0} valid states • Closed under union &
+                intersection
               </p>
             </div>
             <Badge tone="success">Well-Graded: True</Badge>

@@ -424,7 +424,7 @@ export function CourseMarkScalePanel({
                 {rubricError ? (
                   <LocalizedLoadFailure
                     error={rubricError}
-                    what="the rubric total"
+                    what={t.t('failure.what.rubricTotal')}
                     onRetry={() => void loadRubric()}
                   />
                 ) : (

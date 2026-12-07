@@ -61,6 +61,53 @@ export function loadFailureAdoptionFindings(source) {
   return findings.sort()
 }
 
+/** A literal `what=` on either of the two failure components. */
+const NOUN_TAG = /<(LocalizedLoadFailure|LoadFailure)\b/g
+
+/** A catalog key: lowercase segments joined by dots. The shape `lib/failure-words.ts` resolves. */
+const KEY_SHAPE = /^[a-z0-9][a-z0-9_-]*(\.[A-Za-z0-9_-]+)+$/
+
+/** The opening tag that starts at `start`, so a `what=` on a later line is still inside it. */
+function openingTag(code, start) {
+  let braces = 0
+  for (let i = start; i < code.length; i += 1) {
+    const char = code[i]
+    if (char === '{') braces += 1
+    else if (char === '}') braces -= 1
+    else if (char === '>' && braces === 0) return code.slice(start, i + 1)
+  }
+  return code.slice(start)
+}
+
+/**
+ * The noun in `what`, written as a literal where a catalog has to hold it. The two components take
+ * opposite contracts and the mistake is the same shape in both:
+ *
+ * - `<LocalizedLoadFailure>` takes the noun already translated, so any literal is wrong: English
+ *   prose ("the ratings") paints an English noun inside an Arabic sentence, and a catalog key
+ *   ("failure.what.ratings") paints the key itself, because the component cannot resolve one.
+ * - `<LoadFailure>` translates the noun it is given, so a literal is wrong only when it is not a
+ *   key: a plain English noun is passed straight through into the reader's sentence.
+ *
+ * An expression is not judged - `what={t('x')}`, a variable and a prop all resolve somewhere this
+ * scan cannot see.
+ */
+export function failureNounFindings(source) {
+  const findings = []
+  for (const [path, code] of source) {
+    for (const match of code.matchAll(NOUN_TAG)) {
+      const tag = openingTag(code, match.index)
+      const literal = /\bwhat\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(tag)
+      if (!literal) continue
+      const noun = literal[1] ?? literal[2]
+      const component = match[1]
+      const wrong = component === 'LoadFailure' ? !KEY_SHAPE.test(noun) : true
+      if (wrong) findings.push(`${path}: <${component}> what="${noun}"`)
+    }
+  }
+  return findings.sort()
+}
+
 function walk(dir, out = []) {
   let entries
   try {
@@ -86,6 +133,7 @@ function main() {
   )
 
   const findings = loadFailureAdoptionFindings(source)
+  const nounFindings = failureNounFindings(source)
 
   if (writeBaseline) {
     const next = { generatedAt: new Date().toISOString().slice(0, 10), files: findings }
@@ -113,6 +161,23 @@ function main() {
     )
   }
 
+  console.log(
+    `load-failure: ${nounFindings.length} noun(s) written in the source instead of taken from the catalog`,
+  )
+  for (const finding of nounFindings.slice(0, 25)) console.log(`    ${finding}`)
+  if (nounFindings.length > 25) console.log(`    … ${nounFindings.length - 25} more`)
+  if (nounFindings.length > 0) {
+    console.error(
+      '\nload-failure: the noun in `what` is a literal.\n' +
+        '  <LocalizedLoadFailure> takes the noun already translated, so `what` must be a `t()` call:\n' +
+        '  `what="the ratings"` paints an English noun inside an Arabic sentence, and\n' +
+        '  `what="failure.what.ratings"` paints the key itself, in every locale, because the component\n' +
+        '  does not resolve keys.\n' +
+        '  <LoadFailure> translates the noun itself, so `what` must be a `failure.what.*` key:\n' +
+        '  a plain English noun there is passed through untranslated.',
+    )
+  }
+
   const stale = missingBaselinePaths(ROOT, baseline.files)
   if (stale.length > 0) {
     console.error(
@@ -130,9 +195,12 @@ function main() {
     unit: 'baselined file(s)',
   })
 
-  if (!advisory && (fresh.length > 0 || stale.length > 0 || slackFound)) {
+  if (
+    !advisory &&
+    (fresh.length > 0 || nounFindings.length > 0 || stale.length > 0 || slackFound)
+  ) {
     console.error(
-      `\nload-failure: failing, ${fresh.length} new finding(s) and ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`,
+      `\nload-failure: failing, ${fresh.length} new finding(s), ${nounFindings.length} literal noun(s) and ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`,
     )
     process.exit(1)
   }

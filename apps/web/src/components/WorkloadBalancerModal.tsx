@@ -171,7 +171,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
           {isError ? (
             <LoadFailure
               error={error}
-              what="your workload forecast"
+              what="failure.what.workloadForecast"
               onRetry={() => void refetch()}
             />
           ) : isLoading ? (

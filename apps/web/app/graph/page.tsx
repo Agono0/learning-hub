@@ -362,7 +362,7 @@ export default function GraphPage() {
               <div className="grid h-full place-items-center p-6">
                 <LoadFailure
                   error={graphError}
-                  what="the graph"
+                  what="failure.what.graph"
                   onRetry={() => void refetchGraph()}
                 />
               </div>
@@ -465,7 +465,7 @@ export default function GraphPage() {
               {prereqQuery.isError ? (
                 <LoadFailure
                   error={prereqQuery.error}
-                  what="your prerequisite chains"
+                  what="failure.what.prerequisiteChains"
                   onRetry={() => void prereqQuery.refetch()}
                 />
               ) : prereqQuery.isPending ? (

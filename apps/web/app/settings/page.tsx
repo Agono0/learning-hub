@@ -2180,7 +2180,7 @@ function AnkiConnectSection() {
               {ankiQuery.isError ? (
                 <LoadFailure
                   error={ankiQuery.error}
-                  what="the Anki mapping"
+                  what="failure.what.ankiMapping"
                   onRetry={() => void ankiQuery.refetch()}
                 />
               ) : (

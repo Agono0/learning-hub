@@ -247,7 +247,7 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
         <StatementList locale={locale} />
       </div>
       {!ratings && ratingsError ? (
-        <LocalizedLoadFailure error={ratingsError} what="the ratings" onRetry={() => void loadRatings()} />
+        <LocalizedLoadFailure error={ratingsError} what={t.t('failure.what.ratings')} onRetry={() => void loadRatings()} />
       ) : null}
       {ratings?.tutor || ratings?.learner ? (
         <div className="space-y-1" data-testid="session-ratings">

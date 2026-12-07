@@ -312,7 +312,7 @@ export function SyncHealthSection({ t }: { t: Translate }) {
       {failure !== null ? (
         <LocalizedLoadFailure
           error={failure}
-          what="the sync health for this device"
+          what={t('failure.what.syncHealth')}
           onRetry={() => void load()}
         />
       ) : rows === null ? (
@@ -390,7 +390,11 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [confirming, setConfirming] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
-  const [failure, setFailure] = useState<{ error: unknown; source: 'search' | 'load'; text?: string } | null>(null)
+  const [failure, setFailure] = useState<{
+    error: unknown
+    source: 'search' | 'load'
+    text?: string
+  } | null>(null)
 
   const search = useCallback(async (text: string) => {
     const trimmed = text.trim()
@@ -460,7 +464,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
         <LocalizedLoadFailure
           error={failure.error}
-          what="the sync history for this device"
+          what={t('failure.what.syncHistory')}
           onRetry={() => void load()}
         />
       </section>
@@ -510,7 +514,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       {failure?.source === 'search' ? (
         <LocalizedLoadFailure
           error={failure.error}
-          what="the history search"
+          what={t('failure.what.historySearch')}
           onRetry={() => void search(failure.text ?? query)}
         />
       ) : found !== null ? (
@@ -615,7 +619,7 @@ export function ConflictsSection({
     return (
       <LocalizedLoadFailure
         error={failure}
-        what="the nearby conflict list"
+        what={t('failure.what.nearbyConflicts')}
         onRetry={() => void load()}
       />
     )
@@ -1449,19 +1453,22 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     [t],
   )
 
-  const rename = useCallback(async (peer: PeerRow, alias: string) => {
-    try {
-      const res = await apiSend<{ peers: PeerRow[] }>('/api/nearby/peers', 'PATCH', {
-        pairId: peer.pairId,
-        alias: alias.trim().length === 0 ? null : alias,
-      })
-      setPeers(res.peers)
-    } catch {
-      // A refused rename is not a failed read: the list on screen is still current and reloading it
-      // would not carry the rename out. Report it where the person made it (#6118).
-      setSessionNotice({ tone: 'danger', text: t('nearby.session.error') })
-    }
-  }, [t])
+  const rename = useCallback(
+    async (peer: PeerRow, alias: string) => {
+      try {
+        const res = await apiSend<{ peers: PeerRow[] }>('/api/nearby/peers', 'PATCH', {
+          pairId: peer.pairId,
+          alias: alias.trim().length === 0 ? null : alias,
+        })
+        setPeers(res.peers)
+      } catch {
+        // A refused rename is not a failed read: the list on screen is still current and reloading it
+        // would not carry the rename out. Report it where the person made it (#6118).
+        setSessionNotice({ tone: 'danger', text: t('nearby.session.error') })
+      }
+    },
+    [t],
+  )
 
   const revoke = useCallback(async () => {
     if (!revoking) return
