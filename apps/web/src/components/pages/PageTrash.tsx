@@ -14,6 +14,7 @@ import type { PageTrashEntry } from '@learning-hub/core/pages/trash'
 import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -26,7 +27,7 @@ function activeWorkspace(): string {
   if (typeof window === 'undefined') return ''
   return (
     new URLSearchParams(window.location.search).get('workspaceId') ||
-    window.localStorage.getItem('pages-active-workspace') ||
+    readDeviceStorage('pages-active-workspace') ||
     ''
   )
 }

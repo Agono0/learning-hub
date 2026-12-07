@@ -2,6 +2,7 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { ResultLinkNotice, type ResultLinkOutcomeView } from '@/components/search/ResultLinkNotice'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -41,7 +42,7 @@ function ResultLinkPageInner() {
     }
     // The app's own convention for the workspace the reader is in (PageWorkspace writes it).
     const workspaceId =
-      (typeof window !== 'undefined' && window.localStorage.getItem('pages-active-workspace')) || ''
+      (typeof window !== 'undefined' && readDeviceStorage('pages-active-workspace')) || ''
     if (!workspaceId) {
       setFailed(true)
       return

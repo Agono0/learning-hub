@@ -90,7 +90,14 @@ function persist(): void {
  */
 function load(): void {
   if (typeof window === 'undefined') return
-  const raw = window.localStorage.getItem(STORAGE_KEY)
+  // `load()` runs when this module is imported, so a blocked profile (SecurityError from getItem)
+  // must read as an empty queue here rather than fail the import of every screen that uses it.
+  let raw: string | null
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return
+  }
   const read = readStoredQueue(raw)
   if (read.ok) {
     store.queue = read.queue

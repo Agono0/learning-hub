@@ -380,9 +380,16 @@ export async function flushHeldCrash(): Promise<boolean> {
     online,
     Date.now(),
   )
-  if (next === 'drop') localStorage.removeItem(HELD_KEY)
+  const dropHeld = () => {
+    try {
+      localStorage.removeItem(HELD_KEY)
+    } catch {
+      // Blocked storage: the held copy stays and is judged again on the next flush.
+    }
+  }
+  if (next === 'drop') dropHeld()
   if (next !== 'send-once' || !held) return false
-  localStorage.removeItem(HELD_KEY)
+  dropHeld()
   return (await post(held.report))?.status === 200
 }
 

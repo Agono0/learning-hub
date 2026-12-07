@@ -20,6 +20,7 @@
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import React, {
   useCallback,
   useEffect,
@@ -626,7 +627,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem(
+    writeDeviceStorage(
       'reading.reader-tools',
       JSON.stringify({ layout, mode: mode.mode, zones, pace: paceEnabled, marker: markerOn }),
     )
@@ -669,7 +670,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem('reading.pace-sessions', JSON.stringify(sessions))
+    writeDeviceStorage('reading.pace-sessions', JSON.stringify(sessions))
   }, [sessions])
 
   // 18/30 PRG-007: the annotation map is built from this book's own highlights, placed by where
