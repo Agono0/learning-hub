@@ -33,6 +33,7 @@ export const en: Record<string, string> = {
   'failure.what.databases': 'your databases',
   'failure.what.databaseRows': 'these rows',
   'failure.what.onlineAction': 'your online action',
+  'failure.what.guildMembers': 'your clan members',
   'failure.what.deck': 'your deck',
   'failure.what.motivationEntry': 'your motivation entry',
   'failure.what.gameResult': 'your game result',

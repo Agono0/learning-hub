@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "failure-what": {
     "failure.what.distractions": "your distraction list",
+    "failure.what.history": "your history",
     "failure.what.weeklyReview": "your weekly review",
   },
 })
