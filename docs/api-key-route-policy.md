@@ -73,11 +73,15 @@ guess that can be made at 3am:
    `deck:read` key alike: naming a capability bounds the _class_ of operation and not the resource.
    A real per-route bound needs the key's scopes on the principal (or a capability per resource)
    before a route can name what it actually needs.
-2. **The seat-only helpers must derive a capability from the method first.** `databaseScope` (33
-   method handlers) and `resolveBillingWorkspace` (12) are the two that carry the most, and they
-   check the pin only. They need the treatment `pageScope` got in `#3371` - the capability from the
-   method, not from the caller's seat - or their routes must refuse keys. Turning the default on
-   before that would refuse the row and billing routes, which are two of the resources keys exist
+2. **The helpers that serve a whole file must take the capability from the method.** Two shapes
+   are in the tree and they fail differently. `resolveBillingWorkspace` (12 method handlers) does
+   gate: it calls `requireKeyHolds` with a capability, but the argument defaults to `billing.view`,
+   so a write that leaves it out is authorised by the capability that authorises reading the bill -
+   the failure is the default, not the absence of a check. The databases helper (33) had the other
+   shape: it resolved a workspace from the caller's seat and named no capability at all, and this
+   branch gives it the treatment `pageScope` got in `#3371` - the capability from the method, not
+   from the caller's seat. Turning the default on before the remaining helpers have it would refuse
+   the routes that legitimately take a key, and those routes are two of the resources keys exist
    for.
 
 The order that follows from that: carry the scopes on the principal, give the seat-only helpers an
