@@ -18,6 +18,7 @@ vi.mock('@/lib/transport', () => ({
   apiSend: (...args: unknown[]) => send(...args),
 }))
 
+import { en as vacationEn } from '@learning-hub/core/i18n/catalogs/lanes/l11b-deck-pause'
 import { VacationSwitch } from '../../src/components/decks/VacationSwitch'
 
 beforeEach(() => {
@@ -47,7 +48,7 @@ describe('the vacation switch', () => {
     get.mockResolvedValue(state)
     render(<VacationSwitch />)
 
-    expect(await screen.findByText('Vacation mode')).toBeTruthy()
+    expect(await screen.findByText(vacationEn['l11b.vacation.title'])).toBeTruthy()
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })

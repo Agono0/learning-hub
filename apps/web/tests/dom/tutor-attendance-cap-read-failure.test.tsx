@@ -18,6 +18,7 @@ vi.mock('@/lib/transport', () => ({
   apiSend: (...args: unknown[]) => send(...args),
 }))
 
+import { en as capEn } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 import { TutorAttendancePanel } from '../../src/components/TutorAttendancePanel'
 
 beforeEach(() => {
@@ -44,7 +45,7 @@ describe('the tutoring cap line', () => {
 
     const failure = screen.queryByTestId('localized-load-failure')
     expect(failure?.textContent ?? '').toMatch(/couldn't load the weekly limit/i)
-    expect(screen.queryByText('No limit is set.')).toBeNull()
+    expect(screen.queryByText(capEn['l9.cap.none'])).toBeNull()
   })
 
   it('says no limit is set when that is the answer', async () => {
@@ -54,7 +55,7 @@ describe('the tutoring cap line', () => {
       await Promise.resolve()
     })
 
-    expect(screen.getByText('No limit is set.')).toBeTruthy()
+    expect(screen.getByText(capEn['l9.cap.none'])).toBeTruthy()
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })
