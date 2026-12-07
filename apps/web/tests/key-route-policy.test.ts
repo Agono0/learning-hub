@@ -18,7 +18,7 @@
  * reads it.
  */
 import { describe, expect, it } from 'vitest'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildKeyRoutePolicy } from '../../../scripts/gen-key-route-policy.mjs'
 import policy from '@/lib/key-route-policy.json'
