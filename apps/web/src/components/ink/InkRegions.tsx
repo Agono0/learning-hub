@@ -662,7 +662,7 @@ function RegionBox({
         )}
       </svg>
       <span
-        className="pointer-events-none absolute -top-6 start-0 flex max-w-full items-center gap-1 truncate rounded px-1.5 py-0.5 text-xs font-medium text-white"
+        className="pointer-events-none absolute -top-6 start-0 flex max-w-full items-center gap-1 truncate rounded px-1.5 py-0.5 text-xs font-medium text-on-fill"
         style={{ backgroundColor: style.color }}
         dir="auto"
       >

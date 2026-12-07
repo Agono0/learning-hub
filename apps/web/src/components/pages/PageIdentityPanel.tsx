@@ -169,7 +169,7 @@ export function IdentityView({
               <span
                 className={
                   coverContrast({ kind: 'gradient', value: name }) === 'light'
-                    ? 'text-white'
+                    ? 'text-on-fill'
                     : 'text-slate-900'
                 }
               >

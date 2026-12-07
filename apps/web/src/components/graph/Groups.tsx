@@ -95,7 +95,7 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
             <div className="flex flex-wrap items-center gap-1">
               <span
                 aria-hidden
-                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-10 font-bold text-white"
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-10 font-bold text-on-fill"
                 style={{ background: g.color === 'gray' ? '#6b7280' : g.color }}
               >
                 {colorCode(g.color)}

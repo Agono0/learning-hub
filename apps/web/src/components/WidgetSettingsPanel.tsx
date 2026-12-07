@@ -407,7 +407,7 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
             'flex max-w-sm flex-col gap-3 rounded-[22px] border p-4',
             lightPreview
               ? 'border-black/10 bg-white text-neutral-900'
-              : 'border-white/10 bg-[#12121a] text-neutral-100',
+              : 'border-neutral-800 bg-[#12121a] text-neutral-100',
           )}
         >
           <div className="flex items-center justify-between gap-2">
