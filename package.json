@@ -102,6 +102,7 @@
     "check:jsx-scope": "node scripts/check-jsx-scope.mjs",
     "check:callers": "tsx scripts/module-callers.mjs --ratchet --strict",
     "check:surface-lanes": "tsx scripts/check-surface-lanes.mjs",
+    "check:transactions-immediate": "node scripts/check-transactions-immediate.mjs",
     "check:surface-catalogs": "tsx scripts/gen-surface-catalogs.mjs --check",
     "check:surface-manifests": "tsx scripts/gen-surface-manifests.mjs --check",
     "check:surface-lane-manifests": "node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts",

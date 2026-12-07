@@ -116,6 +116,7 @@
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
+        "check:transactions-immediate",
         "check:translators",
         "check:translators:test",
         "check:ui-strings",
@@ -315,6 +316,7 @@
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
+        "check:transactions-immediate",
         "check:translators",
         "check:translators:test",
         "check:ui-strings",
@@ -480,7 +482,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "9b5fdec23ac3e92af70d33c99c64dc9bb433a710e7d8712fa59ec00043d8dbd9",
+      "sha256": "eedbc9af219046e98bb86b81856f5e140a764c838be31d85730ea5eb85428c1a",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -819,6 +821,13 @@
       "sha256": "3c46ba8935ded45b1c7e4e0a39aa0623975dc180b23a300d203c5e023571a102",
       "directScriptReferences": [
         "check:touch-targets"
+      ]
+    },
+    {
+      "path": "scripts/check-transactions-immediate.mjs",
+      "sha256": "5015a97c8e6388bcb3544f152f378aa094b0d6eb54fe575201adf27d13aabd19",
+      "directScriptReferences": [
+        "check:transactions-immediate"
       ]
     },
     {
@@ -1925,6 +1934,18 @@
     {
       "name": "check:touch-targets:test",
       "command": "tsx --test scripts/check-touch-targets.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:transactions-immediate",
+      "command": "node scripts/check-transactions-immediate.mjs",
       "groups": [
         "members"
       ],

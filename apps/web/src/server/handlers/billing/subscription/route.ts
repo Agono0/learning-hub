@@ -50,7 +50,8 @@ import {
   saveWorkspaceSubscription,
   settleWorkspaceSubscription,
 } from '@learning-hub/db/repos/subscriptions'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
@@ -199,7 +200,7 @@ export const POST = withRoute(async (req: Request) => {
       reasonText: input.reasonText ?? null,
     })
     // The row and the proof that let the change through are one transaction.
-    getDb().transaction((tx) => {
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(applied.row, now, t)
       auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
@@ -229,7 +230,7 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyUncancel(row, decision, { at: now })
-    getDb().transaction((tx) => {
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(next, now, t)
       auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
@@ -250,7 +251,7 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyPause(row, decision, { at: now })
-    getDb().transaction((tx) => {
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(next, now, t)
       auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
@@ -307,7 +308,7 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
   }
   const next = applyResume(row, decision, { now })
-  getDb().transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const saved = saveWorkspaceSubscription(next, now, t)
     auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))

@@ -47,7 +47,8 @@ import {
   requireMoneyProof,
 } from '../step-up-gate'
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import {
   asSummaryInvoice,
@@ -363,7 +364,7 @@ export const POST = withRoute(async (req: Request) => {
     // became void, and the row that says which proof let it through. A failure in any of them
     // leaves none of them, so the trail can never hold a void nobody proved or a proof of a void
     // that did not happen.
-    const voided = getDb().transaction((tx) => {
+    const voided = withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const result = markInvoiceVoided({ workspaceId, invoiceId: record.id }, { db: t })
       if (!result.ok) return result
@@ -409,7 +410,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   // The credit note, the row that says which invoice it corrects, and the row that says which
   // proof let it through are one transaction: a failure in any of them leaves none of them.
-  const saved = getDb().transaction((tx) => {
+  const saved = withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const note = recordInvoice(
       {
