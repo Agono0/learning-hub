@@ -402,6 +402,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [confirming, setConfirming] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
+  const [failure, setFailure] = useState<unknown>(null)
 
   const search = useCallback(async (text: string) => {
     const trimmed = text.trim()
@@ -414,12 +415,14 @@ export function SyncHistorySection({ t }: { t: Translate }) {
         `/api/nearby/history/search?q=${encodeURIComponent(trimmed)}`,
       )
       setFound(res.matches.length)
-    } catch {
+    } catch (err) {
       setFound(null)
+      setFailure(err)
     }
   }, [])
 
   const load = useCallback(async () => {
+    setFailure(null)
     try {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
@@ -431,16 +434,16 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
       setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
-    } catch {
-      setStorage(null)
+    } catch (err) {
+      setFailure(err)
     }
     try {
       const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
         '/api/nearby/preview',
       )
       setPreview(res.local.totals)
-    } catch {
-      setPreview(null)
+    } catch (err) {
+      setFailure(err)
     }
   }, [])
 
@@ -461,6 +464,18 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     }
   }, [load])
 
+  if (failure !== null) {
+    return (
+      <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+        <LocalizedLoadFailure
+          error={failure}
+          what="the sync history for this device"
+          onRetry={() => void load()}
+        />
+      </section>
+    )
+  }
   if (!storage) return null
 
   return (
