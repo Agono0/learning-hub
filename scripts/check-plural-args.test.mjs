@@ -49,9 +49,15 @@ test('a quoted or template literal is not a number', () => {
 })
 
 test('a number is not a finding', () => {
-  for (const value of ['3', 'n.failures', 'Number(x)', 'count + 1', 'Math.ceil(seconds / 60)']) {
+  for (const value of ['3', 'Number(x)', 'count + 1', 'Math.ceil(seconds / 60)']) {
     assert.equal(scan(`t('l9.catalogue.count', { count: ${value} })`).length, 0, value)
   }
+})
+
+test('a member access is a finding, because nothing static proves it finite (#5989)', () => {
+  assert.equal(scan("t('l9.catalogue.count', { count: n.failures })").length, 1)
+  assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 1)
+  assert.equal(scan("t('l9.catalogue.count', { count: p.total ?? 0 })").length, 0)
 })
 
 test('a key that is not a plural is not a finding', () => {
@@ -98,7 +104,7 @@ test('a helper that returns a number is not a finding', () => {
 test('a ternary value is a finding when either branch is not a number', () => {
   assert.equal(scan("t('l9.catalogue.count', { count: paused ? String(n) : n.left })").length, 1)
   assert.equal(scan("t('l9.catalogue.count', { count: paused ? n : '0' })").length, 1)
-  assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 0)
+  assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 1)
   assert.equal(scan("t('l9.catalogue.count', { count: maybe ?? 0 })").length, 0)
 })
 

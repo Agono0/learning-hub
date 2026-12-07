@@ -471,10 +471,6 @@ const SILENT_COPY = [
   ],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Links could not be loaded.'],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Create page'],
-  [
-    'apps/web/src/components/tasks/TaskPlannerBoard.tsx',
-    'The planner could not be loaded — try again.',
-  ],
   ['apps/web/src/ui/CognitiveLoadFlowHUD.tsx', 'Sweller-Paas-Csikszentmihalyi Engine'],
   ['apps/web/src/ui/CollaborativeScriptsHUD.tsx', 'Berkowitz & Gibbs (1983) Transactive Ratio'],
   [
@@ -819,10 +815,15 @@ test('a comparison on both sides of a ternary is not a tag pair', () => {
     '  return <span>{band}</span>',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text), [])
+  assert.deepEqual(
+    findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text),
+    [],
+  )
   // The control: the same shape with copy in the branches is still read from a tag.
   assert.deepEqual(
-    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map((f) => f.text),
+    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map(
+      (f) => f.text,
+    ),
     ['Accuracy is low today'],
   )
 })
@@ -854,10 +855,14 @@ test('a ternary arm on its own line is a value, not a sentence', () => {
     '  )',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text), [])
+  assert.deepEqual(
+    findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text),
+    [],
+  )
   // The control: an arm that carries a sentence is still a finding, read as the sentence itself.
-  assert.deepEqual(literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text), [
-    'Nothing was saved. Try again.',
-  ])
+  assert.deepEqual(
+    literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text),
+    ['Nothing was saved. Try again.'],
+  )
   assert.deepEqual(literalsOnLine("  : 'optimal_flow'", {}), [])
 })
