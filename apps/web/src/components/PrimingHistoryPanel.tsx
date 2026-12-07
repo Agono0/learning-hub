@@ -54,6 +54,14 @@ export function PrimingHistoryPanel({
   className,
 }: PrimingHistoryPanelProps) {
   const { t } = useAppTranslator()
+  // A closed enum, so every label is a static key: an unknown protocol falls back to its raw value
+  // rather than to a missing-key string.
+  const protocolLabels: Record<BreathingProtocol, string> = {
+    resonance_0_1hz: t('s61.coherence.protocol.resonance_0_1hz'),
+    calm_parasympathetic: t('s61.coherence.protocol.calm_parasympathetic'),
+    box_focus: t('s61.coherence.protocol.box_focus'),
+    energizing_gamma: t('s61.coherence.protocol.energizing_gamma'),
+  }
 
   return (
     <section
@@ -89,7 +97,7 @@ export function PrimingHistoryPanel({
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--glass-border) px-3 py-2 text-xs"
             >
               <span className="text-body">
-                {t(`s61.coherence.protocol.${session.protocol as BreathingProtocol}`)}
+                {protocolLabels[session.protocol as BreathingProtocol] ?? session.protocol}
               </span>
               <span className="text-tertiary">
                 {formatAppDate(new Date(session.endedAt), { month: 'short', day: 'numeric' })}
