@@ -2,9 +2,10 @@ import { exportDatabaseCsv } from '../src/databases/csv-export'
 import { exportDatabaseMarkdown } from '../src/databases/markdown-export'
 import { expect, it } from 'vitest'
 import { newBlockId } from '../src/blocks/ids'
-import { createDatabase, addRow, addProperty } from '../src/databases/operations'
-import { createPage, patchPage, type Page } from '../src/pages/index'
+import { createDatabase, addRow, addProperty, setRowDeleted } from '../src/databases/operations'
+import { createPage, patchPage, trashPage, type Page } from '../src/pages/index'
 import { planBulkRows, planBulkUndo, bulkCellValue } from '../src/databases/bulk-rows'
+import { DATABASE_LIMITS } from '../src/databases/types'
 function fixture() {
   let state = createDatabase({
     id: newBlockId(),
@@ -194,4 +195,38 @@ it('exports exactly the selected snapshot even when saved filters hide it', () =
   expect(exportDatabaseMarkdown(state, view, 'en', ids)).toContain('| One | 1 |')
   expect(() => exportDatabaseCsv(state, view, 'en', 'Group', [newBlockId()])).toThrow('unavailable')
   expect(() => exportDatabaseCsv(state, view, 'en', 'Group', [...ids, ...ids])).toThrow('unique')
+})
+
+it('re-checks the row limit on a bulk restore, counting the rows the batch already brought back (rule 6)', () => {
+  const { state: base, pages: basePages } = fixture()
+  const trashed = base.rows.map((r) => r.id)
+  let state = base
+  let pages = basePages
+  for (const row of base.rows) {
+    state = setRowDeleted(state, row.id, true, 3)
+    const change = trashPage(pages, row.pageId, state.workspaceId, 3)
+    pages = change.pages
+  }
+  const live = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `live-${i}`,
+      pageId: `live-page-${i}`,
+      title: '',
+      values: {},
+      position: `a${i}`,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null as number | null,
+    }))
+  // One place left: the first trashed row comes back and the other two are refused, so the batch
+  // cannot walk past the limit by counting the database once.
+  const onePlace = { ...state, rows: [...state.rows, ...live(DATABASE_LIMITS.rows - 1)] }
+  const some = planBulkRows(onePlace, pages, { rowIds: trashed, change: { kind: 'restore' } }, 4)
+  expect(some.succeeded).toEqual([trashed[0]])
+  expect(some.refused.map((r) => r.code)).toEqual(['row_limit', 'row_limit'])
+  // At the limit: nothing comes back, and every row is reported instead of the batch stopping.
+  const full = { ...state, rows: [...state.rows, ...live(DATABASE_LIMITS.rows)] }
+  const none = planBulkRows(full, pages, { rowIds: trashed, change: { kind: 'restore' } }, 4)
+  expect(none.succeeded).toEqual([])
+  expect(none.refused.map((r) => r.code)).toEqual(['row_limit', 'row_limit', 'row_limit'])
 })
