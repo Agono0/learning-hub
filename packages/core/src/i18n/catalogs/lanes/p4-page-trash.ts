@@ -24,8 +24,9 @@ export const en: Record<string, string> = {
   // The sentence the server used to send as English only: the same words, in the reader's language,
   // so an Arabic screen explains what was not restored in Arabic (#5781).
   'ptrash.restore.notCovered':
-    'This restores pages deleted in the last {days} days. Decks, cards and notes are not restored: those tables keep no record of when a row was deleted, so there is nothing to measure a window against and nothing to bring back.',
-  'ptrash.restore.reason.older-than-window': 'deleted more than {days} days ago',
+    'This restores pages deleted in the last {days, plural, one {# day} other {# days}}. Decks, cards and notes are not restored: those tables keep no record of when a row was deleted, so there is nothing to measure a window against and nothing to bring back.',
+  'ptrash.restore.reason.older-than-window':
+    'deleted more than {days, plural, one {# day} other {# days}} ago',
   'ptrash.restore.reason.not-found': 'no longer found',
   'ptrash.restore.reason.anonymised': 'anonymised, so it cannot be attributed to you',
   'ptrash.restore.reason.restore-failed': 'eligible, but the restore itself failed',

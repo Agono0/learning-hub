@@ -24,8 +24,9 @@ export const ar: Record<string, string> = {
   'ptrash.restore.summary':
     '{restored, plural, zero {لم تُستعد صفحة} one {استُعيدت صفحة واحدة} two {استُعيدت صفحتان} few {استُعيدت # صفحات} many {استُعيدت # صفحة} other {استُعيدت # صفحة}}، {left, plural, zero {ولم تبقَ صفحة في المهملات} one {وبقيت صفحة واحدة في المهملات} two {وبقيت صفحتان في المهملات} few {وبقيت # صفحات في المهملات} many {وبقيت # صفحة في المهملات} other {وبقيت # صفحة في المهملات}}',
   'ptrash.restore.notCovered':
-    'يستعيد هذا الصفحات المحذوفة خلال {days} يومًا الماضية. لا تُستعاد المجموعات والبطاقات والملاحظات: فهذه الجداول لا تحتفظ بسجل لوقت حذف الصف، فلا يوجد ما تُقاس عليه المدة ولا ما يمكن إرجاعه.',
-  'ptrash.restore.reason.older-than-window': 'حُذفت قبل أكثر من {days} يومًا',
+    'يستعيد هذا الصفحات المحذوفة خلال آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. لا تُستعاد المجموعات والبطاقات والملاحظات: فهذه الجداول لا تحتفظ بسجل لوقت حذف الصف، فلا يوجد ما تُقاس عليه المدة ولا ما يمكن إرجاعه.',
+  'ptrash.restore.reason.older-than-window':
+    'حُذفت قبل أكثر من {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'ptrash.restore.reason.not-found': 'لم تعد موجودة',
   'ptrash.restore.reason.anonymised': 'أُخفيت هويتها فلا يمكن نسبتها إليك',
   'ptrash.restore.reason.restore-failed': 'كانت مؤهلة لكن الاسترجاع نفسه فشل',
