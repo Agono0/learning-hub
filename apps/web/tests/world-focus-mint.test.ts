@@ -148,6 +148,15 @@ describe('the mint derives the quantity from the session row', () => {
     expect(res.status).toBe(403)
   })
 
+  it('refuses a mint that names no session, so a block cannot be paid anonymously', async () => {
+    const before = M.db.getCoinBalance()
+    const res = await M.mint.POST(
+      owner.request('/api/world/verify/focus', { method: 'POST', json: {} }),
+    )
+    expect(res.status).toBe(400)
+    expect(M.db.getCoinBalance()).toBe(before)
+  })
+
   it('pays a session once, and reports already credited on a replay', async () => {
     const id = await startBlock(25)
     closeBlock(id, 25)
