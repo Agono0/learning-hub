@@ -235,7 +235,8 @@ export const ar: Record<string, string> = {
   'exam.error.section_minutes_invalid': 'وقت القسم يجب أن يكون عددا صحيحا من الدقائق.',
   'exam.error.section_minutes_over_total':
     'لا يمكن أن يتجاوز وقت القسم وقت الورقة ({total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}).',
-  'exam.error.timing_total_invalid': 'يجب أن تستغرق الورقة بين {min} و{max} دقيقة.',
+  'exam.error.timing_total_invalid':
+    'يجب أن تستغرق الورقة بين {min} و{max, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.section_minutes_not_total':
     'أوقات الأقسام تجمع {sum, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بينما تستغرق الورقة {total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.points_invalid': 'الدرجات لكل سؤال يجب أن تكون أكبر من صفر.',
@@ -247,7 +248,8 @@ export const ar: Record<string, string> = {
   'exam.error.band_name_missing': 'كل فئة تحتاج الاسمين.',
   'exam.error.band_overlap': 'فئتان متداخلتان حول {from}.',
   'exam.error.band_gap': 'درجة قريبة من {from} لا تقع في أي فئة.',
-  'exam.error.retake_hours_invalid': 'يجب أن تكون المدة بين الجلسات من {min} إلى {max} ساعة.',
+  'exam.error.retake_hours_invalid':
+    'يجب أن تكون المدة بين الجلسات من {min} إلى {max, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'exam.error.retake_per_day_invalid': 'يجب أن يكون عدد الجلسات في اليوم من {min} إلى {max}.',
   'exam.retake.field': 'إعادة الاختبار',
   'exam.retake.unlimited': 'بلا حد',
@@ -273,7 +275,8 @@ export const ar: Record<string, string> = {
   'exam.history.sittings':
     '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   'exam.history.examDay': 'يوم اختبار',
-  'exam.history.scale': 'تتدرج الألوان عند {a, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{b, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{c, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{d, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} في اليوم.',
+  'exam.history.scale':
+    'تتدرج الألوان عند {a, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{b, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{c, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{d, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} في اليوم.',
   'exam.history.heatmapAllKinds':
     'الخريطة بتعد كل أنواع الجلسات؛ الفلتر بيأثر على الجدول الزمني تحتها بس.',
   'exam.history.total':
