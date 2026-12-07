@@ -23,7 +23,52 @@ const PARSES = /readQuery\(|readJson\(/
  * matters here is only that identity is asked for before the request is parsed.
  */
 const CONSULTS =
-  /requirePrincipal\(|requireSessionPrincipal\(|requireSessionOnly\(|requireOwner\w*\(|examRequest\(|requireWorkspaceMember\(|requireWorkspaceOwner\(|requireVaultHistoryScope\(/
+  /requirePrincipal\(|requireSessionPrincipal\(|requireSessionOnly\(|requireOwner\w*\(|examRequest\(|requireWorkspaceMember\(|requireWorkspaceOwner\(|requireVaultHistoryScope\(|withSessionAlias\(|callerOf\(|callerAlias\(/
+// The three social identity helpers consult in their first act (`callerOf` -> `requirePrincipal`), so a
+// route that names one is a consult even when the name appears inside the read's own arguments:
+// `readJson(await withSessionAlias(req), schema)` evaluates that argument before it reads the body.
+
+/**
+ * Whether the block consults identity before it first reads the request.
+ *
+ * A consult inside the read's argument list counts as before it, because the argument is evaluated
+ * first: `readJson(await withSessionAlias(req), schema)` resolves the caller before `readJson` runs.
+ * Reading the two positions as text alone called that shape a violation, which is what put 22 social
+ * handlers in the baseline while their identity call ran first.
+ */
+function consultsBeforeParse(block: string): boolean {
+  const parses = PARSES.exec(block)
+  if (!parses) return true
+  const consult = CONSULTS.exec(block)
+  if (!consult) return false
+  if (consult.index < parses.index) return true
+  const open = block.indexOf('(', parses.index)
+  const close = open === -1 ? -1 : matchingParen(block, open)
+  return close !== -1 && consult.index < close
+}
+
+/** The index of the `)` closing the `(` at `open`, skipping quoted and template text, or -1. */
+function matchingParen(src: string, open: number): number {
+  let depth = 0
+  for (let i = open; i < src.length; i++) {
+    const c = src[i]
+    if (c === "'" || c === '"' || c === '`') {
+      const quote = c
+      i++
+      while (i < src.length && src[i] !== quote) {
+        if (src[i] === '\\') i++
+        i++
+      }
+      continue
+    }
+    if (c === '(') depth++
+    else if (c === ')') {
+      depth--
+      if (depth === 0) return i
+    }
+  }
+  return -1
+}
 
 export function scanParseOrder(files: Record<string, string>): ParseOrderViolation[] {
   const out: ParseOrderViolation[] = []
@@ -34,10 +79,7 @@ export function scanParseOrder(files: Record<string, string>): ParseOrderViolati
     for (let s = 0; s < starts.length - 1; s++) {
       const from = starts[s] as number
       const block = lines.slice(from, starts[s + 1]).join('\n')
-      const parses = PARSES.exec(block)
-      if (!parses) continue
-      const consults = CONSULTS.exec(block)
-      if (consults && consults.index < parses.index) continue
+      if (consultsBeforeParse(block)) continue
       const method = (HANDLER.exec(lines[from] as string)?.[1] ?? '?') as string
       out.push({ file, method, line: from + 1 })
     }

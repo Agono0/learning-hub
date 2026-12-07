@@ -57,11 +57,11 @@
   },
   {
     "file": "curriculum/exam-attempts/route.ts",
-    "method": "DELETE"
+    "method": "POST"
   },
   {
     "file": "curriculum/exam-attempts/route.ts",
-    "method": "POST"
+    "method": "DELETE"
   },
   {
     "file": "curriculum/learner-export/route.ts",
@@ -156,112 +156,24 @@
     "method": "POST"
   },
   {
-    "file": "social/buddies/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/community-items/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/copyright/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/enforcement/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/group-messages/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-invites/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-leaving/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-reports/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-requests/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-roles/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guild-waitlist/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/guilds/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/limits/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/moderation-log/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/presence/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/reports/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/room-codes/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/safeguarding/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/shared-decks/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/tutor-requests/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/tutor-sessions/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "social/tutors/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "templates/pack/export/route.ts",
     "method": "GET"
   },
   {
     "file": "templates/pack/import/route.ts",
-    "method": "DELETE"
-  },
-  {
-    "file": "templates/pack/import/route.ts",
     "method": "POST"
   },
   {
-    "file": "templates/route.ts",
+    "file": "templates/pack/import/route.ts",
     "method": "DELETE"
   },
   {
     "file": "templates/route.ts",
     "method": "GET"
+  },
+  {
+    "file": "templates/route.ts",
+    "method": "DELETE"
   },
   {
     "file": "terms/route.ts",
