@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
+import { usePageTheme } from '@/lib/use-page-theme'
 import { UserRound } from 'lucide-react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
 import { avatarFallback } from '@learning-hub/core/presence/avatar'
@@ -30,19 +31,6 @@ export interface PresencePerson {
 
 const t0: Translate = (key) => key
 
-/** The page's theme, read from the document class the theme applier sets. */
-function usePageTheme(): 'light' | 'dark' {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  useEffect(() => {
-    const read = () =>
-      setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => observer.disconnect()
-  }, [])
-  return theme
-}
 
 /**
  * The colour a person's mark is drawn in (COL-1114). A colour that does not reach 3 to 1 against the
