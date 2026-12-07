@@ -18,5 +18,15 @@
     "file": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
     "text": "arc.on('change', redraw),",
     "reason": "The same call for the second chart instance. Same reasoning as the line above."
+  },
+  {
+    "file": "apps/web/app/triage/page.tsx",
+    "text": "[decided, index, queue, t, toast],",
+    "reason": "The dependency array of a `useCallback`: five identifiers and commas, the same shape as the `[mode, arc]` entry above. There is no English here to key."
+  },
+  {
+    "file": "apps/web/app/world/coins/page.tsx",
+    "text": "[t, toast],",
+    "reason": "The dependency array of a `useCallback`: the translator and a toast callback. Two identifiers in brackets, no copy."
   }
 ]
