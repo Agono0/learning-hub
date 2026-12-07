@@ -79,31 +79,41 @@ it('the baseline is not stale: every entry still names a handler in the tree', (
   expect(stale.map(key), 'these are fixed - delete them from the baseline').toEqual([])
 })
 
-it('recognises a guard by its name shape, and never by the four names that answer something else', () => {
-  // The shapes: a helper whose name states the question the rule asks.
-  const byShape = (name: string) => ({
+it('recognises a guard by its name shape, and pins the four names it must not', () => {
+  // The four are written out here and the list is compared to them, rather than the cases being
+  // generated from the exported array: a case generated from the list disappears with the list, which
+  // is exactly how an exclusion gets deleted quietly. Deleting one from `NOT_A_SEAT_CHECK` fails this
+  // test on the comparison below, and deleting a case fails it on its own assertion.
+  const NEVER_A_SEAT_CHECK = [
+    'requirePrincipal(',
+    'requireKeyHolds(',
+    'assertClaim(',
+    'memberIdForActor(',
+  ]
+  expect(NOT_A_SEAT_CHECK).toEqual(NEVER_A_SEAT_CHECK)
+
+  const withCall = (call: string) => ({
     'demo/route.ts': [
       'export const GET = withRoute(async (req: Request) => {',
-      '  const principal = requirePrincipal(req)',
       '  const { workspaceId } = readQuery(req, querySchema)',
-      `  ${name}(principal, workspaceId)`,
+      '  if (!workspaceId) return Response.json({ error: "missing" })',
+      `  ${call}`,
       '  return Response.json({ ok: true })',
       '})',
       '',
     ].join('\n'),
   })
-  expect(scanSeatViolations(byShape('getOwnedThing'))).toHaveLength(0)
-  expect(scanSeatViolations(byShape('requireCardInCallerWorkspace'))).toHaveLength(0)
 
-  // The exclusions: every one of these looks like a guard and answers a different question, so a
-  // handler that calls one and checks no seat is still a violation. Deleting an exclusion from the
-  // list breaks this test rather than quietly widening the rule.
-  for (const name of NOT_A_SEAT_CHECK) {
-    expect(
-      scanSeatViolations(byShape(name.slice(0, -1))),
-      `${name} must not discharge the rule`,
-    ).toHaveLength(1)
-  }
+  // The shapes: a helper whose name states the question the rule asks.
+  expect(scanSeatViolations(withCall('getOwnedThing(principal, workspaceId)'))).toHaveLength(0)
+  expect(scanSeatViolations(withCall('requireCardInCallerWorkspace(principal, workspaceId)'))).toHaveLength(0)
+
+  // The exclusions: each looks like a guard and answers a different question, so a handler that calls
+  // one and checks no seat is still a violation.
+  expect(scanSeatViolations(withCall('requirePrincipal(req)')), 'requirePrincipal must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('requireKeyHolds(principal, workspaceId)')), 'requireKeyHolds must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('assertClaim(principal, workspaceId)')), 'assertClaim must not discharge').toHaveLength(1)
+  expect(scanSeatViolations(withCall('memberIdForActor(workspaceId, actorId)')), 'memberIdForActor must not discharge').toHaveLength(1)
 })
 
 it('says what the rule says: flags the unguarded handler, passes the guarded one', () => {
