@@ -18,8 +18,6 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
-import { en as en_a16_offline_stale } from '@learning-hub/core/i18n/catalogs/lanes/a16-offline-stale'
 
 registerLaneCatalogs({
-  'a16-offline-stale': en_a16_offline_stale,
 })
