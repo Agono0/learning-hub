@@ -64,6 +64,19 @@ test('server code may pass only the literal latn, and never the hook', () => {
     'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l)\n',
   })
   assert.deepEqual(rules(missing), ['server-numerals-not-latn-literal'])
+  const funnel = tree({
+    'apps/web/src/server/handlers/a/route.ts':
+      'const t = createAppTranslator(l, numeralsPreference(record.numerals))\n',
+  })
+  assert.deepEqual(rules(funnel), [])
+  const otherCall = tree({
+    'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l, guess())\n',
+  })
+  assert.deepEqual(rules(otherCall), ['server-numerals-not-latn-literal'])
+  const otherLiteral = tree({
+    'apps/web/src/server/handlers/a/route.ts': "const t = createAppTranslator(l, 'arab')\n",
+  })
+  assert.deepEqual(rules(otherLiteral), ['server-numerals-not-latn-literal'])
   const hook = tree({
     'apps/web/src/server/handlers/a/route.ts': 'const t = useAppTranslator(l)\n',
   })

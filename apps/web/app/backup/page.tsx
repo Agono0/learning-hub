@@ -740,7 +740,7 @@ export default function BackupPage() {
             </label>
 
             <div className="space-y-1 text-xs">
-              <label className="flex items-center gap-2 font-medium text-faint">
+              <label className="flex items-center gap-2 font-medium text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={encryptionEnabled}
@@ -1156,8 +1156,11 @@ export default function BackupPage() {
           action={
             decks.isError || decks.isLoading ? undefined : (
               <span className="text-xs text-tertiary">
+                {/* The number is drawn once, by the count-up span; the message after it is the
+                    word only. Using the counted message here printed the number twice ("3 3 decks"),
+                    and the count-up animation is not this fix's business. */}
                 <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
-                {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
+                {t('s4.el.backup.export.decks', { count: decks.data?.decks.length ?? 0 })}
               </span>
             )
           }

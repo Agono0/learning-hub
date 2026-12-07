@@ -15,6 +15,3 @@ export const commandBus = new CommandRegistry(NOTES_COMMANDS)
 export const OPEN_SWITCHER_EVENT = 'lh:open-quick-switcher'
 
 /** Open the quick switcher from anywhere (buttons, handlers). */
-export function openQuickSwitcher(): void {
-  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(OPEN_SWITCHER_EVENT))
-}

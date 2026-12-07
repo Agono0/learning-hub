@@ -72,7 +72,11 @@ const CALL = String.raw`(?:formatAppNumber|formatAppCompact|formatAppCompactLong
  * exempted below: "12 KB" and "40 ms" are units, not nouns that inflect.
  */
 const NUMBER_THEN_WORD = new RegExp(
-  String.raw`(?:\$)?\{\s*${CALL}\s*\}\s+([A-Za-z\u0600-\u06FF][\w\u0600-\u06FF]*)`,
+  // A word followed by `=` is a JSX attribute, not a noun: `{formatAppNumber(n)}` on the line
+  // before `icon={...}` used to read "icon" as the noun the number was glued to, and reported a
+  // finding in a card that renders no noun at all. The negative lookahead spans the whole word, so
+  // a prefix of an attribute name cannot match either.
+  String.raw`(?:\$)?\{\s*${CALL}\s*\}\s+([A-Za-z\u0600-\u06FF][\w\u0600-\u06FF]*)(?![\w\u0600-\u06FF]*\s*=)`,
   'g',
 )
 

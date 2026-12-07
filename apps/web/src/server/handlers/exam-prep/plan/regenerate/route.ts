@@ -33,7 +33,7 @@ function inputsHash(inputs: Record<string, number>): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })

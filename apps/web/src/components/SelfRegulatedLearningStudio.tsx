@@ -43,6 +43,7 @@ import {
 } from '@/lib/srl-session-input'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
@@ -277,7 +278,13 @@ export function SelfRegulatedLearningStudio() {
   const handleCopyDeck = async () => {
     hapticLight()
     // copySrlDeck reports the clipboard outcome, so a refusal cannot claim success.
-    const { ok } = await copySrlDeck((text) => navigator.clipboard.writeText(text), exportedCards)
+    const { ok } = await copySrlDeck(
+      (text) =>
+        writeClipboardText(text).then((copied) => {
+          if (!copied) throw new Error()
+        }),
+      exportedCards,
+    )
     triggerToast(
       ok
         ? 'Copied FSRS Regulatory Flashcards to clipboard!'
@@ -326,7 +333,7 @@ export function SelfRegulatedLearningStudio() {
               setSelectedChallengeId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-500"
           >
             {Object.values(CALIBRATED_SRL_CHALLENGES).map((c) => (
               <option key={c.id} value={c.id}>
@@ -370,7 +377,7 @@ export function SelfRegulatedLearningStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('forethought')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'forethought'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -383,7 +390,7 @@ export function SelfRegulatedLearningStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('performance')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'performance'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -397,7 +404,7 @@ export function SelfRegulatedLearningStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'reflection'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -410,7 +417,7 @@ export function SelfRegulatedLearningStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -483,7 +490,7 @@ export function SelfRegulatedLearningStudio() {
                     className={`text-start rounded-xl p-3 border transition-[color,background-color,border-color,opacity] ${
                       goalOrientation === opt.id
                         ? 'border-indigo-500/50 bg-indigo-500/10 shadow-sm'
-                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
+                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                     }`}
                   >
                     <div className="flex items-center justify-between pb-1">
@@ -507,7 +514,7 @@ export function SelfRegulatedLearningStudio() {
                 value={goalStatement}
                 onChange={(e) => setGoalStatement(e.target.value)}
                 placeholder={t('studios.srl.proximalPlaceholder')}
-                className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
+                className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
               />
             </div>
 
@@ -617,7 +624,7 @@ export function SelfRegulatedLearningStudio() {
                     className={`rounded-xl border p-4.5 space-y-3 text-xs transition-[color,background-color,border-color,opacity] ${
                       isResolved
                         ? 'border-emerald-500/40 bg-emerald-500/5 shadow-sm'
-                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel)'
+                        : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg)'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -759,7 +766,7 @@ export function SelfRegulatedLearningStudio() {
                           ? isAdaptive
                             ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
                             : 'border-rose-500/50 bg-rose-500/10 shadow-sm'
-                          : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
+                          : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                       }`}
                     >
                       <div className="flex items-center justify-between pb-1.5">
@@ -799,7 +806,7 @@ export function SelfRegulatedLearningStudio() {
                 rows={2}
                 value={adaptivePlan}
                 onChange={(e) => setAdaptivePlan(e.target.value)}
-                className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
+                className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
                 placeholder={t('studios.srl.adaptationPlaceholder')}
               />
             </div>

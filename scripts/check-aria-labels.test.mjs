@@ -259,3 +259,95 @@ test('this repository is green against its own baseline', () => {
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
   assert.match(result.stdout, /none new/)
 })
+
+test('a path in the exclusion list drops its names, and the drop is printed', () => {
+  const dir = join(here, '.tmp-aria-root')
+  try {
+    const scripts = join(dir, 'scripts')
+    mkdirSync(scripts, { recursive: true })
+    writeFileSync(join(scripts, 'check-aria-labels.mjs'), readFileSync(SCRIPT, 'utf8'))
+    const fixtureDir = join(dir, 'apps/web/src/components/accessibility')
+    mkdirSync(fixtureDir, { recursive: true })
+    writeFileSync(
+      join(fixtureDir, 'ControlAccessibilityFixture.tsx'),
+      'export const A = () => <section aria-label="Tabs contract" lang="en" />\n',
+    )
+    writeFileSync(
+      join(fixtureDir, 'OverlayAccessibilityFixture.tsx'),
+      'export const C = () => <div />\n',
+    )
+    const page = join(dir, 'apps/web/app')
+    mkdirSync(page, { recursive: true })
+    writeFileSync(join(page, 'page.tsx'), 'export const B = () => <button aria-label="Close dialog" />\n')
+    writeFileSync(join(dir, 'baseline.json'), '[]')
+    const result = spawnSync(process.execPath, [join(scripts, 'check-aria-labels.mjs')], {
+      env: {
+        ...process.env,
+        ARIA_LABEL_BASELINE: join(dir, 'baseline.json'),
+        ARIA_LABEL_KIT_DIR: join(dir, 'kit'),
+      },
+      encoding: 'utf8',
+      cwd: dir,
+    })
+    assert.equal(result.status, 1)
+    assert.doesNotMatch(result.stderr, /Tabs contract/)
+    assert.match(result.stderr, /Close dialog/)
+    assert.match(result.stderr, /2 names dropped by 2 excluded paths/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('an exclusion without a reason is refused', () => {
+  const copy = join(here, '.tmp-check-aria-labels-exclusion.mjs')
+  try {
+    writeFileSync(
+      copy,
+      readFileSync(SCRIPT, 'utf8').replace(
+        'export const EXCLUDED_PATHS = [',
+        "export const EXCLUDED_PATHS = [\n  { path: 'apps/web/app/page.tsx' },",
+      ),
+    )
+    const result = spawnSync(process.execPath, [copy, 'app'], { encoding: 'utf8' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /has no reason/)
+  } finally {
+    rmSync(copy, { force: true })
+  }
+})
+
+test('an exclusion that is a pattern is refused', () => {
+  const copy = join(here, '.tmp-check-aria-labels-pattern.mjs')
+  try {
+    writeFileSync(
+      copy,
+      readFileSync(SCRIPT, 'utf8').replace(
+        'export const EXCLUDED_PATHS = [',
+        "export const EXCLUDED_PATHS = [\n  { path: 'apps/web/**/*.tsx', reason: 'too broad' },",
+      ),
+    )
+    const result = spawnSync(process.execPath, [copy, 'app'], { encoding: 'utf8' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /is a pattern/)
+  } finally {
+    rmSync(copy, { force: true })
+  }
+})
+
+test('an exclusion that names no file is refused', () => {
+  const copy = join(here, '.tmp-check-aria-labels-stale.mjs')
+  try {
+    writeFileSync(
+      copy,
+      readFileSync(SCRIPT, 'utf8').replace(
+        'export const EXCLUDED_PATHS = [',
+        "export const EXCLUDED_PATHS = [\n  { path: 'apps/web/gone/Fixture.tsx', reason: 'moved' },",
+      ),
+    )
+    const result = spawnSync(process.execPath, [copy, 'app'], { encoding: 'utf8' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /does not exist/)
+  } finally {
+    rmSync(copy, { force: true })
+  }
+})

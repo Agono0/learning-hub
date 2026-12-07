@@ -96,3 +96,27 @@ once imports were followed. A one-component run printing `program=2911` is norma
 `.verify-changed/report.json` (`schema: verify-changed/1`) holds the rows, the union line, the
 skipped files with the reason each was skipped, and `summary.verified`. The `/diagnostics/verify`
 page renders it, and it is the file to attach to a PR when a row needs explaining.
+
+## Before a direct push: the pre-land checks
+
+`npm run check:land-ready` is the other half of that question. `verify:changed` asks whether the code
+I touched still compiles and passes its tests. `check:land-ready` asks whether the tree I am about to
+push is one the gates accept at all: the generators' own `--check`, a registry entry nothing binds, a
+binding or key declared twice, and the two gate claims the pull-request template asks an author to
+confirm (`check:direction`, and `check:scope-order` when the change touches `apps/web`).
+
+```bash
+npm run check:land-ready                  # against origin/main
+npm run check:land-ready -- --base HEAD^  # when there is no origin/main, as in a CI checkout
+```
+
+Three rules it keeps, and undoing any of them is a one-line change that looks reasonable:
+
+- a red the gate names in a file the landing does not touch is the base's: it is printed, and it does
+  not block;
+- a red the landing introduces fails;
+- a gate that exits 2 could not run, and the script then exits 2, so an unverified scan never reads
+  as clean.
+
+CI runs it in the job that runs `check:members`. Until Actions is turned back on, the run before the
+push is the only enforcement there is.

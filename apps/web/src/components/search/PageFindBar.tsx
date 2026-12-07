@@ -60,7 +60,7 @@ export function PageFindBar(props: PageFindBarProps) {
       <button type="button" disabled={none} onClick={props.onNext}>
         {t('collab.find.next')}
       </button>
-      <label className="page-find__option">
+      <label className="page-find__option py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={ignoreDiacritics}

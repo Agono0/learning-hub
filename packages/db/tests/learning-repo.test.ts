@@ -46,7 +46,7 @@ async function freshCourse(): Promise<{ db: LearningHubDB; courseId: number }> {
   const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
   const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
   if (!parsed.ok) throw new Error('fixture invalid')
-  return { db: fresh, courseId: importCurriculum(parsed.course, fresh).courseId }
+  return { db: fresh, courseId: importCurriculum({ workspaceId: null }, parsed.course, fresh).courseId }
 }
 
 beforeAll(async () => {
@@ -56,7 +56,7 @@ beforeAll(async () => {
   const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
   const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
   if (!parsed.ok) throw new Error('fixture invalid')
-  courseId = importCurriculum(parsed.course, db).courseId
+  courseId = importCurriculum({ workspaceId: null }, parsed.course, db).courseId
 })
 
 afterAll(() => {

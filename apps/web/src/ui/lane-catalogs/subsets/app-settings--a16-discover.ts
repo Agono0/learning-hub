@@ -10,6 +10,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a16-discover": {
+    "a11y.group.hearing": "Hearing",
+    "a11y.group.input": "Input",
+    "a11y.group.motion": "Motion",
+    "a11y.group.reading": "Reading",
+    "a11y.group.vision": "Vision",
     "a11y.home.intro": "Every setting that changes how the app looks, moves, sounds or reads.",
     "a11y.home.title": "Accessibility settings",
   },

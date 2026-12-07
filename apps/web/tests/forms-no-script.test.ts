@@ -10,6 +10,8 @@ import { ownerHeaders, ownerActorId } from './helpers/principal'
 import { seatWorkspace } from './helpers/workspace-fixture'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-noscript-')), 'ns.db')
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 const url = (p: string) => `http://localhost${p}`
 const owner = (p: string, body: unknown) =>

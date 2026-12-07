@@ -41,6 +41,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface CognitiveFlexibilityStudioProps {
   initialSuites?: Record<string, CognitiveFlexibilitySuite>
@@ -84,6 +86,7 @@ export function CognitiveFlexibilityStudio({
   const [selectedThematicNodes, setSelectedThematicNodes] = useState<string[]>([])
   const [diagnosedTrapIds, setDiagnosedTrapIds] = useState<string[]>([])
   const [copiedCardId, setCopiedCardId] = useState<string | null>(null)
+  const [copyFailedCardId, setCopyFailedCardId] = useState<string | null>(null)
 
   // Maintain session instance
   const session = useMemo(() => {
@@ -187,9 +190,14 @@ export function CognitiveFlexibilityStudio({
     setStudentNotes('')
   }
 
-  const handleCopyCard = (card: FSRSFlexibilityCard) => {
+  const handleCopyCard = async (card: FSRSFlexibilityCard) => {
     const text = `# ${card.caseTitle} (${card.domain})\n\n${card.promptFront}\n\n---\n\n${card.solutionBack}\n\n${card.reductiveTrapWarning}`
-    void navigator.clipboard.writeText(text)
+    const ok = await writeClipboardText(text)
+    if (!ok) {
+      setCopyFailedCardId(card.id)
+      setTimeout(() => setCopyFailedCardId(null), 3000)
+      return
+    }
     setCopiedCardId(card.id)
     setTimeout(() => setCopiedCardId(null), 2000)
   }
@@ -685,6 +693,11 @@ export function CognitiveFlexibilityStudio({
                       <Copy className="me-1.5 h-3.5 w-3.5" />
                       <span>{isCopied ? t('s4q.cogni.013') : t('s4q.cogni.014')}</span>
                     </Button>
+                    {copyFailedCardId === card.id && (
+                      <span role="status" className="ms-2 text-11 text-rose-700 dark:text-rose-400">
+                        {t('common.copy.failed')}
+                      </span>
+                    )}
                   </div>
                 </div>
               )

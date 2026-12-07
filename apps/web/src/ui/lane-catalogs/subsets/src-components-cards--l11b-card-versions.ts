@@ -16,6 +16,10 @@ registerLaneCatalogs({
     "l11b.versions.none": "No earlier versions yet. This card has not been edited.",
     "l11b.versions.restore": "Restore",
     "l11b.versions.restoreNote": "Restoring changes the words only. Your schedule, stability and due date stay exactly as they are.",
+    "l11b.versions.source.bulk": "find and replace",
+    "l11b.versions.source.channel": "from the publisher",
+    "l11b.versions.source.edit": "edited",
+    "l11b.versions.source.restore": "restored",
     "l11b.versions.toggle": "History",
   },
 })

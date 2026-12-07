@@ -1,7 +1,9 @@
-import ts from 'typescript'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const roots = ['apps', 'packages']
 const skip = new Set(['node_modules', '.next', 'dist', '.turbo', 'coverage', '.git'])
 const files = []

@@ -7,6 +7,7 @@
  */
 export const en: Record<string, string> = {
   'l11b.report.title': 'Report a problem with this card',
+  'l11b.report.action': 'Report',
   'l11b.report.purpose':
     'This goes to the deck’s publisher, for errors in this card only. It is not a message thread and there is no reply.',
   'l11b.report.kind.typo': 'Typo',

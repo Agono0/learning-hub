@@ -11,7 +11,7 @@ import { type AccessAction, type AccessRow } from '@learning-hub/core/private-va
 import { Skeleton } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 

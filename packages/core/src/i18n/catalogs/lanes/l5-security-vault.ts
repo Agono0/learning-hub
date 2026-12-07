@@ -28,6 +28,9 @@ export const en: Record<string, string> = {
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
+  'settings.vault.historyLimit.label': 'Versions kept per note',
+  'settings.vault.historyLimit.description':
+    'How many earlier versions of a vault note this device keeps. The vault keeps between {min} and {max}, and pins are counted separately.',
   'privatevault.unlock.heading': 'Vault is locked',
   'privatevault.unlock.action': 'Unlock',
   'privatevault.unlock.wrong': 'That passphrase did not open the vault.',
@@ -319,7 +322,7 @@ export const en: Record<string, string> = {
   'stepup.empty.body':
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
-    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.',
+    'As built: the window, the lock and the per-action rule are live, and a proof would be recorded here, but nothing in this build can verify a credential, so no proof can be taken. Step-up is out of 0.1 (#3127): the billing routes that settle, reverse, void, correct or change a subscription act on the workspace seat, the owner role and the confirmed yes, and they come back to this gate when a verifier exists. Any other route that needs a proof must call it.',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
     'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
@@ -605,6 +608,9 @@ export const en: Record<string, string> = {
   'residency.jurisdiction.eu-central': 'European Union',
   'residency.jurisdiction.us-east': 'United States',
   'residency.jurisdiction.uk-south': 'United Kingdom',
+  'residency.jurisdiction.eu': 'European Union',
+  'residency.jurisdiction.us': 'United States',
+  'residency.jurisdiction.mena': 'Middle East and North Africa',
   'residency.covered.title': 'What stays in the region',
   'residency.covered.rows': 'database rows',
   'residency.covered.files': 'uploaded files and images',

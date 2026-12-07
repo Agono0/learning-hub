@@ -21,7 +21,7 @@ function idParam(req: Request): string {
 }
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const body = await readJson(req, patchSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -32,7 +32,16 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // Deletion also erases inbound call history, so configuration-write scope is insufficient.
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
+  if (principal.via === 'api_key') {
+    throw new ApiError(
+      403,
+      'Deleting a webhook is not a key action',
+      { code: 'session_required' },
+      'session_required',
+    )
+  }
   const body = await readJson(req, deleteSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

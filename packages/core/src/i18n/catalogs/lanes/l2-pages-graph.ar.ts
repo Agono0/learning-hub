@@ -42,11 +42,14 @@ export const ar: Record<string, string> = {
     'أي شخص يملك هذا الرابط يستطيع فتح الصفحة، ويمكن تمرير الرابط لغيره.',
   'share.link.state-unavailable': 'حالة الرابط هذه غير متاحة لهذه الصفحة.',
   'share.link.role-not-allowed': 'الرابط يمنح العرض أو التعليق، ولا يمنح التحرير أبدا.',
-  'access.request.note-too-long': 'اجعل الملاحظة في حدود 300 حرف.',
+  'access.request.note-too-long':
+    'اجعل الملاحظة في حدود {max, plural, zero {لا أحرف} one {حرف واحد} two {حرفين} few {# أحرفٍ} many {# حرفٍ} other {# حرف}}.',
   'access.request.already-open': 'لديك طلب قيد الانتظار على هذه الصفحة.',
-  'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
+  'access.request.cooldown':
+    'يمكنك الطلب مرة أخرى بعد {hours, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعاتٍ} many {# ساعةٍ} other {# ساعة}} من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
-  'access.request.expired': 'انتهت صلاحية هذا الطلب بعد 14 يوما.',
+  'access.request.expired':
+    'انتهت صلاحية هذا الطلب بعد {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيامٍ} many {# يومٍ} other {# يوم}}.',
   'guest.badge':
     '{count, plural, zero {ضيف، لا صفحات} one {ضيف، صفحة واحدة} two {ضيف، صفحتان} few {ضيف، # صفحات} many {ضيف، # صفحة} other {ضيف، # صفحة}}',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
@@ -58,7 +61,7 @@ export const ar: Record<string, string> = {
   'graph.local.direction.out': 'روابط خارجة',
   'graph.local.direction.in': 'روابط واردة',
   'graph.local.refresh': 'تحديث',
-  'graph.local.counts': '{nodes} ملاحظة · {edges} رابطا',
+  'graph.local.counts': '{nodes, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} · {edges, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'graph.local.hidden-neighbors':
     '{count, plural, zero {لا جيران آخرون مخفيون عند هذا العمق} one {جار آخر مخفي عند هذا العمق} two {جاران آخران مخفيان عند هذا العمق} few {# جيران آخرون مخفيون عند هذا العمق} many {# جارًا آخر مخفيًا عند هذا العمق} other {# جار آخر مخفي عند هذا العمق}}',
   'graph.local.too-large': 'هذه الجيرة كبيرة. تبقى المرشحات مفعلة ليبقى الرسم مقروءا.',
@@ -97,7 +100,7 @@ export const ar: Record<string, string> = {
   'graph.filter.property-key': 'اسم الخاصية',
   'graph.filter.add-condition': 'أضف شرطا',
   'graph.filter.remove-condition': 'احذف الشرط',
-  'graph.filter.cap': 'يحمل المرشح {cap} شرطا على الأكثر.',
+  'graph.filter.cap': 'يحمل المرشح {cap, plural, zero {صفر شرط} one {شرط واحد} two {شرطين} few {# شروط} many {# شرطًا} other {# شرط}} على الأكثر.',
   'graph.filter.combine': 'الدمج',
   'graph.filter.combine.all': 'كل الشروط',
   'graph.filter.combine.any': 'أي شرط',
@@ -122,7 +125,7 @@ export const ar: Record<string, string> = {
   'graph.filter.op.atMost': 'على الأكثر',
   'graph.groups.title': 'المجموعات',
   'graph.groups.add': 'أضف مجموعة',
-  'graph.groups.cap': 'يحمل الرسم {cap} مجموعات على الأكثر.',
+  'graph.groups.cap': 'يحمل الرسم {cap, plural, zero {صفر مجموعة} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}} على الأكثر.',
   'graph.groups.first-match': 'أول مجموعة مطابقة تلوّن العقدة.',
   'graph.groups.name': 'اسم المجموعة',
   'graph.groups.color': 'اللون',
@@ -174,7 +177,7 @@ export const ar: Record<string, string> = {
   'graph.presets.name': 'اسم الإعداد',
   'graph.presets.name-placeholder': 'سمّ هذا العرض',
   'graph.presets.save': 'احفظ الإعداد',
-  'graph.presets.cap': 'يمكنك الاحتفاظ بـ {cap} إعدادا على الأكثر.',
+  'graph.presets.cap': 'يمكنك الاحتفاظ بـ {cap, plural, zero {صفر إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}} على الأكثر.',
   'graph.presets.shared': 'مشترك',
   'graph.presets.default': 'افتراضي',
   'graph.presets.modified': 'معدّل',
@@ -262,7 +265,7 @@ export const ar: Record<string, string> = {
   'graph.history.continue': 'تابع التشغيل',
   'graph.history.play-reduced-motion': 'التشغيل متوقف مع تقليل الحركة؛ حرّك المنزلق يدويا.',
   'graph.history.load-failed': 'تعذرت قراءة التاريخ.',
-  'graph.history.counts': '{nodes} صفحة · {links} رابطا',
+  'graph.history.counts': '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'search.scope.label': 'ابحث في',
   // /search scope names (#2573)
   'search.scope.all': 'الكل',
@@ -271,6 +274,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
+  // الأنواع التي لا يغطيها أي نطاق (#5074)، تظهر في قسم ختامي داخل نظرة «الكل».
+  'search.scope.ungrouped': 'أخرى',
   'search.results.see-all':
     '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',
@@ -401,7 +406,6 @@ export const ar: Record<string, string> = {
   'collections.share.role.view': 'يمكنه عرض القائمة',
   'collections.share.title': 'مشاركة هذه القائمة',
   'collections.subtitle': 'قوائم ملاحظات مختارة ومرتبة يدويا. المجموعة لا تغيّر أي ملاحظة.',
-  'collections.title': 'المجموعات',
   'collections.trashed': 'في المهملات',
   'collections.trashed.hint': 'استعد الملاحظة فتعود إلى القائمة.',
   'related.collapse': 'طي {section}',
@@ -468,6 +472,8 @@ export const ar: Record<string, string> = {
   'workflow.error.bad-reviewer': 'اسم مراجع غير صالح.',
   'workflow.error.note-too-long': 'الملاحظة طويلة جدًا.',
   'workflow.error.bad-due-date': 'يوم الاستحقاق غير صالح.',
+  'workflow.error.invalid-body': 'لم يفهم الخادم شكل الطلب. أعد تحميل الصفحة ثم حاول مرة أخرى.',
+  'workflow.error.invalid-json': 'تعذّرت قراءة الطلب. أعد تحميل الصفحة ثم حاول مرة أخرى.',
   'copy.title': 'النسخ والتكرار',
   'copy.action.link': 'نسخ الرابط',
   'copy.action.page-link': 'نسخ رابط الصفحة',
@@ -522,7 +528,8 @@ export const ar: Record<string, string> = {
   'insights.count.blocks': 'الكتل',
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
-  'insights.reading.minutes': '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'insights.reading.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',

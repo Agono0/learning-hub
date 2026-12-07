@@ -3,15 +3,37 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, type TestOwner, makeTestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-hl-')), 'api.db')
 
+const block = 'Reading is a conversation. Reading is a conversation with a book.'
+
 type Route = typeof import('@/server/handlers/reader/highlights/route')
 let R: Route
+/** A real source row: the route checks the caller's seat in the source's workspace first. */
+let sourceId = 0
+let owner: TestOwner
+let foreignKey = ''
 
 beforeAll(async () => {
   R = await import('@/server/handlers/reader/highlights/route')
+  ownerHeaders()
+  const dbm = await import('@learning-hub/db')
+  owner = await makeTestOwner()
+  sourceId = dbm.createSource({ title: 'Reading', content: block }).id
+  const workspaceId = dbm.createWorkspace({
+    name: 'Highlights elsewhere',
+    creatorId: owner.actorId,
+    creatorEmail: 'owner@example.test',
+    creatorLanguage: 'en',
+  }).workspaceId
+  foreignKey = dbm.apiKeysRepo.createApiKey({
+    workspaceId,
+    principalId: owner.actorId,
+    label: 'highlights workspace regression',
+    scopes: ['page:read', 'page:write'],
+  }).value
 })
 
 const url = (q = '') => `http://localhost/api/reader/highlights${q}`
@@ -21,18 +43,21 @@ const body = (method: string, json: unknown, headers: Record<string, string> = o
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify(json),
   })
-const block = 'Reading is a conversation. Reading is a conversation with a book.'
 const create = (key: string, start: number, end: number, extra: Record<string, unknown> = {}) => ({
   key,
-  sourceId: 7,
+  sourceId,
   blockPath: 'p1',
   blockText: block,
   start,
   end,
   ...extra,
 })
-const list = (q = '?sourceId=7') => R.GET(new Request(url(q), { headers: ownerHeaders() }))
-const readList = async (q = '?sourceId=7') =>
+const list = (q = `?sourceId=${sourceId}`) =>
+  R.GET(new Request(url(q), { headers: ownerHeaders() }))
+const foreignHeaders = () => owner.bearer(foreignKey)
+const foreignList = (q = `?sourceId=${sourceId}`) =>
+  R.GET(new Request(url(q), { headers: foreignHeaders() }))
+const readList = async (q = `?sourceId=${sourceId}`) =>
   (await (await list(q)).json()) as {
     highlights: { key: string; quote: string; note: string | null; color: string }[]
   }
@@ -56,6 +81,44 @@ describe('owner gate', () => {
     expect((await list('')).status).toBe(400)
     expect((await list('?sourceId=abc')).status).toBe(400)
     expect((await list('?sourceId=-2')).status).toBe(400)
+  })
+})
+
+describe('highlights remain bound to the source workspace', () => {
+  it('hides local highlights from a key pinned to another workspace', async () => {
+    const ownerHighlight = await R.POST(body('POST', create('owner-scope', 0, 7)))
+    expect(ownerHighlight.status).toBe(201)
+    const res = await foreignList()
+    expect(res.status).toBe(404)
+    expect(((await res.json()) as { code?: string }).code).toBe('not_found')
+    expect(await R.DELETE(body('DELETE', { key: 'owner-scope' }))).toMatchObject({ status: 200 })
+  })
+
+  it('refuses creation against a source outside the key workspace', async () => {
+    const res = await R.POST(body('POST', create('foreign-create', 0, 7), foreignHeaders()))
+    expect(res.status).toBe(404)
+    expect(((await res.json()) as { code?: string }).code).toBe('not_found')
+  })
+
+  it('refuses updates and deletion by key without changing the local highlight', async () => {
+    const created = await R.POST(body('POST', create('scope-check', 0, 7)))
+    expect(created.status).toBe(201)
+
+    const patch = await R.PATCH(
+      body('PATCH', { key: 'scope-check', color: 'blue', note: 'changed' }, foreignHeaders()),
+    )
+    expect(patch.status).toBe(404)
+    expect(((await patch.json()) as { code?: string }).code).toBe('not_found')
+
+    const deletion = await R.DELETE(body('DELETE', { key: 'scope-check' }, foreignHeaders()))
+    expect(deletion.status).toBe(404)
+    expect(((await deletion.json()) as { code?: string }).code).toBe('not_found')
+
+    const ownerView = await readList()
+    expect(ownerView.highlights.find((item) => item.key === 'scope-check')).toMatchObject({
+      color: 'yellow',
+      note: null,
+    })
   })
 })
 

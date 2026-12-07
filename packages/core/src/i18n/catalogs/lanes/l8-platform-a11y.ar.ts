@@ -15,8 +15,18 @@ export const ar: Record<string, string> = {
   'counter.undo': 'تراجع عن آخر نقرة على {label}',
   'counter.saveFailed': 'لم يُحفظ ذلك. حاول مرة أخرى.',
   'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
-    'counter.skippedMany':
+  'counter.skippedMany':
     'تم تخطي {count, plural, zero {لا إدخالات} one {إدخال واحد} two {إدخالين} few {# إدخالات} many {# إدخالًا} other {# إدخال}} في المجاميع لأن البيانات بدت خاطئة.',
+  'counter.stats.title': 'سلاسل العدّ، آخر أسبوعين',
+  'counter.stats.streak':
+    '{days, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
+  'counter.stats.best':
+    '{best, plural, zero {الأفضل: صفر أيام} one {الأفضل: يوم واحد} two {الأفضل: يومان} few {الأفضل: # أيام} many {الأفضل: # يومًا} other {الأفضل: # يوم}} · المجموع {total, plural, zero {صفر أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'counter.stats.tap': 'سجّل نقرة على {label}',
+  'counter.stats.logged': 'تم التسجيل.',
+  'counter.stats.empty.title': 'لا توجد عدّادات بعد',
+  'counter.stats.empty.body':
+    'العدّادات البسيطة — الماء والصفحات وتمارين الضغط — تتبّع النقرات اليومية مع السلاسل. أضف عدّادًا من صفّ العدّادات.',
   'exam.profiles.title': 'أوراق الامتحان',
   'exam.profiles.subtitle': 'صِف الورقة الحقيقية مرة واحدة، ثم تدرّب عليها كما تشاء.',
   'exam.profiles.empty.title': 'لا توجد ورقة امتحان بعد',
@@ -126,7 +136,6 @@ export const ar: Record<string, string> = {
   'exam.sitting.noQuestions': 'لا أسئلة في هذه الورقة.',
   'exam.sitting.locked': 'هذا القسم مغلق، وإجاباته محفوظة.',
   'exam.sitting.noDecks': 'لا توجد مجموعات بعد. أضف بطاقات أولا.',
-  'exam.result.title': 'النتيجة',
   'exam.result.score': '{points} من {max}',
   'exam.result.band': 'الفئة',
   'exam.result.passed': 'ناجح',
@@ -189,7 +198,7 @@ export const ar: Record<string, string> = {
   'exam.error.date_invalid': 'هذا ليس يوما حقيقيا في التقويم (YYYY-MM-DD).',
   'exam.error.time_invalid': 'يجب أن يكون الوقت بصيغة HH:MM.',
   'exam.error.zone_unknown': 'المنطقة الزمنية غير معروفة للنظام.',
-  'exam.error.weight_invalid': 'يجب أن يكون الوزن رقما من 0 إلى 100.',
+  'exam.error.weight_invalid': 'يجب أن يكون الوزن رقما من {min} إلى {max}.',
   'exam.error.calendar_name_missing': 'امنح التقويم اسما بلغة واحدة على الأقل.',
   'exam.error.calendar_no_periods': 'يحتاج التقويم إلى فترة واحدة على الأقل.',
   'exam.error.calendar_too_many_periods': 'فترات كثيرة جدا.',
@@ -230,11 +239,11 @@ export const ar: Record<string, string> = {
   'exam.error.section_minutes_not_total':
     'أوقات الأقسام تجمع {sum, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بينما تستغرق الورقة {total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.points_invalid': 'الدرجات لكل سؤال يجب أن تكون أكبر من صفر.',
-  'exam.error.negative_invalid': 'الخصم يجب أن يكون من صفر إلى أقل من 1.',
+  'exam.error.negative_invalid': 'الخصم يجب أن يكون من {min} إلى أقل من {max}.',
   'exam.error.weight_section_unknown': 'وزن يشير إلى قسم غير موجود ({id}).',
-  'exam.error.weights_not_normalized': 'أوزان الأقسام تجمع {sum}؛ يجب أن تجمع 1.',
-  'exam.error.pass_fraction_invalid': 'درجة النجاح يجب أن تكون بين 0 و1.',
-  'exam.error.band_bounds_invalid': 'الفئة تمتد من 0 إلى 1 ونهايتها أكبر من بدايتها.',
+  'exam.error.weights_not_normalized': 'أوزان الأقسام تجمع {sum}؛ يجب أن تجمع {target}.',
+  'exam.error.pass_fraction_invalid': 'درجة النجاح يجب أن تكون بين {min} و{max}.',
+  'exam.error.band_bounds_invalid': 'الفئة تمتد من {min} إلى {max} ونهايتها أكبر من بدايتها.',
   'exam.error.band_name_missing': 'كل فئة تحتاج الاسمين.',
   'exam.error.band_overlap': 'فئتان متداخلتان حول {from}.',
   'exam.error.band_gap': 'درجة قريبة من {from} لا تقع في أي فئة.',
@@ -264,7 +273,7 @@ export const ar: Record<string, string> = {
   'exam.history.sittings':
     '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   'exam.history.examDay': 'يوم اختبار',
-  'exam.history.scale': 'تتدرج الألوان عند {a} و{b} و{c} و{d} جلسات في اليوم.',
+  'exam.history.scale': 'تتدرج الألوان عند {a, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{b, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{c, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{d, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} في اليوم.',
   'exam.history.heatmapAllKinds':
     'الخريطة بتعد كل أنواع الجلسات؛ الفلتر بيأثر على الجدول الزمني تحتها بس.',
   'exam.history.total':
@@ -338,7 +347,7 @@ export const ar: Record<string, string> = {
   'exam.insights.trendTitle': 'هذه الورقة مع الوقت',
   'exam.insights.trendFirst': 'هذه أول جلسة مكتملة لهذه الورقة، لذلك لا يوجد ما يُقارن بعد.',
   'exam.insights.trendDelta':
-    '{value} نقطة على الورقة كاملة منذ الجلسة السابقة، خلال {sittings} جلسات.',
+    '{value, plural, zero {صفر نقطة} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}} على الورقة كاملة منذ الجلسة السابقة، خلال {sittings, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}.',
   'exam.insights.trendBasis':
     'الرقم الرئيسي هو درجة الورقة كاملة في آخر جلستين، وليس متوسط صفوف الأقسام: القسم الأكثر أسئلة يزن أكثر، وكل رقم قسم مقرب وحده.',
   'exam.insights.deltaUnit': 'نقطة مئوية',
@@ -418,7 +427,6 @@ export const ar: Record<string, string> = {
     'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
-  'route.title.notes.paths': 'مسارات الملاحظات',
   'notes.paths.title': 'مسارات الملاحظات',
   'notes.paths.subtitle':
     'العنوان هو المسار. تنقّل في مساحة العمل بالفئات، واعرف أي العناوين لا يصلح مسارا، وشاهد شكل الرابط إلى ملاحظة.',
@@ -444,7 +452,7 @@ export const ar: Record<string, string> = {
   'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
   'notes.paths.createNote': 'أنشئ ملاحظة',
   'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
-    'notes.paths.deeper':
+  'notes.paths.deeper':
     '{count, plural, zero {لا ملاحظات أعمق} one {ملاحظة أعمق واحدة} two {ملاحظتان أعمق} few {# ملاحظات أعمق} many {# ملاحظة أعمق} other {# ملاحظة أعمق}}',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',

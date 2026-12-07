@@ -66,7 +66,7 @@ describe('a list that could not be read', () => {
     apiGet.mockImplementation(FAILING_LIST)
     renderPage()
 
-    await screen.findByText('Tasks could not be loaded')
+    await screen.findByTestId('localized-load-failure')
     expect(screen.queryByText('Your list is empty')).toBeNull()
     expect(screen.queryByText(/Add the first task above/)).toBeNull()
   })
@@ -90,6 +90,6 @@ describe('a list that is genuinely empty', () => {
     renderPage()
 
     await screen.findByText('Your list is empty')
-    expect(screen.queryByText('Tasks could not be loaded')).toBeNull()
+    expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })

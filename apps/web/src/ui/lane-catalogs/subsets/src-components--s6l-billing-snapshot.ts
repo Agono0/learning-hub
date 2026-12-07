@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s6l-billing-snapshot": {
+    "notifications.channel.billing_renewal.title": "Subscription dates",
     "s6l.snapshot.count": "{count, plural, zero {No cleaned source is kept} one {# cleaned source is kept} other {# cleaned sources are kept}}",
     "s6l.snapshot.daysLeft": "{count, plural, zero {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}",
     "s6l.snapshot.deleteFailed": "The cleaned source could not be deleted.",

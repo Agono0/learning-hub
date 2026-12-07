@@ -10,6 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6u-reading-lists": {
+    "l6.lists.overdue": "Past their day: {count} readings, the first from {dayKey}.",
+    "l6.lists.progress": "{finished} of {counted} finished",
+    "l6.lists.reasonDue": "Due {dayKey}",
+    "l6.lists.reasonOrder": "Next in {listTitle}",
+    "l6.lists.reasonPinned": "Pinned by you",
+    "l6.lists.reminder": "Reading due {dayKey}",
     "l6u.export.cancel": "Cancel",
     "l6u.export.confirm": "This copies the list and downloads the file.",
     "l6u.export.confirmAction": "Yes, export it",
@@ -42,7 +48,6 @@ registerLaneCatalogs({
     "l6u.lists.name": "Title",
     "l6u.lists.note": "Note",
     "l6u.lists.noteHint": "Optional. It travels with the list when you export it.",
-    "l6u.lists.pageTitle": "Reading lists",
     "l6u.lists.pages": "{read} of {total} pages",
     "l6u.lists.pickDoc": "Pick a document",
     "l6u.lists.remove": "Remove",

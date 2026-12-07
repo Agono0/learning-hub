@@ -174,6 +174,3 @@ export function resolveWorldMood(id?: string | null): WorldMoodPreset {
 }
 
 /** Converts a preset into live THREE values (colors need linear-space conversion). */
-export function moodColor(hex: number): THREE.Color {
-  return new THREE.Color(hex)
-}

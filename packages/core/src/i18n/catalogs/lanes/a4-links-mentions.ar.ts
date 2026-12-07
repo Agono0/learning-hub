@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'links.mentions.picker': 'الأشخاص الذين يمكنك ذكرهم',
   'links.mentions.heading': 'إشارات غير مرتبطة',
   'links.mentions.empty': 'لا توجد صفحة أخرى تذكر هذه الصفحة دون ربط.',
   'links.mentions.linkIt': 'اربطها',

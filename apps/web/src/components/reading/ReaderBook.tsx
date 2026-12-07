@@ -20,6 +20,7 @@
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import React, {
   useCallback,
   useEffect,
@@ -29,6 +30,7 @@ import React, {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { useApiError } from '@/lib/use-api-error'
 import {
   BookOpen,
   List,
@@ -47,7 +49,8 @@ import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core
 import { type Book } from '@learning-hub/core/reading/reader-book'
 import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
 import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
-import { scriptFor, turnForKey } from '@learning-hub/core'
+import { turnForKey } from '@learning-hub/core/reading/reader-paging'
+import { scriptFor } from '@learning-hub/core/reading/reader-typography'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
@@ -125,6 +128,7 @@ import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './reading-lane-catalogs'
 
 interface ReaderBookPayload {
@@ -286,6 +290,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
+  const { present } = useApiError()
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
   const [linkNotice, setLinkNotice] = useState<string | null>(null)
   /** An external link waits here for the reader's yes; nothing opens before it. */
@@ -624,7 +629,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem(
+    writeDeviceStorage(
       'reading.reader-tools',
       JSON.stringify({ layout, mode: mode.mode, zones, pace: paceEnabled, marker: markerOn }),
     )
@@ -667,7 +672,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    window.localStorage.setItem('reading.pace-sessions', JSON.stringify(sessions))
+    writeDeviceStorage('reading.pace-sessions', JSON.stringify(sessions))
   }, [sessions])
 
   // 18/30 PRG-007: the annotation map is built from this book's own highlights, placed by where
@@ -851,12 +856,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   if (bookQuery.isPending) return <p role="status">{t('l6.reader.loading')}</p>
   if (bookQuery.isError || !book) {
     return (
-      <div role="alert" className="panel">
+      <GlassPanel as="div" radius={18} role="alert" className="p-4">
         <p>{t('l6.reader.notBook')}</p>
         <Link className="underline" href="/reading">
           {t('l6.reader.backToLibrary')}
         </Link>
-      </div>
+      </GlassPanel>
     )
   }
 
@@ -1052,8 +1057,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       )}
 
       {leaving && (
-        <div
-          className="panel flex flex-wrap items-center gap-3 text-sm"
+        <GlassPanel
+          as="div"
+          radius={18}
+          className="p-4 flex flex-wrap items-center gap-3 text-sm"
           role="alertdialog"
           aria-label={t(leaving.key, { host: leaving.host })}
           data-leave-prompt
@@ -1071,7 +1078,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           <Button variant="ghost" onClick={() => setLeaving(null)}>
             {t('l6.reader.dismiss')}
           </Button>
-        </div>
+        </GlassPanel>
       )}
       {linkNotice && (
         <p className="panel text-sm" role="status" data-link-notice>
@@ -1309,9 +1316,15 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             className="mt-3"
             text={chapter?.markdown ?? ''}
             breaks={lineBreaks}
-            onHighlight={(text) => {
-              void apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
-              void marksQuery.refetch()
+            onHighlight={async (text) => {
+              // The refetch reads stored marks, so the write has to land first; otherwise the new
+              // highlight is missing until some later refetch (audit 5675).
+              try {
+                await apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
+                await marksQuery.refetch()
+              } catch (err) {
+                present(err, { toast: true })
+              }
             }}
           />
 

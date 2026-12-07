@@ -10,6 +10,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { commandBus } from '@/lib/command-bus'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useHotkeys } from '@/lib/use-hotkeys'
 import { pagesRequest } from '@/lib/pages-api'
 import {
@@ -30,7 +31,7 @@ export function NotesCommandHost() {
 
   useEffect(() => {
     const workspace = () =>
-      resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
+      resolveWorkspaceId(pagesRequest, readDeviceStorage(WORKSPACE_KEY))
     const offs = [
       commandBus.register('notes.create', async () => {
         const link = await createPageLink(pagesRequest, await workspace(), '')

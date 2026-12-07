@@ -22,6 +22,9 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا حد أدنى للأحرف.} one {استخدم حرفًا واحدًا على الأقل.} two {استخدم حرفين على الأقل.} few {استخدم # أحرف على الأقل.} many {استخدم # حرفًا على الأقل.} other {استخدم # حرف على الأقل.}}',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
+  'settings.vault.historyLimit.label': 'الإصدارات المحفوظة لكل ملاحظة',
+  'settings.vault.historyLimit.description':
+    'عدد الإصدارات السابقة التي يحفظها هذا الجهاز لكل ملاحظة في الخزنة. تحفظ الخزنة بين {min} و{max}، وتُحسب التثبيتات على حدة.',
   'privatevault.unlock.heading': 'الخزنة مقفلة',
   'privatevault.unlock.action': 'فتح',
   'privatevault.unlock.wrong': 'عبارة المرور هذه لم تفتح الخزنة.',
@@ -309,7 +312,7 @@ export const ar: Record<string, string> = {
   'stepup.empty.body':
     'بعد إدخال معرّف الجلسة، يُظهر كل إجراء من الأحد عشر إن كان مفتوحًا أو يحتاج إثباتًا أو مقفلًا.',
   'stepup.scope.note':
-    'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، ويُسجَّل الإثبات هنا. مسارات الفوترة التي تسوّي أو تعكس أو تُبطل أو تصحّح أو تغيّر الاشتراك تتحقق منه قبل أن تنفّذ، وأي مسار آخر يحتاجه يجب أن يستدعيه.',
+    'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، وكان الإثبات سيُسجَّل هنا، لكن لا شيء في هذا البناء يتحقق من بيانات اعتماد، فلا يمكن أخذ إثبات. التحقق الإضافي خارج 0.1 (#3127): مسارات الفوترة التي تسوّي أو تعكس أو تُبطل أو تصحّح أو تغيّر الاشتراك تعمل على مقعد مساحة العمل ودور المالك والتأكيد الصريح، وتعود إلى هذه البوابة عندما يوجد محقّق. وأي مسار آخر يحتاج إثباتًا يجب أن يستدعيه.',
   'privatevault.copy.action': 'نسخ الملاحظة',
   'privatevault.copy.done':
     'تم النسخ. تُمسح الحافظة بعد {n, plural, zero {صفر ثوان} one {ثانية واحدة} two {ثانيتين} few {# ثوان} many {# ثانية} other {# ثانية}} إذا بقيت تحمل هذه الملاحظة.',
@@ -597,6 +600,10 @@ export const ar: Record<string, string> = {
   'residency.jurisdiction.eu-central': 'الاتحاد الأوروبي',
   'residency.jurisdiction.us-east': 'الولايات المتحدة',
   'residency.jurisdiction.uk-south': 'المملكة المتحدة',
+  // Region names, not legal claims. Standard Arabic, to be revisited with the English wording.
+  'residency.jurisdiction.eu': 'الاتحاد الأوروبي',
+  'residency.jurisdiction.us': 'الولايات المتحدة',
+  'residency.jurisdiction.mena': 'الشرق الأوسط وشمال أفريقيا',
   'residency.covered.title': 'ما يبقى داخل المنطقة',
   'residency.covered.rows': 'صفوف قاعدة البيانات',
   'residency.covered.files': 'الملفات والصور المرفوعة',

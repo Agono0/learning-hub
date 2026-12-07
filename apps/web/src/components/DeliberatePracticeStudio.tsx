@@ -47,6 +47,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 type StudioTab = 'drills' | 'impasse' | 'taxonomy' | 'deck'
 
@@ -366,8 +368,12 @@ export function DeliberatePracticeStudio() {
     triggerToast('Deliberate practice session reset.')
   }
 
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
+      return
+    }
     triggerToast('Copied FSRS micro-repair cards to clipboard!')
   }
 
@@ -398,7 +404,7 @@ export function DeliberatePracticeStudio() {
                 setSelectedSuiteId(e.target.value)
                 handleReset()
               }}
-              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-indigo-600"
             >
               {Object.values(suites).map((s) => (
                 <option key={s.id} value={s.id}>
@@ -426,7 +432,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('drills')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'drills'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
@@ -451,7 +457,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('taxonomy')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'taxonomy'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
@@ -463,7 +469,7 @@ export function DeliberatePracticeStudio() {
           <button
             type="button"
             onClick={() => setActiveTab('deck')}
-            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
               activeTab === 'deck'
                 ? 'border-indigo-600 text-ac-text dark:text-indigo-400 font-semibold'
                 : 'border-transparent text-secondary hover:text-strong'
@@ -619,7 +625,7 @@ export function DeliberatePracticeStudio() {
                           ? 'border-emerald-500/40 bg-emerald-500/5'
                           : activeImpasseId === checkpoint.id
                             ? 'border-rose-500/50 bg-rose-500/5 shadow-md'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
                       }`}
                     >
                       <div className="flex items-center justify-between">

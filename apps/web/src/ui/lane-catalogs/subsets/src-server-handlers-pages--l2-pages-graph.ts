@@ -10,6 +10,27 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l2-pages-graph": {
+    "access.request.already-open": "You already have a request waiting on this page.",
+    "access.request.closed": "Someone already decided this request.",
+    "access.request.cooldown": "You can ask again {hours} hours after a refusal.",
+    "access.request.expired": "This request expired after {days} days.",
+    "access.request.note-too-long": "Keep the note to {max} characters.",
+    "guest.badge": "Guest, {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}",
+    "guest.email-required": "Enter an email address for the guest.",
+    "guest.level-not-allowed": "A guest can view, comment or edit when the plan allows it, never more.",
+    "share.inheritance.already-broken": "This page already ignores its parent.",
+    "share.inheritance.broken-line": "This page no longer follows its parent page.",
+    "share.inheritance.forbidden": "Only someone with full access can change inheritance.",
     "share.inheritance.restore.confirm": "Restore inheritance and change {count, plural, zero {no rows} one {# row} two {# rows} few {# rows} many {# rows} other {# rows}}?",
+    "share.link.role-not-allowed": "A link can grant view or comment, never edit.",
+    "share.link.state-unavailable": "That link state is not available for this page.",
+    "share.owner.level-fixed": "The owner always has full access. Transfer ownership instead.",
+    "share.row.unknown": "That person is no longer in the list.",
+    "share.rows.count": "People with access ({count, plural, zero {no one} one {# person} two {# people} few {# people} many {# people} other {# people}})",
+    "share.source.direct": "Direct",
+    "share.source.inherited": "Inherited from {title}",
+    "share.undo.expired": "Too late to undo that change.",
+    "suggestions.decided": "This suggestion was already decided.",
+    "suggestions.stale": "This suggestion is out of date and needs a rebase.",
   },
 })

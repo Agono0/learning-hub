@@ -19,8 +19,8 @@ let other: number
 
 beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'card-browser-')), 'db.sqlite') })
-  deck = findOrCreateDeck('Biology', { db }).id
-  other = findOrCreateDeck('Chemistry', { db }).id
+  deck = findOrCreateDeck({ workspaceId: null }, 'Biology', { db }).id
+  other = findOrCreateDeck({ workspaceId: null }, 'Chemistry', { db }).id
 })
 
 function makeCard(extra: { suspended?: boolean; tags?: string[]; buried?: boolean } = {}): number {

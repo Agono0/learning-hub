@@ -92,7 +92,7 @@ export function BreakPanel({
       <button
         type="button"
         onClick={onResume}
-        className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+        className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11"
       >
         <Play className="h-4 w-4" aria-hidden="true" />
         {t('focus.break.resume')}

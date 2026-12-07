@@ -43,7 +43,7 @@ beforeAll(async () => {
 
 describe('the accommodations route', () => {
   it('declares its access and refuses a course it was not given', async () => {
-    expect(R.access.capability).toBe('courses.accommodations.manage')
+    expect(R.access.capability).toBe('courses.staff')
     expect((await R.GET(new Request('http://x/api'))).status).toBe(400)
   })
 

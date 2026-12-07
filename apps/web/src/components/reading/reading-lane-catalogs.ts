@@ -36,6 +36,13 @@ import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_s5_rv5x_importer } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5x-importer'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
 import { en as en_l18_reading_inbox } from '@learning-hub/core/i18n/catalogs/lanes/l18-reading-inbox'
+// Two keys of l3-designer-settings (ReadingTypographyPanel), as the generated subset: the whole lane is
+// 130 KB, more than the 18 lanes above together (#5124).
+import '@/ui/lane-catalogs/subsets/src-components-reading--l3-designer-settings'
+
+// s4.failure.retry, painted by LiteratureNoteBar on this surface: the lane belongs to the s4
+// leftovers, and one key of it is not worth the whole lane here.
+import '@/ui/lane-catalogs/subsets/src-components-reading--s4-s50'
 
 registerLaneCatalogs({
   'l18-ocr-text-layer': en_l18_ocr_text_layer,

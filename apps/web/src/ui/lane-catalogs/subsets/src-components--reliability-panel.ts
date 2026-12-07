@@ -13,6 +13,7 @@ registerLaneCatalogs({
     "reliability.addTarget": "Save target",
     "reliability.affected": "Affected requests",
     "reliability.allowanceLine": "Failures the target allows: {allowance}.",
+    "reliability.budget.ship": "The budget is healthy. Ship.",
     "reliability.budgetHeading": "Error budget",
     "reliability.classifyHeading": "Classify a failure",
     "reliability.coreActions": "Core actions",
@@ -42,5 +43,7 @@ registerLaneCatalogs({
     "reliability.title": "Reliability",
     "reliability.total": "Requests in the window",
     "reliability.untargeted": "Surfaces with no target yet",
+    "reliability.verdict.degradation": "Degradation. Counted on its own, no availability budget spent.",
+    "reliability.verdict.outage": "Outage. It spends the availability budget.",
   },
 })

@@ -17,29 +17,33 @@ import {
   type CrashInput,
   type CrashPayload,
 } from '@learning-hub/core/crash-client'
+import {
+  CRASH_DEDUPE_WINDOW_MS,
+  CRASH_ENDPOINT,
+  crashFingerprint,
+  prunableFingerprints,
+  sanitizeContext as sanitizeContextContract,
+  shouldReportCrash,
+  stripCrashSecrets,
+  type CrashReportPayload as ContractCrashReportPayload,
+} from '@learning-hub/core/platform-telemetry'
 import { remoteFetch } from '@/server/net'
 import { getDeviceIdentity } from '@/lib/device'
 import { readStoredSetting } from '@/lib/settings-store'
 
-/** Shape of the payload submitted to POST /api/v1/telemetry/crash. */
-export interface CrashReportPayload {
-  errorName: string
-  errorMessage: string
-  stack?: string
-  component?: string
-  appVersion: string
-  platform: 'android' | 'windows' | 'web' | 'other'
-  deviceAbi?: string
-  breadcrumbs?: Array<Record<string, unknown>>
-  timestamp: number
-}
+/**
+ * The payload shape, from the contract: one definition, so the seam, the worker and the audit in
+ * `platform-telemetry` cannot drift from each other. Re-exported under its old name because six
+ * importers refer to it.
+ */
+export type CrashReportPayload = ContractCrashReportPayload
 
 /** In-memory deduplication cache: fingerprint -> timestamp (ms). */
 const dedupeCache = new Map<string, number>()
-const DEDUPE_WINDOW_MS = 60_000
+const DEDUPE_WINDOW_MS = CRASH_DEDUPE_WINDOW_MS
 
 /** Current telemetry crash endpoint (defaults to /api/v1/telemetry/crash). */
-let currentEndpoint = '/api/v1/telemetry/crash'
+let currentEndpoint: string = CRASH_ENDPOINT
 
 /** Cached device ABI on Android shells to avoid repeated IPC lookups. */
 let cachedAbi: string | undefined
@@ -68,40 +72,17 @@ export function clearTelemetryCache(): void {
  */
 export function sanitizeString(text: string): string {
   if (!text) return text
-  return (
-    text
-      // GitHub tokens (classic, fine-grained, OAuth)
-      .replace(/gh[pousr]_[A-Za-z0-9_]{20,}/g, '[REDACTED_GH_TOKEN]')
-      .replace(/github_pat_[A-Za-z0-9_]{20,}/g, '[REDACTED_GH_TOKEN]')
-      // Bearer / authorization headers
-      .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer [REDACTED_TOKEN]')
-      // Passwords in URLs (e.g. https://user:secret@host)
-      .replace(/(https?:\/\/[^\/\s:@]+):[^\/\s@]+@/g, '$1:[REDACTED]@')
-      // Key-value credentials (e.g. password=..., apiKey=..., auth_token: ...)
-      .replace(
-        /(password|passwd|secret[_\w]*|api_?key|access_?token|auth_?token)\s*([:=])\s*["']?[^\s,"']+["']?/gi,
-        '$1$2[REDACTED]',
-      )
-      // Local filesystem user paths (protect privacy on Windows, Linux, macOS)
-      .replace(/[A-Za-z]:\\Users\\[^\\]+\\/gi, 'C:\\Users\\[USER]\\')
-      .replace(/\/home\/[^\/]+\//gi, '/home/[USER]/')
-      .replace(/\/Users\/[^\/]+\//gi, '/Users/[USER]/')
-  )
+  // The contract's scrubber: the same patterns this function used to hold, plus the PEM and
+  // token-floor rules the worker's copy had and this one did not.
+  return stripCrashSecrets(text)
 }
 
-/** Recursively sanitize values within an object. */
+/**
+ * Recursively sanitize values within an object. The contract does the work; this keeps the
+ * exported name its callers use.
+ */
 export function sanitizeContext(data: Record<string, unknown>): Record<string, unknown> {
-  const sanitized: Record<string, unknown> = {}
-  for (const [key, val] of Object.entries(data)) {
-    if (typeof val === 'string') {
-      sanitized[key] = sanitizeString(val)
-    } else if (val && typeof val === 'object' && !Array.isArray(val)) {
-      sanitized[key] = sanitizeContext(val as Record<string, unknown>)
-    } else {
-      sanitized[key] = val
-    }
-  }
-  return sanitized
+  return sanitizeContextContract(data)
 }
 
 /** Resolve device ABI asynchronously on Android if available. */
@@ -173,19 +154,16 @@ export async function reportError(
 
     // 60-second in-memory deduplication check
     const now = Date.now()
-    const dedupeKey = `${errorName}::${errorMessage}::${component ?? ''}`
-    const lastReported = dedupeCache.get(dedupeKey)
-    if (lastReported !== undefined && now - lastReported < DEDUPE_WINDOW_MS) {
+    const dedupeKey = crashFingerprint(errorName, errorMessage, component)
+    if (!shouldReportCrash(dedupeCache.get(dedupeKey), now, DEDUPE_WINDOW_MS)) {
       return false
     }
     dedupeCache.set(dedupeKey, now)
 
     // Cleanup dedupeCache when it grows large
     if (dedupeCache.size > 200) {
-      for (const [key, ts] of dedupeCache.entries()) {
-        if (now - ts >= DEDUPE_WINDOW_MS) {
-          dedupeCache.delete(key)
-        }
+      for (const key of prunableFingerprints(dedupeCache, now, DEDUPE_WINDOW_MS)) {
+        dedupeCache.delete(key)
       }
     }
 
@@ -402,9 +380,16 @@ export async function flushHeldCrash(): Promise<boolean> {
     online,
     Date.now(),
   )
-  if (next === 'drop') localStorage.removeItem(HELD_KEY)
+  const dropHeld = () => {
+    try {
+      localStorage.removeItem(HELD_KEY)
+    } catch {
+      // Blocked storage: the held copy stays and is judged again on the next flush.
+    }
+  }
+  if (next === 'drop') dropHeld()
   if (next !== 'send-once' || !held) return false
-  localStorage.removeItem(HELD_KEY)
+  dropHeld()
   return (await post(held.report))?.status === 200
 }
 

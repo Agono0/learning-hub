@@ -38,6 +38,7 @@ import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 import '../settings-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface SceneRow {
   id: string
@@ -331,13 +332,17 @@ export default function StorageSettingsPage() {
       ) : null}
 
       {list.length === 0 ? (
-        <p className="panel p-4 text-sm text-tertiary">{t('settings.packs.empty')}</p>
+        <GlassPanel as="p" radius={18} className="p-4 text-sm text-tertiary">
+          {t('settings.packs.empty')}
+        </GlassPanel>
       ) : (
         <ul className="space-y-2">
           {list.map((pack) => (
-            <li
+            <GlassPanel
+              as="li"
               key={pack.id}
-              className="panel flex flex-wrap items-center justify-between gap-3 p-4"
+              radius={18}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
             >
               <div>
                 <div className="font-medium">
@@ -367,7 +372,7 @@ export default function StorageSettingsPage() {
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('settings.packs.remove')}
               </button>
-            </li>
+            </GlassPanel>
           ))}
         </ul>
       )}

@@ -273,6 +273,32 @@ describe('the test call button', () => {
     )
     expect(marked.length).toBeGreaterThan(0)
   })
+
+  it('answers with the delivery counts, so a failed delivery is not the same answer as a good one', async () => {
+    // The button's whole job is to say whether the delivery happened. `publishEvent` returns
+    // `delivered`, `failed` and `disabled` (packages/db/src/webhook-delivery.ts:118) and the route
+    // used to answer `{ ok, eventId }` only, so a failed delivery and a reached endpoint looked
+    // identical (#5049).
+    const { endpoint } = await createEndpoint('path')
+    const res = await H.testCall.POST(
+      owner(url(`/api/webhooks/inbound/${endpoint.id}/test`), {
+        method: 'POST',
+        ...json({ workspaceId: WS }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      ok: boolean
+      eventId: string
+      delivered: number
+      failed: number
+      disabled: string[]
+    }
+    expect(body.ok).toBe(true)
+    expect(typeof body.delivered).toBe('number')
+    expect(typeof body.failed).toBe('number')
+    expect(Array.isArray(body.disabled)).toBe(true)
+  })
 })
 
 describe('the flood control counts the caller, not the token the caller chose', () => {

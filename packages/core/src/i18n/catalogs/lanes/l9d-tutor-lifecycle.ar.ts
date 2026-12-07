@@ -20,7 +20,7 @@ export const ar: Record<string, string> = {
   'l9.ask.err.paused':
     'الطلبات الجديدة متوقفة حتى {until}. وذلك {count, plural, zero {دون جلسات فائتة} one {بعد جلسة فائتة واحدة} two {بعد جلستين فائتتين} few {بعد # جلسات فائتة} many {بعد # جلسة فائتة} other {بعد # جلسة فائتة}} في آخر {window, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؛ الإلغاء في الوقت المناسب لا يُحسب عليك.',
   'l9.ask.err.askLimit':
-    'استخدمت كل الطلبات المتاحة لك وعددها {limit} للسبعة أيام القادمة. يمكنك الطلب مرة أخرى بعد {resets}.',
+    'استخدمت كل الطلبات المتاحة لك وعددها {limit, plural, zero {صفر طلب} one {طلب واحد} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}} للسبعة أيام القادمة. يمكنك الطلب مرة أخرى بعد {resets}.',
   'l9.tutor.err.overlapNamed': 'هذا يتقاطع مع وقتك يوم {day}، من {from} إلى {to}.',
   'l9.sessions.cancelledByTutor': 'توقّف مدرّسك عن التدريس، فأُلغيت هذه الجلسة. لا شيء يُحتسب عليك.',
   'l9.sessions.state.cancelled': 'ألغاها مدرّسك',
@@ -45,7 +45,7 @@ export const ar: Record<string, string> = {
   'l9.notes.declinedDone': 'رُفضت.',
   'l9.notes.tutorBlind': 'وصلت هذه. لن ترى ما إذا قُبلت.',
   'l9.notes.err.empty': 'الملاحظة تحتاج كلمات.',
-  'l9.notes.err.tooLong': 'الملاحظة حتى {max} حرف.',
+  'l9.notes.err.tooLong': 'الملاحظة حتى {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'l9.notes.err.badTitle': 'المهمة التالية تحتاج عنوانًا قصيرًا.',
   'l9.notes.err.tooMany': 'ثلاث مهام تالية هو أقصى ما تحمله الجلسة.',
   'l9.notes.err.decided': 'أُجيب على هذه المهمة من قبل.',

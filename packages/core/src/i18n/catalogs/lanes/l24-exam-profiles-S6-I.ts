@@ -4,6 +4,9 @@
  * so this slice never touches the catalog aggregators.
  */
 export const en: Record<string, string> = {
+  'exam.profiles.confirmTemplate': 'Confirm weekly template replacement',
+  'exam.profiles.planProgress': 'Plan progress',
+  'exam.profiles.planningMode': 'Planning mode',
   'exam.profiles.duplicate': 'Duplicate',
   'exam.profiles.duplicate.done':
     '{name} is saved as a separate copy. Editing it never changes the original.',

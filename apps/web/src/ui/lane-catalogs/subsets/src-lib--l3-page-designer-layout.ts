@@ -10,6 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l3-page-designer-layout": {
+    "designer.layout.template.exam-prep": "Exam prep",
+    "designer.layout.template.focus": "Focus",
+    "designer.layout.template.gamer": "Gamer",
+    "designer.layout.template.minimal": "Minimal",
+    "designer.layout.template.planner": "Planner",
+    "designer.layout.template.reading": "Reading",
     "designer.layout.untitled": "Untitled dashboard",
   },
 })

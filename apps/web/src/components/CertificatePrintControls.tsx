@@ -43,7 +43,7 @@ export function CertificatePrintControls({
       ) : null}
 
       {blocking.length > 0 && !plan.canPrint ? (
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={acknowledged}

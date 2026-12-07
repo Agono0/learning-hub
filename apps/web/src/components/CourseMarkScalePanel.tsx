@@ -9,9 +9,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface Band {
   from: number
@@ -55,7 +56,7 @@ export function ScaleLine({ line, t }: { line: string | null; t: Translator }) {
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 export function CourseMarkScalePanel({
   courseId,
@@ -83,6 +84,7 @@ export function CourseMarkScalePanel({
     { id: 'accuracy', label: '', levels: 'weak:4, good:12' },
   ])
   const [rubricTotal, setRubricTotal] = useState<number | null>(null)
+  const [rubricError, setRubricError] = useState<unknown>(null)
 
   const refresh = useCallback(async () => {
     if (courseId === null) return
@@ -107,31 +109,39 @@ export function CourseMarkScalePanel({
     void refresh()
   }, [refresh])
 
-  useEffect(() => {
+  // The rubric is its own read, and the retry has to be the same read: the scale's loader asks a
+  // different question and would leave the failed rubric unanswered.
+  const loadRubric = useCallback(async () => {
     if (assignmentId === null) return
-    void (async () => {
-      try {
-        const res = await apiGet<{
-          rubric: {
-            criteria: { id: string; label: string; levels: { id: string; points: number }[] }[]
-            totalPoints: number
-          } | null
-        }>(`/api/curriculum/marks?assignmentId=${assignmentId}`)
-        if (res.rubric) {
-          setCriteria(
-            res.rubric.criteria.map((criterion) => ({
-              id: criterion.id,
-              label: criterion.label,
-              levels: criterion.levels.map((level) => `${level.id}:${level.points}`).join(', '),
-            })),
-          )
-          setRubricTotal(res.rubric.totalPoints)
-        }
-      } catch {
-        setRubricTotal(null)
+    try {
+      const res = await apiGet<{
+        rubric: {
+          criteria: { id: string; label: string; levels: { id: string; points: number }[] }[]
+          totalPoints: number
+        } | null
+      }>(`/api/curriculum/marks?assignmentId=${assignmentId}`)
+      if (res.rubric) {
+        setCriteria(
+          res.rubric.criteria.map((criterion) => ({
+            id: criterion.id,
+            label: criterion.label,
+            levels: criterion.levels.map((level) => `${level.id}:${level.points}`).join(', '),
+          })),
+        )
+        setRubricTotal(res.rubric.totalPoints)
       }
-    })()
+      setRubricError(null)
+    } catch (e) {
+      // A rubric total of none is a claim about the assignment. A read that failed cannot make it,
+      // and this is not the scale's own load: say what did not load and offer the read again.
+      setRubricTotal(null)
+      setRubricError(e)
+    }
   }, [assignmentId])
+
+  useEffect(() => {
+    void loadRubric()
+  }, [loadRubric])
 
   if (courseId === null) return null
 
@@ -329,12 +339,12 @@ export function CourseMarkScalePanel({
               </select>
               <span className="block text-xs text-faint">{t.t('l9.scale.threshold.hint')}</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-faint">
+            <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={halfMarks}
                 onChange={(e) => setHalfMarks(e.target.checked)}
-                className="size-4 rounded-md border border-white/10 bg-white/5"
+                className="size-4 rounded-md border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5"
               />
               {t.t('l9.scale.half')}
             </label>
@@ -348,7 +358,7 @@ export function CourseMarkScalePanel({
                 e.preventDefault()
                 void saveRubric()
               }}
-              className="space-y-2 border-t border-white/10 pt-3"
+              className="space-y-2 border-t border-neutral-200 dark:border-white/10 pt-3"
             >
               <p className="text-xs font-medium">{t.t('l9.scale.rubric')}</p>
               <p className="text-xs text-faint">{t.t('l9.scale.rubric.hint')}</p>
@@ -411,9 +421,17 @@ export function CourseMarkScalePanel({
                 <Button type="submit" disabled={busy}>
                   {t.t('l9.scale.rubric.save')}
                 </Button>
-                <span className="text-xs text-faint">
-                  {t.t('l9.scale.rubric.total')}: {rubricTotal ?? t.t('l9.scale.rubric.none')}
-                </span>
+                {rubricError ? (
+                  <LocalizedLoadFailure
+                    error={rubricError}
+                    what="the rubric total"
+                    onRetry={() => void loadRubric()}
+                  />
+                ) : (
+                  <span className="text-xs text-faint">
+                    {t.t('l9.scale.rubric.total')}: {rubricTotal ?? t.t('l9.scale.rubric.none')}
+                  </span>
+                )}
               </div>
             </form>
           ) : null}

@@ -50,12 +50,6 @@ export function markStartup(phase: string): void {
 }
 
 /** Record a duration measured somewhere else (the worker) without pretending it is main-thread time. */
-export function recordStartupDuration(phase: string, ms: number): void {
-  const s = sink()
-  if (!s || phase in s.marks) return
-  s.marks[phase] = round(ms)
-}
-
 /** The hub worker's own boot breakdown, kept separately because its clock starts at worker boot. */
 export function recordWorkerBoot(timings: StartupTimings): void {
   const s = sink()
@@ -64,7 +58,3 @@ export function recordWorkerBoot(timings: StartupTimings): void {
 }
 
 /** Snapshot for the harness and for a bug report pasted out of a device console. */
-export function readStartupTimings(): { marks: StartupTimings; worker: StartupTimings } {
-  const s = sink()
-  return { marks: { ...(s?.marks ?? {}) }, worker: { ...(s?.worker ?? {}) } }
-}

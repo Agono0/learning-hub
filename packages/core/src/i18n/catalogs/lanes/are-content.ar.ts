@@ -25,7 +25,7 @@ export const ar: Record<string, string> = {
   'exam.content.import.summary':
     '{new} جديد، {duplicate} موجود، {invalid} لا يصلح، {unsupported} غير مدعوم',
   'exam.content.import.profileSummary':
-    '{name}: {sections} أقسام، {questions} أسئلة، {passages} نصوص',
+    '{name}: {sections, plural, zero {صفر قسم} one {قسم واحد} two {قسمين} few {# أقسام} many {# قسمًا} other {# قسم}}، و{questions, plural, zero {صفر سؤال} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}، و{passages, plural, zero {صفر نص} one {نص واحد} two {نصين} few {# نصوص} many {# نصًا} other {# نص}}',
   'exam.content.import.rowsTitle': 'الصفوف',
   'exam.content.import.row': 'الصف {row}',
   'exam.content.import.status.new': 'جديد',
@@ -61,7 +61,7 @@ export const ar: Record<string, string> = {
   'exam.content.templates.started':
     'تم إنشاء الورقة. ملاحظة المصدر فيها تقول إن الأرقام غير مراجعة.',
   'exam.content.templates.failed': 'لم تنجح العملية.',
-  'exam.content.templates.meta': '{sections} أقسام، {minutes} دقيقة',
+  'exam.content.templates.meta': '{sections, plural, zero {صفر قسم} one {قسم واحد} two {قسمين} few {# أقسام} many {# قسمًا} other {# قسم}}، و{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.content.drill.weakest': 'تدرّب على أضعف قسم',
   'exam.content.drill.weakestNamed': 'تدرّب على أضعف قسم: {name}',
   'exam.content.resume.rule':

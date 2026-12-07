@@ -117,7 +117,7 @@ export async function resolveDeck(
 }
 
 /** Longest text a page clip keeps, in characters (matches the share intake limit). */
-export const MAX_CLIP_TEXT = 20_000
+const MAX_CLIP_TEXT = 20_000
 /** Clips kept in the offline queue; the oldest is never dropped, the newest is refused. */
 export const MAX_CLIP_QUEUE = 100
 
@@ -178,7 +178,7 @@ export function buildSavePage(input: {
 }
 
 /** True for a payload the extension marked as coming from a private window. */
-export function isPrivateRequest(req: CaptureRequest): boolean {
+function isPrivateRequest(req: CaptureRequest): boolean {
   return (req.body as { privateContext?: unknown } | null)?.privateContext === true
 }
 

@@ -20,7 +20,7 @@ import {
 import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
@@ -31,6 +31,7 @@ const generateSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, generateSchema)
   const kind = body.kind

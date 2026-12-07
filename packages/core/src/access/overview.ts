@@ -353,7 +353,9 @@ function isOwnerExclusive(id: CapabilityId): boolean {
 
 /** The plain-words label of a capability, from the one table (PRM-1072 rule 1). */
 export function capabilityLabel(id: CapabilityId): string {
-  return CAPABILITIES.find((cap) => cap.id === id)?.label ?? id
+  const cap = CAPABILITIES.find((c) => c.id === id)
+  // An unlabelled capability has no words to show, so the id is the honest fallback (#2736).
+  return cap && 'label' in cap ? cap.label : id
 }
 
 export interface OverviewExport {

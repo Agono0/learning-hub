@@ -21,6 +21,7 @@ import {
 import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
 import { CognitiveLoadFlowHUD } from '@/ui/CognitiveLoadFlowHUD'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 import { CognitiveLoadBannerCheck } from './CognitiveLoadBannerCheck'
 import {
   Activity,
@@ -562,7 +563,7 @@ export function CognitiveLoadStudio() {
                       className={`py-2 text-xs font-mono font-bold rounded transition-colors ${
                         mentalEffort === rating
                           ? 'bg-indigo-600 text-white'
-                          : 'bg-white dark:bg-(--hub-panel) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-secondary'
+                          : 'bg-(--glass-bg) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) border border-neutral-200 dark:border-(--hub-border) text-secondary'
                       }`}
                     >
                       {rating}
@@ -786,7 +787,7 @@ export function CognitiveLoadStudio() {
                   value={learnerAnswerInput}
                   onChange={(e) => setLearnerAnswerInput(e.target.value)}
                   placeholder={t('studios.clt.answerPlaceholder')}
-                  className="w-full p-3 rounded-lg text-xs bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
+                  className="w-full p-3 rounded-lg text-xs bg-(--glass-bg) border border-neutral-200 dark:border-(--hub-border) text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
                 />
               </div>
 
@@ -925,7 +926,7 @@ export function CognitiveLoadStudio() {
 
               <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-secondary font-mono">Card #104 — {scenario.domain}</span>
+                  <span className="text-secondary">{scenario.title}</span>
                   <Badge tone="accent" className="text-10">
                     CLI: {evaluation.cli.toFixed(2)}
                   </Badge>
@@ -937,8 +938,11 @@ export function CognitiveLoadStudio() {
                   Target Answer: {scenario.defaultScaffoldStages[0]!.solutionKey}
                 </div>
 
-                <div className="grid grid-cols-4 gap-2 pt-2">
-                  <button className="p-2 rounded bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-center hover:bg-rose-100 transition-colors">
+                <p className="text-11 text-tertiary dark:text-faint">
+                  {t('studios.clt.scheduleProjection')}
+                </p>
+                <div className="grid grid-cols-4 gap-2 pt-2" data-testid="clt-schedule-projection">
+                  <div className="rounded border border-rose-200 bg-rose-50 p-2 text-center dark:border-rose-900 dark:bg-rose-950/30">
                     <span className="block text-10 text-rose-600 dark:text-rose-400 font-semibold">
                       Again (1)
                     </span>
@@ -949,8 +953,8 @@ export function CognitiveLoadStudio() {
                       )}
                       d
                     </span>
-                  </button>
-                  <button className="p-2 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-center hover:bg-amber-100 transition-colors">
+                  </div>
+                  <div className="rounded border border-amber-200 bg-amber-50 p-2 text-center dark:border-amber-900 dark:bg-amber-950/30">
                     <span className="block text-10 text-amber-600 dark:text-amber-400 font-semibold">
                       Hard (2)
                     </span>
@@ -961,8 +965,8 @@ export function CognitiveLoadStudio() {
                       )}
                       d
                     </span>
-                  </button>
-                  <button className="p-2 rounded bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 text-center hover:bg-indigo-100 transition-colors">
+                  </div>
+                  <div className="rounded border border-indigo-200 bg-indigo-50 p-2 text-center dark:border-indigo-900 dark:bg-indigo-950/30">
                     <span className="block text-10 text-ac-text dark:text-indigo-400 font-semibold">
                       Good (3)
                     </span>
@@ -973,8 +977,8 @@ export function CognitiveLoadStudio() {
                       )}
                       d
                     </span>
-                  </button>
-                  <button className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-center hover:bg-emerald-100 transition-colors">
+                  </div>
+                  <div className="rounded border border-emerald-200 bg-emerald-50 p-2 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
                     <span className="block text-10 text-emerald-600 dark:text-emerald-400 font-semibold">
                       Easy (4)
                     </span>
@@ -985,7 +989,7 @@ export function CognitiveLoadStudio() {
                       )}
                       d
                     </span>
-                  </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -115,8 +115,22 @@ export function useReachability(): Reachability {
   return state
 }
 
-/** Which catalog message the pill shows, and the count when the message needs one. */
-export type BannerLine = { key: string; count?: number }
+/**
+ * Which catalog message the pill shows, and the count when the message needs one.
+ *
+ * The key is a union rather than `string` on purpose (#5502). The pill paints each message through
+ * a literal `t('...')` call, which is the only shape the surface derivation can read, so a sixth
+ * message added here fails to typecheck at the switch until it is named there as well - instead of
+ * reaching a screen as a raw key because no manifest could ever name its lane.
+ */
+export type BannerKey =
+  | 'reachabilityBanner.offline'
+  | 'reachabilityBanner.offline.waiting'
+  | 'reachabilityBanner.sending'
+  | 'reachabilityBanner.unreachable'
+  | 'reachabilityBanner.unreachable.waiting'
+
+export type BannerLine = { key: BannerKey; count?: number }
 
 /**
  * The banner's line, as a pure function so the choice is tested rather than eyeballed.

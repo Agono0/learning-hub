@@ -20,6 +20,8 @@ export const ar: Record<string, string> = {
   'l5auth.submitting': 'جارٍ الاقتران',
   'l5auth.help.first':
     'لا يوجد رمز؟ على الجهاز الذي يشغّل التطبيق شغّل "learning-hub auth init --adopt-actor local" للاحتفاظ ببياناتك الحالية، أو "learning-hub auth init" للبدء من فراغ. ثم الصق الرمز هنا.',
+  'l5auth.help.codeLength':
+    '{min, plural, zero {رمز الاقتران لا يحتاج حرفا واحدا} one {رمز الاقتران لا يقل عن حرف واحد} two {رمز الاقتران لا يقل عن حرفين} few {رمز الاقتران لا يقل عن # أحرف} many {رمز الاقتران لا يقل عن # حرفا} other {رمز الاقتران لا يقل عن # حرف}}',
   'l5auth.help.more':
     'مقترن في مكان آخر؟ شغّل "learning-hub auth pair-device" أو اطلب رمزا من الإعدادات.',
   'l5auth.error.bad': 'لم ينجح رمز الاقتران هذا.',

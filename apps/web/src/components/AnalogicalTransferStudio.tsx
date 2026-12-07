@@ -40,6 +40,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -178,9 +180,14 @@ export function AnalogicalTransferStudio({
   }
 
   // Copy FSRS cards
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
+      return
+    }
     setCopyStatus('Copied Analogical FSRS JSON to clipboard!')
     setTimeout(() => setCopyStatus(null), 3000)
   }

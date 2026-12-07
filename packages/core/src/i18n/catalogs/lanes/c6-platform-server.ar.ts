@@ -1,9 +1,11 @@
 export const ar: Record<string, string> = {
+  'c6.platform.runtime': 'بيئة تشغيل المنصة',
   'c6.digest.title': 'الملخّص الأسبوعي',
   'c6.digest.subtitle': 'ما يقوله ملخّص هذا الأسبوع، ولمن يُرسل، وماذا حدث لملخّص الأسبوع الماضي.',
   'c6.digest.plan': 'خطة التشغيل',
   'c6.digest.plan.silent': 'لا توجد وجهة مُهيّأة: هذا التشغيل يكتب في السجل فقط.',
-  'c6.digest.plan.routes': '{webhooks} وجهة ويب هوك، والإشعار {push}',
+  'c6.digest.plan.routes':
+    '{webhooks, plural, zero {لا توجد وجهات ويب هوك} one {وجهة ويب هوك واحدة} two {وجهتا ويب هوك} few {# وجهات ويب هوك} many {# وجهة ويب هوك} other {# وجهة ويب هوك}}، والإشعار {push}',
   'c6.digest.window': 'المدى: من {since} إلى {until}',
   'c6.digest.week': 'هذا الأسبوع',
   'c6.digest.week.reviews': 'المراجعات',
@@ -20,7 +22,7 @@ export const ar: Record<string, string> = {
   'c6.digest.subscriber.skipped': 'مُستبعَد: {reason}',
   'c6.digest.retry': 'إذا فشل الإرسال: {attempts} محاولات، بفواصل {schedule} مللي ثانية',
   'c6.digest.ledger':
-    'السجل: {records} محاولة، {delivered} ناجحة، {givenUp} متروكة، {awaitingRetry} في انتظار إعادة المحاولة',
+    'السجل: {records, plural, zero {لا توجد محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}، {delivered} ناجحة، {givenUp} متروكة، {awaitingRetry, plural, zero {لا شيء في انتظار إعادة المحاولة} one {محاولة واحدة في انتظار إعادة المحاولة} two {محاولتان في انتظار إعادة المحاولة} few {# محاولات في انتظار إعادة المحاولة} many {# محاولة في انتظار إعادة المحاولة} other {# محاولة في انتظار إعادة المحاولة}}',
   'c6.digest.ledger.lastRun': 'آخر تشغيل: {at}',
   'c6.digest.ledger.never': 'لم يُسجَّل أي تشغيل بعد.',
   'c6.digest.run': 'شغّل الآن',
@@ -57,11 +59,13 @@ export const ar: Record<string, string> = {
   'c6.server.exposed': 'هذا الربط يمكن الوصول إليه من خارج هذا الجهاز.',
   'c6.server.loopback': 'هذا الربط لا يقبل الاتصال إلا من هذا الجهاز.',
   'c6.server.more': 'افتح سطح الخادم الكامل',
-  'c6.server.areas': '{areas} منطقة مسارات، و{shadows} تعارض',
+  'c6.server.areas':
+    '{areas, plural, zero {لا توجد مناطق مسارات} one {منطقة مسارات واحدة} two {منطقتا مسارات} few {# مناطق مسارات} many {# منطقة مسارات} other {# منطقة مسارات}}، و{shadows, plural, zero {لا تعارضات} one {تعارض واحد} two {تعارضان} few {# تعارضات} many {# تعارضًا} other {# تعارض}}',
   'c6.server.duplicates': 'مفاتيح مكرّرة: {count}',
   'c6.server.composition': 'ملف التركيب: {line}',
-  'c6.server.parity': 'تكافؤ المضيفين: {gaps} فجوة، و{unique} عنصر يعلنه مضيف واحد',
+  'c6.server.parity':
+    'تكافؤ المضيفين: {gaps, plural, zero {لا توجد فجوات} one {فجوة واحدة} two {فجوتان} few {# فجوات} many {# فجوة} other {# فجوة}}، و{unique, plural, zero {لا عناصر يعلنها مضيف واحد} one {عنصر واحد يعلنه مضيف واحد} two {عنصران يعلنهما مضيف واحد} few {# عناصر يعلنها مضيف واحد} many {# عنصرًا يعلنه مضيف واحد} other {# عنصر يعلنه مضيف واحد}}',
   'c6.server.policy':
-    'السياسة المُدارة: {keys} مفتاح، قناة التحديث {channel}، التثبيت مسموح {install}',
+    'السياسة المُدارة: {keys, plural, zero {لا مفاتيح} one {مفتاح واحد} two {مفتاحان} few {# مفاتيح} many {# مفتاحًا} other {# مفتاح}}، قناة التحديث {channel}، التثبيت مسموح {install}',
   'c6.server.db': 'قاعدة البيانات: {path}',
 }

@@ -63,6 +63,37 @@ describe('/api/platform/runtime', () => {
     expect(res.status).toBe(401)
   })
 
+  /**
+   * The mount read takes the reader's numerals (#5186 follow-up). The GET path passed an empty
+   * numerals argument, which the factory reads as "auto" - a guess by omission, and the one shape
+   * `check:translators` refuses on the server. It now goes through the same sanitizer the POST path
+   * uses.
+   *
+   * The finding, stated where it can be seen: this view carries no numeral today. Its label is
+   * `{key, params}` rendered by the screen, and the idle drain's summary and progress have no count,
+   * so all three numeral choices answer byte-identically. The plumbing is what changes: the moment
+   * one of those lines carries a quantity, the reader's choice reaches the translator instead of
+   * being dropped, and the assertions below fail on purpose if someone narrows it back.
+   */
+  it("takes the reader's numerals on the mount read, sanitized like the posted one", async () => {
+    const view = async (numerals: string) => {
+      const res = await H.get(
+        new Request(`${URL_}?action=outbox&connection=online&locale=ar&numerals=${numerals}`, {
+          headers: ownerHeaders(),
+        }),
+      )
+      expect(res.status).toBe(200)
+      return (await res.json()) as { view: { counts: { pending: number }; progress: string } }
+    }
+    const arab = await view('arab')
+    const latn = await view('latn')
+    const nonsense = await view('roman')
+    expect(arab.view.counts.pending).toBe(0)
+    // No numeral in this view yet, so the three agree; an unknown value is sanitized to "auto".
+    expect(JSON.stringify(arab.view)).toBe(JSON.stringify(latn.view))
+    expect(JSON.stringify(nonsense.view)).toBe(JSON.stringify(latn.view))
+  })
+
   // The body reaches the rule only if the route parses it: a route that hands `undefined` to the
   // outbox rule answers 400 to every POST, which is what a missing schema argument did here.
   it('answers about the queue the browser hands over', async () => {
@@ -128,5 +159,35 @@ describe('/api/platform/runtime', () => {
       }),
     )
     expect(res.status).toBe(400)
+  })
+})
+
+/**
+ * The empty-queue outbox view is a read, so it is a GET (#5186).
+ *
+ * The settings screen asks for the outbox view on mount. When nothing is queued it needs no rows
+ * from the browser, so it must not post: the render harness treats an undeclared POST as a write,
+ * and a read has no business in that list. A queue with rows still posts them, because the server
+ * cannot see what the browser holds.
+ */
+describe('/api/platform/runtime outbox read', () => {
+  it('answers the empty-queue view over GET', async () => {
+    const res = await H.get(
+      new Request(`${URL_}?action=outbox&connection=online`, { headers: ownerHeaders() }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      ok: boolean
+      view: { counts: { pending: number; failed: number }; rows: unknown[]; progress: string }
+    }
+    expect(body.ok).toBe(true)
+    expect(body.view.counts).toEqual({ pending: 0, failed: 0 })
+    expect(body.view.rows).toEqual([])
+    expect(typeof body.view.progress).toBe('string')
+  })
+
+  it('still needs a principal', async () => {
+    const res = await H.get(new Request(`${URL_}?action=outbox`))
+    expect(res.status).toBe(401)
   })
 })

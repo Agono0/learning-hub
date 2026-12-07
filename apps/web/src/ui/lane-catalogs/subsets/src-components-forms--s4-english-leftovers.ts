@@ -25,6 +25,7 @@ registerLaneCatalogs({
     "s4.el.forms.fields.save": "Save field",
     "s4.el.forms.fields.smallest": "Smallest value",
     "s4.el.forms.form": "Form",
+    "s4.el.forms.missing": "That form is not here: {id}. It may have been deleted, or it may be in another workspace.",
     "s4.el.forms.settings.acceptFiles": "Accept files",
     "s4.el.forms.settings.asArrives": "As each response arrives",
     "s4.el.forms.settings.dailyCap": "Daily storage cap for this form (MB)",

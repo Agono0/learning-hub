@@ -32,6 +32,7 @@ import {
   enrollments,
   tracks,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** All prerequisite edges, as the core rules expect them. */
 export function listCoursePrerequisites(database?: LearningHubDB): CoursePrerequisite[] {
@@ -144,7 +145,7 @@ export function applyConditionChange(
   const db = database ?? getDb()
   const impact = previewConditionChange(courseId, requiresCourseId, to, learners, db)
   if (!impact) return null
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const userId of impact.keepAsException) {
       tx.insert(coursePrerequisiteExceptions)
         .values({ courseId, userId, grantedAt: now, reason: `condition changed to ${to}` })
@@ -160,7 +161,7 @@ export function applyConditionChange(
         ),
       )
       .run()
-  })
+  }, db)
   const noticesQueued: string[] = []
   for (const userId of impact.keepAsException) {
     const r = db

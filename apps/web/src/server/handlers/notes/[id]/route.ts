@@ -8,6 +8,7 @@ import { deleteNote, getNoteDetail, updateNote } from '@learning-hub/db/repos/no
 import * as inkRegionsRepo from '@learning-hub/db/repos/ink-regions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const patchNoteSchema = z.object({
   title: z.string().optional(),
@@ -30,12 +31,12 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const noteId = Number(id)
   const body = await readJson(req, patchNoteSchema)
 
-  const res = updateNote(noteId, body)
+  const res = updateNote(writeScope(principal), noteId, body)
   if (!res.note) return Response.json({ error: 'not found' }, { status: 404 })
 
   return Response.json({

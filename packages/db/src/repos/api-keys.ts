@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/publicapi'
 import { getDb, type LearningHubDB } from '../client'
 import { apiKeys, type ApiKeyRow } from '../schema'
+import { withTransaction } from '../transaction'
 
 export type PublicKey = ReturnType<typeof publicView>
 
@@ -161,7 +162,7 @@ export function rotateApiKey(
     .where(and(eq(apiKeys.id, id), eq(apiKeys.workspaceId, workspaceId), isNull(apiKeys.revokedAt)))
     .get()
   if (!cur) return null
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const made = createApiKey(
       {
@@ -176,7 +177,7 @@ export function rotateApiKey(
     )
     revokeApiKey(id, workspaceId, t, now)
     return made
-  })
+  }, db)
 }
 
 export type AuthResult = { ok: true; key: PublicKey } | { ok: false; refusal: KeyRefusal }

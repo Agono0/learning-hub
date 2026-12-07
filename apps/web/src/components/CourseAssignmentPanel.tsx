@@ -10,7 +10,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import { readerZone } from '@/lib/reader-day'
 
 export interface AssignmentView {
@@ -70,7 +70,7 @@ export function AssignmentList({
       {assignments.map((assignment) => (
         <li
           key={assignment.id}
-          className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+          className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-medium">{assignment.title}</span>
@@ -213,7 +213,7 @@ export function CourseAssignmentPanel({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
           />
         </label>
         <label className="block space-y-1 text-xs text-faint">
@@ -222,7 +222,7 @@ export function CourseAssignmentPanel({
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             rows={3}
-            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+            className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
           />
         </label>
         <div className="flex flex-wrap gap-2">
@@ -232,7 +232,7 @@ export function CourseAssignmentPanel({
               type="datetime-local"
               value={due}
               onChange={(e) => setDue(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
@@ -240,7 +240,7 @@ export function CourseAssignmentPanel({
             <input
               value={zone}
               onChange={(e) => setZone(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="w-28 space-y-1 text-xs text-faint">
@@ -251,7 +251,7 @@ export function CourseAssignmentPanel({
               max={1000}
               value={points}
               onChange={(e) => setPoints(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="space-y-1 text-xs text-faint">
@@ -259,7 +259,7 @@ export function CourseAssignmentPanel({
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as AssignmentView['submissionKind'])}
-              className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             >
               {(['text', 'file', 'files', 'project_stage'] as const).map((option) => (
                 <option key={option} value={option}>

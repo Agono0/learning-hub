@@ -148,11 +148,12 @@ describe('planSplitByHeadings', () => {
     })
   })
 
-  it('refuses more than 50 sections', () => {
+  it('refuses more than 50 sections, naming the limit it refused at', () => {
     const many = Array.from({ length: SPLIT_MAX_NOTES + 1 }, (_, i) => `# n${i}\nbody`).join('\n')
     expect(planSplitByHeadings({ doc: many, level: 1 })).toEqual({
       ok: false,
       code: 'too-many-sections',
+      params: { max: SPLIT_MAX_NOTES },
     })
   })
 

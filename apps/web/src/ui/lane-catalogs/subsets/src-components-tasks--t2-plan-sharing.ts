@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "t2-plan-sharing": {
+    "planShare.import.action.create": "Create",
+    "planShare.import.action.merge": "Merge",
+    "planShare.import.action.skip": "Skip",
     "planShare.import.batchLine": "{rows} rows · {created} created · {filled} filled",
     "planShare.import.batches": "Past imports",
     "planShare.import.col.action": "What happens",
@@ -22,6 +25,16 @@ registerLaneCatalogs({
     "planShare.import.noBatches": "No imports yet.",
     "planShare.import.paste": "The file",
     "planShare.import.preview": "Preview",
+    "planShare.import.reason.bad-date": "the date is not a real day",
+    "planShare.import.reason.counts-not-confirmed": "the file changed since the preview",
+    "planShare.import.reason.duplicate-in-file": "a second copy in the file",
+    "planShare.import.reason.empty-file": "the file is empty",
+    "planShare.import.reason.missing-date": "no date",
+    "planShare.import.reason.missing-title": "no title",
+    "planShare.import.reason.missing-title-column": "no title column",
+    "planShare.import.reason.nothing-to-import": "nothing in the file would change anything",
+    "planShare.import.reason.refused": "the import was refused",
+    "planShare.import.reason.too-many-rows": "more rows than one import allows",
     "planShare.import.title": "Import a task list",
     "planShare.import.undo": "Undo",
     "planShare.import.undone": "Undone",

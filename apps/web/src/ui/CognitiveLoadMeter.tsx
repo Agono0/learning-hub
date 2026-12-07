@@ -77,7 +77,7 @@ export function CognitiveLoadMeter({
   return (
     <MotionSurface
       id="hud.cognitive-load"
-      className={cx(variant === 'glass' ? 'panel-glass' : 'panel', 'p-5 space-y-4', className)}
+      className={cx(variant === 'glass' ? 'panel' : 'panel', 'p-5 space-y-4', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">

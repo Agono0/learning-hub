@@ -26,6 +26,7 @@ import { bookmarkGroups, bookmarks, type BookmarkGroupRow, type BookmarkRow } fr
 import { listStoredPages } from './pages'
 import { getTag } from './tags'
 import { appendEvent } from './webhooks'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -180,6 +181,26 @@ export function listBookmarks(
 const changed = (db: LearningHubDB, scope: Scope, data: unknown) =>
   appendEvent({ workspaceId: scope.workspaceId, type: 'bookmark.changed', data }, db)
 
+/**
+ * The live group a bookmark may point at: same workspace and same user as the caller. The scope is
+ * part of the read, so a group id from another workspace or user reads as missing, the same as an
+ * id that does not exist, and the caller learns nothing about which ids exist elsewhere.
+ */
+function liveGroupFor(db: LearningHubDB, scope: Scope, groupId: string) {
+  return db
+    .select()
+    .from(bookmarkGroups)
+    .where(
+      and(
+        eq(bookmarkGroups.id, groupId),
+        eq(bookmarkGroups.workspaceId, scope.workspaceId),
+        eq(bookmarkGroups.userId, scope.userId),
+        isNull(bookmarkGroups.deletedAt),
+      ),
+    )
+    .get()
+}
+
 /** Adds a bookmark; the same ref twice opens the existing row. */
 export function addBookmark(
   scope: Scope,
@@ -206,12 +227,7 @@ export function addBookmark(
     .get()
   if (existing) return { ok: true, bookmark: toRecord(existing, scope, db), existing: true }
   if (input.groupId) {
-    const group = db
-      .select()
-      .from(bookmarkGroups)
-      .where(and(eq(bookmarkGroups.id, input.groupId), isNull(bookmarkGroups.deletedAt)))
-      .get()
-    if (!group) return { ok: false, error: { code: 'not_found' } }
+    if (!liveGroupFor(db, scope, input.groupId)) return { ok: false, error: { code: 'not_found' } }
   }
   const now = nowIso(opts)
   const siblings = db
@@ -259,6 +275,8 @@ export function moveBookmark(
     .where(and(eq(bookmarks.id, id), isNull(bookmarks.deletedAt)))
     .get()
   if (!row || row.workspaceId !== scope.workspaceId || row.userId !== scope.userId)
+    return { ok: false, error: { code: 'not_found' } }
+  if (to.groupId && !liveGroupFor(db, scope, to.groupId))
     return { ok: false, error: { code: 'not_found' } }
   const siblings = db
     .select()
@@ -396,7 +414,7 @@ export function deleteGroup(
   if (!row || row.workspaceId !== scope.workspaceId || row.userId !== scope.userId)
     return { ok: false, error: { code: 'not_found' } }
   const now = nowIso(opts)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     if (opts.keep !== false) {
       tx.update(bookmarks)
         .set({ groupId: null, updatedAt: now })
@@ -412,7 +430,7 @@ export function deleteGroup(
       .set({ deletedAt: now, updatedAt: now })
       .where(eq(bookmarkGroups.id, id))
       .run()
-  })
+  }, db)
   changed(db, scope, { op: 'group.delete', id, keep: opts.keep !== false })
   return { ok: true }
 }
