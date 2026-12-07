@@ -6,21 +6,27 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
-  calculateSRLMaturityIndex,
-  evaluateSRLMaturityTier,
-  calculateGoalAttainmentScale,
-  CALIBRATED_SRL_CHALLENGES,
-  buildEpistemicDiscourseModel,
-  bridgeEpistemicToCurriculum,
   createStandardEducationSCM,
   evaluateCounterfactual,
   checkDSeparation,
   evaluateBackdoorAdmissibility,
+} from '@learning-hub/core/causal/counterfactual-engine'
+import {
+  buildEpistemicDiscourseModel,
+  bridgeEpistemicToCurriculum,
+} from '@learning-hub/core/epistemic/ena-engine'
+import {
+  calculateSRLMaturityIndex,
+  evaluateSRLMaturityTier,
+  calculateGoalAttainmentScale,
+  CALIBRATED_SRL_CHALLENGES,
+} from '@learning-hub/core/srl/self-regulated-learning-engine'
+import {
   getStandardThresholdConcepts,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   computeThresholdSignificanceIndex,
-} from '@learning-hub/core'
+} from '@learning-hub/core/threshold/threshold-engine'
 import {
   getCanonicalInquiryLabs,
   runInquiryTrial,
@@ -611,7 +617,11 @@ async function getPFScenarios(_req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/pf/evaluate — evaluate student representation against invariants */
 async function postPFEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfEvaluateBodySchema)
-  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
+  const scenario = canonicalOr404(
+    getCanonicalPFScenarios(),
+    body.scenarioId,
+    'productive failure scenario',
+  )
   const representation = evaluateStudentRepresentation(scenario.id, {
     title: body.title,
     description: body.description,
@@ -629,7 +639,11 @@ async function postPFEvaluate(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pf/metrics — compute quantitative Productive Failure metrics */
 async function postPFMetrics(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfMetricsBodySchema)
-  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
+  const scenario = canonicalOr404(
+    getCanonicalPFScenarios(),
+    body.scenarioId,
+    'productive failure scenario',
+  )
   const representations = scenario.exemplarStudentRepresentations.slice(0, body.representationCount)
   const impasse = {
     impasseEncountered: body.impasseEncountered,
@@ -668,7 +682,11 @@ async function postPFMetrics(req: IncomingMessage, res: ServerResponse): Promise
 /** POST /cognitive/pf/deck — generate calibrated FSRS-6 deck */
 async function postPFDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfDeckBodySchema)
-  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
+  const scenario = canonicalOr404(
+    getCanonicalPFScenarios(),
+    body.scenarioId,
+    'productive failure scenario',
+  )
   const dummyMetrics = calculatePFMetrics({
     representations: scenario.exemplarStudentRepresentations,
     impasse: {

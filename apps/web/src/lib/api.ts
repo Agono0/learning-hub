@@ -178,13 +178,28 @@ function holdKeyToItsWorkspace(req: Request, input: unknown): void {
 }
 
 /**
- * Parse a request body as JSON and validate it with the given zod schema.
+ * Parse a request body as JSON and validate it with the given schema - zod, or any validator
+ * that exposes the `safeParse` shape above.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
  */
+/**
+ * The only part of a schema `readJson` uses. A zod schema satisfies it structurally, and so does a
+ * hand-written validator that returns `{ data }` or `{ issues }` - so a body schema can stop being
+ * zod without the caller changing.
+ */
+export interface JsonBodySchema<T> {
+  safeParse(raw: unknown):
+    | { success: true; data: T }
+    | {
+        success: false
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }
+      }
+}
+
 export async function readJson<T>(
   req: Request,
-  schema: z.ZodType<T>,
+  schema: JsonBodySchema<T>,
   opts: { maxBytes?: number } = {},
 ): Promise<T> {
   const text = await readBodyText(req, opts.maxBytes ?? DEFAULT_JSON_BODY_BYTES)

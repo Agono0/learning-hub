@@ -3,7 +3,6 @@
  * same note waits its turn) and the standing answer per note (spec 05.42 KNW-550 and KNW-551).
  * Stored as one record per learner in `learner_study_state`; each device caches it.
  */
-import { z } from 'zod'
 import type { ResurfacePick } from '../knowledge/resurface'
 
 export const RESURFACE_NOTES_LIMITS = { shown: 2000, answers: 5000, picks: 10 } as const
@@ -33,37 +32,86 @@ export const EMPTY_RESURFACE_NOTES: ResurfaceNotesState = Object.freeze({
   answers: {},
 })
 
-const answerSchema = z.object({ excluded: z.boolean(), snoozedUntil: z.number().nullable() })
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
-export const resurfaceNotesSchema = z.object({
-  day: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable(),
-  picks: z
-    .array(
-      z.object({
-        id: z.string().min(1).max(64),
-        title: z.string().max(500),
-        lastOpenedAt: z.number().nullable(),
-        reason: z.enum(['recent-link', 'many-links', 'oldest']),
-      }),
-    )
-    .max(RESURFACE_NOTES_LIMITS.picks),
-  shown: z
-    .array(z.object({ noteId: z.string().min(1).max(64), shownAt: z.number() }))
-    .max(RESURFACE_NOTES_LIMITS.shown),
-  answers: z
-    .record(z.string(), answerSchema)
-    .refine((r) => Object.keys(r).length <= RESURFACE_NOTES_LIMITS.answers, {
-      message: 'too many standing answers',
-    }),
-})
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const boundedString = (v: unknown, min: number, max: number): string | null =>
+  typeof v === 'string' && v.length >= min && v.length <= max ? v : null
+
+const finiteNumber = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isFinite(v) ? v : null
+
+const dayOrNull = (v: unknown): string | null | undefined =>
+  v === null ? null : typeof v === 'string' && DAY_KEY.test(v) ? v : undefined
+
+function parseAnswer(raw: unknown): ResurfaceNoteAnswer | null {
+  if (!isObject(raw)) return null
+  const { excluded, snoozedUntil } = raw
+  if (typeof excluded !== 'boolean') return null
+  if (snoozedUntil === null) return { excluded, snoozedUntil: null }
+  const until = finiteNumber(snoozedUntil)
+  return until === null ? null : { excluded, snoozedUntil: until }
+}
+
+function parsePick(raw: unknown): ResurfacePick | null {
+  if (!isObject(raw)) return null
+  const id = boundedString(raw.id, 1, 64)
+  const title = boundedString(raw.title, 0, 500)
+  const lastOpenedAt =
+    raw.lastOpenedAt === null ? null : (finiteNumber(raw.lastOpenedAt) ?? undefined)
+  const reason = raw.reason
+  if (id === null || title === null || lastOpenedAt === undefined) return null
+  if (reason !== 'recent-link' && reason !== 'many-links' && reason !== 'oldest') return null
+  return { id, title, lastOpenedAt, reason }
+}
+
+function parseShown(raw: unknown): { noteId: string; shownAt: number } | null {
+  if (!isObject(raw)) return null
+  const noteId = boundedString(raw.noteId, 1, 64)
+  const shownAt = finiteNumber(raw.shownAt)
+  return noteId === null || shownAt === null ? null : { noteId, shownAt }
+}
+
+function boundedList<T>(raw: unknown, max: number, item: (v: unknown) => T | null): T[] | null {
+  if (!Array.isArray(raw) || raw.length > max) return null
+  const out: T[] = []
+  for (const entry of raw) {
+    const parsed = item(entry)
+    if (parsed === null) return null
+    out.push(parsed)
+  }
+  return out
+}
+
+/**
+ * The stored notes record, or null when it is not one this build understands.
+ * Non-strict like the schema it replaced: unknown keys are dropped, not refused.
+ */
+export function parseResurfaceNotesState(raw: unknown): ResurfaceNotesState | null {
+  if (!isObject(raw)) return null
+  if (!('day' in raw)) return null
+  const day = dayOrNull(raw.day)
+  if (day === undefined) return null
+  const picks = boundedList(raw.picks, RESURFACE_NOTES_LIMITS.picks, parsePick)
+  const shown = boundedList(raw.shown, RESURFACE_NOTES_LIMITS.shown, parseShown)
+  if (picks === null || shown === null) return null
+  if (!isObject(raw.answers)) return null
+  const answers: Record<string, ResurfaceNoteAnswer> = {}
+  const entries = Object.entries(raw.answers)
+  if (entries.length > RESURFACE_NOTES_LIMITS.answers) return null
+  for (const [key, value] of entries) {
+    const parsed = parseAnswer(value)
+    if (parsed === null) return null
+    answers[key] = parsed
+  }
+  return { day, picks, shown, answers }
+}
 
 /** The stored record, or null when it is not one this build understands. */
 export function parseResurfaceNotes(raw: unknown): ResurfaceNotesState | null {
-  const parsed = resurfaceNotesSchema.safeParse(raw)
-  return parsed.success ? (parsed.data as ResurfaceNotesState) : null
+  return parseResurfaceNotesState(raw)
 }
 
 export type ResurfaceAnswer = 'open' | 'later' | 'never' | 'undo'

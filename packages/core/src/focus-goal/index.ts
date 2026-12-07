@@ -35,7 +35,6 @@
  *    never counted as misses.
  */
 
-import { z } from 'zod'
 import {
   addDaysToKey,
   isoWeekday,
@@ -66,15 +65,92 @@ export const DEFAULT_FOCUS_GOAL_SETTINGS: Readonly<FocusGoalSettings> = Object.f
   restDays: [] as number[],
 })
 
-export const focusGoalSettingsSchema = z.object({
-  dailyMinutes: z.number().int().min(0).max(FOCUS_GOAL_MINUTES_RANGE.max),
-  blockMinutes: z
-    .number()
-    .int()
-    .min(FOCUS_BLOCK_MINUTES_RANGE.min)
-    .max(FOCUS_BLOCK_MINUTES_RANGE.max),
-  restDays: z.array(z.number().int().min(1).max(7)).max(7),
-})
+/** One validation problem, shaped like a schema-library issue so callers keep their reads. */
+export interface FocusGoalSettingsIssue {
+  path: (string | number)[]
+  message: string
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+/**
+ * Validate stored/queried settings. Replaced the zod `focusGoalSettingsSchema` with the same
+ * rules: a whole number of daily minutes inside the allowed range, a whole block length inside
+ * its range, and up to seven ISO weekdays from 1 to 7. Unknown keys are dropped (the object was
+ * not strict) and every bad field is reported in one pass.
+ */
+export function validateFocusGoalSettings(
+  raw: unknown,
+): { data: FocusGoalSettings } | { issues: FocusGoalSettingsIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: `Expected object, received ${describe(raw)}` }] }
+  }
+  const issues: FocusGoalSettingsIssue[] = []
+  const integerInRange = (
+    key: 'dailyMinutes' | 'blockMinutes',
+    min: number,
+    max: number,
+  ): number | null => {
+    const value = raw[key]
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push({ path: [key], message: `Expected number, received ${describe(value)}` })
+      return null
+    }
+    if (!Number.isInteger(value)) {
+      issues.push({ path: [key], message: 'Expected integer, received float' })
+      return null
+    }
+    if (value < min) {
+      issues.push({ path: [key], message: `Number must be greater than or equal to ${min}` })
+      return null
+    }
+    if (value > max) {
+      issues.push({ path: [key], message: `Number must be less than or equal to ${max}` })
+      return null
+    }
+    return value
+  }
+  const dailyMinutes = integerInRange('dailyMinutes', 0, FOCUS_GOAL_MINUTES_RANGE.max)
+  const blockMinutes = integerInRange(
+    'blockMinutes',
+    FOCUS_BLOCK_MINUTES_RANGE.min,
+    FOCUS_BLOCK_MINUTES_RANGE.max,
+  )
+  const restDaysRaw = raw.restDays
+  let restDays: number[] = []
+  if (!Array.isArray(restDaysRaw)) {
+    issues.push({
+      path: ['restDays'],
+      message: `Expected array, received ${describe(restDaysRaw)}`,
+    })
+  } else {
+    if (restDaysRaw.length > 7) {
+      issues.push({ path: ['restDays'], message: 'Array must contain at most 7 element(s)' })
+    }
+    restDaysRaw.forEach((day, index) => {
+      if (typeof day !== 'number' || !Number.isInteger(day)) {
+        issues.push({ path: ['restDays', index], message: 'Expected integer, received float' })
+        return
+      }
+      if (day < 1 || day > 7) {
+        issues.push({
+          path: ['restDays', index],
+          message: 'Number must be between 1 and 7 (ISO weekdays)',
+        })
+        return
+      }
+      restDays.push(day)
+    })
+  }
+  if (issues.length > 0) return { issues }
+  return {
+    data: { dailyMinutes: dailyMinutes as number, blockMinutes: blockMinutes as number, restDays },
+  }
+}
 
 /**
  * Reads settings from anything (stored JSON, query string, a hand-built
@@ -83,8 +159,8 @@ export const focusGoalSettingsSchema = z.object({
  * defaults rather than throwing inside a render.
  */
 export function normalizeFocusGoalSettings(raw: unknown): FocusGoalSettings {
-  const parsed = focusGoalSettingsSchema.safeParse(raw)
-  if (!parsed.success) return { ...DEFAULT_FOCUS_GOAL_SETTINGS, restDays: [] }
+  const parsed = validateFocusGoalSettings(raw)
+  if ('issues' in parsed) return { ...DEFAULT_FOCUS_GOAL_SETTINGS, restDays: [] }
   return {
     dailyMinutes: parsed.data.dailyMinutes,
     blockMinutes: parsed.data.blockMinutes,

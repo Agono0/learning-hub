@@ -139,4 +139,7 @@ export const en: Record<string, string> = {
   'failure.what.exemplarSets': 'your example sets',
   'failure.what.digestStatus': 'the digest status',
   'failure.what.taskRepeat': 'the repeat rule',
+  'failure.what.projectTasks': 'the tasks in this project',
+  'failure.what.tagTasks': 'the tasks with this tag',
+  'failure.what.dayEvaluation': 'your evaluation of this day',
 }

@@ -6,9 +6,8 @@
 import { createPinnedNodeFetch } from '@learning-hub/core/node/pinned-fetch'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { ChannelCollectionSchema } from '@learning-hub/core/share-channels/collections'
 import {
-  ChannelCollectionSchema,
-  ProposalOperationSchema,
   applyAllPendingVersions,
   applyChannelUpdate,
   canSubscribe,
@@ -25,38 +24,47 @@ import {
   publishUpdate,
   subscribeToChannel,
   verifyManifest,
-} from '@learning-hub/core'
+} from '@learning-hub/core/share-channels/engine'
+import { ProposalOperationSchema } from '@learning-hub/core/share-channels/proposals'
+import {
+  hostedChannelAnalytics,
+  subscriptionSyncStats,
+} from '@learning-hub/db/repos/share-channel-analytics'
+import {
+  saveCollection,
+  getCollection,
+  listCollections,
+  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-collections'
+import {
+  hostChannel,
+  getHostedChannel,
+  listHostedChannels,
+  publishHostedChannelVersion,
+  unhostChannel,
+} from '@learning-hub/db/repos/share-channel-host'
+import { importChannelDeck, importChannelCourse } from '@learning-hub/db/repos/share-channel-import'
+import {
+  createChannelProposal,
+  listChannelProposals,
+  decideChannelProposal,
+} from '@learning-hub/db/repos/share-channel-proposals'
+import {
+  publishDeckAsChannel,
+  publishCourseAsChannel,
+  publishDeckUpdateFromLibrary,
+} from '@learning-hub/db/repos/share-channel-publish'
 import {
   DbChannelSyncStore,
   listChannelSubscriptions,
   listSyncRecords,
   refreshSubscriptionManifestView,
   setSubscriptionHost,
-  syncSubscriptionOverHttp,
-  syncAllSubscriptions,
-  importChannelDeck,
-  importChannelCourse,
-  publishDeckAsChannel,
-  publishCourseAsChannel,
-  publishDeckUpdateFromLibrary,
-  hostChannel,
-  getHostedChannel,
-  listHostedChannels,
-  publishHostedChannelVersion,
-  unhostChannel,
-  createChannelProposal,
-  listChannelProposals,
-  decideChannelProposal,
-  hostedChannelAnalytics,
-  subscriptionSyncStats,
-  serveHostedChannelManifest,
   listSubscriptionSyncTargets,
   getSubscriptionInviteToken,
-  saveCollection,
-  getCollection,
-  listCollections,
-  deleteCollection,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/share-channels'
+import { serveHostedChannelManifest } from '@learning-hub/db/share-channel-serve'
+import { syncSubscriptionOverHttp, syncAllSubscriptions } from '@learning-hub/db/share-channel-sync'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
 

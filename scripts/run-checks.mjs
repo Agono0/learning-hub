@@ -62,6 +62,11 @@ export const MEMBERS = [
   // The same rule one package down: an app file may not import the core barrel by name, because
   // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
   'check:core-barrel-imports',
+  // The same rule for the server app. A program rooted at one route file resolved 3,008 files
+  // through the db barrel and was killed at 1,761 MB on a 2 GB box, so `apps/server/src/routes` had
+  // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
+  // keeps the 25th route file from buying the whole surface back.
+  'check:server-barrel-imports',
   // A close is only as good as the commit it names: this gate reads the comment an issue close
   // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
   // its test and nothing calling either (#2370's class).

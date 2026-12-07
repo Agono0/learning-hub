@@ -18,8 +18,8 @@ import {
   listIdeas,
   listIdeasToResurface,
   updateIdea,
-} from '@learning-hub/db'
-import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core'
+} from '@learning-hub/db/repos/ideas'
+import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core/ideas'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 

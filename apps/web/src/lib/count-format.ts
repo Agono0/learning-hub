@@ -11,7 +11,7 @@
  * 2. A count assembled outside a catalog still gets the reader's numerals and the reader's
  *    plural category, instead of an English sentence with a number dropped into it.
  */
-import { currentNumerals, formatNumber } from '@/lib/format'
+import { currentLocale, currentNumerals, formatNumber } from '@/lib/format'
 
 /** The numeric form of a count, for a catalog placeholder. */
 export function countParam(value: number | null | undefined): number {
@@ -29,7 +29,7 @@ export function countParam(value: number | null | undefined): number {
  */
 export function formatCount(locale: string | undefined, value: number): string {
   try {
-    return formatNumber(countParam(value), locale, undefined, currentNumerals())
+    return formatNumber(countParam(value), locale ?? currentLocale(), undefined, currentNumerals())
   } catch {
     return String(countParam(value))
   }
