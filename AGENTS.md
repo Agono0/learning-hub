@@ -116,6 +116,13 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     Never delete branches on GitHub â€” only clean up the local clone, leaving
     `main` as the sole persistent local branch.
 
+20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
+    null or empty, the empty value matches every row and the check clears work it never looked at.
+    Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
+    --since=<verdict time> -- <paths>` with the paths taken from a JSON field that is null on many
+    commits matches every commit, so "a commit touched this file after the verdict" was true for
+    nearly every issue the check was run on, and the count it produced was worthless.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
@@ -139,6 +146,7 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
 | 17   | Local gate while CI is paused       | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled |
 | 18   | Pull before push                    | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                                          |
 | 19   | Delete merged branches locally      | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                                   |
+| 20   | A filter can distinguish            | Code review: count what the filter matched before reading it as cleared                                                                         |
 
 ## 4. Workflow
 
