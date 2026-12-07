@@ -1,6 +1,6 @@
 /** Split a review stream into sessions and attach each review's difficulty baseline. */
-import {
 import { isCorrectGrade } from '../grades'
+import {
   FAT_DEFAULTS,
   clamp01,
   median,
