@@ -1503,6 +1503,68 @@ html.theme-e-ink .glass-field {
     inset -1px -1px 0 var(--glass-edge-shade),
     var(--glass-shadow);
 }
+
+/* Liquid glass: the glass tokens, plus the two things a flat fill cannot do — it blurs and
+   saturates what is behind it, and one specular sheen crosses it once as the page opens. The pane
+   is decoration only: it sits behind content, takes no box and carries no text, so nothing it does
+   can move a word or change a reading contrast. Under reduced motion the sheen is simply at rest. */
+.liquid-glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(1.55);
+  backdrop-filter: blur(20px) saturate(1.55);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 -24px 40px -32px rgba(0, 0, 0, 0.28),
+    0 28px 60px -44px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    var(--glass-highlight) 50%,
+    transparent 62%
+  );
+  opacity: 0;
+  transform: translateX(-55%);
+  /* Tokens, not literals (MO-3): the longest non-loop duration in the scale, on the standard
+     entrance curve. The 120ms the sheen used to wait is folded into the keyframes below, because a
+     delay in this shorthand is a second literal time. */
+  animation: liquid-sheen var(--duration-story) var(--ease-enter) 1 both;
+  pointer-events: none;
+}
+/* The feathered variant has no visible bottom edge: the pane dissolves into the page below the
+   heading instead of stopping. Only the bottom fades — the top edge stays, because it is the edge
+   the heading sits under and it is what makes the pane read as a pane. */
+.liquid-glass--feather {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%);
+}
+@keyframes liquid-sheen {
+  from,
+  12% {
+    transform: translateX(-55%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.42;
+  }
+  to {
+    transform: translateX(55%);
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass::after {
+    animation: none;
+    transform: none;
+    opacity: 0.16;
+  }
+}
 html.dark .glass-panel {
   border-color: color-mix(in oklab, var(--glass-border) 82%, transparent);
 }

@@ -22,9 +22,9 @@ import { useCallback } from 'react'
 import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { MotionItem, MotionSurface, duration } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
-import { Reveal } from '@/components/ui/reveal'
 import '@/ui/lane-catalogs/subsets/src-components--l5-access-overview'
 
 export interface OverviewRow {
@@ -149,11 +149,20 @@ export function AccessOverviewView({
   const empty = data !== null && rows.length === 0
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6">
-      <PageHeader
-        title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
-        subtitle={t('access.overview.subtitle')}
-      />
+    <div className="mx-auto w-full max-w-5xl px-6 py-8 sm:px-8 sm:py-10">
+      {/* The blur reveal: the heading arrives out of focus, as one gesture, at the page's own
+          opening duration. The pane behind it is decoration and takes no box. */}
+      <MotionSurface id="access.header" blur={8} durationMs={duration.reveal}>
+        <div className="relative isolate mb-6 rounded-3xl p-5 sm:p-6">
+          {/* The pane bounds the padded block exactly, so the heading sits the same distance inside
+              its card as a workspace name sits inside its row. */}
+          <LiquidGlassPane feather className="absolute inset-0 -z-10 rounded-3xl" />
+          <PageHeader
+            title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
+            subtitle={t('access.overview.subtitle')}
+          />
+        </div>
+      </MotionSurface>
 
       {failed && (
         <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="access-overview-failed">
@@ -194,21 +203,22 @@ export function AccessOverviewView({
       )}
 
       {rows.length > 0 && (
-        <section className="mt-4 space-y-3" aria-label={t('access.overview.rows.label')}>
-          {rows.map((row) => {
+        <section className="mt-8 space-y-4" aria-label={t('access.overview.rows.label')}>
+          <MotionSurface id="access.overview" blur={6} durationMs={duration.reveal}>
+          {rows.map((row, index) => {
             const roleKey = row.role ? ROLE_KEYS[row.role] : null
             const active = row.workspaceId === shownWorkspaceId
             return (
-              <GlassPanel
-                as="article"
-                key={row.workspaceId}
-                radius={24}
-                className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
-              >
+              <MotionItem key={row.workspaceId} index={index}>
+                <GlassPanel
+                  as="article"
+                  radius={24}
+                  className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
+                >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-medium">{row.name}</h2>
-                    <p className="text-sm text-faint">
+                    <p className="mt-1 text-sm text-faint">
                       {row.suspended
                         ? t('access.overview.row.items.hidden')
                         : t('access.overview.row.items', {
@@ -230,25 +240,33 @@ export function AccessOverviewView({
                     </Button>
                   </div>
                 </div>
-              </GlassPanel>
+                </GlassPanel>
+              </MotionItem>
             )
           })}
+          </MotionSurface>
         </section>
       )}
 
       {loading && data && (
-        <p className="mt-4 text-sm text-faint" role="status" data-testid="access-overview-busy">
+        <p className="mt-6 text-sm text-faint" role="status" data-testid="access-overview-busy">
           {t('access.overview.loading')}
         </p>
       )}
 
       {detail && (
         <section
-          className="mt-6 space-y-4"
+          className="mt-10 space-y-6"
           aria-busy={loading}
           aria-label={t('access.overview.powers.heading')}
         >
-          <Reveal index={0}>
+          <MotionSurface
+            id="access.powers"
+            when="view"
+            blur={8}
+            durationMs={duration.reveal}
+            className="space-y-6"
+          >
             <GlassPanel radius={24} className="p-4 sm:p-5">
               <h2 className="flex items-center gap-2 text-base font-medium">
                 <ShieldCheck aria-hidden className="h-4 w-4" />
@@ -273,9 +291,7 @@ export function AccessOverviewView({
                 })}
               </p>
             </GlassPanel>
-          </Reveal>
 
-          <Reveal index={1}>
             <GlassPanel radius={24} className="p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-medium">
@@ -322,12 +338,12 @@ export function AccessOverviewView({
                 </p>
               )}
             </GlassPanel>
-          </Reveal>
+          </MotionSurface>
         </section>
       )}
 
       {data && !forMember && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-10 flex flex-wrap items-center gap-3">
           <a
             className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm"
             href="/api/access/overview?format=csv"
@@ -360,7 +376,7 @@ export function AccessOverviewView({
       )}
 
       {data?.notice && (
-        <p className="mt-4 text-sm text-faint" role="status">
+        <p className="mt-6 text-sm text-faint" role="status">
           {t('access.overview.admin.notice', {
             admin: data.notice.adminName,
             time: data.notice.at,
@@ -368,5 +384,39 @@ export function AccessOverviewView({
         </p>
       )}
     </div>
+  )
+}
+
+/**
+ * `LiquidGlassPane` - a refractive pane that sits *behind* content and moves nothing.
+ *
+ * Local to this screen: it is the backdrop the heading rises over, not a surface anyone else
+ * renders. The recipe is the app's own glass tokens plus two things glass alone does not do: the
+ * pane saturates and blurs what is behind it, and one soft specular sheen crosses it once as the
+ * page opens. That sheen is the only thing that moves, it moves over the pane and never over the
+ * words, and under reduced motion it is simply already at rest.
+ *
+ * Deliberately not an SVG displacement map: a displacement pass over a full-width pane is a
+ * per-frame raster cost on the very page that has to stay calm, and it would bend the text sitting
+ * on it. This pane is decoration; it never takes a box, never takes a click, and never carries text.
+ *
+ * (It is not `components/ui/liquid-glass.tsx`: that file is Aceternity's vendored component and
+ * stays byte-identical to the registry.)
+ */
+function LiquidGlassPane({
+  className,
+  feather = false,
+}: {
+  className?: string
+  /** Fade the pane out along its bottom edge, so it reads as light behind the heading and not as
+   *  a card that ends. A hard edge under a line of text looks like a mistake in light mode. */
+  feather?: boolean
+}) {
+  return (
+    <div
+      aria-hidden
+      className={`liquid-glass pointer-events-none ${feather ? 'liquid-glass--feather' : ''} ${className ?? ''}`}
+      data-liquid-glass=""
+    />
   )
 }
