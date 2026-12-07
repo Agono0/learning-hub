@@ -42,6 +42,16 @@
       "measured": "2026-12-07",
       "compared": "per-entry"
     },
+    "scripts/hardcoded-white.baseline.json": {
+      "quantity": "files painting a white utility on a surface that is light in the light theme",
+      "unit": "files",
+      "shape": "map",
+      "count": 14,
+      "measuredBy": "scripts/check-hardcoded-white.mjs",
+      "command": "node scripts/check-hardcoded-white.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry"
+    },
     "scripts/hooks-baseline.json": {
       "quantity": "React hook dependency findings accepted as standing",
       "unit": "findings",
@@ -114,10 +124,10 @@
       "quantity": "files holding a hardcoded locale literal",
       "unit": "files",
       "shape": "map",
-      "count": 28,
+      "count": 27,
       "measuredBy": "apps/web/tests/translator-locale-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/translator-locale-ratchet.test.ts",
-      "measured": "2026-12-05",
+      "measured": "2026-12-07",
       "compared": "per-entry"
     },
     "scripts/logical-direction-baseline.json": {
@@ -134,7 +144,7 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 472,
+      "count": 471,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
       "measured": "2026-12-07",
