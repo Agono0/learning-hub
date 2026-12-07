@@ -2,7 +2,7 @@ export const ar: Record<string, string> = {
   'focus.block.title': 'مواقع تبتعد عنها',
   'focus.block.subtitle':
     'أثناء جلسة التركيز الأقصى تحكم قائمة السماح الخاصة بالجلسة. وفي بقية اليوم تحكم هذه القائمة.',
-  'focus.block.empty.title': 'لا توجد مواقع محظورة بعد',
+  'focus.block.empty.title': 'المواقع التي تحظرها تظهر هنا',
   'focus.block.empty.body':
     'أضف موقعًا تفتحه بغير قصد. تتم المطابقة مع النطاقات الفرعية، فإدخال واحد يغطي الموقع كله.',
   'focus.block.add': 'أضف موقعًا',

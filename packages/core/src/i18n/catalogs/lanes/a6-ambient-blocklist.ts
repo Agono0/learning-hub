@@ -8,7 +8,7 @@ export const en: Record<string, string> = {
   'focus.block.title': 'Sites you keep away from',
   'focus.block.subtitle':
     'While a Max Focus session runs, the session allowlist decides. The rest of the day, this list does.',
-  'focus.block.empty.title': 'No blocked sites yet',
+  'focus.block.empty.title': 'Sites you block land here',
   'focus.block.empty.body':
     'Add a site you open without meaning to. It is matched with its subdomains, so one entry covers the whole site.',
   'focus.block.add': 'Add a site',

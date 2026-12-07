@@ -319,7 +319,7 @@ export const ar: Record<string, string> = {
   'focus.notesList.privacy':
     'تبقى ملاحظاتك في حسابك وتظهر لك وحدك. لا تُحلَّل ولا تُستخدم لأي غرض آخر.',
   'focus.notesList.search': 'ابحث في الملاحظات',
-  'focus.notesList.empty': 'لا توجد ملاحظات بعد.',
+  'focus.notesList.empty': 'الملاحظات التي تكتبها أثناء الجلسة تظهر هنا.',
   'focus.notesList.deleted': 'حُذفت الملاحظة.',
   'focus.notesList.undo': 'تراجع',
   'focus.notesList.edit': 'تعديل',

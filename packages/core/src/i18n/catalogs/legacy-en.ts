@@ -324,7 +324,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.notesList.privacy':
     'Your notes stay in your account and are shown only to you. They are never analysed or used for anything else.',
   'focus.notesList.search': 'Search notes',
-  'focus.notesList.empty': 'No notes yet.',
+  'focus.notesList.empty': 'Notes you write during a block land here.',
   'focus.notesList.deleted': 'Note deleted.',
   'focus.notesList.undo': 'Undo',
   'focus.notesList.edit': 'Edit',

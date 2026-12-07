@@ -10,8 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a15-route-focus": {
-    "focus.history.empty": "No sessions yet",
-    "focus.history.emptyBody": "Start your first protected block above - completed blocks and honest leak counts land here.",
+    "focus.history.empty": "Finished blocks land here",
+    "focus.history.emptyBody": "Start one above. It shows up here with how long it ran and how many times you left the page.",
     "focus.history.title": "Session history",
     "focusRoute.deviceOwner.body": "One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.",
     "focusRoute.deviceOwner.copied": "Copied",
@@ -23,7 +23,7 @@ registerLaneCatalogs({
     "focusRoute.distraction.add": "Add",
     "focusRoute.distraction.addLabel": "Add a distraction app or domain",
     "focusRoute.distraction.body": "These are logged when a focus session catches you switching to them.",
-    "focusRoute.distraction.empty": "Nothing logged yet.",
+    "focusRoute.distraction.empty": "Apps you add land here.",
     "focusRoute.distraction.placeholder": "Add a domain or app name…",
     "focusRoute.distraction.title": "Distraction apps",
   },
