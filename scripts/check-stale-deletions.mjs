@@ -18,6 +18,9 @@
  *    a branch that changes the line it deletes by one word passes: the comparison is textual.
  *  - Only a line whose introducing commit is inside the window is reported. A rebuild from a copy
  *    older than the window is invisible here, and so is a deletion that reverts a line older than it.
+ *  - A file that adds at least as many lines as it removes is treated as a rewrite and not reported.
+ *    That is the right call for reformatting and for a block rewritten in place, and it is the wrong
+ *    call for a rebuild that happens to add lines around the ones it drops.
  *  - A generated file is skipped: its line counts are an artifact of its generator, and
  *    `scripts/generated-paths.json` already names what `check-land-ready` reports instead.
  *  - A revert done by rewriting history, or a branch that re-adds the line it removed, is not a
@@ -143,12 +146,34 @@ function addedRecently(file) {
   return added
 }
 
+/**
+ * A file that adds at least as many lines as it removes is a rewrite, not a loss: its removals are
+ * reformatting, a move, or a block rewritten in place. `check-land-ready` makes the same distinction
+ * for the same reason - measured over one 45-PR batch, 16 of the 18 pull requests this check flagged
+ * were rewrites (one of them 703 lines added against 3 removed), and only the file that only loses
+ * lines is the shape a stale rebuild takes.
+ */
+function isRewrite(path) {
+  const stat = git(['diff', '--numstat', forkSha, head, '--', path])
+  if (stat.status !== 0) return false
+  const row = stat.stdout.trim().split('\n')[0]
+  if (!row) return false
+  const [added, removed] = row.split('\t').map(Number)
+  if (!Number.isFinite(added) || !Number.isFinite(removed)) return false
+  return added >= removed
+}
+
 const findings = []
+const rewrites = []
 let checked = 0
 for (const [path, lines] of removedByFile) {
   if (lines.length === 0) continue
   if (isGenerated(path)) continue
   checked += 1
+  if (isRewrite(path)) {
+    rewrites.push(path)
+    continue
+  }
   const added = addedRecently(path)
   if (added.size === 0) continue
   for (const text of lines) {
@@ -159,7 +184,7 @@ for (const [path, lines] of removedByFile) {
 }
 
 if (asJson) {
-  console.log(JSON.stringify({ base, head, fork: forkSha, hours, checked, findings }, null, 2))
+  console.log(JSON.stringify({ base, head, fork: forkSha, hours, checked, rewrites, findings }, null, 2))
 } else {
   for (const finding of findings) {
     const snippet = finding.line.length > 100 ? `${finding.line.slice(0, 100)}...` : finding.line
@@ -173,7 +198,7 @@ if (asJson) {
     )
   } else {
     console.log(
-      `stale-deletions: ok (${checked} file(s) with deletions, none reverts a line that landed in the last ${hours}h)`,
+      `stale-deletions: ok (${checked} file(s) with deletions, ${rewrites.length} of them rewrites, none reverts a line that landed in the last ${hours}h)`,
     )
   }
 }

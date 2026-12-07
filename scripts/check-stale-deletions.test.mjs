@@ -63,7 +63,7 @@ test('reports a branch that deletes a line the base gained inside the window', (
     const introduced = gitIn(dir, ['rev-parse', '--short', 'HEAD'])
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
     // Rebuilt from a copy older than the commit that added the guard line.
-    commit(dir, { 'app.ts': 'export const a = 1\n// branch work\n' }, 'stale rebuild', new Date().toISOString())
+    commit(dir, { 'app.ts': 'export const a = 1\n' }, 'stale rebuild', new Date().toISOString())
 
     const result = run(dir)
     assert.equal(result.status, 1, result.stdout + result.stderr)
@@ -84,6 +84,25 @@ test('passes a branch that deletes a line which landed before the window', () =>
     const result = run(dir)
     assert.equal(result.status, 0, result.stdout + result.stderr)
     assert.match(result.stdout, /stale-deletions: ok \(1 file\(s\) with deletions/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('passes a file that adds as many lines as it removes, a rewrite', () => {
+  const dir = repo({ 'app.ts': 'export const a = 1\nexport const guard = "kept"\n' }, { date: new Date(Date.now() - 3_600_000).toISOString() })
+  try {
+    gitIn(dir, ['checkout', '-q', '-b', 'branch'])
+    commit(
+      dir,
+      { 'app.ts': 'export const a = 1\nexport const guard = "kept differently"\nexport const added = 3\n' },
+      'rewrite the block',
+      new Date().toISOString(),
+    )
+
+    const result = run(dir)
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    assert.match(result.stdout, /1 of them rewrites|rewrites, none reverts/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
