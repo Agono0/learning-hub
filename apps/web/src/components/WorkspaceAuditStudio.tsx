@@ -89,6 +89,7 @@ export function WorkspaceAuditStudio() {
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [exportFailed, setExportFailed] = useState(false)
 
   const pager = useRef(new AuditPager()).current
   const generation = useRef(0)
@@ -233,6 +234,16 @@ export function WorkspaceAuditStudio() {
       format,
     )
 
+  const runExport = async (format: 'csv' | 'json') => {
+    setExportFailed(false)
+    try {
+      await apiDownload(exportHref(format), `audit.${format}`)
+    } catch {
+      // A download that never arrived is not an export that happened.
+      setExportFailed(true)
+    }
+  }
+
   if (workspacesFailed) {
     return (
       <div className="space-y-6">
@@ -270,19 +281,11 @@ export function WorkspaceAuditStudio() {
           <div className="flex flex-wrap items-center gap-2">
             {canReadAll === null || !viewerId ? null : canReadAll ? (
               <>
-                <Button
-                  variant="ghost"
-                  className="gap-2"
-                  onClick={() => void apiDownload(exportHref('csv'), 'audit.csv')}
-                >
+                <Button variant="ghost" className="gap-2" onClick={() => void runExport('csv')}>
                   <Download aria-hidden className="size-4" />
                   {t('audit.export.csv')}
                 </Button>
-                <Button
-                  variant="ghost"
-                  className="gap-2"
-                  onClick={() => void apiDownload(exportHref('json'), 'audit.json')}
-                >
+                <Button variant="ghost" className="gap-2" onClick={() => void runExport('json')}>
                   <Download aria-hidden className="size-4" />
                   {t('audit.export.json')}
                 </Button>
@@ -294,7 +297,18 @@ export function WorkspaceAuditStudio() {
         }
       />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('audit.pick.workspace')}>
+      {exportFailed ? (
+        <Callout tone="danger">
+          <p role="alert">{t('audit.export.failed')}</p>
+        </Callout>
+      ) : null}
+
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('audit.pick.workspace')}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('audit.pick.workspace')}</span>
