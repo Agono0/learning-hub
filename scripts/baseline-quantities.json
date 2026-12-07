@@ -33,7 +33,7 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1072,
+      "count": 1070,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
       "measured": "2026-12-07"
