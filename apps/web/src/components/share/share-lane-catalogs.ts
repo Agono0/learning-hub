@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11b_card_reports } from '@learning-hub/core/i18n/catalogs/lanes/l11b-card-reports'
 import { en as en_l11b_channel_close } from '@learning-hub/core/i18n/catalogs/lanes/l11b-channel-close'
@@ -30,6 +31,7 @@ import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'a16-destructive': en_a16_destructive,
   's6j-product-areas': en_s6j_product_areas,
   'bulk-share-S6-U': en_bulk_share_S6_U,
   'failure-what': en_failure_what,

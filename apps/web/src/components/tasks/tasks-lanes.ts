@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_TASKS_LANES = [
+  'a16-destructive',
   'axs-planner-keyboard',
   'failure-what',
   'l8-platform-a11y',

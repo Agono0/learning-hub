@@ -93,6 +93,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { useDirectionParam, useSourceParam } from '@/lib/direction-preview'
 import { ReadingDirections } from '@/components/reading/ReadingDirections'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface Source {
   id: number
@@ -182,6 +183,7 @@ type ExposureLedger = {
 }
 
 export default function ReadingPage() {
+  const { ask, confirmDialog } = useConfirm()
   // The stored first-reading choice reaches this surface: text size, contrast and motion.
   useReadingAppearance()
   const qc = useQueryClient()
@@ -925,6 +927,14 @@ export default function ReadingPage() {
                       className="text-xs text-danger-text"
                       title={tIdle('l6.rpage.deleteSource')}
                       onClick={async () => {
+                        const ok = await ask({
+                          title: tIdle('destructive.reading.source.title'),
+                          description: tIdle('destructive.reading.source.body'),
+                          confirmLabel: tIdle('destructive.confirm.delete'),
+                          cancelLabel: tIdle('destructive.confirm.cancel'),
+                          destructive: true,
+                        })
+                        if (!ok) return
                         await apiSend(`/api/reading/${source.id}`, 'DELETE')
                         setActiveId(null)
                         invalidate()
@@ -1771,6 +1781,7 @@ export default function ReadingPage() {
           setIdlePrompt(null)
         }}
       />
+      {confirmDialog}
     </div>
   )
 }
