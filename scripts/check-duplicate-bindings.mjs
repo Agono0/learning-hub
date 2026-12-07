@@ -22,11 +22,13 @@
  * - a function declaration with no body is an overload signature, not a binding, so a signature
  *   followed by its implementation is not a duplicate.
  */
-import ts from 'typescript'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 export function duplicateBindings(fileName, text) {
   const sf = ts.createSourceFile(
     fileName,

@@ -35,10 +35,12 @@
  * the wrong type is a typecheck's job, not this one's. A hit here is a candidate until a typecheck
  * or a reading of the call site confirms it - which is what the allow list below records.
  */
-import ts from 'typescript'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, dirname, resolve as resolvePath } from 'node:path'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const ROOT = process.argv[2] ?? process.cwd()
 const roots = ['apps/web/src', 'apps/web/app', 'packages']
 
