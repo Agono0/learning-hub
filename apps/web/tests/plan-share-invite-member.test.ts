@@ -26,6 +26,7 @@ import {
   units,
   workspaceMembers,
 } from '@learning-hub/db'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-invite-member-')), 'db.db')
@@ -145,7 +146,9 @@ describe('accepting an invite makes the person a member', () => {
     expect(row).toBeTruthy()
     expect(row?.handle).toBe(HANDLE)
     expect(row?.state).toBe('active')
-    expect(row?.role).toBe('member')
+    // The seat grants nothing: the plan the invite names is all this person reaches. A built-in role
+    // would have handed them content.read, reading.read and vault.read over the owner's workspace.
+    expect(loadMemberCapabilities(workspaceId, row?.id).capabilities).toEqual([])
   })
 
   it('refuses a handle another member already holds, and writes no member', async () => {

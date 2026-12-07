@@ -27,6 +27,7 @@ import { acceptPlanInvite, planShareInviteContext } from '@learning-hub/db/repos
 import {
   actorAddresses,
   ensureMemberWithHandle,
+  ensurePlanShareGuestRole,
   memberWorkspaces,
 } from '@learning-hub/db/repos/workspace-admin'
 import { HandleTakenError } from '@learning-hub/db/repos/principal-errors'
@@ -64,11 +65,14 @@ function prepare(principal: Principal, inviteId: string): Prepared {
     return { refusal: 'not-pending' }
   const seat = memberWorkspaces(context.ownerId)[0]
   if (!seat) return { refusal: 'no-workspace' }
+  // The seat grants nothing: the role it carries holds no capability, so the plan the invite names
+  // is all this person can reach. A built-in role would hand them the workspace's read surface.
   const { handle } = ensureMemberWithHandle({
     workspaceId: seat.workspaceId,
     actorId: principal.actorId,
     email: actorAddresses(principal.actorId)[0] ?? context.recipientHandle,
     handle: context.recipientHandle,
+    role: ensurePlanShareGuestRole(seat.workspaceId, context.ownerId),
   })
   return { handle }
 }
