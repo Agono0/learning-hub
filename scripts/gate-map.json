@@ -751,7 +751,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "2e5f3af7064e41f94690eee5128329369b8ce88e752b2be4d5e337996e972fb1",
+      "sha256": "b43ec4bb78b2192f2fd7a8fdf645d6383cefbb499916f387c42da795db575680",
       "directScriptReferences": [
         "check:source-literals"
       ]

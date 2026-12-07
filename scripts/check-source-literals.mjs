@@ -654,10 +654,16 @@ function main(argv) {
     used.add(entry)
     suppressed.push({ finding, reason: entry.reason.trim() })
   }
+  const inScope = new Set(files)
   for (const entry of allow) {
     if (used.has(entry)) continue
+    // Only a file this run actually read can make its entry stale. The gate is diff-scoped, so on
+    // most runs the allowlisted file is not in the diff at all and its finding cannot be seen; that
+    // is not the entry outliving its finding. A whole-tree run reads every file, and there an
+    // unmatched entry is stale and fails.
+    if (!inScope.has(entry.file)) continue
     allowProblems.push(
-      `${entry.file}: the allowlist entry for "${entry.text}" matched nothing in this run. Remove it: an entry that outlives its finding is the baseline this gate refuses to keep.`,
+      `${entry.file}: the allowlist entry for "${entry.text}" matched nothing in this run, and the file was read. Remove it: an entry that outlives its finding is the baseline this gate refuses to keep.`,
     )
   }
 

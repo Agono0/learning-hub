@@ -549,10 +549,25 @@ test('an allowlist entry with no reason fails the run', () => {
 })
 
 test('an allowlist entry that matches nothing fails the run', () => {
-  const root = scratch(CLEAN)
-  allowFile(root, [{ file: 'apps/web/src/components/Gone.tsx', text: 'a line that is no longer there', reason: 'stale on purpose' }])
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const planted = run(root)
+  const finding = /^(\S+\.tsx):\d+: hardcoded string "(.*)" - key it/m.exec(planted.out)
+  assert.ok(finding, `the planted case printed nothing to allow:\n${planted.out}`)
+  allowFile(root, [{ file: finding[1], text: 'a line that is no longer there', reason: 'stale on purpose' }])
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a stale allowlist entry passed the gate:\n${out}`)
   assert.match(out, /matched nothing/)
+})
+
+test('an entry for a file outside the diff is not stale, because this run could not read it', () => {
+  const root = scratch(CLEAN)
+  allowFile(root, [{ file: 'apps/web/src/components/Gone.tsx', text: 'a line that is no longer there', reason: 'the file is not in this diff' }])
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
+  const { status, out } = run(root, { CI_BASE: 'main' })
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, `a diff-scoped run treated an out-of-scope entry as stale:\n${out}`)
 })
