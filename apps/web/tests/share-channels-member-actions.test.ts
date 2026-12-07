@@ -1,15 +1,15 @@
 /**
  * The join-side actions of /api/share-channels admit a member's session, and nothing else does (#2832).
- *
  * A person who is a member of a workspace but not the install owner holds a member session. The
- * route called `requirePrincipal(req)`, which refuses that session outright, so the two steps that
- * make up the join flow - ask whether a link opens a channel, read its manifest - were unreachable
- * for the people they exist for. The route now accepts a member session and grants it those two
- * actions only; every host action keeps the owner's gate and answers `not_owner`.
+ * route called `requirePrincipal(req)`, which refuses that session outright, so the join flow - ask
+ * whether a link opens a channel, read its manifest, subscribe to it, import its deck - was
+ * unreachable for the people it exists for. The route now accepts a member session and grants it
+ * the join actions, `unsubscribe`, and the subscriber's sync family (`sync`, `sync-all`, `sync-plan`,
+ * `sync-records`); every host action keeps the owner's gate and answers `not_owner`.
  *
- * The cases are the ones a change like this can get wrong: the member is admitted to the join steps,
- * the member is still refused a host action, the owner is unaffected, and identity is decided before
- * the body is parsed.
+ * The cases are the ones a change like this can get wrong: the member is admitted to all four join
+ * steps, the member is still refused a host action, the owner is unaffected, and identity is decided
+ * before the body is parsed.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
@@ -106,6 +106,24 @@ describe('a member session on /api/share-channels (#2832)', () => {
         channelId: 'ch-join-1',
       }),
     )
+    expect(res.status).not.toBe(401)
+    expect((await res.json()).code).not.toBe('not_owner')
+  })
+
+  it('admits the member to subscribe, the third step of the join flow', async () => {
+    const manifest = await ownerManifest()
+    const res = await share.POST(memberPost({ action: 'subscribe', manifest }))
+    // The manifest above is the owner's own, so the channel is already subscribed and the engine
+    // answers 409. What this asks is whether the member's session reaches the subscribe path at
+    // all, which is the step the two-action gate refused.
+    expect(res.status).not.toBe(401)
+    expect((await res.json()).code).not.toBe('not_owner')
+  })
+
+  it('admits the member to import, the last step of the join flow', async () => {
+    const res = await share.POST(memberPost({ action: 'import', channelId: 'ch-join-1' }))
+    // Whether a deck can be made from that channel is the engine's answer; the gate's answer is
+    // the one under test, and it is no longer `not_owner`.
     expect(res.status).not.toBe(401)
     expect((await res.json()).code).not.toBe('not_owner')
   })
