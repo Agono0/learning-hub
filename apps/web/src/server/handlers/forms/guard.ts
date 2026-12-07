@@ -20,10 +20,10 @@ function safeDecode(raw: string): string {
   }
 }
 
-export function formParams(req: Request): { id: string } {
+/** The form id from the registry path: the segment after the literal `forms`. */
+function formParams(req: Request): { id: string } {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
-  // /api/forms/:id/... — the id is always the segment after "forms".
   const id = segments[segments.indexOf('forms') + 1]
   return { id: decodeURIComponent(id ?? '') }
 }
