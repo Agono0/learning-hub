@@ -9,13 +9,19 @@
  * exist at runtime (same convention as /tasks/projects/detail?id=).
  */
 import { Suspense, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Callout, Panel, PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
-import { CardReportSheet } from '@/components/share/CardReportSheet'
+// The report sheet is only needed once a subscriber asks to report a card, so it loads on the
+// first open instead of riding in this route's eager graph. Its graph is 100 KB of core (#5943).
+const CardReportSheet = dynamic(
+  () => import('@/components/share/CardReportSheet').then((m) => ({ default: m.CardReportSheet })),
+  { ssr: false },
+)
 
 type Manifest = {
   channelId: string
