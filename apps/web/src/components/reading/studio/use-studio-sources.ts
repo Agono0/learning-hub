@@ -11,7 +11,7 @@
  * reader's own choice (state.ts), so it lives where the reader made it.
  */
 import { sharedRead } from '@/lib/shared-read'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useMemo } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 
@@ -140,7 +140,9 @@ export function useStudioSources(): StudioSourcesState {
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
 
-  const sources = rows.map((row) => toStudioSource(row, paused))
+  // #2378: one conversion per data change, not one per render. Every consumer re-rendered for any
+  // reason used to rebuild the whole list, and countWords walked every document body each time.
+  const sources = useMemo(() => rows.map((row) => toStudioSource(row, paused)), [rows, paused])
 
   const patch = useCallback((id: string, change: Partial<StudioSource>) => {
     setRows((current) =>
