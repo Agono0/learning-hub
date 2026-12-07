@@ -242,9 +242,4 @@ export const en: Record<string, string> = {
   'billing.records.archive.preset.all': 'all time',
   'stepup.unavailable':
     'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
-  'billing.records.archive.presets': 'Archive presets: {presets}',
-  'billing.records.delivery.bounce.address-not-found': 'the address does not exist',
-  'billing.records.delivery.bounce.blocked': 'the receiving server blocked the message',
-  'billing.records.delivery.bounce.mailbox-full': 'the mailbox is full',
-  'billing.records.delivery.bounce.unknown': 'the message bounced for an unknown reason',
 }

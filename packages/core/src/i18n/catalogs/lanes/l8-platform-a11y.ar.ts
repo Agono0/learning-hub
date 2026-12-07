@@ -273,7 +273,7 @@ export const ar: Record<string, string> = {
   'exam.history.sittings':
     '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   'exam.history.examDay': 'يوم اختبار',
-  'exam.history.scale': 'تتدرج الألوان عند {a} و{b} و{c} و{d} جلسات في اليوم.',
+  'exam.history.scale': 'تتدرج الألوان عند {a, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{b, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{c, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} و{d, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} في اليوم.',
   'exam.history.heatmapAllKinds':
     'الخريطة بتعد كل أنواع الجلسات؛ الفلتر بيأثر على الجدول الزمني تحتها بس.',
   'exam.history.total':
@@ -347,7 +347,7 @@ export const ar: Record<string, string> = {
   'exam.insights.trendTitle': 'هذه الورقة مع الوقت',
   'exam.insights.trendFirst': 'هذه أول جلسة مكتملة لهذه الورقة، لذلك لا يوجد ما يُقارن بعد.',
   'exam.insights.trendDelta':
-    '{value} نقطة على الورقة كاملة منذ الجلسة السابقة، خلال {sittings} جلسات.',
+    '{value, plural, zero {صفر نقطة} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}} على الورقة كاملة منذ الجلسة السابقة، خلال {sittings, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}.',
   'exam.insights.trendBasis':
     'الرقم الرئيسي هو درجة الورقة كاملة في آخر جلستين، وليس متوسط صفوف الأقسام: القسم الأكثر أسئلة يزن أكثر، وكل رقم قسم مقرب وحده.',
   'exam.insights.deltaUnit': 'نقطة مئوية',
