@@ -326,9 +326,16 @@ function executeReviewInTx(
     revlogId = Math.max(revlogId + 1, (maxRow?.maxId ?? revlogId) + 1)
   }
 
+  const cardDeck = tx
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, card.deckId))
+    .get()
+
   const revlogValues = {
     id: revlogId,
     cardId: card.id,
+    workspaceId: cardDeck?.workspaceId ?? null,
     rating: payload.grade,
     state: card.state, // Pre-review state (Anki specification)
     elapsedDays,
