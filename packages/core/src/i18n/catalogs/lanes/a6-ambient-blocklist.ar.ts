@@ -87,7 +87,7 @@ export const ar: Record<string, string> = {
   'focus.exit.setPin': 'حدّد رمز الخروج (أول مرة)',
   'focus.exit.checkingPin': 'بنتأكد من رمز الخروج…',
   'focus.exit.pinWhy': 'الخروج بدري محتاج الرمز ده وسبب مكتوب. الاتنين بيفضلوا على الجهاز ده.',
-  'focus.exit.pinLabel': 'رمز الخروج (٤ إلى ١٢ رقم)',
+  'focus.exit.pinLabel': 'رمز الخروج (من ٤ إلى ١٢ رقمًا)',
   'focus.exit.pinRepeat': 'أعد الرمز',
   'focus.exit.pinMismatch': 'الرمزان مش متطابقين لسه',
   'focus.exit.savePin': 'احفظ الرمز وكمّل',
