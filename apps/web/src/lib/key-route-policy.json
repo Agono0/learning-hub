@@ -3,7 +3,8 @@
   "counts": {
     "routes": 1089,
     "methods": 1740,
-    "refuse": 5,
+    "refuse": 4,
+    "public": 1,
     "scopes": 297,
     "seat": 89,
     "capability": 1218,
@@ -5075,7 +5076,7 @@
       "POST": "capability:sharing.publish"
     },
     "/api/share/plan/view": {
-      "GET": "refuse"
+      "GET": "public"
     },
     "/api/share/plan/withdraw": {
       "POST": "capability:sharing.publish"

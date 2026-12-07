@@ -57,7 +57,7 @@ describe('the generated key-route policy is current', () => {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
       for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'none']).toContain(verdict.split(':')[0])
+        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(verdict.split(':')[0])
       }
     }
   })
@@ -96,7 +96,19 @@ describe('the classification matches what the handlers do', () => {
     // until their handlers named `content.read` and `courses.staff` at the identity call, and the
     // `/api/settings/*` routes took the place of those two until they named `settings.read`; the
     // control moves with them, because a control that stops being `refuse` is the change working.
-    expect(verdict('/api/share/plan/view', 'GET')).toBe('refuse')
+    // It moved once more when `/api/share/plan/view` left `refuse` for `public`: the share token is
+    // that route's credential, so it was never the finding this control stands for.
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe('refuse')
+  })
+
+  it('a route whose credential is in the request is `public`, not `refuse`', () => {
+    // `GET /api/share/plan/view` calls `resolvePrincipal`, which is why the generator read it as
+    // `refuse` - the table's word for a key admitted on identity alone. It needs no identity at all:
+    // the token in the address is the whole credential, and a signed-out reader and a key read the
+    // same payload (#3478). `public` says that instead, and the seed it comes from is checked
+    // against `PUBLIC_ROUTES` in `packages/core/src/permissions/guard.ts`, so the table cannot call a
+    // route public that core does not.
+    expect(verdict('/api/share/plan/view', 'GET')).toBe('public')
   })
 
   it('a route that names its capability through a helper is `capability`, and names which', () => {
