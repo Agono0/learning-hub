@@ -715,6 +715,10 @@ function Editor({
     setBusy(false)
     if (r.ok) {
       setId(r.item.id)
+      // A save writes a version, so the history below the editor is now one row out of date. The
+      // list was read only when the item changed, which left the count and the rows stale until
+      // the item was closed and reopened.
+      setVersions(ctl.versions(r.item.id))
       setSaved(true)
       return
     }
