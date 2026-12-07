@@ -693,7 +693,7 @@ export function MemoryPalace3DStudio({
             ) : (
               <Play className="h-3.5 w-3.5 text-indigo-400" />
             )}
-            <span>{isTourActive ? 'Pause Tour' : 'Guided Tour'}</span>
+            <span>{isTourActive ? t('s4m.memorypalace.16') : t('s4m.memorypalace.17')}</span>
           </button>
 
           {/* Active Review Toggle */}
@@ -712,7 +712,7 @@ export function MemoryPalace3DStudio({
             title={t('s4m.memorypalace.06')}
           >
             <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-            <span>{isReviewActive ? 'Review Active' : 'Explore Mode'}</span>
+            <span>{isReviewActive ? t('s4m.memorypalace.18') : t('s4m.memorypalace.19')}</span>
           </button>
 
           {/* Optional Save Scene */}
@@ -762,7 +762,7 @@ export function MemoryPalace3DStudio({
 
           {/* Fullscreen Button */}
           <IconButton
-            label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+            label={isFullscreen ? t('s4m.memorypalace.20') : t('s4m.memorypalace.21')}
             size="sm"
             onClick={() => setIsFullscreen((prev) => !prev)}
             className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -862,14 +862,14 @@ export function MemoryPalace3DStudio({
           <span className="flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
             <span>
-              Method of Loci Multiplier:{' '}
+              {t('s4m.memorypalace.22')}{' '}
               <strong>{mnemonicStats.spatialRetentionMultiplier}x</strong>
             </span>
           </span>
           <span className="flex items-center gap-1.5">
             <Zap className="h-3.5 w-3.5 text-status-success-text" />
             <span>
-              Lapse Reduction:{' '}
+              {t('s4m.memorypalace.23')}{' '}
               <strong>
                 <bdi dir="ltr">-{mnemonicStats.estimatedLapseReductionPct}%</bdi>
               </strong>
@@ -879,7 +879,7 @@ export function MemoryPalace3DStudio({
 
         <div className="flex items-center gap-3">
           <span className="text-secondary font-semibold">
-            Loci Progress:{' '}
+            {t('s4m.memorypalace.24')}{' '}
             <bdi dir="ltr">
               {sessionStats.reviewed} / {sessionStats.total}
             </bdi>

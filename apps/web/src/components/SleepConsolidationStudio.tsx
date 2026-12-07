@@ -249,8 +249,7 @@ export function SleepConsolidationStudio({
               </span>
             </h2>
             <p className="text-xs opacity-75">
-              Rasch & Born (2007, 2013) nocturnal earcon consolidation without conscious waking
-              effort.
+              {t('s4m.sleepconsolidation.20')}
             </p>
           </div>
         </div>
@@ -261,7 +260,7 @@ export function SleepConsolidationStudio({
             type="button"
             onClick={() => setRedShiftMode((v) => !v)}
             title={
-              redShiftMode ? 'Disable Red-Shift (Blue Light Filter)' : 'Enable Melatonin Protection'
+              redShiftMode ? t('s4m.sleepconsolidation.14') : t('s4m.sleepconsolidation.15')
             }
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
@@ -280,11 +279,10 @@ export function SleepConsolidationStudio({
       <div className="panel relative z-10 my-4 p-4">
         <div className="flex items-center justify-between mb-3 text-xs">
           <span className="font-semibold uppercase tracking-wider opacity-75 flex items-center gap-1.5">
-            <Bed className="h-4 w-4 text-indigo-400" /> SWS Replay Windows ({sleepHours}h Sleep
-            Target)
+            <Bed className="h-4 w-4 text-indigo-400" /> {t('s4m.sleepconsolidation.16', { n: sleepHours })}
           </span>
           <span className="text-status-success-text font-medium text-11">
-            +22.4% Predicted Synaptic Gain
+            {t('s4m.sleepconsolidation.17')}
           </span>
         </div>
 
@@ -319,7 +317,7 @@ export function SleepConsolidationStudio({
         </div>
 
         <div className="flex justify-between items-center text-10 text-faint mt-2 px-1">
-          <span>0h (Sleep Onset)</span>
+          <span>{t('s4m.sleepconsolidation.18')}</span>
           <span className="text-indigo-400 font-semibold">{t('s4m.sleepconsolidation.04')}</span>
           <span>{t('s4m.sleepconsolidation.05')}</span>
           <span>{t('s4m.sleepconsolidation.06')}</span>
@@ -331,7 +329,7 @@ export function SleepConsolidationStudio({
       <div className="relative z-10 my-2 space-y-2">
         <div className="flex items-center justify-between text-xs px-1">
           <span className="font-semibold opacity-75">
-            Queued Earcons for Replay ({cues.length} Cards)
+            {t('s4m.sleepconsolidation.19', { n: cues.length })}
           </span>
           <span className="text-11 text-faint">{t('s4m.sleepconsolidation.07')}</span>
         </div>
@@ -339,8 +337,7 @@ export function SleepConsolidationStudio({
         <div className="max-h-48 space-y-2 overflow-y-auto pe-1">
           {cues.length === 0 ? (
             <div className="panel p-4 text-center text-xs text-faint">
-              No recent cards queued. Review items in the regular review session to mint nocturnal
-              earcons.
+              {t('s4m.sleepconsolidation.27')}
             </div>
           ) : (
             cues.slice(0, 6).map((cue) => {
@@ -354,7 +351,7 @@ export function SleepConsolidationStudio({
                 >
                   <div className="flex items-center gap-2.5">
                     <IconButton
-                      label={isPlaying ? 'Playing earcon' : 'Preview earcon'}
+                      label={isPlaying ? t('s4m.sleepconsolidation.21') : t('s4m.sleepconsolidation.22')}
                       size="sm"
                       variant="bare"
                       onClick={() => handleAuditionEarcon(cue.cardId, cue.earcon)}
@@ -408,8 +405,8 @@ export function SleepConsolidationStudio({
             className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white"
           >
             <option value="pink">{t('s4m.sleepconsolidation.09')}</option>
-            <option value="brown">Brown Noise (Deep 1/f²)</option>
-            <option value="delta_sine">1.2 Hz Delta Modulation</option>
+            <option value="brown">{t('s4m.sleepconsolidation.23')}</option>
+            <option value="delta_sine">{t('s4m.sleepconsolidation.24')}</option>
             <option value="none">{t('s4m.sleepconsolidation.10')}</option>
           </select>
         </div>
@@ -420,7 +417,7 @@ export function SleepConsolidationStudio({
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" /> Whisper Volume
               Ceiling
             </span>
-            <span className="text-status-success-text">{volumeDba} dBA target (not measured)</span>
+            <span className="text-status-success-text">{t('s4m.sleepconsolidation.25', { n: volumeDba })}</span>
           </div>
           <input
             type="range"
@@ -444,7 +441,7 @@ export function SleepConsolidationStudio({
           {isNightActive ? (
             <span className="text-status-success-text font-semibold flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-              Night Session Active • Replayed {replayedCount} cues safely
+              {t('s4m.sleepconsolidation.26', { n: replayedCount })}
             </span>
           ) : (
             <span>{t('s4m.sleepconsolidation.11')}</span>
