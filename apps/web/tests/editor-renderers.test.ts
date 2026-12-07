@@ -418,14 +418,14 @@ describe('EmbedBlock', () => {
       ...over,
     }) as BlockRenderProps['meta']
 
-  it('draws an allowlisted address as a sandboxed, lazy, no-referrer frame', () => {
+  it('reserves the frame and draws no frame until the block is near the viewport', () => {
+    // A server render has no observer, so it is the "not mounted yet" case: the box is reserved and
+    // nothing is requested. The frame's own attributes are asserted in embed-lazy-mount.test.tsx,
+    // where a frame exists to carry them (BLK-267 rule 2).
     const html = render(meta({}))
-    expect(html).toContain('<iframe')
-    expect(html).toContain('src="https://player.vimeo.com/video/123456789"')
-    expect(html).toContain('sandbox="allow-scripts allow-same-origin allow-presentation"')
-    expect(html).toContain('referrerPolicy="no-referrer"')
-    expect(html).toContain('loading="lazy"')
-    expect(html).not.toContain('top-navigation')
+    expect(html).not.toContain('<iframe')
+    expect(html).toContain('data-embed-placeholder')
+    expect(html).toContain('aspect-ratio:1778 / 1000')
   })
 
   it('draws an address off the list as a link card, never a frame', () => {

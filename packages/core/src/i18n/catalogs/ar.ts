@@ -1370,6 +1370,7 @@ export const ar: Record<string, string> = {
   'editor.render.embed.invalid': 'أدخل عنوان ويب يبدأ بـ http أو https.',
   'editor.render.embed.plainTitle': 'رابط (ليس تضمينًا مسموحًا)',
   'editor.render.embed.plain': 'هذا الموقع ليس في قائمة التضمين، لذلك يفتح كرابط بدل إطار.',
+  'editor.render.embed.failed': 'لم يُحمَّل التضمين، لذلك يفتح كرابط.',
   'editor.render.embed.frame': '{provider} مضمّن',
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':
