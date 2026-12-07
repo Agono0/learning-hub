@@ -54,6 +54,12 @@ export function SafeguardingPanel({ locale: requestedLocale }: { locale?: string
   const load = useCallback(async () => {
     try {
       const res = await apiGet<SafetyView>(`/api/social/safeguarding`)
+      // The two lists below are read with `.length` and `.map`, so an answer that arrives without
+      // them is a failed read here rather than a throw inside the panel.
+      if (!Array.isArray(res?.filed) || !Array.isArray(res?.links)) {
+        setState('error')
+        return
+      }
       setView(res)
       setState('ok')
     } catch {

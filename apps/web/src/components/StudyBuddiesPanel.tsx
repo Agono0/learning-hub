@@ -266,6 +266,12 @@ export function StudyBuddiesPanel({ locale: requestedLocale }: { locale?: string
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ pairings: BuddyPairingView[] }>(`/api/social/buddies`)
+      // An answer without its list is a failed read, not an empty one: `rows.length` below would
+      // throw and take the whole page down with it.
+      if (!Array.isArray(res?.pairings)) {
+        setError(true)
+        return
+      }
       setRows(res.pairings)
       setError(false)
     } catch {

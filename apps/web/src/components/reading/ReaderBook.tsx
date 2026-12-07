@@ -857,7 +857,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   }
 
   if (bookQuery.isPending) return <p role="status">{t('l6.reader.loading')}</p>
-  if (bookQuery.isError || !book) {
+  // A book whose contents tree is missing is not a book: the contents sheet maps that tree, so an
+  // answer without it used to throw inside the sheet and take the reader down.
+  if (bookQuery.isError || !book || !Array.isArray(book.toc)) {
     return (
       <GlassPanel as="div" radius={18} role="alert" className="p-4">
         <p>{t('l6.reader.notBook')}</p>
