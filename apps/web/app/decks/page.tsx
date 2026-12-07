@@ -269,7 +269,7 @@ export default function DecksPage() {
       }
       setTimeout(() => setShareNote(null), 6000)
     },
-    onError: (err) => {
+    onError: () => {
       setShareNote(t('l7.decks.exportFailed'))
       setTimeout(() => setShareNote(null), 6000)
     },
