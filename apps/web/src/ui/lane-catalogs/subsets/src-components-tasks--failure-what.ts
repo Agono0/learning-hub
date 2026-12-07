@@ -17,5 +17,6 @@ registerLaneCatalogs({
     "failure.what.taskProjects": "your projects",
     "failure.what.taskReminders": "the reminders",
     "failure.what.taskTags": "your tags",
+    "failure.what.unscheduledTasks": "the unscheduled tasks",
   },
 })

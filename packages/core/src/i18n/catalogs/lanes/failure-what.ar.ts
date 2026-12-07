@@ -138,4 +138,5 @@ export const ar: Record<string, string> = {
   'failure.what.examCalendars': 'تقاويمك الدراسية',
   'failure.what.exemplarSets': 'مجموعات الأمثلة',
   'failure.what.digestStatus': 'حالة الملخص',
+  'failure.what.unscheduledTasks': 'المهام غير المجدولة',
 }
