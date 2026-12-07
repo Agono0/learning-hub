@@ -917,7 +917,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "ec154418d53ad7f7866a00afa1f07ec37c73a833a3a65231b7fda1a00124782f",
+      "sha256": "9ae8dea129f63a5080525281186f87d8b66c8b87a28d7fd3e416580089736588",
       "directScriptReferences": [
         "check:plural"
       ]
