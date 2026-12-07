@@ -1,15 +1,7 @@
 [
   {
-    "file": "admin/audit-export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/audit-export/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/audit/export/route.ts",
-    "method": "GET"
+    "file": "access/links/route.ts",
+    "method": "DELETE"
   },
   {
     "file": "admin/audit/route.ts",
@@ -20,31 +12,55 @@
     "method": "POST"
   },
   {
-    "file": "admin/members-export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/members/remove/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members/role/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members/route.ts",
-    "method": "PATCH"
-  },
-  {
-    "file": "admin/ownership/transfer/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "automations/dry-run/route.ts",
     "method": "POST"
   },
   {
+    "file": "capture/items/[id]/accept/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "cards/[id]/route.ts",
+    "method": "PATCH"
+  },
+  {
     "file": "cards/bulk/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "cards/from-note/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "cards/occlusion/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "curriculum/import/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "decks/[id]/reset-settings/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "deletion-restore/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "deletion-restore/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "exam-dates/[id]/reminders/route.ts",
+    "method": "PUT"
+  },
+  {
+    "file": "exam-dates/[id]/route.ts",
+    "method": "PATCH"
+  },
+  {
+    "file": "exam-dates/route.ts",
     "method": "POST"
   },
   {
@@ -56,12 +72,20 @@
     "method": "POST"
   },
   {
+    "file": "forms/[id]/publish/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "import/undo/route.ts",
+    "method": "POST"
+  },
+  {
     "file": "invites/accept/route.ts",
     "method": "POST"
   },
   {
-    "file": "me/audit/route.ts",
-    "method": "GET"
+    "file": "marketplace/route.ts",
+    "method": "POST"
   },
   {
     "file": "me/reads/route.ts",
@@ -72,8 +96,20 @@
     "method": "GET"
   },
   {
+    "file": "security/quarantine/queue/route.ts",
+    "method": "POST"
+  },
+  {
     "file": "share/[token]/route.ts",
     "method": "GET"
+  },
+  {
+    "file": "share/import/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "social/shared-decks/route.ts",
+    "method": "POST"
   },
   {
     "file": "workspace/principals/merge/route.ts",
