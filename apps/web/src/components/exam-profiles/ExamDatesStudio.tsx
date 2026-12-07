@@ -68,7 +68,6 @@ function blankDateDraft(): ExamDateDraft {
     time: null,
     zoneId: null,
     profileId: null,
-    workspaceId: null,
     notes: '',
     weight: 1,
   }
@@ -91,7 +90,6 @@ function dateDraftFrom(date: ExamDate): ExamDateDraft {
     time: date.time,
     zoneId: date.zoneId,
     profileId: date.profileId,
-    workspaceId: date.workspaceId,
     notes: date.notes,
     weight: date.weight,
   }

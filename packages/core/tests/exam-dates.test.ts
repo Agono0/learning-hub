@@ -23,7 +23,6 @@ function examDate(over: Partial<ExamDateDraft> = {}): ExamDateDraft {
     time: null,
     zoneId: null,
     profileId: null,
-    workspaceId: null,
     notes: '',
     weight: 1,
     ...over,

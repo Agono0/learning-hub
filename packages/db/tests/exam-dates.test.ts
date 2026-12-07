@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { examDates } from '../src/schema'
 import type { AcademicCalendarDraft, ExamDateDraft } from '@learning-hub/core/exam-dates'
 import { en as tipsEn } from '../../core/src/i18n/catalogs/lanes/onboarding-tips-S6-G'
 
@@ -21,7 +22,6 @@ const dateDraft = (over: Partial<ExamDateDraft> = {}): ExamDateDraft => ({
   time: null,
   zoneId: null,
   profileId: null,
-  workspaceId: null,
   notes: '',
   weight: 1,
   ...over,
@@ -68,7 +68,9 @@ describe('migration 200', () => {
       "INSERT INTO exam_dates (title, date, created_at) VALUES ('Old row', '2026-12-01', '2026-11-01T00:00:00.000Z')",
     )
     const { examDatesRepo } = await import('../src/repos')
-    const row = examDatesRepo.listExamDates({ db, ...dateOptions }).find((d) => d.title === 'Old row')
+    const row = examDatesRepo
+      .listExamDates({ db, ...dateOptions })
+      .find((d) => d.title === 'Old row')
     expect(row).toMatchObject({ time: null, zoneId: null, profileId: null, weight: 1, notes: '' })
   })
 })
@@ -91,15 +93,21 @@ describe('exam date repo (ARE-080)', () => {
   it('creates, updates, lists ascending and deletes', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    const later = examDatesRepo.createExamDate(dateDraft({ title: laterLabel, date: '2027-01-10' }), {
-      db,
-      ...dateOptions,
-    })
+    const later = examDatesRepo.createExamDate(
+      dateDraft({ title: laterLabel, date: '2027-01-10' }),
+      {
+        db,
+        ...dateOptions,
+      },
+    )
     const sooner = examDatesRepo.createExamDate(
       dateDraft({ title: 'Sooner', date: '2026-12-05', time: '09:00', zoneId: 'Africa/Cairo' }),
       { db, ...dateOptions },
     )
-    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Sooner', laterLabel])
+    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual([
+      'Sooner',
+      laterLabel,
+    ])
     const updated = examDatesRepo.updateExamDate(sooner.id, dateDraft({ title: 'Sooner v2' }), {
       db,
       ...dateOptions,
@@ -113,19 +121,31 @@ describe('exam date repo (ARE-080)', () => {
   it('rejects an invalid draft', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    expect(() => examDatesRepo.createExamDate(dateDraft({ date: '2026-13-40' }), { db, ...dateOptions })).toThrow()
+    expect(() =>
+      examDatesRepo.createExamDate(dateDraft({ date: '2026-13-40' }), { db, ...dateOptions }),
+    ).toThrow()
   })
 
   it('archives dates whose day passed, keeping the row (ARE-082 rule 4)', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    const past = examDatesRepo.createExamDate(dateDraft({ date: '2026-11-01' }), { db, ...dateOptions })
-    examDatesRepo.createExamDate(dateDraft({ title: 'Future', date: '2027-05-01' }), { db, ...dateOptions })
+    const past = examDatesRepo.createExamDate(dateDraft({ date: '2026-11-01' }), {
+      db,
+      ...dateOptions,
+    })
+    examDatesRepo.createExamDate(dateDraft({ title: 'Future', date: '2027-05-01' }), {
+      db,
+      ...dateOptions,
+    })
     const moved = examDatesRepo.archivePassedExamDates('2026-12-01', { db, ...dateOptions })
     expect(moved).toEqual([past.id])
     // Active list hides it; includeArchived keeps the row.
-    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Future'])
-    expect(examDatesRepo.listExamDates({ db, includeArchived: true, ...dateOptions })).toHaveLength(2)
+    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual([
+      'Future',
+    ])
+    expect(examDatesRepo.listExamDates({ db, includeArchived: true, ...dateOptions })).toHaveLength(
+      2,
+    )
     // Idempotent: nothing moves twice.
     expect(examDatesRepo.archivePassedExamDates('2026-12-01', { db, ...dateOptions })).toEqual([])
   })
@@ -217,12 +237,22 @@ describe('listSharedExamDates (ARE-080 rule 3)', () => {
   it('returns shared dates from every workspace and leaves unshared ones out', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    examDatesRepo.createExamDate(dateDraft({ title: 'Our school', workspaceId: 'ws-own' }), { db })
-    examDatesRepo.createExamDate(
-      dateDraft({ title: 'Another school', date: '2026-12-22', workspaceId: 'ws-other' }),
-      { db },
-    )
-    examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), { db })
+    examDatesRepo.createExamDate(dateDraft({ title: 'Our school' }), { db, workspaceId: 'ws-own' })
+    examDatesRepo.createExamDate(dateDraft({ title: 'Another school', date: '2026-12-22' }), {
+      db,
+      workspaceId: 'ws-other',
+    })
+    // A null-workspace row is a legacy shape: createExamDate writes the workspace from the caller's
+    // scope and cannot make one, so the fixture writes it the way the migration left it.
+    db.insert(examDates)
+      .values({
+        ...dateDraft({ title: 'Kept private', date: '2026-12-24' }),
+        workspaceId: null,
+        courseId: null,
+        archivedAt: null,
+        createdAt: new Date().toISOString(),
+      })
+      .run()
     expect(examDatesRepo.listSharedExamDates({ db }).map((d) => d.title)).toEqual([
       'Our school',
       'Another school',
