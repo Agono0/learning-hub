@@ -204,7 +204,7 @@ export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'english-name-needs-lang',
     summary:
-      'An aria-label written in English on a plain element carries lang="en", so an Arabic screen reader switches voice for the name instead of reading it as Arabic. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
+      'One rule, stated once (#5244): prose in an accessible name is a catalog key, and a name that must stay English is a brand name and belongs in the BRAND_ALLOWLIST with its reason. This rule covers the second case only - an English name on a plain element carries lang="en" so an Arabic screen reader switches voice for it instead of reading it as Arabic - and it does not ask for that attribute on prose, because prose should not be English here at all. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
     check: (s) =>
       [
         'button',
