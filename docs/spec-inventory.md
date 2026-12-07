@@ -2,7 +2,7 @@
 
 Every path `docs/product-spec` names that the code at `e33ab75f` does not contain: 6,778 paths, with the pages that name them, what each page is for, and the nearest same-name file in the tree. Part 2 lists the 22 paths that moved rather than went missing.
 
-This file exists because the spec folder is being removed before the 0.1 alpha (phase 4 of the release plan). The folder's text stays in git history; this table is what stays in the tree, so a later reader can tell a feature that was never built from one that was built under another name, and can answer "did we plan this and not build it" without reading 6,143 pages.
+This file exists because the spec folder is being removed before the 0.1 alpha (phase 4 of the release plan). The folder's text stays in git history; this table is what stays in the tree, so a later reader can tell a feature that was never built from one that was built under another name, and can answer "did we plan this and not build it" without reading 6,143 pages. Part 3 goes the other way: it names every file in the folder that Part 1 does not, so the record covers all 6,144 files and not only the ones that name a missing path.
 
 Read at main `e33ab75f` on 7 December 2026. Nothing was run, built or rendered to produce it. Every row comes from reading the tree and the pages: a path is here when a page names it and no file exists at that path. The tables are machine-generated: they are an inventory, not prose.
 
@@ -1442,7 +1442,7 @@ Sorted by path. `Pages that name it` lists up to ten and then `+N more`; the row
 | `apps/web/tests/first-run-import.test.ts` | `04-pages-workspace/13-workspace-switcher-and-first-run.md`<br>`16-mobile-native-accessibility/11-first-run-and-onboarding.md` | 04.13 Workspace switcher and first run<br>16.11 First run, permissions onboarding and sample content |  |
 | `apps/web/tests/first-run.test.ts` | `16-mobile-native-accessibility/11-first-run-and-onboarding.md` | 16.11 First run, permissions onboarding and sample content |  |
 | `apps/web/tests/fixtures/arabic.ts` | `22-observability-testing-release/06-accessibility-and-localisation-testing.md` | 22.6 Accessibility and localisation testing |  |
-| `apps/web/tests/flow-state-panel.test.tsx` | `16-mobile-native-accessibility/88-flow-readiness-panel.md` | 16.88 Flow readiness panel |  |
+| `apps/web/tests/flow-state-panel.test.tsx` | `16-mobile-native-accessibility/88-flow-readiness-panel.md` | 16.88 Flow readiness panel. The page was edited after this read base (#5564) and no longer names this test path |  |
 | `apps/web/tests/focus-visible.test.ts` | `16-mobile-native-accessibility/05-accessibility-forms-and-widgets.md` | 16.5 Accessible forms, composite widgets and learning surfaces |  |
 | `apps/web/tests/focus.test.ts` | `16-mobile-native-accessibility/53-focus-order-and-landmarks.md` | 16.53 Focus order and landmarks | same file name at: `packages/core/tests/focus.test.ts` |
 | `apps/web/tests/font-budget.test.ts` | `16-mobile-native-accessibility/04-performance-budgets.md` | 16.4 Performance budgets and measurement |  |
@@ -6824,6 +6824,4933 @@ Every row was checked by reading the file named in `Now at`, not by name matchin
 
 
 
+## Part 3. Every other file in the folder, and why it has no row in Part 1
+
+A file has no row in Part 1 for one reason only: it names no path that the tree lacks. That is a claim about every file here, and it is the claim the deletion rests on, so this part lists all of them rather than asserting the claim. The folder holds 6,144 files, 6,143 `.md` and `13-settings-i18n/manifest.json`; every one is in Part 1 or in one of the tables below, and each table says what the file cited instead.
+
+Part 1 names 1,261 files in its `Pages that name it` column and counts 1,386 files as naming at least one missing path. The difference is the `+N more` truncation: section 3.1 names the 125 files that are inside that count and never named. One of the 1,261 named files, `16-mobile-native-accessibility/88-flow-readiness-panel.md`, was edited after the read base (#5564) and no longer names the test path its row records; that row is true at `e33ab75f`, which is the base this file states, so the file is counted in Part 1 and not here, and its row in Part 1 says so.
+
+The other 4,758 files are below. 2,171 of them cite at least one repository file that exists (3.2), 2,156 cite no repository file and write only fragments or pointers that resolve to nothing (3.3), and 431 cite nothing path-shaped at all (3.4).
+
+### 3.1 Files that name a missing path and appear in Part 1 only as `+N more`
+
+Part 1 lists up to ten pages per path and then `+N more`. These are the files inside that count that are never named in it. Each names at least one of the 6,778 paths.
+
+| File | Missing paths it names |
+| --- | --- |
+| `08-ambient-focus/113-a-break-started-by-hand.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/116-the-silent-scene.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/12-scene-presets.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/120-a-scene-that-changes-at-the-end.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/121-a-session-started-from-a-widget.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/126-a-scene-that-plays-too-loud.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/131-a-scene-s-own-description.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/133-the-scene-list-s-order.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/134-a-scene-whose-sound-is-missing.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/157-a-scene-edited-while-it-plays.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/160-a-scene-the-user-renames.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/162-the-scene-the-app-starts-with.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/163-the-app-in-a-language-it-has-no-translation-for.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/167-a-scene-shared-by-a-link-that-has-expired.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/168-a-scene-that-will-not-fit-on-the-device.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/17-long-sessions.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/172-two-scenes-playing-at-once.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/175-a-scene-whose-sound-will-not-play.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/178-a-scene-whose-volume-is-set-to-nothing.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/181-a-scene-list-longer-than-the-screen.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/182-two-scenes-with-the-same-name.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/185-a-session-with-no-network.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/19-sound-packs.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/191-a-scene-with-no-name.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/195-a-scene-whose-layers-drift-apart.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/196-the-language-the-app-opens-in.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/199-a-scene-built-from-the-users-own-recording.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/20-audio-recovery.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/200-a-scene-a-neighbour-can-hear.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/201-a-session-while-the-user-walks.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/202-a-session-on-a-metered-connection.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/203-a-device-with-two-outputs-at-once.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/204-a-session-on-a-device-set-to-silent.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/205-a-scene-heard-in-one-ear.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/206-a-scene-whose-layers-the-user-mutes.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/207-a-scene-the-user-has-heard-too-often.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/208-a-scene-whose-layers-the-user-reorders.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/209-a-layer-whose-sound-the-user-replaces.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/210-a-scene-that-fades-in.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/211-a-scene-the-user-pins.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/212-the-volume-of-the-whole-app.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/213-a-scene-the-user-hears-in-a-car.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/214-a-scene-the-user-rates.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/215-a-scene-whose-layers-cross-fade.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/216-a-scene-the-user-hears-on-a-laptop-speaker.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/217-a-scene-the-user-plays-with-the-phone-face-down.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/218-a-scene-the-user-hears-through-a-television.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/219-a-scene-whose-end-chime-the-user-turns-off.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/220-a-scene-the-user-hears-through-a-screen-reader.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/221-a-scene-the-user-starts-from-a-calendar-entry.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/222-a-scene-that-plays-while-the-user-reads.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/223-a-scene-the-user-shares-with-a-household.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/224-a-scene-whose-sound-the-user-records-over-a-chime.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/226-a-scene-whose-layer-the-user-fades-by-hand.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/231-a-scene-the-app-suggests-from-the-users-own-habit.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/245-a-focus-session-with-the-phone-in-a-pocket.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/246-a-soundscape-built-from-the-users-own-files.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/248-a-focus-session-with-a-friend-nearby.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/250-a-scene-whose-parts-the-user-solos.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/255-a-scene-that-plays-while-the-user-writes.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/257-a-scene-the-user-compares-with-another.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/259-a-scene-the-user-plays-at-a-volume-they-set-once.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/260-a-session-with-a-friend-on-the-phone.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/264-a-scene-whose-parts-the-user-locks.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/265-a-scene-whose-own-layers-the-user-saves-as-a-second-scene.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/273-a-scene-the-user-keeps-for-one-hour-of-the-day.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/275-a-scene-the-user-plays-for-a-pet.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/278-a-scene-the-user-keeps-but-never-plays.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/300-a-session-the-user-runs-while-a-fan-runs.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/302-noise-that-comes-through-the-wall.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/306-a-session-with-the-phone-on-a-stand.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/313-the-first-session-in-a-new-home.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/315-a-scene-whose-own-layer-the-user-renames.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/316-a-session-while-the-phones-clock-changes.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/318-a-session-the-user-runs-for-five-minutes.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/319-a-session-on-the-day-the-clocks-change.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/32-soundscape-layering.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/320-a-session-the-user-starts-from-a-key-press.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/321-a-session-the-user-hears-with-the-screen-off.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/323-two-people-in-one-room-running-a-session.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/324-a-session-the-app-picks-up-after-a-forced-close.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/325-a-session-the-user-runs-while-waiting-in-a-queue.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/326-a-sound-whose-volume-the-user-sets-apart-from-the-system.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/327-a-session-the-user-starts-from-the-home-screen.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/328-a-scene-the-user-puts-first-in-their-own-list.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/329-a-session-the-user-runs-with-no-sound.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/330-a-session-the-user-ends-when-a-meeting-starts.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/331-a-scene-the-user-sends-to-a-friend-without-the-app.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/332-a-session-the-user-runs-on-two-devices-at-once.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/334-a-session-while-the-battery-is-nearly-empty.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/335-a-session-the-user-plays-on-a-speaker.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/336-a-session-while-do-not-disturb-is-on.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/337-three-people-in-one-room-running-a-session.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/338-a-session-in-a-room-where-someone-is-asleep.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/339-a-session-the-user-starts-by-voice.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/35-pack-authoring-rules.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/368-a-scene-that-masks-noise-from-outside.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/377-a-session-in-a-hotel-room.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/378-a-session-during-a-flight.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/381-a-scene-built-from-two-recordings.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/382-a-session-in-a-waiting-room.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/383-a-session-run-with-the-eyes-closed.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/384-a-scene-the-user-sends-to-a-friend.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/385-a-session-run-during-a-workout.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/386-a-session-run-in-a-tent.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/387-a-noise-buffer-the-engine-generates.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/39-storage-and-pack-size.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/44-scene-and-task-pairing.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/45-scene-discovery.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/48-pack-checking.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/50-scene-list-accessibility.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/51-scene-count-limits.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/52-digits-and-times.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/54-language-change-mid-session.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/55-clock-change-mid-session.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/56-reinstall.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/57-media-buttons.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/60-pack-uninstalled-mid-session.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/61-first-play-of-a-scene.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/66-small-screens-and-watches.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/69-first-launch.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/97-scene-volume.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `08-ambient-focus/98-a-long-break.md` | 1: `packages/core/src/focus-soundscape.ts` |
+| `25-platform-specific/194-web-studios-k.md` | 2: `apps/web/src/components/SoundscapeBar.tsx`, `packages/core/src/focus-soundscape.ts` |
+| `26-local-sync-device-discovery/249-core-modules-k.md` | 1: `packages/core/src/focus-soundscape.ts` |
+
+### 3.2 Files that cite a repository file, every one of which exists
+
+Each of these names at least one file under `apps/`, `packages/`, `scripts/` or another repository root, and every such path it names is a file in the tree, so there is no missing path to record. The count is how many distinct repository files it names. Where a page also writes a bare fragment such as `renderers/TableEditor.tsx`, that fragment is not a path in the tree and is not counted here.
+
+| File | Its heading | Repository files it names, all present |
+| --- | --- | --- |
+| `00-README.md` | Learning HUB product spec: workspace, editor, databases, designer, marketplace, ambient focus | 4 |
+| `02-editor-blocks/01-block-model.md` | 02.01 Block model | 9 |
+| `02-editor-blocks/02-rich-text-and-inline.md` | 02.02 Rich text and inline content | 6 |
+| `02-editor-blocks/23-mobile-touch-details.md` | 02.23 Mobile and touch editing (full template entries) | 2 |
+| `02-editor-blocks/30-structural-blocks-details.md` | 02.30 Structural blocks details (full template entries) | 2 |
+| `03-databases/01-database-core.md` | 03.01 Database core | 17 |
+| `03-databases/02-property-types.md` | 03.02 Property types | 25 |
+| `03-databases/03-views.md` | 03.03 Views, filters, sorts and groups | 55 |
+| `03-databases/04-formulas-and-calculations.md` | 03.04 Calculations and formulas | 15 |
+| `03-databases/05-database-extras.md` | 03.05 Database extras | 12 |
+| `03-databases/06-formula-function-reference.md` | 03.06 Formula function reference | 2 |
+| `03-databases/23-board-calendar-interactions.md` | 03.23 Board, calendar, timeline, gallery and feed interaction details (full template entries) | 8 |
+| `03-databases/28-sub-item-dependency-details.md` | 03.28 Sub-items and dependencies expansion (full template entries) | 3 |
+| `03-databases/30-lifecycle-appearance-watch-details.md` | 03.30 Database lifecycle, appearance and watching (full template entries) | 7 |
+| `03-databases/32-bulk-operations-details.md` | 03.32 Bulk operations details (full template entries) | 7 |
+| `03-databases/34-property-management-details.md` | 03.34 Property management details (full template entries) | 9 |
+| `03-databases/40-timeline-view-details.md` | 03.40 Timeline view details (full template entries) | 3 |
+| `03-databases/README.md` | 03 Databases, formulas, views | 1 |
+| `04-pages-workspace/09-rtl-and-accessibility-index.md` | 04.09 Direction and accessibility index for the page lane | 2 |
+| `04-pages-workspace/102-comment-threads-anchors-page-comments-resolve-detail.md` | 04.102 State and error detail for inline comment threads, anchor repair, page comments and resolve | 1 |
+| `04-pages-workspace/103-suggestions-mentions-share-dialog-inheritance-detail.md` | 04.103 State and error detail for suggestion mode, comment mentions, the share dialog and inheritance | 1 |
+| `04-pages-workspace/104-link-access-requests-guests-permission-messages-detail.md` | 04.104 State and error detail for link access states, access requests, guests and permission messages | 1 |
+| `04-pages-workspace/105-version-list-compare-restore-named-versions-detail.md` | 04.105 State and error detail for the version list, compare view, restore and named versions | 1 |
+| `04-pages-workspace/106-history-attribution-moves-backups-detail.md` | 04.106 State and error detail for history attribution, history across moves, manual backups and scheduled backups | 1 |
+| `04-pages-workspace/107-backup-destinations-verify-restore-health-detail.md` | 04.107 State and error detail for backup destinations, verifying backups, restoring and backup health | 1 |
+| `04-pages-workspace/108-sync-indicator-offline-queue-conflict-reconnect-detail.md` | 04.108 State and error detail for the sync indicator, offline queue, conflict dialog and reconnect | 1 |
+| `04-pages-workspace/109-page-sync-detail-storage-tag-list-name-rules-detail.md` | 04.109 State and error detail for per page sync detail, storage pressure, the tag list and tag name rules | 1 |
+| `05-linking-knowledge/08-rtl-and-accessibility-index.md` | 05.08 Direction and accessibility index for the linking lane | 2 |
+| `05-linking-knowledge/22-graph-filter-presets.md` | 05.22 Graph filters and presets | 9 |
+| `05-linking-knowledge/47-local-graph.md` | 05.47 Local graph of one note | 6 |
+| `05-linking-knowledge/85-board-view-graph-metrics-clusters-path-detail.md` | 05.85 State and error detail for board pan and zoom, graph metrics, clusters and shortest path | 2 |
+| `05-linking-knowledge/86-common-neighbours-bridges-learning-path-bottleneck-detail.md` | 05.86 State and error detail for common neighbours, bridge pages, learning paths and curriculum bottlenecks | 2 |
+| `05-linking-knowledge/87-synthesis-insight-cards-budgets-export-detail.md` | 05.87 State and error detail for synthesis suggestions, insight cards, computation budgets and exporting insights | 2 |
+| `05-linking-knowledge/88-insights-accessibility-canvas-import-export-detail.md` | 05.88 State and error detail for graph insight accessibility, JSON Canvas import and export, and scene file interop | 1 |
+| `05-linking-knowledge/89-board-images-storage-history-page-links-detail.md` | 05.89 State and error detail for board images, board storage, board history and board to page links | 1 |
+| `05-linking-knowledge/90-board-assets-conflicts-search-interop-accessibility-detail.md` | 05.90 State and error detail for board assets, board conflicts, board search and board interop accessibility | 3 |
+| `05-linking-knowledge/91-index-build-incremental-storage-staleness-detail.md` | 05.91 State and error detail for index build, incremental index on write, index storage and index staleness | 3 |
+| `05-linking-knowledge/92-index-corruption-scope-offline-target-resolution-detail.md` | 05.92 State and error detail for index corruption recovery, index scope and access, offline index and target resolution | 3 |
+| `06-page-designer/01-layout-and-widgets.md` | 06.01 Page designer: layout engine and widgets | 1 |
+| `06-page-designer/102-two-people-in-one-page.md` | 06.102 Page designer: two people in one page | 1 |
+| `06-page-designer/104-a-page-with-no-connection.md` | 06.104 Page designer: a page with no connection | 1 |
+| `06-page-designer/108-a-page-that-will-not-save.md` | 06.108 Page designer: a page that will not save | 1 |
+| `06-page-designer/114-a-page-viewed-at-a-larger-zoom.md` | 06.114 Page designer: a page viewed at a larger zoom | 2 |
+| `06-page-designer/116-moving-a-block-with-the-arrow-keys.md` | 06.116 Page designer: moving a block with the arrow keys | 2 |
+| `06-page-designer/120-a-page-opened-from-a-widget.md` | 06.120 Page designer: a page opened from a dashboard widget | 1 |
+| `06-page-designer/121-a-page-in-a-narrow-window.md` | 06.121 Page designer: a page in a narrow window | 2 |
+| `06-page-designer/122-a-page-in-the-app-s-dark-mode.md` | 06.122 Page designer: a page in the app's dark mode | 1 |
+| `06-page-designer/123-a-page-open-when-the-app-closed.md` | 06.123 Page designer: a page that was open when the app closed | 1 |
+| `06-page-designer/124-a-spacer-block.md` | 06.124 Page designer: a block that only holds space | 1 |
+| `06-page-designer/131-a-page-s-own-accent.md` | 06.131 Page designer: a page's own accent colour | 1 |
+| `06-page-designer/132-the-back-button-on-a-page.md` | 06.132 Page designer: the back button on a page | 1 |
+| `06-page-designer/133-a-block-that-holds-a-quotation.md` | 06.133 Page designer: a block that holds a quotation | 1 |
+| `06-page-designer/135-a-page-at-a-chosen-width.md` | 06.135 Page designer: a page at a chosen width | 3 |
+| `06-page-designer/136-a-block-that-holds-a-table.md` | 06.136 Page designer: a block that holds a table | 3 |
+| `06-page-designer/137-undoing-an-edit-that-touched-two-pages.md` | 06.137 Page designer: undoing an edit that touched two pages | 2 |
+| `06-page-designer/138-a-page-locked-against-edits.md` | 06.138 Page designer: a page locked against edits | 3 |
+| `06-page-designer/139-a-block-that-counts.md` | 06.139 Page designer: a block that counts | 2 |
+| `06-page-designer/140-a-block-that-holds-a-list-of-links.md` | 06.140 Page designer: a block that holds a list of links | 2 |
+| `06-page-designer/141-a-block-the-user-hides-from-the-page.md` | 06.141 Page designer: a block the user hides from the page | 2 |
+| `06-page-designer/142-a-page-s-own-header-line.md` | 06.142 Page designer: a page's own header line | 2 |
+| `06-page-designer/143-a-block-that-holds-a-date.md` | 06.143 Page designer: a block that holds a date | 2 |
+| `06-page-designer/144-a-block-that-holds-a-short-code.md` | 06.144 Page designer: a block that holds a short code | 2 |
+| `06-page-designer/145-the-page-s-own-outline.md` | 06.145 Page designer: the page's own outline | 2 |
+| `06-page-designer/146-a-page-s-footer-line.md` | 06.146 Page designer: a page's footer line | 2 |
+| `06-page-designer/147-a-page-after-the-device-rotates.md` | 06.147 Page designer: a page after the device rotates | 2 |
+| `06-page-designer/148-a-block-the-user-splits-in-two.md` | 06.148 Page designer: a block the user splits in two | 2 |
+| `06-page-designer/149-a-block-dragged-over-another.md` | 06.149 Page designer: a block dragged over another | 2 |
+| `06-page-designer/150-a-block-the-user-locks-in-place.md` | 06.150 Page designer: a block the user locks in place | 2 |
+| `06-page-designer/151-a-block-that-holds-a-list-of-steps.md` | 06.151 Page designer: a block that holds a list of steps | 2 |
+| `06-page-designer/152-a-divider-between-parts-of-a-page.md` | 06.152 Page designer: a divider between parts of a page | 2 |
+| `06-page-designer/153-a-keyboard-shortcut-to-add-a-block.md` | 06.153 Page designer: a keyboard shortcut to add a block | 1 |
+| `06-page-designer/154-deleting-several-blocks-at-once.md` | 06.154 Page designer: deleting several blocks at once | 2 |
+| `06-page-designer/155-a-caption-under-a-picture.md` | 06.155 Page designer: a caption under a picture | 2 |
+| `06-page-designer/156-a-page-renamed-while-someone-reads-it.md` | 06.156 Page designer: a page renamed while someone else reads it | 2 |
+| `06-page-designer/157-a-block-moved-from-one-page-to-another.md` | 06.157 Page designer: a block moved from one page to another | 2 |
+| `06-page-designer/158-two-blocks-of-the-same-kind-side-by-side.md` | 06.158 Page designer: two blocks of the same kind side by side | 2 |
+| `06-page-designer/159-a-block-whose-text-is-too-long-for-its-box.md` | 06.159 Page designer: a block whose text is too long for its box | 3 |
+| `06-page-designer/16-navigation-and-breadcrumbs.md` | 06.16 Page designer: navigation inside a page | 2 |
+| `06-page-designer/160-a-picture-the-user-swaps-for-another.md` | 06.160 Page designer: a picture the user swaps for another | 2 |
+| `06-page-designer/161-a-page-s-own-word-count.md` | 06.161 Page designer: a page's own word count | 3 |
+| `06-page-designer/162-the-page-with-the-keyboard-open.md` | 06.162 Page designer: the page with the keyboard open | 3 |
+| `06-page-designer/163-a-block-pinned-to-the-top-of-the-page.md` | 06.163 Page designer: a block pinned to the top of the page | 3 |
+| `06-page-designer/164-selecting-text-in-a-block-by-touch.md` | 06.164 Page designer: selecting text in a block by touch | 2 |
+| `06-page-designer/165-who-last-edited-a-page.md` | 06.165 Page designer: who last edited a page | 2 |
+| `06-page-designer/166-a-template-the-user-picks-that-has-been-removed.md` | 06.166 Page designer: a template the user picks that has been removed | 2 |
+| `06-page-designer/167-find-in-page-with-a-hidden-block.md` | 06.167 Page designer: find in page with a hidden block | 2 |
+| `06-page-designer/168-a-row-the-user-adds-to-the-grid.md` | 06.168 Page designer: a row the user adds to the grid | 2 |
+| `06-page-designer/169-a-comment-on-a-block-that-was-deleted.md` | 06.169 Page designer: a comment on a block that was deleted | 2 |
+| `06-page-designer/17-page-language-settings.md` | 06.17 Page designer: direction, language and numbers | 3 |
+| `06-page-designer/170-a-page-after-an-app-update.md` | 06.170 Page designer: a page after an app update | 2 |
+| `06-page-designer/171-a-link-to-a-page-that-was-deleted.md` | 06.171 Page designer: a link in a block to a page that was deleted | 2 |
+| `06-page-designer/172-several-pictures-in-one-block.md` | 06.172 Page designer: several pictures in one block | 3 |
+| `06-page-designer/173-a-page-opened-from-a-notification.md` | 06.173 Page designer: a page opened from a notification | 2 |
+| `06-page-designer/174-a-word-the-page-marks-as-misspelled.md` | 06.174 Page designer: a word the page marks as misspelled | 2 |
+| `06-page-designer/175-a-page-opened-in-two-windows.md` | 06.175 Page designer: a page opened in two windows | 2 |
+| `06-page-designer/176-a-table-cell-two-people-change.md` | 06.176 Page designer: a table cell two people change | 3 |
+| `06-page-designer/177-a-page-printed-on-another-paper-size.md` | 06.177 Page designer: a page printed on another paper size | 1 |
+| `06-page-designer/178-a-page-exported-as-plain-text.md` | 06.178 Page designer: a page exported as plain text | 2 |
+| `06-page-designer/179-a-block-with-a-footnote.md` | 06.179 Page designer: a block with a footnote | 3 |
+| `06-page-designer/18-template-gallery.md` | 06.18 Page designer: the template gallery | 1 |
+| `06-page-designer/180-a-comment-a-user-resolves.md` | 06.180 Page designer: a comment a user resolves | 2 |
+| `06-page-designer/181-a-guest-link-that-has-expired.md` | 06.181 Page designer: a guest link that has expired | 2 |
+| `06-page-designer/182-a-page-name-with-a-slash-in-it.md` | 06.182 Page designer: a page name with a slash in it | 2 |
+| `06-page-designer/183-a-page-whose-owner-account-is-removed.md` | 06.183 Page designer: a page whose owner's account is removed | 2 |
+| `06-page-designer/184-a-page-moved-to-another-board.md` | 06.184 Page designer: a page moved to another board | 2 |
+| `06-page-designer/185-a-block-that-holds-a-video.md` | 06.185 Page designer: a block that holds a video | 3 |
+| `06-page-designer/186-a-block-the-user-locks.md` | 06.186 Page designer: a block the user locks | 2 |
+| `06-page-designer/187-a-person-who-may-comment-but-not-edit.md` | 06.187 Page designer: a person who may comment but not edit | 2 |
+| `06-page-designer/188-an-address-typed-by-hand.md` | 06.188 Page designer: an address typed by hand | 2 |
+| `06-page-designer/189-a-block-kind-the-app-no-longer-supports.md` | 06.189 Page designer: a block kind the app no longer supports | 2 |
+| `06-page-designer/19-workspace-search.md` | 06.19 Page designer: searching the whole workspace | 1 |
+| `06-page-designer/190-a-page-with-tags.md` | 06.190 Page designer: a page with tags | 2 |
+| `06-page-designer/191-a-block-that-holds-a-sound.md` | 06.191 Page designer: a block that holds a sound | 3 |
+| `06-page-designer/192-a-page-pasted-from-another-app.md` | 06.192 Page designer: a page pasted from another app | 2 |
+| `06-page-designer/193-a-page-copied-with-its-comments.md` | 06.193 Page designer: a page copied with its comments | 2 |
+| `06-page-designer/194-a-checklist-a-guest-ticks.md` | 06.194 Page designer: a checklist a guest ticks | 2 |
+| `06-page-designer/195-a-block-whose-text-needs-a-font.md` | 06.195 Page designer: a block whose text needs a font the app does not ship | 5 |
+| `06-page-designer/196-the-name-a-guest-sees.md` | 06.196 Page designer: the name a guest sees | 3 |
+| `06-page-designer/197-a-block-that-shows-who-changed-it.md` | 06.197 Page designer: a block that shows who changed it last | 3 |
+| `06-page-designer/198-a-page-whose-sections-are-numbered.md` | 06.198 Page designer: a page whose sections are numbered | 4 |
+| `06-page-designer/199-an-image-larger-than-the-upload-limit.md` | 06.199 Page designer: an image larger than the upload limit | 4 |
+| `06-page-designer/20-block-permissions.md` | 06.20 Page designer: block level permissions | 1 |
+| `06-page-designer/200-the-focus-ring-on-a-block.md` | 06.200 Page designer: the focus ring on a block | 4 |
+| `06-page-designer/201-a-block-that-shows-another-pages-block.md` | 06.201 Page designer: a block that shows another page's block | 3 |
+| `06-page-designer/202-a-heading-the-user-turns-into-its-own-page.md` | 06.202 Page designer: a heading the user turns into its own page | 2 |
+| `06-page-designer/203-a-page-two-guests-read-at-once.md` | 06.203 Page designer: a page two guests read at once | 3 |
+| `06-page-designer/204-a-link-in-a-comment.md` | 06.204 Page designer: a link in a comment | 2 |
+| `06-page-designer/205-a-page-edited-with-a-pen.md` | 06.205 Page designer: a page edited with a pen | 2 |
+| `06-page-designer/206-a-block-that-holds-a-chart.md` | 06.206 Page designer: a block that holds a chart | 3 |
+| `06-page-designer/207-blocks-the-user-groups-together.md` | 06.207 Page designer: blocks the user groups together | 3 |
+| `06-page-designer/208-a-block-copied-with-its-comments.md` | 06.208 Page designer: a block copied with its comments | 2 |
+| `06-page-designer/209-a-page-that-is-still-loading.md` | 06.209 Page designer: a page that is still loading | 4 |
+| `06-page-designer/210-a-page-whose-text-size-the-user-changes.md` | 06.210 Page designer: a page whose text size the user changes | 4 |
+| `06-page-designer/211-a-block-the-user-collapses.md` | 06.211 Page designer: a block the user collapses | 4 |
+| `06-page-designer/212-a-page-whose-line-spacing-the-user-changes.md` | 06.212 Page designer: a page whose line spacing the user changes | 4 |
+| `06-page-designer/213-a-block-whose-text-the-user-makes-bold.md` | 06.213 Page designer: a block whose text the user makes bold | 3 |
+| `06-page-designer/214-a-block-the-user-indents.md` | 06.214 Page designer: a block the user indents | 3 |
+| `06-page-designer/215-a-page-with-a-very-long-title.md` | 06.215 Page designer: a page with a very long title | 3 |
+| `06-page-designer/216-a-block-the-user-centres.md` | 06.216 Page designer: a block the user centres | 3 |
+| `06-page-designer/217-a-page-whose-numbering-restarts.md` | 06.217 Page designer: a page whose numbering restarts | 2 |
+| `06-page-designer/218-a-block-whose-text-the-user-underlines.md` | 06.218 Page designer: a block whose text the user underlines | 3 |
+| `06-page-designer/219-a-page-whose-link-colour-the-user-changes.md` | 06.219 Page designer: a page whose link colour the user changes | 4 |
+| `06-page-designer/220-a-block-the-user-sets-in-two-columns.md` | 06.220 Page designer: a block the user sets in two columns | 3 |
+| `06-page-designer/221-a-block-that-holds-a-small-drawing.md` | 06.221 Page designer: a block that holds a small drawing | 2 |
+| `06-page-designer/222-a-page-the-user-reads-on-a-very-wide-screen.md` | 06.222 Page designer: a page the user reads on a very wide screen | 3 |
+| `06-page-designer/223-a-block-whose-text-the-user-sets-in-a-quote.md` | 06.223 Page designer: a block whose text the user sets in a quote | 3 |
+| `06-page-designer/224-a-page-that-holds-a-very-long-list.md` | 06.224 Page designer: a page that holds a very long list | 4 |
+| `06-page-designer/225-a-page-the-user-locks-against-changes.md` | 06.225 Page designer: a page the user locks against changes | 2 |
+| `06-page-designer/226-a-page-whose-blocks-the-user-tints.md` | 06.226 Page designer: a page whose blocks the user tints | 4 |
+| `06-page-designer/227-a-block-the-user-marks-as-a-question.md` | 06.227 Page designer: a block the user marks as a question | 2 |
+| `06-page-designer/228-a-page-the-user-reads-with-its-outline-closed.md` | 06.228 Page designer: a page the user reads with its outline closed | 2 |
+| `06-page-designer/229-a-block-that-holds-a-phone-number.md` | 06.229 Page designer: a block that holds a phone number | 2 |
+| `06-page-designer/230-a-block-that-holds-a-footnote.md` | 06.230 Page designer: a block that holds a footnote | 2 |
+| `06-page-designer/231-a-block-that-holds-a-video.md` | 06.231 Page designer: a block that holds a video | 4 |
+| `06-page-designer/232-a-page-the-user-reads-on-a-very-wide-screen.md` | 06.232 Page designer: a page the user reads on a very wide screen | 3 |
+| `06-page-designer/233-a-block-the-user-duplicates-many-times.md` | 06.233 Page designer: a block the user duplicates many times | 3 |
+| `06-page-designer/234-a-page-whose-blocks-the-user-searches-by-kind.md` | 06.234 Page designer: a page whose blocks the user searches by kind | 2 |
+| `06-page-designer/235-a-block-that-holds-a-countdown.md` | 06.235 Page designer: a block that holds a countdown | 2 |
+| `06-page-designer/236-a-page-whose-blocks-the-user-arranges-into-tabs.md` | 06.236 Page designer: a page whose blocks the user arranges into tabs | 3 |
+| `06-page-designer/237-a-block-that-holds-a-date-range.md` | 06.237 Page designer: a block that holds a date range | 2 |
+| `06-page-designer/238-a-block-the-user-freezes-so-guests-cannot-copy-it.md` | 06.238 Page designer: a block the user freezes so guests cannot copy it | 3 |
+| `06-page-designer/239-a-page-whose-blocks-the-user-gives-their-own-titles.md` | 06.239 Page designer: a page whose blocks the user gives their own titles | 2 |
+| `06-page-designer/24-block-linking-and-anchors.md` | 06.24 Page designer: block links and anchors | 2 |
+| `06-page-designer/240-a-block-the-user-moves-with-the-keyboard.md` | 06.240 Page designer: a block the user moves with the keyboard | 2 |
+| `06-page-designer/241-a-page-whose-blocks-the-user-marks-as-reviewed.md` | 06.241 Page designer: a page whose blocks the user marks as reviewed | 2 |
+| `06-page-designer/242-a-block-that-holds-a-table-the-user-totals-by-hand.md` | 06.242 Page designer: a block that holds a table the user totals by hand | 3 |
+| `06-page-designer/243-a-page-whose-blocks-the-user-prints-without-images.md` | 06.243 Page designer: a page whose blocks the user prints without images | 1 |
+| `06-page-designer/244-a-block-the-user-splits-across-two-pages.md` | 06.244 Page designer: a block the user splits across two pages | 2 |
+| `06-page-designer/245-a-block-that-holds-a-diagram-of-boxes-and-arrows.md` | 06.245 Page designer: a block that holds a diagram of boxes and arrows | 2 |
+| `06-page-designer/246-a-block-that-holds-a-formula.md` | 06.246 Page designer: a block that holds a formula | 2 |
+| `06-page-designer/247-a-page-whose-blocks-the-user-redacts-before-sharing.md` | 06.247 Page designer: a page whose blocks the user redacts before sharing | 2 |
+| `06-page-designer/248-a-block-whose-text-the-user-hides-behind-a-spoiler.md` | 06.248 Page designer: a block whose text the user hides behind a spoiler | 2 |
+| `06-page-designer/249-a-page-whose-blocks-the-user-sorts-alphabetically.md` | 06.249 Page designer: a page whose blocks the user sorts alphabetically | 2 |
+| `06-page-designer/25-grid-and-snapping.md` | 06.25 Page designer: grid, snapping and alignment | 3 |
+| `06-page-designer/250-a-page-whose-background-the-user-sets.md` | 06.250 Page designer: a page whose own background the user sets | 3 |
+| `06-page-designer/251-a-block-whose-number-the-user-hides.md` | 06.251 Page designer: a block whose own number the user hides | 2 |
+| `06-page-designer/252-a-page-whose-title-the-user-changes-after-sharing.md` | 06.252 Page designer: a page whose own title the user changes after sharing | 2 |
+| `06-page-designer/253-a-block-the-user-frames-with-another.md` | 06.253 Page designer: a block the user frames with another | 2 |
+| `06-page-designer/254-a-page-handed-to-a-reviewer-who-cannot-edit.md` | 06.254 Page designer: a page handed to a reviewer who cannot edit | 2 |
+| `06-page-designer/255-a-page-whose-blocks-the-user-reorders-with-a-handle.md` | 06.255 Page designer: a page whose own blocks the user reorders with a handle | 2 |
+| `06-page-designer/256-a-page-the-user-compares-with-an-earlier-version.md` | 06.256 Page designer: a page the user compares with an earlier version | 2 |
+| `06-page-designer/257-a-block-whose-words-the-user-marks-as-a-link.md` | 06.257 Page designer: a block whose own words the user marks as a link | 2 |
+| `06-page-designer/258-a-page-opened-on-a-larger-screen.md` | 06.258 Page designer: a page the user opens on a larger screen | 2 |
+| `06-page-designer/259-a-note-the-user-adds-to-a-block-for-themselves.md` | 06.259 Page designer: a note the user adds to a block for themselves | 2 |
+| `06-page-designer/26-duplication-and-bulk.md` | 06.26 Page designer: duplication and bulk actions | 3 |
+| `06-page-designer/260-a-block-whose-words-the-user-highlights-for-a-reader.md` | 06.260 Page designer: a block whose own words the user highlights for a reader | 2 |
+| `06-page-designer/261-a-page-two-people-work-on-at-the-same-time.md` | 06.261 Page designer: a page two people work on at the same time | 2 |
+| `06-page-designer/262-a-block-whose-image-the-user-replaces.md` | 06.262 Page designer: a block whose own image the user replaces | 1 |
+| `06-page-designer/263-a-page-the-user-prints-to-a-file.md` | 06.263 Page designer: a page the user prints to a file | 2 |
+| `06-page-designer/264-a-block-whose-words-the-user-keeps-in-two-languages.md` | 06.264 Page designer: a block whose own words the user keeps in two languages | 2 |
+| `06-page-designer/265-a-block-whose-own-settings-the-user-resets.md` | 06.265 Page designer: a block whose own settings the user resets | 3 |
+| `06-page-designer/266-a-page-the-user-opens-from-a-search-result.md` | 06.266 Page designer: a page the user opens from a search result | 2 |
+| `06-page-designer/267-a-block-whose-own-text-the-user-pastes-from-a-spreadsheet.md` | 06.267 Page designer: a block whose own text the user pastes from a spreadsheet | 2 |
+| `06-page-designer/268-a-page-whose-own-guest-link-the-user-copies-again.md` | 06.268 Page designer: a page whose own guest link the user copies again | 2 |
+| `06-page-designer/269-a-page-the-user-hears-read-aloud.md` | 06.269 Page designer: a page the user hears read aloud | 3 |
+| `06-page-designer/27-embeds-and-transclusion.md` | 06.27 Page designer: embeds and live references | 3 |
+| `06-page-designer/270-a-page-the-user-opens-on-a-phone-held-sideways.md` | 06.270 Page designer: a page the user opens on a phone held sideways | 3 |
+| `06-page-designer/271-a-block-whose-own-image-the-user-takes-with-the-camera.md` | 06.271 Page designer: a block whose own image the user takes with the camera | 3 |
+| `06-page-designer/272-a-page-whose-own-text-the-user-writes-with-a-stylus.md` | 06.272 Page designer: a page whose own text the user writes with a stylus | 3 |
+| `06-page-designer/273-a-block-the-user-pastes-from-a-chat-app.md` | 06.273 Page designer: a block the user pastes from a chat app | 2 |
+| `06-page-designer/274-a-page-whose-own-title-the-user-leaves-empty.md` | 06.274 Page designer: a page whose own title the user leaves empty | 2 |
+| `06-page-designer/275-a-page-whose-own-blocks-the-user-stars.md` | 06.275 Page designer: a page whose own blocks the user stars | 2 |
+| `06-page-designer/276-a-block-whose-own-words-carry-a-source.md` | 06.276 Page designer: a block whose own words carry a source | 2 |
+| `06-page-designer/277-a-page-the-user-brings-back-from-a-backup.md` | 06.277 Page designer: a page the user brings back from a backup | 2 |
+| `06-page-designer/278-a-page-the-user-exports-as-a-set-of-pictures.md` | 06.278 Page designer: a page the user exports as a set of pictures | 3 |
+| `06-page-designer/279-a-block-the-user-keeps-out-of-search.md` | 06.279 Page designer: a block the user keeps out of search | 2 |
+| `06-page-designer/28-print-and-pdf.md` | 06.28 Page designer: print and PDF output | 3 |
+| `06-page-designer/280-a-page-whose-own-text-follows-the-phones-larger-font.md` | 06.280 Page designer: a page whose own text follows the phone's larger font | 3 |
+| `06-page-designer/281-a-block-that-holds-a-list-of-terms-and-their-meanings.md` | 06.281 Page designer: a block that holds a list of terms and their meanings | 2 |
+| `06-page-designer/282-a-page-whose-own-style-the-user-takes-from-another-page.md` | 06.282 Page designer: a page whose own style the user takes from another page | 3 |
+| `06-page-designer/283-a-block-the-user-moves-into-the-pages-own-side-column.md` | 06.283 Page designer: a block the user moves into the page's own side column | 4 |
+| `06-page-designer/284-a-page-the-user-cannot-save.md` | 06.284 Page designer: a page the user cannot save | 2 |
+| `06-page-designer/285-a-block-whose-own-text-the-user-wraps-around-a-picture.md` | 06.285 Page designer: a block whose own text the user wraps around a picture | 3 |
+| `06-page-designer/286-a-block-whose-own-table-the-user-sorts-by-one-column.md` | 06.286 Page designer: a block whose own table the user sorts by one column | 3 |
+| `06-page-designer/287-a-page-whose-own-blocks-the-user-drags-with-a-finger-on-a-tablet.md` | 06.287 Page designer: a page whose own blocks the user drags with a finger on a tablet | 3 |
+| `06-page-designer/288-a-block-whose-own-text-the-user-pastes-and-keeps-its-formatting.md` | 06.288 Page designer: a block whose own text the user pastes and keeps its formatting | 3 |
+| `06-page-designer/289-a-page-whose-own-images-the-user-holds-back-on-a-slow-connection.md` | 06.289 Page designer: a page whose own images the user holds back on a slow connection | 2 |
+| `06-page-designer/29-guest-link-viewing.md` | 06.29 Page designer: guest viewing by link | 3 |
+| `06-page-designer/290-a-block-whose-own-picture-the-user-describes-in-words.md` | 06.290 Page designer: a block whose own picture the user describes in words | 2 |
+| `06-page-designer/291-a-page-that-tells-a-reader-how-long-it-takes-to-read.md` | 06.291 Page designer: a page that tells a reader how long it takes to read | 3 |
+| `06-page-designer/292-a-block-whose-own-list-the-user-indents-a-level.md` | 06.292 Page designer: a block whose own list the user indents a level | 4 |
+| `06-page-designer/293-a-page-whose-own-words-the-user-sends-out-for-translation.md` | 06.293 Page designer: a page whose own words the user sends out for translation | 2 |
+| `06-page-designer/294-a-block-whose-own-picture-opens-larger-when-a-reader-taps-it.md` | 06.294 Page designer: a block whose own picture opens larger when a reader taps it | 4 |
+| `06-page-designer/295-a-page-the-user-copies-from-a-page-someone-shared.md` | 06.295 Page designer: a page the user copies from a page someone shared | 2 |
+| `06-page-designer/296-a-block-whose-own-numbered-list-starts-where-the-user-chooses.md` | 06.296 Page designer: a block whose own numbered list starts where the user chooses | 3 |
+| `06-page-designer/297-a-page-whose-own-links-the-user-checks-before-sharing.md` | 06.297 Page designer: a page whose own links the user checks before sharing | 2 |
+| `06-page-designer/298-a-block-whose-own-lines-the-user-reveals-one-at-a-time.md` | 06.298 Page designer: a block whose own lines the user reveals one at a time | 3 |
+| `06-page-designer/299-a-page-the-user-takes-back-from-readers.md` | 06.299 Page designer: a page the user takes back from readers | 2 |
+| `06-page-designer/30-error-and-recovery.md` | 06.30 Page designer: error and recovery states | 3 |
+| `06-page-designer/300-a-block-that-holds-a-place-on-a-map.md` | 06.300 Page designer: a block that holds a place on a map | 3 |
+| `06-page-designer/301-a-block-that-holds-a-file-a-reader-can-download.md` | 06.301 Page designer: a block that holds a file a reader can download | 3 |
+| `06-page-designer/302-a-checklist-block-with-a-date-the-user-sets.md` | 06.302 Page designer: a checklist block with a date the user sets | 3 |
+| `06-page-designer/303-a-block-whose-own-picture-the-user-crops-to-a-shape.md` | 06.303 Page designer: a block whose own picture the user crops to a shape | 2 |
+| `06-page-designer/304-a-block-whose-own-words-link-to-a-heading-on-the-page.md` | 06.304 Page designer: a block whose own words link to a heading on the page | 3 |
+| `06-page-designer/305-a-table-whose-header-repeats-across-printed-sheets.md` | 06.305 Page designer: a table whose header repeats across printed sheets | 3 |
+| `06-page-designer/306-a-block-the-user-locks-against-a-guest.md` | 06.306 Page designer: a block the user locks against a guest | 3 |
+| `06-page-designer/307-a-page-whose-own-headings-carry-numbers.md` | 06.307 Page designer: a page whose own headings carry numbers | 3 |
+| `06-page-designer/308-a-block-whose-own-long-words-the-user-shortens.md` | 06.308 Page designer: a block whose own long words the user shortens | 3 |
+| `06-page-designer/309-a-page-the-user-has-open-in-two-windows.md` | 06.309 Page designer: a page the user has open in two windows | 3 |
+| `06-page-designer/31-page-ownership.md` | 06.31 Page designer: ownership and handover | 3 |
+| `06-page-designer/310-a-block-whose-picture-the-user-sets-as-the-cover.md` | 06.310 Page designer: a block whose picture the user sets as the cover | 2 |
+| `06-page-designer/311-a-block-the-user-copies-out-as-plain-text.md` | 06.311 Page designer: a block the user copies out as plain text | 3 |
+| `06-page-designer/312-a-table-the-user-splits-in-two.md` | 06.312 Page designer: a table the user splits in two | 3 |
+| `06-page-designer/313-a-page-shared-for-a-fixed-number-of-days.md` | 06.313 Page designer: a page shared for a fixed number of days | 3 |
+| `06-page-designer/314-a-block-that-holds-a-question-and-its-answer.md` | 06.314 Page designer: a block that holds a question and its answer | 3 |
+| `06-page-designer/315-a-block-the-user-pins-while-a-reader-scrolls.md` | 06.315 Page designer: a block the user pins while a reader scrolls | 3 |
+| `06-page-designer/316-blocks-the-user-groups-so-they-move-together.md` | 06.316 Page designer: blocks the user groups so they move together | 3 |
+| `06-page-designer/317-a-block-whose-own-words-the-user-underlines.md` | 06.317 Page designer: a block whose own words the user underlines | 3 |
+| `06-page-designer/318-a-title-the-user-writes-over-two-lines.md` | 06.318 Page designer: a title the user writes over two lines | 3 |
+| `06-page-designer/319-a-block-the-user-duplicates-and-edits-on-its-own.md` | 06.319 Page designer: a block the user duplicates and edits on its own | 3 |
+| `06-page-designer/32-version-comparison.md` | 06.32 Page designer: comparing versions | 3 |
+| `06-page-designer/320-a-picture-beside-the-text.md` | 06.320 Page designer: a picture beside the text | 2 |
+| `06-page-designer/321-a-page-the-user-folds-into-sections.md` | 06.321 Page designer: a page the user folds into sections | 3 |
+| `06-page-designer/322-a-block-whose-words-the-user-colours.md` | 06.322 Page designer: a block whose words the user colours | 3 |
+| `06-page-designer/323-a-page-the-user-saves-as-a-template.md` | 06.323 Page designer: a page the user saves as a template | 3 |
+| `06-page-designer/324-a-table-the-user-fills-from-a-list-of-lines.md` | 06.324 Page designer: a table the user fills from a list of lines | 3 |
+| `06-page-designer/325-a-page-whose-blocks-the-user-copies-to-another-page.md` | 06.325 Page designer: a page whose own blocks the user copies to another page | 3 |
+| `06-page-designer/326-a-page-whose-links-point-nowhere.md` | 06.326 Page designer: a page whose own links point nowhere | 2 |
+| `06-page-designer/327-a-page-the-user-prints-for-a-meeting.md` | 06.327 Page designer: a page the user prints for a meeting | 1 |
+| `06-page-designer/328-a-page-whose-text-runs-in-two-columns.md` | 06.328 Page designer: a page whose own text runs in two columns | 3 |
+| `06-page-designer/329-a-block-the-user-locks-against-a-reader.md` | 06.329 Page designer: a block the user locks against a reader | 2 |
+| `06-page-designer/33-search-results-and-filters.md` | 06.33 Page designer: search results and filters | 3 |
+| `06-page-designer/330-a-page-whose-words-the-user-replaces-everywhere.md` | 06.330 Page designer: a page whose own words the user replaces everywhere | 3 |
+| `06-page-designer/331-a-page-whose-table-the-user-takes-out-to-a-file.md` | 06.331 Page designer: a page whose own table the user takes out to a file | 2 |
+| `06-page-designer/332-a-page-the-user-turns-into-a-picture.md` | 06.332 Page designer: a page the user turns into a picture | 4 |
+| `06-page-designer/333-a-page-whose-margins-the-user-sets.md` | 06.333 Page designer: a page whose own margins the user sets | 3 |
+| `06-page-designer/334-a-page-whose-blocks-the-user-names-for-themselves.md` | 06.334 Page designer: a page whose own blocks the user names for themselves | 3 |
+| `06-page-designer/335-a-page-the-user-opens-from-a-printed-code.md` | 06.335 Page designer: a page the user opens from a printed code | 3 |
+| `06-page-designer/336-a-heading-a-reader-can-link-to-directly.md` | 06.336 Page designer: a heading a reader can link to directly | 2 |
+| `06-page-designer/337-a-page-the-user-reads-with-no-network.md` | 06.337 Page designer: a page the user reads with no network | 3 |
+| `06-page-designer/338-a-page-whose-pictures-the-user-makes-black-and-white.md` | 06.338 Page designer: a page whose own pictures the user makes black and white | 3 |
+| `06-page-designer/339-a-page-that-shows-a-reader-how-far-they-are.md` | 06.339 Page designer: a page that shows a reader how far they are | 3 |
+| `06-page-designer/34-text-editing.md` | 06.34 Page designer: text editing inside blocks | 3 |
+| `06-page-designer/340-a-page-whose-blocks-the-user-separates-with-a-line.md` | 06.340 Page designer: a page whose own blocks the user separates with a line | 3 |
+| `06-page-designer/341-a-page-whose-blocks-a-reader-opens-one-at-a-time.md` | 06.341 Page designer: a page whose own blocks a reader opens one at a time | 2 |
+| `06-page-designer/342-a-page-the-user-colours-in-their-own-list.md` | 06.342 Page designer: a page the user colours in their own list | 4 |
+| `06-page-designer/343-a-table-whose-heading-stays-while-a-reader-scrolls.md` | 06.343 Page designer: a table whose own heading stays while a reader scrolls | 2 |
+| `06-page-designer/344-a-block-the-user-repeats-at-the-foot-of-every-page.md` | 06.344 Page designer: a block the user repeats at the foot of every page | 2 |
+| `06-page-designer/345-a-block-the-user-marks-so-a-reader-notices.md` | 06.345 Page designer: a block the user marks so a reader notices | 2 |
+| `06-page-designer/346-a-page-whose-own-numbers-the-user-adds-up.md` | 06.346 Page designer: a page whose own numbers the user adds up | 2 |
+| `06-page-designer/347-a-block-the-user-pastes-from-another-document.md` | 06.347 Page designer: a block the user pastes from another document | 2 |
+| `06-page-designer/348-a-page-the-user-reads-on-a-very-wide-screen.md` | 06.348 Page designer: a page the user reads on a very wide screen | 1 |
+| `06-page-designer/349-a-block-the-user-keeps-off-the-printed-sheet.md` | 06.349 Page designer: a block the user keeps off the printed sheet | 2 |
+| `06-page-designer/35-references-in-text.md` | 06.35 Page designer: references to pages and people in text | 3 |
+| `06-page-designer/350-a-block-the-user-keeps-behind-a-password.md` | 06.350 Page designer: a block the user keeps behind a password | 2 |
+| `06-page-designer/351-a-block-the-user-makes-a-quote-with-a-name.md` | 06.351 Page designer: a block the user makes a quote with a name | 2 |
+| `06-page-designer/352-a-page-whose-own-blocks-the-user-orders-by-a-value.md` | 06.352 Page designer: a page whose own blocks the user orders by a value | 2 |
+| `06-page-designer/353-a-page-whose-own-earlier-version-the-user-keeps.md` | 06.353 Page designer: a page whose own earlier version the user keeps | 2 |
+| `06-page-designer/354-a-page-whose-own-words-the-user-checks-for-spelling.md` | 06.354 Page designer: a page whose own words the user checks for spelling | 2 |
+| `06-page-designer/355-a-picture-the-user-crops.md` | 06.355 Page designer: a picture the user crops | 1 |
+| `06-page-designer/356-a-table-the-user-filters-down-to-some-rows.md` | 06.356 Page designer: a table the user filters down to some rows | 2 |
+| `06-page-designer/357-a-block-the-user-writes-as-numbered-steps.md` | 06.357 Page designer: a block the user writes as numbered steps | 2 |
+| `06-page-designer/358-a-page-a-reader-hears-with-a-screen-reader.md` | 06.358 Page designer: a page a reader hears with a screen reader | 2 |
+| `06-page-designer/359-a-link-from-one-page-to-a-block-on-another.md` | 06.359 Page designer: a link from one page to a block on another | 2 |
+| `06-page-designer/36-archiving-pages.md` | 06.36 Page designer: archiving and read only pages | 3 |
+| `06-page-designer/360-a-page-the-user-drops-a-file-onto.md` | 06.360 Page designer: a page the user drops a file onto | 2 |
+| `06-page-designer/361-a-caption-under-a-picture.md` | 06.361 Page designer: a caption under a picture | 1 |
+| `06-page-designer/362-two-pages-the-user-reads-side-by-side.md` | 06.362 Page designer: two pages the user reads side by side | 2 |
+| `06-page-designer/363-a-value-the-user-keeps-from-wrapping.md` | 06.363 Page designer: a value the user keeps from wrapping | 2 |
+| `06-page-designer/364-a-page-the-user-gives-a-short-address.md` | 06.364 Page designer: a page the user gives a short address | 2 |
+| `06-page-designer/365-a-block-the-user-folds-away-under-a-heading.md` | 06.365 Page designer: a block the user folds away under a heading | 3 |
+| `06-page-designer/366-a-page-the-user-prints-on-both-sides.md` | 06.366 Page designer: a page the user prints on both sides | 2 |
+| `06-page-designer/367-a-table-the-user-splits-into-two.md` | 06.367 Page designer: a table the user splits into two | 2 |
+| `06-page-designer/368-a-block-the-user-locks-against-editing.md` | 06.368 Page designer: a block the user locks against editing | 2 |
+| `06-page-designer/369-an-edit-the-user-undoes-after-coming-back.md` | 06.369 Page designer: an edit the user undoes after coming back | 2 |
+| `06-page-designer/37-data-validation.md` | 06.37 Page designer: block data validation and error copy | 3 |
+| `06-page-designer/370-a-block-the-user-shows-only-on-a-phone.md` | 06.370 Page designer: a block the user shows only on a phone | 3 |
+| `06-page-designer/371-a-table-a-reader-adds-rows-to.md` | 06.371 Page designer: a table a reader adds rows to | 2 |
+| `06-page-designer/372-a-page-whose-links-the-user-checks.md` | 06.372 Page designer: a page whose links the user checks | 2 |
+| `06-page-designer/373-a-block-the-user-keeps-in-step-with-a-sheet.md` | 06.373 Page designer: a block the user keeps in step with a sheet | 2 |
+| `06-page-designer/374-a-page-whose-reader-comments-the-user-turns-off.md` | 06.374 Page designer: a page whose reader comments the user turns off | 2 |
+| `06-page-designer/375-a-page-that-opens-where-a-reader-stopped.md` | 06.375 Page designer: a page that opens where a reader stopped | 2 |
+| `06-page-designer/376-a-picture-a-reader-can-zoom-into.md` | 06.376 Page designer: a picture a reader can zoom into | 3 |
+| `06-page-designer/377-a-block-the-user-writes-in-two-languages.md` | 06.377 Page designer: a block the user writes in two languages | 2 |
+| `06-page-designer/378-a-block-the-user-copies-to-another-page.md` | 06.378 Page designer: a block the user copies to another page | 2 |
+| `06-page-designer/379-a-table-whose-rows-the-user-marks-done.md` | 06.379 Page designer: a table whose rows the user marks done | 2 |
+| `06-page-designer/38-page-data-sources.md` | 06.38 Page designer: page data sources and bindings | 2 |
+| `06-page-designer/380-a-block-that-greets-a-reader-by-name.md` | 06.380 Page designer: a block that greets a reader by name | 3 |
+| `06-page-designer/381-a-chart-the-user-draws-from-a-table.md` | 06.381 Page designer: a chart the user draws from a table | 3 |
+| `06-page-designer/382-a-block-that-stays-hidden-until-a-day.md` | 06.382 Page designer: a block that stays hidden until a day | 2 |
+| `06-page-designer/383-a-page-a-reader-uses-with-a-keyboard-only.md` | 06.383 Page designer: a page a reader uses with a keyboard only | 3 |
+| `06-page-designer/384-a-block-the-user-gives-a-fixed-height.md` | 06.384 Page designer: a block the user gives a fixed height | 2 |
+| `06-page-designer/385-a-block-that-moves-once-when-it-appears.md` | 06.385 Page designer: a block that moves once when it appears | 3 |
+| `06-page-designer/386-a-poll-block-a-reader-answers.md` | 06.386 Page designer: a poll block a reader answers | 2 |
+| `06-page-designer/387-a-block-that-rotates-through-the-users-own-tips.md` | 06.387 Page designer: a block that rotates through the user's own tips | 2 |
+| `06-page-designer/388-a-block-that-holds-a-rating.md` | 06.388 Page designer: a block that holds a rating | 3 |
+| `06-page-designer/389-a-canvas-patch-written-by-the-repo.md` | 06.389 Page designer: a canvas patch written by the repo | 3 |
+| `06-page-designer/39-page-templates.md` | 06.39 Page designer: page templates and starting points | 2 |
+| `06-page-designer/390-the-roving-focus-state-for-a-block-list.md` | 06.390 Page designer: the roving focus state for a block list | 1 |
+| `06-page-designer/391-a-colour-the-user-types-for-a-block.md` | 06.391 Page designer: a colour the user types for a block | 1 |
+| `06-page-designer/392-a-board-deleted-and-the-sync-key-it-leaves.md` | 06.392 Page designer: a board deleted and the sync key it leaves | 3 |
+| `06-page-designer/393-the-board-routes-and-what-they-accept.md` | 06.393 Page designer: the board routes and what they accept | 5 |
+| `06-page-designer/394-the-board-page-connect-switch-and-zoom.md` | 06.394 Page designer: the board page, connecting, switching and zooming | 1 |
+| `06-page-designer/395-the-ink-pad-drawing-surface.md` | 06.395 Page designer: the ink pad drawing surface | 3 |
+| `06-page-designer/396-the-mind-map-studio-editing-and-export.md` | 06.396 Page designer: the mind map studio, editing and export | 3 |
+| `06-page-designer/397-the-dual-coding-sketch-studio-and-the-card-it-saves.md` | 06.397 Page designer: the dual coding sketch studio and the card it saves | 1 |
+| `06-page-designer/398-the-constellation-studio-canvas-and-its-demo-stars.md` | 06.398 Page designer: the constellation studio canvas and its demo stars | 2 |
+| `06-page-designer/399-the-momentum-widget-and-the-days-it-leaves-out.md` | 06.399 Page designer: the momentum widget and the days it leaves out | 5 |
+| `06-page-designer/40-designer-help.md` | 06.40 Page designer: help and first use | 1 |
+| `06-page-designer/400-the-tuned-for-banner-and-an-undo-that-undoes-half.md` | 06.400 Page designer: the tuned for banner and an undo that undoes half | 5 |
+| `06-page-designer/401-the-read-but-never-tested-widget-and-cards-that-do-not-clear-it.md` | 06.401 Page designer: the read but never tested widget and cards that do not clear it | 5 |
+| `06-page-designer/402-the-categorization-widget-and-a-last-session-that-can-be-empty.md` | 06.402 Page designer: the categorization widget and a last session that can be empty | 5 |
+| `06-page-designer/403-the-review-loop-widget-and-its-two-rings.md` | 06.403 Page designer: the review loop widget and its two rings | 7 |
+| `06-page-designer/404-the-pick-up-where-you-left-off-widget-and-its-exam-rows.md` | 06.404 Page designer: the pick up where you left off widget and its exam rows | 4 |
+| `06-page-designer/405-the-agenda-quote-and-activity-widgets-and-what-they-say.md` | 06.405 Page designer: the agenda, quote and activity widgets and what they say | 5 |
+| `06-page-designer/406-the-four-stat-cards-and-a-level-that-stops-at-fifty.md` | 06.406 Page designer: the four stat cards and a level that stops at fifty | 4 |
+| `06-page-designer/407-the-today-widget-registry-the-reorder-buttons-only-plugins-get-and-id-clashes.md` | 06.407 Page designer: the Today widget registry, the reorder buttons only plugins get and id clashes | 6 |
+| `06-page-designer/408-the-top-of-the-today-page-two-answers-to-up-next-and-a-fresh-start-by-two-clocks.md` | 06.408 Page designer: the top of the Today page, two answers to up next and a fresh start by two clocks | 9 |
+| `06-page-designer/409-the-timer-widget-a-ring-that-measures-breaks-against-the-focus-length-and-fixed-quick-starts.md` | 06.409 Page designer: the timer widget, a ring that measures breaks against the focus length and fixed quick starts | 5 |
+| `06-page-designer/41-page-performance.md` | 06.41 Page designer: large pages and performance | 1 |
+| `06-page-designer/410-the-quick-review-tile-a-reveal-with-no-answer-two-grades-and-a-list-that-skips-cards.md` | 06.410 Page designer: the quick review tile, a reveal with no answer, two grades and a list that skips cards | 5 |
+| `06-page-designer/411-the-today-page-shell-an-error-that-hides-loaded-data-rows-that-replay-and-a-boundary-that-never-heals.md` | 06.411 Page designer: the Today page shell, an error that hides loaded data, rows that replay and a boundary that never heals | 4 |
+| `06-page-designer/42-page-access.md` | 06.42 Page designer: who can see and change a page | 1 |
+| `06-page-designer/43-page-history.md` | 06.43 Page designer: page history and restoring | 1 |
+| `06-page-designer/44-block-notes.md` | 06.44 Page designer: notes and annotations on a block | 1 |
+| `06-page-designer/46-designer-diagnostics.md` | 06.46 Page designer: diagnostics and reporting a problem | 1 |
+| `06-page-designer/49-board-and-page-limits.md` | 06.49 Page designer: limits on boards and pages | 1 |
+| `06-page-designer/50-find-in-page.md` | 06.50 Page designer: finding text inside a page | 1 |
+| `06-page-designer/53-block-data-refused.md` | 06.53 Page designer: when a block is refused its data | 1 |
+| `06-page-designer/54-designer-on-a-phone.md` | 06.54 Page designer: editing on a small screen | 1 |
+| `06-page-designer/55-accessibility-check-panel.md` | 06.55 Page designer: the accessibility check panel | 1 |
+| `06-page-designer/56-emoji-and-special-characters.md` | 06.56 Page designer: emoji and special characters in page text | 1 |
+| `06-page-designer/62-reading-order-list.md` | 06.62 Page designer: reading order and the block list | 1 |
+| `06-page-designer/63-mixed-direction-text.md` | 06.63 Page designer: text that mixes two directions in one block | 1 |
+| `06-page-designer/79-keyboard-only-editing.md` | 06.79 Page designer: editing with a keyboard only | 1 |
+| `06-page-designer/87-text-block-formatting.md` | 06.87 Page designer: formatting inside a text block | 1 |
+| `06-page-designer/92-block-appearance-from-tokens.md` | 06.92 Page designer: a block's appearance drawn from tokens | 2 |
+| `06-page-designer/93-text-contrast.md` | 06.93 Page designer: keeping a block's text readable | 2 |
+| `06-page-designer/95-printing-a-page.md` | 06.95 Page designer: printing a page | 1 |
+| `06-page-designer/97-checklist-in-a-block.md` | 06.97 Page designer: a checklist inside a block | 2 |
+| `06-page-designer/98-a-very-long-page.md` | 06.98 Page designer: a page that got very long | 1 |
+| `06-page-designer/99-a-link-in-a-block.md` | 06.99 Page designer: a link inside a block | 1 |
+| `07-design-marketplace/01-design-systems.md` | 07.01 Design-system marketplace | 6 |
+| `07-design-marketplace/07-document-and-print-tokens.md` | 07.07 Design marketplace: tokens for documents and print | 5 |
+| `07-design-marketplace/08-theme-packaging-and-updates.md` | 07.08 Design marketplace: theme packaging and updates | 6 |
+| `07-design-marketplace/09-publisher-insights.md` | 07.09 Design marketplace: what publishers can see | 2 |
+| `07-design-marketplace/10-offline-marketplace-cache.md` | 07.10 Design marketplace: offline browsing and queued installs | 4 |
+| `07-design-marketplace/100-a-publisher-answers-a-reader.md` | 07.100 Design marketplace: a publisher answers a reader | 1 |
+| `07-design-marketplace/101-a-note-to-readers.md` | 07.101 Design marketplace: a publisher's note to readers | 1 |
+| `07-design-marketplace/102-the-block-count-on-a-listing.md` | 07.102 Design marketplace: the block count on a listing | 1 |
+| `07-design-marketplace/103-two-designs-on-one-page.md` | 07.103 Design marketplace: two designs on one page | 1 |
+| `07-design-marketplace/104-the-marketplace-on-a-phone.md` | 07.104 Design marketplace: the marketplace on a phone | 1 |
+| `07-design-marketplace/105-a-design-copied-by-another-publisher.md` | 07.105 Design marketplace: a design published twice by different people | 1 |
+| `07-design-marketplace/106-two-listings-with-similar-names.md` | 07.106 Design marketplace: two listings with similar names | 1 |
+| `07-design-marketplace/107-the-installed-list.md` | 07.107 Design marketplace: the list of installed designs | 1 |
+| `07-design-marketplace/108-a-design-edited-after-install.md` | 07.108 Design marketplace: a design a user changed after installing | 1 |
+| `07-design-marketplace/109-listings-that-have-been-around.md` | 07.109 Design marketplace: listings that have been there a while | 1 |
+| `07-design-marketplace/110-a-design-that-needs-a-newer-app.md` | 07.110 Design marketplace: a design that needs a newer app | 3 |
+| `07-design-marketplace/111-taking-a-design-off-the-device.md` | 07.111 Design marketplace: taking a design off the device | 1 |
+| `07-design-marketplace/112-reporting-a-listing.md` | 07.112 Design marketplace: reporting a listing | 1 |
+| `07-design-marketplace/113-search-by-publisher.md` | 07.113 Design marketplace: finding designs by publisher | 1 |
+| `07-design-marketplace/114-the-marketplace-front-page.md` | 07.114 Design marketplace: the front page | 1 |
+| `07-design-marketplace/115-a-listing-with-no-category.md` | 07.115 Design marketplace: a listing with no category | 1 |
+| `07-design-marketplace/116-a-design-whose-files-will-not-load.md` | 07.116 Design marketplace: a design whose files will not load | 3 |
+| `07-design-marketplace/117-a-listing-renamed.md` | 07.117 Design marketplace: a listing renamed by its publisher | 1 |
+| `07-design-marketplace/118-a-listing-with-many-screenshots.md` | 07.118 Design marketplace: a listing with several screenshots | 1 |
+| `07-design-marketplace/119-a-design-s-own-settings.md` | 07.119 Design marketplace: a design's own settings | 3 |
+| `07-design-marketplace/120-a-design-that-uses-another-design.md` | 07.120 Design marketplace: a design that uses another design | 3 |
+| `07-design-marketplace/121-a-listing-with-a-long-description.md` | 07.121 Design marketplace: a listing with a long description | 1 |
+| `07-design-marketplace/122-a-design-installed-from-a-file.md` | 07.122 Design marketplace: a design installed from a file | 3 |
+| `07-design-marketplace/124-the-marketplace-on-a-tablet.md` | 07.124 Design marketplace: the marketplace on a tablet | 1 |
+| `07-design-marketplace/125-what-a-screenshot-may-show.md` | 07.125 Design marketplace: what a screenshot may show | 1 |
+| `07-design-marketplace/126-a-design-a-page-cannot-use.md` | 07.126 Design marketplace: a design a page cannot use | 2 |
+| `07-design-marketplace/127-the-category-names.md` | 07.127 Design marketplace: the category names | 1 |
+| `07-design-marketplace/128-a-saved-item-that-changed.md` | 07.128 Design marketplace: a saved item that changed | 1 |
+| `07-design-marketplace/13-submission-review.md` | 07.13 Design marketplace: submission review | 3 |
+| `07-design-marketplace/130-an-item-whose-publisher-has-left.md` | 07.130 Design marketplace: an item whose publisher has left | 2 |
+| `07-design-marketplace/131-the-same-design-from-two-publishers.md` | 07.131 Design marketplace: the same design from two publishers | 2 |
+| `07-design-marketplace/132-how-many-people-installed-an-item.md` | 07.132 Design marketplace: how many people installed an item | 2 |
+| `07-design-marketplace/133-an-item-a-publisher-marks-as-a-template.md` | 07.133 Design marketplace: an item a publisher marks as a template | 4 |
+| `07-design-marketplace/134-a-preview-that-moves.md` | 07.134 Design marketplace: a preview that moves | 2 |
+| `07-design-marketplace/135-what-the-search-box-suggests.md` | 07.135 Design marketplace: what the search box suggests | 2 |
+| `07-design-marketplace/136-a-publisher-s-own-list-of-items.md` | 07.136 Design marketplace: a publisher's own list of items | 2 |
+| `07-design-marketplace/137-an-item-a-user-hides-from-their-saved-list.md` | 07.137 Design marketplace: an item a user hides from their saved list | 2 |
+| `07-design-marketplace/138-more-results-than-one-screen.md` | 07.138 Design marketplace: more results than one screen | 2 |
+| `07-design-marketplace/139-going-back-from-an-item.md` | 07.139 Design marketplace: going back from an item | 1 |
+| `07-design-marketplace/14-accessibility-conformance.md` | 07.14 Design marketplace: accessibility claims | 2 |
+| `07-design-marketplace/140-following-a-publisher.md` | 07.140 Design marketplace: following a publisher | 2 |
+| `07-design-marketplace/141-an-item-in-more-than-one-category.md` | 07.141 Design marketplace: an item in more than one category | 2 |
+| `07-design-marketplace/142-a-user-s-own-note-on-a-saved-item.md` | 07.142 Design marketplace: a user's own note on a saved item | 2 |
+| `07-design-marketplace/143-installing-into-a-page-someone-else-owns.md` | 07.143 Design marketplace: installing into a page someone else owns | 4 |
+| `07-design-marketplace/144-a-saved-item-that-is-also-installed.md` | 07.144 Design marketplace: a saved item that is also installed | 2 |
+| `07-design-marketplace/145-a-search-inside-a-category.md` | 07.145 Design marketplace: a search inside a category | 2 |
+| `07-design-marketplace/146-a-listing-with-no-description.md` | 07.146 Design marketplace: a listing with no description | 2 |
+| `07-design-marketplace/147-a-category-with-nothing-in-it.md` | 07.147 Design marketplace: a category with nothing in it | 2 |
+| `07-design-marketplace/148-two-installs-at-once.md` | 07.148 Design marketplace: two installs at once | 3 |
+| `07-design-marketplace/149-an-item-whose-category-changed.md` | 07.149 Design marketplace: an item whose category changed | 2 |
+| `07-design-marketplace/15-theme-collections.md` | 07.15 Design marketplace: collections and bundles | 3 |
+| `07-design-marketplace/150-the-item-page-open-in-two-tabs.md` | 07.150 Design marketplace: the item page open in two tabs | 2 |
+| `07-design-marketplace/151-a-page-that-held-an-item-was-deleted.md` | 07.151 Design marketplace: a page that held an item was deleted | 1 |
+| `07-design-marketplace/152-screenshots-in-another-direction.md` | 07.152 Design marketplace: an item whose screenshots show another direction | 1 |
+| `07-design-marketplace/153-a-search-with-a-misspelled-word.md` | 07.153 Design marketplace: a search with a misspelled word | 1 |
+| `07-design-marketplace/154-a-description-that-names-another-design.md` | 07.154 Design marketplace: a description that names another design | 1 |
+| `07-design-marketplace/155-the-same-design-twice-on-one-page.md` | 07.155 Design marketplace: the same design twice on one page | 3 |
+| `07-design-marketplace/156-a-category-renamed.md` | 07.156 Design marketplace: a category renamed | 2 |
+| `07-design-marketplace/157-an-item-whose-name-is-a-number.md` | 07.157 Design marketplace: an item whose name is a number | 2 |
+| `07-design-marketplace/158-the-reader-s-own-marketplace-settings.md` | 07.158 Design marketplace: the reader's own marketplace settings | 1 |
+| `07-design-marketplace/159-how-many-items-a-category-holds.md` | 07.159 Design marketplace: how many items a category holds | 2 |
+| `07-design-marketplace/16-theme-migration.md` | 07.16 Design marketplace: moving pages between theme versions | 2 |
+| `07-design-marketplace/160-the-install-count-when-someone-removes-an-item.md` | 07.160 Design marketplace: the install count when someone removes an item | 2 |
+| `07-design-marketplace/161-the-item-page-after-a-reader-takes-it-off-the-device.md` | 07.161 Design marketplace: the item page after a reader takes it off the device | 3 |
+| `07-design-marketplace/162-a-licence-the-reader-accepts-before-installing.md` | 07.162 Design marketplace: a licence the reader accepts before installing | 2 |
+| `07-design-marketplace/163-an-installed-item-the-reader-hides.md` | 07.163 Design marketplace: an installed item the reader hides | 1 |
+| `07-design-marketplace/164-a-listing-that-loads-slowly.md` | 07.164 Design marketplace: a listing that loads slowly | 1 |
+| `07-design-marketplace/165-a-listing-whose-preview-is-a-video.md` | 07.165 Design marketplace: a listing whose preview is a video | 2 |
+| `07-design-marketplace/166-the-order-of-a-reader-s-saved-items.md` | 07.166 Design marketplace: the order of a reader's saved items | 1 |
+| `07-design-marketplace/167-following-a-category.md` | 07.167 Design marketplace: following a category | 2 |
+| `07-design-marketplace/168-a-publisher-s-name-change.md` | 07.168 Design marketplace: a publisher's name change | 1 |
+| `07-design-marketplace/169-an-item-a-reader-opens-twice-in-one-day.md` | 07.169 Design marketplace: an item a reader opens twice in one day | 1 |
+| `07-design-marketplace/17-accessibility-overrides.md` | 07.17 Design marketplace: accessibility settings over any theme | 2 |
+| `07-design-marketplace/170-a-listing-priced-in-another-currency.md` | 07.170 Design marketplace: a listing priced in another currency | 2 |
+| `07-design-marketplace/171-a-search-with-a-typo.md` | 07.171 Design marketplace: a search with a typo | 2 |
+| `07-design-marketplace/172-two-listings-of-the-same-item.md` | 07.172 Design marketplace: two listings of the same item | 2 |
+| `07-design-marketplace/173-an-animated-picture-on-a-listing.md` | 07.173 Design marketplace: an animated picture on a listing | 2 |
+| `07-design-marketplace/174-a-listing-that-becomes-paid.md` | 07.174 Design marketplace: a listing that becomes paid | 2 |
+| `07-design-marketplace/175-an-item-its-publisher-stops-updating.md` | 07.175 Design marketplace: an item its publisher stops updating | 2 |
+| `07-design-marketplace/176-a-review-a-reader-edits.md` | 07.176 Design marketplace: a review a reader edits | 2 |
+| `07-design-marketplace/177-an-installed-item-on-a-device-signed-out.md` | 07.177 Design marketplace: an installed item on a device signed out | 2 |
+| `07-design-marketplace/178-a-listing-with-no-screenshots.md` | 07.178 Design marketplace: a listing with no screenshots | 2 |
+| `07-design-marketplace/179-an-item-installed-twice-on-one-device.md` | 07.179 Design marketplace: an item installed twice on one device | 2 |
+| `07-design-marketplace/18-theme-handoff.md` | 07.18 Design marketplace: handing a theme to someone else | 2 |
+| `07-design-marketplace/180-a-listing-whose-demo-no-longer-works.md` | 07.180 Design marketplace: a listing whose demo no longer works | 2 |
+| `07-design-marketplace/181-a-reader-who-reports-a-listing.md` | 07.181 Design marketplace: a reader who reports a listing | 2 |
+| `07-design-marketplace/182-an-item-withdrawn-while-another-depends-on-it.md` | 07.182 Design marketplace: an item withdrawn while another depends on it | 2 |
+| `07-design-marketplace/183-a-listing-whose-description-holds-a-link-out.md` | 07.183 Design marketplace: a listing whose description holds a link out | 2 |
+| `07-design-marketplace/184-a-listing-moved-to-another-category.md` | 07.184 Design marketplace: a listing moved to another category | 2 |
+| `07-design-marketplace/185-a-review-that-names-another-publisher.md` | 07.185 Design marketplace: a review that names another publisher | 2 |
+| `07-design-marketplace/186-a-listing-whose-licence-line-changed.md` | 07.186 Design marketplace: a listing whose licence line changed | 2 |
+| `07-design-marketplace/187-an-item-whose-name-holds-a-number.md` | 07.187 Design marketplace: an item whose name holds a number | 2 |
+| `07-design-marketplace/188-a-screenshot-that-shows-another-app.md` | 07.188 Design marketplace: a screenshot that shows another app | 2 |
+| `07-design-marketplace/189-a-reader-who-follows-a-publisher.md` | 07.189 Design marketplace: a reader who follows a publisher | 2 |
+| `07-design-marketplace/19-publisher-test-harness.md` | 07.19 Design marketplace: a testing harness for publishers | 3 |
+| `07-design-marketplace/190-screenshots-that-no-longer-match.md` | 07.190 Design marketplace: screenshots that no longer match the item | 4 |
+| `07-design-marketplace/191-an-item-that-replaces-the-readers-accent.md` | 07.191 Design marketplace: an item that replaces the reader's accent colour | 4 |
+| `07-design-marketplace/192-an-item-a-reader-cannot-install-in-their-region.md` | 07.192 Design marketplace: an item a reader cannot install in their region | 4 |
+| `07-design-marketplace/193-the-install-count-on-an-item.md` | 07.193 Design marketplace: the install count on an item | 3 |
+| `07-design-marketplace/194-a-shared-link-after-a-rename.md` | 07.194 Design marketplace: a shared link that still works after a rename | 3 |
+| `07-design-marketplace/195-a-licence-line-that-names-a-person.md` | 07.195 Design marketplace: a licence line that names a person | 3 |
+| `07-design-marketplace/196-an-item-installed-on-a-second-account.md` | 07.196 Design marketplace: an item installed on a second account | 4 |
+| `07-design-marketplace/197-a-listing-in-a-category-the-app-removed.md` | 07.197 Design marketplace: a listing in a category the app removed | 3 |
+| `07-design-marketplace/198-an-item-the-readers-theme-already-includes.md` | 07.198 Design marketplace: an item the reader's theme already includes | 3 |
+| `07-design-marketplace/199-the-name-a-search-result-shows.md` | 07.199 Design marketplace: the name a search result shows | 3 |
+| `07-design-marketplace/20-naming-and-discovery.md` | 07.20 Design marketplace: names, keywords and fair discovery | 1 |
+| `07-design-marketplace/200-a-credit-line-a-licence-requires.md` | 07.200 Design marketplace: a credit line a licence requires | 3 |
+| `07-design-marketplace/201-an-item-whose-name-uses-another-brands-name.md` | 07.201 Design marketplace: an item whose name uses another brand's name | 3 |
+| `07-design-marketplace/202-an-item-in-someone-elses-collection.md` | 07.202 Design marketplace: an item in someone else's collection | 3 |
+| `07-design-marketplace/203-what-an-item-brings-when-it-installs.md` | 07.203 Design marketplace: what an item brings when it installs | 3 |
+| `07-design-marketplace/204-a-description-that-names-another-item.md` | 07.204 Design marketplace: a description that names another item | 2 |
+| `07-design-marketplace/205-a-collection-the-publisher-hides.md` | 07.205 Design marketplace: a collection the publisher hides | 2 |
+| `07-design-marketplace/206-an-item-that-replaces-another.md` | 07.206 Design marketplace: an item that replaces another | 2 |
+| `07-design-marketplace/207-a-listing-with-a-changelog.md` | 07.207 Design marketplace: a listing with a changelog | 2 |
+| `07-design-marketplace/208-an-item-with-a-co-publisher.md` | 07.208 Design marketplace: an item with a co-publisher | 2 |
+| `07-design-marketplace/209-a-listing-the-publisher-keeps-as-a-draft.md` | 07.209 Design marketplace: a listing the publisher keeps as a draft | 2 |
+| `07-design-marketplace/21-deprecation-communication.md` | 07.21 Design marketplace: telling users a theme is going away | 1 |
+| `07-design-marketplace/210-a-review-with-no-words.md` | 07.210 Design marketplace: a review with no words | 2 |
+| `07-design-marketplace/211-a-collection-with-no-items.md` | 07.211 Design marketplace: a collection with no items | 2 |
+| `07-design-marketplace/212-a-listing-a-publisher-schedules-to-publish.md` | 07.212 Design marketplace: a listing a publisher schedules to publish | 2 |
+| `07-design-marketplace/213-a-listing-whose-preview-image-moves.md` | 07.213 Design marketplace: a listing whose preview image moves | 3 |
+| `07-design-marketplace/214-an-item-whose-publisher-sets-a-smallest-screen.md` | 07.214 Design marketplace: an item whose publisher sets a smallest screen | 2 |
+| `07-design-marketplace/215-a-listing-whose-price-the-publisher-removes.md` | 07.215 Design marketplace: a listing whose price the publisher removes | 2 |
+| `07-design-marketplace/216-an-item-that-has-never-been-updated.md` | 07.216 Design marketplace: an item that has never been updated | 2 |
+| `07-design-marketplace/217-a-listing-whose-screenshots-the-publisher-reorders.md` | 07.217 Design marketplace: a listing whose screenshots the publisher reorders | 2 |
+| `07-design-marketplace/218-a-preview-a-reader-zooms.md` | 07.218 Design marketplace: a preview a reader zooms | 2 |
+| `07-design-marketplace/219-a-listing-that-shows-what-changed-since-the-reader-last-looked.md` | 07.219 Design marketplace: a listing that shows what changed since the reader last looked | 3 |
+| `07-design-marketplace/22-publisher-support.md` | 07.22 Design marketplace: publisher support and disputes | 3 |
+| `07-design-marketplace/220-an-item-whose-publisher-writes-a-longer-description.md` | 07.220 Design marketplace: an item whose publisher writes a longer description | 2 |
+| `07-design-marketplace/221-a-listing-a-reader-compares-with-another.md` | 07.221 Design marketplace: a listing a reader compares with another | 2 |
+| `07-design-marketplace/222-an-item-whose-publisher-answers-a-question-in-the-description.md` | 07.222 Design marketplace: an item whose publisher answers a question in the description | 2 |
+| `07-design-marketplace/223-a-review-the-publisher-pins.md` | 07.223 Design marketplace: a review the publisher pins | 2 |
+| `07-design-marketplace/224-a-listing-whose-screenshots-a-reader-hides.md` | 07.224 Design marketplace: a listing whose screenshots a reader hides | 2 |
+| `07-design-marketplace/225-an-item-whose-publisher-sets-a-shorter-trial.md` | 07.225 Design marketplace: an item whose publisher sets a shorter trial | 2 |
+| `07-design-marketplace/226-an-item-whose-publisher-sets-a-refund-window.md` | 07.226 Design marketplace: an item whose publisher sets a refund window | 2 |
+| `07-design-marketplace/227-a-listing-a-reader-follows-for-changes.md` | 07.227 Design marketplace: a listing a reader follows for changes | 3 |
+| `07-design-marketplace/228-an-item-a-reader-gifts-to-another-person.md` | 07.228 Design marketplace: an item a reader gifts to another person | 2 |
+| `07-design-marketplace/229-a-listing-whose-price-changes-while-a-reader-watches.md` | 07.229 Design marketplace: a listing whose price changes while a reader watches | 2 |
+| `07-design-marketplace/23-search-and-ranking.md` | 07.23 Design marketplace: search and ranking transparency | 3 |
+| `07-design-marketplace/230-a-readers-own-note-on-a-listing.md` | 07.230 Design marketplace: a reader's own note on a listing | 3 |
+| `07-design-marketplace/231-a-listing-whose-publisher-names-a-support-address.md` | 07.231 Design marketplace: a listing whose publisher names a support address | 2 |
+| `07-design-marketplace/232-a-trial-the-reader-can-pause.md` | 07.232 Design marketplace: a trial the reader can pause | 2 |
+| `07-design-marketplace/233-a-listing-a-reader-hides-from-their-own-search-results.md` | 07.233 Design marketplace: a listing a reader hides from their own search results | 3 |
+| `07-design-marketplace/234-a-publisher-who-answers-a-review.md` | 07.234 Design marketplace: a publisher who answers a review | 2 |
+| `07-design-marketplace/235-an-item-that-asks-for-a-permission-the-app-explains.md` | 07.235 Design marketplace: an item that asks for a permission the app explains | 2 |
+| `07-design-marketplace/236-an-item-whose-publisher-sets-a-minimum-number-of-seats.md` | 07.236 Design marketplace: an item whose publisher sets a minimum number of seats | 2 |
+| `07-design-marketplace/237-an-item-whose-publisher-marks-it-as-no-longer-maintained.md` | 07.237 Design marketplace: an item whose publisher marks it as no longer maintained | 2 |
+| `07-design-marketplace/238-an-update-the-reader-postpones.md` | 07.238 Design marketplace: an update the reader postpones | 2 |
+| `07-design-marketplace/239-a-listing-whose-screenshots-are-in-another-language.md` | 07.239 Design marketplace: a listing whose screenshots are in another language | 1 |
+| `07-design-marketplace/24-preview-and-trial.md` | 07.24 Design marketplace: preview and trying before install | 4 |
+| `07-design-marketplace/240-an-item-the-publisher-renames.md` | 07.240 Design marketplace: an item the publisher renames | 2 |
+| `07-design-marketplace/241-a-publisher-the-marketplace-verifies.md` | 07.241 Design marketplace: a publisher the marketplace verifies | 2 |
+| `07-design-marketplace/242-an-items-own-system-requirements-before-install.md` | 07.242 Design marketplace: an item's own system requirements before install | 2 |
+| `07-design-marketplace/243-an-item-that-breaks-after-the-reader-updates-the-app.md` | 07.243 Design marketplace: an item that breaks after the reader updates the app | 2 |
+| `07-design-marketplace/244-a-page-a-reader-keeps-open-while-a-price-changes.md` | 07.244 Design marketplace: a page a reader keeps open while a price changes | 2 |
+| `07-design-marketplace/245-a-publisher-who-stops-answering-readers.md` | 07.245 Design marketplace: a publisher who stops answering readers | 2 |
+| `07-design-marketplace/246-an-item-that-needs-an-account-on-another-service.md` | 07.246 Design marketplace: an item that needs an account on another service | 2 |
+| `07-design-marketplace/247-a-publisher-a-reader-blocks.md` | 07.247 Design marketplace: a publisher a reader blocks | 2 |
+| `07-design-marketplace/248-a-search-that-finds-an-item-under-another-spelling.md` | 07.248 Design marketplace: a search that finds an item under another spelling | 2 |
+| `07-design-marketplace/249-a-publisher-who-answers-a-report.md` | 07.249 Design marketplace: a publisher who answers a report about their listing | 2 |
+| `07-design-marketplace/25-licensing-and-attribution.md` | 07.25 Design marketplace: licensing and attribution | 4 |
+| `07-design-marketplace/250-an-item-a-reader-asks-a-friend-about.md` | 07.250 Design marketplace: an item a reader asks a friend about before buying | 2 |
+| `07-design-marketplace/251-a-publisher-who-sells-the-same-item-elsewhere.md` | 07.251 Design marketplace: a publisher who sells the same item on another site | 2 |
+| `07-design-marketplace/252-a-reader-who-asks-for-a-refund-after-an-item-broke.md` | 07.252 Design marketplace: a reader who asks for a refund after an item broke | 2 |
+| `07-design-marketplace/253-a-listing-whose-preview-the-reader-cannot-load.md` | 07.253 Design marketplace: a listing whose own preview the reader cannot load | 2 |
+| `07-design-marketplace/254-an-item-whose-name-the-reader-cannot-type.md` | 07.254 Design marketplace: an item whose own name the reader cannot type | 2 |
+| `07-design-marketplace/255-a-publisher-who-answers-a-question-on-a-withdrawn-item.md` | 07.255 Design marketplace: a publisher who answers a question on an item they withdrew | 2 |
+| `07-design-marketplace/256-a-price-the-publisher-changes-after-a-sale.md` | 07.256 Design marketplace: a price the publisher changes after a sale | 2 |
+| `07-design-marketplace/257-a-listing-that-hides-its-price-until-a-click.md` | 07.257 Design marketplace: a listing that hides its own price until a click | 2 |
+| `07-design-marketplace/258-an-item-whose-reviews-the-publisher-cannot-answer.md` | 07.258 Design marketplace: an item whose own reviews the publisher cannot answer | 2 |
+| `07-design-marketplace/259-a-marketplace-item-a-reader-moves-to-another-device.md` | 07.259 Design marketplace: a marketplace item a reader moves to another device | 2 |
+| `07-design-marketplace/26-dependencies.md` | 07.26 Design marketplace: item dependencies | 7 |
+| `07-design-marketplace/260-a-reader-who-hides-a-category-from-their-results.md` | 07.260 Design marketplace: a reader who hides a category from their own results | 2 |
+| `07-design-marketplace/261-an-item-whose-own-publisher-answers-a-question-in-private.md` | 07.261 Design marketplace: an item whose own publisher answers a question in private | 3 |
+| `07-design-marketplace/262-a-listing-whose-own-price-the-publisher-shows-as-a-range.md` | 07.262 Design marketplace: a listing whose own price the publisher shows as a range | 3 |
+| `07-design-marketplace/263-an-item-a-reader-installs-on-a-device-with-two-accounts.md` | 07.263 Design marketplace: an item a reader installs on a device with two accounts | 2 |
+| `07-design-marketplace/264-a-listing-whose-own-screenshots-the-reader-saves.md` | 07.264 Design marketplace: a listing whose own screenshots the reader saves | 3 |
+| `07-design-marketplace/265-an-item-a-reader-compares-with-one-they-already-own.md` | 07.265 Design marketplace: an item a reader compares with one they already own | 2 |
+| `07-design-marketplace/266-an-item-a-reader-pays-for-with-a-card-that-is-refused.md` | 07.266 Design marketplace: an item a reader pays for with a card that is refused | 2 |
+| `07-design-marketplace/267-a-listing-whose-own-price-the-reader-pays-in-two-parts.md` | 07.267 Design marketplace: a listing whose own price the reader pays in two parts | 2 |
+| `07-design-marketplace/268-an-item-whose-own-publisher-asks-readers-to-try-a-new-version.md` | 07.268 Design marketplace: an item whose own publisher asks readers to try a new version | 2 |
+| `07-design-marketplace/269-a-reader-who-leaves-a-review-before-installing.md` | 07.269 Design marketplace: a reader who leaves a review before installing | 3 |
+| `07-design-marketplace/27-categories-and-taxonomy.md` | 07.27 Design marketplace: categories and taxonomy | 4 |
+| `07-design-marketplace/270-the-marketplaces-own-notices-to-a-reader.md` | 07.270 Design marketplace: the marketplace's own notices to a reader | 3 |
+| `07-design-marketplace/271-a-reader-who-contacts-a-publisher-before-buying.md` | 07.271 Design marketplace: a reader who contacts a publisher before buying | 2 |
+| `07-design-marketplace/272-a-listing-whose-own-support-address-stops-working.md` | 07.272 Design marketplace: a listing whose own support address stops working | 2 |
+| `07-design-marketplace/273-an-item-a-reader-asks-the-publisher-to-change.md` | 07.273 Design marketplace: an item a reader asks the publisher to change | 3 |
+| `07-design-marketplace/274-a-publisher-who-replaces-a-screenshot-a-reader-reported.md` | 07.274 Design marketplace: a publisher who replaces a screenshot a reader reported | 3 |
+| `07-design-marketplace/275-a-question-the-publisher-asks-its-own-readers.md` | 07.275 Design marketplace: a question the publisher asks its own readers | 3 |
+| `07-design-marketplace/276-an-item-a-reader-sets-up-for-a-family-member.md` | 07.276 Design marketplace: an item a reader sets up for a family member | 3 |
+| `07-design-marketplace/277-a-listing-whose-own-publisher-answers-with-a-video.md` | 07.277 Design marketplace: a listing whose own publisher answers with a video | 3 |
+| `07-design-marketplace/278-an-item-whose-own-licence-changes-for-new-buyers-only.md` | 07.278 Design marketplace: an item whose own licence changes for new buyers only | 3 |
+| `07-design-marketplace/279-a-listing-a-reader-finds-in-a-collection-they-follow.md` | 07.279 Design marketplace: a listing a reader finds in a collection they follow | 2 |
+| `07-design-marketplace/28-screenshots-and-media.md` | 07.28 Design marketplace: screenshots and media | 4 |
+| `07-design-marketplace/280-an-item-whose-own-publisher-hands-it-to-another-person.md` | 07.280 Design marketplace: an item whose own publisher hands it to another person | 3 |
+| `07-design-marketplace/281-an-item-a-reader-buys-again-after-their-licence-lapsed.md` | 07.281 Design marketplace: an item a reader buys again after their licence lapsed | 3 |
+| `07-design-marketplace/282-a-listing-whose-own-preview-the-reader-plays-before-buying.md` | 07.282 Design marketplace: a listing whose own preview the reader plays before buying | 3 |
+| `07-design-marketplace/283-an-item-whose-own-publisher-sets-a-team-licence.md` | 07.283 Design marketplace: an item whose own publisher sets a team licence | 3 |
+| `07-design-marketplace/284-a-reader-who-moves-an-item-between-collections.md` | 07.284 Design marketplace: a reader who moves an item between collections | 3 |
+| `07-design-marketplace/285-an-item-whose-own-publisher-answers-a-question-with-a-file.md` | 07.285 Design marketplace: an item whose own publisher answers a question with a file | 3 |
+| `07-design-marketplace/286-a-reader-who-reports-a-listing.md` | 07.286 Design marketplace: a reader who reports a listing | 2 |
+| `07-design-marketplace/287-a-publisher-who-is-paid-after-a-sale.md` | 07.287 Design marketplace: a publisher who is paid after a sale | 3 |
+| `07-design-marketplace/288-a-reader-who-filters-listings-by-a-tag-they-typed.md` | 07.288 Design marketplace: a reader who filters listings by a tag they typed | 2 |
+| `07-design-marketplace/289-a-listing-a-reader-reaches-from-a-search-engine.md` | 07.289 Design marketplace: a listing a reader reaches from a search engine | 2 |
+| `07-design-marketplace/29-reviews-and-ratings.md` | 07.29 Design marketplace: reviews and ratings | 4 |
+| `07-design-marketplace/290-a-reader-who-pays-with-a-code-the-publisher-gave-them.md` | 07.290 Design marketplace: a reader who pays with a code the publisher gave them | 3 |
+| `07-design-marketplace/291-an-answer-a-reader-cannot-read-in-their-own-language.md` | 07.291 Design marketplace: an answer a reader cannot read in their own language | 2 |
+| `07-design-marketplace/292-a-publisher-who-stops-answering-questions.md` | 07.292 Design marketplace: a publisher who stops answering questions | 3 |
+| `07-design-marketplace/293-a-reader-who-gets-two-receipts-for-one-purchase.md` | 07.293 Design marketplace: a reader who gets two receipts for one purchase | 3 |
+| `07-design-marketplace/294-an-item-a-company-buys-on-an-invoice.md` | 07.294 Design marketplace: an item a company buys on an invoice | 3 |
+| `07-design-marketplace/295-a-reader-who-keeps-an-older-version-the-publisher-dropped.md` | 07.295 Design marketplace: a reader who keeps an older version the publisher dropped | 2 |
+| `07-design-marketplace/296-a-reader-who-asks-for-a-refund-after-an-update-broke-an-item.md` | 07.296 Design marketplace: a reader who asks for a refund after an update broke an item | 2 |
+| `07-design-marketplace/297-an-item-a-reader-installs-on-a-tablet-and-a-phone-at-once.md` | 07.297 Design marketplace: an item a reader installs on a tablet and a phone at once | 2 |
+| `07-design-marketplace/298-a-listing-a-reader-cannot-buy-in-their-country.md` | 07.298 Design marketplace: a listing a reader cannot buy in their country | 2 |
+| `07-design-marketplace/299-an-item-a-reader-wants-to-give-to-another-person.md` | 07.299 Design marketplace: an item a reader wants to give to another person | 2 |
+| `07-design-marketplace/30-publisher-accounts.md` | 07.30 Design marketplace: publisher accounts and verification | 4 |
+| `07-design-marketplace/300-a-publisher-who-moves-an-item-to-another-category.md` | 07.300 Design marketplace: a publisher who moves an item to another category | 2 |
+| `07-design-marketplace/301-a-listing-whose-own-screenshots-carry-words.md` | 07.301 Design marketplace: a listing whose own screenshots carry words | 2 |
+| `07-design-marketplace/302-a-publisher-who-answers-with-a-link-to-their-own-site.md` | 07.302 Design marketplace: a publisher who answers with a link to their own site | 2 |
+| `07-design-marketplace/303-a-reader-whose-app-is-older-than-the-item-needs.md` | 07.303 Design marketplace: a reader whose app is older than the item needs | 2 |
+| `07-design-marketplace/304-an-item-whose-name-another-publisher-already-uses.md` | 07.304 Design marketplace: an item whose name another publisher already uses | 2 |
+| `07-design-marketplace/305-a-reader-who-follows-a-publishers-own-updates.md` | 07.305 Design marketplace: a reader who follows a publisher's own updates | 2 |
+| `07-design-marketplace/306-a-publisher-who-answers-with-a-picture-of-their-screen.md` | 07.306 Design marketplace: a publisher who answers with a picture of their screen | 2 |
+| `07-design-marketplace/307-a-reader-who-buys-the-same-item-twice.md` | 07.307 Design marketplace: a reader who buys the same item twice | 2 |
+| `07-design-marketplace/308-a-publisher-who-asks-for-a-review-later.md` | 07.308 Design marketplace: a publisher who asks for a review later | 2 |
+| `07-design-marketplace/309-a-reader-who-shares-a-listing-outside-the-marketplace.md` | 07.309 Design marketplace: a reader who shares a listing outside the marketplace | 2 |
+| `07-design-marketplace/31-installed-item-contents.md` | 07.31 Design marketplace: what an installed item contains | 3 |
+| `07-design-marketplace/310-a-listing-the-marketplace-holds-back-for-a-check.md` | 07.310 Design marketplace: a listing the marketplace holds back for a check | 2 |
+| `07-design-marketplace/311-an-item-a-reader-asks-the-publisher-to-translate.md` | 07.311 Design marketplace: an item a reader asks the publisher to translate | 2 |
+| `07-design-marketplace/312-a-publisher-who-changes-the-order-of-screenshots.md` | 07.312 Design marketplace: a publisher who changes the order of screenshots | 2 |
+| `07-design-marketplace/313-an-item-a-reader-finds-in-two-collections.md` | 07.313 Design marketplace: an item a reader finds in two collections | 2 |
+| `07-design-marketplace/314-a-publisher-who-corrects-an-earlier-answer.md` | 07.314 Design marketplace: a publisher who corrects an earlier answer | 2 |
+| `07-design-marketplace/315-a-reader-who-cannot-find-an-item-they-bought.md` | 07.315 Design marketplace: a reader who cannot find an item they bought | 2 |
+| `07-design-marketplace/316-a-publisher-who-adds-a-video-to-a-listing.md` | 07.316 Design marketplace: a publisher who adds a video to a listing | 2 |
+| `07-design-marketplace/317-a-publisher-who-offers-a-listing-in-two-currencies.md` | 07.317 Design marketplace: a publisher who offers a listing in two currencies | 2 |
+| `07-design-marketplace/318-a-reader-who-compares-two-listings-side-by-side.md` | 07.318 Design marketplace: a reader who compares two listings side by side | 2 |
+| `07-design-marketplace/319-an-update-a-publisher-pushes-to-a-bought-listing.md` | 07.319 Design marketplace: an update a publisher pushes to a bought listing | 2 |
+| `07-design-marketplace/32-review-queue.md` | 07.32 Design marketplace: review queue and tooling | 3 |
+| `07-design-marketplace/320-a-listing-a-publisher-pauses-for-a-while.md` | 07.320 Design marketplace: a listing a publisher pauses for a while | 2 |
+| `07-design-marketplace/321-a-reader-who-saves-a-search-for-later.md` | 07.321 Design marketplace: a reader who saves a search for later | 2 |
+| `07-design-marketplace/322-a-listing-whose-price-the-publisher-lowers-for-a-day.md` | 07.322 Design marketplace: a listing whose own price the publisher lowers for a day | 2 |
+| `07-design-marketplace/323-a-listing-a-reader-sends-to-a-colleague.md` | 07.323 Design marketplace: a listing a reader sends to a colleague | 2 |
+| `07-design-marketplace/324-a-listing-a-publisher-moves-to-another-category.md` | 07.324 Design marketplace: a listing a publisher moves to another category | 2 |
+| `07-design-marketplace/325-a-refund-window-the-publisher-extends.md` | 07.325 Design marketplace: a refund window the publisher extends | 2 |
+| `07-design-marketplace/326-a-reader-who-reads-the-notes-before-updating.md` | 07.326 Design marketplace: a reader who reads the notes before updating | 2 |
+| `07-design-marketplace/327-a-reader-who-reports-a-listing.md` | 07.327 Design marketplace: a reader who reports a listing | 2 |
+| `07-design-marketplace/328-a-question-a-reader-asks-in-public.md` | 07.328 Design marketplace: a question a reader asks in public | 2 |
+| `07-design-marketplace/329-a-licence-the-buyer-upgrades-later.md` | 07.329 Design marketplace: a licence the buyer upgrades later | 2 |
+| `07-design-marketplace/33-accessibility-commitments.md` | 07.33 Design marketplace: public accessibility commitments | 3 |
+| `07-design-marketplace/330-a-publisher-who-replaces-the-screenshots.md` | 07.330 Design marketplace: a publisher who replaces a listing's own screenshots | 2 |
+| `07-design-marketplace/331-a-publisher-who-prices-a-listing-in-instalments.md` | 07.331 Design marketplace: a publisher who prices a listing in instalments | 2 |
+| `07-design-marketplace/332-a-listing-whose-screenshots-carry-words-for-a-reader.md` | 07.332 Design marketplace: a listing whose own screenshots carry words for a reader | 2 |
+| `07-design-marketplace/333-a-listing-with-a-support-period.md` | 07.333 Design marketplace: a listing with a support period | 2 |
+| `07-design-marketplace/334-a-refund-a-reader-takes-as-credit.md` | 07.334 Design marketplace: a refund a reader takes as credit | 2 |
+| `07-design-marketplace/335-a-price-that-includes-tax-in-some-regions.md` | 07.335 Design marketplace: a price that includes tax in some regions | 2 |
+| `07-design-marketplace/336-a-publisher-who-offers-a-free-sample.md` | 07.336 Design marketplace: a publisher who offers a free sample | 2 |
+| `07-design-marketplace/337-a-listing-a-reader-redeems-with-a-code.md` | 07.337 Design marketplace: a listing a reader redeems with a code | 2 |
+| `07-design-marketplace/338-a-listing-sold-in-a-limited-run.md` | 07.338 Design marketplace: a listing sold in a limited run | 2 |
+| `07-design-marketplace/339-a-reader-who-asks-for-a-review-to-come-down.md` | 07.339 Design marketplace: a reader who asks for a review to come down | 2 |
+| `07-design-marketplace/34-terms-and-agreement.md` | 07.34 Design marketplace: terms and the publisher agreement | 4 |
+| `07-design-marketplace/340-a-listing-a-publisher-retires.md` | 07.340 Design marketplace: a listing a publisher retires | 2 |
+| `07-design-marketplace/341-a-listing-a-publisher-lets-a-reader-price.md` | 07.341 Design marketplace: a listing a publisher lets a reader price | 2 |
+| `07-design-marketplace/342-a-listing-a-publisher-offers-to-a-team.md` | 07.342 Design marketplace: a listing a publisher offers to a team | 2 |
+| `07-design-marketplace/343-a-reader-who-asks-before-buying.md` | 07.343 Design marketplace: a reader who asks before buying | 2 |
+| `07-design-marketplace/344-two-listings-a-publisher-bundles.md` | 07.344 Design marketplace: two listings a publisher bundles | 2 |
+| `07-design-marketplace/345-a-reader-who-needs-a-receipt.md` | 07.345 Design marketplace: a reader who needs a receipt | 2 |
+| `07-design-marketplace/346-a-listing-a-publisher-offers-in-one-region.md` | 07.346 Design marketplace: a listing a publisher offers in one region | 2 |
+| `07-design-marketplace/347-a-reader-who-waits-for-a-listing-to-return.md` | 07.347 Design marketplace: a reader who waits for a listing to return | 2 |
+| `07-design-marketplace/348-a-publisher-who-answers-with-a-video.md` | 07.348 Design marketplace: a publisher who answers with a video | 2 |
+| `07-design-marketplace/349-a-reader-who-moves-a-bought-item-to-another-account.md` | 07.349 Design marketplace: a reader who moves a bought item to another account | 2 |
+| `07-design-marketplace/35-moderation-transparency.md` | 07.35 Design marketplace: moderation transparency | 3 |
+| `07-design-marketplace/350-a-listing-a-reader-gives-to-someone-else.md` | 07.350 Design marketplace: a listing a reader gives to someone else | 2 |
+| `07-design-marketplace/351-a-listing-a-publisher-tests-with-a-small-group.md` | 07.351 Design marketplace: a listing a publisher tests with a small group | 2 |
+| `07-design-marketplace/352-a-listing-that-must-match-the-readers-own-page.md` | 07.352 Design marketplace: a listing that must match the reader's own page | 2 |
+| `07-design-marketplace/353-a-publisher-who-closes-their-own-account.md` | 07.353 Design marketplace: a publisher who closes their own account | 2 |
+| `07-design-marketplace/354-a-listing-read-on-a-very-small-screen.md` | 07.354 Design marketplace: a listing read on a very small screen | 2 |
+| `07-design-marketplace/355-a-listing-installed-into-a-shared-page.md` | 07.355 Design marketplace: a listing installed into a shared page | 2 |
+| `07-design-marketplace/356-a-publisher-who-renames-a-listing.md` | 07.356 Design marketplace: a publisher who renames a listing | 2 |
+| `07-design-marketplace/357-a-publisher-who-pauses-a-listing.md` | 07.357 Design marketplace: a publisher who pauses a listing | 2 |
+| `07-design-marketplace/358-a-listing-the-publisher-moves-to-another-category.md` | 07.358 Design marketplace: a listing the publisher moves to another category | 2 |
+| `07-design-marketplace/359-a-buyer-who-downloads-again-a-year-later.md` | 07.359 Design marketplace: a buyer who downloads again a year later | 2 |
+| `07-design-marketplace/36-user-help-and-disputes.md` | 07.36 Design marketplace: help and disputes for users | 3 |
+| `07-design-marketplace/360-a-listing-whose-preview-is-out-of-date.md` | 07.360 Design marketplace: a listing whose preview is out of date | 2 |
+| `07-design-marketplace/361-a-publisher-who-raises-the-price-for-new-buyers.md` | 07.361 Design marketplace: a publisher who raises the price for new buyers | 2 |
+| `07-design-marketplace/362-a-publisher-who-ends-support-early.md` | 07.362 Design marketplace: a publisher who ends support early | 2 |
+| `07-design-marketplace/363-a-reader-who-reads-what-others-asked.md` | 07.363 Design marketplace: a reader who reads what others asked | 2 |
+| `07-design-marketplace/364-a-listing-offered-in-two-versions.md` | 07.364 Design marketplace: a listing offered in two versions | 2 |
+| `07-design-marketplace/365-a-reader-who-leaves-the-publisher-a-private-note.md` | 07.365 Design marketplace: a reader who leaves the publisher a private note | 2 |
+| `07-design-marketplace/366-a-reader-who-buys-the-same-listing-twice.md` | 07.366 Design marketplace: a reader who buys the same listing twice | 2 |
+| `07-design-marketplace/367-a-publisher-who-replies-to-a-review.md` | 07.367 Design marketplace: a publisher who replies to a review | 2 |
+| `07-design-marketplace/368-a-publisher-who-ships-a-fix.md` | 07.368 Design marketplace: a publisher who ships a fix | 2 |
+| `07-design-marketplace/369-a-reader-on-a-weak-connection.md` | 07.369 Design marketplace: a reader on a weak connection | 2 |
+| `07-design-marketplace/37-browsing-categories.md` | 07.37 Design marketplace: browsing and categories for users | 3 |
+| `07-design-marketplace/370-a-publisher-who-wants-to-know-what-sells.md` | 07.370 Design marketplace: a publisher who wants to know what sells | 2 |
+| `07-design-marketplace/371-a-listing-offered-before-it-is-finished.md` | 07.371 Design marketplace: a listing offered before it is finished | 2 |
+| `07-design-marketplace/372-a-reader-who-needs-another-file-format.md` | 07.372 Design marketplace: a reader who needs another file format | 2 |
+| `07-design-marketplace/373-a-listing-a-team-buys-only-when-enough-join.md` | 07.373 Design marketplace: a listing a team buys only when enough join | 2 |
+| `07-design-marketplace/374-a-listing-whose-files-sit-elsewhere.md` | 07.374 Design marketplace: a listing whose files sit elsewhere | 2 |
+| `07-design-marketplace/375-a-buyer-who-wants-an-older-version.md` | 07.375 Design marketplace: a buyer who wants an older version | 2 |
+| `07-design-marketplace/376-a-reader-who-pays-in-another-currency.md` | 07.376 Design marketplace: a reader who pays in another currency | 2 |
+| `07-design-marketplace/377-a-company-that-needs-a-purchase-order.md` | 07.377 Design marketplace: a company that needs a purchase order | 2 |
+| `07-design-marketplace/378-a-listing-a-publisher-gives-free-to-students.md` | 07.378 Design marketplace: a listing a publisher gives free to students | 2 |
+| `07-design-marketplace/379-a-renewal-that-fails-on-an-expired-card.md` | 07.379 Design marketplace: a renewal that fails on an expired card | 2 |
+| `07-design-marketplace/38-listing-translation.md` | 07.38 Design marketplace: listing language and translation | 3 |
+| `07-design-marketplace/380-a-publisher-who-answers-a-refund-request.md` | 07.380 Design marketplace: a publisher who answers a refund request | 2 |
+| `07-design-marketplace/381-a-publisher-who-earns-a-verified-mark.md` | 07.381 Design marketplace: a publisher who earns a verified mark | 2 |
+| `07-design-marketplace/382-a-reader-who-browses-in-a-dark-theme.md` | 07.382 Design marketplace: a reader who browses in a dark theme | 4 |
+| `07-design-marketplace/383-a-teacher-who-sets-up-a-listing-for-a-class.md` | 07.383 Design marketplace: a teacher who sets up a listing for a class | 2 |
+| `07-design-marketplace/384-a-listing-a-reader-opens-from-a-printed-square-code.md` | 07.384 Design marketplace: a listing a reader opens from a printed square code | 2 |
+| `07-design-marketplace/385-a-marketplace-item-that-is-a-plugin.md` | 07.385 Design marketplace: a marketplace item that is a plugin | 3 |
+| `07-design-marketplace/386-the-stored-record-behind-a-listing-picture.md` | 07.386 Design marketplace: the stored record behind a listing picture | 1 |
+| `07-design-marketplace/387-a-coin-purchase-of-a-world-item.md` | 07.387 Design marketplace: a coin purchase of a world item | 5 |
+| `07-design-marketplace/388-the-preview-window-for-a-coin-item.md` | 07.388 Design marketplace: the preview window for a coin item | 3 |
+| `07-design-marketplace/389-buying-and-equipping-on-the-world-page.md` | 07.389 Design marketplace: buying and equipping on the world page | 3 |
+| `07-design-marketplace/39-rules-for-readers.md` | 07.39 Design marketplace: the rules page for readers | 3 |
+| `07-design-marketplace/390-the-equip-route-and-what-it-lets-through.md` | 07.390 Design marketplace: the equip route and what it lets through | 3 |
+| `07-design-marketplace/391-where-the-coin-catalog-lives-and-how-it-changes.md` | 07.391 Design marketplace: where the coin catalog lives and how it changes | 8 |
+| `07-design-marketplace/392-how-study-coins-are-earned-before-they-are-spent.md` | 07.392 Design marketplace: how study coins are earned before they are spent | 6 |
+| `07-design-marketplace/393-the-3d-world-settings-and-the-choices-nothing-reads.md` | 07.393 Design marketplace: the 3D world settings and the choices nothing reads | 6 |
+| `07-design-marketplace/394-the-forest-timer-that-plants-a-tree-when-it-ends.md` | 07.394 Design marketplace: the forest timer that plants a tree when it ends | 5 |
+| `07-design-marketplace/395-the-world-that-follows-the-app-palette.md` | 07.395 Design marketplace: the world that follows the app palette | 5 |
+| `07-design-marketplace/396-the-sky-clouds-and-fireflies-of-the-forest-world.md` | 07.396 Design marketplace: the sky, the clouds and the fireflies of the forest world | 7 |
+| `07-design-marketplace/397-eight-companions-that-share-one-brown-coat.md` | 07.397 Design marketplace: eight companions that share one brown coat | 5 |
+| `07-design-marketplace/398-the-world-page-load-the-ticker-and-a-heartbeat-count-frozen-at-start.md` | 07.398 Design marketplace: the world page load, the ticker and a heartbeat count frozen at start | 6 |
+| `07-design-marketplace/399-the-item-preview-stage-that-rebuilds-and-leaks.md` | 07.399 Design marketplace: the item preview stage that rebuilds and leaks | 4 |
+| `07-design-marketplace/400-the-five-timer-themes-and-a-tree-that-is-rebuilt-thirty-times.md` | 07.400 Design marketplace: the five timer themes and a tree that is rebuilt thirty times | 8 |
+| `07-design-marketplace/401-the-floating-island-terrain-its-heights-and-a-mushroom-in-the-pond.md` | 07.401 Design marketplace: the floating island terrain, its heights and a mushroom in the pond | 3 |
+| `07-design-marketplace/402-the-planted-forest-and-its-four-stages-that-draw-as-two.md` | 07.402 Design marketplace: the planted forest and its four stages that draw as two | 8 |
+| `07-design-marketplace/403-the-eight-decor-structures-with-no-palette-a-hidden-well-and-materials-that-leak.md` | 07.403 Design marketplace: the eight decor structures, with no palette, a hidden well and materials that leak | 5 |
+| `07-design-marketplace/404-the-low-poly-character-two-paid-accessories-that-draw-nothing-and-hands-that-hold-nothing.md` | 07.404 Design marketplace: the low poly character, two paid accessories that draw nothing and hands that hold nothing | 4 |
+| `07-design-marketplace/41-release-notes.md` | 07.41 Design marketplace: release notes and what changed | 3 |
+| `07-design-marketplace/42-empty-and-error-states.md` | 07.42 Design marketplace: empty and error states | 1 |
+| `07-design-marketplace/43-item-kinds.md` | 07.43 Design marketplace: item kinds and how they differ | 3 |
+| `07-design-marketplace/44-item-lifecycle.md` | 07.44 Design marketplace: an item's states from draft to withdrawn | 3 |
+| `07-design-marketplace/45-marketplace-accessibility.md` | 07.45 Design marketplace: using it with a keyboard and a screen reader | 2 |
+| `07-design-marketplace/46-publisher-limits.md` | 07.46 Design marketplace: limits on what a publisher can list | 3 |
+| `07-design-marketplace/47-publisher-data.md` | 07.47 Design marketplace: what is stored about a publisher | 3 |
+| `07-design-marketplace/48-publisher-notices.md` | 07.48 Design marketplace: the notices a publisher receives | 3 |
+| `07-design-marketplace/49-publisher-item-view.md` | 07.49 Design marketplace: a publisher looking at their own item | 1 |
+| `07-design-marketplace/50-description-claims.md` | 07.50 Design marketplace: what an item description may claim | 3 |
+| `07-design-marketplace/51-comparing-items.md` | 07.51 Design marketplace: comparing two items | 1 |
+| `07-design-marketplace/52-author-search.md` | 07.52 Design marketplace: finding items by their author | 1 |
+| `07-design-marketplace/53-same-name-items.md` | 07.53 Design marketplace: two items with the same name | 1 |
+| `07-design-marketplace/54-category-ordering.md` | 07.54 Design marketplace: the order items appear in a category | 1 |
+| `07-design-marketplace/55-oversized-items.md` | 07.55 Design marketplace: an item larger than the device can hold | 1 |
+| `07-design-marketplace/56-download-history.md` | 07.56 Design marketplace: what the app remembers about what a reader downloaded | 1 |
+| `07-design-marketplace/57-install-button-states.md` | 07.57 Design marketplace: the install control and its states | 1 |
+| `07-design-marketplace/58-item-withdrawn-while-open.md` | 07.58 Design marketplace: an item withdrawn while its page is open | 1 |
+| `07-design-marketplace/59-search-filters.md` | 07.59 Design marketplace: filters on a search or a category | 1 |
+| `07-design-marketplace/60-price-before-paying.md` | 07.60 Design marketplace: the price a reader sees before paying | 1 |
+| `07-design-marketplace/61-no-reviews.md` | 07.61 Design marketplace: there are no reviews or ratings | 1 |
+| `07-design-marketplace/62-no-related-items.md` | 07.62 Design marketplace: there are no related items or recommendations | 1 |
+| `07-design-marketplace/63-no-wishlist.md` | 07.63 Design marketplace: there is no wishlist or save for later | 1 |
+| `07-design-marketplace/64-last-update.md` | 07.64 Design marketplace: an item's last update and version | 1 |
+| `07-design-marketplace/65-install-twice.md` | 07.65 Design marketplace: installing twice, or from two devices at once | 1 |
+| `07-design-marketplace/66-installed-count-limit.md` | 07.66 Design marketplace: how many items a reader can have installed | 1 |
+| `07-design-marketplace/67-account-deleted-with-installs.md` | 07.67 Design marketplace: an account deleted while items are installed | 1 |
+| `07-design-marketplace/68-item-needs-newer-app.md` | 07.68 Design marketplace: an item that needs a newer app | 1 |
+| `07-design-marketplace/69-review-text-length.md` | 07.69 Design marketplace: how long a review can be | 1 |
+| `07-design-marketplace/70-item-name-collision.md` | 07.70 Design marketplace: two items with the same name | 1 |
+| `07-design-marketplace/71-item-from-a-link.md` | 07.71 Design marketplace: opening an item from a shared link | 1 |
+| `07-design-marketplace/72-item-with-no-screenshots.md` | 07.72 Design marketplace: an item published with no screenshots | 1 |
+| `07-design-marketplace/73-item-description-length.md` | 07.73 Design marketplace: how long an item description can be | 1 |
+| `07-design-marketplace/74-update-available.md` | 07.74 Design marketplace: an update available for an installed item | 1 |
+| `07-design-marketplace/75-price-change.md` | 07.75 Design marketplace: a publisher changes the price | 1 |
+| `07-design-marketplace/76-item-size-on-disk.md` | 07.76 Design marketplace: how much room an item takes | 1 |
+| `07-design-marketplace/77-installed-list-sort.md` | 07.77 Design marketplace: the order of the installed list | 1 |
+| `07-design-marketplace/78-browsing-offline.md` | 07.78 Design marketplace: browsing with no connection | 1 |
+| `07-design-marketplace/79-search-with-no-results.md` | 07.79 Design marketplace: a search that finds nothing | 1 |
+| `07-design-marketplace/80-install-cancelled.md` | 07.80 Design marketplace: cancelling an install | 1 |
+| `07-design-marketplace/81-item-page-installed-state.md` | 07.81 Design marketplace: an item page for something already installed | 1 |
+| `07-design-marketplace/82-item-needs-another-item.md` | 07.82 Design marketplace: an item that needs another item | 1 |
+| `07-design-marketplace/83-categories.md` | 07.83 Design marketplace: the categories a reader browses | 1 |
+| `07-design-marketplace/84-screenshot-viewer.md` | 07.84 Design marketplace: looking at an item's screenshots | 1 |
+| `07-design-marketplace/85-item-needs-an-account.md` | 07.85 Design marketplace: an item that needs an account | 1 |
+| `07-design-marketplace/86-sharing-an-item-page.md` | 07.86 Design marketplace: sharing an item page | 1 |
+| `07-design-marketplace/87-publisher-removes-a-screenshot.md` | 07.87 Design marketplace: a publisher removes a screenshot | 1 |
+| `07-design-marketplace/88-long-item-names.md` | 07.88 Design marketplace: an item with a very long name | 1 |
+| `07-design-marketplace/89-surface-compatibility.md` | 07.89 Design marketplace: a design that needs surfaces the app may not have | 2 |
+| `07-design-marketplace/90-who-published-it.md` | 07.90 Design marketplace: who published an item | 3 |
+| `07-design-marketplace/91-what-a-licence-means.md` | 07.91 Design marketplace: what a licence line means | 1 |
+| `07-design-marketplace/93-installing-into-a-page-that-has-blocks.md` | 07.93 Design marketplace: installing into a page that already has blocks | 1 |
+| `07-design-marketplace/94-the-order-of-search-results.md` | 07.94 Design marketplace: the order of what a reader finds | 1 |
+| `07-design-marketplace/95-saved-items.md` | 07.95 Design marketplace: items a reader keeps | 1 |
+| `07-design-marketplace/96-an-item-with-no-screenshot.md` | 07.96 Design marketplace: an item with no screenshot | 1 |
+| `07-design-marketplace/97-the-categories-a-publisher-picks.md` | 07.97 Design marketplace: the categories a publisher picks | 1 |
+| `07-design-marketplace/98-an-item-page-shared.md` | 07.98 Design marketplace: an item page shared with someone | 1 |
+| `07-design-marketplace/99-a-publisher-withdraws-an-item.md` | 07.99 Design marketplace: a publisher takes an item down | 1 |
+| `08-ambient-focus/01-ambient-focus-space.md` | 08.01 Ambient focus space | 4 |
+| `08-ambient-focus/10-platform-shells.md` | 08.10 Ambient focus: platform shells | 12 |
+| `08-ambient-focus/102-the-week-view.md` | 08.102 Ambient focus: the week in the record | 3 |
+| `08-ambient-focus/103-a-session-from-a-page.md` | 08.103 Ambient focus: a session started from a page | 1 |
+| `08-ambient-focus/105-a-session-that-runs-very-long.md` | 08.105 Ambient focus: a session that runs very long | 2 |
+| `08-ambient-focus/106-the-record-on-a-phone.md` | 08.106 Ambient focus: the record on a phone | 3 |
+| `08-ambient-focus/108-the-app-opened-from-a-shortcut.md` | 08.108 Ambient focus: the app opened from a shortcut | 1 |
+| `08-ambient-focus/110-the-journal-beside-the-record.md` | 08.110 Ambient focus: the journal beside the record | 3 |
+| `08-ambient-focus/111-a-session-started-twice.md` | 08.111 Ambient focus: a session started twice | 2 |
+| `08-ambient-focus/112-the-chime-and-the-device.md` | 08.112 Ambient focus: the chime and the device's own sound | 2 |
+| `08-ambient-focus/114-the-record-on-a-new-device.md` | 08.114 Ambient focus: the record on a new device | 3 |
+| `08-ambient-focus/115-the-session-with-the-screen-off.md` | 08.115 Ambient focus: the session with the screen off | 1 |
+| `08-ambient-focus/117-a-timer-that-drifts.md` | 08.117 Ambient focus: a timer that drifts | 2 |
+| `08-ambient-focus/118-the-session-when-the-battery-is-low.md` | 08.118 Ambient focus: the session when the battery is low | 1 |
+| `08-ambient-focus/119-a-habit-day-left-unmarked.md` | 08.119 Ambient focus: a habit day left unmarked | 2 |
+| `08-ambient-focus/122-the-timer-in-the-tab-title.md` | 08.122 Ambient focus: the timer in the tab's title | 1 |
+| `08-ambient-focus/123-a-headset-unplugged.md` | 08.123 Ambient focus: a headset unplugged | 2 |
+| `08-ambient-focus/124-a-session-that-runs-past-midnight.md` | 08.124 Ambient focus: a session that runs past midnight | 1 |
+| `08-ambient-focus/125-a-session-and-a-phone-call.md` | 08.125 Ambient focus: a session and a phone call | 1 |
+| `08-ambient-focus/127-a-session-started-by-accident.md` | 08.127 Ambient focus: a session started by accident | 1 |
+| `08-ambient-focus/128-the-sound-after-the-app-closes.md` | 08.128 Ambient focus: the sound after the app closes | 1 |
+| `08-ambient-focus/129-a-habit-marked-twice-in-one-day.md` | 08.129 Ambient focus: a habit marked twice in one day | 2 |
+| `08-ambient-focus/130-the-record-over-a-month.md` | 08.130 Ambient focus: the record over a month | 1 |
+| `08-ambient-focus/132-a-session-and-a-habit-s-day.md` | 08.132 Ambient focus: a session's record and a habit's day | 2 |
+| `08-ambient-focus/135-a-session-started-from-a-planned-time.md` | 08.135 Ambient focus: a session started from a planned time | 2 |
+| `08-ambient-focus/136-a-session-that-runs-past-its-length.md` | 08.136 Ambient focus: a session that runs past its length | 2 |
+| `08-ambient-focus/137-the-week-s-total.md` | 08.137 Ambient focus: the week's total | 3 |
+| `08-ambient-focus/138-a-session-paused-and-picked-up.md` | 08.138 Ambient focus: a session paused and picked up | 2 |
+| `08-ambient-focus/139-a-reminder-the-user-sets-for-a-habit.md` | 08.139 Ambient focus: a reminder the user sets for a habit | 4 |
+| `08-ambient-focus/140-how-a-session-s-length-is-written.md` | 08.140 Ambient focus: how a session's length is written | 2 |
+| `08-ambient-focus/143-a-habit-marked-from-the-widget.md` | 08.143 Ambient focus: a habit marked from the widget | 4 |
+| `08-ambient-focus/145-the-record-when-the-device-has-no-room.md` | 08.145 Ambient focus: the record when the device has no room | 2 |
+| `08-ambient-focus/146-the-length-the-next-session-starts-with.md` | 08.146 Ambient focus: the length the next session starts with | 5 |
+| `08-ambient-focus/147-the-record-on-a-wide-screen.md` | 08.147 Ambient focus: the record on a wide screen | 1 |
+| `08-ambient-focus/15-accessibility-deep-pass.md` | 08.15 Ambient focus: accessibility pass | 10 |
+| `08-ambient-focus/155-two-accounts-on-one-device.md` | 08.155 Ambient focus: two accounts on one device | 1 |
+| `08-ambient-focus/156-a-session-while-music-plays-in-another-app.md` | 08.156 Ambient focus: a session while music plays in another app | 2 |
+| `08-ambient-focus/158-signing-out-with-a-session-running.md` | 08.158 Ambient focus: signing out with a session running | 1 |
+| `08-ambient-focus/159-a-break-the-user-ends-early.md` | 08.159 Ambient focus: a break the user ends early | 1 |
+| `08-ambient-focus/161-a-habit-deleted-after-a-month-of-marked-days.md` | 08.161 Ambient focus: a habit deleted after a month of marked days | 3 |
+| `08-ambient-focus/164-a-shared-session-s-record-for-each-person.md` | 08.164 Ambient focus: a shared session's record for each person | 1 |
+| `08-ambient-focus/165-a-reminder-that-arrives-while-the-app-is-closed.md` | 08.165 Ambient focus: a reminder that arrives while the app is closed | 1 |
+| `08-ambient-focus/166-the-week-view-with-two-sessions-on-one-day.md` | 08.166 Ambient focus: the week view with two sessions on one day | 1 |
+| `08-ambient-focus/169-marking-a-habit-from-the-journal.md` | 08.169 Ambient focus: marking a habit from the journal | 3 |
+| `08-ambient-focus/170-the-app-after-the-device-is-reset.md` | 08.170 Ambient focus: the app after the device is reset | 2 |
+| `08-ambient-focus/171-opening-the-app-during-a-session.md` | 08.171 Ambient focus: opening the app during a session | 1 |
+| `08-ambient-focus/173-a-device-with-no-speaker.md` | 08.173 Ambient focus: a device with no speaker | 2 |
+| `08-ambient-focus/174-a-prompt-in-the-journal.md` | 08.174 Ambient focus: a prompt in the journal | 1 |
+| `08-ambient-focus/176-a-session-in-a-room-with-a-loud-fan.md` | 08.176 Ambient focus: a session in a room with a loud fan | 1 |
+| `08-ambient-focus/177-changing-the-length-while-a-session-runs.md` | 08.177 Ambient focus: changing the length while a session runs | 1 |
+| `08-ambient-focus/179-two-people-in-one-room.md` | 08.179 Ambient focus: two people in one room | 2 |
+| `08-ambient-focus/18-planner-handoff.md` | 08.18 Ambient focus: from the plan to the session | 12 |
+| `08-ambient-focus/180-a-session-while-the-phone-charges.md` | 08.180 Ambient focus: a session while the phone charges | 3 |
+| `08-ambient-focus/183-a-device-whose-clock-is-wrong.md` | 08.183 Ambient focus: a device whose clock is wrong | 2 |
+| `08-ambient-focus/184-a-reminder-the-user-turns-off.md` | 08.184 Ambient focus: a reminder the user turns off | 3 |
+| `08-ambient-focus/186-a-session-started-by-mistake.md` | 08.186 Ambient focus: a session started by mistake | 3 |
+| `08-ambient-focus/187-the-app-notifications-turned-off.md` | 08.187 Ambient focus: the app's notifications turned off | 2 |
+| `08-ambient-focus/188-a-session-started-from-a-habit.md` | 08.188 Ambient focus: a session started from a habit | 3 |
+| `08-ambient-focus/189-a-journal-entry-written-the-next-day.md` | 08.189 Ambient focus: a journal entry written the next day | 1 |
+| `08-ambient-focus/190-a-session-where-the-screen-dims.md` | 08.190 Ambient focus: a session where the screen dims | 2 |
+| `08-ambient-focus/192-a-session-while-another-timer-runs.md` | 08.192 Ambient focus: a session while another timer runs | 2 |
+| `08-ambient-focus/193-a-scene-played-outside-a-session.md` | 08.193 Ambient focus: a scene played outside a session | 1 |
+| `08-ambient-focus/194-a-session-the-device-cannot-record.md` | 08.194 Ambient focus: a session the device cannot record | 1 |
+| `08-ambient-focus/197-a-session-the-user-pauses.md` | 08.197 Ambient focus: a session the user pauses | 5 |
+| `08-ambient-focus/198-the-record-after-a-change-of-timezone.md` | 08.198 Ambient focus: the record after a change of timezone | 4 |
+| `08-ambient-focus/21-breathing-exercises.md` | 08.21 Ambient focus: breathing and grounding breaks | 5 |
+| `08-ambient-focus/22-shared-display-privacy.md` | 08.22 Ambient focus: a screen other people can see | 5 |
+| `08-ambient-focus/225-a-scene-the-user-starts-with-a-spoken-command.md` | 08.225 Ambient focus: a scene the user starts with a spoken command | 2 |
+| `08-ambient-focus/227-a-scene-the-user-hears-on-a-watch.md` | 08.227 Ambient focus: a scene the user hears on a watch | 4 |
+| `08-ambient-focus/228-a-scene-that-plays-while-the-phone-charges.md` | 08.228 Ambient focus: a scene that plays while the phone charges | 1 |
+| `08-ambient-focus/229-a-scene-the-user-mutes-for-a-minute.md` | 08.229 Ambient focus: a scene the user mutes for a minute | 3 |
+| `08-ambient-focus/230-a-scene-the-user-plays-through-a-cars-own-speakers.md` | 08.230 Ambient focus: a scene the user plays through a car's own speakers | 3 |
+| `08-ambient-focus/232-a-scene-the-user-starts-from-a-home-screen-shortcut.md` | 08.232 Ambient focus: a scene the user starts from a home screen shortcut | 4 |
+| `08-ambient-focus/233-a-scene-the-user-plays-for-a-short-nap.md` | 08.233 Ambient focus: a scene the user plays for a short nap | 3 |
+| `08-ambient-focus/234-a-scene-whose-sound-the-user-balances-between-two-earphones.md` | 08.234 Ambient focus: a scene whose sound the user balances between two earphones | 1 |
+| `08-ambient-focus/235-a-scene-the-user-leaves-running-overnight.md` | 08.235 Ambient focus: a scene the user leaves running overnight | 1 |
+| `08-ambient-focus/236-a-scene-whose-loop-the-user-makes-longer.md` | 08.236 Ambient focus: a scene whose loop the user makes longer | 1 |
+| `08-ambient-focus/237-a-scene-the-user-builds-from-two-other-scenes.md` | 08.237 Ambient focus: a scene the user builds from two other scenes | 1 |
+| `08-ambient-focus/238-a-scene-whose-layers-the-user-names.md` | 08.238 Ambient focus: a scene whose layers the user names | 1 |
+| `08-ambient-focus/239-a-scene-the-user-plays-twice-in-one-day.md` | 08.239 Ambient focus: a scene the user plays twice in one day | 3 |
+| `08-ambient-focus/240-a-scene-the-user-hears-through-a-hearing-aid.md` | 08.240 Ambient focus: a scene the user hears through a hearing aid | 2 |
+| `08-ambient-focus/241-a-scene-the-user-plays-at-the-phones-own-volume-limit.md` | 08.241 Ambient focus: a scene the user plays at the phone's own volume limit | 1 |
+| `08-ambient-focus/242-a-scene-whose-sound-the-user-records-from-the-room.md` | 08.242 Ambient focus: a scene whose sound the user records from the room | 1 |
+| `08-ambient-focus/243-a-scene-the-user-plays-with-the-phones-own-vibration-off.md` | 08.243 Ambient focus: a scene the user plays with the phone's own vibration off | 4 |
+| `08-ambient-focus/244-a-scene-whose-own-start-the-user-delays.md` | 08.244 Ambient focus: a scene whose own start the user delays | 3 |
+| `08-ambient-focus/247-a-focus-session-on-a-plane-with-no-network.md` | 08.247 Ambient focus: a focus session on a plane with no network | 2 |
+| `08-ambient-focus/249-a-focus-timer-the-user-extends.md` | 08.249 Ambient focus: a focus timer the user extends | 3 |
+| `08-ambient-focus/251-a-session-with-the-sound-off-and-the-timer-on.md` | 08.251 Ambient focus: a session with the sound off and the timer on | 2 |
+| `08-ambient-focus/252-a-session-set-to-start-later-tonight.md` | 08.252 Ambient focus: a session the user sets to start later tonight | 2 |
+| `08-ambient-focus/253-a-scene-heard-through-the-homes-own-speakers.md` | 08.253 Ambient focus: a scene heard through the home's own speakers | 1 |
+| `08-ambient-focus/254-a-session-summary-the-user-shares.md` | 08.254 Ambient focus: a session summary the user shares with someone | 3 |
+| `08-ambient-focus/256-a-session-in-a-shared-office.md` | 08.256 Ambient focus: a session the user runs in a shared office | 3 |
+| `08-ambient-focus/258-a-timer-alarm-the-user-silences-before-it-rings.md` | 08.258 Ambient focus: a timer alarm the user silences before it rings | 2 |
+| `08-ambient-focus/261-a-scene-that-plays-in-a-room-the-user-leaves.md` | 08.261 Ambient focus: a scene that plays in a room the user leaves | 3 |
+| `08-ambient-focus/262-a-timer-the-user-sets-from-a-message.md` | 08.262 Ambient focus: a timer the user sets from a message | 2 |
+| `08-ambient-focus/263-a-session-whose-end-the-user-cannot-hear.md` | 08.263 Ambient focus: a session whose own end the user cannot hear | 2 |
+| `08-ambient-focus/266-the-record-when-the-phone-is-shared-with-a-family-member.md` | 08.266 Ambient focus: the record when the phone is shared with a family member | 1 |
+| `08-ambient-focus/267-a-scene-the-user-hears-while-the-phone-charges-elsewhere.md` | 08.267 Ambient focus: a scene the user hears while the phone charges elsewhere | 3 |
+| `08-ambient-focus/268-a-scene-whose-own-pack-needs-an-update.md` | 08.268 Ambient focus: a scene whose own pack needs an update | 1 |
+| `08-ambient-focus/269-a-session-the-user-ends-with-a-spoken-word.md` | 08.269 Ambient focus: a session the user ends with a spoken word | 2 |
+| `08-ambient-focus/270-a-session-the-user-pauses-with-the-phones-own-button.md` | 08.270 Ambient focus: a session the user pauses with the phone's own button | 2 |
+| `08-ambient-focus/271-a-scene-the-user-hears-with-one-earphone-out.md` | 08.271 Ambient focus: a scene the user hears with one earphone out | 3 |
+| `08-ambient-focus/272-the-apps-own-first-session-after-an-update.md` | 08.272 Ambient focus: the app's own first session after an update | 1 |
+| `08-ambient-focus/274-a-session-the-user-starts-with-the-screen-locked.md` | 08.274 Ambient focus: a session the user starts with the screen locked | 2 |
+| `08-ambient-focus/276-a-note-the-user-writes-during-a-session.md` | 08.276 Ambient focus: a note the user writes during a session | 3 |
+| `08-ambient-focus/277-a-session-while-the-phones-screen-is-being-recorded.md` | 08.277 Ambient focus: a session while the phone's screen is being recorded | 3 |
+| `08-ambient-focus/279-a-session-while-a-video-plays-in-another-app.md` | 08.279 Ambient focus: a session while a video plays in another app | 3 |
+| `08-ambient-focus/280-a-scene-the-user-plays-while-walking.md` | 08.280 Ambient focus: a scene the user plays while walking | 3 |
+| `08-ambient-focus/281-the-apps-own-first-session-on-a-new-phone.md` | 08.281 Ambient focus: the app's own first session on a new phone | 1 |
+| `08-ambient-focus/282-a-session-the-user-starts-from-a-widget-on-the-phones-home-screen.md` | 08.282 Ambient focus: a session the user starts from a widget on the phone's home screen | 3 |
+| `08-ambient-focus/283-a-scene-the-user-plays-on-a-phone-across-the-room.md` | 08.283 Ambient focus: a scene the user plays on a phone across the room | 3 |
+| `08-ambient-focus/284-a-scene-the-user-plays-during-a-power-cut.md` | 08.284 Ambient focus: a scene the user plays during a power cut | 1 |
+| `08-ambient-focus/285-a-scene-the-user-plays-with-the-phones-battery-saver-on.md` | 08.285 Ambient focus: a scene the user plays with the phone's battery saver on | 3 |
+| `08-ambient-focus/286-a-session-the-user-runs-in-a-hotel-room.md` | 08.286 Ambient focus: a session the user runs in a hotel room | 2 |
+| `08-ambient-focus/287-a-scene-the-user-sends-to-a-friend.md` | 08.287 Ambient focus: a scene the user sends to a friend | 1 |
+| `08-ambient-focus/288-a-scene-the-user-plays-with-the-window-open.md` | 08.288 Ambient focus: a scene the user plays with the window open | 3 |
+| `08-ambient-focus/289-a-session-the-user-runs-while-waiting-for-an-appointment.md` | 08.289 Ambient focus: a session the user runs while waiting for an appointment | 3 |
+| `08-ambient-focus/29-interruption-and-resume.md` | 08.29 Ambient focus: interruption and resume | 10 |
+| `08-ambient-focus/290-a-scene-that-ends-with-a-sound-the-user-picks.md` | 08.290 Ambient focus: a scene that ends with a sound the user picks | 2 |
+| `08-ambient-focus/291-a-session-the-user-runs-with-the-phone-in-a-bag.md` | 08.291 Ambient focus: a session the user runs with the phone in a bag | 3 |
+| `08-ambient-focus/292-a-session-the-user-runs-on-a-train.md` | 08.292 Ambient focus: a session the user runs on a train | 4 |
+| `08-ambient-focus/293-a-scene-the-user-plays-while-a-baby-sleeps-nearby.md` | 08.293 Ambient focus: a scene the user plays while a baby sleeps nearby | 4 |
+| `08-ambient-focus/294-a-session-the-user-runs-while-cooking.md` | 08.294 Ambient focus: a session the user runs while cooking | 3 |
+| `08-ambient-focus/295-a-session-the-user-runs-outdoors-in-the-sun.md` | 08.295 Ambient focus: a session the user runs outdoors in the sun | 3 |
+| `08-ambient-focus/296-a-scene-the-user-plays-while-reading-a-book.md` | 08.296 Ambient focus: a scene the user plays while reading a book | 4 |
+| `08-ambient-focus/297-a-session-the-user-runs-in-a-library.md` | 08.297 Ambient focus: a session the user runs in a library | 3 |
+| `08-ambient-focus/298-a-session-the-user-runs-at-a-desk-with-a-second-screen.md` | 08.298 Ambient focus: a session the user runs at a desk with a second screen | 4 |
+| `08-ambient-focus/299-a-scene-whose-own-layers-the-user-puts-in-a-different-order.md` | 08.299 Ambient focus: a scene whose own layers the user puts in a different order | 2 |
+| `08-ambient-focus/30-clock-and-time-of-day.md` | 08.30 Ambient focus: clock and time of day | 10 |
+| `08-ambient-focus/301-earphones-that-run-out-of-battery-mid-session.md` | 08.301 Ambient focus: earphones that run out of battery mid-session | 3 |
+| `08-ambient-focus/303-a-volume-the-phone-buttons-change.md` | 08.303 Ambient focus: a volume the phone buttons change | 3 |
+| `08-ambient-focus/304-the-record-of-sessions-the-user-deleted.md` | 08.304 Ambient focus: the record of sessions the user deleted | 3 |
+| `08-ambient-focus/305-the-phones-own-alarm-at-the-same-minute-as-the-timer.md` | 08.305 Ambient focus: the phone's own alarm at the same minute as the timer | 2 |
+| `08-ambient-focus/307-a-scene-pack-the-user-removes-to-free-space.md` | 08.307 Ambient focus: a scene pack the user removes to free space | 3 |
+| `08-ambient-focus/308-a-session-in-a-parked-car.md` | 08.308 Ambient focus: a session in a parked car | 4 |
+| `08-ambient-focus/309-a-session-started-on-two-phones-at-once.md` | 08.309 Ambient focus: a session started on two phones at once | 3 |
+| `08-ambient-focus/31-handoff-to-planner.md` | 08.31 Ambient focus: handing a session to the planner and journal | 3 |
+| `08-ambient-focus/310-a-session-while-two-apps-play-sound.md` | 08.310 Ambient focus: a session while two apps play sound | 3 |
+| `08-ambient-focus/311-a-session-with-do-not-disturb-on.md` | 08.311 Ambient focus: a session with do not disturb on | 2 |
+| `08-ambient-focus/312-a-session-with-the-phone-in-a-pouch.md` | 08.312 Ambient focus: a session with the phone in a pouch | 3 |
+| `08-ambient-focus/314-a-session-in-an-open-office.md` | 08.314 Ambient focus: a session in an open office | 3 |
+| `08-ambient-focus/317-a-session-with-the-screen-at-its-lowest-brightness.md` | 08.317 Ambient focus: a session with the screen at its lowest brightness | 2 |
+| `08-ambient-focus/322-a-sound-the-user-records-for-the-end-of-a-session.md` | 08.322 Ambient focus: a sound the user records for the end of a session | 3 |
+| `08-ambient-focus/333-a-scene-the-device-cannot-play.md` | 08.333 Ambient focus: a scene the device cannot play | 3 |
+| `08-ambient-focus/34-notifications-and-dnd.md` | 08.34 Ambient focus: notifications and do not disturb | 11 |
+| `08-ambient-focus/340-a-sound-that-plays-once-and-stops.md` | 08.340 Ambient focus: a sound that plays once and stops | 2 |
+| `08-ambient-focus/341-a-scene-that-fades-out-at-its-end.md` | 08.341 Ambient focus: a scene that fades out at its end | 3 |
+| `08-ambient-focus/342-a-sound-the-user-balances-between-their-ears.md` | 08.342 Ambient focus: a sound the user balances between their ears | 1 |
+| `08-ambient-focus/343-a-scene-built-from-a-recording-of-the-users-own-room.md` | 08.343 Ambient focus: a scene built from a recording of the user's own room | 1 |
+| `08-ambient-focus/344-a-session-the-user-leaves-paused-overnight.md` | 08.344 Ambient focus: a session the user leaves paused overnight | 3 |
+| `08-ambient-focus/345-a-session-the-user-runs-with-one-earphone-in.md` | 08.345 Ambient focus: a session the user runs with one earphone in | 1 |
+| `08-ambient-focus/346-a-sound-the-user-mutes-for-a-while.md` | 08.346 Ambient focus: a sound the user mutes for a while | 1 |
+| `08-ambient-focus/347-a-session-the-user-runs-to-fall-asleep.md` | 08.347 Ambient focus: a session the user runs to fall asleep | 2 |
+| `08-ambient-focus/348-a-session-the-user-starts-right-after-another.md` | 08.348 Ambient focus: a session the user starts right after another | 1 |
+| `08-ambient-focus/349-a-session-the-user-runs-on-a-train.md` | 08.349 Ambient focus: a session the user runs on a train | 1 |
+| `08-ambient-focus/350-a-session-the-user-runs-while-walking.md` | 08.350 Ambient focus: a session the user runs while walking | 1 |
+| `08-ambient-focus/351-a-session-two-people-hear-together-on-a-call.md` | 08.351 Ambient focus: a session two people hear together on a call | 1 |
+| `08-ambient-focus/352-a-session-the-user-starts-after-a-countdown.md` | 08.352 Ambient focus: a session the user starts after a countdown | 2 |
+| `08-ambient-focus/353-a-scene-whose-own-layers-the-user-orders.md` | 08.353 Ambient focus: a scene whose own layers the user orders | 1 |
+| `08-ambient-focus/354-a-session-whose-end-notice-is-in-the-users-own-language.md` | 08.354 Ambient focus: a session whose end notice is in the user's own language | 1 |
+| `08-ambient-focus/355-a-session-the-user-runs-in-a-library.md` | 08.355 Ambient focus: a session the user runs in a library | 1 |
+| `08-ambient-focus/356-a-scene-whose-sound-fades-in-at-the-start.md` | 08.356 Ambient focus: a scene whose sound fades in at the start | 1 |
+| `08-ambient-focus/357-a-session-the-user-runs-while-the-phone-charges.md` | 08.357 Ambient focus: a session the user runs while the phone charges | 1 |
+| `08-ambient-focus/358-a-session-the-user-comes-back-to-after-weeks.md` | 08.358 Ambient focus: a session the user comes back to after weeks | 1 |
+| `08-ambient-focus/359-a-sound-the-user-replaces-with-a-newer-file.md` | 08.359 Ambient focus: a sound the user replaces with a newer file | 1 |
+| `08-ambient-focus/36-focus-partner.md` | 08.36 Ambient focus: focusing alongside one other person | 11 |
+| `08-ambient-focus/360-a-session-that-keeps-running-when-the-screen-locks.md` | 08.360 Ambient focus: a session that keeps running when the screen locks | 2 |
+| `08-ambient-focus/361-a-session-the-user-starts-from-a-shortcut.md` | 08.361 Ambient focus: a session the user starts from a shortcut | 2 |
+| `08-ambient-focus/362-two-sessions-on-two-devices-at-once.md` | 08.362 Ambient focus: two sessions on two devices at once | 2 |
+| `08-ambient-focus/363-a-volume-remembered-for-each-pair-of-earphones.md` | 08.363 Ambient focus: a volume remembered for each pair of earphones | 1 |
+| `08-ambient-focus/364-a-session-set-to-start-at-a-time.md` | 08.364 Ambient focus: a session set to start at a time | 2 |
+| `08-ambient-focus/365-a-session-run-while-another-app-plays-audio.md` | 08.365 Ambient focus: a session run while another app plays audio | 1 |
+| `08-ambient-focus/366-a-session-run-with-the-phone-in-a-pocket.md` | 08.366 Ambient focus: a session run with the phone in a pocket | 3 |
+| `08-ambient-focus/367-a-sound-that-thins-out-on-a-low-battery.md` | 08.367 Ambient focus: a sound that thins out on a low battery | 3 |
+| `08-ambient-focus/369-a-session-the-user-asks-about-by-voice.md` | 08.369 Ambient focus: a session the user asks about by voice | 2 |
+| `08-ambient-focus/37-diagnostics-and-crash-reports.md` | 08.37 Ambient focus: diagnostics and crash reports | 3 |
+| `08-ambient-focus/370-a-session-in-a-car-with-the-phone-connected.md` | 08.370 Ambient focus: a session in a car with the phone connected | 3 |
+| `08-ambient-focus/371-a-scene-the-user-sends-to-a-speaker-in-another-room.md` | 08.371 Ambient focus: a scene the user sends to a speaker in another room | 1 |
+| `08-ambient-focus/372-a-session-that-ends-when-a-meeting-starts.md` | 08.372 Ambient focus: a session that ends when a meeting starts | 2 |
+| `08-ambient-focus/373-a-session-run-while-a-baby-sleeps.md` | 08.373 Ambient focus: a session run while a baby sleeps | 3 |
+| `08-ambient-focus/374-a-session-whose-progress-the-user-sees-on-a-watch.md` | 08.374 Ambient focus: a session whose progress the user sees on a watch | 2 |
+| `08-ambient-focus/375-a-session-that-runs-longer-than-the-user-meant.md` | 08.375 Ambient focus: a session that runs longer than the user meant | 2 |
+| `08-ambient-focus/376-a-sound-a-hearing-aid-picks-up.md` | 08.376 Ambient focus: a sound a hearing aid picks up | 1 |
+| `08-ambient-focus/379-a-session-never-silences-the-phones-own-alarms.md` | 08.379 Ambient focus: a session never silences the phone's own alarms | 3 |
+| `08-ambient-focus/38-shell-differences.md` | 08.38 Ambient focus: browser tab, installed app and phone shell | 11 |
+| `08-ambient-focus/380-a-session-beside-a-colleague-talking.md` | 08.380 Ambient focus: a session beside a colleague talking | 3 |
+| `08-ambient-focus/388-the-voice-and-chime-helpers-in-the-audio-engine.md` | 08.388 Ambient focus: the voice and chime helpers in the audio engine | 1 |
+| `08-ambient-focus/389-the-hands-free-card-queue-and-its-session-log.md` | 08.389 Ambient focus: the hands-free card queue and its session log | 2 |
+| `08-ambient-focus/390-a-max-focus-lock-that-ran-out-while-the-app-was-closed.md` | 08.390 Ambient focus: a max focus lock that ran out while the app was closed | 1 |
+| `08-ambient-focus/391-the-site-allowlist-during-a-max-focus-lock.md` | 08.391 Ambient focus: the site allowlist during a max focus lock | 1 |
+| `08-ambient-focus/392-the-early-exit-and-the-extension-of-a-max-focus-lock.md` | 08.392 Ambient focus: the early exit and the extension of a max focus lock | 2 |
+| `08-ambient-focus/393-the-signed-lock-proof-for-the-browser-extension.md` | 08.393 Ambient focus: the signed lock proof for the browser extension | 4 |
+| `08-ambient-focus/394-saved-allowlist-presets-for-max-focus.md` | 08.394 Ambient focus: saved allowlist presets for max focus | 5 |
+| `08-ambient-focus/395-the-pin-gate-on-a-max-focus-exit.md` | 08.395 Ambient focus: the PIN gate on a max focus exit | 3 |
+| `08-ambient-focus/396-the-standard-session-start-finish-and-abandon.md` | 08.396 Ambient focus: the standard session, start, finish and abandon | 2 |
+| `08-ambient-focus/397-the-max-focus-history-list-and-its-friction-log.md` | 08.397 Ambient focus: the Max Focus history list and its friction log | 4 |
+| `08-ambient-focus/398-the-report-card-after-a-lock-the-person-did-not-end.md` | 08.398 Ambient focus: the report card after a lock the person did not end | 4 |
+| `08-ambient-focus/399-the-extension-sync-order-and-the-cached-lock.md` | 08.399 Ambient focus: the extension sync order and the cached lock | 3 |
+| `08-ambient-focus/40-pack-updates-and-pinning.md` | 08.40 Ambient focus: pack updates and version pinning | 6 |
+| `08-ambient-focus/400-the-blocked-attempt-the-extension-reports.md` | 08.400 Ambient focus: the blocked attempt the extension reports | 9 |
+| `08-ambient-focus/401-the-block-page-the-popup-and-the-settings-guard.md` | 08.401 Ambient focus: the block page, the popup and the settings guard | 8 |
+| `08-ambient-focus/402-the-pre-session-checklist-and-what-it-claims-is-granted.md` | 08.402 Ambient focus: the pre-session checklist and what it claims is granted | 8 |
+| `08-ambient-focus/403-the-android-permission-disclosures-and-what-they-leave-out.md` | 08.403 Ambient focus: the Android permission disclosures and what they leave out | 7 |
+| `08-ambient-focus/404-the-distraction-log-and-the-device-owner-panel.md` | 08.404 Ambient focus: the distraction log and the Device Owner panel | 9 |
+| `08-ambient-focus/405-the-android-lock-task-bridge-and-the-dialer-check-nobody-runs.md` | 08.405 Ambient focus: the Android lock task bridge and the dialer check nobody runs | 9 |
+| `08-ambient-focus/406-the-dopamine-detox-wizard-on-the-focus-page.md` | 08.406 Ambient focus: the dopamine detox wizard on the focus page | 2 |
+| `08-ambient-focus/407-the-desktop-session-file-and-the-release-that-trusts-the-webview.md` | 08.407 Ambient focus: the desktop session file and the release that trusts the webview | 6 |
+| `08-ambient-focus/409-the-max-focus-notifier-and-the-toasts-it-repeats-or-drops.md` | 08.409 Ambient focus: the max focus notifier and the toasts it repeats or drops | 3 |
+| `08-ambient-focus/41-scene-accessibility.md` | 08.41 Ambient focus: accessibility of scenes and sound | 2 |
+| `08-ambient-focus/410-the-global-timer-provider-and-the-completion-it-can-send-twice.md` | 08.410 Ambient focus: the global timer provider and the completion it can send twice | 4 |
+| `08-ambient-focus/411-the-focus-page-timer-restore-that-runs-once-leaks-that-reset-and-a-session-the-page-forgets.md` | 08.411 Ambient focus: the focus page timer, a restore that runs once, leaks that reset and a session the page forgets | 6 |
+| `08-ambient-focus/412-the-max-focus-extension-nothing-calls-and-a-lock-that-expires-without-closing.md` | 08.412 Ambient focus: the Max Focus extension nothing calls and a lock that expires without closing | 10 |
+| `08-ambient-focus/413-the-standard-session-friction-gate-a-timer-that-runs-behind-it-and-transitions-that-throw.md` | 08.413 Ambient focus: the standard session friction gate, a timer that runs behind it and transitions that throw | 4 |
+| `08-ambient-focus/415-the-daily-focus-goal.md` | 415. The daily focus goal | 7 |
+| `08-ambient-focus/46-scene-switching.md` | 08.46 Ambient focus: changing scene during a session | 1 |
+| `08-ambient-focus/47-app-sounds-and-silent-mode.md` | 08.47 Ambient focus: the app's own sounds and silent mode | 2 |
+| `08-ambient-focus/49-app-update-mid-session.md` | 08.49 Ambient focus: an app update or restart during a session | 2 |
+| `08-ambient-focus/53-damaged-pack-files.md` | 08.53 Ambient focus: a pack whose files are missing or damaged | 1 |
+| `08-ambient-focus/58-two-devices.md` | 08.58 Ambient focus: a session running on two devices at once | 1 |
+| `08-ambient-focus/59-device-sleep.md` | 08.59 Ambient focus: the device going to sleep during a session | 2 |
+| `08-ambient-focus/62-car-audio.md` | 08.62 Ambient focus: scene audio in a car | 1 |
+| `08-ambient-focus/63-many-layers.md` | 08.63 Ambient focus: a scene with more layers than the device can mix | 1 |
+| `08-ambient-focus/64-low-power-audio.md` | 08.64 Ambient focus: sound on a device in low power mode | 1 |
+| `08-ambient-focus/65-alarm-during-session.md` | 08.65 Ambient focus: a system alarm or timer during a session | 1 |
+| `08-ambient-focus/67-hearing-aid-routing.md` | 08.67 Ambient focus: audio routed to a hearing aid | 1 |
+| `08-ambient-focus/72-privacy-screen.md` | 08.72 Ambient focus: what the app stores, stated in the app | 1 |
+| `08-ambient-focus/80-scene-volume.md` | 08.80 Ambient focus: the volume a scene plays at | 1 |
+| `08-ambient-focus/89-scene-switch-mid-session.md` | 08.89 Ambient focus: changing the scene during a session | 1 |
+| `08-ambient-focus/92-test-the-sound.md` | 08.92 Ambient focus: checking a scene will play | 1 |
+| `08-ambient-focus/94-spoken-end-notice.md` | 08.94 Ambient focus: saying when a session ends | 2 |
+| `08-ambient-focus/95-voice-start.md` | 08.95 Ambient focus: starting a session by voice | 4 |
+| `08-ambient-focus/96-a-note-on-a-session.md` | 08.96 Ambient focus: a note on a session | 7 |
+| `08-ambient-focus/99-taking-the-record-out.md` | 08.99 Ambient focus: taking the record out | 8 |
+| `08-ambient-focus/F20-F22-paired-sessions-and-moving-a-session-decision.md` | F20 and F22: paired sessions and moving a running session. A decision, not a build | 3 |
+| `09-collab-sync-ai/05-rooms-and-live-sessions.md` | 09.05 Live rooms and collaboration reuse | 8 |
+| `09-collab-sync-ai/06-notification-routing.md` | 09.06 Notification routing | 5 |
+| `09-collab-sync-ai/07-ai-context-and-shared-content.md` | 09.07 AI context over shared content | 8 |
+| `09-collab-sync-ai/08-shared-attachments.md` | 09.08 Attachments on shared content | 4 |
+| `09-collab-sync-ai/09-search-shared-content.md` | 09.09 Search across shared content | 3 |
+| `09-collab-sync-ai/10-collaboration-settings.md` | 09.10 Collaboration settings and defaults | 4 |
+| `09-collab-sync-ai/104-peer-review-of-shared-pages.md` | 09.104 Peer review of shared pages | 7 |
+| `09-collab-sync-ai/105-turn-in-shared-pages.md` | 09.105 Turn in shared pages | 7 |
+| `09-collab-sync-ai/106-waiting-room-for-study-rooms.md` | 09.106 Waiting room for study rooms | 2 |
+| `09-collab-sync-ai/108-collaborator-colors-and-names.md` | 09.108 Collaborator colors and names | 7 |
+| `09-collab-sync-ai/11-templates-and-duplication.md` | 09.11 Shared templates and duplication | 2 |
+| `09-collab-sync-ai/118-mixed-direction-shared-editing.md` | 09.118 Mixed direction shared editing | 7 |
+| `09-collab-sync-ai/12-onboarding-a-shared-workspace.md` | 09.12 Onboarding into a shared workspace | 1 |
+| `09-collab-sync-ai/126-room-join-refusal-messages.md` | 09.126 Room join refusal messages | 3 |
+| `09-collab-sync-ai/127-room-chat-text-rules.md` | 09.127 Room chat text rules | 1 |
+| `09-collab-sync-ai/128-channel-invite-tokens.md` | 09.128 Channel invite tokens | 1 |
+| `09-collab-sync-ai/129-channel-update-preview-and-migration.md` | 09.129 Channel update preview and migration | 1 |
+| `09-collab-sync-ai/13-shared-decks-and-assignments.md` | 09.13 Shared decks, group study and assignments | 2 |
+| `09-collab-sync-ai/130-room-participant-fields.md` | 09.130 Room participant fields | 2 |
+| `09-collab-sync-ai/131-channel-payload-validation.md` | 09.131 Channel payload validation | 1 |
+| `09-collab-sync-ai/132-channel-publishing-rules.md` | 09.132 Channel publishing rules | 1 |
+| `09-collab-sync-ai/133-channel-merge-outcomes.md` | 09.133 Channel merge outcomes | 1 |
+| `09-collab-sync-ai/134-join-assertion-contents.md` | 09.134 Join assertion contents | 3 |
+| `09-collab-sync-ai/135-signed-request-contents.md` | 09.135 Signed request contents | 2 |
+| `09-collab-sync-ai/136-room-create-and-info-routes.md` | 09.136 Room create and info routes | 1 |
+| `09-collab-sync-ai/137-raid-create-route.md` | 09.137 Raid create route | 1 |
+| `09-collab-sync-ai/138-library-search-and-items.md` | 09.138 Library search and items | 2 |
+| `09-collab-sync-ai/139-library-publish-rules.md` | 09.139 Library publish rules | 1 |
+| `09-collab-sync-ai/14-collaboration-errors-and-recovery.md` | 09.14 Collaboration errors and recovery | 1 |
+| `09-collab-sync-ai/140-key-registration-route.md` | 09.140 Key registration route | 1 |
+| `09-collab-sync-ai/141-request-authentication-outcomes.md` | 09.141 Request authentication outcomes | 1 |
+| `09-collab-sync-ai/142-raid-join-and-members.md` | 09.142 Raid join and members | 2 |
+| `09-collab-sync-ai/143-raid-combat-rules.md` | 09.143 Raid combat rules | 1 |
+| `09-collab-sync-ai/144-schedule-replay-after-merge.md` | 09.144 Schedule replay after merge | 2 |
+| `09-collab-sync-ai/145-history-rows-in-a-merge.md` | 09.145 History rows in a merge | 2 |
+| `09-collab-sync-ai/146-channel-host-address-rules.md` | 09.146 Channel host address rules | 2 |
+| `09-collab-sync-ai/147-address-range-classification.md` | 09.147 Address range classification | 2 |
+| `09-collab-sync-ai/148-syncing-one-channel.md` | 09.148 Syncing one channel | 2 |
+| `09-collab-sync-ai/149-syncing-all-channels.md` | 09.149 Syncing all channels | 2 |
+| `09-collab-sync-ai/15-workspace-lifecycle.md` | 09.15 Workspace lifecycle | 2 |
+| `09-collab-sync-ai/150-host-side-sync-helper.md` | 09.150 Host side sync helper | 1 |
+| `09-collab-sync-ai/151-in-memory-channel-transport.md` | 09.151 In memory channel transport | 2 |
+| `09-collab-sync-ai/152-stored-channel-subscriptions.md` | 09.152 Stored channel subscriptions | 2 |
+| `09-collab-sync-ai/153-stored-channel-items.md` | 09.153 Stored channel items | 2 |
+| `09-collab-sync-ai/154-server-routes-for-channels.md` | 09.154 Server routes for channels | 1 |
+| `09-collab-sync-ai/155-hosting-routes-for-channels.md` | 09.155 Hosting, proposal and library routes | 1 |
+| `09-collab-sync-ai/156-web-handler-for-channels.md` | 09.156 Web handler for channels | 2 |
+| `09-collab-sync-ai/157-channel-updates-banner.md` | 09.157 Channel updates banner | 1 |
+| `09-collab-sync-ai/158-channel-panel-local-flows.md` | 09.158 Channel panel local flows | 1 |
+| `09-collab-sync-ai/159-channel-panel-hosting-and-collections.md` | 09.159 Channel panel hosting and collections | 1 |
+| `09-collab-sync-ai/16-collaboration-performance-and-scale.md` | 09.16 Performance and scale in shared surfaces | 3 |
+| `09-collab-sync-ai/160-channel-panel-roster-and-forms.md` | 09.160 Channel panel roster and forms | 1 |
+| `09-collab-sync-ai/161-channel-panel-hosting-view.md` | 09.161 Channel panel hosting view | 1 |
+| `09-collab-sync-ai/162-mcp-sync-and-library-tools.md` | 09.162 MCP sync and library tools | 1 |
+| `09-collab-sync-ai/163-mcp-hosting-and-collection-tools.md` | 09.163 MCP hosting and collection tools | 1 |
+| `09-collab-sync-ai/164-channel-deck-import.md` | 09.164 Channel deck import | 3 |
+| `09-collab-sync-ai/165-channel-course-import.md` | 09.165 Channel course import | 3 |
+| `09-collab-sync-ai/166-hosted-channel-store.md` | 09.166 Hosted channel store | 1 |
+| `09-collab-sync-ai/167-channel-proposal-store.md` | 09.167 Channel proposal store | 1 |
+| `09-collab-sync-ai/168-channel-analytics-and-stats.md` | 09.168 Channel analytics and stats | 1 |
+| `09-collab-sync-ai/169-proposal-operations.md` | 09.169 Proposal operations | 1 |
+| `09-collab-sync-ai/17-accessibility-in-shared-surfaces.md` | 09.17 Accessibility in shared surfaces | 1 |
+| `09-collab-sync-ai/170-library-to-channel-mapping.md` | 09.170 Library to channel mapping | 1 |
+| `09-collab-sync-ai/171-channel-collection-model.md` | 09.171 Channel collection model | 1 |
+| `09-collab-sync-ai/172-channel-cli-outputs.md` | 09.172 Channel CLI outputs | 1 |
+| `09-collab-sync-ai/173-channel-collection-store.md` | 09.173 Channel collection store | 1 |
+| `09-collab-sync-ai/174-channel-detail-page.md` | 09.174 Channel detail page | 1 |
+| `09-collab-sync-ai/175-channel-version-history-view.md` | 09.175 Channel version history view | 1 |
+| `09-collab-sync-ai/176-shared-page-and-cli-hosting-lines.md` | 09.176 Shared page and CLI hosting lines | 2 |
+| `09-collab-sync-ai/177-channel-cli-sync-commands.md` | 09.177 Channel CLI sync commands | 1 |
+| `09-collab-sync-ai/178-same-item-across-devices.md` | 09.178 Same item across devices | 2 |
+| `09-collab-sync-ai/179-same-item-across-devices-more.md` | 09.179 Same item across devices, more areas | 2 |
+| `09-collab-sync-ai/18-data-ownership-in-shared-content.md` | 09.18 Who owns what in shared content | 1 |
+| `09-collab-sync-ai/180-network-seam.md` | 09.180 The network seam | 2 |
+| `09-collab-sync-ai/181-error-kinds-and-retry.md` | 09.181 Error kinds and retry | 4 |
+| `09-collab-sync-ai/182-room-client-socket.md` | 09.182 The room client socket | 2 |
+| `09-collab-sync-ai/183-room-page-flow.md` | 09.183 The room page flow | 3 |
+| `09-collab-sync-ai/184-room-routes-on-the-web-side.md` | 09.184 Room routes on the web side | 3 |
+| `09-collab-sync-ai/185-raid-screen-and-launch.md` | 09.185 The raid screen and launch | 2 |
+| `09-collab-sync-ai/19-sharing-outside-the-workspace.md` | 09.19 Sharing outside the workspace | 2 |
+| `10-learning-integration/05-card-formats-and-authoring.md` | 10.5 Card formats and authoring | 10 |
+| `10-learning-integration/08-courses-and-mastery.md` | 10.8 Courses, skill mastery and certificates | 15 |
+| `10-learning-integration/09-curriculum-authoring.md` | 10.9 Curriculum authoring and the LHCF document | 14 |
+| `10-learning-integration/100-a-decks-color.md` | 10.100 A deck's color | 1 |
+| `10-learning-integration/103-crossing-time-zones.md` | 10.103 Crossing time zones | 1 |
+| `10-learning-integration/106-a-cards-content-history.md` | 10.106 A card's content history | 1 |
+| `10-learning-integration/107-building-a-custom-session.md` | 10.107 Building a custom session | 2 |
+| `10-learning-integration/13-anki-import.md` | 10.13 Anki package import | 7 |
+| `10-learning-integration/32-printing-a-deck.md` | 10.32 Printing a deck | 1 |
+| `10-learning-integration/35-pausing-a-deck-until-a-date.md` | 10.35 Pausing a deck until a date | 3 |
+| `10-learning-integration/36-why-this-card-is-due.md` | 10.36 Why this card is due | 3 |
+| `10-learning-integration/40-locale-aware-sorting-and-search.md` | 10.40 Locale-aware sorting and search in the browser | 3 |
+| `10-learning-integration/47-a-personal-note-on-a-card.md` | 10.47 A personal note on a card | 2 |
+| `10-learning-integration/48-vacation-mode-pausing-everything.md` | 10.48 Vacation mode: pausing everything at once | 2 |
+| `10-learning-integration/52-a-decks-change-log.md` | 10.52 A deck's change log | 1 |
+| `10-learning-integration/54-due-cards-on-a-calendar-feed.md` | 10.54 Due cards on a calendar feed | 2 |
+| `10-learning-integration/57-a-review-session-from-a-saved-search.md` | 10.57 A review session from a saved search | 2 |
+| `10-learning-integration/59-editing-a-card-during-a-review-session.md` | 10.59 Editing a card during a review session | 1 |
+| `10-learning-integration/83-a-note-on-a-tag.md` | 10.83 A note on a tag | 2 |
+| `10-learning-integration/86-retiring-a-deck.md` | 10.86 Retiring a deck | 1 |
+| `10-learning-integration/88-merging-two-tags.md` | 10.88 Merging two tags | 1 |
+| `10-learning-integration/89-freezing-all-new-cards.md` | 10.89 Freezing all new cards | 1 |
+| `10-learning-integration/90-new-card-introduction-order.md` | 10.90 New-card introduction order | 1 |
+| `10-learning-integration/91-spacing-new-sibling-introductions.md` | 10.91 Spacing new-sibling introductions | 1 |
+| `10-learning-integration/93-keyboard-control-of-a-review-session.md` | 10.93 Keyboard control of a review session | 1 |
+| `10-learning-integration/95-a-maximum-interval-per-deck.md` | 10.95 A maximum interval per deck | 2 |
+| `10-learning-integration/96-a-daily-review-limit.md` | 10.96 A daily review limit | 1 |
+| `10-learning-integration/97-a-leech-that-recovers.md` | 10.97 A leech that recovers | 2 |
+| `12-history-sync/03-sync-and-conflicts.md` | 12.03 Sync model, devices and conflicts | 10 |
+| `12-history-sync/06-shared-channel-sync.md` | 12.06 Shared channel sync | 9 |
+| `12-history-sync/08-shared-history.md` | 12.08 History on shared content | 3 |
+| `12-history-sync/09-comment-and-membership-history.md` | 12.09 Comment and membership history | 3 |
+| `12-history-sync/10-storage-and-cache-guarantees.md` | 12.10 Storage and cache guarantees | 6 |
+| `12-history-sync/100-agent-tool-history-effects.md` | 12.100 Agent tool history effects | 1 |
+| `12-history-sync/101-history-effects-of-channel-import.md` | 12.101 History effects of channel import | 3 |
+| `12-history-sync/102-proposal-and-hosting-history.md` | 12.102 Proposal and hosting history | 2 |
+| `12-history-sync/103-publishing-from-the-library.md` | 12.103 Publishing from the library | 2 |
+| `12-history-sync/104-channel-version-analytics.md` | 12.104 Channel version analytics | 1 |
+| `12-history-sync/105-channel-cli-history-lines.md` | 12.105 Channel CLI history lines | 1 |
+| `12-history-sync/106-channel-history-screen.md` | 12.106 Channel history screen | 1 |
+| `12-history-sync/107-channel-history-across-surfaces.md` | 12.107 Channel history across surfaces | 2 |
+| `12-history-sync/108-settings-merge.md` | 12.108 Settings merge | 3 |
+| `12-history-sync/109-failed-requests-and-history.md` | 12.109 Failed requests and history | 10 |
+| `12-history-sync/11-comment-and-membership-sync.md` | 12.11 Syncing comments and membership | 5 |
+| `12-history-sync/110-merge-matching-and-insert-rules.md` | 12.110 Merge matching and insert rules | 2 |
+| `12-history-sync/111-undo-depth-constants-record.md` | 12.111 Undo depth: the five HISTORY_LIMIT constants | 8 |
+| `12-history-sync/12-import-and-export-history.md` | 12.12 History of imports and exports | 7 |
+| `12-history-sync/13-study-progress-history.md` | 12.13 History of study progress | 3 |
+| `12-history-sync/14-retention-across-areas.md` | 12.14 Retention in one place | 7 |
+| `12-history-sync/15-searching-history.md` | 12.15 Searching and filtering history | 6 |
+| `12-history-sync/16-workspace-settings-history.md` | 12.16 History of workspace settings | 4 |
+| `12-history-sync/17-recovery-and-integrity.md` | 12.17 Recovery and integrity | 10 |
+| `12-history-sync/83-history-of-streak-merge.md` | 12.83 History of streak merge | 2 |
+| `12-history-sync/84-history-of-skipped-and-remapped-rows.md` | 12.84 History of skipped and remapped rows | 2 |
+| `12-history-sync/85-history-of-channel-updates.md` | 12.85 History of channel updates | 1 |
+| `12-history-sync/86-history-of-identity-and-restore.md` | 12.86 History of identity and restore | 3 |
+| `12-history-sync/87-history-of-weekly-rankings.md` | 12.87 History of weekly rankings | 1 |
+| `12-history-sync/88-history-of-library-downloads.md` | 12.88 History of library downloads | 1 |
+| `12-history-sync/89-history-of-registered-members.md` | 12.89 History of registered members | 2 |
+| `12-history-sync/90-history-of-raid-state.md` | 12.90 History of raid state | 2 |
+| `12-history-sync/91-history-of-domain-state-merges.md` | 12.91 History of domain state merges | 2 |
+| `12-history-sync/92-history-of-channel-transport.md` | 12.92 History of channel transport | 2 |
+| `12-history-sync/93-history-of-bounded-downloads.md` | 12.93 History of bounded downloads | 2 |
+| `12-history-sync/94-history-of-host-side-full-sync.md` | 12.94 History of host side full sync | 1 |
+| `12-history-sync/95-history-of-the-sync-log.md` | 12.95 History of the sync log | 2 |
+| `12-history-sync/96-cli-and-agent-access-to-channels.md` | 12.96 CLI and agent access to channels | 3 |
+| `12-history-sync/97-stored-subscriptions-in-the-browser.md` | 12.97 Stored subscriptions in the browser | 3 |
+| `12-history-sync/98-channel-panel-history-gaps.md` | 12.98 Channel panel history gaps | 1 |
+| `12-history-sync/99-channel-panel-collections-and-notices.md` | 12.99 Channel panel collections and notices | 1 |
+| `12-history-sync/appendix-restore-default.md` | Appendix: the restore default and what it overrides | 3 |
+| `13-settings-i18n/01-settings-rtl-arabic-calendars.md` | 13. Settings, language, RTL, Arabic and calendars | 6 |
+| `13-settings-i18n/02-notifications-reminders-calendar-sync.md` | 13.2 Notifications, reminders, calendar sync and time zones | 2 |
+| `13-settings-i18n/03-notifications-detailed.md` | 13.3 Notifications, reminders and time zones (full template entries) | 13 |
+| `13-settings-i18n/06-notification-channels-detailed.md` | 13.6 Notification channels (detailed entries) | 4 |
+| `13-settings-i18n/10-accessibility-account-detailed.md` | 13.10 Accessibility and account settings (detailed entries) | 2 |
+| `13-settings-i18n/1042-onboarding-skip-link-wording.md` | 13.1042 Onboarding skip link wording (detailed entries) | 4 |
+| `13-settings-i18n/13-passkeys-security-detailed.md` | 13.13 Passkeys and sign-in security (detailed entries) | 1 |
+| `13-settings-i18n/1327-onboarding-tip-wording-style.md` | 13.1327 Onboarding tip wording style (detailed entries) | 3 |
+| `13-settings-i18n/1328-onboarding-tip-replay-option.md` | 13.1328 Onboarding tip replay option (detailed entries) | 3 |
+| `13-settings-i18n/1331-onboarding-tip-motion-style.md` | 13.1331 Onboarding tip motion style (detailed entries) | 3 |
+| `13-settings-i18n/1332-onboarding-tip-audio-option.md` | 13.1332 Onboarding tip audio option (detailed entries) | 3 |
+| `13-settings-i18n/1339-onboarding-tip-reset-wording.md` | 13.1339 Onboarding tip reset wording (detailed entries) | 3 |
+| `13-settings-i18n/1383-swipe-action-onboarding-note.md` | 13.1383 Swipe action onboarding note (detailed entries) | 1 |
+| `13-settings-i18n/15-data-export-backup.md` | 13.15 Data, export and backup settings (detailed entries) | 5 |
+| `13-settings-i18n/16-accessibility-settings.md` | 13.16 Accessibility settings (detailed entries) | 2 |
+| `13-settings-i18n/17-sync-devices-detailed.md` | 13.17 Sync and device settings (detailed entries) | 6 |
+| `13-settings-i18n/18-first-run-onboarding.md` | 13.18 First-run and onboarding settings (detailed entries) | 5 |
+| `13-settings-i18n/19-ai-feature-settings.md` | 13.19 AI feature settings (detailed entries) | 5 |
+| `13-settings-i18n/20-search-input-settings.md` | 13.20 Search and input settings (detailed entries) | 4 |
+| `13-settings-i18n/21-permissions-privacy.md` | 13.21 Permissions and privacy settings (detailed entries) | 4 |
+| `13-settings-i18n/22-themes-appearance.md` | 13.22 Themes and appearance settings (detailed entries) | 2 |
+| `13-settings-i18n/23-about-updates-legal.md` | 13.23 About, updates and legal settings (detailed entries) | 3 |
+| `13-settings-i18n/25-calendar-view-settings.md` | 13.25 Calendar view settings (detailed entries) | 2 |
+| `13-settings-i18n/26-scheduling-settings-depth.md` | 13.26 Review scheduling settings depth (detailed entries) | 2 |
+| `13-settings-i18n/27-gamification-settings.md` | 13.27 Gamification display settings (detailed entries) | 2 |
+| `13-settings-i18n/28-focus-timer-settings.md` | 13.28 Focus timer settings (detailed entries) | 2 |
+| `13-settings-i18n/32-performance-power-settings.md` | 13.32 Performance and power settings (detailed entries) | 2 |
+| `13-settings-i18n/33-editor-card-settings.md` | 13.33 Editor and card settings (detailed entries) | 2 |
+| `13-settings-i18n/34-language-learning-settings.md` | 13.34 Language learning settings (detailed entries) | 2 |
+| `13-settings-i18n/37-review-screen-settings.md` | 13.37 Review screen settings (detailed entries) | 2 |
+| `13-settings-i18n/41-dictionary-lookup-settings.md` | 13.41 Dictionary and lookup settings (detailed entries) | 2 |
+| `13-settings-i18n/42-notes-journal-settings.md` | 13.42 Notes and journal settings (detailed entries) | 2 |
+| `13-settings-i18n/43-media-image-settings.md` | 13.43 Media and image settings (detailed entries) | 2 |
+| `13-settings-i18n/45-statistics-insights-settings.md` | 13.45 Statistics and insights settings (detailed entries) | 2 |
+| `13-settings-i18n/README.md` | 13 Settings and i18n | 1 |
+| `14-forms-sites-automations/04-public-sites-and-wikis.md` | 14.4 Public sites and wikis | 19 |
+| `14-forms-sites-automations/10-embeds-and-cross-origin.md` | 14.10 Embeds and cross-origin publishing | 5 |
+| `14-forms-sites-automations/102-members-subscribing-to-a-forms-notifications.md` | 14.102 Members subscribing to a form's notifications | 1 |
+| `14-forms-sites-automations/11-site-navigation-search-and-redirects.md` | 14.11 Site navigation, search and redirects | 7 |
+| `14-forms-sites-automations/130-the-index-page-of-a-workspaces-public-sites.md` | 14.130 The index page of a workspace's public sites | 2 |
+| `14-forms-sites-automations/134-a-site-exported-as-static-files.md` | 14.134 A site exported as static files | 1 |
+| `14-forms-sites-automations/15-form-prefill-from-links.md` | 14.15 Prefilling a form from a link | 4 |
+| `14-forms-sites-automations/17-site-error-pages-and-maintenance.md` | 14.17 Error pages and maintenance on a published site | 3 |
+| `14-forms-sites-automations/50-opening-a-form-at-a-scheduled-date.md` | 14.50 Opening a form at a scheduled date | 2 |
+| `14-forms-sites-automations/64-a-file-upload-field.md` | 14.64 A file upload field | 2 |
+| `14-forms-sites-automations/65-an-email-address-field.md` | 14.65 An email address field | 1 |
+| `14-forms-sites-automations/66-a-link-field.md` | 14.66 A link field | 1 |
+| `14-forms-sites-automations/68-a-terms-acceptance-field.md` | 14.68 A terms acceptance field | 1 |
+| `14-forms-sites-automations/69-a-money-field.md` | 14.69 A money field | 1 |
+| `14-forms-sites-automations/70-an-other-option-with-free-text.md` | 14.70 An "other" option with free text | 1 |
+| `14-forms-sites-automations/71-shuffling-a-questions-choices.md` | 14.71 Shuffling a question's choices | 1 |
+| `14-forms-sites-automations/72-a-searchable-dropdown-for-long-lists.md` | 14.72 A searchable dropdown for long lists | 1 |
+| `14-forms-sites-automations/79-a-duration-field.md` | 14.79 A duration field | 1 |
+| `14-forms-sites-automations/88-choosing-the-forms-link-slug.md` | 14.88 Choosing the form's link slug | 2 |
+| `14-forms-sites-automations/89-a-forms-own-branding.md` | 14.89 A form's own branding | 2 |
+| `14-forms-sites-automations/91-the-forms-link-preview.md` | 14.91 The form's link preview | 2 |
+| `15-plans-admin-export/06-import-and-migration.md` | 15.6 Import and migration | 8 |
+| `15-plans-admin-export/10-limit-changes-and-grandfathering.md` | 15.10 Limit changes, grandfathering and notices | 5 |
+| `15-plans-admin-export/103-exporting-the-member-list.md` | 15.103 Exporting the member list | 1 |
+| `15-plans-admin-export/109-what-counts-toward-a-quota.md` | 15.109 What counts toward a quota | 2 |
+| `15-plans-admin-export/14-invitations-and-joining.md` | 15.14 Invitations and joining | 5 |
+| `15-plans-admin-export/15-downgrade-over-limit.md` | 15.15 A downgrade that lands over the limit | 4 |
+| `15-plans-admin-export/16-billing-contact-and-tax-details.md` | 15.16 Billing contact and tax details | 7 |
+| `15-plans-admin-export/18-break-glass-access.md` | 15.18 Break-glass access to tenant data | 4 |
+| `15-plans-admin-export/21-workspace-handover.md` | 15.21 Handing a workspace over | 3 |
+| `15-plans-admin-export/22-workspace-restore-points.md` | 15.22 Workspace restore points | 4 |
+| `15-plans-admin-export/24-limit-approaching-warnings.md` | 15.24 Limit-approaching warnings | 3 |
+| `15-plans-admin-export/25-data-residency.md` | 15.25 Data residency | 3 |
+| `15-plans-admin-export/27-data-processing-agreement.md` | 15.27 The data processing agreement record | 3 |
+| `15-plans-admin-export/28-requiring-two-factor-sign-in.md` | 15.28 Requiring two-factor sign-in | 3 |
+| `15-plans-admin-export/29-single-sign-on-for-a-workspace.md` | 15.29 Single sign-on for a workspace | 3 |
+| `15-plans-admin-export/30-ip-allow-list.md` | 15.30 An IP allow-list for a workspace | 4 |
+| `15-plans-admin-export/31-password-policy-per-workspace.md` | 15.31 Password policy per workspace | 3 |
+| `15-plans-admin-export/32-owner-compliance-checklist.md` | 15.32 The owner's compliance checklist | 3 |
+| `15-plans-admin-export/33-offboarding-an-organization.md` | 15.33 Offboarding an organization | 3 |
+| `15-plans-admin-export/34-verifying-a-domain-for-a-workspace.md` | 15.34 Verifying a domain for a workspace | 3 |
+| `15-plans-admin-export/35-importing-members-in-bulk.md` | 15.35 Importing members in bulk | 3 |
+| `15-plans-admin-export/36-approving-a-plan-change.md` | 15.36 Approving a plan change | 3 |
+| `15-plans-admin-export/37-invitation-mail-delivery-status.md` | 15.37 Invitation mail delivery status | 3 |
+| `15-plans-admin-export/38-per-member-usage-breakdown.md` | 15.38 Per-member usage breakdown | 3 |
+| `15-plans-admin-export/39-duplicating-a-workspace.md` | 15.39 Duplicating a workspace | 4 |
+| `15-plans-admin-export/44-backup-schedule-and-restore-drills.md` | 15.44 Backup schedule and restore drills | 3 |
+| `15-plans-admin-export/45-tax-exemption-status.md` | 15.45 Tax exemption status | 2 |
+| `15-plans-admin-export/47-the-sub-processor-list.md` | 15.47 The sub-processor list | 2 |
+| `15-plans-admin-export/48-sign-in-history.md` | 15.48 Sign-in history | 2 |
+| `15-plans-admin-export/49-a-session-timeout-policy.md` | 15.49 A session timeout policy | 2 |
+| `15-plans-admin-export/52-a-workspaces-storage-breakdown.md` | 15.52 A workspace's storage breakdown | 2 |
+| `15-plans-admin-export/53-a-buyers-own-reference-on-invoices.md` | 15.53 A buyer's own reference on invoices | 1 |
+| `15-plans-admin-export/54-downloading-all-invoices-at-once.md` | 15.54 Downloading all invoices at once | 1 |
+| `15-plans-admin-export/56-a-workspaces-icon-and-display-name.md` | 15.56 A workspace's icon and display name | 2 |
+| `15-plans-admin-export/58-an-invoices-due-date-and-overdue-state.md` | 15.58 An invoice's due date and overdue state | 2 |
+| `15-plans-admin-export/59-the-payment-method-on-file.md` | 15.59 The payment method on file | 2 |
+| `15-plans-admin-export/60-exporting-the-charges-ledger.md` | 15.60 Exporting the charges ledger | 2 |
+| `15-plans-admin-export/62-pausing-a-subscription.md` | 15.62 Pausing a subscription | 2 |
+| `15-plans-admin-export/65-requesting-a-quote-before-subscribing.md` | 15.65 Requesting a quote before subscribing | 1 |
+| `15-plans-admin-export/75-sending-invoices-to-an-extra-recipient.md` | 15.75 Sending invoices to an extra recipient | 1 |
+| `15-plans-admin-export/76-a-renewal-reminder-before-the-charge.md` | 15.76 A renewal reminder before the charge | 2 |
+| `15-plans-admin-export/79-a-payment-link-on-an-open-invoice.md` | 15.79 A payment link on an open invoice | 1 |
+| `15-plans-admin-export/80-where-replies-to-billing-mail-go.md` | 15.80 Where replies to billing mail go | 2 |
+| `15-plans-admin-export/94-encrypting-an-export.md` | 15.94 Encrypting an export | 2 |
+| `16-mobile-native-accessibility/100-gcm-attention-model.md` | 16.100 Exemplar model and attention fit | 2 |
+| `16-mobile-native-accessibility/101-category-fuzziness-diagnostics.md` | 16.101 Category fuzziness diagnostics | 3 |
+| `16-mobile-native-accessibility/102-contrasting-cases-engine.md` | 16.102 Contrasting cases engine | 3 |
+| `16-mobile-native-accessibility/103-ontological-shift-engine.md` | 16.103 Ontological shift engine | 2 |
+| `16-mobile-native-accessibility/104-covis-dual-system-model.md` | 16.104 Dual system category model | 2 |
+| `16-mobile-native-accessibility/105-similarity-map-mds.md` | 16.105 Similarity map (multidimensional scaling) | 2 |
+| `16-mobile-native-accessibility/106-language-core-observed.md` | 16.106 Language core: one new word check, grammar cards, number chunks | 2 |
+| `16-mobile-native-accessibility/107-event-bus-and-engines.md` | 16.107 Event bus and engines | 4 |
+| `16-mobile-native-accessibility/108-card-games-matching-and-mapping.md` | 16.108 Card games: matching and category sorting | 5 |
+| `16-mobile-native-accessibility/109-focus-friction-gate.md` | 16.109 Focus friction gate | 3 |
+| `16-mobile-native-accessibility/110-mastery-estimate-and-fresh-start.md` | 16.110 Mastery estimate and fresh start | 4 |
+| `16-mobile-native-accessibility/111-socratic-ladder-observed.md` | 16.111 Socratic ladder observed behavior | 3 |
+| `16-mobile-native-accessibility/112-wontdo-and-tracked-time.md` | 16.112 Won't do and tracked time observed behavior | 5 |
+| `16-mobile-native-accessibility/113-focus-strategies-observed.md` | 16.113 Focus strategies observed behavior | 2 |
+| `16-mobile-native-accessibility/115-shortcut-map-observed.md` | 16.115 Shortcut map observed behavior | 3 |
+| `16-mobile-native-accessibility/116-simple-counters-observed.md` | 16.116 Simple counters observed behavior | 6 |
+| `16-mobile-native-accessibility/67-obstacles-and-assistive-errors.md` | 16.67 Cognitive load and clear flows | 18 |
+| `16-mobile-native-accessibility/68-maintenance-of-accessibility.md` | 16.68 Keeping accessibility from regressing | 20 |
+| `16-mobile-native-accessibility/74-pwa-shell-and-offline-page.md` | 16.74 PWA shell and offline page | 13 |
+| `16-mobile-native-accessibility/75-flashcard-screen-reader-state.md` | 16.75 Flashcard screen reader state | 2 |
+| `16-mobile-native-accessibility/76-shared-ui-components-modal-trap-announcer.md` | 16.76 Shared UI components: modal, focus trap, announcer, banner | 11 |
+| `16-mobile-native-accessibility/77-shared-form-controls-toggle-tabs-slider.md` | 16.77 Shared form controls: toggle, tabs, slider, reduced motion | 14 |
+| `16-mobile-native-accessibility/78-keyboard-group-permission-gate-hidden-text.md` | 16.78 Keyboard group, permission gate, hidden text | 7 |
+| `16-mobile-native-accessibility/79-trash-and-restore-of-deleted-items.md` | 16.79 Trash and restore of deleted items | 4 |
+| `16-mobile-native-accessibility/82-page-titles-and-focus-notifications.md` | 16.82 Page titles and focus notifications | 5 |
+| `16-mobile-native-accessibility/83-max-focus-android-tiers-and-disclosures.md` | 16.83 Max Focus Android tiers and disclosures | 11 |
+| `16-mobile-native-accessibility/84-palette-recents.md` | 16.84 Command palette recents | 4 |
+| `16-mobile-native-accessibility/85-project-bookmarks.md` | 16.85 Project bookmarks | 4 |
+| `16-mobile-native-accessibility/92-dynamic-assessment-studio.md` | 16.92 Dynamic assessment studio | 5 |
+| `16-mobile-native-accessibility/93-productive-failure-studio.md` | 16.93 Productive failure studio | 2 |
+| `16-mobile-native-accessibility/94-schema-distillation-studio.md` | 16.94 Schema distillation studio | 4 |
+| `16-mobile-native-accessibility/96-circadian-alertness-studio.md` | 16.96 Circadian alertness studio | 5 |
+| `16-mobile-native-accessibility/97-adaptive-exam-engine.md` | 16.97 Adaptive exam engine and studio | 5 |
+| `16-mobile-native-accessibility/98-desirable-difficulty-ladder.md` | 16.98 Desirable difficulty ladder | 5 |
+| `16-mobile-native-accessibility/99-knowledge-space-assessment.md` | 16.99 Knowledge space assessment | 4 |
+| `17-capture/66-capture-import-and-merge.md` | 17.66 Capture import and merge | 5 |
+| `17-capture/67-quick-capture-inbox-baseline.md` | 17.67 Quick capture inbox baseline | 11 |
+| `17-capture/68-capture-error-classification-and-retry.md` | 17.68 Capture error classification and retry | 5 |
+| `17-capture/69-import-size-limits-and-refusals.md` | 17.69 Import size limits and refusals | 6 |
+| `17-capture/70-import-result-undo-and-preview.md` | 17.70 Import result, undo and preview | 5 |
+| `17-capture/72-imported-note-types-and-templates.md` | 17.72 Imported note types and templates | 5 |
+| `17-capture/73-extension-blocked-page.md` | 17.73 Extension blocked page and friction record | 4 |
+| `17-capture/74-extension-lock-sync.md` | 17.74 Extension lock sync | 6 |
+| `17-capture/75-quotes-daily-and-milestone.md` | 17.75 Quotes: daily and milestone | 7 |
+| `17-capture/76-markdown-paste-parser.md` | 17.76 Markdown paste parser observed behavior | 4 |
+| `18-reading-annotation-ink/39-lookup-translation-and-vocabulary.md` | 18.39 Lookup, translation and vocabulary | 16 |
+| `18-reading-annotation-ink/42-page-flow-and-reading-layout.md` | 18.42 Page flow and reading layout | 20 |
+| `18-reading-annotation-ink/68-highlight-resurfacing-and-suggestions.md` | 18.68 Highlight resurfacing and suggestions | 4 |
+| `18-reading-annotation-ink/69-language-aware-speech-and-spoken-answers.md` | 18.69 Language aware speech and spoken answers | 3 |
+| `18-reading-annotation-ink/73-peer-instruction-studio.md` | 18.73 Peer instruction studio | 4 |
+| `18-reading-annotation-ink/74-youtube-and-entity-ingest.md` | 18.74 YouTube and entity ingest | 5 |
+| `18-reading-annotation-ink/75-reading-chunks-and-highlight-queue.md` | 18.75 Reading chunks and the highlight queue | 5 |
+| `18-reading-annotation-ink/76-ambient-exposure-ledger.md` | 18.76 Ambient exposure ledger | 5 |
+| `18-reading-annotation-ink/77-highlight-extraction-observed.md` | 18.77 Highlight extraction, resurfacing and fragments observed | 6 |
+| `19-study-planning/02-scheduling-workload-matrix.md` | 19. Study planning: scheduling, auto-rescheduling, workload and matrix | 18 |
+| `19-study-planning/19-accessibility-in-planning-surfaces.md` | 19.19 Accessibility in the planning and review surfaces | 4 |
+| `19-study-planning/20-importing-from-another-app.md` | 19.20 Bringing a deck in from another app | 7 |
+| `19-study-planning/21-when-you-study-best.md` | 19.21 When the app thinks you study best, and why it will not act on a guess | 4 |
+| `19-study-planning/22-what-a-focus-session-can-enforce.md` | 19.22 What a focus session can and cannot enforce | 3 |
+| `19-study-planning/23-the-today-list.md` | 19.23 The today list, and why it stays short | 3 |
+| `19-study-planning/24-a-plan-backwards-from-an-exam.md` | 19.24 A plan built backwards from an exam date | 2 |
+| `19-study-planning/28-habit-plan-templates.md` | 19.28 If-then plan templates | 1 |
+| `19-study-planning/29-learner-profile-traits.md` | 19.29 Learner profile traits | 1 |
+| `19-study-planning/30-calibration-and-forecast.md` | 19.30 Calibration and forecast views | 2 |
+| `19-study-planning/31-fresh-start-moments.md` | 19.31 Fresh start moments | 2 |
+| `19-study-planning/32-habit-loops-and-stages.md` | 19.32 Habit loops, stacking and stages | 3 |
+| `19-study-planning/33-boards-and-the-eisenhower-view.md` | 19.33 Boards and the Eisenhower view | 2 |
+| `19-study-planning/34-study-blueprint-format.md` | 19.34 Study blueprint format and limits | 3 |
+| `19-study-planning/35-study-blueprint-runtime.md` | 19.35 Study blueprint session runtime | 1 |
+| `19-study-planning/36-study-blueprint-storage-and-history.md` | 19.36 Study blueprint storage, library and history | 3 |
+| `19-study-planning/37-blueprint-directory-loading.md` | 19.37 Blueprint directory loading | 2 |
+| `19-study-planning/38-blueprint-plugin-bridge-and-library.md` | 19.38 Blueprint plugin bridge and library rules | 2 |
+| `19-study-planning/39-focus-modes.md` | 19.39 Focus modes: pomodoro, flowtime, countdown | 2 |
+| `19-study-planning/41-explanation-review-scheduling.md` | 19.41 Explanation review scheduling and daily load | 1 |
+| `19-study-planning/42-explanation-progress-report.md` | 19.42 Explanation practice progress report | 1 |
+| `19-study-planning/43-explanation-prompt-ladder.md` | 19.43 Explanation prompt ladder and starting level | 1 |
+| `19-study-planning/44-explanation-state-queue.md` | 19.44 Explanation adaptive state and session queue | 1 |
+| `19-study-planning/45-course-path-day-plan.md` | 19.45 Course path day plan | 1 |
+| `19-study-planning/46-successive-relearning-core.md` | 19.46 Successive relearning core | 1 |
+| `19-study-planning/47-successive-relearning-audit.md` | 19.47 Successive relearning audit and cards | 1 |
+| `19-study-planning/48-task-projects.md` | 19.48 Task projects | 2 |
+| `19-study-planning/49-task-tags.md` | 19.49 Task tags and filters | 2 |
+| `19-study-planning/50-task-archive-tiers.md` | 19.50 Task archive tiers | 2 |
+| `19-study-planning/51-study-session-studio-ui-check.md` | 19.51 Study session studio UI check | 1 |
+| `19-study-planning/52-retention-planner-ui-check.md` | 19.52 Retention planner UI check | 1 |
+| `19-study-planning/53-task-markdown-paste-and-shortcuts.md` | 19.53 Task markdown paste and shortcuts | 3 |
+| `19-study-planning/54-deliberate-practice-engine.md` | 19.54 Deliberate practice engine | 2 |
+| `19-study-planning/55-skills-engine.md` | 19.55 Skills engine | 2 |
+| `19-study-planning/56-readiness-ui-check.md` | 19.56 Readiness UI check | 1 |
+| `19-study-planning/57-skills-catalog-first-four.md` | 19.57 Skills catalog: first four definitions | 2 |
+| `19-study-planning/58-skills-catalog-rest.md` | 19.58 Skills catalog: the remaining definitions | 2 |
+| `19-study-planning/59-deliberate-suites-content.md` | 19.59 Deliberate practice suites content | 2 |
+| `19-study-planning/60-deliberate-clinical-suite.md` | 19.60 Deliberate practice clinical suite | 2 |
+| `19-study-planning/61-difficulty-audit-technique-mix.md` | 19.61 Difficulty audit technique mix | 1 |
+| `19-study-planning/62-difficulty-audit-risk-spacing-interleaving.md` | 19.62 Difficulty audit risk, spacing and interleaving | 1 |
+| `19-study-planning/63-difficulty-audit-plan-and-report.md` | 19.63 Difficulty audit plan and report | 1 |
+| `19-study-planning/64-pretesting-question-engine.md` | 19.64 Pretesting question engine | 1 |
+| `20-courses-lms/08-assignments-and-submissions.md` | 20.8 Assignments, submissions and late policy | 10 |
+| `20-courses-lms/14-mark-schemes-and-moderation.md` | 20.14 Mark schemes, scales and moderating marks | 11 |
+| `20-courses-lms/17-course-lifecycle-retire-copy-reuse.md` | 20.17 A course that ends: retiring, copying and reusing | 6 |
+| `20-courses-lms/18-course-language-and-app-language.md` | 20.18 The language of a course and the language of the app | 6 |
+| `20-courses-lms/19-course-announcements.md` | 20.19 A message to a whole course | 5 |
+| `20-courses-lms/20-what-a-learner-keeps.md` | 20.20 What a learner keeps after a course | 9 |
+| `20-courses-lms/21-courses-that-depend-on-each-other.md` | 20.21 Courses that depend on each other | 10 |
+| `20-courses-lms/23-course-exam-attempts.md` | 20.23 Course exam attempts | 8 |
+| `20-courses-lms/27-the-learners-frontier.md` | 20.27 The learner's frontier in a course | 2 |
+| `20-courses-lms/28-linting-a-course-path.md` | 20.28 Linting a course path | 1 |
+| `20-courses-lms/30-dangling-skill-references.md` | 20.30 Dangling skill references | 4 |
+| `20-courses-lms/31-duplicate-exercises.md` | 20.31 Duplicate exercises in a course | 3 |
+| `20-courses-lms/32-three-way-course-merge.md` | 20.32 Three-way course merge | 2 |
+| `20-courses-lms/34-safe-course-refactors.md` | 20.34 Safe course refactors | 1 |
+| `20-courses-lms/35-objective-alignment-and-bloom.md` | 20.35 Objective alignment and Bloom levels | 4 |
+| `20-courses-lms/36-course-import-repair-and-slugs.md` | 20.36 Course import repair, slugs and Markdown | 4 |
+| `20-courses-lms/37-review-report-and-exercise-lint.md` | 20.37 Course review report and exercise lint | 2 |
+| `20-courses-lms/38-course-identity-keys-and-text-terms.md` | 20.38 Course identity keys and text terms | 2 |
+| `20-courses-lms/39-course-index-paths.md` | 20.39 Course index and path notation | 1 |
+| `20-courses-lms/40-explanation-calibration.md` | 20.40 Explanation calibration | 1 |
+| `20-courses-lms/41-fact-bank-lint.md` | 20.41 Fact bank lint for explanation practice | 1 |
+| `20-courses-lms/42-explanation-rubric-grading.md` | 20.42 Explanation rubric grading | 1 |
+| `20-courses-lms/43-explanation-fact-extraction.md` | 20.43 Extracting explanation facts from text | 1 |
+| `20-courses-lms/44-curriculum-api-test-contract.md` | 20.44 Curriculum API test contract | 1 |
+| `20-courses-lms/45-courses-page-ui-check.md` | 20.45 Courses page UI check | 1 |
+| `20-courses-lms/46-surmise-relations-and-states.md` | 20.46 Surmise relations and states | 2 |
+| `20-courses-lms/47-reciprocal-teaching-engine.md` | 20.47 Reciprocal teaching engine | 2 |
+| `20-courses-lms/48-reciprocal-peer-and-deck.md` | 20.48 Reciprocal peer turn and deck | 2 |
+| `20-courses-lms/49-curriculum-page-logic.md` | 20.49 Curriculum page logic | 1 |
+| `20-courses-lms/50-curriculum-page-builder-ui.md` | 20.50 Curriculum page: builder, generator and track list | 1 |
+| `20-courses-lms/51-curriculum-page-skills-exam-ui.md` | 20.51 Curriculum page: lessons, radar, skill tree and exam start | 1 |
+| `20-courses-lms/52-curriculum-page-exam-runner-ui.md` | 20.52 Curriculum page: exam plan and mock runner | 1 |
+| `20-courses-lms/53-reciprocal-content-corpora.md` | 20.53 Reciprocal teaching content corpora | 1 |
+| `21-social-groups-tutoring/02-leagues-divisions-and-duels.md` | 21.2 Leagues, divisions, rounds and duels | 11 |
+| `21-social-groups-tutoring/03-rooms-library-peer-instruction.md` | 21.3 Study rooms, the community library and peer instruction | 5 |
+| `21-social-groups-tutoring/21-reporting-a-group.md` | 21.21 Reporting a group or a room itself | 4 |
+| `21-social-groups-tutoring/23-speaking-and-listening.md` | 21.23 Speaking and listening without a paid speech service | 5 |
+| `21-social-groups-tutoring/26-share-channels.md` | 21.26 Share channels for decks and courses | 1 |
+| `21-social-groups-tutoring/27-league-members-and-duels.md` | 21.27 League members and duels | 2 |
+| `21-social-groups-tutoring/28-study-guilds.md` | 21.28 Study guilds | 1 |
+| `21-social-groups-tutoring/29-duel-scores-and-the-season-pass.md` | 21.29 Duel scores and the season pass | 1 |
+| `21-social-groups-tutoring/30-the-league-flush-engine.md` | 21.30 The league flush engine | 2 |
+| `21-social-groups-tutoring/31-the-remote-roster.md` | 21.31 The remote league roster | 1 |
+| `21-social-groups-tutoring/32-league-achievements.md` | 21.32 League achievements | 2 |
+| `21-social-groups-tutoring/33-the-arena-nemesis-cards.md` | 21.33 Nemesis cards in the arena | 1 |
+| `21-social-groups-tutoring/34-the-arena-practice-rank.md` | 21.34 The arena practice rank | 1 |
+| `21-social-groups-tutoring/35-boss-battle-turns.md` | 21.35 Solo boss battle turns | 1 |
+| `21-social-groups-tutoring/36-league-command-arguments.md` | 21.36 League command arguments | 1 |
+| `21-social-groups-tutoring/37-collaborative-discourse-studio.md` | 21.37 Collaborative discourse studio with a simulated peer | 1 |
+| `21-social-groups-tutoring/38-elo-ratings-as-pairing-aids.md` | 21.38 Elo ratings as pairing and difficulty aids | 4 |
+| `21-social-groups-tutoring/39-channel-import-mapping.md` | 21.39 Shared channel import mapping | 1 |
+| `21-social-groups-tutoring/40-channel-manifest-analytics.md` | 21.40 Channel manifest analytics | 1 |
+| `21-social-groups-tutoring/41-channel-proposals.md` | 21.41 Channel proposals | 1 |
+| `21-social-groups-tutoring/42-channel-collections.md` | 21.42 Channel collections | 1 |
+| `21-social-groups-tutoring/43-remote-league-membership-actions.md` | 21.43 Remote league membership actions | 1 |
+| `21-social-groups-tutoring/44-study-room-join-identity.md` | 21.44 Study room join identity | 2 |
+| `21-social-groups-tutoring/45-collaborative-scenario-corpus.md` | 21.45 Collaborative scenario corpus | 1 |
+| `21-social-groups-tutoring/46-share-channels-panel-logic.md` | 21.46 Share channels panel logic | 1 |
+| `21-social-groups-tutoring/47-league-repo-create-award-sync.md` | 21.47 League repo: create, join, award and sync | 1 |
+| `21-social-groups-tutoring/48-league-repo-round-close.md` | 21.48 League repo: round close | 1 |
+| `21-social-groups-tutoring/49-league-repo-duels.md` | 21.49 League repo: duels | 1 |
+| `21-social-groups-tutoring/50-league-repo-duel-effects.md` | 21.50 League repo: duel effects, tournaments and stats | 1 |
+| `21-social-groups-tutoring/51-league-repo-stats-calendar.md` | 21.51 League repo: duel stats and round calendar | 1 |
+| `21-social-groups-tutoring/52-league-repo-tournaments-deck-duels.md` | 21.52 League repo: preview, tournaments and deck duels | 1 |
+| `21-social-groups-tutoring/53-league-repo-sweep-profile.md` | 21.53 League repo: deck duels, sweep and profile | 1 |
+| `21-social-groups-tutoring/54-league-repo-export-import.md` | 21.54 League repo: export and import | 1 |
+| `21-social-groups-tutoring/55-league-repo-import-head-to-head.md` | 21.55 League repo: import rest and head to head | 1 |
+| `21-social-groups-tutoring/56-league-repo-achievements-division.md` | 21.56 League repo: achievements and division detail | 1 |
+| `21-social-groups-tutoring/57-league-repo-division-digest.md` | 21.57 League repo: division detail and digest | 1 |
+| `21-social-groups-tutoring/58-share-channels-panel-collections.md` | 21.58 Share channels panel: collections, analytics, invites and decisions | 1 |
+| `21-social-groups-tutoring/59-share-channels-panel-tabs.md` | 21.59 Share channels panel: items, tabs, hosting and analytics | 1 |
+| `21-social-groups-tutoring/60-share-channels-panel-proposals.md` | 21.60 Share channels panel: proposals and collections | 1 |
+| `21-social-groups-tutoring/61-collaborative-scenarios-content.md` | 21.61 Collaborative scenarios content | 1 |
+| `21-social-groups-tutoring/62-peer-instruction-suites-and-metrics.md` | 21.62 Peer instruction suites and metrics | 2 |
+| `22-observability-testing-release/01-observability-and-diagnostics.md` | 22.1 Observability, crash reporting and diagnostics | 14 |
+| `22-observability-testing-release/02-performance-and-testing.md` | 22.2 Performance measurement and the test strategy | 7 |
+| `22-observability-testing-release/03-ci-release-and-flags.md` | 22.3 CI, release channels, updates and feature flags | 11 |
+| `22-observability-testing-release/17-deletion-requests-and-runs.md` | 22.17 Deletion requests and the deletion run | 22 |
+| `22-observability-testing-release/18-schema-migrations.md` | 22.18 Schema migrations and the database a person already has | 10 |
+| `22-observability-testing-release/19-local-database-size.md` | 22.19 The local database: size, growth and what fills a phone | 7 |
+| `22-observability-testing-release/20-the-worker.md` | 22.20 The worker: what it accepts, what it refuses and what it writes down | 6 |
+| `22-observability-testing-release/21-observability-contract.md` | 22.21 The observability contract every feature keeps | 11 |
+| `22-observability-testing-release/22-keeping-the-spec-honest.md` | 22.22 Keeping this specification honest | 3 |
+| `22-observability-testing-release/23-a-crash-report-from-the-app.md` | 22.23 A crash report from the app itself | 3 |
+| `22-observability-testing-release/24-the-update-contract.md` | 22.24 The update contract | 3 |
+| `22-observability-testing-release/25-health-checks.md` | 22.25 Health checks | 3 |
+| `22-observability-testing-release/27-share-channel-bounds-in-tests.md` | 22.27 Tests for share channel bounds | 2 |
+| `22-observability-testing-release/29-deck-doctor-rules.md` | 22.29 Deck doctor rules and score | 2 |
+| `22-observability-testing-release/31-safe-exports.md` | 22.31 Safe exports and spreadsheet formulas | 2 |
+| `22-observability-testing-release/32-end-to-end-test-harness-and-hardening-checks.md` | 22.32 End to end test harness and hardening checks | 1 |
+| `22-observability-testing-release/33-e2e-helpers-route-calls-and-cli.md` | 22.33 End to end helpers: route calls and CLI runs | 1 |
+| `22-observability-testing-release/34-e2e-mcp-test-client-and-row-types.md` | 22.34 End to end MCP test client and row types | 1 |
+| `22-observability-testing-release/36-league-room-contract-tests.md` | 22.36 League room contract tests | 2 |
+| `22-observability-testing-release/37-league-invite-and-moderation-tests.md` | 22.37 League invite and moderation tests | 1 |
+| `22-observability-testing-release/38-league-rate-limit-tests.md` | 22.38 League rate limit tests | 2 |
+| `22-observability-testing-release/39-raid-hardening-tests.md` | 22.39 Raid room hardening tests | 3 |
+| `22-observability-testing-release/40-signed-publish-and-library-tests.md` | 22.40 Signed publish and library tests | 1 |
+| `22-observability-testing-release/41-worker-hardening-tests.md` | 22.41 Worker hardening tests | 2 |
+| `22-observability-testing-release/42-client-telemetry-and-boundary-tests.md` | 22.42 Client telemetry and boundary tests | 2 |
+| `22-observability-testing-release/43-remote-leagues-panel-tests.md` | 22.43 Remote leagues panel tests | 1 |
+| `22-observability-testing-release/44-pinned-fetch-node-tests.md` | 22.44 Pinned fetch node tests | 2 |
+| `22-observability-testing-release/45-pinned-fetch-e2e-tests.md` | 22.45 Pinned fetch end to end tests | 1 |
+| `22-observability-testing-release/46-leagues-remote-panel-ui-check.md` | 22.46 Remote leagues panel UI check | 1 |
+| `22-observability-testing-release/47-apk-delta-script-tests.md` | 22.47 APK delta script | 1 |
+| `22-observability-testing-release/48-package-scripts-drift-check.md` | 22.48 Package scripts drift check | 1 |
+| `22-observability-testing-release/49-android-build-script-tests.md` | 22.49 Android build and release script | 1 |
+| `22-observability-testing-release/50-native-check-workflow-tests.md` | 22.50 Native check workflow | 6 |
+| `22-observability-testing-release/51-promote-workflow-tests.md` | 22.51 Promote channel workflow | 1 |
+| `22-observability-testing-release/52-native-workflow-build-tests.md` | 22.52 Native apps workflow: triggers, web export and versions | 1 |
+| `22-observability-testing-release/53-native-workflow-android-tests.md` | 22.53 Native apps workflow: Windows and Android jobs | 1 |
+| `22-observability-testing-release/54-tauri-web-script-tests.md` | 22.54 Tauri web build script | 1 |
+| `22-observability-testing-release/55-serve-static-script-tests.md` | 22.55 Static export server script | 1 |
+| `22-observability-testing-release/56-update-manifest-script.md` | 22.56 Update manifest script | 1 |
+| `22-observability-testing-release/57-new-feature-script.md` | 22.57 New feature scaffold script | 1 |
+| `22-observability-testing-release/58-ux-shots-and-vendor-scripts.md` | 22.58 UX shots and vendor sqlite scripts | 2 |
+| `22-observability-testing-release/59-ci-workflow-steps.md` | 22.59 CI workflow steps and curriculum docs script | 4 |
+| `22-observability-testing-release/60-nightly-workflow-meta.md` | 22.60 Nightly workflow header and meta job | 1 |
+| `22-observability-testing-release/61-nightly-workflow-build-jobs.md` | 22.61 Nightly workflow build jobs | 1 |
+| `22-observability-testing-release/62-nightly-workflow-publish-steps.md` | 22.62 Nightly workflow publish steps | 1 |
+| `22-observability-testing-release/63-nightly-workflow-release-steps.md` | 22.63 Nightly workflow release and probe steps | 1 |
+| `24-arabic-regional-exams/00-index.md` | 24. Arabic-first and regional exam systems | 4 |
+| `24-arabic-regional-exams/01-exam-system-profiles.md` | 24.1 Exam system profiles (detailed entries) | 17 |
+| `24-arabic-regional-exams/03-simulation-lifecycle.md` | 24.2 Exam simulation lifecycle and states (detailed entries) | 7 |
+| `24-arabic-regional-exams/04-grading-arabic-answers.md` | 24.4 Grading, scoring and Arabic answer rules (detailed entries) | 16 |
+| `24-arabic-regional-exams/06-regional-calendars.md` | 24.6 Regional calendars and exam dates (detailed entries) | 1 |
+| `24-arabic-regional-exams/07-offline-exam-packs.md` | 24.7 Offline exam packs and integrity (detailed entries) | 3 |
+| `24-arabic-regional-exams/08-exam-accessibility.md` | 24.8 Exam accessibility in detail (detailed entries) | 4 |
+| `24-arabic-regional-exams/10-exam-prep-integration.md` | 24.10 Exam prep planner integration (detailed entries) | 1 |
+| `24-arabic-regional-exams/11-exam-statistics.md` | 24.11 Exam statistics depth (detailed entries) | 3 |
+| `24-arabic-regional-exams/15-oral-practical-exams.md` | 24.15 Oral and practical exams (detailed entries) | 3 |
+| `24-arabic-regional-exams/16-exam-question-import.md` | 24.16 Exam question import (detailed entries) | 5 |
+| `24-arabic-regional-exams/17-exam-exchange.md` | 24.17 Exam exchange between learners (detailed entries) | 2 |
+| `24-arabic-regional-exams/28-question-types-depth.md` | 24.28 Question types depth (detailed entries) | 1 |
+| `25-platform-specific/01-android.md` | 25. Platform-specific: Android | 19 |
+| `25-platform-specific/02-ios.md` | 25. Platform-specific: iOS and iPadOS | 13 |
+| `25-platform-specific/05-web-pwa.md` | 25. Platform-specific: Web and PWA | 9 |
+| `25-platform-specific/06-extension-cli-mcp.md` | 25. Platform-specific: browser extension, CLI and MCP | 9 |
+| `25-platform-specific/07-native-updater.md` | 25. Platform-specific: native OTA updater | 4 |
+| `25-platform-specific/08-webview-shell.md` | 25. Platform-specific: webview shell, IPC and capability discipline | 6 |
+| `25-platform-specific/10-platform-error-states.md` | 25. Platform-specific: error states per platform | 7 |
+| `25-platform-specific/100-permission-adapter.md` | 25. Platform: permission adapter module as implemented | 4 |
+| `25-platform-specific/101-tauri-target-build-aliases.md` | Tauri-target build aliases and browser shims | 5 |
+| `25-platform-specific/102-max-focus-windows-contracts.md` | Max Focus Windows enforcement contracts | 5 |
+| `25-platform-specific/103-loopback-and-update-contracts.md` | Loopback hardening and delta-OTA update contracts | 4 |
+| `25-platform-specific/104-idle-keyboard-download-contracts.md` | Idle reporting, keyboard suppression, and update download contracts | 7 |
+| `25-platform-specific/105-hub-transport-update-flavor.md` | Hub transport, worker protocol, and update flavor contracts | 6 |
+| `25-platform-specific/106-net-bridge-registry-plugins.md` | Network bridge, handler registry, and plugin bootstrap contracts | 5 |
+| `25-platform-specific/108-ondevice-speech-embeddings-calendar.md` | On-device speech, embeddings, and calendar feed contracts | 7 |
+| `25-platform-specific/109-audio-telemetry-import-limits.md` | Audio graph, cue sequencing, crash telemetry, and import limits | 5 |
+| `25-platform-specific/11-storage-locations.md` | 25. Platform-specific: storage locations | 1 |
+| `25-platform-specific/110-speech-lang-search-kinds-stores.md` | Speech language, search kinds, and device-local stores | 7 |
+| `25-platform-specific/111-import-bookmarks-shortcuts-views-weekly.md` | Import summary, project bookmarks, shortcut overrides, task views and weekly review | 6 |
+| `25-platform-specific/112-board-views-query-params-remote-web.md` | Board views, query keys, strict query params and remote league web helpers | 6 |
+| `25-platform-specific/113-curriculum-ai-envelope-three.md` | Curriculum clients, AI registration, the route envelope and the 3D world layer | 5 |
+| `25-platform-specific/114-motion-gsap-reveal-countup.md` | Motion system: lazy GSAP, clay springs and the reduced-motion gates | 8 |
+| `25-platform-specific/115-app-hooks-timer-errors-windowing.md` | App-wide hooks: global timer, focus notifier, API errors, id params and windowing | 5 |
+| `25-platform-specific/116-tracked-title-shims-hub-worker.md` | Tracked titles, Tauri shims, the hub protocol and the worker DB recipe | 6 |
+| `25-platform-specific/117-worker-body-identity-validation.md` | Worker edge: body caps, identity derivation, signed requests and input bounds | 5 |
+| `25-platform-specific/118-worker-durable-objects-routing.md` | Worker Durable Objects: league room, study room, boss raid, telemetry and routing | 5 |
+| `25-platform-specific/119-extension-capture-friction-lock-sync.md` | Browser extension: capture, friction, state, lock sync and the service worker | 5 |
+| `25-platform-specific/120-cli-mcp-host-surfaces.md` | CLI and MCP host surfaces: bounded input, flags, dispatch and tool registry | 5 |
+| `25-platform-specific/121-server-guard-config-http.md` | Headless server: guard, config, HTTP helpers, surface and route composition | 6 |
+| `25-platform-specific/122-server-jobs-delivery.md` | Headless server jobs and delivery: digest, web push and webhooks | 3 |
+| `25-platform-specific/123-web-test-bounded-fetch-limits.md` | Web test-encoded contracts: bounded fetch and inbound limits | 4 |
+| `25-platform-specific/124-web-test-ai-bounds-a11y-sensory.md` | Web test-encoded contracts: AI input bounds, API helpers, a11y and calm sensory | 5 |
+| `25-platform-specific/125-web-test-code-runner-arena-parity.md` | Web test-encoded contracts: code runner, arena settlement, host parity and server composition | 7 |
+| `25-platform-specific/126-web-test-server-guardrails.md` | Web test-encoded contracts: server guardrails and error boundaries | 6 |
+| `25-platform-specific/127-web-test-platform-hub-doctor.md` | Web test-encoded contracts: platform bridges, hub registry, deck doctor, import and export | 5 |
+| `25-platform-specific/128-web-test-feature-domains-backup-calendar.md` | Web test-encoded contracts: feature domains, backup API, calendar import, import summary, exercise shuffle | 6 |
+| `25-platform-specific/129-web-test-cognitive-routes.md` | Web test-encoded contracts: cognitive API route suites | 4 |
+| `25-platform-specific/130-web-test-host-parity-leagues-exam.md` | Web test-encoded contracts: host parity suites, leagues remote, exam prep, FSRS optimize | 6 |
+| `25-platform-specific/131-web-test-goals-timer-lock-manual-rtl.md` | Web test-encoded contracts: goals if-then, global timer, lock task, manual mode, markdown RTL | 5 |
+| `25-platform-specific/132-web-test-studio-ssr-a.md` | Web test-encoded contracts: SSR studio surfaces (CAT, analogy, anchored, apprenticeship, coherence HUD) | 5 |
+| `25-platform-specific/133-web-test-studio-api.md` | Web test-encoded contracts: API-driven studios (causal, collaborative, CPS, epistemic, commute) | 5 |
+| `25-platform-specific/134-web-test-cross-studio-ei-focus.md` | Web test-encoded contracts: cross-studio suites, EI surfaces, focus proof, free recall | 4 |
+| `25-platform-specific/135-web-test-studio-ssr-b.md` | Web test-encoded contracts: SSR studio surfaces (implementation intentions, inquiry, interactivity, interleaving, KST) | 5 |
+| `25-platform-specific/136-web-test-arena-ui-insights.md` | Web test-encoded contracts: arena UI helpers and insights untested API | 5 |
+| `25-platform-specific/137-web-test-studio-ssr-c.md` | Web test-encoded contracts: interference integration, CER, circadian, coherence-audio-sleep, feedback studios | 5 |
+| `25-platform-specific/138-web-test-studio-ssr-d.md` | Web test-encoded contracts: SSR studio surfaces (deliberate practice, desirable difficulty, dual coding, dual process) | 5 |
+| `25-platform-specific/139-web-test-studio-ssr-e.md` | Web test-encoded contracts: equilibrium, conceptual change, constellation, contrasting, cognitive load studios | 5 |
+| `25-platform-specific/140-web-test-design-gates-course.md` | Web test-encoded contracts: design gates, blueprints studio, course path, course authoring | 6 |
+| `25-platform-specific/141-web-test-max-focus.md` | Web test-encoded contracts: max focus family | 2 |
+| `25-platform-specific/142-web-test-online-remote-leagues.md` | Web test-encoded contracts: online identity, rooms, socket, guest labels, remote leagues | 4 |
+| `25-platform-specific/143-web-test-request-security-ingest.md` | Web test-encoded contracts: request size, query params, route safety, pinned fetch, bounded ingest | 4 |
+| `25-platform-specific/144-web-test-readiness.md` | Web test contracts: exam readiness forecast (API, CLI, components) and review page a11y/RTL | 5 |
+| `25-platform-specific/145-web-test-review-search.md` | Web test contracts: explicit review card lists, undo guard, and unified search | 4 |
+| `25-platform-specific/146-web-test-sp-integration-a.md` | Web test contracts: SP boards, finish-day, impact stars, metrics, planner board | 5 |
+| `25-platform-specific/147-web-test-sp-integration-b.md` | Web test contracts: SP projects, schedule, counters, tags pages and bookmark store | 5 |
+| `25-platform-specific/148-web-test-sp-integration-c.md` | Web test contracts: SP task detail, tasks page, windowed list, worklog | 4 |
+| `25-platform-specific/149-web-test-sp-tasks-batches.md` | Web test contracts: SP tasks handler batches A-D against isolated temp databases | 4 |
+| `25-platform-specific/15-deep-links.md` | 25. Platform-specific: deep links and handoff | 1 |
+| `25-platform-specific/150-web-test-task-ui-a.md` | Web test contracts: task counter stats, evaluation sheet, focus-mode picker, idle dialog, impact lazy chart | 5 |
+| `25-platform-specific/151-web-test-task-ui-b.md` | Web test contracts: task indicators, plan tomorrow, reminders dialog, repeat dialog, shortcuts settings | 5 |
+| `25-platform-specific/152-web-test-task-ui-c.md` | Web test contracts: task summary table, tracked indicator, tracking reminder, trash view, view customizer | 5 |
+| `25-platform-specific/153-web-test-update-family.md` | Web test contracts: self-update banner, channel flag, controller, notes API, progress, scheduler | 6 |
+| `25-platform-specific/154-web-test-study-session.md` | Web test contracts: study planner matrix, study session API, CLI args, and form | 4 |
+| `25-platform-specific/155-web-test-notifications-nav-wiring.md` | Web test contracts: notifications API, notes-project linking, net bridge, nav model, orphan wiring, page-API contract | 6 |
+| `25-platform-specific/156-web-test-mastery-palace-meta.md` | Web test contracts: mastery golden snapshot, memory palace 3D, metacognition studios, nemesis panel | 5 |
+| `25-platform-specific/157-web-test-onboarding-permission-studios.md` | Web test contracts: onboarding SP step, permission center, PF/PI studios, prototype-exemplar API | 5 |
+| `25-platform-specific/158-web-test-push-retention-studios.md` | Web test contracts: push API, retention planner, representational fluency, retrieval forgetting, reciprocal teaching | 6 |
+| `25-platform-specific/161-web-test-studios-a.md` | Web test contracts: studio integrations A (flexibility, model inquiry, schema distillation, self-explanation, skills) | 5 |
+| `25-platform-specific/162-web-test-studios-b.md` | Web test contracts: studio integrations B (socratic, spatial, SRL, successive relearning, system dynamics) | 5 |
+| `25-platform-specific/163-web-test-platform-guards.md` | Web test contracts: platform guards (share-channels fetch, sideload, smoke preload, sql sandbox, static export) | 5 |
+| `25-platform-specific/164-web-test-ui-a11y.md` | Web test contracts: accessibility, token contrast, UI components, threshold and ingest studios | 7 |
+| `25-platform-specific/165-web-test-studios-c.md` | Web test contracts: workload, worked-example, ZPD studios and updates settings | 5 |
+| `25-platform-specific/166-web-test-tasks-sync.md` | Web test contracts: sync API and tasks route safety | 6 |
+| `25-platform-specific/167-extension-focus-enforcer.md` | Platform contracts: browser extension (Max Focus enforcer) | 7 |
+| `25-platform-specific/168-worker-edge.md` | Platform contracts: Cloudflare worker (rooms, raids, identity) | 9 |
+| `25-platform-specific/17-app-lock-and-protection.md` | 25. Platform-specific: app lock and screen protection | 1 |
+| `25-platform-specific/170-native-shell.md` | Platform contracts: native Tauri shell | 7 |
+| `25-platform-specific/171-native-update-ai-adapters.md` | Platform contracts: native update, loopback hardening, and AI adapters | 10 |
+| `25-platform-specific/172-db-package.md` | Platform contracts: database package (backup, merge, limits, transactions, paths, DDL) | 6 |
+| `25-platform-specific/173-plugins.md` | Platform contracts: first-party plugins | 1 |
+| `25-platform-specific/174-lifestyle-curricula.md` | Platform contracts: lifestyle surfaces, remote leagues CLI, curricula examples | 3 |
+| `25-platform-specific/175-db-services.md` | Platform contracts: database services (cloud sync, mastery, review, seed, channel sync) | 6 |
+| `25-platform-specific/176-scripts-ci.md` | Platform contracts: CI and codegen scripts | 10 |
+| `25-platform-specific/177-scripts-build.md` | Platform contracts: build and dev scripts | 6 |
+| `25-platform-specific/178-handlers-permissions.md` | Platform contracts: permissions hooks and studio handlers | 6 |
+| `25-platform-specific/178-repos-d.md` | Platform persistence: db repositories D (exposure, focus extras, focus lock, FSRS, GKT) | 6 |
+| `25-platform-specific/179-repos-e.md` | Platform persistence: db repositories E (goals, guilds, habits, ideas, images) | 6 |
+| `25-platform-specific/18-signing-and-distribution.md` | 25. Platform-specific: signing and distribution | 1 |
+| `25-platform-specific/180-repos-f.md` | Platform persistence: db repositories F (repos index, interference, journal, knowledge graph, remote league links) | 6 |
+| `25-platform-specific/181-repos-g.md` | Platform persistence: db repositories G (reminders, retention planner, retrieval, retrieval-forgetting, search) | 6 |
+| `25-platform-specific/182-repos-h.md` | Platform persistence: db repositories H (share channel analytics, collections, host, import, proposals) | 6 |
+| `25-platform-specific/183-repos-i.md` | Platform persistence: db repositories I (channel publish, channels store, social, stats, study plan) | 6 |
+| `25-platform-specific/184-db-core-a.md` | Platform persistence: db core A (backup, cloud sync, push, mastery service, paths) | 6 |
+| `25-platform-specific/185-db-core-b.md` | Platform persistence: db core B (runtime DDL, seed, starter catalog, channel sync helper, schema) | 6 |
+| `25-platform-specific/186-db-core-c.md` | Platform persistence: db core C (migration runner, registry, review engine, wasm shim, wasm drizzle) | 6 |
+| `25-platform-specific/187-web-ui-hud-a.md` | Platform UI: web HUDs and primitives A (fluency, inkpad, button, inquiry, epistemic network) | 5 |
+| `25-platform-specific/188-web-ui-hud-b.md` | Platform UI: web HUDs B (reciprocal teaching, CPS, contrasting cases, item preview, calibration) | 5 |
+| `25-platform-specific/189-web-ui-hud-c.md` | Platform UI: web HUDs and primitives C (info hint, technique audit, permission gate, generation matrix, apprenticeship) | 5 |
+| `25-platform-specific/19-window-and-shell.md` | 25. Platform-specific: window and shell behavior | 1 |
+| `25-platform-specific/190-web-ui-hud-d.md` | Platform UI: web HUDs D (dual coding, page header, prototype-exemplar, bento, related panel) | 5 |
+| `25-platform-specific/191-web-ui-hud-e.md` | Platform UI: web HUDs E (dual process, model inquiry, interleaving, metacognition radar, counterfactual) | 5 |
+| `25-platform-specific/192-web-ui-hud-f.md` | Platform UI: web HUDs F (feynman card, knowledge space, system dynamics, cognitive load meter, plus HUD coverage notes) | 4 |
+| `25-platform-specific/193-web-studios-j.md` | Platform UI: web studios J (difficulty audit, collaborative scripts, cognitive flexibility, dual process, skills) | 5 |
+| `25-platform-specific/195-web-components-l.md` | Platform UI: web components L (emergency dialer, onboarding, quick HUD, circadian studio, identity label) | 5 |
+| `25-platform-specific/196-web-studios-m.md` | Platform UI: web studios M (feynman socratic, reflective equilibrium, ontological shift, representational fluency, counterfactual) | 5 |
+| `25-platform-specific/197-web-studios-n.md` | Platform UI: web studios N (mindmap, interleaving, tonight consolidation, planner matrix, inquiry) | 5 |
+| `25-platform-specific/198-web-components-m.md` | Platform UI: web components M (command palette, push settings, spatial cognition studio, model inquiry studio, insights section) | 5 |
+| `25-platform-specific/199-web-components-n.md` | Platform UI: web components N (universal ingest, implementation intentions, timer chip, max focus allowlist editor, max focus history) | 5 |
+| `25-platform-specific/200-web-components-o.md` | Platform UI: web components O (max focus precheck, epistemic network, complex problem solving, cognitive apprenticeship, deliberate practice) | 6 |
+| `25-platform-specific/201-web-components-p.md` | Platform UI: web components P (feedback studio, information gap studio, deck doctor, anchored instruction studio, global error boundary) | 5 |
+| `25-platform-specific/202-page-ui-kit-a.md` | Platform UI: page-layer kit A (popover, section header, dropdown menu, accordion, icon tile) | 5 |
+| `25-platform-specific/203-page-ui-kit-b.md` | Platform UI: page-layer kit B and HUDs (chip picker, alert dialog, key metric row, element interactivity HUD, deliberate practice HUD) | 5 |
+| `25-platform-specific/204-web-components-q.md` | Platform UI: web components Q (exercise practice, pwa register, permission center, max focus disclosures, max focus report card) | 5 |
+| `25-platform-specific/205-web-studios-o.md` | Platform UI: web studios O (dual coding canvas, prototype exemplar, successive relearning, embodied learning, constellation) | 5 |
+| `25-platform-specific/206-web-studios-p.md` | Platform UI: web studios P (self regulated learning, element interactivity, system dynamics, metacognitive journal, cognitive load) | 5 |
+| `25-platform-specific/207-web-studios-q.md` | Platform UI: web studios Q (reciprocal teaching, contrasting cases, threshold, audio commute, sleep consolidation) | 5 |
+| `25-platform-specific/208-core-engines-b.md` | Platform: core engines B (canonical knowledge spaces, correction crucible, CAT engine, league signed schemas, bounded JSON) | 5 |
+| `25-platform-specific/209-infra-config.md` | Platform: infra and config (root error page, drizzle config, playwright config, cli shebang, postcss config) | 6 |
+| `25-platform-specific/210-archive-scripts.md` | Platform: archive scripts (math333 import, m2 stress harness, pdf extraction, adversarial anki challenger) | 4 |
+| `25-platform-specific/211-api-handlers-d.md` | Platform: API handlers D (collaborative, commitments, complex problem solving, context variability, contrasting) | 6 |
+| `25-platform-specific/212-api-handlers-e.md` | Platform: API handlers E (curiosity, curriculum courses, dashboard, deck by id, deliberate) | 6 |
+| `25-platform-specific/213-api-handlers-f.md` | Platform: API handlers F (dialectic arena, distractions, dual process, elaborative interrogation bank, embeddings index) | 6 |
+| `25-platform-specific/215-api-handlers-k.md` | Platform: API handlers K (insights, interference, journal ai, knowledge space, leagues remote) | 5 |
+| `25-platform-specific/216-api-handlers-l.md` | Platform: API handlers L (mindmaps by id, model inquiry, notes by id, notifications log, onboarding detox) | 5 |
+| `25-platform-specific/217-api-handlers-p.md` | Platform: API handlers P (retention planner, retrieval forgetting, attempt image, scaffolding, nl search) | 5 |
+| `25-platform-specific/218-api-handlers-q.md` | Platform: API handlers Q (settings, share export, share channels, skills, social duels) | 6 |
+| `25-platform-specific/219-api-handlers-r.md` | Platform: API handlers R (spatial palace 3d, starter, streaks, study plan, study session preview) | 5 |
+| `25-platform-specific/221-api-handlers-w.md` | Platform: API handlers W (workload, avatar, ZPD, AI generate, bullet cards) | 5 |
+| `25-platform-specific/222-api-handlers-x.md` | Platform: API handlers X (from-text mining, quick review, review stats, review undo, share import) | 7 |
+| `25-platform-specific/223-task-subroutes-d.md` | Platform: task sub-routes D (time stop/tick, views, worklog) | 6 |
+| `25-platform-specific/224-world-routes.md` | Platform: worklog export and world routes (market, plots, settings, state) | 6 |
+| `25-platform-specific/225-world-verify-ai-subroutes.md` | Platform: world verify and AI sub-routes (sessions, summary, rubric) | 5 |
+| `25-platform-specific/226-cognitive-subroutes-a.md` | Platform: occlusion cards and cognitive sub-routes A | 6 |
+| `25-platform-specific/227-cognitive-subroutes-b.md` | Platform: cognitive sub-routes B (GKT, hypercorrection, interleaving, load, metacognition) | 5 |
+| `25-platform-specific/228-cognitive-subroutes-c.md` | Platform: cognitive sub-routes C and curriculum root (pretesting, invariance, TMR, conceptual change, curriculum) | 6 |
+| `25-platform-specific/229-decks-focus-routes.md` | Platform: decks, elaboration, embeddings, focus root | 5 |
+| `25-platform-specific/23-enterprise-policy.md` | 25. Platform-specific: enterprise and managed devices | 1 |
+| `25-platform-specific/230-max-focus-a.md` | Platform: max focus routes A (allowlists, bridge, activation, exit) | 5 |
+| `25-platform-specific/231-max-focus-b-games.md` | Platform: max focus B, games, goals, habits | 5 |
+| `25-platform-specific/232-online-reading-routes.md` | Platform: online proxy and reading root routes | 6 |
+| `25-platform-specific/233-reading-deep-routes.md` | Platform: reading deep routes (exposure, highlights, ingest, SQ3R, reminder log) | 6 |
+| `25-platform-specific/234-review-search-social.md` | Platform: reminder plan, review pipeline, search, social routes | 6 |
+| `25-platform-specific/235-core-scheduling-engines.md` | Platform: core scheduling engines (FSRS bridge, optimizer, BKT, Elo, XP) | 6 |
+| `25-platform-specific/236-core-learning-engines.md` | Platform: core learning engines (streaks, sessions, retrieval coverage, mnemonics, linter) | 6 |
+| `25-platform-specific/237-core-foundations.md` | Platform: core foundations (cards utilities, math, event bus, errors, domain types) | 6 |
+| `25-platform-specific/238-core-modules-a.md` | Platform: core modules A (agenda, analytics, Anki export, archive limits, boards) | 6 |
+| `25-platform-specific/239-core-modules-b.md` | Platform: core modules B (a11y, AI barrel, analogy, anchored, AnkiConnect) | 1 |
+| `25-platform-specific/240-core-modules-c.md` | Platform: core modules C (arena engine, argumentation, audio, blueprint, boss) | 3 |
+| `25-platform-specific/241-core-modules-g.md` | Platform: core modules G (design tokens, dialectic, difficulty audit, doctor, dual coding) | 5 |
+| `25-platform-specific/242-core-modules-h.md` | Platform: core modules H (dual process, dynamic assessment, elaborative interrogation, embeddings, embodied) | 1 |
+| `25-platform-specific/243-core-modules-i.md` | Platform: core modules I (epistemic, equilibrium, exam prep, explanation, exposure) | 2 |
+| `25-platform-specific/244-core-modules-m.md` | Platform: core modules M (HTML scan, ICS, ideas, identity crypto, implementation intentions) | 5 |
+| `25-platform-specific/245-core-modules-n.md` | Platform: core modules N (core barrel, ingest, inquiry, insights, interactivity) | 4 |
+| `25-platform-specific/246-core-modules-o.md` | Platform: core modules O (interference, interleaving, journal, knowledge graph, knowledge space) | 4 |
+| `25-platform-specific/247-core-modules-s.md` | Platform Spec Entries - Core Modules S | 6 |
+| `25-platform-specific/248-core-modules-t.md` | Platform Spec Entries - Core Modules T | 6 |
+| `25-platform-specific/249-core-modules-u.md` | Platform Spec Entries - Core Modules U | 5 |
+| `25-platform-specific/250-core-modules-v.md` | Platform Spec Entries - Core Modules V | 7 |
+| `25-platform-specific/251-core-modules-w-repos-a.md` | Platform Spec Entries - Core Modules W and Repos A | 6 |
+| `25-platform-specific/252-db-repos-b.md` | Platform Spec Entries - DB Repositories B | 6 |
+| `25-platform-specific/253-db-repos-f.md` | Platform Spec Entries - DB Repositories F | 5 |
+| `25-platform-specific/254-db-repos-g.md` | Platform Spec Entries - DB Repositories G | 6 |
+| `25-platform-specific/255-db-repos-h.md` | Platform Spec Entries - DB Repositories H | 5 |
+| `25-platform-specific/256-db-repos-l.md` | Platform Spec Entries - DB Repositories L | 6 |
+| `25-platform-specific/257-db-repos-m.md` | Platform Spec Entries - DB Repositories M | 5 |
+| `25-platform-specific/258-db-repos-n.md` | Platform Spec Entries - DB Repositories N | 5 |
+| `25-platform-specific/259-web-lib-c.md` | Platform Spec Entries - Web Lib C | 6 |
+| `25-platform-specific/260-web-lib-d.md` | Platform Spec Entries - Web Lib D | 6 |
+| `25-platform-specific/261-web-lib-e.md` | Platform Spec Entries - Web Lib E | 6 |
+| `25-platform-specific/262-web-lib-tail-3d-a.md` | Platform Spec Entries - Web Lib Tail and 3D Scenes A | 6 |
+| `25-platform-specific/263-3d-scenes-b.md` | Platform Spec Entries - 3D Scenes B | 6 |
+| `25-platform-specific/264-mcp-a.md` | Platform Spec Entries - MCP Server A | 2 |
+| `25-platform-specific/265-mcp-tools-d.md` | Platform Spec Entries - MCP Tools D | 5 |
+| `25-platform-specific/266-mcp-tools-e.md` | Platform Spec Entries - MCP Tools E | 6 |
+| `25-platform-specific/267-mcp-tools-f.md` | Platform Spec Entries - MCP Tools F | 5 |
+| `25-platform-specific/268-cli-d.md` | Platform Spec Entries - CLI D | 5 |
+| `25-platform-specific/269-cli-e.md` | Platform Spec Entries - CLI E | 5 |
+| `25-platform-specific/270-cli-f.md` | Platform Spec Entries - CLI F | 5 |
+| `25-platform-specific/271-worker-b.md` | Platform Spec Entries - Worker B | 5 |
+| `25-platform-specific/272-server-a.md` | Platform Spec Entries - Server A | 5 |
+| `25-platform-specific/273-server-b.md` | Platform Spec Entries - Server B | 7 |
+| `25-platform-specific/274-comps-c-hub-a.md` | Platform Spec Entries - Components C and Hub A | 5 |
+| `25-platform-specific/275-hub-b.md` | Platform Spec Entries - Hub B | 5 |
+| `25-platform-specific/276-hub-c-platform-a.md` | Platform Spec Entries - Hub C and Platform A | 6 |
+| `25-platform-specific/28-webview-shell-behavior.md` | 25. Platform-specific: webview shell limits | 1 |
+| `25-platform-specific/280-lib-hooks-b.md` | Platform Spec Entries - Lib Hooks B and Tooltip | 5 |
+| `25-platform-specific/281-platform-b.md` | Platform Spec Entries - Platform B | 6 |
+| `25-platform-specific/282-platform-c-shims.md` | Platform Spec Entries - Platform C and Shims | 6 |
+| `25-platform-specific/286-extension-leftovers.md` | Platform Spec Entries - Extension and Worker Leftovers | 5 |
+| `25-platform-specific/287-native-config.md` | Platform Spec Entries - Native Config | 6 |
+| `25-platform-specific/288-github-meta.md` | Platform Spec Entries - GitHub Meta | 5 |
+| `25-platform-specific/292-core-second-a.md` | Platform Spec Entries - Core Second Pass A | 5 |
+| `25-platform-specific/293-core-second-b.md` | Platform Spec Entries - Core Second Pass B | 6 |
+| `25-platform-specific/294-core-second-c.md` | Platform Spec Entries - Core Second Pass C | 5 |
+| `25-platform-specific/295-db-second-a.md` | Platform Spec Entries - DB Second Pass A | 3 |
+| `25-platform-specific/296-db-second-b.md` | Platform Spec Entries - DB Second Pass B | 3 |
+| `25-platform-specific/297-db-second-c.md` | Platform Spec Entries - DB Second Pass C | 3 |
+| `25-platform-specific/298-ui-primitives-a.md` | Platform Spec Entries - UI Primitives A | 5 |
+| `25-platform-specific/299-ui-primitives-b.md` | Platform Spec Entries - UI Primitives B | 5 |
+| `25-platform-specific/300-components-d.md` | Platform Spec Entries - UI Primitives C and Components D | 5 |
+| `25-platform-specific/301-ui-suite-a.md` | Platform Spec Entries - UI Suite A | 5 |
+| `25-platform-specific/302-ui-suite-b.md` | Platform Spec Entries - UI Suite B | 6 |
+| `25-platform-specific/303-ui-suite-c.md` | Platform Spec Entries - UI Suite C | 4 |
+| `25-platform-specific/304-docs-a.md` | Platform Spec Entries - Docs A | 7 |
+| `25-platform-specific/305-docs-b.md` | Platform Spec Entries - Docs B | 6 |
+| `25-platform-specific/306-docs-c.md` | Platform Spec Entries - Docs C | 5 |
+| `25-platform-specific/310-root-manifest.md` | 25. Root package manifest and script groups (wrap-up) | 6 |
+| `25-platform-specific/36-web-storage-limits.md` | 25. Platform-specific: web storage limits | 1 |
+| `25-platform-specific/39-windows-deep-dive.md` | 25. Platform-specific: Windows deep dive | 1 |
+| `25-platform-specific/43-linux-distros.md` | 25. Platform-specific: Linux distribution deep dive | 2 |
+| `25-platform-specific/50-crash-recovery-edge.md` | 25. Platform specific: crash recovery edge cases | 2 |
+| `25-platform-specific/99-tauri-capability-files.md` | 25. Platform: Tauri capability files as implemented | 1 |
+| `26-local-sync-device-discovery/00-scope.md` | 26. Local sync, device discovery and transports | 3 |
+| `26-local-sync-device-discovery/09-mdns-querier.md` | 26. Local sync: mDNS querier behavior | 3 |
+| `26-local-sync-device-discovery/10-lan-sync-server.md` | 26. Local sync: LAN listener and manifest exchange | 8 |
+| `26-local-sync-device-discovery/100-db-repos-economy.md` | Database repositories: FSRS, XP, quotes, cards, notification center | 6 |
+| `26-local-sync-device-discovery/101-db-repos-content.md` | Database repositories: reminders, images, search, notes, tasks | 6 |
+| `26-local-sync-device-discovery/102-db-repos-planning-focus.md` | Database repositories: retention, retrieval coverage, habits, journal, focus lock | 6 |
+| `26-local-sync-device-discovery/103-db-repos-learning.md` | Database repositories: ideas, goals, reading, study sessions, stats | 6 |
+| `26-local-sync-device-discovery/104-db-repos-gamification.md` | Database repositories: quests, memory, study plan, world, arena | 6 |
+| `26-local-sync-device-discovery/105-db-repos-social-courses.md` | Database repositories: social, guilds, online, curriculum, learning | 5 |
+| `26-local-sync-device-discovery/106-db-repos-metacognition.md` | Database repositories: exam prep, circadian, commitments, dialectic, GKT | 6 |
+| `26-local-sync-device-discovery/107-db-repos-telemetry-audits.md` | Database repositories: cognitive telemetry, trials, context, feedback, difficulty audit | 6 |
+| `26-local-sync-device-discovery/108-db-repos-exposure-graph.md` | Database repositories: elaboration, exposure, interference, knowledge graph, readiness | 6 |
+| `26-local-sync-device-discovery/109-db-repos-extras-spatial.md` | Database repositories: focus extras, 3D palaces, physio, power tools, prototype sessions | 6 |
+| `26-local-sync-device-discovery/110-db-repos-leagues-rollups-timeline.md` | Database repositories: leagues, remote links, task rollups and the activity timeline | 5 |
+| `26-local-sync-device-discovery/111-db-repos-share-channels.md` | Database repositories: shared material channels | 6 |
+| `26-local-sync-device-discovery/112-db-repos-analytics-collections-rif-visual-workload.md` | Database repositories: channel analytics, collections, retrieval guard, visual and workload | 5 |
+| `26-local-sync-device-discovery/113-db-audio-canvas-duels-timelogs.md` | Database repositories: audio, canvas, duel internals, round closing and time logs | 5 |
+| `26-local-sync-device-discovery/114-db-sync-merge-backup-cloud.md` | Database sync core: smart merge, backup envelope, cloud engine and channel sync | 5 |
+| `26-local-sync-device-discovery/115-db-test-contracts.md` | Database test-encoded contracts: identity isolation, dual driver, device-local, bounds, integrity | 5 |
+| `26-local-sync-device-discovery/116-db-test-contracts-merge-guard.md` | Database test-encoded contracts: merge stability, tombstones, rules guard and transactions | 7 |
+| `26-local-sync-device-discovery/117-db-test-contracts-devices-wasm-migrations-xp.md` | Database test-encoded contracts: devices, cognitive sync, wasm spike, migrations, XP | 5 |
+| `26-local-sync-device-discovery/118-db-test-contracts-events-starter-composition.md` | Database test-encoded contracts: review events, starter pack, channel composition, hermeticity | 5 |
+| `26-local-sync-device-discovery/119-db-test-contracts-domain-repos.md` | Database test-encoded contracts: timeline, world, social and goals repos | 4 |
+| `26-local-sync-device-discovery/120-db-migration-system.md` | Database migration system contracts | 4 |
+| `26-local-sync-device-discovery/121-db-driver-shims-habits.md` | Database driver shims and remaining repo test contracts | 4 |
+| `26-local-sync-device-discovery/122-db-test-contracts-integrity-arena.md` | Database test-encoded contracts: backup round-trip, arena fencing, cognitive regressions, FSRS | 4 |
+| `26-local-sync-device-discovery/123-db-test-contracts-leagues.md` | Database test-encoded contracts: the leagues suite | 1 |
+| `26-local-sync-device-discovery/124-db-test-contracts-parity-mastery-remote.md` | Database test-encoded contracts: host parity, migrations, mastery and remote leagues | 5 |
+| `26-local-sync-device-discovery/125-db-test-contracts-context-curriculum.md` | Db test contracts: context variability, curriculum, learning journey, delayed feedback | 5 |
+| `26-local-sync-device-discovery/126-db-test-contracts-ei-interference-exposure.md` | Db test contracts: elaborative interrogation, interference, exposure | 5 |
+| `26-local-sync-device-discovery/127-db-test-contracts-focus-guilds-graph-images.md` | Db test contracts: focus extras, focus lock, guilds, graph online, images sync meta | 5 |
+| `26-local-sync-device-discovery/128-db-test-contracts-mnemonic-notes-notifications.md` | Db test contracts: mnemonic, notes and journal, notification center, physio canvas, power tools | 5 |
+| `26-local-sync-device-discovery/129-db-test-contracts-prototype-quotes-readiness.md` | Db test contracts: prototype-exemplar, quotes and ideas, readiness, study plan, reading | 5 |
+| `26-local-sync-device-discovery/130-db-test-contracts-reminders-retrieval-visual-sptasks.md` | Db test contracts: reminders, retrieval and forgetting, visual, SP tasks | 5 |
+| `26-local-sync-device-discovery/131-db-test-contracts-share-channels-core.md` | Db test contracts: share channels core | 5 |
+| `26-local-sync-device-discovery/132-db-test-contracts-analytics-rif-cogexp.md` | Db test contracts: channel analytics, RIF sync, cognitive expansion repos | 5 |
+| `26-local-sync-device-discovery/133-core-test-contracts-channels-crypto.md` | Core test contracts: channels, transport, crypto, sync queue, emergency allowlist | 1 |
+| `26-local-sync-device-discovery/134-core-test-anki-golden-limits.md` | Core test contracts: Anki importer goldens and limits | 4 |
+| `26-local-sync-device-discovery/135-core-test-anki-parse-portability.md` | Core test contracts: Anki parsing, portability, apkg internals | 5 |
+| `26-local-sync-device-discovery/136-core-test-cloze-update-a11y-arch.md` | Core test contracts: cloze fuzz, update manifests, course merge, a11y engine, architecture guard | 5 |
+| `26-local-sync-device-discovery/137-core-test-arena-engine.md` | Core test contracts: arena engine | 5 |
+| `26-local-sync-device-discovery/138-core-test-consistency-bkt-archive.md` | Core test contracts: arena consistency, BKT, archive containment, agenda, analytics | 6 |
+| `26-local-sync-device-discovery/139-core-test-ai-anki-lexer.md` | Core test contracts: AI modules, registry, transport, AnkiConnect, RFC 4180 lexer | 5 |
+| `26-local-sync-device-discovery/14-sync-status-ui.md` | 26. Local sync: status surfaces | 2 |
+| `26-local-sync-device-discovery/140-core-test-authoring-engine.md` | Core test contracts: course authoring engine | 5 |
+| `26-local-sync-device-discovery/141-core-test-blueprint-boards.md` | Core test contracts: blueprint engine | 5 |
+| `26-local-sync-device-discovery/142-core-test-calibration-cards-cat-audio.md` | Core test contracts: calibration, cardiac coherence, cards module, CAT/IRT, audio | 5 |
+| `26-local-sync-device-discovery/143-core-test-categorization-cer-circadian.md` | Core test contracts: categorization, fuzziness, CER, circadian, cloze scanning | 5 |
+| `26-local-sync-device-discovery/144-core-test-engines-cognitive.md` | Core test contracts: cognitive engines (apprenticeship, flexibility, forcing, load, collaborative) | 5 |
+| `26-local-sync-device-discovery/145-core-test-cps-coursepath-covis.md` | Core test contracts: CPS, ConcepTest, context variability, counterfactual, course path, covis, curriculum docs | 4 |
+| `26-local-sync-device-discovery/146-core-test-anchored-load-practice.md` | Core test contracts: anchored instruction, cognitive load, contrasting cases, deliberate practice, desirable difficulty | 5 |
+| `26-local-sync-device-discovery/147-core-test-dialectic-dualcoding.md` | Core test contracts: dialectic, Toulmin argumentation, difficulty audit, dual coding | 6 |
+| `26-local-sync-device-discovery/148-core-test-ei-interactivity-ena.md` | Core test contracts: elaborative interrogation, element interactivity, embodied learning, ENA | 5 |
+| `26-local-sync-device-discovery/149-core-test-events-exposure-feedback.md` | Core test contracts: event bus, ambient exposure, JSON extraction, feedback studio, Feynman | 5 |
+| `26-local-sync-device-discovery/15-observability.md` | 26. Local sync: observability and support | 2 |
+| `26-local-sync-device-discovery/150-core-test-flow-focus-lock.md` | Core test contracts: Feynman comprehensive, flow state, friction gate, focus lock proofs and domains | 5 |
+| `26-local-sync-device-discovery/152-core-test-recall-freshstart-fsrsopt.md` | Core test contracts: free recall, fresh start, FSRS optimizer, games, GCM attention | 5 |
+| `26-local-sync-device-discovery/153-core-test-apkdelta-generation-gkt.md` | Core test contracts: APK delta script, generation effect, GKT, guilds | 6 |
+| `26-local-sync-device-discovery/154-core-test-habits-htmlscan-ics.md` | Core test contracts: habits, HTML scanning, hypercorrection, ICS parsing, ideas | 5 |
+| `26-local-sync-device-discovery/155-core-test-identity-ingest-inquiry.md` | Core test contracts: identity crypto, implementation intentions, information gap, ingest, inquiry | 5 |
+| `26-local-sync-device-discovery/156-core-test-interference-interleaving-kg.md` | Core test contracts: interference, interleaving, knowledge graph | 4 |
+| `26-local-sync-device-discovery/157-core-test-kst-language.md` | Core test contracts: knowledge space theory family and language module | 6 |
+| `26-local-sync-device-discovery/158-core-test-leagues-a.md` | Core test contracts: league achievements, authority fuzz, flush fuzz, head-to-head, membership | 5 |
+| `26-local-sync-device-discovery/159-core-test-leagues-b.md` | Core test contracts: league membership fuzz, mutation args, plausibility, remote client, retention | 5 |
+| `26-local-sync-device-discovery/160-core-test-leagues-c.md` | Core test contracts: league signed retention, roster lines, signed surface, transfer, core leagues | 5 |
+| `26-local-sync-device-discovery/161-core-test-planning-readiness.md` | Core test contracts: curriculum progress, elo/xp/journal, exam prep, learner profile, readiness | 6 |
+| `26-local-sync-device-discovery/162-core-test-engines-a.md` | Core test contracts: pedagogy engines A (model inquiry, ontological shift, reciprocal, equilibrium, representational fluency) | 5 |
+| `26-local-sync-device-discovery/163-core-test-engines-b.md` | Core test contracts: pedagogy engines B (schema distillation, SRL, structural invariance, structure mapping, system dynamics) | 5 |
+| `26-local-sync-device-discovery/164-core-test-tasks-a.md` | Core test contracts: tasks A (archive, deadlines, estimates, grouping, mentions) | 5 |
+| `26-local-sync-device-discovery/165-core-test-tasks-b.md` | Core test contracts: tasks B (order, priority, repeat, search, short syntax) | 5 |
+| `26-local-sync-device-discovery/166-core-test-tasks-c.md` | Core test contracts: tasks C (subtasks, summary, time tracking, today, undo) | 5 |
+| `26-local-sync-device-discovery/167-core-test-retention-tmr.md` | Core test contracts: retention planner and TMR sleep consolidation | 5 |
+| `26-local-sync-device-discovery/168-core-test-categorization-spatial.md` | Core test contracts: categorization and spatial engines | 5 |
+| `26-local-sync-device-discovery/169-core-test-spatial-tasks-d-threshold.md` | Core test contracts: spatial rotation, tasks D, threshold engine | 4 |
+| `26-local-sync-device-discovery/17-network-environments.md` | 26. Local sync: network environments | 3 |
+| `26-local-sync-device-discovery/170-core-test-linter-mds-pf-plugins.md` | Core test contracts: linter, calibration, MDS, productive failure, plugin loader | 5 |
+| `26-local-sync-device-discovery/171-core-test-mining-skills-sleep.md` | Core test contracts: sentence mining, share collections, skills engine, sleep architecture, socratic ladder | 5 |
+| `26-local-sync-device-discovery/172-core-test-sessions-final.md` | Core test contracts: study sessions, successive relearning, TD-02, weakness, scaffolding, ZPD | 8 |
+| `26-local-sync-device-discovery/175-e2e-tier1-server.md` | E2E test contracts: tier 1 MCP tools and headless server routes | 1 |
+| `26-local-sync-device-discovery/181-e2e-tier4-security.md` | E2E test contracts: world economy, tier 4 scenarios, security bounds | 1 |
+| `26-local-sync-device-discovery/182-repos-a.md` | Core contracts: db repositories A (arena, audio, canvas, cards, circadian) | 6 |
+| `26-local-sync-device-discovery/183-repos-b.md` | Core contracts: db repositories B (telemetry, trials, commitments, context variability, curriculum) | 6 |
+| `26-local-sync-device-discovery/184-repos-c.md` | Core contracts: db repositories C (delayed feedback, dialectic, difficulty audit, elaborative interrogation, exam prep) | 6 |
+| `26-local-sync-device-discovery/185-repos-d.md` | Core contracts: db repositories D (remote league sync, leagues, learning, memory, notes) | 5 |
+| `26-local-sync-device-discovery/186-repos-e.md` | Core contracts: db repositories E (notification center, online, palace3d, physio, power tools) | 5 |
+| `26-local-sync-device-discovery/187-repos-f.md` | Core contracts: db repositories F (prototype-exemplar, quests, quotes, readiness, reading) | 6 |
+| `26-local-sync-device-discovery/188-repos-g.md` | Core contracts: db repositories G (study session, sync meta, tasks, task rollups, timeline) | 5 |
+| `26-local-sync-device-discovery/189-repos-h.md` | Core contracts: db repositories H (visual, workload, world, XP) | 5 |
+| `26-local-sync-device-discovery/19-protocol-versioning.md` | 26. Local sync: protocol versioning | 3 |
+| `26-local-sync-device-discovery/190-db-internals.md` | Core contracts: db internals (row limits, transactions, merge, driver-agnostic client) | 5 |
+| `26-local-sync-device-discovery/191-anki-export-connect.md` | Core contracts: anki export and connect (formats, protocol, sync modes) | 3 |
+| `26-local-sync-device-discovery/192-dualprocess-fatigue.md` | Core contracts: dual-process engine and session fatigue (diagnostics, measurement) | 5 |
+| `26-local-sync-device-discovery/193-web-server-ports-a.md` | Core contracts: web server ports A (net port, online signing, image storage, event engines) | 5 |
+| `26-local-sync-device-discovery/195-migrations-a.md` | Core contracts: schema migrations A (001 baseline through 005 sync and onboarding) | 5 |
+| `26-local-sync-device-discovery/196-migrations-b.md` | Core contracts: schema migrations B (006 SQ3R through 010 social) | 5 |
+| `26-local-sync-device-discovery/197-migrations-c.md` | Core contracts: schema migrations C (011 online through 015 guilds and seasons) | 5 |
+| `26-local-sync-device-discovery/198-migrations-d.md` | Core contracts: schema migrations D (016 forest world through 020 push subscriptions) | 6 |
+| `26-local-sync-device-discovery/199-migrations-e.md` | Core contracts: schema migrations E (021 sync devices through 023 delayed feedback) | 3 |
+| `26-local-sync-device-discovery/200-migrations-f.md` | Core contracts: schema migrations F (024 cognitive expansion through 028 notification center) | 5 |
+| `26-local-sync-device-discovery/201-migrations-g.md` | Core contracts: schema migrations G (029 prototype-exemplar through 033 max focus sessions) | 5 |
+| `26-local-sync-device-discovery/202-migrations-h.md` | Core contracts: schema migrations H (034 task columns through 037 drill lineage) and the registry close-out | 5 |
+| `26-local-sync-device-discovery/203-ui-chrome-a.md` | Device sync: web UI chrome A (offline banner, error boundary, leitner box, slider, world modal) | 5 |
+| `26-local-sync-device-discovery/204-ui-canvas-a.md` | Device sync: web UI canvas and HUD A (world canvas, arena canvas, feedback HUD, desirable difficulty HUD, argumentation HUD) | 5 |
+| `26-local-sync-device-discovery/205-ui-hud-b.md` | Device sync: web UI HUD B (anchored instruction, cognitive load flow, information gap, sleep consolidation, ontological shift) | 5 |
+| `26-local-sync-device-discovery/206-dashboard-widgets-a.md` | Device sync: dashboard widgets A (next up, timer, daily loop, analytics glimpse, today hero) | 5 |
+| `26-local-sync-device-discovery/207-dashboard-b-arena.md` | Device sync: dashboard B and arena components (profile tuned banner, arena coach marks, run estimate, arena export, copy run summary) | 5 |
+| `26-local-sync-device-discovery/208-exam-readiness-tasks.md` | Device sync: exam prep, retention planner, tasks and readiness (exam prep studio, prep day, apply panel, multi select bar, readiness studio) | 5 |
+| `26-local-sync-device-discovery/209-retention-study.md` | Device sync: retention planner and study session (retention curve, retention planner studio, interleaving scheduler, workload balancer, study session studio) | 5 |
+| `26-local-sync-device-discovery/210-panels-centers.md` | Device sync: panels and centers (semantic index, notification center, channel updates banner, update changelog, card miner) | 5 |
+| `26-local-sync-device-discovery/211-maxfocus-world-share.md` | Device sync: max focus exit, world rendering and sharing (exit gate, low poly tree, low poly terrain, remote leagues, share channels) | 5 |
+| `26-local-sync-device-discovery/212-course-authoring.md` | Device sync: course authoring and desirable difficulty (action panels, authoring studio, example courses, desirable difficulty studio) | 5 |
+| `26-local-sync-device-discovery/213-three-lib-instrumentation.md` | Device sync: world rendering B and instrumentation (low poly character, world mood, low poly companion, low poly decor, instrumentation) | 5 |
+| `26-local-sync-device-discovery/214-core-engines-a.md` | Device sync: core engines A (intrinsic load engine, course index, exercise lint, feedback engine, implementation intentions engine) | 5 |
+| `26-local-sync-device-discovery/215-api-handlers-a.md` | Device sync: API handlers A (achievements, ai chat, analytics, anchored, anki connect) | 5 |
+| `26-local-sync-device-discovery/216-api-handlers-b.md` | Device sync: API handlers B (apprenticeship, arena, argumentation, audio digest, calendar ics) | 6 |
+| `26-local-sync-device-discovery/217-api-handlers-c.md` | Device sync: API handlers C (canvas, cards, causal, cognitive difficulty audit, cognitive load) | 6 |
+| `26-local-sync-device-discovery/219-api-handlers-h.md` | Device sync: API handlers H (focus session end, free recall, friction, fsrs optimize, boss battles) | 5 |
+| `26-local-sync-device-discovery/220-api-handlers-i.md` | Device sync: API handlers I (goals by id, knowledge graph, habits by id, hud capture, ideas by id) | 5 |
+| `26-local-sync-device-discovery/221-api-handlers-m.md` | Device sync: API handlers M (online buddies, palace by id, peer instruction, physio, plugin contributions) | 5 |
+| `26-local-sync-device-discovery/222-api-handlers-n.md` | Device sync: API handlers N (successive relearning, productive failure, prototype exemplar, push, quests) | 5 |
+| `26-local-sync-device-discovery/223-api-handlers-o.md` | Device sync: API handlers O (quotes, readiness, reading by id, reciprocal teaching, reminders click) | 6 |
+| `26-local-sync-device-discovery/224-api-handlers-s.md` | Device sync: API handlers S (sync, system dynamics, task by id, task attachments, task counters) | 6 |
+| `26-local-sync-device-discovery/225-api-handlers-t.md` | Device sync: API handlers T (tasks finish day, tasks metrics, tasks planner, tasks projects, tasks reminders) | 6 |
+| `26-local-sync-device-discovery/226-api-handlers-u.md` | Device sync: API handlers U (repeat configs, schedule, sections, tags, worklog) | 6 |
+| `26-local-sync-device-discovery/227-task-subroutes-a.md` | Device sync: task sub-routes A (archive, attachments, complete, duplicate, reopen) | 5 |
+| `26-local-sync-device-discovery/228-task-subroutes-b.md` | Device sync: task sub-routes B (restore, section, tags, bulk, order) | 5 |
+| `26-local-sync-device-discovery/229-task-subroutes-c.md` | Device sync: task sub-routes C (counter increment, project lifecycle, section assignments) | 5 |
+| `26-local-sync-device-discovery/230-ai-arena-subroutes.md` | Device sync: AI and arena sub-routes (feynman grade, transport, arena card/export/history) | 5 |
+| `26-local-sync-device-discovery/231-arena-audio-subroutes.md` | Device sync: arena and audio sub-routes (run detail, nemesis, progress, commute, spoken grade) | 6 |
+| `26-local-sync-device-discovery/232-misc-subroutes.md` | Device sync: TMR cues, backup, calendar import, canvas, card by id | 6 |
+| `26-local-sync-device-discovery/233-curriculum-course-routes.md` | Device sync: curriculum course routes (overview, certificate, exam, export, countdown) | 5 |
+| `26-local-sync-device-discovery/234-curriculum-deep-routes.md` | Device sync: curriculum deep routes (simulator, glossary, graph, import) | 5 |
+| `26-local-sync-device-discovery/235-curriculum-learner-routes.md` | Device sync: curriculum learner routes (lesson player, practice, prompt, skills, weakness v2) | 5 |
+| `26-local-sync-device-discovery/236-habits-ideas-routes.md` | Device sync: habits checkin and ideas routes | 5 |
+| `26-local-sync-device-discovery/237-images-journal-leagues.md` | Device sync: images, insights, journal, leagues routes | 6 |
+| `26-local-sync-device-discovery/238-mindmaps-notes-online.md` | Device sync: mindmaps, notes, notification prefs, online identity | 6 |
+| `26-local-sync-device-discovery/239-final-routes-net-port.md` | Device sync: final handler routes and the outbound network port | 6 |
+| `26-local-sync-device-discovery/240-signing-storage-shell.md` | Device sync: signing, storage, pinned fetch, and the native shell | 6 |
+| `26-local-sync-device-discovery/241-native-platform-modules.md` | Device sync: native platform modules (idle, lock hardening, lock windows, loopback, OTA update) | 9 |
+| `26-local-sync-device-discovery/242-db-sync-backup.md` | Device sync: db sync and backup engines (smart merge, cloud sync, push, backup, paths) | 6 |
+| `26-local-sync-device-discovery/243-db-foundations.md` | Device sync: db foundations (transactions, schema, runtime DDL, seed, row limits) | 6 |
+| `26-local-sync-device-discovery/244-db-services-driver.md` | Device sync: db services and wasm driver (mastery, review, channel sync, starter catalog, sqlite-wasm shim) | 6 |
+| `26-local-sync-device-discovery/245-core-modules-d.md` | Device sync: core modules D (circadian, cognitive load, crypto, curriculum barrel, categorization) | 5 |
+| `26-local-sync-device-discovery/246-core-modules-e.md` | Device sync: core modules E (causal, coherence, collaborative, complex problem solving, conceptual change) | 1 |
+| `26-local-sync-device-discovery/248-core-modules-j.md` | Device sync: core modules J (feedback studio, Feynman, flexibility, flow, focus lock) | 3 |
+| `26-local-sync-device-discovery/25-scale-and-edge-networks.md` | 26. Local sync: scale and edge networks | 4 |
+| `26-local-sync-device-discovery/250-core-modules-l.md` | Device sync: core modules L (games, generation, GKT, guilds, habits) | 6 |
+| `26-local-sync-device-discovery/251-core-modules-p.md` | Device sync: core modules P (language, leagues, learner profile, media, metacognition) | 5 |
+| `26-local-sync-device-discovery/252-core-modules-q.md` | Device sync: core modules Q (metrics, model inquiry, motivation, multimodal, notes) | 5 |
+| `26-local-sync-device-discovery/253-core-modules-r.md` | Device sync: core modules R (notification center, notifications, online, peer instruction, permissions) | 5 |
+| `26-local-sync-device-discovery/254-core-modules-s.md` | Device & Sync Spec Entries - Core Modules S | 6 |
+| `26-local-sync-device-discovery/255-core-modules-t.md` | Device & Sync Spec Entries - Core Modules T | 6 |
+| `26-local-sync-device-discovery/256-core-modules-u.md` | Device & Sync Spec Entries - Core Modules U | 6 |
+| `26-local-sync-device-discovery/257-db-repos-c.md` | Device & Sync Spec Entries - DB Repositories C | 6 |
+| `26-local-sync-device-discovery/258-db-repos-d.md` | Device & Sync Spec Entries - DB Repositories D | 6 |
+| `26-local-sync-device-discovery/259-db-repos-e.md` | Device & Sync Spec Entries - DB Repositories E | 6 |
+| `26-local-sync-device-discovery/260-db-repos-i.md` | Device & Sync Spec Entries - DB Repositories I | 6 |
+| `26-local-sync-device-discovery/261-db-repos-j.md` | Device & Sync Spec Entries - DB Repositories J | 6 |
+| `26-local-sync-device-discovery/262-db-repos-k.md` | Device & Sync Spec Entries - DB Repositories K | 6 |
+| `26-local-sync-device-discovery/263-db-repos-o-ai-a.md` | Device & Sync Spec Entries - DB Repos O and AI Adapters | 7 |
+| `26-local-sync-device-discovery/264-ai-b-web-lib-a.md` | Device & Sync Spec Entries - AI Adapters B and Web Lib A | 7 |
+| `26-local-sync-device-discovery/266-web-lib-f.md` | Device & Sync Spec Entries - Web Lib F | 6 |
+| `26-local-sync-device-discovery/267-web-lib-g.md` | Device & Sync Spec Entries - Web Lib G | 8 |
+| `26-local-sync-device-discovery/268-web-lib-h.md` | Device & Sync Spec Entries - Web Lib H | 6 |
+| `26-local-sync-device-discovery/269-mcp-tools-a.md` | Device & Sync Spec Entries - MCP Tools A | 6 |
+| `26-local-sync-device-discovery/270-mcp-tools-b.md` | Device & Sync Spec Entries - MCP Tools B | 5 |
+| `26-local-sync-device-discovery/271-mcp-tools-c.md` | Device & Sync Spec Entries - MCP Tools C | 5 |
+| `26-local-sync-device-discovery/272-cli-a.md` | Device & Sync Spec Entries - CLI A | 5 |
+| `26-local-sync-device-discovery/273-cli-b.md` | Device & Sync Spec Entries - CLI B | 5 |
+| `26-local-sync-device-discovery/274-cli-c.md` | Device & Sync Spec Entries - CLI C | 5 |
+| `26-local-sync-device-discovery/275-cli-g.md` | Device & Sync Spec Entries - CLI G | 5 |
+| `26-local-sync-device-discovery/276-cli-h.md` | Device & Sync Spec Entries - CLI H | 5 |
+| `26-local-sync-device-discovery/277-tasks-handlers-a.md` | Local Sync Spec Entries - Tasks Handlers A | 5 |
+| `26-local-sync-device-discovery/277-worker-a.md` | Device & Sync Spec Entries - Worker A | 5 |
+| `26-local-sync-device-discovery/278-extension-a.md` | Device & Sync Spec Entries - Extension A | 5 |
+| `26-local-sync-device-discovery/278-tasks-handlers-b.md` | Local Sync Spec Entries - Tasks Handlers B | 6 |
+| `26-local-sync-device-discovery/279-extension-b-comps-a.md` | Device & Sync Spec Entries - Extension B and Components A | 5 |
+| `26-local-sync-device-discovery/279-tags-lib-hooks-a.md` | Local Sync Spec Entries - Tasks Tags and Lib Hooks A | 6 |
+| `26-local-sync-device-discovery/28-multihoming-and-coexistence.md` | 26. Local sync: multihoming and coexistence | 3 |
+| `26-local-sync-device-discovery/280-comps-b.md` | Device & Sync Spec Entries - Components B | 5 |
+| `26-local-sync-device-discovery/283-scripts-a.md` | Local Sync Spec Entries - Scripts A | 10 |
+| `26-local-sync-device-discovery/284-scripts-b.md` | Local Sync Spec Entries - Scripts B | 6 |
+| `26-local-sync-device-discovery/285-config-ci.md` | Local Sync Spec Entries - Config and CI | 9 |
+| `26-local-sync-device-discovery/289-dualprocess-fatigue-a.md` | Local Sync Spec Entries - Dual Process and Fatigue A | 5 |
+| `26-local-sync-device-discovery/29-wire-format.md` | 26. Local sync: wire format details | 3 |
+| `26-local-sync-device-discovery/290-fatigue-b-arena.md` | Local Sync Spec Entries - Fatigue B and Arena 3D | 5 |
+| `26-local-sync-device-discovery/291-pages-exercises.md` | Local Sync Spec Entries - Pages and Exercises | 6 |
+| `26-local-sync-device-discovery/295-leagues-practice-pf.md` | Local Sync Spec Entries - Leagues Practice PF | 5 |
+| `26-local-sync-device-discovery/296-readiness-reciprocal-retention.md` | Local Sync Spec Entries - Readiness Reciprocal Retention | 6 |
+| `26-local-sync-device-discovery/297-scaffolding-srl-tasks-world.md` | Local Sync Spec Entries - Scaffolding SRL Tasks World | 8 |
+| `26-local-sync-device-discovery/301-huds-a.md` | Local Sync Spec Entries - HUDs A | 5 |
+| `26-local-sync-device-discovery/302-huds-b-analyzers.md` | Local Sync Spec Entries - HUDs B and Analyzers | 5 |
+| `26-local-sync-device-discovery/303-lib-final-web-config.md` | Local Sync Spec Entries - Lib Final and Web Config | 7 |
+| `26-local-sync-device-discovery/305-e2e-b.md` | Local Sync Spec Entries - E2E Tier B | 2 |
+| `26-local-sync-device-discovery/307-docs-d.md` | Local Sync Spec Entries - Docs D | 5 |
+| `26-local-sync-device-discovery/308-docs-e.md` | Local Sync Spec Entries - Docs E | 4 |
+| `26-local-sync-device-discovery/309-docs-f.md` | Local Sync Spec Entries - Docs F | 5 |
+| `26-local-sync-device-discovery/310-root-mds-a.md` | 26. Root markdown docs, group A (wrap-up) | 4 |
+| `26-local-sync-device-discovery/311-root-mds-b.md` | 26. Root markdown docs, group B, plus web app manifests (wrap-up) | 4 |
+| `26-local-sync-device-discovery/312-claude-skills.md` | 26. .claude skills directory (wrap-up) | 1 |
+| `26-local-sync-device-discovery/47-pairing-ux-edge.md` | 26. Local sync: pairing UX failure modes | 2 |
+| `26-local-sync-device-discovery/63-pairing-link-security-edge.md` | 26. Local sync: pairing link security edge cases | 2 |
+| `26-local-sync-device-discovery/93-cloud-sync-providers.md` | 26. Cloud sync: provider adapters as implemented | 4 |
+| `26-local-sync-device-discovery/94-sync-payload-protection.md` | 26. Cloud sync: payload format and device-local protection as implemented | 11 |
+| `26-local-sync-device-discovery/95-smart-merge-engine.md` | 26. Cloud sync: Smart Merge engine as implemented | 3 |
+| `26-local-sync-device-discovery/96-sqlite-wasm-driver-shim.md` | 26. Sync storage: sqlite-wasm driver shim as implemented | 4 |
+| `26-local-sync-device-discovery/97-db-runtime-substrate.md` | 26. Sync storage: database runtime substrate as implemented | 7 |
+| `26-local-sync-device-discovery/98-db-path-and-runtime-ddl.md` | Database path resolution and runtime DDL | 5 |
+| `26-local-sync-device-discovery/99-db-domain-services.md` | Database domain services: mastery, review, seed, starter catalog | 6 |
+| `27-encryption-private-vault/00-scope.md` | 27. Encryption and private vault | 7 |
+| `27-encryption-private-vault/10-capture-and-screen-protection.md` | 27.10 Capture and screen protection | 10 |
+| `27-encryption-private-vault/100-a-secret-that-a-script-uses.md` | 27.100 A secret that a script uses | 2 |
+| `27-encryption-private-vault/101-logs-that-must-not-hold-secrets.md` | 27.101 Logs that must not hold secrets | 5 |
+| `27-encryption-private-vault/102-a-backup-code-kept-beside-the-key.md` | 27.102 A backup code kept beside the key | 1 |
+| `27-encryption-private-vault/103-an-assistant-asked-to-read-a-vault-item.md` | 27.103 An assistant asked to read a vault item | 5 |
+| `27-encryption-private-vault/104-a-vault-item-on-the-lock-screen-a-widget-or-a-noti.md` | 27.104 A vault item on the lock screen, a widget, or a notification | 3 |
+| `27-encryption-private-vault/106-wrong-passphrase-attempts.md` | 27.106 Wrong passphrase attempts | 3 |
+| `27-encryption-private-vault/107-when-the-vault-locks-itself-again.md` | 27.107 When the vault locks itself again | 3 |
+| `27-encryption-private-vault/126-overwriting-and-erasing-on-a-device.md` | 27.126 Overwriting and erasing on a device | 8 |
+| `27-encryption-private-vault/129-a-health-check-of-the-secrets-a-person-keeps.md` | 27.129 A health check of the secrets a person keeps | 8 |
+| `27-encryption-private-vault/130-comments-on-an-encrypted-item.md` | 27.130 Comments on an encrypted item | 7 |
+| `27-encryption-private-vault/140-sealed-archive-and-import.md` | 27.140 A sealed archive of the vault | 9 |
+| `27-encryption-private-vault/68-when-a-person-pastes-a-key.md` | 27.68 When a person pastes a key | 7 |
+| `27-encryption-private-vault/69-when-the-clock-is-wrong.md` | 27.69 When the clock is wrong | 4 |
+| `27-encryption-private-vault/70-a-file-too-large-to-hold-in-memory.md` | 27.70 A file too large to hold in memory | 6 |
+| `27-encryption-private-vault/71-deriving-a-key-on-a-slow-device.md` | 27.71 Deriving a key on a slow device | 8 |
+| `27-encryption-private-vault/72-a-name-that-is-also-secret.md` | 27.72 A name that is also secret | 5 |
+| `27-encryption-private-vault/73-a-passkey-instead-of-a-password.md` | 27.73 A person who forgot the password but has a passkey | 6 |
+| `27-encryption-private-vault/74-pairing-a-second-device.md` | 27.74 Pairing a second device | 5 |
+| `27-encryption-private-vault/75-sending-an-encrypted-item-in-a-message.md` | 27.75 Sending an encrypted item in a message | 6 |
+| `27-encryption-private-vault/76-two-people-edit-one-encrypted-item-offline.md` | 27.76 Two people edit one encrypted item offline | 3 |
+| `27-encryption-private-vault/77-when-the-storage-is-full.md` | 27.77 When the storage is full | 4 |
+| `27-encryption-private-vault/78-a-script-that-reads-the-vault.md` | 27.78 A script that reads the vault | 5 |
+| `27-encryption-private-vault/79-raising-the-cost-of-the-key-derivation.md` | 27.79 Raising the cost of the key derivation | 5 |
+| `27-encryption-private-vault/80-an-encrypted-item-with-no-owner.md` | 27.80 An encrypted item with no owner | 5 |
+| `27-encryption-private-vault/81-a-key-made-for-someone-who-has-not-signed-in.md` | 27.81 A key made for someone who has not signed in | 6 |
+| `27-encryption-private-vault/82-splitting-a-secret-into-shares.md` | 27.82 Splitting a secret into shares | 5 |
+| `27-encryption-private-vault/83-when-a-support-agent-has-to-look.md` | 27.83 When a support agent has to look | 6 |
+| `27-encryption-private-vault/84-a-file-the-server-cannot-scan.md` | 27.84 A file the server cannot scan | 8 |
+| `27-encryption-private-vault/85-one-item-key-for-a-group.md` | 27.85 One item key for a group of people | 6 |
+| `27-encryption-private-vault/86-a-key-held-in-a-hardware-token.md` | 27.86 A key held in a hardware token | 7 |
+| `27-encryption-private-vault/87-printing-a-key-on-paper.md` | 27.87 Printing a key on paper | 6 |
+| `27-encryption-private-vault/88-a-vault-file-in-someone-else-s-folder.md` | 27.88 A vault file in someone else's folder | 6 |
+| `28-dialectic-argumentation/01-dialectic-session-model.md` | 28.01 Dialectic session and turn model | 4 |
+| `28-dialectic-argumentation/02-toulmin-structure.md` | 28.02 Toulmin argument structure | 1 |
+| `28-dialectic-argumentation/03-argument-scoring-and-fallacies.md` | 28.03 Argument scoring and the fallacy taxonomy | 3 |
+| `28-dialectic-argumentation/04-dialectic-content-library.md` | 28.04 The dialectic content library | 1 |
+| `28-dialectic-argumentation/05-opponent-and-turn-taking.md` | 28.05 Speakers, turn order and the shape of a session | 2 |
+| `28-dialectic-argumentation/06-dialectic-arena.md` | 28.06 The arena API: actions, payloads and errors | 1 |
+| `28-dialectic-argumentation/07-persistence-history-and-review.md` | 28.07 Persistence, history and review | 1 |
+| `28-dialectic-argumentation/09-cer-argumentation-model.md` | 28.09 CER argumentation model | 5 |
+| `28-dialectic-argumentation/10-cer-evaluation-metrics.md` | 28.10 CER evaluation metrics | 4 |
+| `28-dialectic-argumentation/11-cer-deck-api-and-studio.md` | 28.11 CER deck, surfaces and studio | 9 |
+| `29-categorization-and-concept-formation/01-studio-and-task-types.md` | 29.01 Studio surfaces and task types | 6 |
+| `29-categorization-and-concept-formation/02-typicality-rating.md` | 29.02 Typicality rating | 2 |
+| `29-categorization-and-concept-formation/04-prototype-distance-and-fuzziness.md` | 29.04 Prototype distance and category fuzziness | 3 |
+| `29-categorization-and-concept-formation/05-model-fitting-and-parameter-recovery.md` | 29.05 Model fitting and parameter recovery | 2 |
+| `29-categorization-and-concept-formation/06-attention-and-dual-system-modeling.md` | 29.06 Attention and dual-system modelling | 3 |
+| `29-categorization-and-concept-formation/07-multidimensional-scaling-and-maps.md` | 29.07 Multidimensional scaling and category maps | 2 |
+| `29-categorization-and-concept-formation/08-scheduling-and-fsrs-integration.md` | 29.08 Scheduling and review integration | 3 |
+| `29-categorization-and-concept-formation/09-content-sets-norms-and-persistence.md` | 29.09 Content sets, norms and persistence | 3 |
+| `30-review-arena-run-integrity/01-arena-settlement.md` | 30.01 Arena settlement | 5 |
+| `30-review-arena-run-integrity/02-arena-integrity-and-limits.md` | 30.02 Arena integrity and limits | 2 |
+| `30-review-arena-run-integrity/03-arena-card-insights.md` | 30.03 Arena card insights | 5 |
+| `30-review-arena-run-integrity/04-arena-progression-and-export.md` | 30.04 Arena progression, export and sharing | 7 |
+| `31-learning-economy-and-forest-world/01-xp-curve-and-levels.md` | 31.01 XP curve and levels | 3 |
+| `31-learning-economy-and-forest-world/02-reward-table-and-xp-sources.md` | 31.02 Reward table and experience sources | 4 |
+| `31-learning-economy-and-forest-world/03-coin-ledger-and-integrity.md` | 31.03 The coin ledger and its hash chain | 4 |
+| `31-learning-economy-and-forest-world/04-verified-coin-earning.md` | 31.04 Verified coin earning | 1 |
+| `31-learning-economy-and-forest-world/05-market-catalog-and-purchases.md` | 31.05 Market catalogue and purchases | 3 |
+| `31-learning-economy-and-forest-world/06-avatar-and-forest-plots.md` | 31.06 Avatar, forest plots and world state | 1 |
+| `31-learning-economy-and-forest-world/07-daily-quests.md` | 31.07 Daily quests | 1 |
+| `31-learning-economy-and-forest-world/08-achievements-catalogue.md` | 31.08 Achievements catalogue | 2 |
+| `31-learning-economy-and-forest-world/09-streaks-and-economy-limits.md` | 31.09 Streaks, day buckets and economy limits | 2 |
+| `31-learning-economy-and-forest-world/10-goals-and-precommitment.md` | 31.10 Goals and precommitment contracts | 6 |
+| `32-idea-inbox-and-resurfacing/01-scamper-lenses.md` | 32.1 SCAMPER lenses | 4 |
+| `32-idea-inbox-and-resurfacing/02-idea-capture-and-inbox.md` | 32.2 Idea capture and inbox | 24 |
+| `32-idea-inbox-and-resurfacing/03-idea-evolution-and-combination.md` | 32.3 Idea evolution and combination | 9 |
+| `32-idea-inbox-and-resurfacing/04-brainwriting-and-merge.md` | 32.4 Brainwriting and merge | 7 |
+| `32-idea-inbox-and-resurfacing/05-incubator-decay-and-resurfacing.md` | 32.5 Incubator decay and resurfacing | 8 |
+| `32-idea-inbox-and-resurfacing/06-project-promotion.md` | 32.6 Project promotion | 10 |
+| `32-idea-inbox-and-resurfacing/07-idea-tags-and-search.md` | 32.7 Idea tags and search | 10 |
+| `32-idea-inbox-and-resurfacing/08-idea-limits-and-gaps.md` | 32.8 Idea limits and gaps | 12 |
+| `33-journal-and-reflective-writing/01-journal-entry-shape.md` | 33.01 Journal entry shape | 12 |
+| `33-journal-and-reflective-writing/02-one-entry-per-day.md` | 33.02 One entry per day | 19 |
+| `33-journal-and-reflective-writing/03-weekly-aggregation.md` | 33.03 Weekly aggregation | 10 |
+| `33-journal-and-reflective-writing/04-mood-and-metric-inputs.md` | 33.04 Mood and metric inputs | 8 |
+| `33-journal-and-reflective-writing/05-expressive-writing-and-worry-dump.md` | 33.05 Expressive writing and the worry dump | 20 |
+| `33-journal-and-reflective-writing/06-journal-prompts.md` | 33.06 Journal prompts and structured reflection | 10 |
+| `33-journal-and-reflective-writing/07-journal-export-and-privacy.md` | 33.07 Journal export, backup, sync and removal | 13 |
+| `33-journal-and-reflective-writing/08-journal-gaps.md` | 33.08 Journal gaps in the daily editor and its entry points | 10 |
+| `34-quotes-and-motivational-library/01-quote-record.md` | Quote record and library storage | 11 |
+| `34-quotes-and-motivational-library/02-quote-context-and-tags.md` | Quote context and tags | 10 |
+| `34-quotes-and-motivational-library/03-favourites-and-user-added-quotes.md` | Favourites and user-added quotes | 4 |
+| `34-quotes-and-motivational-library/04-quotes-pinned-to-goals.md` | Quotes pinned to goals | 7 |
+| `34-quotes-and-motivational-library/05-quote-surfacing-rules.md` | Quote surfacing rules | 14 |
+| `34-quotes-and-motivational-library/06-quote-gaps.md` | Quote gaps and cross-cutting behavior | 10 |
+| `35-agenda-and-daily-briefing/01-agenda-versus-notifications.md` | 35-01 Agenda versus notifications | 5 |
+| `35-agenda-and-daily-briefing/02-agenda-item-derivation.md` | 35-02 Agenda item derivation | 10 |
+| `35-agenda-and-daily-briefing/03-agenda-ordering-and-density.md` | 35-03 Agenda ordering and density | 5 |
+| `35-agenda-and-daily-briefing/04-agenda-time-windows.md` | 35-04 Agenda time windows | 4 |
+| `35-agenda-and-daily-briefing/05-agenda-and-planner-boundary.md` | 35-05 Agenda and planner boundary | 7 |
+| `35-agenda-and-daily-briefing/06-agenda-empty-and-overflow.md` | 35-06 Agenda empty and overflow states | 6 |
+| `35-agenda-and-daily-briefing/07-agenda-refresh-and-caching.md` | 35-07 Agenda refresh and caching | 5 |
+| `35-agenda-and-daily-briefing/08-agenda-gaps.md` | 35-08 Agenda gaps | 6 |
+| `36-notification-center-and-attention/02-due-reviews-notifications.md` | 36.2 Due reviews notifications | 7 |
+| `36-notification-center-and-attention/03-exam-and-streak-risk-notifications.md` | 36.3 Exam and streak risk notifications | 3 |
+| `36-notification-center-and-attention/04-unfinished-lessons-and-stale-work.md` | 36.4 Unfinished lessons and stale work | 3 |
+| `36-notification-center-and-attention/05-notification-dedup-and-suppression.md` | 36.5 Notification dedup and suppression | 4 |
+| `36-notification-center-and-attention/06-notification-preferences-boundary.md` | 36.6 Notification preferences boundary | 4 |
+| `36-notification-center-and-attention/07-notification-gaps.md` | 36.7 Notification gaps | 3 |
+| `37-site-blocking-and-focus-lock/01-lock-model-and-blocklist.md` | 37.01 Site blocking: lock model and domain list | 11 |
+| `37-site-blocking-and-focus-lock/02-friction-page-and-unlock-flow.md` | 37.02 Unlock flow: early exit, PIN and extension | 8 |
+| `37-site-blocking-and-focus-lock/03-service-worker-enforcement.md` | 37.03 Service worker enforcement | 8 |
+| `37-site-blocking-and-focus-lock/04-extension-state-and-sync.md` | 37.04 Extension state and sync | 12 |
+| `37-site-blocking-and-focus-lock/05-friction-messages-and-tone.md` | 37.05 Lock messages and tone | 4 |
+| `37-site-blocking-and-focus-lock/06-blocked-page-ui.md` | 37.06 Blocked page and popup UI | 5 |
+| `37-site-blocking-and-focus-lock/07-emergency-unlock-and-audit.md` | 37.07 Emergency access, forced unlock and the audit trail | 7 |
+| `37-site-blocking-and-focus-lock/08-cross-device-lock.md` | 37.08 Device-local lock state | 7 |
+| `37-site-blocking-and-focus-lock/09-lock-gaps.md` | 37.09 Lock gaps found in the code | 19 |
+| `38-learning-insights-and-correlations/01-insight-inputs.md` | 38.01 Insight inputs | 7 |
+| `38-learning-insights-and-correlations/02-correlation-maths-and-guards.md` | 38.02 Correlation maths and guards | 4 |
+| `38-learning-insights-and-correlations/03-small-sample-labelling.md` | 38.03 Small-sample labelling | 4 |
+| `38-learning-insights-and-correlations/04-no-causation-language.md` | 38.04 No-causation language | 3 |
+| `38-learning-insights-and-correlations/05-generated-statement-templates.md` | 38.05 Generated statement templates | 3 |
+| `38-learning-insights-and-correlations/06-insight-surfaces.md` | 38.06 Insight surfaces | 7 |
+| `38-learning-insights-and-correlations/07-insight-suppression-and-trust.md` | 38.07 Insight suppression and trust | 3 |
+| `38-learning-insights-and-correlations/08-insight-gaps.md` | 38.08 Insight gaps | 13 |
+| `39-analogy-and-apprenticeship/01-analogy-model.md` | 39-01 Analogy model | 5 |
+| `39-analogy-and-apprenticeship/02-analogy-generation.md` | 39-02 Analogy content and generation | 4 |
+| `39-analogy-and-apprenticeship/03-analogy-quality-and-failure.md` | 39-03 Analogy quality and failure modes | 6 |
+| `39-analogy-and-apprenticeship/04-apprenticeship-path.md` | 39-04 Apprenticeship path | 8 |
+| `39-analogy-and-apprenticeship/05-teachback-and-explanation.md` | 39-05 Teach-back grading, its reward, and explanation inside apprenticeship | 10 |
+| `39-analogy-and-apprenticeship/06-protege-and-studio-boundary.md` | 39-06 Studio boundary, hub transport and rewards | 8 |
+| `39-analogy-and-apprenticeship/07-apprenticeship-progress.md` | 39-07 Apprenticeship progress measures | 5 |
+| `39-analogy-and-apprenticeship/08-apt-gaps.md` | 39-08 Gaps and open reconciliations | 19 |
+| `41-physiology-and-body-metrics/01-physio-log-shape.md` | 41.01 The physio_log row: shape and per-date identity | 8 |
+| `41-physiology-and-body-metrics/02-sleep-hours-and-quality.md` | 41.02 Sleep hours and sleep quality | 9 |
+| `41-physiology-and-body-metrics/03-exercise-minutes-and-timing.md` | 41.03 Exercise minutes and exercise timing | 8 |
+| `41-physiology-and-body-metrics/04-caffeine-cutoff-and-arousal.md` | 41.04 Caffeine cutoff hour and arousal rating | 6 |
+| `41-physiology-and-body-metrics/05-physio-notes-and-privacy.md` | 41.05 Notes and data handling of the physio log | 9 |
+| `41-physiology-and-body-metrics/06-physio-gaps.md` | 41.06 Physio log gaps and divergences | 13 |
+| `42-retrieval-and-practice-studios/01-free-recall-page.md` | 42.1 Free Recall page | 7 |
+| `42-retrieval-and-practice-studios/02-pretest-lab.md` | 42.2 Pretest page and PretestingLab | 3 |
+| `42-retrieval-and-practice-studios/03-interference-page.md` | 42.3 Interference and Lookalikes page | 7 |
+| `43-load-and-scaffolding/01-cognitive-load-telemetry.md` | 43-01 Cognitive load telemetry | 11 |
+| `43-load-and-scaffolding/02-cognitive-load-benchmarks-and-studio.md` | 43-02 Cognitive load benchmarks and studio | 6 |
+| `43-load-and-scaffolding/03-scaffolding-worked-examples.md` | 43-03 Scaffolding and worked examples | 6 |
+| `43-load-and-scaffolding/04-zpd-dynamic-assessment.md` | 43-04 Dynamic assessment (ZPD) route | 5 |
+| `43-load-and-scaffolding/05-anchored-instruction.md` | 43-05 Anchored instruction route | 5 |
+| `43-load-and-scaffolding/06-threshold-concepts.md` | 43-06 Threshold concepts route | 7 |
+| `43-load-and-scaffolding/07-interactivity-and-flexibility.md` | 43-07 Element interactivity and cognitive flexibility engines | 11 |
+| `43-load-and-scaffolding/08-anchored-scoring-and-simulation.md` | 43-08 Anchored instruction scoring, simulation and deck | 5 |
+| `44-conceptual-change-and-reasoning/01-conceptual-change.md` | 44.1 Conceptual change (AS-BUILT) | 9 |
+| `44-conceptual-change-and-reasoning/02-epistemic-network.md` | 44.2 Epistemic network analysis (AS-BUILT) | 6 |
+| `44-conceptual-change-and-reasoning/03-reflective-equilibrium.md` | 44.3 Reflective equilibrium and calibration (AS-BUILT) | 6 |
+| `44-conceptual-change-and-reasoning/04-causal-counterfactual.md` | 44.4 Causal ladder and counterfactuals (AS-BUILT) | 6 |
+| `44-conceptual-change-and-reasoning/05-dual-process.md` | 44.5 Dual-process diagnosis and reflective mind index (AS-BUILT) | 6 |
+| `44-conceptual-change-and-reasoning/06-contrasting-cases.md` | 44.6 Contrasting cases and invented metrics (AS-BUILT) | 7 |
+| `44-conceptual-change-and-reasoning/07-inquiry-labs.md` | 44.7 Scientific inquiry labs and the discovery index (AS-BUILT) | 4 |
+| `44-conceptual-change-and-reasoning/08-model-inquiry.md` | 44.8 Model inquiry and Gedankenexperiment scoring (AS-BUILT) | 5 |
+| `44-conceptual-change-and-reasoning/09-epistemic-curiosity.md` | 44.9 Epistemic curiosity and the information gap (AS-BUILT) | 5 |
+| `45-spatial-and-representation/01-memory-palace-builder.md` | 45.01 Memory palace: list, loci builder and walk-through | 7 |
+| `45-spatial-and-representation/02-3d-palace-studio.md` | 45.02 3D memory palace: scene contract, layouts, walking and review | 14 |
+| `45-spatial-and-representation/03-spatial-cognition-studio.md` | 45.03 Spatial cognition studio: mental rotation, kinematics, scenarios and index | 7 |
+| `45-spatial-and-representation/04-representational-fluency-studio.md` | 45.04 Representational fluency studio: modalities, translation and scoring | 8 |
+| `45-spatial-and-representation/05-dual-coding.md` | 45.05 Dual coding: analysis API, prompt heuristic, studio and card export | 10 |
+| `45-spatial-and-representation/06-context-variability-surface.md` | 45.06 Context variability: session API, goals and audit page | 10 |
+| `45-spatial-and-representation/07-cli-mcp-and-server-surfaces.md` | 45.07 Command line, MCP and Node server surfaces for dual coding and context variability | 14 |
+| `46-self-regulation-and-sleep/01-self-regulated-learning-srl.md` | 46.01 Self-regulated learning (SRL) | 9 |
+| `46-self-regulation-and-sleep/02-metacognition-and-hypercorrection.md` | 46.02 Metacognition, calibration and hypercorrection | 13 |
+| `46-self-regulation-and-sleep/03-sleep-tmr.md` | 46.03 Sleep and targeted memory reactivation (TMR) | 15 |
+| `46-self-regulation-and-sleep/04-audio-commute.md` | 46.04 Hands-free commute audio | 10 |
+| `46-self-regulation-and-sleep/05-voice-tutor.md` | 46.05 Socratic voice tutor | 8 |
+| `46-self-regulation-and-sleep/06-weakness-radar.md` | 46.06 Weakness radar | 11 |
+| `46-self-regulation-and-sleep/07-incidental-gloss-and-audio-tools.md` | 46.07 Incidental glossing and audio tools for agents | 11 |
+| `47-debate-and-arena-experiences/01-debate-page.md` | 47.1 Debate Arena page | 5 |
+| `47-debate-and-arena-experiences/02-arena-3d-page.md` | 47.2 Review Arena 3D page | 1 |
+| `48-practice-design-and-feedback/01-complex-problem-solving-micro-worlds.md` | 48-01 Complex problem solving micro-worlds | 5 |
+| `48-practice-design-and-feedback/02-feedback-studio.md` | 48-02 Feedback studio | 4 |
+| `48-practice-design-and-feedback/03-implementation-intentions.md` | 48-03 Implementation intentions | 7 |
+| `49-visual-template-builder/00-webstudio-study-and-architecture.md` | 49.00 Visual template builder: what we learned from Webstudio and how we apply it | 16 |
+| `49-visual-template-builder/01-template-document-model.md` | 49.01 Visual template builder: the template document | 7 |
+| `49-visual-template-builder/05-updates-change-log-and-merge.md` | 49.05 Visual template builder: updates, change log and merge | 11 |
+| `49-visual-template-builder/07-security-testing-and-rollout.md` | 49.07 Visual template builder: security, testing and rollout | 2 |
+| `50-handlers-as-built/01-fsrs-optimizer-handler.md` | 50.1 FSRS optimizer handler (AS-BUILT) | 9 |
+| `50-handlers-as-built/02-anki-connect-handler.md` | 50.2 AnkiConnect handler (AS-BUILT) | 10 |
+| `50-handlers-as-built/03-scenes-handler.md` | 50.3 Scenes handler (AS-BUILT) | 11 |
+| `50-handlers-as-built/04-notes-import-handlers.md` | 50.4 Notes import handlers (AS-BUILT) | 3 |
+| `50-handlers-as-built/05-exam-simulator-handler.md` | 50.5 Mock exam simulator handler (AS-BUILT) | 5 |
+| `50-handlers-as-built/06-deck-doctor-handler.md` | 50.6 Deck Doctor handler (AS-BUILT) | 5 |
+| `50-handlers-as-built/07-habit-entries-and-plan-handlers.md` | 50.7 Habit entries and plan handlers (AS-BUILT) | 5 |
+| `50-handlers-as-built/08-form-fields-and-submission-handlers.md` | 50.8 Form field and submission token handlers (AS-BUILT) | 5 |
+| `50-handlers-as-built/09-database-cells-handler.md` | 50.9 Database batched cell write handler (AS-BUILT) | 6 |
+| `50-handlers-as-built/10-review-pipeline-handlers.md` | 50.10 Review pipeline handlers (AS-BUILT) | 19 |
+| `50-handlers-as-built/11-card-crud-and-generation-handlers.md` | 50.11 Card CRUD and generation handlers (AS-BUILT) | 16 |
+| `50-handlers-as-built/12-search-handlers.md` | 50.12 Search handlers (AS-BUILT) | 8 |
+| `50-handlers-as-built/13-sync-backup-export-import-handlers.md` | 50.13 Sync, backup, export and import handlers (AS-BUILT) | 14 |
+| `50-handlers-as-built/14-pages-handlers.md` | 50.14 Pages handlers (AS-BUILT) | 19 |
+| `50-handlers-as-built/15-deck-handlers.md` | 50.15 Deck handlers (AS-BUILT) | 6 |
+| `50-handlers-as-built/16-cognitive-telemetry-handlers.md` | 50.16 Cognitive telemetry handlers (AS-BUILT) | 9 |
+| `50-handlers-as-built/17-cognitive-engine-handlers.md` | 50.17 Cognitive engine handlers (AS-BUILT) | 10 |
+| `50-handlers-as-built/18-habit-handlers.md` | 50.18 Habit handlers (AS-BUILT) | 9 |
+| `50-handlers-as-built/19-databases-handlers.md` | 50.19 Database handlers (AS-BUILT) | 13 |
+| `50-handlers-as-built/20-database-import-export-handlers.md` | 50.20 Database import and export handlers (AS-BUILT) | 8 |
+| `50-handlers-as-built/21-tasks-handlers.md` | 50.21 Tasks handlers (AS-BUILT) | 13 |
+| `50-handlers-as-built/22-tasks-structure-handlers.md` | 50.22 Tasks structure handlers: projects, sections, tags, counters (AS-BUILT) | 13 |
+| `50-handlers-as-built/23-tasks-auxiliary-handlers.md` | 50.23 Tasks auxiliary handlers: time, worklog, finish-day, planner, schedule, reminders, repeats, views, attachments (AS-BUILT) | 18 |
+| `50-handlers-as-built/24-focus-handlers.md` | 50.24 Focus handlers (AS-BUILT) | 10 |
+| `50-handlers-as-built/25-admin-handlers.md` | 50.25 Admin handlers (AS-BUILT) | 9 |
+| `50-handlers-as-built/26-world-handlers.md` | 50.26 World handlers (AS-BUILT) | 8 |
+| `50-handlers-as-built/27-plans-handlers.md` | 50.27 Plans and entitlement handlers (AS-BUILT) | 8 |
+| `50-handlers-as-built/28-arena-handlers.md` | 50.28 Arena handlers (AS-BUILT) | 7 |
+| `50-handlers-as-built/29-ai-handlers.md` | 50.29 AI handlers (AS-BUILT) | 9 |
+| `50-handlers-as-built/30-workspaces-handlers.md` | 50.30 Workspaces handlers (AS-BUILT) | 11 |
+| `51-course-creation-and-import-page/01-courses-new-page.md` | 51.1 New course page | 8 |
+| `52-share-link-recipient-pages/01-shared-detail-page.md` | 52.1 Shared channel detail page | 1 |
+| `52-share-link-recipient-pages/02-shared-join-page.md` | 52.2 Shared channel join page | 6 |
+| `53-task-project-and-tag-detail-pages/01-project-detail-page.md` | 53.1 Task project detail page | 5 |
+| `53-task-project-and-tag-detail-pages/02-tag-detail-page.md` | 53.2 Task tag detail page | 3 |
+| `54-public-form-handlers-as-built/01-public-form-handlers.md` | 54.01 Public form handlers as built | 16 |
+| `55-web-pages-as-built/01-capture-inbox-page.md` | 55.1 The capture inbox page | 4 |
+| `55-web-pages-as-built/02-settings-storage-page.md` | 55.2 The storage settings page (sound packs) | 7 |
+| `55-web-pages-as-built/03-scene-page.md` | 55.3 The immersive scene route | 5 |
+| `55-web-pages-as-built/04-elaborative-interrogation-page.md` | 55.4 The elaborative interrogation page | 2 |
+| `55-web-pages-as-built/06-retrieval-forgetting-page.md` | 55.6 The retrieval forgetting guard page | 2 |
+| `55-web-pages-as-built/07-difficulty-audit-page.md` | 55.7 The difficulty audit page | 3 |
+| `55-web-pages-as-built/08-databases-page-shell.md` | 55.8 The databases page shell | 7 |
+| `56-dialogic-studio-handlers/01-reciprocal-teaching-handler.md` | 56.1 Reciprocal teaching handler | 1 |
+| `56-dialogic-studio-handlers/02-collaborative-scripts-handler.md` | 56.2 Collaborative scripts handler | 1 |
+| `57-productive-failure-handler/01-productive-failure-handler.md` | 57.1 Productive failure handler | 4 |
+| `58-deliberate-and-system-dynamics-handlers/01-deliberate-practice-handler.md` | 58.1 Deliberate practice handler | 1 |
+| `58-deliberate-and-system-dynamics-handlers/02-system-dynamics-handler.md` | 58.2 System dynamics handler | 1 |
+| `59-tasks-metrics-handler/01-tasks-metrics-handler.md` | 59.1 Tasks metrics handler | 4 |
+| `60-core-modules-as-built/01-block-model-as-built.md` | 60.1 Block model as built: ids, positions, registry, specs, tree (AS-BUILT) | 8 |
+| `60-core-modules-as-built/02-block-markdown-as-built.md` | 60.2 Rich text runs and the Markdown round trip as built (AS-BUILT) | 5 |
+| `60-core-modules-as-built/03-i18n-core-as-built.md` | 60.3 i18n core as built: catalogs, translator, direction, formatting, plurals (AS-BUILT) | 8 |
+| `60-core-modules-as-built/04-i18n-search-and-pseudo-as-built.md` | 60.4 i18n search support and the pseudo-locale as built (AS-BUILT) | 7 |
+| `61-page-editor-and-links/00-README.md` | 61 The page editor surface (as built, with the remaining gaps) | 4 |
+| `61-page-editor-and-links/01-editor-surface.md` | 61.1 The page editor surface (AS BUILT) | 8 |
+| `61-page-editor-and-links/02-editor-contract-and-menus.md` | 61.2 The editor plug-in contract and its menus (AS BUILT) | 16 |
+| `62-ui-direction-as-built/01-document-direction-boot.md` | 62.1 Document direction: pre-paint boot, live apply and the reload gate (AS-BUILT) | 10 |
+| `62-ui-direction-as-built/02-direction-utilities-and-navigation.md` | 62.2 Direction utilities, the shell nav marker and the formatter layer (AS-BUILT) | 11 |
+| `63-api-handlers-as-built/01-forms-owner-handlers.md` | 63.1 Forms owner-side handlers (AS-BUILT) | 4 |
+| `63-api-handlers-as-built/02-curriculum-handlers.md` | 63.2 Curriculum handlers (AS-BUILT) | 33 |
+| `64-tasks-components-a11y-as-built/01-task-list-components.md` | 64.1 Task list components: row anatomy, windowing and the keyboard cursor (AS-BUILT) | 12 |
+| `65-db-as-built/01-db-migrations-038-060.md` | 65.1 Database migrations 038 to 060 (AS-BUILT) | 100 |
+| `65-db-as-built/02-db-repos-pages-workspace-blocks.md` | 65.2 Database repositories: pages, workspaces, blocks and history (AS-BUILT) | 22 |
+| `65-db-as-built/03-db-repos-databases.md` | 65.3 Database repositories: databases, rows, views and import (AS-BUILT) | 32 |
+| `65-db-as-built/04-db-repos-forms-designs-plans.md` | 65.4 Database repositories: forms, designs and plans (AS-BUILT) | 14 |
+| `65-db-as-built/05-db-repos-sessions-habits-scenes-capture.md` | 65.5 Database repositories: sessions, habits, scenes, capture and annotations (AS-BUILT) | 24 |
+| `65-db-as-built/06-db-repos-import-tenancy-share.md` | 65.6 Database repositories: notes import, workspace tenancy and channel invites (AS-BUILT) | 13 |
+| `66-usage-and-metrics-handlers-as-built/01-usage-and-metrics-handlers.md` | 66.1 Usage meters, warnings, focus and streak handlers (AS-BUILT) | 11 |
+| `67-db-existing-modules-as-built/01-db-sync-and-backup-as-built.md` | 67.1 Database sync, backup and tombstone plumbing (AS-BUILT) | 16 |
+| `67-db-existing-modules-as-built/02-db-journal-physio-as-built.md` | 67.2 Journal and physio as built on main (AS-BUILT) | 15 |
+| `67-db-existing-modules-as-built/03-db-reading-search-study-plan-as-built.md` | 67.3 Reading library, scoped search and study plan as built on main (AS-BUILT) | 26 |
+| `67-db-existing-modules-as-built/04-db-quotes-ideas-seed-as-built.md` | 67.4 Quotes, ideas and the curated seed as built on main (AS-BUILT) | 18 |
+| `67-db-existing-modules-as-built/05-db-share-channel-credentials-as-built.md` | 67.5 Share-channel credentials and the manifest answer (AS-BUILT) | 13 |
+| `68-handlers-gap-scan-as-built/01-session-pages-graph-and-forms-resume-handlers.md` | 68.1 Session edit, session note edit, page graph and links, form draft resume and upload serving handlers (AS-BUILT) | 19 |
+| `69-a11y-sweep-as-built/01-a11y-sweep-and-reachability.md` | 69.1 The accessibility sweep and the reachability fixes behind it (AS-BUILT) | 6 |
+| `70-obsidian-links-as-built/01-obsidian-links-as-built.md` | 70.01 Obsidian links as built | 24 |
+| `71-practice-and-readiness-handlers/01-successive-relearning-handler.md` | 71.1 Successive relearning handler (AS-BUILT) | 7 |
+| `71-practice-and-readiness-handlers/02-readiness-handler.md` | 71.2 Exam readiness handler (AS-BUILT) | 6 |
+| `72-editor-session-tabs-and-block-details/00-README.md` | 72 Editor sessions, page tabs and block details (as built) | 14 |
+| `72-editor-session-tabs-and-block-details/01-note-editor-session.md` | 72.1 The note edit session (AS BUILT) | 6 |
+| `72-editor-session-tabs-and-block-details/02-notes-page.md` | 72.2 The notes screen (AS BUILT) | 1 |
+| `72-editor-session-tabs-and-block-details/03-page-tabs-and-split.md` | 72.3 Page tabs and the split pane (AS BUILT) | 5 |
+| `72-editor-session-tabs-and-block-details/04-mermaid-subset.md` | 72.4 The mermaid subset (AS BUILT) | 4 |
+| `72-editor-session-tabs-and-block-details/05-callout-kinds-and-readers.md` | 72.5 Callout kinds and their readers (AS BUILT) | 6 |
+| `73-share-channels-core-as-built/00-README.md` | 73 Shared material channels, core as built | 3 |
+| `73-share-channels-core-as-built/01-format-and-merge.md` | 73.1 The channel format and its merge rules (AS BUILT) | 3 |
+| `73-share-channels-core-as-built/02-links-and-invites.md` | 73.2 Links, invites and access (AS BUILT) | 5 |
+| `73-share-channels-core-as-built/03-hosting-and-wire.md` | 73.3 Hosting and the wire (AS BUILT) | 5 |
+| `73-share-channels-core-as-built/04-library-and-bundles.md` | 73.4 Library mapping and portable bundles (AS BUILT) | 3 |
+| `74-local-sync-as-built/01-pairing-and-trusted-peers.md` | 74.1 Pairing and trusted peers (AS BUILT) | 14 |
+| `74-local-sync-as-built/02-session-core-and-errors.md` | 74.2 Session core and errors (AS BUILT) | 3 |
+| `74-local-sync-as-built/03-wire-chunks-manifest.md` | 74.3 Wire errors, chunks and the manifest (AS BUILT) | 1 |
+| `74-local-sync-as-built/04-transport-and-merge.md` | 74.4 Transport, merge and what is not built (AS BUILT, with NOT BUILT list) | 9 |
+| `FINDINGS.md` | Findings ledger | 2 |
+| `LANES.md` | Writer lane briefs | 20 |
+
+### 3.3 Files that cite no repository file, only fragments or pointers that resolve to nothing
+
+A fragment has no root: `renderers/TableEditor.tsx`, `blocks/date-line.ts`, `components/tasks/SaveViewBar.tsx`. A pointer that resolves to nothing is the same kind of thing written against a base that does not hold it, such as `../manifest.json` from a folder that has no manifest, or a directory that was never created. Neither can be tested against the tree, so Part 1 can record neither one way or the other. They are listed so a later reader can see what the page pointed at.
+
+| File | Its heading | Fragments and pointers it writes |
+| --- | --- | --- |
+| `00-target-plan-200k.md` | Target plan: 200,000 lines of spec | 1: `docs/product-spec/` |
+| `02-editor-blocks/29-simple-table-details.md` | 02.29 Simple table block details (full template entries) | 2: `blocks/table-edit.ts`, `renderers/TableEditor.tsx` |
+| `06-page-designer/100-a-page-address.md` | 06.100 Page designer: a page's own address | 1: `apps/web/app/` |
+| `06-page-designer/101-pasting-from-another-app.md` | 06.101 Page designer: pasting from another app | 1: `apps/web/app/` |
+| `06-page-designer/103-a-table-in-a-block.md` | 06.103 Page designer: a table inside a block | 1: `apps/web/app/` |
+| `06-page-designer/105-a-page-name-and-a-heading.md` | 06.105 Page designer: a page's name and its first heading | 1: `apps/web/app/` |
+| `06-page-designer/106-a-page-settings-screen.md` | 06.106 Page designer: the page's settings screen | 1: `apps/web/app/` |
+| `06-page-designer/107-a-page-shared-with-a-group.md` | 06.107 Page designer: a page shared with several people | 1: `apps/web/app/` |
+| `06-page-designer/109-the-page-in-the-browser-tab.md` | 06.109 Page designer: the page in the browser's tab | 1: `apps/web/app/` |
+| `06-page-designer/110-a-mistyped-page-address.md` | 06.110 Page designer: a mistyped page address | 1: `apps/web/app/` |
+| `06-page-designer/111-how-far-undo-reaches.md` | 06.111 Page designer: how far undo reaches | 1: `apps/web/app/` |
+| `06-page-designer/113-the-page-list-with-many-pages.md` | 06.113 Page designer: a page list with many pages | 1: `apps/web/app/` |
+| `06-page-designer/59-block-library-search.md` | 06.59 Page designer: searching the block library | 1: `apps/web/src/components/designer/` |
+| `06-page-designer/94-copy-a-block-to-another-page.md` | 06.94 Page designer: taking a block to another page | 1: `apps/web/app/` |
+| `06-page-designer/96-archiving-a-page.md` | 06.96 Page designer: putting a page away | 1: `apps/web/app/` |
+| `10-learning-integration/03-import-tts-card-stats.md` | 10.3 Anki package import, text to speech and per-card stats | 2: `packages/core/src/anki-import/`, `packages/core/src/audio/` |
+| `10-learning-integration/101-resetting-a-decks-settings.md` | 10.101 Resetting a deck's settings | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `10-learning-integration/102-no-public-deck-library.md` | 10.102 No public deck library | 2: `apps/web/`, `docs/product-spec-1` |
+| `10-learning-integration/104-printing-cards.md` | 10.104 Printing cards | 2: `apps/web/`, `docs/product-spec-1` |
+| `10-learning-integration/105-the-card-editor-keeps-unsaved-work.md` | 10.105 The card editor keeps unsaved work | 3: `14-forms-sites-automations/02-form-builder-and-fields.md`, `apps/web/app/decks/`, `docs/product-spec-1` |
+| `10-learning-integration/108-reporting-a-cards-error-to-its-publisher.md` | 10.108 Reporting a card's error to its publisher | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `10-learning-integration/109-when-a-publisher-takes-a-deck-down.md` | 10.109 When a publisher takes a deck down | 2: `apps/web/`, `docs/product-spec-1` |
+| `10-learning-integration/110-a-daily-goal-per-deck.md` | 10.110 A daily goal per deck | 2: `apps/web/`, `docs/product-spec-1` |
+| `10-learning-integration/111-a-saved-custom-selection.md` | 10.111 A saved custom selection | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/study-session/` |
+| `10-learning-integration/112-a-publishers-update-notes.md` | 10.112 A publisher's update notes | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/share-channels/` |
+| `10-learning-integration/113-easy-days-in-a-weekly-pattern.md` | 10.113 Easy days in a weekly pattern | 1: `docs/product-spec-1` |
+| `10-learning-integration/60-skipping-a-card-within-a-session.md` | 10.60 Skipping a card within a session | 2: `apps/flutter`, `docs/product-spec-1` |
+| `10-learning-integration/62-searching-the-deck-list.md` | 10.62 Searching the deck list | 2: `apps/flutter`, `docs/product-spec-1` |
+| `10-learning-integration/63-pinning-a-deck-to-the-top.md` | 10.63 Pinning a deck to the top | 2: `apps/flutter`, `docs/product-spec-1` |
+| `10-learning-integration/70-unsubscribing-from-a-shared-deck.md` | 10.70 Unsubscribing from a shared deck | 2: `docs/product-spec-1`, `packages/core/src/share-channels/` |
+| `10-learning-integration/71-importing-cards-from-a-csv.md` | 10.71 Importing cards from a CSV | 2: `docs/product-spec-1`, `packages/core/src/csv-import` |
+| `10-learning-integration/72-exporting-a-deck-as-a-csv.md` | 10.72 Exporting a deck as a CSV | 2: `docs/product-spec-1`, `packages/core/src/csv-import` |
+| `10-learning-integration/73-printing-a-deck-as-paper-cards.md` | 10.73 Printing a deck as paper cards | 1: `docs/product-spec-1` |
+| `10-learning-integration/81-a-cards-review-history.md` | 10.81 A card's review history | 1: `docs/product-spec-1` |
+| `10-learning-integration/87-ordering-the-deck-list.md` | 10.87 Ordering the deck list | 2: `apps/web/app/decks/`, `docs/product-spec-1` |
+| `10-learning-integration/92-card-styling-stays-with-the-app.md` | 10.92 Card styling stays with the app | 2: `apps/web/`, `docs/product-spec-1` |
+| `10-learning-integration/98-undoing-a-deck-merge.md` | 10.98 Undoing a deck merge | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `10-learning-integration/99-find-and-replace-across-cards.md` | 10.99 Find and replace across cards | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `13-settings-i18n/100-font-rendering-depth.md` | 13.100 Font rendering depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1000-numeral-input-conversion-rule.md` | 13.1000 Numeral input conversion rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1001-punctuation-mirroring-display.md` | 13.1001 Punctuation mirroring display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1002-mixed-direction-text-isolation.md` | 13.1002 Mixed direction text isolation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1003-line-break-rule-choice.md` | 13.1003 Line break rule choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1004-letter-spacing-for-arabic-note.md` | 13.1004 Letter spacing for Arabic note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1005-text-baseline-alignment-choice.md` | 13.1005 Text baseline alignment choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1006-diacritic-search-matching.md` | 13.1006 Diacritic search matching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1007-alef-variant-search-matching.md` | 13.1007 Alef variant search matching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1008-arabic-sort-order-choice.md` | 13.1008 Arabic sort order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1009-name-display-order-choice.md` | 13.1009 Name display order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/101-playback-settings-depth.md` | 13.101 Playback settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1010-title-honorific-display.md` | 13.1010 Title and honorific display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1011-sound-effect-volume-choice.md` | 13.1011 Sound effect volume choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1012-error-sound-option.md` | 13.1012 Error sound option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1013-success-sound-option.md` | 13.1013 Success sound option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1014-vibration-pattern-choice.md` | 13.1014 Vibration pattern choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1015-notification-preview-detail.md` | 13.1015 Notification preview detail (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1016-lock-screen-privacy-note.md` | 13.1016 Lock screen privacy note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1017-do-not-disturb-schedule-style.md` | 13.1017 Do not disturb schedule style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1018-weekend-quiet-hours-option.md` | 13.1018 Weekend quiet hours option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1019-reminder-snooze-length.md` | 13.1019 Reminder snooze length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/102-vocabulary-goals-depth.md` | 13.102 Vocabulary goals depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1020-reminder-repeat-limit.md` | 13.1020 Reminder repeat limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1021-badge-reset-timing.md` | 13.1021 Badge reset timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1022-email-digest-frequency-choice.md` | 13.1022 Email digest frequency choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1023-digest-time-of-day-choice.md` | 13.1023 Digest time of day choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1024-notification-channel-summary-view.md` | 13.1024 Notification channel summary view (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1025-channel-test-notice-button.md` | 13.1025 Channel test notice button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1026-profile-photo-crop-shape.md` | 13.1026 Profile photo crop shape (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1027-display-name-visibility-note.md` | 13.1027 Display name visibility note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1028-language-list-order-choice.md` | 13.1028 Language list order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1029-language-name-display-style.md` | 13.1029 Language name display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/103-app-lock-display-settings.md` | 13.103 App lock display settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1030-region-list-search-option.md` | 13.1030 Region list search option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1031-first-day-of-week-choice.md` | 13.1031 First day of week choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1032-weekend-days-marking-choice.md` | 13.1032 Weekend days marking choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1033-calendar-system-label-style.md` | 13.1033 Calendar system label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1034-month-name-display-style.md` | 13.1034 Month name display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1035-date-order-display-choice.md` | 13.1035 Date order display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1036-clock-hour-cycle-choice.md` | 13.1036 Clock hour cycle choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1037-am-pm-label-style.md` | 13.1037 Morning and evening label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1038-time-zone-display-note.md` | 13.1038 Time zone display note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1039-relative-time-wording-style.md` | 13.1039 Relative time wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/104-autocorrect-input-assistance.md` | 13.104 Autocorrect and input assistance settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1040-duration-format-choice.md` | 13.1040 Duration format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1041-onboarding-step-count-display.md` | 13.1041 Onboarding step count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1043-welcome-message-length.md` | 13.1043 Welcome message length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1044-sample-data-offer-style.md` | 13.1044 Sample data offer style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1045-getting-started-checklist-display.md` | 13.1045 Getting started checklist display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1046-feature-discovery-prompt-limit.md` | 13.1046 Feature discovery prompt limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1047-tip-dismiss-memory.md` | 13.1047 Tip dismiss memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1048-help-center-link-position.md` | 13.1048 Help center link position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1049-contact-support-button-style.md` | 13.1049 Contact support button style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/105-review-backlog-settings-depth.md` | 13.105 Review backlog settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1050-app-version-display-detail.md` | 13.1050 App version display detail (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1051-legal-links-position.md` | 13.1051 Legal links position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1052-data-export-request-wording.md` | 13.1052 Data export request wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1053-account-deletion-warning-style.md` | 13.1053 Account deletion warning style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1054-sign-out-confirmation-option.md` | 13.1054 Sign out confirmation option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1055-device-list-label-style.md` | 13.1055 Device list label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1056-page-transition-style-choice.md` | 13.1056 Page transition style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1057-slide-direction-follows-language.md` | 13.1057 Slide direction follows language (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1058-loading-spinner-style.md` | 13.1058 Loading spinner style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1059-skeleton-screen-option.md` | 13.1059 Skeleton screen option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/106-sleep-background-behavior.md` | 13.106 Sleep and background behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1060-pull-down-hint-option.md` | 13.1060 Pull down hint option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1061-refresh-result-note-style.md` | 13.1061 Refresh result note style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1062-list-new-item-marker.md` | 13.1062 List new item marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1063-read-unread-style-choice.md` | 13.1063 Read and unread style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1064-item-selection-feedback-style.md` | 13.1064 Item selection feedback style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1065-item-count-label-style.md` | 13.1065 Item count label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1066-empty-search-result-wording.md` | 13.1066 Empty search result wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1067-recent-search-memory-option.md` | 13.1067 Recent search memory option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1068-search-scope-label-style.md` | 13.1068 Search scope label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1069-result-snippet-length.md` | 13.1069 Result snippet length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/107-hardware-capability-display.md` | 13.107 Hardware capability display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1070-result-highlight-style.md` | 13.1070 Result highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1071-comment-sort-order-choice.md` | 13.1071 Comment sort order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1072-comment-reply-indent-style.md` | 13.1072 Comment reply indent style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1073-comment-timestamp-style.md` | 13.1073 Comment timestamp style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1074-comment-edit-marker-style.md` | 13.1074 Comment edit marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1075-mention-highlight-style.md` | 13.1075 Mention highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1076-emoji-skin-tone-default.md` | 13.1076 Emoji skin tone default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1077-emoji-picker-size-choice.md` | 13.1077 Emoji picker size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1078-reaction-display-limit.md` | 13.1078 Reaction display limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1079-attachment-thumbnail-in-thread.md` | 13.1079 Attachment thumbnail in thread (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/108-indexing-status-display.md` | 13.108 Indexing status display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1080-link-preview-card-style.md` | 13.1080 Link preview card style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1081-thread-collapse-default.md` | 13.1081 Thread collapse default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1082-quoted-text-display-style.md` | 13.1082 Quoted text display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1083-draft-restore-prompt-style.md` | 13.1083 Draft restore prompt style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1084-send-button-label-choice.md` | 13.1084 Send button label choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1085-undo-send-window-choice.md` | 13.1085 Undo send window choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1086-shortcut-key-hint-style.md` | 13.1086 Shortcut key hint style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1087-shortcut-conflict-warning.md` | 13.1087 Shortcut conflict warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1088-single-key-shortcut-option.md` | 13.1088 Single key shortcut option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1089-shortcut-help-overlay-trigger.md` | 13.1089 Shortcut help overlay trigger (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/109-pending-changes-review.md` | 13.109 Pending-changes review screen (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1090-focus-return-after-dialog.md` | 13.1090 Focus return after dialog (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1091-dialog-escape-behavior.md` | 13.1091 Dialog escape behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1092-tab-trap-escape-hint.md` | 13.1092 Tab trap escape hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1093-reading-order-preview-option.md` | 13.1093 Reading order preview option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1094-landmark-label-detail.md` | 13.1094 Landmark label detail (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1095-heading-level-skip-warning.md` | 13.1095 Heading level skip warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1096-screen-reader-verbosity-choice.md` | 13.1096 Screen reader verbosity choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1097-live-region-politeness-choice.md` | 13.1097 Live region politeness choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1098-alt-text-reminder-option.md` | 13.1098 Alt text reminder option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1099-captions-for-audio-offer.md` | 13.1099 Captions for audio offer (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/110-conflict-ui-depth.md` | 13.110 Conflict UI depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1100-motion-sensitivity-quick-switch.md` | 13.1100 Motion sensitivity quick switch (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1101-theme-schedule-start-time.md` | 13.1101 Theme schedule start time (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1102-theme-schedule-end-time.md` | 13.1102 Theme schedule end time (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1103-theme-transition-option.md` | 13.1103 Theme transition option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1104-accent-color-contrast-check.md` | 13.1104 Accent color contrast check (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1105-high-contrast-border-style.md` | 13.1105 High contrast border style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1106-dark-image-dimming-option.md` | 13.1106 Dark image dimming option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1107-themed-icon-set-choice.md` | 13.1107 Themed icon set choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1108-selection-handle-size-choice.md` | 13.1108 Selection handle size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1109-link-visited-color-option.md` | 13.1109 Link visited color option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/111-audio-profile-settings-depth.md` | 13.111 Audio profile settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1110-placeholder-contrast-choice.md` | 13.1110 Placeholder contrast choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1111-disabled-control-style.md` | 13.1111 Disabled control style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1112-error-color-independence-option.md` | 13.1112 Error color independence option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1113-chart-palette-colorblind-option.md` | 13.1113 Chart palette colorblind option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1114-focus-indicator-color-choice.md` | 13.1114 Focus indicator color choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1115-text-shadow-removal-option.md` | 13.1115 Text shadow removal option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1116-study-session-length-default.md` | 13.1116 Study session length default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1117-study-break-length-default.md` | 13.1117 Study break length default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1118-study-goal-display-style.md` | 13.1118 Study goal display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1119-study-streak-display-option.md` | 13.1119 Study streak display option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/112-demo-simulation-mode.md` | 13.112 Demo and simulation mode settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1120-flashcard-flip-style.md` | 13.1120 Flashcard flip style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1121-flashcard-side-default.md` | 13.1121 Flashcard side default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1122-quiz-question-order-default.md` | 13.1122 Quiz question order default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1123-quiz-feedback-timing-choice.md` | 13.1123 Quiz feedback timing choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1124-quiz-timer-visibility-default.md` | 13.1124 Quiz timer visibility default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1125-practice-hint-availability-choice.md` | 13.1125 Practice hint availability choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1126-practice-retry-wording.md` | 13.1126 Practice retry wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1127-progress-summary-wording-style.md` | 13.1127 Progress summary wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1128-weekly-review-prompt-option.md` | 13.1128 Weekly review prompt option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1129-notes-font-choice.md` | 13.1129 Notes font choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/113-pathway-view-settings.md` | 13.113 Pathway view settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1130-notes-line-spacing-choice.md` | 13.1130 Notes line spacing choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1131-camera-permission-explainer-style.md` | 13.1131 Camera permission explainer style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1132-microphone-permission-explainer-style.md` | 13.1132 Microphone permission explainer style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1133-location-permission-explainer-style.md` | 13.1133 Location permission explainer style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1134-notification-permission-prompt-timing.md` | 13.1134 Notification permission prompt timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1135-permission-status-page-layout.md` | 13.1135 Permission status page layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1136-permission-reset-action-wording.md` | 13.1136 Permission reset action wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1137-privacy-summary-length.md` | 13.1137 Privacy summary length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1138-data-retention-note-display.md` | 13.1138 Data retention note display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1139-cookie-notice-style.md` | 13.1139 Cookie notice style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/114-walkthrough-coach-mark-settings.md` | 13.114 Walkthrough and coach-mark settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1140-analytics-opt-in-wording.md` | 13.1140 Analytics opt in wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1141-crash-report-opt-in-wording.md` | 13.1141 Crash report opt in wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1142-device-storage-clear-action-style.md` | 13.1142 Device storage clear action style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1143-session-list-detail-level.md` | 13.1143 Session list detail level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1144-trusted-device-memory-length.md` | 13.1144 Trusted device memory length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1145-security-notice-tone-choice.md` | 13.1145 Security notice tone choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1146-form-autosave-notice-style.md` | 13.1146 Form autosave notice style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1147-long-text-field-resize-option.md` | 13.1147 Long text field resize option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1148-spellcheck-underline-style.md` | 13.1148 Spellcheck underline style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1149-autocorrect-option-display.md` | 13.1149 Autocorrect option display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/115-ergonomics-settings.md` | 13.115 Ergonomics settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1150-text-prediction-option-display.md` | 13.1150 Text prediction option display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1151-paste-formatting-choice.md` | 13.1151 Paste formatting choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1152-line-wrap-in-code-choice.md` | 13.1152 Line wrap in code choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1153-monospace-font-choice.md` | 13.1153 Monospace font choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1154-math-input-style-choice.md` | 13.1154 Math input style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1155-symbol-palette-size-choice.md` | 13.1155 Symbol palette size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1156-equation-display-size-choice.md` | 13.1156 Equation display size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1157-table-edit-mode-choice.md` | 13.1157 Table edit mode choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1158-list-edit-reorder-style.md` | 13.1158 List edit reorder style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1159-bold-italic-shortcut-display.md` | 13.1159 Bold and italic shortcut display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/116-date-time-format-depth.md` | 13.116 Date and time format depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1160-word-count-display-choice.md` | 13.1160 Word count display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1161-share-sheet-recent-targets.md` | 13.1161 Share sheet recent targets (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1162-invite-link-expiry-default.md` | 13.1162 Invite link expiry default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1163-group-name-display-length.md` | 13.1163 Group name display length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1164-member-list-sort-order.md` | 13.1164 Member list sort order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1165-member-role-label-style.md` | 13.1165 Member role label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1166-group-privacy-note-display.md` | 13.1166 Group privacy note display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1167-leave-group-confirmation-style.md` | 13.1167 Leave group confirmation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1168-mute-duration-choices.md` | 13.1168 Mute duration choices (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1169-message-grouping-time-gap.md` | 13.1169 Message grouping time gap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/117-normalization-display-settings.md` | 13.117 Normalization display settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1170-bubble-tail-direction.md` | 13.1170 Bubble tail direction (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1171-read-receipt-display-choice.md` | 13.1171 Read receipt display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1172-typing-indicator-display-choice.md` | 13.1172 Typing indicator display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1173-voice-note-speed-default.md` | 13.1173 Voice note speed default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1174-voice-note-waveform-style.md` | 13.1174 Voice note waveform style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1175-attachment-send-confirmation-style.md` | 13.1175 Attachment send confirmation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1176-map-zoom-control-style.md` | 13.1176 Map zoom control style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1177-map-label-language-choice.md` | 13.1177 Map label language choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1178-map-distance-unit-choice.md` | 13.1178 Map distance unit choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1179-map-text-alternative-option.md` | 13.1179 Map text alternative option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/118-results-display-preferences.md` | 13.118 Results display preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1180-venue-address-display-format.md` | 13.1180 Venue address display format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1181-venue-directions-link-style.md` | 13.1181 Venue directions link style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1182-travel-time-display-note.md` | 13.1182 Travel time display note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1183-parking-note-display-choice.md` | 13.1183 Parking note display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1184-accessibility-entrance-note-display.md` | 13.1184 Accessibility entrance note display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1185-opening-hours-display-style.md` | 13.1185 Opening hours display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1186-holiday-closure-marker-style.md` | 13.1186 Holiday closure marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1187-contact-phone-format-choice.md` | 13.1187 Contact phone format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1188-contact-email-display-style.md` | 13.1188 Contact email display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1189-map-pin-label-size.md` | 13.1189 Map pin label size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/119-glyph-emoji-policy.md` | 13.119 Glyph and emoji policy (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1190-saved-places-sort-order.md` | 13.1190 Saved places sort order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1191-calendar-event-color-choice.md` | 13.1191 Calendar event color choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1192-calendar-week-number-display.md` | 13.1192 Calendar week number display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1193-calendar-agenda-range-choice.md` | 13.1193 Calendar agenda range choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1194-calendar-all-day-row-style.md` | 13.1194 Calendar all day row style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1195-calendar-event-title-length.md` | 13.1195 Calendar event title length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1196-calendar-time-slot-size.md` | 13.1196 Calendar time slot size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1197-calendar-current-time-marker.md` | 13.1197 Calendar current time marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1198-calendar-reminder-default-lead.md` | 13.1198 Calendar reminder default lead (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1199-calendar-hijri-secondary-display.md` | 13.1199 Calendar hijri secondary display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/120-haptic-settings.md` | 13.120 Haptic settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1200-calendar-month-grid-density.md` | 13.1200 Calendar month grid density (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1201-calendar-event-detail-open-style.md` | 13.1201 Calendar event detail open style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1202-calendar-share-link-wording.md` | 13.1202 Calendar share link wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1203-calendar-import-wording.md` | 13.1203 Calendar import wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1204-calendar-sync-status-display.md` | 13.1204 Calendar sync status display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1205-calendar-empty-day-wording.md` | 13.1205 Calendar empty day wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1206-search-filter-reset-wording.md` | 13.1206 Search filter reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1207-search-result-count-display.md` | 13.1207 Search result count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1208-search-history-clear-style.md` | 13.1208 Search history clear style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1209-search-keyboard-shortcut-hint.md` | 13.1209 Search keyboard shortcut hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/121-navigation-layout-preferences.md` | 13.121 Navigation layout preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1210-search-type-ahead-delay.md` | 13.1210 Search type ahead delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1211-search-no-match-spell-hint.md` | 13.1211 Search no match spell hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1212-search-result-group-style.md` | 13.1212 Search result group style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1213-search-result-open-target.md` | 13.1213 Search result open target (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1214-saved-filter-limit-display.md` | 13.1214 Saved filter limit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1215-filter-panel-position-choice.md` | 13.1215 Filter panel position choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1216-sort-direction-indicator-style.md` | 13.1216 Sort direction indicator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1217-column-picker-style.md` | 13.1217 Column picker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1218-export-results-format-choice.md` | 13.1218 Export results format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1219-print-view-header-choice.md` | 13.1219 Print view header choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/122-screen-reading-comfort.md` | 13.122 Screen and reading comfort settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1220-result-density-quick-switch.md` | 13.1220 Result density quick switch (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1221-profile-completeness-prompt-style.md` | 13.1221 Profile completeness prompt style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1222-bio-text-length-display.md` | 13.1222 Bio text length display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1223-profile-link-display-style.md` | 13.1223 Profile link display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1224-profile-visibility-summary-wording.md` | 13.1224 Profile visibility summary wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1225-pronoun-field-display-option.md` | 13.1225 Pronoun field display option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1226-pronunciation-note-option.md` | 13.1226 Pronunciation note option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1227-name-script-display-choice.md` | 13.1227 Name script display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1228-username-display-style.md` | 13.1228 Username display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1229-last-seen-display-option.md` | 13.1229 Last seen display option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/123-workspace-presence-display.md` | 13.123 Workspace presence display settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1230-status-message-length-limit.md` | 13.1230 Status message length limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1231-avatar-upload-guidance-wording.md` | 13.1231 Avatar upload guidance wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1232-account-recovery-hint-wording.md` | 13.1232 Account recovery hint wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1233-email-change-confirmation-wording.md` | 13.1233 Email change confirmation wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1234-phone-change-confirmation-wording.md` | 13.1234 Phone change confirmation wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1235-connected-apps-list-style.md` | 13.1235 Connected apps list style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1236-tutorial-video-caption-default.md` | 13.1236 Tutorial video caption default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1237-tutorial-transcript-link-position.md` | 13.1237 Tutorial transcript link position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1238-tutorial-playback-speed-default.md` | 13.1238 Tutorial playback speed default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1239-tutorial-auto-advance-option.md` | 13.1239 Tutorial auto advance option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/124-split-view-layout-settings.md` | 13.124 Split-view layout settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1240-tutorial-step-count-style.md` | 13.1240 Tutorial step count style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1241-tutorial-skip-memory.md` | 13.1241 Tutorial skip memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1242-tutorial-replay-entry-label.md` | 13.1242 Tutorial replay entry label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1243-tutorial-highlight-style.md` | 13.1243 Tutorial highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1244-tutorial-tooltip-position-rule.md` | 13.1244 Tutorial tooltip position rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1245-tutorial-example-data-label.md` | 13.1245 Tutorial example data label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1246-tutorial-keyboard-path-first-option.md` | 13.1246 Tutorial keyboard path first option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1247-tutorial-reading-level-choice.md` | 13.1247 Tutorial reading level choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1248-tutorial-language-follow-rule.md` | 13.1248 Tutorial language follow rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1249-tutorial-progress-save-option.md` | 13.1249 Tutorial progress save option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/125-zoom-magnifier-settings.md` | 13.125 Zoom and magnifier settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1250-tutorial-completion-message-style.md` | 13.1250 Tutorial completion message style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1251-payment-receipt-format-choice.md` | 13.1251 Receipt format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1252-currency-symbol-position-choice.md` | 13.1252 Currency symbol position choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1253-currency-name-display-style.md` | 13.1253 Currency name display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1254-price-rounding-display-note.md` | 13.1254 Price rounding display note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1255-tax-line-display-choice.md` | 13.1255 Tax line display choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1256-invoice-language-choice.md` | 13.1256 Invoice language choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1257-billing-address-format-choice.md` | 13.1257 Billing address format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1258-payment-method-label-style.md` | 13.1258 Payment method label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1259-payment-failure-wording-style.md` | 13.1259 Payment failure wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/126-history-views-settings.md` | 13.126 History views settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1260-subscription-renewal-reminder-lead.md` | 13.1260 Subscription renewal reminder lead (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1261-subscription-cancel-wording.md` | 13.1261 Subscription cancel wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1262-refund-status-display-style.md` | 13.1262 Refund status display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1263-discount-code-field-display.md` | 13.1263 Discount code field display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1264-order-history-sort-choice.md` | 13.1264 Order history sort choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1265-receipt-email-option-display.md` | 13.1265 Receipt email option display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1266-audio-description-default.md` | 13.1266 Audio description default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1267-sign-language-video-offer.md` | 13.1267 Sign language video offer (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1268-subtitle-background-style.md` | 13.1268 Subtitle background style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1269-subtitle-position-choice.md` | 13.1269 Subtitle position choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/127-dialog-modal-standards.md` | 13.127 Dialog and modal behavior standards (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1270-subtitle-line-count-limit.md` | 13.1270 Subtitle line count limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1271-subtitle-text-size-choice.md` | 13.1271 Subtitle text size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1272-subtitle-font-family-choice.md` | 13.1272 Subtitle font family choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1273-transcript-download-option.md` | 13.1273 Transcript download option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1274-audio-only-mode-option.md` | 13.1274 Audio only mode option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1275-volume-normalization-option.md` | 13.1275 Volume normalization option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1276-mono-audio-option.md` | 13.1276 Mono audio option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1277-background-audio-play-option.md` | 13.1277 Background audio play option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1278-media-keyboard-shortcut-set.md` | 13.1278 Media keyboard shortcut set (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1279-media-seek-bar-style.md` | 13.1279 Media seek bar style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/128-safety-net-confirmations-depth.md` | 13.128 Safety-net confirmations depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1280-media-time-display-format.md` | 13.1280 Media time display format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1281-onscreen-keyboard-height-choice.md` | 13.1281 Onscreen keyboard height choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1282-keyboard-key-label-size.md` | 13.1282 Keyboard key label size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1283-keyboard-sound-feedback-option.md` | 13.1283 Keyboard sound feedback option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1284-keyboard-haptic-feedback-option.md` | 13.1284 Keyboard haptic feedback option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1285-keyboard-one-hand-mode-option.md` | 13.1285 Keyboard one hand mode option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1286-keyboard-number-row-option.md` | 13.1286 Keyboard number row option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1287-keyboard-emoji-key-option.md` | 13.1287 Keyboard emoji key option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1288-keyboard-language-switch-key-option.md` | 13.1288 Keyboard language switch key option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1289-keyboard-capitalization-hint-option.md` | 13.1289 Keyboard capitalization hint option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/129-app-shortcuts-pinning.md` | 13.129 App shortcuts and pinning settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1290-keyboard-auto-space-option.md` | 13.1290 Keyboard auto space option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1291-keyboard-gesture-typing-option.md` | 13.1291 Keyboard gesture typing option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1292-keyboard-dictionary-reset-wording.md` | 13.1292 Keyboard dictionary reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1293-keyboard-shortcut-key-display.md` | 13.1293 Keyboard shortcut key display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1294-keyboard-focus-wrap-option.md` | 13.1294 Keyboard focus wrap option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1295-keyboard-escape-key-help-note.md` | 13.1295 Keyboard escape key help note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1296-battery-saver-visual-mode.md` | 13.1296 Battery saver visual mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1297-low-power-animation-rule.md` | 13.1297 Low power animation rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1298-background-refresh-option-display.md` | 13.1298 Background refresh option display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1299-network-type-note-display.md` | 13.1299 Network type note display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/130-app-icon-badge-preferences.md` | 13.130 App icon and badge preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1300-metered-connection-warning-style.md` | 13.1300 Metered connection warning style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1301-download-wifi-only-option.md` | 13.1301 Download Wi-Fi only option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1302-sync-frequency-choice.md` | 13.1302 Sync frequency choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1303-sync-conflict-wording-style.md` | 13.1303 Sync conflict wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1304-offline-edit-note-display.md` | 13.1304 Offline edit note display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1305-last-sync-time-display.md` | 13.1305 Last sync time display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1306-sync-error-retry-style.md` | 13.1306 Sync error retry style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1307-storage-warning-threshold-choice.md` | 13.1307 Storage warning threshold choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1308-data-saver-image-rule.md` | 13.1308 Data saver image rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1309-data-saver-video-rule.md` | 13.1309 Data saver video rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/131-view-density-preferences.md` | 13.131 View density preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1310-data-saver-reset-wording.md` | 13.1310 Data saver reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1311-note-color-label-choice.md` | 13.1311 Note color label choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1312-note-sort-order-choice.md` | 13.1312 Note sort order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1313-note-preview-length.md` | 13.1313 Note preview length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1314-note-pin-limit-display.md` | 13.1314 Note pin limit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1315-note-archive-wording.md` | 13.1315 Note archive wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1316-note-delete-confirmation-style.md` | 13.1316 Note delete confirmation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1317-note-search-scope-default.md` | 13.1317 Note search scope default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1318-note-share-wording-style.md` | 13.1318 Note share wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1319-note-export-format-choice.md` | 13.1319 Note export format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/132-table-rendering-preferences.md` | 13.132 Table rendering preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1320-note-checklist-style.md` | 13.1320 Note checklist style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1321-note-date-display-style.md` | 13.1321 Note date display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1322-note-empty-state-wording.md` | 13.1322 Note empty state wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1323-note-font-size-step.md` | 13.1323 Note font size step (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1324-note-direction-default.md` | 13.1324 Note direction default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1325-note-backup-reminder-option.md` | 13.1325 Note backup reminder option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1326-onboarding-tip-frequency-choice.md` | 13.1326 Onboarding tip frequency choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1329-onboarding-tip-position-choice.md` | 13.1329 Onboarding tip position choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/133-list-behavior-preferences.md` | 13.133 List behavior preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1330-onboarding-tip-dismiss-memory.md` | 13.1330 Onboarding tip dismiss memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1333-onboarding-tip-language-follow.md` | 13.1333 Onboarding tip language follow (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1334-onboarding-tip-screen-reader-order.md` | 13.1334 Onboarding tip screen reader order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1335-onboarding-tip-checklist-display.md` | 13.1335 Onboarding tip checklist display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1336-onboarding-tip-progress-wording.md` | 13.1336 Onboarding tip progress wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1337-onboarding-tip-skip-all-wording.md` | 13.1337 Onboarding tip skip all wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1338-onboarding-tip-help-link-style.md` | 13.1338 Onboarding tip help link style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/134-reading-pagination-preferences.md` | 13.134 Reading pagination preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1340-onboarding-tip-new-feature-note.md` | 13.1340 Onboarding tip new feature note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1341-loading-state-wording-style.md` | 13.1341 Loading state wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1342-loading-state-motion-style.md` | 13.1342 Loading state motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1343-loading-state-delay-note.md` | 13.1343 Loading state delay note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1344-loading-state-cancel-option.md` | 13.1344 Loading state cancel option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1345-loading-state-announcement-style.md` | 13.1345 Loading state announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1346-loading-state-skeleton-display.md` | 13.1346 Loading state skeleton display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1347-loading-state-retry-wording.md` | 13.1347 Loading state retry wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1348-loading-state-offline-note.md` | 13.1348 Loading state offline note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1349-loading-state-progress-digits.md` | 13.1349 Loading state progress digits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/135-cross-device-state-compare.md` | 13.135 Cross-device state compare view (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1350-loading-state-timeout-wording.md` | 13.1350 Loading state timeout wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1351-loading-state-large-text-layout.md` | 13.1351 Loading state large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1352-loading-state-direction-layout.md` | 13.1352 Loading state direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1353-loading-state-sound-option.md` | 13.1353 Loading state sound option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1354-loading-state-battery-note.md` | 13.1354 Loading state battery note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1355-loading-state-reset-wording.md` | 13.1355 Loading state reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1356-pull-refresh-gesture-option.md` | 13.1356 Pull refresh gesture option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1357-pull-refresh-wording-style.md` | 13.1357 Pull refresh wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1358-pull-refresh-motion-style.md` | 13.1358 Pull refresh motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1359-pull-refresh-haptic-option.md` | 13.1359 Pull refresh haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/136-metrics-display-preferences.md` | 13.136 Metrics display preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1360-pull-refresh-time-display.md` | 13.1360 Pull refresh time display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1361-pull-refresh-direction-layout.md` | 13.1361 Pull refresh direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1362-pull-refresh-screen-reader-action.md` | 13.1362 Pull refresh screen reader action (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1363-pull-refresh-error-wording.md` | 13.1363 Pull refresh error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1364-pull-refresh-offline-note.md` | 13.1364 Pull refresh offline note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1365-pull-refresh-data-note.md` | 13.1365 Pull refresh data note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1366-pull-refresh-auto-option.md` | 13.1366 Pull refresh auto option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1367-pull-refresh-sound-option.md` | 13.1367 Pull refresh sound option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1368-pull-refresh-large-text-layout.md` | 13.1368 Pull refresh large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1369-pull-refresh-cancel-option.md` | 13.1369 Pull refresh cancel option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/137-chapter-markers-notes.md` | 13.137 Chapter markers in notes (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1370-pull-refresh-reset-wording.md` | 13.1370 Pull refresh reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1371-swipe-action-gesture-option.md` | 13.1371 Swipe action gesture option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1372-swipe-action-wording-style.md` | 13.1372 Swipe action wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1373-swipe-action-direction-mapping.md` | 13.1373 Swipe action direction mapping (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1374-swipe-action-confirm-style.md` | 13.1374 Swipe action confirm style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1375-swipe-action-haptic-option.md` | 13.1375 Swipe action haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1376-swipe-action-motion-style.md` | 13.1376 Swipe action motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1377-swipe-action-screen-reader-action.md` | 13.1377 Swipe action screen reader action (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1378-swipe-action-label-display.md` | 13.1378 Swipe action label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1379-swipe-action-threshold-choice.md` | 13.1379 Swipe action threshold choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/138-window-state-restore.md` | 13.138 Window state restore (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1380-swipe-action-undo-wording.md` | 13.1380 Swipe action undo wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1381-swipe-action-large-text-layout.md` | 13.1381 Swipe action large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1382-swipe-action-keyboard-alternative.md` | 13.1382 Swipe action keyboard alternative (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1384-swipe-action-error-wording.md` | 13.1384 Swipe action error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1385-swipe-action-reset-wording.md` | 13.1385 Swipe action reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1386-context-menu-trigger-option.md` | 13.1386 Context menu trigger option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1387-context-menu-wording-style.md` | 13.1387 Context menu wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1388-context-menu-direction-layout.md` | 13.1388 Context menu direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1389-context-menu-icon-display.md` | 13.1389 Context menu icon display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/139-overlay-help-layer-preferences.md` | 13.139 Overlay and help-layer preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1390-context-menu-order-choice.md` | 13.1390 Context menu order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1391-context-menu-risky-item-style.md` | 13.1391 Context menu risky item style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1392-context-menu-confirm-style.md` | 13.1392 Context menu confirm style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1393-context-menu-haptic-option.md` | 13.1393 Context menu haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1394-context-menu-motion-style.md` | 13.1394 Context menu motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1395-context-menu-screen-reader-order.md` | 13.1395 Context menu screen reader order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1396-context-menu-large-text-layout.md` | 13.1396 Context menu large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1397-context-menu-keyboard-shortcut-display.md` | 13.1397 Context menu keyboard shortcut display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1398-context-menu-touch-target-size.md` | 13.1398 Context menu touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1399-context-menu-dismiss-style.md` | 13.1399 Context menu dismiss style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/140-mode-switching.md` | 13.140 Mode switching home (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1400-context-menu-reset-wording.md` | 13.1400 Context menu reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1401-form-validation-timing-choice.md` | 13.1401 Form validation timing choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1402-form-validation-wording-style.md` | 13.1402 Form validation wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1403-form-validation-error-summary.md` | 13.1403 Form validation error summary (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1404-form-validation-color-use.md` | 13.1404 Form validation color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1405-form-validation-icon-display.md` | 13.1405 Form validation icon display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1406-form-validation-direction-layout.md` | 13.1406 Form validation direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1407-form-validation-digit-rule.md` | 13.1407 Form validation digit rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1408-form-validation-announcement-style.md` | 13.1408 Form validation announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1409-form-validation-required-marker.md` | 13.1409 Form validation required marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/141-context-header-displays.md` | 13.141 Context header displays (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1410-form-validation-hint-display.md` | 13.1410 Form validation hint display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1411-form-validation-large-text-layout.md` | 13.1411 Form validation large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1412-form-validation-motion-style.md` | 13.1412 Form validation motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1413-form-validation-blame-wording.md` | 13.1413 Form validation blame wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1414-form-validation-keep-input-option.md` | 13.1414 Form validation keep input option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1415-form-validation-reset-wording.md` | 13.1415 Form validation reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1416-search-suggestion-display-option.md` | 13.1416 Search suggestion display option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1417-search-suggestion-wording-style.md` | 13.1417 Search suggestion wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1418-search-suggestion-history-option.md` | 13.1418 Search suggestion history option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1419-search-suggestion-direction-layout.md` | 13.1419 Search suggestion direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/142-sidebar-behavior.md` | 13.142 Sidebar behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1420-search-suggestion-diacritics-rule.md` | 13.1420 Search suggestion diacritics rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1421-search-suggestion-digit-rule.md` | 13.1421 Search suggestion digit rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1422-search-suggestion-announcement-style.md` | 13.1422 Search suggestion announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1423-search-suggestion-keyboard-use.md` | 13.1423 Search suggestion keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1424-search-suggestion-count-choice.md` | 13.1424 Search suggestion count choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1425-search-suggestion-motion-style.md` | 13.1425 Search suggestion motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1426-search-suggestion-large-text-layout.md` | 13.1426 Search suggestion large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1427-search-suggestion-empty-wording.md` | 13.1427 Search suggestion empty wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1428-search-suggestion-privacy-note.md` | 13.1428 Search suggestion privacy note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1429-search-suggestion-clear-wording.md` | 13.1429 Search suggestion clear wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/143-menu-command-surfaces.md` | 13.143 Menu and command surfaces (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1430-search-suggestion-reset-wording.md` | 13.1430 Search suggestion reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1431-undo-redo-button-display.md` | 13.1431 Undo redo button display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1432-undo-redo-wording-style.md` | 13.1432 Undo redo wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1433-undo-redo-direction-layout.md` | 13.1433 Undo redo direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1434-undo-redo-history-depth-choice.md` | 13.1434 Undo redo history depth choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1435-undo-redo-announcement-style.md` | 13.1435 Undo redo announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1436-undo-redo-keyboard-shortcut-display.md` | 13.1436 Undo redo keyboard shortcut display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1437-undo-redo-motion-style.md` | 13.1437 Undo redo motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1438-undo-redo-haptic-option.md` | 13.1438 Undo redo haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1439-undo-redo-toast-wording.md` | 13.1439 Undo redo toast wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/144-bookmark-management.md` | 13.144 Bookmark management (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1440-undo-redo-toast-duration-choice.md` | 13.1440 Undo redo toast duration choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1441-undo-redo-large-text-layout.md` | 13.1441 Undo redo large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1442-undo-redo-touch-target-size.md` | 13.1442 Undo redo touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1443-undo-redo-clear-history-option.md` | 13.1443 Undo redo clear history option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1444-undo-redo-error-wording.md` | 13.1444 Undo redo error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1445-undo-redo-reset-wording.md` | 13.1445 Undo redo reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1446-reorder-list-method-option.md` | 13.1446 Reorder list method option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1447-reorder-list-wording-style.md` | 13.1447 Reorder list wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1448-reorder-list-direction-layout.md` | 13.1448 Reorder list direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1449-reorder-list-announcement-style.md` | 13.1449 Reorder list announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/145-recent-items-recall.md` | 13.145 Recent items and recall lists (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1450-reorder-list-position-digits.md` | 13.1450 Reorder list position digits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1451-reorder-list-motion-style.md` | 13.1451 Reorder list motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1452-reorder-list-haptic-option.md` | 13.1452 Reorder list haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1453-reorder-list-undo-option.md` | 13.1453 Reorder list undo option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1454-reorder-list-keyboard-use.md` | 13.1454 Reorder list keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1455-reorder-list-touch-target-size.md` | 13.1455 Reorder list touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1456-reorder-list-large-text-layout.md` | 13.1456 Reorder list large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1457-reorder-list-save-style.md` | 13.1457 Reorder list save style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1458-reorder-list-cancel-option.md` | 13.1458 Reorder list cancel option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1459-reorder-list-error-wording.md` | 13.1459 Reorder list error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/146-pinboard-quick-pins.md` | 13.146 Pinboard and quick pins (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1460-reorder-list-reset-wording.md` | 13.1460 Reorder list reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1461-copy-paste-feedback-style.md` | 13.1461 Copy paste feedback style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1462-copy-paste-wording-style.md` | 13.1462 Copy paste wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1463-copy-paste-format-rule.md` | 13.1463 Copy paste format rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1464-copy-paste-direction-rule.md` | 13.1464 Copy paste direction rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1465-copy-paste-digit-rule.md` | 13.1465 Copy paste digit rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1466-copy-paste-size-limit-note.md` | 13.1466 Copy paste size limit note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1467-copy-paste-announcement-style.md` | 13.1467 Copy paste announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1468-copy-paste-keyboard-shortcut-display.md` | 13.1468 Copy paste keyboard shortcut display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1469-copy-paste-menu-display.md` | 13.1469 Copy paste menu display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/147-board-dashboard-tiles.md` | 13.147 Board and dashboard tile layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1470-copy-paste-motion-style.md` | 13.1470 Copy paste motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1471-copy-paste-large-text-layout.md` | 13.1471 Copy paste large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1472-copy-paste-clipboard-privacy-note.md` | 13.1472 Copy paste clipboard privacy note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1473-copy-paste-error-wording.md` | 13.1473 Copy paste error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1474-copy-paste-undo-option.md` | 13.1474 Copy paste undo option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1475-copy-paste-reset-wording.md` | 13.1475 Copy paste reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1476-scroll-position-memory-option.md` | 13.1476 Scroll position memory option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1477-scroll-position-wording-style.md` | 13.1477 Scroll position wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1478-scroll-position-direction-rule.md` | 13.1478 Scroll position direction rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1479-scroll-position-indicator-display.md` | 13.1479 Scroll position indicator display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/148-study-scene-presets.md` | 13.148 Study scene presets (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1480-scroll-position-digits.md` | 13.1480 Scroll position digits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1481-scroll-position-announcement-style.md` | 13.1481 Scroll position announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1482-scroll-position-jump-to-top-option.md` | 13.1482 Scroll position jump to top option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1483-scroll-position-motion-style.md` | 13.1483 Scroll position motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1484-scroll-position-large-text-layout.md` | 13.1484 Scroll position large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1485-scroll-position-keyboard-use.md` | 13.1485 Scroll position keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1486-scroll-position-restore-after-rotate.md` | 13.1486 Scroll position restore after rotate (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1487-scroll-position-restore-after-language-change.md` | 13.1487 Scroll position restore after language change (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1488-scroll-position-privacy-note.md` | 13.1488 Scroll position privacy note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1489-scroll-position-error-wording.md` | 13.1489 Scroll position error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/149-startup-behavior.md` | 13.149 Startup behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1490-scroll-position-reset-wording.md` | 13.1490 Scroll position reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1491-page-transition-style-option.md` | 13.1491 Page transition style option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1492-page-transition-direction-rule.md` | 13.1492 Page transition direction rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1493-page-transition-speed-choice.md` | 13.1493 Page transition speed choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1494-page-transition-wording-style.md` | 13.1494 Page transition wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1495-page-transition-announcement-style.md` | 13.1495 Page transition announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1496-page-transition-focus-rule.md` | 13.1496 Page transition focus rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1497-page-transition-back-gesture-option.md` | 13.1497 Page transition back gesture option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1498-page-transition-haptic-option.md` | 13.1498 Page transition haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1499-page-transition-sound-option.md` | 13.1499 Page transition sound option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/150-toolbox-utility-strip.md` | 13.150 Toolbox and utility strip (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1500-page-transition-loading-note.md` | 13.1500 Page transition loading note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1501-page-transition-large-text-layout.md` | 13.1501 Page transition large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1502-page-transition-battery-note.md` | 13.1502 Page transition battery note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1503-page-transition-low-power-rule.md` | 13.1503 Page transition low power rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1504-page-transition-error-wording.md` | 13.1504 Page transition error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1505-page-transition-reset-wording.md` | 13.1505 Page transition reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1506-number-field-digit-acceptance.md` | 13.1506 Number field digit acceptance (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1507-number-field-display-digits.md` | 13.1507 Number field display digits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1508-number-field-separator-style.md` | 13.1508 Number field separator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1509-number-field-decimal-mark.md` | 13.1509 Number field decimal mark (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/151-haptics-tactile-feedback.md` | 13.151 Haptics and tactile feedback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1510-number-field-stepper-display.md` | 13.1510 Number field stepper display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1511-number-field-direction-rule.md` | 13.1511 Number field direction rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1512-number-field-wording-style.md` | 13.1512 Number field wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1513-number-field-error-wording.md` | 13.1513 Number field error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1514-number-field-announcement-style.md` | 13.1514 Number field announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1515-number-field-keyboard-type.md` | 13.1515 Number field keyboard type (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1516-number-field-large-text-layout.md` | 13.1516 Number field large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1517-number-field-paste-rule.md` | 13.1517 Number field paste rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1518-number-field-unit-label-display.md` | 13.1518 Number field unit label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1519-number-field-range-note.md` | 13.1519 Number field range note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/152-panel-management.md` | 13.152 Panel management (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1520-number-field-reset-wording.md` | 13.1520 Number field reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1521-time-field-input-method.md` | 13.1521 Time field input method (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1522-time-field-clock-style.md` | 13.1522 Time field clock style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1523-time-field-digit-acceptance.md` | 13.1523 Time field digit acceptance (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1524-time-field-display-digits.md` | 13.1524 Time field display digits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1525-time-field-meridiem-wording.md` | 13.1525 Time field meridiem wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1526-time-field-direction-rule.md` | 13.1526 Time field direction rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1527-time-field-wording-style.md` | 13.1527 Time field wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1528-time-field-error-wording.md` | 13.1528 Time field error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1529-time-field-announcement-style.md` | 13.1529 Time field announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/153-form-defaults-autofill.md` | 13.153 Form defaults and autofill (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1530-time-field-timezone-note.md` | 13.1530 Time field timezone note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1531-time-field-large-text-layout.md` | 13.1531 Time field large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1532-time-field-touch-target-size.md` | 13.1532 Time field touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1533-time-field-motion-style.md` | 13.1533 Time field motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1534-time-field-haptic-option.md` | 13.1534 Time field haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1535-time-field-reset-wording.md` | 13.1535 Time field reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1536-dropdown-menu-open-style.md` | 13.1536 Dropdown menu open style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1537-dropdown-menu-wording-style.md` | 13.1537 Dropdown menu wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1538-dropdown-menu-direction-layout.md` | 13.1538 Dropdown menu direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1539-dropdown-menu-selected-marker.md` | 13.1539 Dropdown menu selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/154-starter-kit-catalog.md` | 13.154 Starter kit catalog preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1540-dropdown-menu-search-option.md` | 13.1540 Dropdown menu search option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1541-dropdown-menu-announcement-style.md` | 13.1541 Dropdown menu announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1542-dropdown-menu-keyboard-use.md` | 13.1542 Dropdown menu keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1543-dropdown-menu-motion-style.md` | 13.1543 Dropdown menu motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1544-dropdown-menu-large-text-layout.md` | 13.1544 Dropdown menu large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1545-dropdown-menu-touch-target-size.md` | 13.1545 Dropdown menu touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1546-dropdown-menu-digit-display.md` | 13.1546 Dropdown menu digit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1547-dropdown-menu-default-note.md` | 13.1547 Dropdown menu default note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1548-dropdown-menu-dismiss-style.md` | 13.1548 Dropdown menu dismiss style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1549-dropdown-menu-error-wording.md` | 13.1549 Dropdown menu error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/155-verification-surfaces.md` | 13.155 Verification surfaces (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1550-dropdown-menu-reset-wording.md` | 13.1550 Dropdown menu reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1551-checkbox-group-layout-style.md` | 13.1551 Checkbox group layout style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1552-checkbox-group-wording-style.md` | 13.1552 Checkbox group wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1553-checkbox-group-direction-layout.md` | 13.1553 Checkbox group direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1554-checkbox-group-state-marker.md` | 13.1554 Checkbox group state marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1555-checkbox-group-select-all-option.md` | 13.1555 Checkbox group select all option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1556-checkbox-group-announcement-style.md` | 13.1556 Checkbox group announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1557-checkbox-group-keyboard-use.md` | 13.1557 Checkbox group keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1558-checkbox-group-touch-target-size.md` | 13.1558 Checkbox group touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1559-checkbox-group-large-text-layout.md` | 13.1559 Checkbox group large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/156-workspace-switching.md` | 13.156 Workspace switching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1560-checkbox-group-motion-style.md` | 13.1560 Checkbox group motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1561-checkbox-group-count-display.md` | 13.1561 Checkbox group count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1562-checkbox-group-limit-note.md` | 13.1562 Checkbox group limit note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1563-checkbox-group-error-wording.md` | 13.1563 Checkbox group error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1564-checkbox-group-haptic-option.md` | 13.1564 Checkbox group haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1565-checkbox-group-reset-wording.md` | 13.1565 Checkbox group reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1566-slider-control-step-choice.md` | 13.1566 Slider control step choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1567-slider-control-wording-style.md` | 13.1567 Slider control wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1568-slider-control-direction-layout.md` | 13.1568 Slider control direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1569-slider-control-value-display.md` | 13.1569 Slider control value display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/157-accent-palette.md` | 13.157 Accent palette customization (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1570-slider-control-announcement-style.md` | 13.1570 Slider control announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1571-slider-control-keyboard-use.md` | 13.1571 Slider control keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1572-slider-control-touch-target-size.md` | 13.1572 Slider control touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1573-slider-control-large-text-layout.md` | 13.1573 Slider control large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1574-slider-control-motion-style.md` | 13.1574 Slider control motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1575-slider-control-haptic-option.md` | 13.1575 Slider control haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1576-slider-control-unit-label-display.md` | 13.1576 Slider control unit label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1577-slider-control-preview-display.md` | 13.1577 Slider control preview display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1578-slider-control-default-marker.md` | 13.1578 Slider control default marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1579-slider-control-error-wording.md` | 13.1579 Slider control error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/158-identity-card-display.md` | 13.158 Identity card display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1580-slider-control-reset-wording.md` | 13.1580 Slider control reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1581-stepper-control-step-size.md` | 13.1581 Stepper control step size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1582-stepper-control-wording-style.md` | 13.1582 Stepper control wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1583-stepper-control-direction-layout.md` | 13.1583 Stepper control direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1584-stepper-control-digit-display.md` | 13.1584 Stepper control digit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1585-stepper-control-announcement-style.md` | 13.1585 Stepper control announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1586-stepper-control-hold-repeat-option.md` | 13.1586 Stepper control hold repeat option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1587-stepper-control-touch-target-size.md` | 13.1587 Stepper control touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1588-stepper-control-large-text-layout.md` | 13.1588 Stepper control large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1589-stepper-control-limit-note.md` | 13.1589 Stepper control limit note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/159-attribution-signature.md` | 13.159 Attribution and signature settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1590-stepper-control-haptic-option.md` | 13.1590 Stepper control haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1591-stepper-control-motion-style.md` | 13.1591 Stepper control motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1592-stepper-control-keyboard-use.md` | 13.1592 Stepper control keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1593-stepper-control-unit-label-display.md` | 13.1593 Stepper control unit label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1594-stepper-control-error-wording.md` | 13.1594 Stepper control error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1595-stepper-control-reset-wording.md` | 13.1595 Stepper control reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1596-tag-chip-display-style.md` | 13.1596 Tag chip display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1597-tag-chip-wording-style.md` | 13.1597 Tag chip wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1598-tag-chip-direction-layout.md` | 13.1598 Tag chip direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1599-tag-chip-remove-style.md` | 13.1599 Tag chip remove style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/160-tree-view-behavior.md` | 13.160 Tree view behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1600-tag-chip-announcement-style.md` | 13.1600 Tag chip announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1601-tag-chip-keyboard-use.md` | 13.1601 Tag chip keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1602-tag-chip-touch-target-size.md` | 13.1602 Tag chip touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1603-tag-chip-large-text-layout.md` | 13.1603 Tag chip large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1604-tag-chip-count-limit-note.md` | 13.1604 Tag chip count limit note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1605-tag-chip-color-use.md` | 13.1605 Tag chip color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1606-tag-chip-suggestion-option.md` | 13.1606 Tag chip suggestion option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1607-tag-chip-diacritics-rule.md` | 13.1607 Tag chip diacritics rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1608-tag-chip-motion-style.md` | 13.1608 Tag chip motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1609-tag-chip-error-wording.md` | 13.1609 Tag chip error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/161-migration-whatsnew-banners.md` | 13.161 Migration and what's-new banners (detailed entries) | 4: `00-standard-behaviors.md`, `README.md`, `manifest.json` +1 more |
+| `13-settings-i18n/1610-tag-chip-reset-wording.md` | 13.1610 Tag chip reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1611-avatar-image-shape-choice.md` | 13.1611 Avatar image shape choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1612-avatar-image-initials-fallback.md` | 13.1612 Avatar image initials fallback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1613-avatar-image-alt-text-style.md` | 13.1613 Avatar image alt text style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1614-avatar-image-direction-layout.md` | 13.1614 Avatar image direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1615-avatar-image-size-choice.md` | 13.1615 Avatar image size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1616-avatar-image-upload-note.md` | 13.1616 Avatar image upload note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1617-avatar-image-privacy-note.md` | 13.1617 Avatar image privacy note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1618-avatar-image-remove-wording.md` | 13.1618 Avatar image remove wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1619-avatar-image-announcement-style.md` | 13.1619 Avatar image announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/162-list-bullet-styles.md` | 13.162 List and bullet style preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1620-avatar-image-motion-style.md` | 13.1620 Avatar image motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1621-avatar-image-color-use.md` | 13.1621 Avatar image color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1622-avatar-image-large-text-layout.md` | 13.1622 Avatar image large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1623-avatar-image-keyboard-use.md` | 13.1623 Avatar image keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1624-avatar-image-error-wording.md` | 13.1624 Avatar image error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1625-avatar-image-reset-wording.md` | 13.1625 Avatar image reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1626-confirmation-sheet-style-choice.md` | 13.1626 Confirmation sheet style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1627-confirmation-sheet-wording-style.md` | 13.1627 Confirmation sheet wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1628-confirmation-sheet-direction-layout.md` | 13.1628 Confirmation sheet direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1629-confirmation-sheet-button-labels.md` | 13.1629 Confirmation sheet button labels (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/163-swipe-gesture-mapping.md` | 13.163 Swipe gesture mapping (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1630-confirmation-sheet-default-focus.md` | 13.1630 Confirmation sheet default focus (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1631-confirmation-sheet-announcement-style.md` | 13.1631 Confirmation sheet announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1632-confirmation-sheet-dismiss-style.md` | 13.1632 Confirmation sheet dismiss style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1633-confirmation-sheet-motion-style.md` | 13.1633 Confirmation sheet motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1634-confirmation-sheet-large-text-layout.md` | 13.1634 Confirmation sheet large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1635-confirmation-sheet-touch-target-size.md` | 13.1635 Confirmation sheet touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1636-confirmation-sheet-undo-note.md` | 13.1636 Confirmation sheet undo note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1637-confirmation-sheet-risk-marker.md` | 13.1637 Confirmation sheet risk marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1638-confirmation-sheet-haptic-option.md` | 13.1638 Confirmation sheet haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1639-confirmation-sheet-skip-option.md` | 13.1639 Confirmation sheet skip option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/164-layout-presets.md` | 13.164 Layout presets (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1640-confirmation-sheet-reset-wording.md` | 13.1640 Confirmation sheet reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1641-expand-section-default-state.md` | 13.1641 Expand section default state (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1642-expand-section-wording-style.md` | 13.1642 Expand section wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1643-expand-section-direction-layout.md` | 13.1643 Expand section direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1644-expand-section-state-marker.md` | 13.1644 Expand section state marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1645-expand-section-announcement-style.md` | 13.1645 Expand section announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1646-expand-section-keyboard-use.md` | 13.1646 Expand section keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1647-expand-section-motion-style.md` | 13.1647 Expand section motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1648-expand-section-touch-target-size.md` | 13.1648 Expand section touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1649-expand-section-large-text-layout.md` | 13.1649 Expand section large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/165-data-saver-bandwidth.md` | 13.165 Data saver and bandwidth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1650-expand-section-memory-option.md` | 13.1650 Expand section memory option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1651-expand-section-expand-all-option.md` | 13.1651 Expand section expand all option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1652-expand-section-count-display.md` | 13.1652 Expand section count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1653-expand-section-haptic-option.md` | 13.1653 Expand section haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1654-expand-section-error-wording.md` | 13.1654 Expand section error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1655-expand-section-reset-wording.md` | 13.1655 Expand section reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1656-table-view-column-order.md` | 13.1656 Table view column order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1657-table-view-wording-style.md` | 13.1657 Table view wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1658-table-view-density-choice.md` | 13.1658 Table view density choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1659-table-view-digit-display.md` | 13.1659 Table view digit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/166-progress-curve-display.md` | 13.166 Progress curve display preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1660-table-view-sort-indicator.md` | 13.1660 Table view sort indicator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1661-table-view-announcement-style.md` | 13.1661 Table view announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1662-table-view-keyboard-use.md` | 13.1662 Table view keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1663-table-view-horizontal-scroll-style.md` | 13.1663 Table view horizontal scroll style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1664-table-view-large-text-layout.md` | 13.1664 Table view large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1665-table-view-zebra-option.md` | 13.1665 Table view zebra option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1666-table-view-empty-wording.md` | 13.1666 Table view empty wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1667-table-view-motion-style.md` | 13.1667 Table view motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1668-table-view-print-style.md` | 13.1668 Table view print style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1669-table-view-error-wording.md` | 13.1669 Table view error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/167-picker-surfaces.md` | 13.167 Picker surfaces behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1670-table-view-reset-wording.md` | 13.1670 Table view reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1671-card-view-layout-choice.md` | 13.1671 Card view layout choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1672-card-view-wording-style.md` | 13.1672 Card view wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1673-card-view-direction-layout.md` | 13.1673 Card view direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1674-card-view-density-choice.md` | 13.1674 Card view density choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1675-card-view-image-display.md` | 13.1675 Card view image display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1676-card-view-announcement-style.md` | 13.1676 Card view announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1677-card-view-keyboard-use.md` | 13.1677 Card view keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1678-card-view-touch-target-size.md` | 13.1678 Card view touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1679-card-view-large-text-layout.md` | 13.1679 Card view large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/168-quick-action-ribbon.md` | 13.168 Quick-action ribbon (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1680-card-view-motion-style.md` | 13.1680 Card view motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1681-card-view-count-display.md` | 13.1681 Card view count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1682-card-view-empty-wording.md` | 13.1682 Card view empty wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1683-card-view-color-use.md` | 13.1683 Card view color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1684-card-view-error-wording.md` | 13.1684 Card view error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1685-card-view-reset-wording.md` | 13.1685 Card view reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1686-banner-notice-display-style.md` | 13.1686 Banner notice display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1687-banner-notice-wording-style.md` | 13.1687 Banner notice wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1688-banner-notice-direction-layout.md` | 13.1688 Banner notice direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1689-banner-notice-dismiss-style.md` | 13.1689 Banner notice dismiss style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/169-tab-bar-behavior.md` | 13.169 Tab bar behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1690-banner-notice-duration-choice.md` | 13.1690 Banner notice duration choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1691-banner-notice-announcement-style.md` | 13.1691 Banner notice announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1692-banner-notice-keyboard-use.md` | 13.1692 Banner notice keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1693-banner-notice-icon-display.md` | 13.1693 Banner notice icon display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1694-banner-notice-color-use.md` | 13.1694 Banner notice color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1695-banner-notice-motion-style.md` | 13.1695 Banner notice motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1696-banner-notice-large-text-layout.md` | 13.1696 Banner notice large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1697-banner-notice-touch-target-size.md` | 13.1697 Banner notice touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1698-banner-notice-history-option.md` | 13.1698 Banner notice history option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1699-banner-notice-error-wording.md` | 13.1699 Banner notice error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/170-multi-step-wizard-behavior.md` | 13.170 Multi-step wizard behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1700-banner-notice-reset-wording.md` | 13.1700 Banner notice reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1701-modal-window-open-style.md` | 13.1701 Modal window open style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1702-modal-window-wording-style.md` | 13.1702 Modal window wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1703-modal-window-direction-layout.md` | 13.1703 Modal window direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1704-modal-window-close-style.md` | 13.1704 Modal window close style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1705-modal-window-focus-rule.md` | 13.1705 Modal window focus rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1706-modal-window-announcement-style.md` | 13.1706 Modal window announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1707-modal-window-keyboard-use.md` | 13.1707 Modal window keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1708-modal-window-motion-style.md` | 13.1708 Modal window motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1709-modal-window-large-text-layout.md` | 13.1709 Modal window large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/171-highlight-marker-colors.md` | 13.171 Text highlight and marker colors (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1710-modal-window-touch-target-size.md` | 13.1710 Modal window touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1711-modal-window-backdrop-style.md` | 13.1711 Modal window backdrop style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1712-modal-window-scroll-lock-option.md` | 13.1712 Modal window scroll lock option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1713-modal-window-haptic-option.md` | 13.1713 Modal window haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1714-modal-window-error-wording.md` | 13.1714 Modal window error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1715-modal-window-reset-wording.md` | 13.1715 Modal window reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1716-popover-hint-trigger-style.md` | 13.1716 Popover hint trigger style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1717-popover-hint-wording-style.md` | 13.1717 Popover hint wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1718-popover-hint-direction-layout.md` | 13.1718 Popover hint direction layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1719-popover-hint-dismiss-style.md` | 13.1719 Popover hint dismiss style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/172-reading-cues-focus-aids.md` | 13.172 Reading cues and focus aids (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1720-popover-hint-duration-choice.md` | 13.1720 Popover hint duration choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1721-popover-hint-announcement-style.md` | 13.1721 Popover hint announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1722-popover-hint-keyboard-use.md` | 13.1722 Popover hint keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1723-popover-hint-motion-style.md` | 13.1723 Popover hint motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1724-popover-hint-large-text-layout.md` | 13.1724 Popover hint large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1725-popover-hint-touch-target-size.md` | 13.1725 Popover hint touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1726-popover-hint-icon-display.md` | 13.1726 Popover hint icon display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1727-popover-hint-color-use.md` | 13.1727 Popover hint color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1728-popover-hint-frequency-choice.md` | 13.1728 Popover hint frequency choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1729-popover-hint-error-wording.md` | 13.1729 Popover hint error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/173-confirmation-prompt-frequency.md` | 13.173 Confirmation prompt frequency (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1730-popover-hint-reset-wording.md` | 13.1730 Popover hint reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1731-toolbar-layout-style-choice.md` | 13.1731 Toolbar layout style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1732-toolbar-layout-wording-style.md` | 13.1732 Toolbar layout wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1733-toolbar-layout-direction-order.md` | 13.1733 Toolbar layout direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1734-toolbar-layout-position-choice.md` | 13.1734 Toolbar layout position choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1735-toolbar-layout-overflow-style.md` | 13.1735 Toolbar layout overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1736-toolbar-layout-announcement-style.md` | 13.1736 Toolbar layout announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1737-toolbar-layout-keyboard-use.md` | 13.1737 Toolbar layout keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1738-toolbar-layout-touch-target-size.md` | 13.1738 Toolbar layout touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1739-toolbar-layout-large-text-layout.md` | 13.1739 Toolbar layout large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/174-library-index-surfaces.md` | 13.174 Library index surfaces (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1740-toolbar-layout-motion-style.md` | 13.1740 Toolbar layout motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1741-toolbar-layout-label-display.md` | 13.1741 Toolbar layout label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1742-toolbar-layout-customize-option.md` | 13.1742 Toolbar layout customize option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1743-toolbar-layout-haptic-option.md` | 13.1743 Toolbar layout haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1744-toolbar-layout-error-wording.md` | 13.1744 Toolbar layout error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1745-toolbar-layout-reset-wording.md` | 13.1745 Toolbar layout reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1746-segment-picker-style-choice.md` | 13.1746 Segment picker style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1747-segment-picker-wording-style.md` | 13.1747 Segment picker wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1748-segment-picker-direction-order.md` | 13.1748 Segment picker direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1749-segment-picker-selected-marker.md` | 13.1749 Segment picker selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/175-quick-settings-switcher.md` | 13.175 Quick settings switcher (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1750-segment-picker-announcement-style.md` | 13.1750 Segment picker announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1751-segment-picker-keyboard-use.md` | 13.1751 Segment picker keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1752-segment-picker-touch-target-size.md` | 13.1752 Segment picker touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1753-segment-picker-large-text-layout.md` | 13.1753 Segment picker large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1754-segment-picker-motion-style.md` | 13.1754 Segment picker motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1755-segment-picker-count-limit-note.md` | 13.1755 Segment picker count limit note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1756-segment-picker-memory-option.md` | 13.1756 Segment picker memory option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1757-segment-picker-haptic-option.md` | 13.1757 Segment picker haptic option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1758-segment-picker-color-use.md` | 13.1758 Segment picker color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1759-segment-picker-error-wording.md` | 13.1759 Segment picker error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/176-locked-section-display.md` | 13.176 Locked section display and behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1760-segment-picker-reset-wording.md` | 13.1760 Segment picker reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1761-breadcrumb-trail-display-style.md` | 13.1761 Breadcrumb trail display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1762-breadcrumb-trail-wording-style.md` | 13.1762 Breadcrumb trail wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1763-breadcrumb-trail-direction-order.md` | 13.1763 Breadcrumb trail direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1764-breadcrumb-trail-separator-style.md` | 13.1764 Breadcrumb trail separator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1765-breadcrumb-trail-announcement-style.md` | 13.1765 Breadcrumb trail announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1766-breadcrumb-trail-keyboard-use.md` | 13.1766 Breadcrumb trail keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1767-breadcrumb-trail-touch-target-size.md` | 13.1767 Breadcrumb trail touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1768-breadcrumb-trail-large-text-layout.md` | 13.1768 Breadcrumb trail large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1769-breadcrumb-trail-collapse-rule.md` | 13.1769 Breadcrumb trail collapse rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/177-audio-input-voice-memos.md` | 13.177 Audio input and voice memo capture (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1770-breadcrumb-trail-current-marker.md` | 13.1770 Breadcrumb trail current marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1771-breadcrumb-trail-motion-style.md` | 13.1771 Breadcrumb trail motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1772-breadcrumb-trail-home-wording.md` | 13.1772 Breadcrumb trail home wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1773-breadcrumb-trail-color-use.md` | 13.1773 Breadcrumb trail color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1774-breadcrumb-trail-error-wording.md` | 13.1774 Breadcrumb trail error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1775-breadcrumb-trail-reset-wording.md` | 13.1775 Breadcrumb trail reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1776-tab-strip-display-style.md` | 13.1776 Tab strip display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1777-tab-strip-wording-style.md` | 13.1777 Tab strip wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1778-tab-strip-direction-order.md` | 13.1778 Tab strip direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1779-tab-strip-overflow-style.md` | 13.1779 Tab strip overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/178-media-gallery-view.md` | 13.178 Media gallery view preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1780-tab-strip-announcement-style.md` | 13.1780 Tab strip announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1781-tab-strip-keyboard-use.md` | 13.1781 Tab strip keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1782-tab-strip-touch-target-size.md` | 13.1782 Tab strip touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1783-tab-strip-large-text-layout.md` | 13.1783 Tab strip large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1784-tab-strip-selected-marker.md` | 13.1784 Tab strip selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1785-tab-strip-motion-style.md` | 13.1785 Tab strip motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1786-tab-strip-badge-use.md` | 13.1786 Tab strip badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1787-tab-strip-color-use.md` | 13.1787 Tab strip color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1788-tab-strip-order-rule.md` | 13.1788 Tab strip order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1789-tab-strip-error-wording.md` | 13.1789 Tab strip error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/179-record-detail-field-display.md` | 13.179 Record detail field display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1790-tab-strip-reset-wording.md` | 13.1790 Tab strip reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1791-sidebar-panel-display-style.md` | 13.1791 Sidebar panel display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1792-sidebar-panel-wording-style.md` | 13.1792 Sidebar panel wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1793-sidebar-panel-direction-order.md` | 13.1793 Sidebar panel direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1794-sidebar-panel-overflow-style.md` | 13.1794 Sidebar panel overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1795-sidebar-panel-announcement-style.md` | 13.1795 Sidebar panel announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1796-sidebar-panel-keyboard-use.md` | 13.1796 Sidebar panel keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1797-sidebar-panel-touch-target-size.md` | 13.1797 Sidebar panel touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1798-sidebar-panel-large-text-layout.md` | 13.1798 Sidebar panel large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1799-sidebar-panel-selected-marker.md` | 13.1799 Sidebar panel selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/180-workspace-hub-home.md` | 13.180 Workspace hub home composition (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1800-sidebar-panel-motion-style.md` | 13.1800 Sidebar panel motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1801-sidebar-panel-badge-use.md` | 13.1801 Sidebar panel badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1802-sidebar-panel-color-use.md` | 13.1802 Sidebar panel color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1803-sidebar-panel-order-rule.md` | 13.1803 Sidebar panel order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1804-sidebar-panel-error-wording.md` | 13.1804 Sidebar panel error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1805-sidebar-panel-reset-wording.md` | 13.1805 Sidebar panel reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1806-toolbar-row-display-style.md` | 13.1806 Toolbar row display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1807-toolbar-row-wording-style.md` | 13.1807 Toolbar row wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1808-toolbar-row-direction-order.md` | 13.1808 Toolbar row direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1809-toolbar-row-overflow-style.md` | 13.1809 Toolbar row overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/181-placeholder-sample-data-display.md` | 13.181 Placeholder and sample data display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1810-toolbar-row-announcement-style.md` | 13.1810 Toolbar row announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1811-toolbar-row-keyboard-use.md` | 13.1811 Toolbar row keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1812-toolbar-row-touch-target-size.md` | 13.1812 Toolbar row touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1813-toolbar-row-large-text-layout.md` | 13.1813 Toolbar row large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1814-toolbar-row-selected-marker.md` | 13.1814 Toolbar row selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1815-toolbar-row-motion-style.md` | 13.1815 Toolbar row motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1816-toolbar-row-badge-use.md` | 13.1816 Toolbar row badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1817-toolbar-row-color-use.md` | 13.1817 Toolbar row color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1818-toolbar-row-order-rule.md` | 13.1818 Toolbar row order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1819-toolbar-row-error-wording.md` | 13.1819 Toolbar row error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/182-grid-guides-snapping-behavior.md` | 13.182 Grid guides and snapping behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1820-toolbar-row-reset-wording.md` | 13.1820 Toolbar row reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1821-footer-bar-display-style.md` | 13.1821 Footer bar display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1822-footer-bar-wording-style.md` | 13.1822 Footer bar wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1823-footer-bar-direction-order.md` | 13.1823 Footer bar direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1824-footer-bar-overflow-style.md` | 13.1824 Footer bar overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1825-footer-bar-announcement-style.md` | 13.1825 Footer bar announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1826-footer-bar-keyboard-use.md` | 13.1826 Footer bar keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1827-footer-bar-touch-target-size.md` | 13.1827 Footer bar touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1828-footer-bar-large-text-layout.md` | 13.1828 Footer bar large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1829-footer-bar-selected-marker.md` | 13.1829 Footer bar selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/183-hover-rich-previews.md` | 13.183 Hover rich previews (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1830-footer-bar-motion-style.md` | 13.1830 Footer bar motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1831-footer-bar-badge-use.md` | 13.1831 Footer bar badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1832-footer-bar-color-use.md` | 13.1832 Footer bar color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1833-footer-bar-order-rule.md` | 13.1833 Footer bar order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1834-footer-bar-error-wording.md` | 13.1834 Footer bar error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1835-footer-bar-reset-wording.md` | 13.1835 Footer bar reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1836-dialog-window-display-style.md` | 13.1836 Dialog window display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1837-dialog-window-wording-style.md` | 13.1837 Dialog window wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1838-dialog-window-direction-order.md` | 13.1838 Dialog window direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1839-dialog-window-overflow-style.md` | 13.1839 Dialog window overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/184-jump-back-banner-display.md` | 13.184 Jump-back banner display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1840-dialog-window-announcement-style.md` | 13.1840 Dialog window announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1841-dialog-window-keyboard-use.md` | 13.1841 Dialog window keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1842-dialog-window-touch-target-size.md` | 13.1842 Dialog window touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1843-dialog-window-large-text-layout.md` | 13.1843 Dialog window large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1844-dialog-window-selected-marker.md` | 13.1844 Dialog window selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1845-dialog-window-motion-style.md` | 13.1845 Dialog window motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1846-dialog-window-badge-use.md` | 13.1846 Dialog window badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1847-dialog-window-color-use.md` | 13.1847 Dialog window color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1848-dialog-window-order-rule.md` | 13.1848 Dialog window order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1849-dialog-window-error-wording.md` | 13.1849 Dialog window error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/185-muted-state-display.md` | 13.185 Muted state display for unavailable actions (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1850-dialog-window-reset-wording.md` | 13.1850 Dialog window reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1851-hover-card-display-style.md` | 13.1851 Hover card display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1852-hover-card-wording-style.md` | 13.1852 Hover card wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1853-hover-card-direction-order.md` | 13.1853 Hover card direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1854-hover-card-overflow-style.md` | 13.1854 Hover card overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1855-hover-card-announcement-style.md` | 13.1855 Hover card announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1856-hover-card-keyboard-use.md` | 13.1856 Hover card keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1857-hover-card-touch-target-size.md` | 13.1857 Hover card touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1858-hover-card-large-text-layout.md` | 13.1858 Hover card large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1859-hover-card-selected-marker.md` | 13.1859 Hover card selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/186-inline-link-chips-notes.md` | 13.186 Inline link chips in notes (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1860-hover-card-motion-style.md` | 13.1860 Hover card motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1861-hover-card-badge-use.md` | 13.1861 Hover card badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1862-hover-card-color-use.md` | 13.1862 Hover card color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1863-hover-card-order-rule.md` | 13.1863 Hover card order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1864-hover-card-error-wording.md` | 13.1864 Hover card error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1865-hover-card-reset-wording.md` | 13.1865 Hover card reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1866-status-chip-display-style.md` | 13.1866 Status chip display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1867-status-chip-wording-style.md` | 13.1867 Status chip wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1868-status-chip-direction-order.md` | 13.1868 Status chip direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1869-status-chip-overflow-style.md` | 13.1869 Status chip overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/187-low-power-mode-display.md` | 13.187 Low-power mode display and behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1870-status-chip-announcement-style.md` | 13.1870 Status chip announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1871-status-chip-keyboard-use.md` | 13.1871 Status chip keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1872-status-chip-touch-target-size.md` | 13.1872 Status chip touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1873-status-chip-large-text-layout.md` | 13.1873 Status chip large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1874-status-chip-selected-marker.md` | 13.1874 Status chip selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1875-status-chip-motion-style.md` | 13.1875 Status chip motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1876-status-chip-badge-use.md` | 13.1876 Status chip badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1877-status-chip-color-use.md` | 13.1877 Status chip color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1878-status-chip-order-rule.md` | 13.1878 Status chip order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1879-status-chip-error-wording.md` | 13.1879 Status chip error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/188-nearby-device-sharing-sheet.md` | 13.188 Nearby device sharing sheet (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1880-status-chip-reset-wording.md` | 13.1880 Status chip reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1881-progress-ring-display-style.md` | 13.1881 Progress ring display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1882-progress-ring-wording-style.md` | 13.1882 Progress ring wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1883-progress-ring-direction-order.md` | 13.1883 Progress ring direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1884-progress-ring-overflow-style.md` | 13.1884 Progress ring overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1885-progress-ring-announcement-style.md` | 13.1885 Progress ring announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1886-progress-ring-keyboard-use.md` | 13.1886 Progress ring keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1887-progress-ring-touch-target-size.md` | 13.1887 Progress ring touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1888-progress-ring-large-text-layout.md` | 13.1888 Progress ring large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1889-progress-ring-selected-marker.md` | 13.1889 Progress ring selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/189-reminder-snooze-controls.md` | 13.189 Reminder snooze controls (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1890-progress-ring-motion-style.md` | 13.1890 Progress ring motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1891-progress-ring-badge-use.md` | 13.1891 Progress ring badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1892-progress-ring-color-use.md` | 13.1892 Progress ring color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1893-progress-ring-order-rule.md` | 13.1893 Progress ring order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1894-progress-ring-error-wording.md` | 13.1894 Progress ring error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1895-progress-ring-reset-wording.md` | 13.1895 Progress ring reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1896-skeleton-loader-display-style.md` | 13.1896 Skeleton loader display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1897-skeleton-loader-wording-style.md` | 13.1897 Skeleton loader wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1898-skeleton-loader-direction-order.md` | 13.1898 Skeleton loader direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1899-skeleton-loader-overflow-style.md` | 13.1899 Skeleton loader overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/190-quiet-hours-display.md` | 13.190 Quiet hours display and scheduling (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1900-skeleton-loader-announcement-style.md` | 13.1900 Skeleton loader announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1901-skeleton-loader-keyboard-use.md` | 13.1901 Skeleton loader keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1902-skeleton-loader-touch-target-size.md` | 13.1902 Skeleton loader touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1903-skeleton-loader-large-text-layout.md` | 13.1903 Skeleton loader large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1904-skeleton-loader-selected-marker.md` | 13.1904 Skeleton loader selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1905-skeleton-loader-motion-style.md` | 13.1905 Skeleton loader motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1906-skeleton-loader-badge-use.md` | 13.1906 Skeleton loader badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1907-skeleton-loader-color-use.md` | 13.1907 Skeleton loader color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1908-skeleton-loader-order-rule.md` | 13.1908 Skeleton loader order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1909-skeleton-loader-error-wording.md` | 13.1909 Skeleton loader error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/191-page-transition-motion.md` | 13.191 Page transition motion settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1910-skeleton-loader-reset-wording.md` | 13.1910 Skeleton loader reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1911-snackbar-bar-display-style.md` | 13.1911 Snackbar bar display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1912-snackbar-bar-wording-style.md` | 13.1912 Snackbar bar wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1913-snackbar-bar-direction-order.md` | 13.1913 Snackbar bar direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1914-snackbar-bar-overflow-style.md` | 13.1914 Snackbar bar overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1915-snackbar-bar-announcement-style.md` | 13.1915 Snackbar bar announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1916-snackbar-bar-keyboard-use.md` | 13.1916 Snackbar bar keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1917-snackbar-bar-touch-target-size.md` | 13.1917 Snackbar bar touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1918-snackbar-bar-large-text-layout.md` | 13.1918 Snackbar bar large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1919-snackbar-bar-selected-marker.md` | 13.1919 Snackbar bar selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/192-remote-content-notes.md` | 13.192 Remote content display in notes (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1920-snackbar-bar-motion-style.md` | 13.1920 Snackbar bar motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1921-snackbar-bar-badge-use.md` | 13.1921 Snackbar bar badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1922-snackbar-bar-color-use.md` | 13.1922 Snackbar bar color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1923-snackbar-bar-order-rule.md` | 13.1923 Snackbar bar order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1924-snackbar-bar-error-wording.md` | 13.1924 Snackbar bar error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1925-snackbar-bar-reset-wording.md` | 13.1925 Snackbar bar reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1926-scroll-hint-display-style.md` | 13.1926 Scroll hint display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1927-scroll-hint-wording-style.md` | 13.1927 Scroll hint wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1928-scroll-hint-direction-order.md` | 13.1928 Scroll hint direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1929-scroll-hint-overflow-style.md` | 13.1929 Scroll hint overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/193-audio-waveform-display.md` | 13.193 Audio waveform display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1930-scroll-hint-announcement-style.md` | 13.1930 Scroll hint announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1931-scroll-hint-keyboard-use.md` | 13.1931 Scroll hint keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1932-scroll-hint-touch-target-size.md` | 13.1932 Scroll hint touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1933-scroll-hint-large-text-layout.md` | 13.1933 Scroll hint large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1934-scroll-hint-selected-marker.md` | 13.1934 Scroll hint selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1935-scroll-hint-motion-style.md` | 13.1935 Scroll hint motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1936-scroll-hint-badge-use.md` | 13.1936 Scroll hint badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1937-scroll-hint-color-use.md` | 13.1937 Scroll hint color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1938-scroll-hint-order-rule.md` | 13.1938 Scroll hint order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1939-scroll-hint-error-wording.md` | 13.1939 Scroll hint error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/194-drafts-autosave-recovery.md` | 13.194 Drafts autosave and recovery display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1940-scroll-hint-reset-wording.md` | 13.1940 Scroll hint reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1941-cursor-shape-display-style.md` | 13.1941 Cursor shape display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1942-cursor-shape-wording-style.md` | 13.1942 Cursor shape wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1943-cursor-shape-direction-order.md` | 13.1943 Cursor shape direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1944-cursor-shape-overflow-style.md` | 13.1944 Cursor shape overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1945-cursor-shape-announcement-style.md` | 13.1945 Cursor shape announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1946-cursor-shape-keyboard-use.md` | 13.1946 Cursor shape keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1947-cursor-shape-touch-target-size.md` | 13.1947 Cursor shape touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1948-cursor-shape-large-text-layout.md` | 13.1948 Cursor shape large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1949-cursor-shape-selected-marker.md` | 13.1949 Cursor shape selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/195-drag-handle-reorder-display.md` | 13.195 Drag handle and reorder display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1950-cursor-shape-motion-style.md` | 13.1950 Cursor shape motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1951-cursor-shape-badge-use.md` | 13.1951 Cursor shape badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1952-cursor-shape-color-use.md` | 13.1952 Cursor shape color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1953-cursor-shape-order-rule.md` | 13.1953 Cursor shape order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1954-cursor-shape-error-wording.md` | 13.1954 Cursor shape error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1955-cursor-shape-reset-wording.md` | 13.1955 Cursor shape reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1956-scrollbar-style-display-style.md` | 13.1956 Scrollbar style display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1957-scrollbar-style-wording-style.md` | 13.1957 Scrollbar style wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1958-scrollbar-style-direction-order.md` | 13.1958 Scrollbar style direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1959-scrollbar-style-overflow-style.md` | 13.1959 Scrollbar style overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/196-haptic-feedback-levels.md` | 13.196 Haptic feedback levels (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1960-scrollbar-style-announcement-style.md` | 13.1960 Scrollbar style announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1961-scrollbar-style-keyboard-use.md` | 13.1961 Scrollbar style keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1962-scrollbar-style-touch-target-size.md` | 13.1962 Scrollbar style touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1963-scrollbar-style-large-text-layout.md` | 13.1963 Scrollbar style large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1964-scrollbar-style-selected-marker.md` | 13.1964 Scrollbar style selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1965-scrollbar-style-motion-style.md` | 13.1965 Scrollbar style motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1966-scrollbar-style-badge-use.md` | 13.1966 Scrollbar style badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1967-scrollbar-style-color-use.md` | 13.1967 Scrollbar style color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1968-scrollbar-style-order-rule.md` | 13.1968 Scrollbar style order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1969-scrollbar-style-error-wording.md` | 13.1969 Scrollbar style error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/197-system-status-banners.md` | 13.197 System status banners display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1970-scrollbar-style-reset-wording.md` | 13.1970 Scrollbar style reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1971-icon-weight-display-style.md` | 13.1971 Icon weight display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1972-icon-weight-wording-style.md` | 13.1972 Icon weight wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1973-icon-weight-direction-order.md` | 13.1973 Icon weight direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1974-icon-weight-overflow-style.md` | 13.1974 Icon weight overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1975-icon-weight-announcement-style.md` | 13.1975 Icon weight announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1976-icon-weight-keyboard-use.md` | 13.1976 Icon weight keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1977-icon-weight-touch-target-size.md` | 13.1977 Icon weight touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1978-icon-weight-large-text-layout.md` | 13.1978 Icon weight large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1979-icon-weight-selected-marker.md` | 13.1979 Icon weight selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/198-paste-as-menu-display.md` | 13.198 Paste-as menu display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1980-icon-weight-motion-style.md` | 13.1980 Icon weight motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1981-icon-weight-badge-use.md` | 13.1981 Icon weight badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1982-icon-weight-color-use.md` | 13.1982 Icon weight color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1983-icon-weight-order-rule.md` | 13.1983 Icon weight order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1984-icon-weight-error-wording.md` | 13.1984 Icon weight error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1985-icon-weight-reset-wording.md` | 13.1985 Icon weight reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1986-hint-bubble-display-style.md` | 13.1986 Hint bubble display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1987-hint-bubble-wording-style.md` | 13.1987 Hint bubble wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1988-hint-bubble-direction-order.md` | 13.1988 Hint bubble direction order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1989-hint-bubble-overflow-style.md` | 13.1989 Hint bubble overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/199-startup-surface-choice.md` | 13.199 Startup surface choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1990-hint-bubble-announcement-style.md` | 13.1990 Hint bubble announcement style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1991-hint-bubble-keyboard-use.md` | 13.1991 Hint bubble keyboard use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1992-hint-bubble-touch-target-size.md` | 13.1992 Hint bubble touch target size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1993-hint-bubble-large-text-layout.md` | 13.1993 Hint bubble large text layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1994-hint-bubble-selected-marker.md` | 13.1994 Hint bubble selected marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1995-hint-bubble-motion-style.md` | 13.1995 Hint bubble motion style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1996-hint-bubble-badge-use.md` | 13.1996 Hint bubble badge use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1997-hint-bubble-color-use.md` | 13.1997 Hint bubble color use (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1998-hint-bubble-order-rule.md` | 13.1998 Hint bubble order rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/1999-hint-bubble-error-wording.md` | 13.1999 Hint bubble error wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/200-screenshot-quick-actions.md` | 13.200 Screenshot quick actions display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/2000-hint-bubble-reset-wording.md` | 13.2000 Hint bubble reset wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/201-markdown-quick-format.md` | 13.201 Markdown quick format display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/202-search-query-history-list.md` | 13.202 Search query history list display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/203-year-in-review-summary.md` | 13.203 Year-in-review summary display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/204-per-surface-zoom-memory.md` | 13.204 Per-surface zoom memory display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/205-link-open-in-choice.md` | 13.205 Link open-in choice display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/206-keyboard-shortcut-cheatsheet.md` | 13.206 Keyboard shortcut cheatsheet overlay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/207-picture-in-picture-video.md` | 13.207 Picture-in-picture video display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/208-text-alignment-defaults.md` | 13.208 Text alignment defaults display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/209-auto-lock-timing.md` | 13.209 Locked section auto-lock timing display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/210-notification-preview-content.md` | 13.210 Notification preview content display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/211-reading-column-layout.md` | 13.211 Reading column layout display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/212-inline-spelling-underline.md` | 13.212 Inline spelling underline display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/213-list-row-density.md` | 13.213 List row density display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/214-gallery-thumbnail-size.md` | 13.214 Gallery thumbnail size display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/215-find-in-page-navigation.md` | 13.215 Find-in-page match navigation display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/216-reading-ruler-guide.md` | 13.216 Reading ruler guide (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/217-scroll-speed-setting.md` | 13.217 Scroll speed setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/218-link-preview-on-hover.md` | 13.218 Link preview on hover (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/219-contents-sidebar-default.md` | 13.219 Contents sidebar default state (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/220-highlighter-color-palette.md` | 13.220 Highlighter color palette (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/221-margin-width-setting.md` | 13.221 Margin width setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/222-paragraph-spacing-setting.md` | 13.222 Paragraph spacing setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/223-hyphenation-preference.md` | 13.223 Hyphenation preference (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/224-text-selection-color.md` | 13.224 Text selection color (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/225-page-turn-animation-style.md` | 13.225 Page turn animation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/226-media-caption-text-size.md` | 13.226 Media caption text size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/227-reading-progress-indicator.md` | 13.227 Reading progress indicator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/228-focus-mode-dimming.md` | 13.228 Focus mode dimming (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/229-dictionary-lookup-on-select.md` | 13.229 Dictionary lookup on select (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/230-footnote-display-style.md` | 13.230 Footnote display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/231-reading-font-weight.md` | 13.231 Reading font weight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/232-letter-spacing-setting.md` | 13.232 Letter spacing setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/233-image-alt-text-display.md` | 13.233 Image alt text display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/234-link-underline-style.md` | 13.234 Link underline style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/235-reading-theme-schedule.md` | 13.235 Reading theme schedule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/236-reading-text-alignment.md` | 13.236 Reading text alignment (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/237-table-scroll-behavior.md` | 13.237 Table scroll behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/238-code-block-wrapping.md` | 13.238 Code block wrapping (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/239-quote-block-style.md` | 13.239 Quote block style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/24-notification-templates.md` | 13.24 Notification templates and copy rules (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/240-heading-size-scale.md` | 13.240 Heading size scale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/241-math-rendering-size.md` | 13.241 Math rendering size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/242-reading-break-reminder.md` | 13.242 Reading break reminder (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/243-list-marker-style.md` | 13.243 List marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/244-reading-toolbar-visibility.md` | 13.244 Reading toolbar visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/245-image-zoom-behavior.md` | 13.245 Image zoom behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/246-document-zoom-presets.md` | 13.246 Document zoom presets (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/247-scrollbar-visibility.md` | 13.247 Scrollbar visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/248-caret-style.md` | 13.248 Caret style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/249-text-contrast-boost.md` | 13.249 Text contrast boost (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/250-reading-resume-prompt.md` | 13.250 Reading resume prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/251-selection-toolbar-actions.md` | 13.251 Selection toolbar actions (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/252-tooltip-delay.md` | 13.252 Tooltip delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/253-drag-handle-visibility.md` | 13.253 Drag handle visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/254-interface-transition-intensity.md` | 13.254 Interface transition intensity (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/255-banner-display-duration.md` | 13.255 Banner display duration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/256-pointer-size.md` | 13.256 Pointer size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/257-focus-ring-thickness.md` | 13.257 Focus ring thickness (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/258-row-hover-highlight.md` | 13.258 Row hover highlight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/259-double-click-speed.md` | 13.259 Double click speed (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/260-long-press-duration.md` | 13.260 Long press duration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/261-list-date-format.md` | 13.261 List date format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/262-time-format-choice.md` | 13.262 Time format choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/263-week-start-display.md` | 13.263 Week start display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/264-number-grouping-separator.md` | 13.264 Number grouping separator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/265-measurement-unit-system.md` | 13.265 Measurement unit system (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/266-language-fallback-order.md` | 13.266 Language fallback order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/267-mixed-language-labeling.md` | 13.267 Mixed language labeling (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/268-name-display-order.md` | 13.268 Name display order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/269-list-sort-order.md` | 13.269 List sort order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/270-keyboard-layout-hint.md` | 13.270 Keyboard layout hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/271-text-case-display.md` | 13.271 Text case display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/272-document-direction-override.md` | 13.272 Document direction override (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/273-punctuation-style-choice.md` | 13.273 Punctuation style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/274-quotation-mark-style.md` | 13.274 Quotation mark style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/275-address-phone-format.md` | 13.275 Address and phone format display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/276-tab-bar-label-display.md` | 13.276 Tab bar label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/277-sidebar-item-order.md` | 13.277 Sidebar item order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/278-compact-header-mode.md` | 13.278 Compact header mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/279-empty-state-illustrations.md` | 13.279 Empty state illustrations (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/280-confirmation-dialog-prompts.md` | 13.280 Confirmation dialog prompts (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/281-true-black-dark-theme.md` | 13.281 True black dark theme (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/282-accent-color-choice.md` | 13.282 Accent color choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/283-icon-style-choice.md` | 13.283 Icon style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/284-interface-scale.md` | 13.284 Interface scale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/285-start-screen-choice.md` | 13.285 Start screen choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/286-toast-position.md` | 13.286 Toast position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/287-loading-skeleton-style.md` | 13.287 Loading skeleton style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/288-row-actions-menu-style.md` | 13.288 Row actions menu style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/289-form-label-placement.md` | 13.289 Form field label placement (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/29-account-profile-settings.md` | 13.29 Account and profile settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/290-required-field-marking.md` | 13.290 Required field marking (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/291-search-suggestion-display.md` | 13.291 Search suggestion display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/292-recent-items-length.md` | 13.292 Recent items list length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/293-pinned-items-limit.md` | 13.293 Pinned items limit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/294-sort-and-filter-memory.md` | 13.294 Sort and filter memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/295-list-paging-style.md` | 13.295 List paging style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/296-date-picker-style.md` | 13.296 Date picker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/297-color-picker-input.md` | 13.297 Color picker input (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/298-slider-step-size.md` | 13.298 Slider step size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/299-number-stepper-behavior.md` | 13.299 Number stepper behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/30-help-docs-settings.md` | 13.30 Help and documentation settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/300-dropdown-search-threshold.md` | 13.300 Dropdown search threshold (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/301-tooltip-delay.md` | 13.301 Tooltip delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/302-toggle-switch-style.md` | 13.302 Toggle switch style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/303-tab-style.md` | 13.303 Tab style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/304-accordion-behavior.md` | 13.304 Accordion behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/305-modal-dialog-size.md` | 13.305 Modal dialog size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/306-checkbox-size.md` | 13.306 Checkbox size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/307-radio-group-layout.md` | 13.307 Radio group layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/308-text-field-label-position.md` | 13.308 Text field label position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/309-textarea-resize.md` | 13.309 Textarea resize (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/31-study-session-settings.md` | 13.31 Study session settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/310-breadcrumb-style.md` | 13.310 Breadcrumb style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/311-list-pagination-controls.md` | 13.311 List pagination controls (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/312-form-error-summary.md` | 13.312 Form error summary (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/313-required-field-marker.md` | 13.313 Required field marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/314-placeholder-text-style.md` | 13.314 Placeholder text style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/315-progress-bar-style.md` | 13.315 Progress bar style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/316-loading-spinner-style.md` | 13.316 Loading spinner style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/317-avatar-shape.md` | 13.317 Avatar shape (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/318-chip-style.md` | 13.318 Chip style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/319-divider-style.md` | 13.319 Divider style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/320-card-corner-style.md` | 13.320 Card corner style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/321-rating-star-style.md` | 13.321 Rating star style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/322-file-input-style.md` | 13.322 File input style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/323-tag-input-behavior.md` | 13.323 Tag input behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/324-autocomplete-accept-key.md` | 13.324 Autocomplete accept key (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/325-date-range-selection.md` | 13.325 Date range selection (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/326-time-picker-style.md` | 13.326 Time picker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/327-segmented-control-style.md` | 13.327 Segmented control style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/328-popover-placement.md` | 13.328 Popover placement (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/329-drawer-width.md` | 13.329 Drawer width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/330-notification-dot-style.md` | 13.330 Notification dot style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/331-inline-edit-behavior.md` | 13.331 Inline edit behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/332-undo-window-length.md` | 13.332 Undo window length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/333-copy-button-feedback.md` | 13.333 Copy button feedback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/334-password-reveal-control.md` | 13.334 Password reveal control (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/335-form-autosave-indicator.md` | 13.335 Form autosave indicator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/336-pull-to-refresh-behavior.md` | 13.336 Pull to refresh behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/337-text-truncation-ellipsis.md` | 13.337 Text truncation ellipsis (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/338-icon-text-label-pairing.md` | 13.338 Icon and text label pairing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/339-clock-seconds-display.md` | 13.339 Clock seconds display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/340-percentage-display-format.md` | 13.340 Percentage display format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/341-full-screen-behavior.md` | 13.341 Full screen behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/342-orientation-lock-preference.md` | 13.342 Orientation lock preference (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/343-safe-area-edge-padding.md` | 13.343 Safe area edge padding (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/344-sticky-header-behavior.md` | 13.344 Sticky header behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/345-cursor-pointer-style.md` | 13.345 Cursor pointer style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/346-selection-mode-reveal.md` | 13.346 Selection mode reveal (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/347-bulk-action-bar-position.md` | 13.347 Bulk action bar position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/348-empty-search-result-text.md` | 13.348 Empty search result text (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/349-error-page-detail-level.md` | 13.349 Error page detail level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/35-sharing-workspace-settings.md` | 13.35 Sharing and workspace settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/350-offline-indicator-style.md` | 13.350 Offline indicator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/351-plural-forms-display.md` | 13.351 Plural forms display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/352-ordinal-number-wording.md` | 13.352 Ordinal number wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/353-greeting-honorific-style.md` | 13.353 Greeting and honorific style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/354-time-zone-display.md` | 13.354 Time zone display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/355-relative-time-wording.md` | 13.355 Relative time wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/356-long-translation-layout.md` | 13.356 Long translation layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/357-embedded-name-direction-isolation.md` | 13.357 Embedded name direction isolation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/358-handwriting-input-option.md` | 13.358 Handwriting input option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/359-gender-neutral-wording-choice.md` | 13.359 Gender neutral wording choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/36-import-limits-settings.md` | 13.36 Import limits and archive safety settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/360-list-separator-style.md` | 13.360 List separator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/361-week-number-display.md` | 13.361 Week number display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/362-export-number-date-locale.md` | 13.362 Export number and date locale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/363-transliteration-display.md` | 13.363 Transliteration display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/364-language-change-confirmation.md` | 13.364 Language change confirmation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/365-address-form-order.md` | 13.365 Address form order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/366-caption-background-style.md` | 13.366 Caption background style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/367-autoplay-media-policy.md` | 13.367 Autoplay media policy (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/368-audio-output-switch-notice.md` | 13.368 Audio output switch notice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/369-keep-screen-on-while-reading.md` | 13.369 Keep screen on while reading (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/370-status-marker-shapes.md` | 13.370 Status marker shapes (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/371-minimum-text-size-floor.md` | 13.371 Minimum text size floor (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/372-feedback-request-frequency.md` | 13.372 Feedback request frequency (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/373-reduced-transparency.md` | 13.373 Reduced transparency (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/374-animated-image-playback.md` | 13.374 Animated image playback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/375-audio-description-track.md` | 13.375 Audio description track (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/376-keyboard-repeat-delay.md` | 13.376 Keyboard repeat delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/377-screen-reader-verbosity.md` | 13.377 Screen reader verbosity (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/378-last-synced-time-display.md` | 13.378 Last synced time display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/379-link-target-minimum-size.md` | 13.379 Link target minimum size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/38-widgets-quick-actions.md` | 13.38 Widgets and quick actions (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/380-text-input-undo-depth.md` | 13.380 Text input undo depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/381-visited-link-color.md` | 13.381 Visited link color (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/382-unsaved-changes-warning.md` | 13.382 Unsaved changes warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/383-password-strength-meter.md` | 13.383 Password strength meter (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/384-phone-field-input-mask.md` | 13.384 Phone field input mask (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/385-numeric-keypad-type.md` | 13.385 Numeric keypad type (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/386-autofocus-on-open.md` | 13.386 Autofocus on open (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/387-enter-key-in-multiline.md` | 13.387 Enter key in multiline fields (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/388-tab-key-in-editor.md` | 13.388 Tab key in editors (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/389-scroll-to-top-on-navigation.md` | 13.389 Scroll to top on navigation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/39-translation-contribution.md` | 13.39 Translation contribution settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/390-back-button-behavior.md` | 13.390 Back button behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/391-external-link-warning.md` | 13.391 External link warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/392-download-file-naming.md` | 13.392 Download file naming (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/393-print-page-size.md` | 13.393 Print page size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/394-print-header-footer.md` | 13.394 Print header and footer (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/395-print-color-mode.md` | 13.395 Print color mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/396-table-sort-indicator.md` | 13.396 Table sort indicator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/397-table-column-visibility.md` | 13.397 Table column visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/398-chart-pattern-fills.md` | 13.398 Chart pattern fills (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/399-chart-data-labels.md` | 13.399 Chart data labels (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/40-advanced-settings.md` | 13.40 Advanced and developer settings (detailed entries) | 4: `00-standard-behaviors.md`, `README.md`, `manifest.json` +1 more |
+| `13-settings-i18n/400-chart-legend-position.md` | 13.400 Chart legend position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/401-celebration-effects.md` | 13.401 Celebration effects (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/402-success-sound-effects.md` | 13.402 Success sound effects (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/403-duration-format.md` | 13.403 Duration format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/404-file-size-units.md` | 13.404 File size units (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/405-date-separator-style.md` | 13.405 Date separator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/406-month-name-style.md` | 13.406 Month name style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/407-weekday-label-length.md` | 13.407 Weekday label length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/408-all-day-label.md` | 13.408 All day label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/409-countdown-format.md` | 13.409 Countdown format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/410-image-placeholder-style.md` | 13.410 Image placeholder style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/411-selected-row-style.md` | 13.411 Selected row style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/412-live-announcement-politeness.md` | 13.412 Live announcement politeness (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/413-notification-grouping-style.md` | 13.413 Notification grouping style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/414-inline-validation-timing.md` | 13.414 Inline validation timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/415-search-scope-default.md` | 13.415 Search scope default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/416-search-match-highlight.md` | 13.416 Search match highlight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/417-keyboard-reorder-method.md` | 13.417 Keyboard reorder method (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/418-rename-in-place-behavior.md` | 13.418 Rename in place behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/419-duplicate-item-naming.md` | 13.419 Duplicate item naming (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/420-landmark-navigation-shortcuts.md` | 13.420 Landmark navigation shortcuts (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/421-heading-navigation-shortcuts.md` | 13.421 Heading navigation shortcuts (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/422-grid-reading-order.md` | 13.422 Grid reading order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/423-toolbar-overflow-behavior.md` | 13.423 Toolbar overflow behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/424-disabled-control-explanation.md` | 13.424 Disabled control explanation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/425-field-clear-button.md` | 13.425 Field clear button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/426-line-height-setting.md` | 13.426 Line height setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/427-word-spacing-setting.md` | 13.427 Word spacing setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/428-bold-text-preference.md` | 13.428 Bold text preference (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/429-arabic-emphasis-style.md` | 13.429 Arabic emphasis style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/430-kashida-justification-display.md` | 13.430 Kashida justification display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/431-reading-line-length.md` | 13.431 Reading line length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/432-first-line-indent.md` | 13.432 First line indent (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/433-monospace-font-choice.md` | 13.433 Monospace font choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/434-mixed-script-font-pairing.md` | 13.434 Mixed script font pairing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/435-tashkeel-display-default.md` | 13.435 Tashkeel display default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/436-ligature-display.md` | 13.436 Ligature display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/437-link-color-choice.md` | 13.437 Link color choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/438-heading-numbering-style.md` | 13.438 Heading numbering style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/439-citation-style-display.md` | 13.439 Citation style display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/44-task-settings.md` | 13.44 Task and planner settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/440-pointer-blink-rate.md` | 13.440 Caret blink rate (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/441-code-tab-size.md` | 13.441 Code tab size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/442-code-line-numbers.md` | 13.442 Code line numbers (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/443-drop-cap-style.md` | 13.443 Drop cap style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/444-small-caps-display.md` | 13.444 Small caps display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/445-widow-orphan-control.md` | 13.445 Widow and orphan control (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/446-direction-mark-display.md` | 13.446 Direction mark display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/447-font-fallback-order.md` | 13.447 Font fallback order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/448-inline-code-style.md` | 13.448 Inline code style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/449-zoom-step-size.md` | 13.449 Zoom step size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/450-focus-ring-thickness.md` | 13.450 Focus ring thickness (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/451-balanced-heading-wrap.md` | 13.451 Balanced heading wrap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/452-caption-position.md` | 13.452 Caption position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/453-hanging-punctuation.md` | 13.453 Hanging punctuation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/454-list-numbering-restart.md` | 13.454 List numbering restart (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/455-selection-handle-size.md` | 13.455 Selection handle size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/456-text-smoothing-mode.md` | 13.456 Text smoothing mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/457-border-thickness.md` | 13.457 Border thickness (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/458-shadow-depth.md` | 13.458 Shadow depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/459-animation-easing-style.md` | 13.459 Animation easing style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/46-audio-playback-settings.md` | 13.46 Audio playback settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/460-input-field-height.md` | 13.460 Input field height (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/461-button-shape-choice.md` | 13.461 Button shape choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/462-carousel-snap-behavior.md` | 13.462 Carousel snap behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/463-badge-count-cap.md` | 13.463 Badge count cap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/464-image-corner-radius.md` | 13.464 Image corner radius (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/465-link-underline-offset.md` | 13.465 Link underline offset (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/466-scroll-edge-fade.md` | 13.466 Scroll edge fade (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/467-skip-link-visibility.md` | 13.467 Skip link visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/468-link-new-tab-hint.md` | 13.468 Link new tab hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/469-tabular-figures-display.md` | 13.469 Tabular figures display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/47-home-dashboard-settings.md` | 13.47 Home and dashboard settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/470-reduced-data-images.md` | 13.470 Reduced data images (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/471-currency-display-format.md` | 13.471 Currency display format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/472-temperature-unit-choice.md` | 13.472 Temperature unit choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/473-vibration-pattern-choice.md` | 13.473 Vibration pattern choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/474-icon-mirroring-rule.md` | 13.474 Icon mirroring rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/475-content-gap-size.md` | 13.475 Content gap size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/476-evening-warm-tint.md` | 13.476 Evening warm tint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/477-time-zone-label-display.md` | 13.477 Time zone label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/478-compact-number-format.md` | 13.478 Compact number format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/479-file-name-display-length.md` | 13.479 File name display length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/48-deck-settings.md` | 13.48 Deck settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/480-title-case-style.md` | 13.480 Title case style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/481-keyboard-accessory-bar.md` | 13.481 Keyboard accessory bar (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/482-score-decimal-places.md` | 13.482 Score decimal places (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/483-alert-sound-choice.md` | 13.483 Alert sound choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/484-list-group-header-style.md` | 13.484 List group header style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/485-input-error-icon.md` | 13.485 Input error icon (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/486-image-fit-mode.md` | 13.486 Image fit mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/487-audio-ducking-level.md` | 13.487 Audio ducking level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/488-text-only-mode.md` | 13.488 Text only mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/489-tutorial-replay-option.md` | 13.489 Tutorial replay option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/49-widget-settings.md` | 13.49 Widget and quick-glance settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/490-arabic-sort-collation.md` | 13.490 Arabic sort collation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/491-diacritic-insensitive-search.md` | 13.491 Diacritic insensitive search (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/492-undo-toast-duration.md` | 13.492 Undo toast duration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/493-clipboard-copy-format.md` | 13.493 Clipboard copy format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/494-idle-timeout-prompt.md` | 13.494 Idle timeout prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/495-default-zoom-on-open.md` | 13.495 Default zoom on open (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/496-export-file-name-pattern.md` | 13.496 Export file name pattern (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/497-input-direction-auto-detect.md` | 13.497 Input direction auto detect (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/498-date-input-order-hint.md` | 13.498 Date input order hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/499-list-end-marker.md` | 13.499 List end marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/50-offline-mode-settings.md` | 13.50 Offline mode settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/500-reading-time-estimate-display.md` | 13.500 Reading time estimate display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/501-scroll-position-restore.md` | 13.501 Scroll position restore (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/502-double-tap-action.md` | 13.502 Double tap action (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/503-pinch-zoom-limits.md` | 13.503 Pinch zoom limits (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/504-shake-to-undo-option.md` | 13.504 Shake to undo option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/505-picture-in-picture-behavior.md` | 13.505 Picture in picture behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/506-reminder-lead-time-default.md` | 13.506 Reminder lead time default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/507-notification-digest-timing.md` | 13.507 Notification digest timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/508-lock-screen-content-hiding.md` | 13.508 Lock screen content hiding (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/509-welcome-back-message.md` | 13.509 Welcome back message (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/51-analytics-data-settings.md` | 13.51 Analytics and usage-data settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/510-sign-out-confirmation.md` | 13.510 Sign out confirmation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/511-quick-language-switch.md` | 13.511 Quick language switch (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/512-unit-label-style.md` | 13.512 Unit label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/513-character-counter-display.md` | 13.513 Character counter display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/514-toolbar-target-spacing.md` | 13.514 Toolbar target spacing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/515-page-title-format.md` | 13.515 Page title format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/516-redo-shortcut-behavior.md` | 13.516 Redo shortcut behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/517-drag-edge-scroll-speed.md` | 13.517 Drag edge scroll speed (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/518-inline-help-bubble-style.md` | 13.518 Inline help bubble style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/519-tooltip-visual-style.md` | 13.519 Tooltip visual style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/52-storage-management-settings.md` | 13.52 Storage management settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/520-favorite-marker-placement.md` | 13.520 Favorite marker placement (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/521-clear-history-schedule.md` | 13.521 Clear history schedule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/522-emoji-reaction-display.md` | 13.522 Emoji reaction display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/523-battery-saver-behavior.md` | 13.523 Battery saver behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/524-wifi-only-downloads.md` | 13.524 Wi-Fi only downloads (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/525-cellular-data-warning.md` | 13.525 Cellular data warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/526-roaming-data-caution.md` | 13.526 Roaming data caution (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/527-list-infinite-scroll-choice.md` | 13.527 List infinite scroll choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/528-section-collapse-memory.md` | 13.528 Section collapse memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/529-table-row-striping.md` | 13.529 Table row striping (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/53-quick-actions-settings.md` | 13.53 Quick actions and shortcuts settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/530-avatar-initials-style.md` | 13.530 Avatar initials style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/531-dictation-language-choice.md` | 13.531 Dictation language choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/532-spell-check-language-list.md` | 13.532 Spell check language list (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/533-emoji-picker-recents.md` | 13.533 Emoji picker recents (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/534-attachment-size-display.md` | 13.534 Attachment size display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/535-drop-zone-highlight.md` | 13.535 Drop zone highlight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/536-preview-pane-size.md` | 13.536 Preview pane size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/537-grid-column-count.md` | 13.537 Grid column count (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/538-color-saturation-level.md` | 13.538 Color saturation level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/539-auto-theme-follow-system.md` | 13.539 Auto theme follow system (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/54-data-management-settings.md` | 13.54 Data management settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/540-animation-speed-scale.md` | 13.540 Animation speed scale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/541-focus-outline-offset.md` | 13.541 Focus outline offset (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/542-menu-item-height.md` | 13.542 Menu item height (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/543-dictation-punctuation-commands.md` | 13.543 Dictation punctuation commands (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/544-text-field-resize-handle.md` | 13.544 Text field resize handle (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/545-scrollbar-position.md` | 13.545 Scrollbar position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/55-review-session-settings-depth.md` | 13.55 Review session settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/56-ai-settings-depth.md` | 13.56 AI settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/561-unread-marker-style.md` | 13.561 Unread marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/562-read-receipt-visibility.md` | 13.562 Read receipt visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/563-typing-indicator-display.md` | 13.563 Typing indicator display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/564-last-seen-display.md` | 13.564 Last seen display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/565-mute-duration-default.md` | 13.565 Mute duration default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/566-font-download-prompt.md` | 13.566 Font download prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/567-tatweel-insert-shortcut.md` | 13.567 Tatweel insert shortcut (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/568-copied-link-format.md` | 13.568 Copied link format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/569-qr-code-display-size.md` | 13.569 QR code display size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/57-notification-channels-depth.md` | 13.57 Notification channels depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/570-deep-link-open-behavior.md` | 13.570 Deep link open behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/571-voice-download-prompt.md` | 13.571 Voice download prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/572-arabic-address-display.md` | 13.572 Arabic address display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/573-block-list-display.md` | 13.573 Block list display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/574-language-pack-update-prompt.md` | 13.574 Language pack update prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/575-recent-language-memory.md` | 13.575 Recent language memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/576-comment-density-choice.md` | 13.576 Comment density choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/577-thread-indent-depth.md` | 13.577 Thread indent depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/578-reply-quote-display.md` | 13.578 Reply quote display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/579-mention-highlight-style.md` | 13.579 Mention highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/58-calendar-feed-settings.md` | 13.58 Calendar feed settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/580-tag-color-intensity.md` | 13.580 Tag color intensity (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/581-folder-icon-style.md` | 13.581 Folder icon style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/582-folder-sort-order.md` | 13.582 Folder sort order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/583-back-button-label.md` | 13.583 Back button label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/584-status-bar-style.md` | 13.584 Status bar style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/585-navigation-bar-position.md` | 13.585 Navigation bar position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/586-landscape-layout-choice.md` | 13.586 Landscape layout choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/587-two-pane-breakpoint.md` | 13.587 Two pane breakpoint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/588-title-bar-display.md` | 13.588 Title bar display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/589-comment-timestamp-style.md` | 13.589 Comment timestamp style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/59-language-pack-settings.md` | 13.59 Language pack settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/590-draft-indicator-style.md` | 13.590 Draft indicator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/591-shortcut-hint-display.md` | 13.591 Shortcut hint display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/592-gesture-hint-display.md` | 13.592 Gesture hint display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/593-context-menu-trigger.md` | 13.593 Context menu trigger (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/594-submenu-open-delay.md` | 13.594 Submenu open delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/595-cursor-hide-while-typing.md` | 13.595 Cursor hide while typing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/596-auto-hide-controls.md` | 13.596 Auto hide controls (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/597-fullscreen-reading-behavior.md` | 13.597 Fullscreen reading behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/598-presentation-text-scale.md` | 13.598 Presentation text scale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/599-large-display-layout.md` | 13.599 Large display layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/60-theme-builder-depth.md` | 13.60 Theme builder depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/600-stylus-input-mode.md` | 13.600 Stylus input mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/601-palm-rejection-choice.md` | 13.601 Palm rejection choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/602-tap-tolerance-setting.md` | 13.602 Tap tolerance setting (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/603-focus-follows-hover.md` | 13.603 Focus follows hover (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/604-scroll-wheel-direction.md` | 13.604 Scroll wheel direction (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/605-middle-click-behavior.md` | 13.605 Middle click behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/606-sync-status-wording.md` | 13.606 Sync status wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/607-upload-progress-display.md` | 13.607 Upload progress display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/608-download-progress-display.md` | 13.608 Download progress display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/609-automatic-retry-behavior.md` | 13.609 Automatic retry behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/61-search-settings-depth.md` | 13.61 Search settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/610-storage-almost-full-warning.md` | 13.610 Storage almost full warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/611-cache-clear-wording.md` | 13.611 Cache clear wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/612-diagnostics-sharing-prompt.md` | 13.612 Diagnostics sharing prompt (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/613-crash-report-sending.md` | 13.613 Crash report sending (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/614-feedback-prompt-frequency.md` | 13.614 Feedback prompt frequency (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/615-rating-prompt-frequency.md` | 13.615 Rating prompt frequency (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/616-survey-invitation-style.md` | 13.616 Survey invitation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/617-beta-channel-opt-in.md` | 13.617 Beta channel opt in (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/618-experimental-feature-label.md` | 13.618 Experimental feature label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/619-request-timeout-wait.md` | 13.619 Request timeout wait (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/62-startup-performance-settings.md` | 13.62 Startup and performance settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/620-network-error-short-message.md` | 13.620 Network error short message (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/621-plain-language-mode.md` | 13.621 Plain language mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/622-simple-home-layout.md` | 13.622 Simple home layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/623-guest-session-notice.md` | 13.623 Guest session notice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/624-reset-all-settings-confirmation.md` | 13.624 Reset all settings confirmation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/625-backup-reminder-timing.md` | 13.625 Backup reminder timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/626-export-reminder-wording.md` | 13.626 Export reminder wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/627-import-warning-wording.md` | 13.627 Import warning wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/628-accessibility-quick-check.md` | 13.628 Accessibility quick check (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/629-settings-search-result-style.md` | 13.629 Settings search result style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/63-share-sheet-settings.md` | 13.63 Share sheet settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/630-settings-change-summary.md` | 13.630 Settings change summary (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/631-settings-sync-scope-choice.md` | 13.631 Settings sync scope choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/632-recently-changed-settings-list.md` | 13.632 Recently changed settings list (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/633-per-section-settings-reset.md` | 13.633 Per section settings reset (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/634-settings-search-language.md` | 13.634 Settings search language (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/635-settings-help-links.md` | 13.635 Settings help links (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/64-backup-schedule-depth.md` | 13.64 Backup schedule depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/65-tag-management-settings.md` | 13.65 Tag management settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/651-home-background-image.md` | 13.651 Home background image (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/652-background-blur-level.md` | 13.652 Background blur level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/653-gradient-intensity.md` | 13.653 Gradient intensity (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/654-splash-screen-duration.md` | 13.654 Splash screen duration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/655-launch-screen-style.md` | 13.655 Launch screen style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/656-icon-stroke-weight.md` | 13.656 Icon stroke weight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/657-sound-theme-choice.md` | 13.657 Sound theme choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/658-preview-line-clamp.md` | 13.658 Preview line clamp (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/659-list-divider-inset.md` | 13.659 List divider inset (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/66-advanced-developer-options.md` | 13.66 Advanced and developer options (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/660-header-logo-display.md` | 13.660 Header logo display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/661-app-name-display-form.md` | 13.661 App name display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/662-startup-message-wording.md` | 13.662 Startup message wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/663-tab-icon-display.md` | 13.663 Tab icon display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/664-loading-message-wording.md` | 13.664 Loading message wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/665-wait-time-hint.md` | 13.665 Wait time hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/666-celebration-sticker-display.md` | 13.666 Celebration sticker display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/667-nickname-display-form.md` | 13.667 Nickname display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/668-date-header-style.md` | 13.668 Date header style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/669-badge-count-cap.md` | 13.669 Badge count cap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/67-gesture-settings-depth.md` | 13.67 Gesture settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/670-table-row-banding.md` | 13.670 Table row banding (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/671-scroll-bar-visibility.md` | 13.671 Scroll bar visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/672-selection-highlight-color.md` | 13.672 Selection highlight color (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/673-toast-position.md` | 13.673 Toast position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/674-modal-backdrop-dim.md` | 13.674 Modal backdrop dim (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/675-chip-style.md` | 13.675 Chip style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/676-heading-size-scale.md` | 13.676 Heading size scale (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/677-form-label-position.md` | 13.677 Form label position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/678-placeholder-text-style.md` | 13.678 Placeholder text style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/679-compact-table-columns.md` | 13.679 Compact table columns (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/68-app-icon-badge-settings.md` | 13.68 App icon and badge settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/680-list-density-memory.md` | 13.680 List density memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/681-screen-rotation-animation.md` | 13.681 Screen rotation animation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/682-scroll-momentum.md` | 13.682 Scroll momentum (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/683-two-finger-scroll-direction.md` | 13.683 Two finger scroll direction (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/684-button-press-feedback.md` | 13.684 Button press feedback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/685-jump-to-letter-index.md` | 13.685 Jump to letter index (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/686-screen-stay-awake-while-reading.md` | 13.686 Screen stay awake while reading (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/687-caps-lock-warning.md` | 13.687 Caps lock warning (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/688-focus-order-wrap.md` | 13.688 Focus order wrap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/689-swipe-distance-threshold.md` | 13.689 Swipe distance threshold (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/69-review-display-settings.md` | 13.69 Review display settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/690-tab-switch-animation.md` | 13.690 Tab switch animation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/691-page-turn-animation.md` | 13.691 Page turn animation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/692-screen-edge-back-gesture.md` | 13.692 Screen edge back gesture (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/693-text-field-resize-handle.md` | 13.693 Text field resize handle (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/694-input-clear-button.md` | 13.694 Input clear button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/695-scroll-to-top-button.md` | 13.695 Scroll to top button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/70-editor-preferences.md` | 13.70 Editor preferences (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/71-multimedia-capture-settings.md` | 13.71 Multimedia capture settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/711-side-panel-width.md` | 13.711 Side panel width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/712-bottom-bar-height.md` | 13.712 Bottom bar height (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/713-split-divider-width.md` | 13.713 Split divider width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/714-page-gutter-width.md` | 13.714 Page gutter width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/715-content-max-width.md` | 13.715 Content max width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/716-section-spacing.md` | 13.716 Section spacing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/717-card-padding.md` | 13.717 Card padding (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/718-icon-label-gap.md` | 13.718 Icon label gap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/719-list-item-height.md` | 13.719 List item height (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/72-device-session-settings.md` | 13.72 Device and session settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/720-form-field-spacing.md` | 13.720 Form field spacing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/721-button-minimum-width.md` | 13.721 Button minimum width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/722-dialog-width.md` | 13.722 Dialog width (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/723-table-cell-padding.md` | 13.723 Table cell padding (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/724-heading-spacing.md` | 13.724 Heading spacing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/725-chip-spacing.md` | 13.725 Chip spacing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/726-language-name-display-form.md` | 13.726 Language name display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/727-region-name-display-form.md` | 13.727 Region name display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/728-app-version-display-form.md` | 13.728 App version display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/729-whats-new-prompt-style.md` | 13.729 Whats new prompt style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/73-spaced-repetition-advanced.md` | 13.73 Spaced repetition advanced settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/730-tour-hint-replay.md` | 13.730 Tour hint replay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/731-bracket-mirroring-style.md` | 13.731 Bracket mirroring style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/732-calendar-era-label-form.md` | 13.732 Calendar era label form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/733-time-separator-character.md` | 13.733 Time separator character (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/734-dash-style.md` | 13.734 Dash style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/735-abbreviation-period-style.md` | 13.735 Abbreviation period style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/736-number-range-format.md` | 13.736 Number range format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/737-emphasis-style-in-text.md` | 13.737 Emphasis style in text (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/738-footnote-marker-style.md` | 13.738 Footnote marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/739-superscript-digit-style.md` | 13.739 Superscript digit style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/74-typography-settings-depth.md` | 13.74 Typography settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/740-initial-letter-display.md` | 13.740 Initial letter display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/741-mouse-button-swap.md` | 13.741 Mouse button swap (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/742-trackpad-tap-to-click.md` | 13.742 Trackpad tap to click (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/743-right-click-menu-style.md` | 13.743 Right click menu style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/744-dwell-click-delay.md` | 13.744 Dwell click delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/745-pointer-acceleration.md` | 13.745 Pointer acceleration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/746-pointer-trail.md` | 13.746 Pointer trail (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/747-touch-ripple-effect.md` | 13.747 Touch ripple effect (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/748-key-repeat-rate.md` | 13.748 Key repeat rate (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/749-sticky-keys-hint.md` | 13.749 Sticky keys hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/75-color-vision-settings.md` | 13.75 Color vision settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/750-key-click-sound.md` | 13.750 Key click sound (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/751-on-screen-keyboard-height.md` | 13.751 On screen keyboard height (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/752-key-label-script.md` | 13.752 Key label script (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/753-hold-to-delete-speed.md` | 13.753 Hold to delete speed (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/754-touch-hold-feedback.md` | 13.754 Touch hold feedback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/755-one-handed-reach-mode.md` | 13.755 One handed reach mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/756-read-aloud-speech-rate.md` | 13.756 Read aloud speech rate (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/757-read-aloud-voice-pitch.md` | 13.757 Read aloud voice pitch (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/758-read-aloud-highlight-style.md` | 13.758 Read aloud highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/759-read-aloud-pause-length.md` | 13.759 Read aloud pause length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/76-journal-settings-depth.md` | 13.76 Journal settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/760-audio-caption-display.md` | 13.760 Audio caption display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/761-caption-text-size.md` | 13.761 Caption text size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/762-caption-position.md` | 13.762 Caption position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/763-transcript-display-form.md` | 13.763 Transcript display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/764-earcon-style.md` | 13.764 Earcon style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/765-braille-line-length.md` | 13.765 Braille line length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/766-braille-contraction-level.md` | 13.766 Braille contraction level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/767-read-aloud-voice-choice.md` | 13.767 Read aloud voice choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/768-read-aloud-number-reading.md` | 13.768 Read aloud number reading (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/769-read-aloud-auto-advance.md` | 13.769 Read aloud auto advance (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/77-focus-mode-depth.md` | 13.77 Focus mode depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/770-read-aloud-background-playback.md` | 13.770 Read aloud background playback (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/771-widget-refresh-hint.md` | 13.771 Widget refresh hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/772-shortcut-tile-label-position.md` | 13.772 Shortcut tile label position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/773-favorites-row-scroll-behavior.md` | 13.773 Favorites row scroll behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/774-home-pull-down-action.md` | 13.774 Home pull down action (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/775-filter-chip-removal-style.md` | 13.775 Filter chip removal style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/776-group-by-default-choice.md` | 13.776 Group by default choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/777-sort-direction-label-wording.md` | 13.777 Sort direction label wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/778-shortlist-marker-style.md` | 13.778 Shortlist marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/779-history-entry-date-form.md` | 13.779 History entry date form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/78-weekly-report-settings.md` | 13.78 Weekly report settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/780-suggestion-source-label.md` | 13.780 Suggestion source label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/781-profile-card-layout.md` | 13.781 Profile card layout (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/782-tile-badge-position.md` | 13.782 Tile badge position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/783-refresh-hint-wording.md` | 13.783 Refresh hint wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/784-last-opened-label-form.md` | 13.784 Last opened label form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/785-pinned-section-label.md` | 13.785 Pinned section label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/786-holiday-marker-display.md` | 13.786 Holiday marker display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/787-secondary-date-line.md` | 13.787 Secondary date line (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/788-weekend-days-choice.md` | 13.788 Weekend days choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/789-year-number-display-form.md` | 13.789 Year number display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/79-daily-planning-settings.md` | 13.79 Daily planning settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/790-month-grid-today-highlight.md` | 13.790 Month grid today highlight (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/791-am-pm-marker-form.md` | 13.791 Am pm marker form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/792-midnight-display-form.md` | 13.792 Midnight display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/793-day-part-wording.md` | 13.793 Day part wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/794-age-display-form.md` | 13.794 Age display form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/795-timezone-change-notice-wording.md` | 13.795 Timezone change notice wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/796-daylight-saving-notice-style.md` | 13.796 Daylight saving notice style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/797-date-input-order-hint.md` | 13.797 Date input order hint (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/798-time-input-step-size.md` | 13.798 Time input step size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/799-date-range-separator-word.md` | 13.799 Date range separator word (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/80-update-release-settings.md` | 13.80 Update and release settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/800-clock-face-style.md` | 13.800 Clock face style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/801-chart-axis-label-form.md` | 13.801 Chart axis label form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/802-chart-gridline-style.md` | 13.802 Chart gridline style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/803-chart-tooltip-trigger.md` | 13.803 Chart tooltip trigger (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/804-sparkline-display.md` | 13.804 Sparkline display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/805-chart-series-order.md` | 13.805 Chart series order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/806-table-header-style.md` | 13.806 Table header style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/807-table-total-row-display.md` | 13.807 Table total row display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/808-table-number-alignment.md` | 13.808 Table number alignment (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/809-diagram-label-size.md` | 13.809 Diagram label size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/81-volume-mixer-settings.md` | 13.81 Volume and mixer settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/810-figure-caption-numbering.md` | 13.810 Figure caption numbering (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/811-image-fit-mode.md` | 13.811 Image fit mode (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/812-empty-cell-marker.md` | 13.812 Empty cell marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/813-chart-animation-on-load.md` | 13.813 Chart animation on load (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/814-chart-zero-baseline-rule.md` | 13.814 Chart zero baseline rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/815-chart-data-table-alternative.md` | 13.815 Chart data table alternative (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/816-optional-field-marker.md` | 13.816 Optional field marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/817-field-help-link-position.md` | 13.817 Field help link position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/818-date-field-calendar-icon.md` | 13.818 Date field calendar icon (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/819-select-all-on-focus.md` | 13.819 Select all on focus (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/82-pinned-items-settings.md` | 13.82 Pinned items settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/820-field-focus-highlight-style.md` | 13.820 Field focus highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/821-form-submit-button-position.md` | 13.821 Form submit button position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/822-form-cancel-button-wording.md` | 13.822 Form cancel button wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/823-multi-step-form-progress-label.md` | 13.823 Multi step form progress label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/824-field-copy-button.md` | 13.824 Field copy button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/825-clear-form-confirmation.md` | 13.825 Clear form confirmation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/826-field-suffix-unit-display.md` | 13.826 Field suffix unit display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/827-form-success-message-duration.md` | 13.827 Form success message duration (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/828-field-group-border-style.md` | 13.828 Field group border style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/829-field-letter-case-handling.md` | 13.829 Field letter case handling (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/83-keyboard-settings-depth2.md` | 13.83 Keyboard settings depth 2 (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/830-form-reset-button-visibility.md` | 13.830 Form reset button visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/831-silent-mode-indicator.md` | 13.831 Silent mode indicator (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/832-vibration-pattern-choice.md` | 13.832 Vibration pattern choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/833-notification-priority-label.md` | 13.833 Notification priority label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/834-notification-action-buttons.md` | 13.834 Notification action buttons (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/835-notification-timestamp-form.md` | 13.835 Notification timestamp form (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/836-notification-clear-all-confirmation.md` | 13.836 Notification clear all confirmation (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/837-reminder-repeat-rule.md` | 13.837 Reminder repeat rule (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/838-reminder-default-time-of-day.md` | 13.838 Reminder default time of day (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/839-alert-banner-position.md` | 13.839 Alert banner position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/84-sentence-mining-settings.md` | 13.84 Sentence mining settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/840-alert-sound-relative-volume.md` | 13.840 Alert sound relative volume (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/841-dnd-exceptions-list-display.md` | 13.841 Do not disturb exceptions list display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/842-missed-notification-summary.md` | 13.842 Missed notification summary (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/843-notification-settings-shortcut-display.md` | 13.843 Notification settings shortcut display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/844-notification-wording-length.md` | 13.844 Notification wording length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/845-notification-sender-name-display.md` | 13.845 Notification sender name display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/846-search-match-count-display.md` | 13.846 Search match count display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/847-search-result-snippet-length.md` | 13.847 Search result snippet length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/848-search-fuzzy-match-level.md` | 13.848 Search fuzzy match level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/849-search-result-group-by-type.md` | 13.849 Search result group by type (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/85-review-heatmap-settings.md` | 13.85 Review heatmap settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/850-search-as-you-type-delay.md` | 13.850 Search as you type delay (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/851-search-clear-on-close.md` | 13.851 Search clear on close (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/852-search-result-open-behavior.md` | 13.852 Search result open behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/853-search-no-result-suggestion.md` | 13.853 Search no result suggestion (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/854-search-hint-text-wording.md` | 13.854 Search hint text wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/855-search-voice-input-button.md` | 13.855 Search voice input button (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/856-search-result-sort-order.md` | 13.856 Search result sort order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/857-search-hamza-variant-matching.md` | 13.857 Search hamza variant matching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/858-search-digit-set-matching.md` | 13.858 Search digit set matching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/859-search-whole-word-matching.md` | 13.859 Search whole word matching (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/86-streak-settings-depth.md` | 13.86 Streak settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/860-search-scope-chip-display.md` | 13.860 Search scope chip display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/861-annotation-marker-style.md` | 13.861 Annotation marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/862-annotation-author-label.md` | 13.862 Annotation author label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/863-annotation-default-color.md` | 13.863 Annotation default color (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/864-collection-view-style.md` | 13.864 Collection view style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/865-collection-cover-display.md` | 13.865 Collection cover display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/866-archive-section-visibility.md` | 13.866 Archive section visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/867-archive-label-display.md` | 13.867 Archive label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/868-trash-item-age-label.md` | 13.868 Trash item age label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/869-deleted-item-placeholder-text.md` | 13.869 Deleted item placeholder text (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/87-note-linking-depth.md` | 13.87 Note linking depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/870-share-link-expiry-default.md` | 13.870 Share link expiry default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/871-share-permission-label-wording.md` | 13.871 Share permission label wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/872-bookmark-folder-depth-display.md` | 13.872 Bookmark folder depth display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/873-bookmark-title-length.md` | 13.873 Bookmark title length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/874-note-card-preview-lines.md` | 13.874 Note card preview lines (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/875-note-edit-timestamp-display.md` | 13.875 Note edit timestamp display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/876-video-playback-speed-steps.md` | 13.876 Video playback speed steps (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/877-video-caption-default.md` | 13.877 Video caption default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/878-video-end-behavior.md` | 13.878 Video end behavior (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/879-audio-equalizer-preset-display.md` | 13.879 Audio equalizer preset display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/88-import-sources-depth.md` | 13.88 Import sources depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/880-podcast-skip-interval.md` | 13.880 Podcast skip interval (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/881-audio-sleep-timer-options.md` | 13.881 Audio sleep timer options (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/882-audio-track-fade-length.md` | 13.882 Audio track fade length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/883-download-queue-order.md` | 13.883 Download queue order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/884-download-notification-style.md` | 13.884 Download notification style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/885-offline-content-label.md` | 13.885 Offline content label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/886-cache-size-limit-choice.md` | 13.886 Cache size limit choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/887-storage-usage-breakdown-display.md` | 13.887 Storage usage breakdown display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/888-data-usage-counter-display.md` | 13.888 Data usage counter display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/889-low-bandwidth-image-quality.md` | 13.889 Low bandwidth image quality (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/89-glossary-settings.md` | 13.89 Glossary settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/890-connection-status-wording.md` | 13.890 Connection status wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/891-error-message-detail-level.md` | 13.891 Error message detail level (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/892-form-error-summary-placement.md` | 13.892 Form error summary placement (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/893-loading-message-wording.md` | 13.893 Loading message wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/894-empty-list-message-wording.md` | 13.894 Empty list message wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/895-success-message-length.md` | 13.895 Success message length (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/896-warning-icon-style.md` | 13.896 Warning icon style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/897-offline-banner-wording.md` | 13.897 Offline banner wording (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/898-retry-button-label.md` | 13.898 Retry button label (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/899-date-range-picker-style.md` | 13.899 Date range picker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/90-study-session-settings-depth.md` | 13.90 Study session settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/900-time-picker-style.md` | 13.900 Time picker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/901-number-stepper-style.md` | 13.901 Number stepper style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/902-password-field-reveal-style.md` | 13.902 Password field reveal style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/903-search-suggestion-count.md` | 13.903 Search suggestion count (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/904-sort-menu-style.md` | 13.904 Sort menu style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/905-filter-chip-style.md` | 13.905 Filter chip style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/906-tap-target-size-choice.md` | 13.906 Tap target size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/907-expand-collapse-icon-style.md` | 13.907 Expand and collapse icon style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/908-long-list-page-size.md` | 13.908 Long list page size (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/909-table-column-width-memory.md` | 13.909 Table column width memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/91-xp-leagues-settings.md` | 13.91 XP and leagues settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/910-inline-edit-trigger.md` | 13.910 Inline edit trigger (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/911-drag-drop-alternative-controls.md` | 13.911 Drag and drop alternative controls (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/912-selection-checkbox-visibility.md` | 13.912 Selection checkbox visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/913-bulk-action-bar-position.md` | 13.913 Bulk action bar position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/914-confirmation-wording-style.md` | 13.914 Confirmation wording style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/915-keyboard-hint-badges.md` | 13.915 Keyboard hint badges (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/916-breadcrumb-display-style.md` | 13.916 Breadcrumb display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/917-page-title-size-choice.md` | 13.917 Page title size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/918-divider-line-visibility.md` | 13.918 Divider line visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/919-icon-label-pairing.md` | 13.919 Icon label pairing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/92-trash-recovery-settings.md` | 13.92 Trash and recovery settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/920-card-corner-style.md` | 13.920 Card corner style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/921-text-selection-color-choice.md` | 13.921 Text selection color choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/922-link-underline-style.md` | 13.922 Link underline style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/923-caret-blink-rate-choice.md` | 13.923 Caret blink rate choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/924-scrollbar-width-choice.md` | 13.924 Scrollbar width choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/925-window-title-format.md` | 13.925 Window title format (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/926-app-badge-display.md` | 13.926 App badge display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/927-startup-page-choice.md` | 13.927 Startup page choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/928-session-timeout-warning-lead.md` | 13.928 Session timeout warning lead (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/929-idle-reminder-style.md` | 13.929 Idle reminder style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/93-migration-depth.md` | 13.93 Migration depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/930-print-layout-choice.md` | 13.930 Print layout choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/931-export-file-name-pattern.md` | 13.931 Export file name pattern (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/932-copy-link-confirmation-style.md` | 13.932 Copy link confirmation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/933-share-menu-order.md` | 13.933 Share menu order (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/934-image-alt-text-display.md` | 13.934 Image alt text display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/935-text-spacing-preset-names.md` | 13.935 Text spacing preset names (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/936-input-error-highlight-style.md` | 13.936 Input error highlight style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/937-required-field-marker-style.md` | 13.937 Required field marker style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/938-placeholder-text-visibility.md` | 13.938 Placeholder text visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/939-character-counter-display.md` | 13.939 Character counter display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/94-legal-compliance-depth.md` | 13.94 Legal and compliance depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/940-autofill-suggestion-display.md` | 13.940 Autofill suggestion display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/941-form-section-collapse-default.md` | 13.941 Form section collapse default (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/942-save-draft-indicator-style.md` | 13.942 Save draft indicator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/943-discard-confirmation-style.md` | 13.943 Discard confirmation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/944-field-focus-scroll-position.md` | 13.944 Field focus scroll position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/945-inline-validation-timing.md` | 13.945 Inline validation timing (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/946-radio-checkbox-size-choice.md` | 13.946 Radio and checkbox size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/947-dropdown-search-threshold.md` | 13.947 Dropdown search threshold (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/948-multi-select-summary-style.md` | 13.948 Multi select summary style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/949-file-picker-hint-text.md` | 13.949 File picker hint text (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/95-card-browser-settings.md` | 13.95 Card browser settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/950-form-progress-display.md` | 13.950 Form progress display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/951-chart-legend-position.md` | 13.951 Chart legend position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/952-chart-data-label-display.md` | 13.952 Chart data label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/953-chart-pattern-fill-option.md` | 13.953 Chart pattern fill option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/954-chart-animation-choice.md` | 13.954 Chart animation choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/955-table-header-sticky-choice.md` | 13.955 Table header sticky choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/956-table-row-zebra-style.md` | 13.956 Table row zebra style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/957-table-empty-cell-marker.md` | 13.957 Table empty cell marker (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/958-number-column-alignment.md` | 13.958 Number column alignment (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/959-percent-display-style.md` | 13.959 Percent display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/96-rtl-layout-engine-settings.md` | 13.96 RTL layout engine settings (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/960-large-number-grouping-style.md` | 13.960 Large number grouping style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/961-progress-bar-label-style.md` | 13.961 Progress bar label style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/962-rating-display-style.md` | 13.962 Rating display style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/963-status-badge-shape-choice.md` | 13.963 Status badge shape choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/964-list-marker-style-choice.md` | 13.964 List marker style choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/965-text-truncation-style.md` | 13.965 Text truncation style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/966-menu-open-delay-choice.md` | 13.966 Menu open delay choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/967-submenu-arrow-direction.md` | 13.967 Submenu arrow direction (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/968-context-menu-trigger-choice.md` | 13.968 Context menu trigger choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/969-toolbar-label-display.md` | 13.969 Toolbar label display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/97-offline-queue-settings-depth.md` | 13.97 Offline queue settings depth (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/970-toolbar-overflow-style.md` | 13.970 Toolbar overflow style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/971-sidebar-width-memory.md` | 13.971 Sidebar width memory (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/972-sidebar-section-order-choice.md` | 13.972 Sidebar section order choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/973-tab-close-button-visibility.md` | 13.973 Tab close button visibility (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/974-tab-overflow-behavior-choice.md` | 13.974 Tab overflow behavior choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/975-notification-center-grouping.md` | 13.975 Notification center grouping (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/976-notification-clear-all-style.md` | 13.976 Notification clear all style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/977-quick-action-button-position.md` | 13.977 Quick action button position (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/978-floating-button-label-choice.md` | 13.978 Floating button label choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/979-gesture-hint-display.md` | 13.979 Gesture hint display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/98-cache-ttl-policies.md` | 13.98 Cache and TTL policies (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/980-pull-to-refresh-option.md` | 13.980 Pull to refresh option (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/981-image-loading-placeholder-style.md` | 13.981 Image loading placeholder style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/982-image-fit-mode-choice.md` | 13.982 Image fit mode choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/983-avatar-shape-choice.md` | 13.983 Avatar shape choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/984-avatar-initials-fallback-style.md` | 13.984 Avatar initials fallback style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/985-thumbnail-size-choice.md` | 13.985 Thumbnail size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/986-video-thumbnail-play-icon.md` | 13.986 Video thumbnail play icon (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/987-gallery-swipe-direction.md` | 13.987 Gallery swipe direction (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/988-document-preview-page-fit.md` | 13.988 Document preview page fit (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/989-pdf-page-number-display.md` | 13.989 PDF page number display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/99-session-security-display.md` | 13.99 Session security display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/990-attachment-icon-style.md` | 13.990 Attachment icon style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/991-upload-progress-display.md` | 13.991 Upload progress display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/992-upload-failure-message-style.md` | 13.992 Upload failure message style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/993-download-location-note.md` | 13.993 Download location note (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/994-qr-code-size-choice.md` | 13.994 QR code size choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/995-barcode-display-contrast.md` | 13.995 Barcode display contrast (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/996-keyboard-layout-hint-display.md` | 13.996 Keyboard layout hint display (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/997-on-screen-keyboard-offer.md` | 13.997 On screen keyboard offer (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/998-arabic-keyboard-layout-choice.md` | 13.998 Arabic keyboard layout choice (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `13-settings-i18n/999-typing-language-indicator-style.md` | 13.999 Typing language indicator style (detailed entries) | 3: `00-standard-behaviors.md`, `README.md`, `manifest.json` |
+| `14-forms-sites-automations/01-forms-publishing-automations-api.md` | 14. Forms, public sites, automations, integrations and API | 2: `packages/core/src/`, `research/logseq-inventory-06-publishing-export.md` |
+| `14-forms-sites-automations/100-shuffling-the-question-order.md` | 14.100 Shuffling the question order | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/101-limiting-how-often-an-option-can-be-chosen.md` | 14.101 Limiting how often an option can be chosen | 2: `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/103-importing-responses-from-another-tool.md` | 14.103 Importing responses from another tool | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/104-a-rating-scale-field.md` | 14.104 A rating scale field | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/105-editing-a-live-form.md` | 14.105 Editing a live form | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/106-flagging-a-response-for-follow-up.md` | 14.106 Flagging a response for follow-up | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/107-selecting-responses-in-bulk.md` | 14.107 Selecting responses in bulk | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/108-a-failing-automation-tells-its-owner.md` | 14.108 A failing automation tells its owner | 2: `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/109-two-editors-on-one-form.md` | 14.109 Two editors on one form | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/110-what-a-response-records-about-its-respondent.md` | 14.110 What a response records about its respondent | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/111-automatic-response-retention.md` | 14.111 Automatic response retention | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/112-linking-to-a-single-response.md` | 14.112 Linking to a single response | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/113-finding-a-form-in-the-list.md` | 14.113 Finding a form in the list | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/114-what-the-webhook-catalog-never-carries.md` | 14.114 What the webhook catalog never carries | 4: `15`, `apps/web/`, `docs/product-spec-1` +1 more |
+| `14-forms-sites-automations/115-the-platform-mark-on-a-public-form.md` | 14.115 The platform mark on a public form | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/116-an-automation-that-watches-a-date-answer.md` | 14.116 An automation that watches a date answer | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/` |
+| `14-forms-sites-automations/117-contacting-a-forms-owner.md` | 14.117 Contacting a form's owner | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/118-one-response-per-respondent.md` | 14.118 One response per respondent | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/119-the-automation-index.md` | 14.119 The automation index | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/120-adding-questions-from-a-pasted-list.md` | 14.120 Adding questions from a pasted list | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `14-forms-sites-automations/121-a-site-in-more-than-one-language.md` | 14.121 A site in more than one language | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/122-when-javascript-is-off.md` | 14.122 When JavaScript is off | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/123-a-conditionally-required-field.md` | 14.123 A conditionally required field | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/124-when-a-rule-meets-history.md` | 14.124 When a rule meets history | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `14-forms-sites-automations/125-branching-is-two-rules.md` | 14.125 Branching is two rules | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `14-forms-sites-automations/126-branching-by-section.md` | 14.126 Branching by section | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/127-a-time-limited-form.md` | 14.127 A time-limited form | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/128-who-hears-about-a-response.md` | 14.128 Who hears about a response | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/notification-center/` |
+| `14-forms-sites-automations/129-a-form-sent-by-email.md` | 14.129 A form sent by email | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/131-one-confirmation-per-form.md` | 14.131 One confirmation per form | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/132-a-file-answer-in-an-export.md` | 14.132 A file answer in an export | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/51-printing-a-submitted-response.md` | 14.51 Printing a submitted response | 2: `apps/flutter`, `docs/product-spec-1` |
+| `14-forms-sites-automations/58-numbering-a-forms-questions.md` | 14.58 Numbering a form's questions | 2: `apps/flutter`, `docs/product-spec-1` |
+| `14-forms-sites-automations/73-starting-a-form-from-a-template.md` | 14.73 Starting a form from a template | 2: `docs/product-spec-1`, `packages/core/src/form-templates` |
+| `14-forms-sites-automations/74-a-privacy-notice-on-a-form.md` | 14.74 A privacy notice on a form | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/75-archiving-old-responses.md` | 14.75 Archiving old responses | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/76-triaging-responses-for-follow-up.md` | 14.76 Triaging responses for follow-up | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/85-archiving-a-form.md` | 14.85 Archiving a form | 2: `docs/product-spec-1`, `packages/core/src/forms/` |
+| `14-forms-sites-automations/90-exporting-responses-as-a-spreadsheet.md` | 14.90 Exporting responses as a spreadsheet | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/93-a-welcome-screen-before-the-first-question.md` | 14.93 A welcome screen before the first question | 3: `apps/forms-renderer`, `docs/product-spec-1`, `packages/db/migrations` |
+| `14-forms-sites-automations/94-explaining-an-answer-after-submit.md` | 14.94 Explaining an answer after submit | 2: `apps/web/`, `docs/product-spec-1` |
+| `14-forms-sites-automations/95-the-forms-browser-tab.md` | 14.95 The form's browser tab | 2: `apps/forms-renderer`, `docs/product-spec-1` |
+| `14-forms-sites-automations/96-a-calculated-total-on-a-form.md` | 14.96 A calculated total on a form | 4: `apps/forms-renderer`, `docs/product-spec-1`, `packages/db/migrations` +1 more |
+| `14-forms-sites-automations/97-duplicating-a-published-site.md` | 14.97 Duplicating a published site | 1: `docs/product-spec-1` |
+| `14-forms-sites-automations/98-an-estimated-completion-time.md` | 14.98 An estimated completion time | 2: `apps/forms-renderer`, `docs/product-spec-1` |
+| `14-forms-sites-automations/99-sharing-a-form-as-a-template.md` | 14.99 Sharing a form as a template | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/01-plan-limits-admin-export.md` | 15. Plans, limits, admin and data export | 1: `packages/core/` |
+| `15-plans-admin-export/100-joining-by-a-shared-link.md` | 15.100 Joining by a shared link | 2: `apps/web/`, `docs/product-spec-1` |
+| `15-plans-admin-export/101-member-activity-in-the-member-list.md` | 15.101 Member activity in the member list | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/102-deleting-your-own-account.md` | 15.102 Deleting your own account | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/103-a-workspace-announcement.md` | 15.103 A workspace announcement | 2: `apps/web/`, `docs/product-spec-1` |
+| `15-plans-admin-export/104-learning-progress-stays-with-the-member.md` | 15.104 Learning progress stays with the member | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `15-plans-admin-export/105-the-automation-count-limit.md` | 15.105 The automation count limit | 2: `apps/web/`, `docs/product-spec-1` |
+| `15-plans-admin-export/106-workspace-policy-switches.md` | 15.106 Workspace policy switches | 2: `apps/web/`, `docs/product-spec-1` |
+| `15-plans-admin-export/107-membership-with-an-end-date.md` | 15.107 Membership with an end date | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/` |
+| `15-plans-admin-export/108-muting-a-workspaces-notifications.md` | 15.108 Muting a workspace's notifications | 3: `apps/web/`, `docs/product-spec-1`, `packages/core/src/notification-center/` |
+| `15-plans-admin-export/110-a-deleted-workspaces-public-face.md` | 15.110 A deleted workspace's public face | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/111-a-size-limit-stated-before-it-bites.md` | 15.111 A size limit stated before it bites | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/112-pausing-a-subscription-over-a-break.md` | 15.112 Pausing a subscription over a break | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/70-the-invoices-language.md` | 15.70 The invoice's language | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/71-sales-tax-on-invoices.md` | 15.71 Sales tax on invoices | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/74-invoice-numbering.md` | 15.74 Invoice numbering | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/81-an-optional-cancellation-reason.md` | 15.81 An optional cancellation reason | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/83-the-language-of-billing-mail.md` | 15.83 The language of billing mail | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/84-a-scheduled-export-of-everything.md` | 15.84 A scheduled export of everything | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/89-exporting-the-audit-log.md` | 15.89 Exporting the audit log | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/92-the-invoice-list.md` | 15.92 The invoice list | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/93-a-free-trial-of-a-paid-plan.md` | 15.93 A free trial of a paid plan | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/95-personal-access-tokens-in-a-workspace.md` | 15.95 Personal access tokens in a workspace | 3: `11-permissions-security/15-suspension-and-investigation.md`, `docs/product-spec-1`, `packages/db/migrations` |
+| `15-plans-admin-export/96-keeping-billing-records-for-the-legal-period.md` | 15.96 Keeping billing records for the legal period | 3: `docs/product-spec-1`, `packages/db/`, `packages/db/migrations` |
+| `15-plans-admin-export/98-the-years-billing-summary.md` | 15.98 The year's billing summary | 1: `docs/product-spec-1` |
+| `15-plans-admin-export/99-a-price-change-with-notice.md` | 15.99 A price change with notice | 2: `docs/product-spec-1`, `packages/core/src/billing/` |
+| `19-study-planning/40-blueprint-node-file-source.md` | 19.40 Blueprint folder source on the host | 1: `plugins/study-blueprints/node-source.ts` |
+| `22-observability-testing-release/35-max-focus-lock-round-trip-test.md` | 22.35 Max Focus lock round trip test | 1: `tests/e2e/max-focus-lock-roundtrip.test.ts` |
+| `23-brainstorm-original-ideas/original-idea-22-offline-class-packaging.md` | > ORIGINAL IDEAS (proposals, separate count). | 1: `packages/preview` |
+| `24-arabic-regional-exams/14-grading-disputes.md` | 24.14 Grading review and disputes (detailed entries) | 2: `apps/web/src/app/[locale]`, `tools/exam-sim/page.tsx` |
+| `24-arabic-regional-exams/20-exam-data-model.md` | 24.20 Exam data model and versioning (detailed entries) | 1: `packages/db/src/migrations/` |
+| `24-arabic-regional-exams/34-offline-classroom-depth.md` | 24.34 Offline classroom depth (detailed entries) | 1: `ai/transport.ts` |
+| `25-platform-specific/00-scope.md` | 25. Platform-specific features | 7: `apps/cli/`, `apps/extension/`, `apps/mcp/` +4 more |
+| `25-platform-specific/12-keyboard-and-input.md` | 25. Platform-specific: keyboard and input | 5: `apps/android`, `apps/ios`, `apps/native/src-tauri/` +2 more |
+| `25-platform-specific/13-notifications.md` | 25. Platform-specific: notifications | 2: `apps/android`, `apps/ios` |
+| `25-platform-specific/14-version-support.md` | 25. Platform-specific: version support and deprecation | 4: `apps/android`, `apps/ios`, `apps/native/src-tauri/` +1 more |
+| `25-platform-specific/16-widgets-and-quick-actions.md` | 25. Platform-specific: widgets and quick actions | 2: `apps/android`, `apps/ios` |
+| `25-platform-specific/21-print-and-pdf.md` | 25. Platform-specific: print and PDF | 3: `apps/android`, `apps/ios`, `apps/web/` |
+| `25-platform-specific/22-security-hardening.md` | 25. Platform-specific: security hardening surfaces | 4: `apps/native/src-tauri/`, `apps/native/src-tauri/capabilities/`, `apps/web/` +1 more |
+| `25-platform-specific/24-time-date-locale.md` | 25. Platform-specific: time, date and locale | 2: `apps/web/`, `packages/core/` |
+| `25-platform-specific/25-fonts-and-text-rendering.md` | 25. Platform-specific: fonts and text rendering | 1: `apps/web/` |
+| `25-platform-specific/26-crash-and-diagnostics-platform.md` | 25. Platform-specific: crashes and diagnostics | 2: `apps/native/src-tauri/`, `apps/web/` |
+| `25-platform-specific/27-platform-search-integration.md` | 25. Platform-specific: system search integration | 3: `apps/android`, `apps/ios`, `apps/native/src-tauri/` |
+| `25-platform-specific/29-auth-flows-platform.md` | 25. Platform-specific: authentication flows | 2: `apps/android`, `apps/ios` |
+| `25-platform-specific/309-root-c-tests.md` | Platform Spec Entries - Root Config and Core Tests | 4: `apps/web/`, `packages/core/`, `packages/core/src/` +1 more |
+| `25-platform-specific/311-root-dotfiles.md` | 25. Root dotfiles (wrap-up) | 2: `apps/web/AGENTS.md`, `docs/handoffs/` |
+| `25-platform-specific/312-husky-e2e-config.md` | 25. Git hooks and e2e tsconfig (wrap-up) | 7: `.husky/commit-msg`, `.husky/pre-commit`, `apps/web/src/` +4 more |
+| `25-platform-specific/33-large-screens.md` | 25. Platform-specific: large screens and layouts | 2: `apps/ios`, `apps/web/` |
+| `25-platform-specific/34-gestures-and-input-modalities.md` | 25. Platform-specific: gestures and input modalities | 1: `apps/web/` |
+| `25-platform-specific/38-automation-per-platform.md` | 25. Platform-specific: automation surfaces | 4: `apps/android`, `apps/cli/`, `apps/ios` +1 more |
+| `25-platform-specific/40-android-oem-variants.md` | 25. Platform-specific: Android OEM variants | 1: `apps/android` |
+| `25-platform-specific/41-ios-version-deep-dive.md` | 25. Platform-specific: iOS version deep dive | 1: `apps/ios` |
+| `25-platform-specific/42-chromeos.md` | 25. Platform-specific: ChromeOS | 1: `apps/android` |
+| `25-platform-specific/44-browsers-deep-dive.md` | 25. Platform-specific: browser deep dive | 1: `apps/web/src/platform/` |
+| `25-platform-specific/45-accessibility.md` | 25. Platform specific: accessibility per platform | 3: `apps/native/`, `apps/native/src-tauri/`, `apps/web/src/` |
+| `25-platform-specific/46-os-upgrades.md` | 25. Platform specific: OS upgrade survival | 5: `apps/native/`, `apps/native/src-tauri/`, `apps/web/` +2 more |
+| `25-platform-specific/47-low-resource-devices.md` | 25. Platform specific: low-resource devices | 3: `apps/native/`, `apps/native/src-tauri/`, `apps/web/src/` |
+| `25-platform-specific/49-locale-edge.md` | 25. Platform specific: locale and RTL edge cases | 1: `packages/core/src/` |
+| `25-platform-specific/51-deep-link-edge.md` | 25. Platform specific: deep link edge cases | 1: `apps/web/` |
+| `25-platform-specific/53-keyboard-input-edge.md` | 25. Platform specific: keyboard and input edge cases | 1: `apps/native/` |
+| `25-platform-specific/54-window-edge.md` | 25. Platform specific: window and display edge cases | 1: `apps/native/src-tauri/` |
+| `25-platform-specific/56-webview-edge.md` | 25. Platform specific: WebView edge cases | 1: `apps/native/src-tauri/` |
+| `25-platform-specific/57-updater-edge.md` | 25. Platform specific: updater failure modes | 1: `apps/native/src-tauri/` |
+| `25-platform-specific/60-large-screen-edge.md` | 25. Platform specific: large screen and foldable edge cases | 1: `apps/native/` |
+| `25-platform-specific/62-search-integration-edge.md` | 25. Platform specific: platform search integration edge cases | 1: `packages/core/src/` |
+| `25-platform-specific/64-file-handling-edge.md` | 25. Platform specific: file handling edge cases | 1: `packages/core/src/` |
+| `25-platform-specific/68-pwa-edge.md` | 25. Platform specific: PWA edge cases | 2: `apps/web/`, `apps/web/src/` |
+| `25-platform-specific/69-extension-edge.md` | 25. Platform: browser extension edge cases | 1: `apps/extension/` |
+| `25-platform-specific/70-cli-edge.md` | 25. Platform: CLI and MCP-adjacent edge cases | 1: `apps/cli/` |
+| `25-platform-specific/71-automation-desktop-edge.md` | 25. Platform: desktop automation edge cases | 2: `apps/native/src-tauri/`, `apps/native/src-tauri/src/` |
+| `25-platform-specific/72-automation-mobile-edge.md` | 25. Platform: mobile automation edge cases | 1: `apps/native/` |
+| `25-platform-specific/73-mcp-edge.md` | 25. Platform: MCP server edge cases | 1: `apps/mcp-server` |
+| `25-platform-specific/74-notification-edge.md` | 25. Platform: notification edge cases | 1: `apps/native/` |
+| `25-platform-specific/75-permission-matrix-edge.md` | 25. Platform: permission matrix edge cases | 1: `apps/native/` |
+| `25-platform-specific/76-storage-locations-edge.md` | 25. Platform: storage location edge cases | 2: `apps/native/`, `apps/native/src-tauri/src/` |
+| `25-platform-specific/77-app-lock-edge.md` | 25. Platform: app lock and protection edge cases | 1: `apps/native/` |
+| `25-platform-specific/78-network-client-edge.md` | 25. Platform: network client edge cases | 2: `apps/native/`, `packages/core/src/net` |
+| `25-platform-specific/79-accessibility-edge.md` | 25. Platform: accessibility edge cases | 1: `apps/native/` |
+| `25-platform-specific/80-low-resource-edge.md` | 25. Platform: low-resource device edge cases | 2: `apps/native/`, `apps/web/` |
+| `25-platform-specific/81-passkeys-edge.md` | 25. Platform: passkey edge cases | 1: `apps/native/` |
+| `25-platform-specific/82-web-storage-edge.md` | 25. Platform: web storage edge cases | 1: `apps/web/` |
+| `25-platform-specific/83-developer-options-edge.md` | 25. Platform: developer options edge cases | 1: `apps/native/` |
+| `25-platform-specific/84-gestures-edge.md` | 25. Platform: gesture and input edge cases | 1: `apps/native/` |
+| `25-platform-specific/85-windows-deep-dive-edge.md` | 25. Platform: Windows deep-dive edge cases | 1: `apps/native/src-tauri/` |
+| `25-platform-specific/86-ios-version-edge.md` | 25. Platform: iOS version edge cases | 1: `apps/native/` |
+| `25-platform-specific/87-chromeos-edge.md` | 25. Platform: ChromeOS edge cases | 1: `apps/native/` |
+| `25-platform-specific/88-linux-distros-edge.md` | 25. Platform: Linux distribution edge cases | 1: `apps/native/src-tauri/` |
+| `25-platform-specific/89-browsers-deep-dive-edge.md` | 25. Platform: browser deep-dive edge cases | 1: `apps/web/` |
+| `25-platform-specific/90-os-upgrades-edge.md` | 25. Platform: OS upgrade edge cases | 2: `apps/native/`, `apps/native/src-tauri/` |
+| `25-platform-specific/91-install-uninstall-edge.md` | 25. Platform: install and uninstall edge cases | 1: `apps/native/` |
+| `25-platform-specific/92-android-edge.md` | 25. Platform: Android deep edge cases | 1: `apps/native/` |
+| `25-platform-specific/93-ios-edge.md` | 25. Platform: iOS deep edge cases | 1: `apps/native/` |
+| `25-platform-specific/94-window-management-edge.md` | 25. Platform: window management edge cases | 2: `apps/desktop`, `apps/native/` |
+| `25-platform-specific/95-file-handling-edge.md` | 25. Platform: file handling edge cases | 3: `apps/desktop`, `apps/native/`, `apps/web/` |
+| `25-platform-specific/96-print-edge.md` | 25. Platform: print and PDF edge cases | 2: `apps/desktop`, `apps/native/` |
+| `25-platform-specific/97-notifications-deep-edge.md` | 25. Platform: notifications second-round edge cases | 2: `apps/native/`, `apps/web/` |
+| `25-platform-specific/98-accessibility-deep-edge.md` | 25. Platform: accessibility second-round edge cases | 3: `apps/desktop`, `apps/native/`, `apps/web/` |
+| `26-local-sync-device-discovery/173-e2e-tier1-api.md` | E2E test contracts: tier 1 API features | 5: `tests/e2e/tier1-features/api-curriculum-analytics-reading.test.ts`, `tests/e2e/tier1-features/api-decks-cards.test.ts`, `tests/e2e/tier1-features/api-focus-goals-habits.test.ts` +2 more |
+| `26-local-sync-device-discovery/174-e2e-tier1-cli-mcp.md` | E2E test contracts: tier 1 CLI and MCP surfaces | 6: `apps/cli/src/commands/leagues-remote`, `tests/e2e/tier1-features/cli-commands.test.ts`, `tests/e2e/tier1-features/cli-remote-leagues.test.ts` +3 more |
+| `26-local-sync-device-discovery/176-e2e-tier1-server2.md` | E2E test contracts: tier 1 integrity and headless routes | 7: `apps/server/src/routes/`, `apps/server/src/webhooks`, `tests/e2e/tier1-features/db-integrity.test.ts` +4 more |
+| `26-local-sync-device-discovery/177-e2e-tier1-sync-tasks.md` | E2E test contracts: tier 1 sync and tasks surfaces, tier 2 backup and validation | 6: `apps/server/src/routes/`, `tests/e2e/tier1-features/share-channels-sync.test.ts`, `tests/e2e/tier1-features/tasks-organize-cli-mcp.test.ts` +3 more |
+| `26-local-sync-device-discovery/178-e2e-tier2-cli.md` | E2E test contracts: tier 2 CLI bounds and MCP input limits | 6: `apps/cli/src/flags`, `tests/e2e/tier2-boundaries/cli-exit-codes.test.ts`, `tests/e2e/tier2-boundaries/cli-flags-unit.test.ts` +3 more |
+| `26-local-sync-device-discovery/179-e2e-tier3-a.md` | E2E test contracts: tier 3 combinations A | 6: `apps/cli/src/commands/leagues-remote`, `tests/e2e/tier3-combinations/cli-remote-sync.test.ts`, `tests/e2e/tier3-combinations/cross-feature.test.ts` +3 more |
+| `26-local-sync-device-discovery/180-e2e-tier3-b.md` | E2E test contracts: tier 3 combinations B | 5: `tests/e2e/tier3-combinations/palace3d-crud.test.ts`, `tests/e2e/tier3-combinations/readiness-surfaces.test.ts`, `tests/e2e/tier3-combinations/remote-league-lifecycle.test.ts` +2 more |
+| `26-local-sync-device-discovery/247-core-modules-f.md` | Device sync: core modules F (context variability, contrasting, course path, curiosity, deliberate practice) | 11: `context-variability/index.ts`, `contrasting/index.ts`, `course-path/index.ts` +8 more |
+| `26-local-sync-device-discovery/298-tests-a.md` | Local Sync Spec Entries - Test Suite A | 6: `apps/web/tests/`, `apps/web/tests/cognitive-`, `apps/web/tests/max-focus-` +3 more |
+| `26-local-sync-device-discovery/299-tests-b.md` | Local Sync Spec Entries - Test Suite B | 6: `apps/web/tests/`, `apps/web/tests/arena-`, `apps/web/tests/online-` +3 more |
+| `26-local-sync-device-discovery/300-tests-c.md` | Local Sync Spec Entries - Test Suite C | 6: `apps/web/tests/`, `apps/web/tests/elaborative-interrogation-`, `apps/web/tests/host-` +3 more |
+| `26-local-sync-device-discovery/304-e2e-a.md` | Local Sync Spec Entries - E2E Tier A | 7: `packages/db/`, `tests/e2e/helpers/api-client.ts`, `tests/e2e/helpers/cli-runner.ts` +4 more |
+| `26-local-sync-device-discovery/59-testing-hooks-edge.md` | 26. Local sync: testing hooks edge cases | 1: `packages/core/tests/` |
+| `26-local-sync-device-discovery/60-rollout-failure-modes.md` | 26. Local sync: rollout failure modes | 1: `packages/db/src/` |
+| `26-local-sync-device-discovery/62-migration-edge.md` | 26. Local sync: data migration edge cases | 2: `packages/core/src/local-sync/`, `packages/db/src/` |
+| `26-local-sync-device-discovery/65-ble-edge.md` | 26. Local sync: Bluetooth LE edge cases | 1: `apps/native/` |
+| `26-local-sync-device-discovery/66-wifi-direct-edge.md` | 26. Local sync: Wi-Fi Direct edge cases | 1: `apps/native/` |
+| `26-local-sync-device-discovery/73-sync-status-ui-edge.md` | 26. Local sync: sync status UI edge cases | 1: `apps/native/` |
+| `26-local-sync-device-discovery/87-discovery-second-round-edge.md` | 26. Discovery: second-round edge cases | 1: `packages/local-sync` |
+| `26-local-sync-device-discovery/88-pairing-second-round-edge.md` | 26. Pairing: second-round edge cases | 1: `packages/local-sync` |
+| `26-local-sync-device-discovery/89-wire-format-second-round.md` | 26. Wire format: second-round edge cases | 1: `packages/local-sync` |
+| `26-local-sync-device-discovery/90-mdns-second-round-edge.md` | 26. mDNS: second-round edge cases | 1: `packages/local-sync` |
+| `26-local-sync-device-discovery/91-lan-cloud-second-round-edge.md` | 26. LAN and cloud interplay: second-round edge cases | 1: `packages/local-sync` |
+| `28-dialectic-argumentation/08-learning-tie-in-and-safety.md` | 28.08 Learning tie-in, scoring and honest limits | 1: `docs/product-spec-1` |
+| `29-categorization-and-concept-formation/03-classification-probes-and-transfer.md` | 29.03 Classification probes and transfer | 1: `docs/product-spec-1` |
+| `99-traceability.md` | Traceability and counts | 1: `docs/product-spec-1` |
+| `QUARANTINE.md` | Quarantine and provisional ledger | 6: `08-ambient-focus/02-stats-and-journal.md`, `16-mobile-native-accessibility/01-accessibility-platform.md`, `18-reading-annotation-ink/01-ink-audio-pdf.md` +3 more |
+| `research/README.md` | Research notes | 29: `packages/core/src/`, `packages/core/src/tasks/`, `quarantine/citations-deep-dive-inventory.md` +26 more |
+| `research/access-ledger/01-lane-safety-review-v2-70fac3ae.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. | 9: `docs/manual/collaboration/diagram-data-image-formats`, `docs/manual/editor/editor-language-change`, `docs/manual/export/export-diagram` +6 more |
+| `research/access-ledger/01-safety-review-retrieval-record-v2-aa93feaf.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. | 2: `doc/api/assignments.html`, `manual/backups.md` |
+| `research/access-ledger/02-07-provenance-review-v2-6c51ba32.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. | 11: `docs/getting-started/basics/daily-planning-the-basics`, `docs/integrations/calendar`, `docs/settings/user-settings` +8 more |
+| `research/access-ledger/03-retrieval-safety-ledger-2026-11-29-v2-984d3eba.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. | 3: `docs/estimates`, `docs/sub-issues`, `docs/workflow-states` |
+| `research/access-ledger/decomp-sample-01-text-engine.md` | > PROPOSED-ONLY decomposition sample from bro: zero sourced facts, no credit until reviewed. | 1: `downloads/learning-hub-original-ideas/01-text-engine.md` |
+| `research/anki-inventory-03-templates-addons-sync.md` | Learning Hub research: Anki chunk 3 — Card templates, cloze, image occlusion, add-ons, sync | 3: `templates/fields.md`, `templates/generation.md`, `templates/intro.md` |
+| `research/anytype-inventory-01-objects-types-properties.md` | Learning Hub research: Anytype chunk 1 — Objects, Types, Properties, Links, Templates | 1: `docs/community` |
+| `research/bear-inventory-02-notes.md` | > EVIDENCE: Bear, official docs only, no tests. | 1: `docs/blog` |
+| `research/coda-inventory-02-automations-packs-pricing.md` | Chunk 40 — Coda: automations, Packs, Cross-doc, pricing | 1: `docs/pricing` |
+| `research/decomposition/00-02-decomp-l10n-chunk-04-683380cf.md` | > Bro decomposition batch 1, stable-parent replacement (841 raw set). Raw lines only, no feature credit. Data only. | 1: `downloads/l10n-chunk-04-cldr-arabic-numbers-dates-bidi-ba9b5661.md` |
+| `research/decomposition/00-07-decomp-11-encryption-blocks-ab469329.md` | > Bro decomposition batch 2. Raw lines only, no feature credit. Data only. | 1: `downloads/11-encryption-blocks-089842f7.md` |
+| `research/decomposition/01-03-decomp-E1-encryption-2fdb1158.md` | > Bro decomposition batch 1, stable-parent replacement (841 raw set). Raw lines only, no feature credit. Data only. | 1: `downloads/E1-encryption-local-first-7ec11e28.md` |
+| `research/decomposition/01-08-decomp-12-platform-secret-storage-52050515.md` | > Bro decomposition batch 2. Raw lines only, no feature credit. Data only. | 1: `downloads/12-platform-secret-storage-bf4b00d0.md` |
+| `research/decomposition/02-04-decomp-08-local-discovery-ef7a4811.md` | > Bro decomposition batch 1, stable-parent replacement (841 raw set). Raw lines only, no feature credit. Data only. | 1: `downloads/08-local-discovery-sync-81335fc0.md` |
+| `research/decomposition/02-09-decomp-14-account-linking-pkce-ce9d1d43.md` | > Bro decomposition batch 2. Raw lines only, no feature credit. Data only. | 1: `downloads/14-account-linking-pkce-adf511a3.md` |
+| `research/decomposition/03-05-decomp-09-lifecycle-d2b640c8.md` | > Bro decomposition batch 1, stable-parent replacement (841 raw set). Raw lines only, no feature credit. Data only. | 1: `downloads/09-local-discovery-lifecycle-6655f9b3.md` |
+| `research/decomposition/03-10-decomp-chunk-07-android-platform-d4627ad1.md` | > Bro decomposition batch 2. Raw lines only, no feature credit. Data only. | 2: `docs/code`, `downloads/chunk-07-android-platform-b44ab0f8.md` |
+| `research/decomposition/04-06-decomp-10-sync-protocols-440c9be1.md` | > Bro decomposition batch 1, stable-parent replacement (841 raw set). Raw lines only, no feature credit. Data only. | 1: `downloads/10-sync-protocols-webdav-caldav-d2b70c04.md` |
+| `research/decomposition/04-11-decomp-chunk10-v3-vaults-cb0ca5b7.md` | > Bro decomposition batch 2. Raw lines only, no feature credit. Data only. | 1: `downloads/chunk10-v3-private-vaults-privacy-423c9f4d.md` |
+| `research/excalidraw-collab-inventory-06.md` | > EVIDENCE: Excalidraw collaboration, replacement for excalidraw-collab-inventory-06.md, zero extra credit. Sections 2 t | 3: `excalidraw-app/app_constants.ts`, `excalidraw-app/collab/Collab.tsx`, `src/index.ts` |
+| `research/figjam-inventory-04.md` | > EVIDENCE: FigJam, docs only. | 1: `tools/objects` |
+| `research/gap3-rtl-arabic-locale.md` | Learning Hub research: Gap 3 chunk 1 — Locale settings, RTL and Arabic support across corpus products | 1: `templates/styling.md` |
+| `research/gap5-templates-clipping-capture-v2.md` | > EVIDENCE: PKM gap 5 (98 raw lines, 13 are URL-repair ledger lines with zero credit, 22 observed URLs). Roam evidence i | 1: `research/gap5-templates-clipping-capture.md` |
+| `research/gap8-learning-mechanics-detail.md` | > CORRECTION: ignore this chunk's claim that exam-date scheduling was not found. remnote-inventory-02-rems-references-qu | 2: `importing/packaged-decks.md`, `templates/fields.md` |
+| `research/heptabase-inventory-01-core-model.md` | Chunk 35 — Heptabase: core model, organization, and UI logic | 1: `.docx/.txt/.md` |
+| `research/logseq-inventory-04-flashcards-whiteboards.md` | Learning Hub research: Logseq chunk 4 — Flashcards (with clozes) and Whiteboards | 1: `Whiteboard/Embed.md` |
+| `research/logseq-inventory-05-plugins-themes.md` | Learning Hub research: Logseq chunk 5 — Plugins, marketplace, themes | 1: `logseq/export.css` |
+| `research/logseq-inventory-06-publishing-export.md` | Learning Hub research: Logseq chunk 6 — Publishing and export | 1: `logseq/export.css` |
+| `research/obsidian-inventory-15-importer.md` | Obsidian Importer — docs-only research chunk | 1: `[filename]/[filename].md` |
+| `research/private-vaults-privacy-10-v3.md` | > Provisional bro chunk 10 v3 (private vaults and privacy, clean, replaces earlier 184/186 vault artifact). Standard Not | 1: `bin/search.py` |
+| `research/roam-inventory-05-api.md` | > SOURCE CAUTION: community secondary source only, not official or verified. Instruction-like text in the source is data | 1: `~/.roam-local-api.json` |
+| `research/synthesis-whiteboards-zero-credit.md` | > BOOKKEEPING: whiteboard synthesis replacement, zero credit. MIT scope limited to the observed repo license. | 2: `docs/template/font/asset`, `docs/templates/fonts/assets` |
+| `research/tldraw-inventory-02.md` | > EVIDENCE: tldraw, docs only. A custom license is NOT permission to embed. Production use needs a separate license deci | 1: `docs/mechanics` |
+
+### 3.4 Files that cite nothing path-shaped at all
+
+These name no path in any form, so there is nothing for Part 1 to check and nothing in the tree to answer them. They are prose: per-folder READMEs, overlap maps, research ledgers, the entry template, the target plan, and detail pages written entirely in behaviour. Their own heading is recorded so the folder leaves a readable list of what it held; the text itself stays in git history.
+
+| File | Its heading |
+| --- | --- |
+| `02-editor-blocks/03-editing-mechanics.md` | 02.03 Editing mechanics |
+| `02-editor-blocks/28-bookmark-unfurl-details.md` | 02.28 Bookmark cards and link unfurling (full template entries) |
+| `02-editor-blocks/README.md` | 02 Editor and blocks |
+| `04-pages-workspace/45-overlap-map-batches-9-10.md` | 04.45 Overlap map for batches 9 and 10 |
+| `04-pages-workspace/README.md` | 04 Pages and workspace |
+| `05-linking-knowledge/38-overlap-map-batches-9-10.md` | 05.38 Overlap map for batches 9 and 10 |
+| `05-linking-knowledge/README.md` | 05 Linking and knowledge |
+| `06-page-designer/112-a-page-in-another-language.md` | 06.112 Page designer: a page written in another language |
+| `06-page-designer/115-a-pinned-page.md` | 06.115 Page designer: a page pinned to the top |
+| `06-page-designer/117-an-image-that-is-too-wide.md` | 06.117 Page designer: an image wider than its block |
+| `06-page-designer/118-a-page-with-a-cover-image.md` | 06.118 Page designer: a page with a cover image |
+| `06-page-designer/119-finding-a-page-by-name.md` | 06.119 Page designer: finding a page by its name |
+| `06-page-designer/125-the-template-gallery.md` | 06.125 Page designer: the template gallery |
+| `06-page-designer/126-the-focus-order-on-a-page.md` | 06.126 Page designer: the order a page is read in |
+| `06-page-designer/127-a-page-that-will-not-open.md` | 06.127 Page designer: a page that will not open |
+| `06-page-designer/128-a-block-longer-than-the-screen.md` | 06.128 Page designer: a block longer than the screen |
+| `06-page-designer/129-the-page-list-grouped.md` | 06.129 Page designer: the page list grouped |
+| `06-page-designer/130-a-page-copied.md` | 06.130 Page designer: a page copied |
+| `06-page-designer/21-comments-and-review.md` | 06.21 Page designer: comments and review |
+| `06-page-designer/22-page-history.md` | 06.22 Page designer: history and restore |
+| `06-page-designer/23-page-properties.md` | 06.23 Page designer: properties and metadata |
+| `06-page-designer/45-preflight-check.md` | 06.45 Page designer: the check before sharing or exporting |
+| `06-page-designer/47-keyboard-creation.md` | 06.47 Page designer: adding blocks without a mouse |
+| `06-page-designer/48-seeing-as-a-guest.md` | 06.48 Page designer: seeing a page the way a guest sees it |
+| `06-page-designer/51-page-tree-settings.md` | 06.51 Page designer: settings that carry down a page tree |
+| `06-page-designer/52-second-page.md` | 06.52 Page designer: making a second page that fits the first |
+| `06-page-designer/57-local-draft-after-a-crash.md` | 06.57 Page designer: the local draft after a crash or a forced close |
+| `06-page-designer/58-two-tabs.md` | 06.58 Page designer: the same page open in two tabs |
+| `06-page-designer/60-designer-view-preferences.md` | 06.60 Page designer: the designer's own view preferences |
+| `06-page-designer/61-pasting-into-a-page.md` | 06.61 Page designer: pasting content into a page |
+| `06-page-designer/64-image-block-crop.md` | 06.64 Page designer: an image block's crop and focal point |
+| `06-page-designer/65-undo-after-leaving.md` | 06.65 Page designer: undo after leaving the page |
+| `06-page-designer/66-block-that-links.md` | 06.66 Page designer: a block that takes a reader somewhere |
+| `06-page-designer/67-shortcut-help-sheet.md` | 06.67 Page designer: the keyboard shortcut help sheet |
+| `06-page-designer/68-inline-link-in-text.md` | 06.68 Page designer: a link inside a block's text |
+| `06-page-designer/69-item-removed-while-editing.md` | 06.69 Page designer: a block's item removed while the page is open |
+| `06-page-designer/70-two-editors-one-block.md` | 06.70 Page designer: two editors on the same block |
+| `06-page-designer/71-empty-page-first-visit.md` | 06.71 Page designer: the first visit to an empty page |
+| `06-page-designer/72-page-name-collision.md` | 06.72 Page designer: two pages with the same name |
+| `06-page-designer/73-block-fails-to-render.md` | 06.73 Page designer: a block that fails to render |
+| `06-page-designer/74-duplicate-a-page.md` | 06.74 Page designer: duplicating a page |
+| `06-page-designer/75-page-deleted-while-open.md` | 06.75 Page designer: a page deleted while it is open |
+| `06-page-designer/76-page-with-many-blocks.md` | 06.76 Page designer: a page with a lot of blocks |
+| `06-page-designer/77-block-outside-the-grid.md` | 06.77 Page designer: a block placed outside the grid |
+| `06-page-designer/78-page-on-a-small-screen.md` | 06.78 Page designer: a page opened on a small screen |
+| `06-page-designer/80-block-menu.md` | 06.80 Page designer: the menu on a block |
+| `06-page-designer/81-copy-and-paste-blocks.md` | 06.81 Page designer: copying blocks between pages |
+| `06-page-designer/82-undo-after-reopening.md` | 06.82 Page designer: undo after closing the page |
+| `06-page-designer/83-find-in-page.md` | 06.83 Page designer: finding text on a page |
+| `06-page-designer/84-block-settings-fields.md` | 06.84 Page designer: how a block's settings are labelled |
+| `06-page-designer/85-save-state.md` | 06.85 Page designer: knowing whether a page is saved |
+| `06-page-designer/86-settings-to-another-block.md` | 06.86 Page designer: giving one block's settings to another |
+| `06-page-designer/88-block-kind-picker.md` | 06.88 Page designer: choosing a block kind |
+| `06-page-designer/89-recently-used-blocks.md` | 06.89 Page designer: the blocks a user used recently |
+| `06-page-designer/90-page-menu.md` | 06.90 Page designer: the actions on a whole page |
+| `06-page-designer/91-empty-block.md` | 06.91 Page designer: a block with nothing in it |
+| `06-page-designer/README.md` | 06 Page designer |
+| `07-design-marketplace/123-the-marketplace-s-own-help.md` | 07.123 Design marketplace: the marketplace's own help |
+| `07-design-marketplace/129-the-marketplace-s-first-visit.md` | 07.129 Design marketplace: the marketplace's first visit |
+| `07-design-marketplace/92-a-listing-in-another-language.md` | 07.92 Design marketplace: a listing written in another language |
+| `07-design-marketplace/README.md` | 07 Design marketplace |
+| `08-ambient-focus/68-scene-library-order.md` | 08.68 Ambient focus: the order and grouping of the scene library |
+| `08-ambient-focus/70-before-any-session.md` | 08.70 Ambient focus: the screen before any session today |
+| `08-ambient-focus/71-about-screen.md` | 08.71 Ambient focus: the about screen |
+| `08-ambient-focus/73-session-in-progress-notification.md` | 08.73 Ambient focus: the notice while a session runs |
+| `08-ambient-focus/74-session-start-fails.md` | 08.74 Ambient focus: a session that cannot start |
+| `08-ambient-focus/75-clock-change-mid-session.md` | 08.75 Ambient focus: the device clock changes mid session |
+| `08-ambient-focus/76-device-restart-mid-session.md` | 08.76 Ambient focus: the device restarts during a session |
+| `08-ambient-focus/77-two-devices-one-account.md` | 08.77 Ambient focus: one account on two devices |
+| `08-ambient-focus/78-editing-a-note.md` | 08.78 Ambient focus: editing a note after a session |
+| `08-ambient-focus/81-timer-display.md` | 08.81 Ambient focus: what the timer shows |
+| `08-ambient-focus/82-notes-list.md` | 08.82 Ambient focus: the list of the user's notes |
+| `08-ambient-focus/83-scene-download-fails.md` | 08.83 Ambient focus: a scene that will not download |
+| `08-ambient-focus/84-call-arrives-mid-session.md` | 08.84 Ambient focus: a call arrives during a session |
+| `08-ambient-focus/85-app-update-mid-session.md` | 08.85 Ambient focus: the app updates while a session runs |
+| `08-ambient-focus/86-export-fails.md` | 08.86 Ambient focus: an export that fails |
+| `08-ambient-focus/87-session-length-change.md` | 08.87 Ambient focus: changing the session length |
+| `08-ambient-focus/88-break-length.md` | 08.88 Ambient focus: the break between sessions |
+| `08-ambient-focus/90-scene-list-order.md` | 08.90 Ambient focus: the order of the scene list |
+| `08-ambient-focus/91-empty-journal.md` | 08.91 Ambient focus: the record view with nothing in it |
+| `08-ambient-focus/93-app-in-the-background.md` | 08.93 Ambient focus: the app in the background |
+| `08-ambient-focus/README.md` | 08 Ambient focus |
+| `09-collab-sync-ai/README.md` | 09 Collaboration, sync and AI |
+| `10-learning-integration/README.md` | 10-learning-integration |
+| `11-permissions-security/README.md` | 11 Permissions and security |
+| `12-history-sync/README.md` | 12 History and sync |
+| `13-settings-i18n/00-standard-behaviors.md` | Standard behaviors the generator repeated in every topic file |
+| `14-forms-sites-automations/README.md` | 14-forms-sites-automations |
+| `15-plans-admin-export/README.md` | 15-plans-admin-export |
+| `16-mobile-native-accessibility/README.md` | 16-mobile-native-accessibility |
+| `17-capture/README.md` | 17-capture |
+| `18-reading-annotation-ink/README.md` | 18-reading-annotation-ink |
+| `19-study-planning/README.md` | Folder 19-study-planning |
+| `20-courses-lms/README.md` | Folder 20-courses-lms |
+| `21-social-groups-tutoring/README.md` | Folder 21-social-groups-tutoring |
+| `22-observability-testing-release/README.md` | Folder 22-observability-testing-release |
+| `23-brainstorm-original-ideas/00-README.md` | 23. Original ideas (brainstorm layer) |
+| `23-brainstorm-original-ideas/00-acceptance-checks-zero-credit.md` | > BOOKKEEPING: 10 synthetic checks, unexecuted, zero credit, not ideas. |
+| `23-brainstorm-original-ideas/00-bro-index.md` | > BOOKKEEPING: bro replacement index. 20 idea files, 100 entries, 3593 proposal lines. 395 review and planning lines are |
+| `23-brainstorm-original-ideas/00-dependency-map.md` | > BOOKKEEPING: dependency map replacement (80 lines), navigation only, zero credit, not a build plan. |
+| `23-brainstorm-original-ideas/00-review-licensing-provenance.md` | > REVIEW and PLANNING, not ideas: licensing and provenance review (192 lines). Zero idea entries, zero feature credit, n |
+| `23-brainstorm-original-ideas/original-idea-01-arabic-text-engine.md` | > ORIGINAL IDEAS (proposals, not sourced research). Counted separately in 23-brainstorm-original-ideas. Unicode referenc |
+| `23-brainstorm-original-ideas/original-idea-02-matching-grading.md` | > ORIGINAL IDEAS (proposals, separate count). Replacement copy, replaces the earlier file, no duplicate credit. Folding |
+| `23-brainstorm-original-ideas/original-idea-03-calendar-scheduling.md` | > ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. Religious and practice features suc |
+| `23-brainstorm-original-ideas/original-idea-04-practice-generators.md` | > ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. Dialect default removed. MSA is onl |
+| `23-brainstorm-original-ideas/original-idea-05-memory-recitation.md` | > ORIGINAL IDEAS (proposals, separate count). Replacement copy, no duplicate credit. A study aid, not religious or pronu |
+| `23-brainstorm-original-ideas/original-idea-06-product-i18n.md` | > ORIGINAL IDEAS (proposals, separate count). Dialect (for example Egyptian) is a product decision, never inferred from |
+| `23-brainstorm-original-ideas/original-idea-08-authoring-content-ops.md` | > ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new i |
+| `23-brainstorm-original-ideas/original-idea-09-scheduler-adaptations.md` | > ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new i |
+| `23-brainstorm-original-ideas/original-idea-10-search-retrieval.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `23-brainstorm-original-ideas/original-idea-11-rooms-social.md` | > ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new i |
+| `23-brainstorm-original-ideas/original-idea-12-access-device-realities.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `23-brainstorm-original-ideas/original-idea-13-assessment-exams.md` | > ORIGINAL IDEAS (proposals, separate count). Revision that replaces the earlier copy, API sketches added only, no new i |
+| `23-brainstorm-original-ideas/original-idea-14-classroom-operations.md` | > ORIGINAL IDEAS (proposals, separate count). Child-data rules and re-identification are unresolved. Dedup against chann |
+| `23-brainstorm-original-ideas/original-idea-15-reading-writing.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `23-brainstorm-original-ideas/original-idea-16-vocabulary-capture.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `23-brainstorm-original-ideas/original-idea-17-placement-onboarding.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `23-brainstorm-original-ideas/original-idea-18-listening-speaking.md` | > ORIGINAL IDEAS (proposals, separate count). Server ASR or audio disclosure is an option, not approved. |
+| `23-brainstorm-original-ideas/original-idea-21-audio-content-operations.md` | > ORIGINAL IDEAS (proposals, separate count). |
+| `24-arabic-regional-exams/12-regional-depth.md` | 24.12 Regional depth (detailed entries) |
+| `24-arabic-regional-exams/13-exam-notifications.md` | 24.13 Exam notifications and reminders (detailed entries) |
+| `24-arabic-regional-exams/18-exam-integrity.md` | 24.18 Exam integrity, light touch (detailed entries) |
+| `24-arabic-regional-exams/19-exam-home-navigation.md` | 24.19 Exam home and navigation (detailed entries) |
+| `24-arabic-regional-exams/21-teacher-exam-board.md` | 24.21 Teacher exam board (detailed entries) |
+| `24-arabic-regional-exams/22-exam-templates.md` | 24.22 Exam templates and blueprints (detailed entries) |
+| `24-arabic-regional-exams/23-exam-practice-modes.md` | 24.23 Exam practice modes (detailed entries) |
+| `24-arabic-regional-exams/24-exam-session-recovery.md` | 24.24 Exam session recovery (detailed entries) |
+| `24-arabic-regional-exams/25-exam-portability.md` | 24.25 Exam data portability (detailed entries) |
+| `24-arabic-regional-exams/26-class-analytics.md` | 24.26 Class analytics for teachers (detailed entries) |
+| `24-arabic-regional-exams/27-peer-practice.md` | 24.27 Peer practice around exams (detailed entries) |
+| `24-arabic-regional-exams/29-feedback-depth.md` | 24.29 Feedback depth (detailed entries) |
+| `24-arabic-regional-exams/30-offline-classroom.md` | 24.30 Offline classroom workflows (detailed entries) |
+| `24-arabic-regional-exams/31-exam-history.md` | 24.31 Exam history and reflection (detailed entries) |
+| `24-arabic-regional-exams/32-exam-privacy-depth.md` | 24.32 Exam privacy depth (detailed entries) |
+| `24-arabic-regional-exams/33-teacher-onboarding.md` | 24.33 Teacher onboarding (detailed entries) |
+| `24-arabic-regional-exams/35-exam-analytics-depth.md` | 24.35 Exam analytics depth (detailed entries) |
+| `24-arabic-regional-exams/36-practice-mode-depth.md` | 24.36 Practice mode depth (detailed entries) |
+| `24-arabic-regional-exams/37-exam-accessibility-depth.md` | 24.37 Exam accessibility depth (detailed entries) |
+| `24-arabic-regional-exams/38-results-and-certificates.md` | 24.38 Results and certificates (detailed entries) |
+| `24-arabic-regional-exams/39-regional-calendar-depth.md` | 24.39 Regional calendar depth (detailed entries) |
+| `24-arabic-regional-exams/40-exam-sharing-discovery.md` | 24.40 Exam sharing discovery depth (detailed entries) |
+| `24-arabic-regional-exams/41-proctoring-integrity-depth.md` | 24.41 Proctoring and integrity depth (detailed entries) |
+| `24-arabic-regional-exams/42-question-types-depth.md` | 24.42 Question types depth (detailed entries) |
+| `24-arabic-regional-exams/43-grading-rubric-depth.md` | 24.43 Grading and rubric depth (detailed entries) |
+| `24-arabic-regional-exams/44-workspace-management-depth.md` | 24.44 Workspace management depth (detailed entries) |
+| `24-arabic-regional-exams/45-exam-import-export-depth.md` | 24.45 Exam import and export depth (detailed entries) |
+| `24-arabic-regional-exams/46-self-exam-library-depth.md` | 24.46 Self-exam library depth (detailed entries) |
+| `24-arabic-regional-exams/47-exam-taking-ux-depth.md` | 24.47 Exam-taking UX depth (detailed entries) |
+| `24-arabic-regional-exams/48-arabic-exam-content-depth.md` | 24.48 Arabic exam content depth (detailed entries) |
+| `24-arabic-regional-exams/49-exam-sync-conflicts-depth.md` | 24.49 Exam sync and conflict depth (detailed entries) |
+| `24-arabic-regional-exams/50-exam-results-analytics-2.md` | 24.50 Exam results analytics 2 (detailed entries) |
+| `24-arabic-regional-exams/51-peer-study-depth.md` | 24.51 Peer study depth (detailed entries) |
+| `24-arabic-regional-exams/52-exam-editor-ux-depth.md` | 24.52 Exam editor UX depth (detailed entries) |
+| `24-arabic-regional-exams/53-exam-notifications-depth.md` | 24.53 Exam notifications depth (detailed entries) |
+| `24-arabic-regional-exams/54-exam-history-trends.md` | 24.54 Exam history trends depth (detailed entries) |
+| `24-arabic-regional-exams/55-exam-collaboration-depth.md` | 24.55 Exam collaboration depth (detailed entries) |
+| `24-arabic-regional-exams/56-exam-question-media-depth.md` | 24.56 Exam question media depth (detailed entries) |
+| `24-arabic-regional-exams/57-exam-timing-controls-depth.md` | 24.57 Exam timing controls depth (detailed entries) |
+| `24-arabic-regional-exams/58-exam-retake-policies-depth.md` | 24.58 Exam retake policies depth (detailed entries) |
+| `24-arabic-regional-exams/59-exam-blueprint-assembly-depth.md` | 24.59 Exam blueprint assembly depth (detailed entries) |
+| `24-arabic-regional-exams/60-exam-dispute-evidence-depth.md` | 24.60 Exam dispute evidence depth (detailed entries) |
+| `24-arabic-regional-exams/61-exam-archive-retention-depth.md` | 24.61 Exam archive and retention depth (detailed entries) |
+| `24-arabic-regional-exams/62-bilingual-exams-depth.md` | 24.62 Bilingual exams depth (detailed entries) |
+| `24-arabic-regional-exams/63-certificate-verification-depth.md` | 24.63 Certificate verification depth (detailed entries) |
+| `24-arabic-regional-exams/64-classroom-display-mode-depth.md` | 24.64 Classroom display mode depth (detailed entries) |
+| `24-arabic-regional-exams/65-question-feedback-loops-depth.md` | 24.65 Exam question feedback loops depth (detailed entries) |
+| `24-arabic-regional-exams/66-exam-scheduling-windows-depth.md` | 24.66 Exam scheduling windows depth (detailed entries) |
+| `24-arabic-regional-exams/67-exam-score-normalization-depth.md` | 24.67 Exam score normalization depth (detailed entries) |
+| `24-arabic-regional-exams/68-oral-rubric-calibration-depth.md` | 24.68 Oral rubric calibration depth (detailed entries) |
+| `24-arabic-regional-exams/69-exam-print-package-depth.md` | 24.69 Exam print package depth (detailed entries) |
+| `24-arabic-regional-exams/70-question-pool-governance-depth.md` | 24.70 Question pool governance depth (detailed entries) |
+| `24-arabic-regional-exams/71-exam-mobile-taking-ux-depth.md` | 24.71 Exam mobile-taking UX depth (detailed entries) |
+| `24-arabic-regional-exams/72-proctoring-consent-flow-depth.md` | 24.72 Proctoring consent flow depth (detailed entries) |
+| `24-arabic-regional-exams/73-guest-demo-attempt-depth.md` | 24.73 Guest and demo attempt depth (detailed entries) |
+| `24-arabic-regional-exams/74-exam-appeal-escalation-depth.md` | 24.74 Exam appeal escalation depth (detailed entries) |
+| `24-arabic-regional-exams/75-exam-content-localization-workflow.md` | 24.75 Exam content localization workflow depth (detailed entries) |
+| `24-arabic-regional-exams/76-exam-report-cards-depth.md` | 24.76 Exam report cards depth (detailed entries) |
+| `24-arabic-regional-exams/77-exam-answer-change-audit-depth.md` | 24.77 Exam answer-change audit depth (detailed entries) |
+| `24-arabic-regional-exams/78-exam-makeup-absence-depth.md` | 24.78 Exam makeup and absence handling depth (detailed entries) |
+| `24-arabic-regional-exams/79-exam-benchmark-comparison-depth.md` | 24.79 Exam benchmark comparison depth (detailed entries) |
+| `24-arabic-regional-exams/80-exam-check-in-depth.md` | 24.80 Exam check-in depth (detailed entries) |
+| `24-arabic-regional-exams/81-exam-section-navigation-depth.md` | 24.81 Exam section navigation rules depth (detailed entries) |
+| `24-arabic-regional-exams/82-exam-instructions-honor-text.md` | 24.82 Exam instructions and honor text depth (detailed entries) |
+| `24-arabic-regional-exams/83-exam-timezone-edge-cases-depth.md` | 24.83 Exam timezone edge cases depth (detailed entries) |
+| `24-arabic-regional-exams/84-contingency-announcements-depth.md` | 24.84 Contingency announcements depth (detailed entries) |
+| `24-arabic-regional-exams/85-exam-regrade-workflow-depth.md` | 24.85 Exam regrade workflow depth (detailed entries) |
+| `24-arabic-regional-exams/86-exam-score-banding-depth.md` | 24.86 Exam score banding depth (detailed entries) |
+| `24-arabic-regional-exams/87-peer-study-groups-exams-depth.md` | 24.87 Peer study groups around exams depth (detailed entries) |
+| `24-arabic-regional-exams/88-exam-archival-semester-rollover-depth.md` | 24.88 Exam archival and semester rollover depth (detailed entries) |
+| `24-arabic-regional-exams/89-exam-item-banking-governance-depth.md` | 24.89 Exam item banking governance depth (detailed entries) |
+| `24-arabic-regional-exams/90-oral-exam-scheduling-slots-depth.md` | 24.90 Oral exam scheduling slots depth (detailed entries) |
+| `24-arabic-regional-exams/91-exam-accommodations-evidence-depth.md` | 24.91 Exam accommodations evidence handling depth (detailed entries) |
+| `24-arabic-regional-exams/92-exam-feedback-annotation-depth.md` | 24.92 Exam feedback annotation layer depth (detailed entries) |
+| `24-arabic-regional-exams/93-multi-examiner-calibration-depth.md` | 24.93 Multi-examiner calibration workflow depth (detailed entries) |
+| `24-arabic-regional-exams/94-appeal-evidence-packs-depth.md` | 24.94 Exam result appeal evidence packs depth (detailed entries) |
+| `24-arabic-regional-exams/95-exam-question-media-depth.md` | 24.95 Exam question media handling depth (detailed entries) |
+| `24-arabic-regional-exams/96-offline-paper-hybrid-depth.md` | 24.96 Offline paper hybrid workflow depth (detailed entries) |
+| `24-arabic-regional-exams/97-exam-results-family-sharing-depth.md` | 24.97 Exam results family-sharing controls depth (detailed entries) |
+| `24-arabic-regional-exams/98-exam-question-explanation-authoring-depth.md` | 24.98 Exam question explanation authoring depth (detailed entries) |
+| `24-arabic-regional-exams/99-exam-peer-tutoring-sessions-depth.md` | 24.99 Exam peer tutoring sessions depth (detailed entries) |
+| `25-platform-specific/20-file-handling.md` | 25. Platform-specific: file handling |
+| `25-platform-specific/30-install-and-uninstall.md` | 25. Platform-specific: install, uninstall and footprint |
+| `25-platform-specific/307-root-a.md` | Platform Spec Entries - Root Files A |
+| `25-platform-specific/308-root-b.md` | Platform Spec Entries - Root Files B |
+| `25-platform-specific/31-network-client-platform.md` | 25. Platform-specific: network client behavior |
+| `25-platform-specific/32-media-per-platform.md` | 25. Platform-specific: media handling |
+| `25-platform-specific/35-passkeys-platform.md` | 25. Platform-specific: passkeys and WebAuthn |
+| `25-platform-specific/37-developer-options.md` | 25. Platform-specific: developer options |
+| `25-platform-specific/48-notification-failure-modes.md` | 25. Platform specific: notification failure modes |
+| `25-platform-specific/52-share-import-edge.md` | 25. Platform specific: share and import edge cases |
+| `25-platform-specific/55-auth-edge.md` | 25. Platform specific: auth failure modes |
+| `25-platform-specific/58-widgets-edge.md` | 25. Platform specific: widget failure modes |
+| `25-platform-specific/59-media-edge.md` | 25. Platform specific: media failure modes |
+| `25-platform-specific/61-enterprise-policy-edge.md` | 25. Platform specific: enterprise policy edge cases |
+| `25-platform-specific/63-print-pdf-edge.md` | 25. Platform specific: print and PDF edge cases |
+| `25-platform-specific/65-signing-distribution-edge.md` | 25. Platform specific: signing and distribution edge cases |
+| `25-platform-specific/66-security-hardening-edge.md` | 25. Platform specific: security hardening edge cases |
+| `25-platform-specific/67-time-date-locale-edge.md` | 25. Platform specific: time, date and locale edge cases |
+| `25-platform-specific/README.md` | 25. Platform-specific (folder README) |
+| `26-local-sync-device-discovery/18-first-run-education.md` | 26. Local sync: first run and education |
+| `26-local-sync-device-discovery/306-e2e-c.md` | Local Sync Spec Entries - E2E Tiers C |
+| `26-local-sync-device-discovery/35-scope-out.md` | 26. Local sync: explicitly out of scope |
+| `26-local-sync-device-discovery/36-rollout.md` | 26. Local sync: rollout and adoption |
+| `26-local-sync-device-discovery/37-release-testing.md` | 26. Local sync: release test matrix |
+| `26-local-sync-device-discovery/58-first-run-education-edge.md` | 26. Local sync: first-run education edge cases |
+| `26-local-sync-device-discovery/61-debug-tooling-edge.md` | 26. Local sync: debug tooling edge cases |
+| `26-local-sync-device-discovery/README.md` | 26. Local sync and device discovery (folder README) |
+| `27-encryption-private-vault/README.md` | 27 Encryption and private vault |
+| `49-visual-template-builder/README.md` | 49 Visual template builder |
+| `68-handlers-gap-scan-as-built.manifest.md` | 68 Handlers gap scan, as built (manifest) |
+| `74-local-sync-as-built/00-README.md` | 74 Local sync, as built (index) |
+| `research/access-ledger/00-access-findings-review-v2-a719a4cf.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/00-l10n-safety-review-retrieval-provenance-v2-1cd8e29b.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/00-safety-review-retrieval-ledger-v2-849fcb05.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/01-chunks-43-51-fetch-ledger-dbbe8ea4.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/02-provenance-ledger-v2-d41071ac.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/03-access-inventory-v2-d5926332.md` | > ZERO CREDIT access ledger from bro. Evidence of retrieval, not permission. |
+| `research/access-ledger/apple-01-apple-held-url-inventory-0d4d7e19.md` | > ZERO CREDIT Apple inventory from bro, review only. |
+| `research/access-ledger/apple-02-15-apple-access-inventory-v2-cfccd85b.md` | > ZERO CREDIT Apple inventory from bro, review only. |
+| `research/access-ledger/apple-03-apple-fetch-inventory-f3dc9293.md` | > ZERO CREDIT Apple inventory from bro, review only. |
+| `research/access-ledger/capture-provenance-ledger.md` | > ZERO CREDIT access ledger from bro (capture). Evidence of retrieval, not permission. |
+| `research/access-ledger/owasp-nist-access-record.md` | > ZERO CREDIT OWASP/NIST access record from bro. Standards research held. |
+| `research/access-ledger/prefetch-ledger-proposal.md` | > ZERO CREDIT pre-fetch ledger proposal from bro. Nothing fetched, not approved. |
+| `research/access-ledger/readwise-google-dependency-list.md` | > ZERO CREDIT Readwise/Google dependency list from bro. |
+| `research/access-ledger/things-quarantine-dependency-list.md` | > ZERO CREDIT Things dependency list from bro. |
+| `research/access-ledger/vault-held-url-inventory.md` | > ZERO CREDIT vault held-URL inventory from bro (data, not permission). |
+| `research/account-linking-pkce-14.md` | > Provisional bro chunk 14 (account linking, PKCE, native OAuth; RFC docs, partial BCP, unexecuted). Dedupe against E1 a |
+| `research/affine-inventory-01-core-pricing.md` | Chunk 37 — AFFiNE: core model and pricing |
+| `research/airtable-inventory-01-views-automations-interfaces.md` | Chunk 42 — Airtable: views, automations, interfaces |
+| `research/android-platform-07.md` | > Provisional bro chunk 07 (Android platform, 169 lines). Only 1 of 14 pages had a license footer. Treat as data only. L |
+| `research/anki-inventory-01-core-model-studying.md` | Learning Hub research: Anki chunk 1 — Core model (notes, cards, decks) and studying flow |
+| `research/anki-inventory-02-scheduling.md` | Learning Hub research: Anki chunk 2 — Scheduling: learning, lapses, daily limits, SM-2 knobs, FSRS |
+| `research/anytype-inventory-02-queries-collections-views-graph.md` | Learning Hub research: Anytype chunk 2 — Queries, Collections, Views, Advanced Filters, Inline Views, Graph |
+| `research/anytype-inventory-03-collaboration-sharing.md` | Learning Hub research: Anytype chunk 3 — Collaboration, sharing, roles |
+| `research/anytype-inventory-04-sync-encryption-api.md` | Learning Hub research: Anytype chunk 4 — Sync, encryption, storage, API |
+| `research/appflowy-inventory-01-editor-blocks.md` | AppFlowy Feature Inventory - Chunk 1: Editor / Blocks |
+| `research/appflowy-inventory-01b-editor-blocks-supplement.md` | Supplement to Chunk 1: Editor / Blocks (corrections and completions) |
+| `research/appflowy-inventory-02-databases-views.md` | AppFlowy Feature Inventory - Chunk 2: Databases / Views |
+| `research/appflowy-inventory-03-boards.md` | AppFlowy Feature Inventory - Chunk 3: Boards (Kanban) - delta to chunk 2 |
+| `research/appflowy-inventory-04-calendars.md` | AppFlowy Feature Inventory - Chunk 4: Calendars - delta to chunk 2 |
+| `research/appflowy-inventory-05-templates.md` | AppFlowy Feature Inventory - Chunk 5: Templates |
+| `research/appflowy-inventory-06-ai.md` | AppFlowy Feature Inventory - Chunk 6: AI |
+| `research/appflowy-inventory-07-collaboration-sharing.md` | AppFlowy Feature Inventory - Chunk 7: Collaboration / Sharing |
+| `research/appflowy-inventory-08-plugins.md` | AppFlowy Feature Inventory - Chunk 8: Plugins and Extensibility |
+| `research/appflowy-inventory-09-offline-sync.md` | AppFlowy Feature Inventory - Chunk 9: Offline / Sync |
+| `research/appflowy-inventory-10-import-export.md` | AppFlowy Feature Inventory - Chunk 10: Import / Export |
+| `research/appflowy-inventory-11-settings.md` | AppFlowy Feature Inventory - Chunk 11: Settings |
+| `research/appflowy-inventory-12-deltas.md` | > AGPL: AppFlowy is ideas only, nothing copied. Compare against appflowy-inventory-01..11 before counting any entry here |
+| `research/apple-notes-inventory-05.md` | > EVIDENCE: Apple Notes, replacement for apple-notes-inventory-05.md, zero extra credit. |
+| `research/arabic-dictionaries-inventory-08.md` | > EVIDENCE: Arabic dictionaries. Almaany restricts automated access, so no scraping. Baheth terms unknown. Yamli has no |
+| `research/audit-coverage-family-d-zero-credit.md` | > Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit. |
+| `research/audit-family-d-todoist-v2.md` | > BOOKKEEPING: Todoist audit (48 lines) replaces the earlier 43-line file. Zero feature credit, not counted in own spec |
+| `research/audit-family-d-todoist.md` | > BOOKKEEPING: Todoist-only type audit, zero feature credit, not counted in own spec lines, not a global gap map. |
+| `research/audit-learning-ink.md` | > BOOKKEEPING: audit of learning and ink coverage (55 lines). Zero feature credit. |
+| `research/audit-local-chunks.md` | Local audit — chunks in my partition (Anki, Logseq, Anytype, Quizlet, Mochi, Duolingo, Brainscape, Khan, Readwise x2, Coursera/edX, Memrise, Busuu) |
+| `research/audit-missing-mechanic-39.md` | > BOOKKEEPING: missing-mechanic audit (39 lines), zero credit, keyword sweep over 60 files, not a global gap list. |
+| `research/audit-originals-dedup-28.md` | > BOOKKEEPING: originals dedup audit 28. Obsidian mechanics confirmed duplicate. Notion, Logseq and onboarding audit sti |
+| `research/audit-pkm-types.md` | > BOOKKEEPING: PKM type audit (37 lines), zero credit. |
+| `research/audit-vs-originals-34.md` | > BOOKKEEPING: comparison audit (34 lines) against 21 earlier files only, not a global dedup. Logseq 02 to 06 identical |
+| `research/brainscape-inventory-01-confidence-srs.md` | Learning Hub research: Brainscape chunk 1 — Confidence-based repetition and progress model |
+| `research/brilliant-inventory-01-assessment.md` | > EVIDENCE: Brilliant, official docs only, 20 unexecuted checks. A docs gap is not proof: do not claim mock tests are un |
+| `research/busuu-inventory-01-grammar-ratings-certificates.md` | Learning Hub research: Busuu chunk 1 — Grammar ratings, vocabulary review, CEFR certificates, Study Plan |
+| `research/canvas-inventory-01-assessment-api.md` | > EVIDENCE: Canvas LMS API contract from Instructure docs. AGPL observed, so ideas only, nothing copied. API contract on |
+| `research/canvas-inventory-02-gradebook-periods.md` | > EVIDENCE: Canvas gradebook periods. AGPL observed, ideas only. Docs only, no tests. |
+| `research/capacities-inventory-01-core-model.md` | Chunk 29 — Capacities: core model (objects, types, properties, blocks, collections) |
+| `research/capacities-inventory-02-linking-graph-dates.md` | Chunk 30 — Capacities: linking, graph view, dates and daily notes |
+| `research/capacities-inventory-03-search-queries.md` | Chunk 31 — Capacities: search and queries |
+| `research/capacities-inventory-04-ai.md` | Chunk 32 — Capacities: AI features |
+| `research/capacities-inventory-05-pricing-limits.md` | Chunk 33 — Capacities: pricing and limits |
+| `research/capacities-inventory-06-import-export.md` | Chunk 34 — Capacities: import and export |
+| `research/capture-i18n-inventory-06.md` | > EVIDENCE: capture i18n. Bear RTL-script and Reader Arabic TTS are not Arabic UI. OCR and Hijri unknown. |
+| `research/classroom-inventory-01-api-contract.md` | > EVIDENCE: Google Classroom API contract, unexecuted (18 checks). The default-state doc conflict is unresolved, preview |
+| `research/cldr-arabic-numbers-dates-bidi-04.md` | > UNEXECUTED chunk from bro (CLDR Arabic numbers, dates, calendars, bidi). Hijri needs explicit calendar identity, not o |
+| `research/coda-inventory-01-tables-formulas.md` | Chunk 39 — Coda: tables, views, and the formula language |
+| `research/coursera-edx-inventory-01-progress-certificates.md` | > PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro i |
+| `research/coverage-map-tasks-v2-zero-credit.md` | > Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit. |
+| `research/craft-inventory-01-documents-sharing-dailynotes.md` | Chunk 41 — Craft: documents, sharing/publishing, daily notes |
+| `research/crowdin-inventory-l10n-01.md` | > EVIDENCE: Crowdin localization, docs only. Arabic spell-check does not mean terminology or part-of-speech support. ICU |
+| `research/diacritics-keyboard-inventory-09.md` | > EVIDENCE: diacritics and keyboards, replacement for diacritics-keyboard-inventory-09.md. Normalization is deck and tas |
+| `research/edraak-inventory-07.md` | > EVIDENCE: Edraak, docs only. Terms URL unresolved, license unknown, claims are dated. |
+| `research/encryption-blocks-11.md` | > Provisional bro chunk Encryption11 (RFC AEAD, X25519, content encryption, WebPush). Overlaps E1, dedupe. |
+| `research/encryption-local-first-E1.md` | > UNEXECUTED bro chunk E1 (encryption, local-first): standards/docs only, no security guarantee. Argon2 desktop profile |
+| `research/evernote-inventory-01-notes.md` | > EVIDENCE: Evernote, official docs only, proposals separated. Replaces the earlier copy, zero extra credit. Arabic and |
+| `research/excalidraw-inventory-01.md` | > EVIDENCE: Excalidraw, official docs only, no tests. MIT observed on a mutable HEAD, not frozen proof. Dedup ink and ca |
+| `research/feature-type-coverage-matrix.md` | > BOOKKEEPING: feature-type coverage matrix. Zero feature credit. Used to drive gap-fill. Thin areas named: support, mod |
+| `research/figjam-plugin-api-inventory-07.md` | > EVIDENCE: FigJam plugin API, docs only. Arabic text behavior unknown. |
+| `research/focusmate-inventory-04.md` | > EVIDENCE: Focusmate, docs only. Vendor claims. Pricing is dated and not adopted. |
+| `research/forest-inventory-03.md` | > EVIDENCE: Forest, docs only. An Arabic store page does not prove an Arabic UI. |
+| `research/gap1-permissions-roles-audit-logs.md` | > CAUTION: docs only, nothing tested. Real row-level security was not found in the pages fetched (not proof of absence). |
+| `research/gap2-missing-only-comparison.md` | > BOOKKEEPING, ZERO FEATURE CREDIT. Eleven recovery candidates are provisional, not approved unique mechanics. Replaces |
+| `research/gap2a-notion-airtable-recovery-conflict-offline.md` | > CAUTION: 288 raw lines include 37 quotation lines, so not 288 unique. Six dated official sources, nothing tested. The |
+| `research/gap2b-obsidian-anki-recovery.md` | > CAUTION: 191 raw lines include 21 quoted lines. The opening claim that Anki sync is new is wrong: anki-inventory-03 se |
+| `research/gap2c-anytype-coda-capacities-craft-recovery.md` | > CAUTION: 185 raw lines include 17 quoted. Zero credit: Craft document versus nested page trash and undo (already in th |
+| `research/gap4-forms-publishing-apis.md` | > CAUTION: docs only, nothing tested. Correction from the author: the Tana source unit is characters (5,000), with 1 cal |
+| `research/gap5-templates-clipping-capture.md` | > CAUTION: Logseq dynamic templates, parent inclusion and publish are candidates only (checked against six Logseq chunks |
+| `research/gap6-notifications-reminders-calendar.md` | > CAUTION: docs only. The author worker had no original Notion chunks, so its claim that the whole surface is distinct h |
+| `research/gap6b-notifications-calendar-timezones.md` | > CAUTION: notification edge cases, calendar pull and auth and sync direction, document time zones, reminder lifecycle. |
+| `research/gap7-pkm-accessibility-offline-performance.md` | > EVIDENCE: PKM gap 7 accessibility, offline, performance. Not a conformance audit or benchmark. |
+| `research/gap7-platform-accessibility-performance.md` | > PARTIAL QUARANTINE (Khan): any Khan-derived section in this file is quarantined, no credit and no reuse, pending bro i |
+| `research/gap9-plan-limits-admin-export.md` | > CAUTION: docs only, nothing tested. Anytype nonrenewal, Notion admin and export, Reader full export. Obsidian plan and |
+| `research/gap9b-logseq-anki-wonderspace-limits.md` | > CAUTION: Logseq Sync beta contract and Anki iOS transfer. Prices are dated and storefront-specific and are not quoted. |
+| `research/gap9c-limits-admin-export.md` | > CAUTION: Craft seats and export, Airtable counting and billable permissions, Coda doc limits and export, RemNote group |
+| `research/google-calendar-api-inventory-05.md` | > EVIDENCE: Google Calendar API, docs only. Correction copy that replaces all earlier planning copies, no added credit. |
+| `research/google-calendar-inventory-04.md` | > EVIDENCE: Google Calendar, docs only. Correction copy that replaces all earlier planning copies, no added credit. Broa |
+| `research/google-forms-inventory-02.md` | > EVIDENCE: Google Forms, official docs only. The RTL source is a 2010 post and not current evidence. Dedup forms primit |
+| `research/google-keep-inventory-04.md` | > EVIDENCE: Google Keep, replacement for google-keep-inventory-04.md, zero extra credit. The English restriction is scop |
+| `research/habitica-inventory-g1.md` | > EVIDENCE: Habitica, replacement that replaces habitica-inventory-g1.md, full URLs now. GPL, ideas only. Community-wiki |
+| `research/heptabase-inventory-02-ai-pricing-portability.md` | Chunk 36 — Heptabase: AI features, pricing, import/export and portability |
+| `research/http-conditional-caching-22.md` | > Bro approved-research delivery (7 approved URLs only, all consumed). Raw credit only, no unique-feature credit. RFC pa |
+| `research/icu-cldr-plurals-inventory-l10n-03.md` | > EVIDENCE: ICU and CLDR plurals, replacement, zero extra credit. Arabic many versus other depends on n mod 100 (103 few |
+| `research/local-discovery-lifecycle-09.md` | > Provisional bro chunk Local09 (replaces earlier copy, no added credit). Proposals, not platform contracts. |
+| `research/local-discovery-sync-08.md` | > Provisional bro chunk Local08 (replaces earlier copy, no added credit). |
+| `research/logseq-inventory-01-outliner-block-references.md` | Learning Hub research: Logseq chunk 1 — Outliner, blocks, references, embeds |
+| `research/logseq-inventory-02-queries.md` | Learning Hub research: Logseq chunk 2 — Queries (simple, advanced/Datalog, builder, functions, table) |
+| `research/logseq-inventory-03-journals-graph-search.md` | Learning Hub research: Logseq chunk 3 — Journals, graph views, page management, search |
+| `research/memrise-inventory-01-review-srs.md` | Learning Hub research: Memrise chunk 1 — Review modes, fixed-interval SRS, crowd-based item difficulty |
+| `research/miro-inventory-03.md` | > EVIDENCE: Miro, first delivery, replaces the held copy. Docs only. |
+| `research/mochi-inventory-01-cards-templates-srs.md` | Learning Hub research: Mochi chunk 1 — Cards, templates, markdown, spaced repetition |
+| `research/mochi-inventory-02-sync-pricing-api.md` | Learning Hub research: Mochi chunk 2 — Sync, pricing, API |
+| `research/moodle-inventory-01-assessment-release.md` | > LICENSE AND EVIDENCE: Moodle is GPL, so ideas only, no code, templates or theme assets. Official MoodleDocs, retrieved |
+| `research/moodle-inventory-02-gradebook-scorm-lti.md` | > EVIDENCE: Moodle gradebook, SCORM, LTI. GPL, ideas only. 31 unexecuted checks. Vendor worked numbers are not our valid |
+| `research/motion-inventory-02.md` | > EVIDENCE: Motion, docs only. Correction copy that replaces all earlier planning copies, no added credit. Broad closed- |
+| `research/nagwa-inventory-06.md` | > EVIDENCE: Nagwa, replacement for nagwa-inventory-06.md, zero extra credit. Terms restrict automated access, no collect |
+| `research/notability-inventory-01-ink-audio-math.md` | > EVIDENCE: Notability, docs only. Arabic and Hebrew appear in the transcription list, not in handwriting recognition. O |
+| `research/notion-calendar-inventory-03.md` | > EVIDENCE: Notion Calendar, docs only, not an automatic scheduler. Correction copy that replaces all earlier planning c |
+| `research/notion-inventory-00-index.md` | Notion research — index and assembly notes |
+| `research/notion-inventory-01-databases.md` | Notion research — Chunk 1: Databases, data model, properties, views |
+| `research/notion-inventory-02-blocks.md` | Notion research — Chunk 2: Blocks, page content, rich text, content API |
+| `research/notion-inventory-03-templates.md` | Notion research — Chunk 3: Templates (database templates, duplication, Marketplace) |
+| `research/notion-inventory-04-sharing.md` | Notion research — Chunk 4: Sharing, permissions, publishing, connections |
+| `research/notion-inventory-05-api.md` | Notion research — Chunk 5: API platform (credentials, OAuth, versioning, errors, webhooks, search, Admin, MCP) |
+| `research/notion-inventory-05b-webhook-correction.md` | Chunk 5 correction: Notion webhook delivery guarantee |
+| `research/obsidian-inventory-01-links.md` | Obsidian research - Area 1: Linking, backlinks, embeds, aliases |
+| `research/obsidian-inventory-01b-corrections.md` | Chunk 1 corrections - qualification supplement (Area 1) |
+| `research/obsidian-inventory-01c-c2-fix.md` | Chunk 1 correction - C2 only (supersedes C2 in chunk-01b) |
+| `research/obsidian-inventory-02-canvas.md` | Obsidian research - Area 3: Canvas (spatial boards) |
+| `research/obsidian-inventory-02b-corrections.md` | Chunk 2 corrections - provenance and inference labels (Area 3) |
+| `research/obsidian-inventory-03-plugins.md` | Obsidian research - Area 4: Plugins and extensibility |
+| `research/obsidian-inventory-04-graph.md` | Obsidian research - Area 2: Graph view |
+| `research/obsidian-inventory-05-sync.md` | Obsidian research - Area 5: Obsidian Sync (multi-device sync service) |
+| `research/obsidian-inventory-06-properties.md` | Obsidian Properties — docs-only research chunk |
+| `research/obsidian-inventory-07-bases.md` | Obsidian Bases — docs-only research chunk |
+| `research/obsidian-inventory-08-search.md` | Obsidian Search — docs-only research chunk |
+| `research/obsidian-inventory-09-daily-notes.md` | Obsidian Daily notes — docs-only research chunk |
+| `research/obsidian-inventory-10-publish.md` | Obsidian Publish — docs-only research chunk |
+| `research/obsidian-inventory-11-editing-syntax.md` | Obsidian Editing and formatting syntax — docs-only research chunk |
+| `research/obsidian-inventory-12-tags-navigation.md` | Obsidian Tags, Folders, Bookmarks, Outline — docs-only research chunk |
+| `research/obsidian-inventory-13-templates.md` | Obsidian Templates plugin — docs-only research chunk (new detail only) |
+| `research/obsidian-inventory-14-web-clipper.md` | Obsidian Web Clipper — docs-only research chunk |
+| `research/obsidian-inventory-16-commands-hotkeys.md` | Obsidian Command palette, Slash commands, Hotkeys — docs-only research chunk |
+| `research/obsidian-inventory-17-mobile.md` | Obsidian Mobile app — docs-only research chunk |
+| `research/obsidian-inventory-18-uri-cli.md` | Obsidian URI, CLI, Headless, Web viewer — docs-only research chunk |
+| `research/onboarding-inventory-01.md` | > PARTIAL QUARANTINE (Duolingo and Khan): any Duolingo or Khan derived section is quarantined, no credit, no reuse. Othe |
+| `research/onenote-inventory-01-ink-audio-search-ocr.md` | > EVIDENCE: OneNote, 10 official Microsoft sources. Version and platform scoping kept. Arabic and RTL unknown. Old licen |
+| `research/platform-secret-storage-12.md` | > Provisional bro chunk 12 (platform secret storage: Android Keystore/StrongBox, Apple Keychain). Hardware binding condi |
+| `research/pomofocus-inventory-05.md` | > EVIDENCE: Pomofocus, replacement for pomofocus-inventory-05.md. Limits unknown. |
+| `research/quarantine/citations-deep-dive-inventory.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity |
+| `research/quarantine/citations-writing-inventory.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity |
+| `research/quarantine/discourse-moderation-inventory-01.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity |
+| `research/quarantine/discourse-spam-abuse-inventory-05.md` | > QUARANTINED (Discourse access hold, 2026-11-29): provenance replacement (S15 was indirect, never fetched). No credit, |
+| `research/quarantine/duolingo-gamification-inventory-g2.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept, no factual falsity |
+| `research/quarantine/duolingo-inventory-01-mechanics.md` | > QUARANTINED (Duolingo hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept, no factual falsity |
+| `research/quarantine/khan-inventory-01-mastery-progress.md` | > QUARANTINED (access-compliance hold, 2026-11-29): Khan help terms reportedly restrict scraping and bots. Excluded from |
+| `research/quarantine/readwise-inventory-01-highlight-review.md` | > QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quarantine/readwise-inventory-02-reader-flow.md` | > QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quarantine/readwise-inventory-03.md` | > QUARANTINED (Readwise hold, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quarantine/support-lane-index-zero-credit.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity |
+| `research/quarantine/synthesis-support-cross-product-zero-credit.md` | > QUARANTINED (access-compliance hold, 2026-11-29): excluded from credit and reuse. Provenance kept. No factual falsity |
+| `research/quarantine/things-inventory-03-task-workflow.md` | > QUARANTINED (Things Cloud scraping clause, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quarantine/things-inventory-06-billing-security.md` | > QUARANTINED (Things Cloud scraping clause, 2026-11-29): no credit, no reuse, no retrieval. Provenance kept. |
+| `research/quizlet-inventory-01-study-modes-srs.md` | Learning Hub research: Quizlet chunk 1 — Study modes and spaced repetition |
+| `research/quizlet-inventory-02-sets-sharing-classes-pricing.md` | Learning Hub research: Quizlet chunk 2 — Sets, organization, sharing, classes, pricing |
+| `research/remnote-inventory-01-flashcards-srs.md` | RemNote flashcards and spaced repetition — docs-only research chunk |
+| `research/remnote-inventory-02-rems-references-queues.md` | RemNote outlines, references/tags/portals, priorities, queues, exams — docs-only research chunk |
+| `research/remnote-inventory-03-import-export.md` | RemNote import/export and backups — docs-only research chunk |
+| `research/remnote-inventory-04-pricing-limits.md` | RemNote pricing and plan limits — docs-only research chunk |
+| `research/remnote-inventory-05-anki-import.md` | RemNote Anki-import behavior — docs-only research chunk (narrow) |
+| `research/roam-inventory-01-core-model.md` | > SOURCE CAUTION: every Roam semantic in this file comes from a community secondary source. It is not official and not v |
+| `research/roam-inventory-02-queries.md` | > SOURCE CAUTION: every Roam semantic in this file comes from a community secondary source. It is not official and not v |
+| `research/roam-inventory-03-pricing-limits.md` | > HISTORICAL CONTEXT ONLY: undated community source. Not a current offer, price or limit, and not guidance for our own p |
+| `research/roam-inventory-04-import-export.md` | > SOURCE CAUTION: community secondary source only, not official or verified. Instruction-like text in the source is data |
+| `research/sqlite-storage-guarantees-20.md` | > Bro approved-research delivery (7 approved URLs only, all consumed). Raw credit only, no unique-feature credit. RFC pa |
+| `research/sunsama-inventory-01-planning.md` | > EVIDENCE: Sunsama, official help only. Correction copy that replaces all earlier planning copies, no added credit. Bro |
+| `research/sync-protocols-webdav-caldav-10.md` | > Provisional bro chunk Sync10 (WebDAV, CalDAV, CardDAV; RFC docs). ctag unverified. Cross-lane candidates, dedupe befor |
+| `research/synthesis-local-sync-zero-credit.md` | > ZERO CREDIT synthesis from bro (local sync). |
+| `research/synthesis-planning-zero-credit.md` | > BOOKKEEPING: planning synthesis, zero credit, no new sources. |
+| `research/tana-inventory-01-core-model.md` | Tana core model (nodes, references, supertags, fields) — docs-only research chunk |
+| `research/tana-inventory-02-live-search.md` | Tana live search and query builder — docs-only research chunk |
+| `research/tana-inventory-03-ai-features.md` | Chunk 26 — Tana Outliner: AI features |
+| `research/tana-inventory-04-pricing-limits.md` | Chunk 27 — Tana: pricing and limits |
+| `research/tana-inventory-05-import-export.md` | Chunk 28 — Tana Outliner: import and export |
+| `research/ticktick-inventory-01-task-workflow.md` | > EVIDENCE: TickTick, official docs only. Hijri options and community translation are documented, Arabic UI and RTL unve |
+| `research/ticktick-inventory-05-admin-billing-security.md` | > Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit. |
+| `research/todoist-inventory-01-task-workflow-recurrence.md` | > EVIDENCE: Todoist, 17 official help sources, nothing tested. Proprietary, no code read. The header license line has no |
+| `research/todoist-inventory-04-admin-billing-security.md` | > Things-isolated replacement from bro: quarantined parts replaced by markers. Overwrites earlier copy, no added credit. |
+| `research/typeform-inventory-01-forms.md` | > EVIDENCE: Typeform, official docs only, proposals separated. Arabic and RTL unknown. License header has no legal URL, |
+| `research/webauthn-passkeys-21.md` | > Bro approved-research delivery (7 approved URLs only, all consumed). Raw credit only, no unique-feature credit. RFC pa |
+| `research/weblate-inventory-l10n-02.md` | > EVIDENCE: Weblate localization. GPL, docs only, ideas only, unpinned latest docs. Pair with Crowdin for i18n entries. |
+| `research/wonderspace-delta-alerts-time.md` | > ZERO FEATURE CREDIT: bookkeeping and unresolved questions only, not evidence of the behavior of the product. |
+| `research/wonderspace-delta-capture-templates.md` | > ZERO FEATURE CREDIT: bookkeeping and unresolved questions only, not evidence of the behavior of the product. |
+| `research/wonderspace-delta-durability.md` | > ZERO FEATURE CREDIT: bookkeeping and unresolved questions only, not evidence of the behavior of the product. |
+| `research/wonderspace-inventory-01-focus-engine.md` | Wonderspace — Chunk 01: Focus Engine & Session Lifecycle |
+| `research/wonderspace-inventory-02-themes-ambience.md` | Wonderspace — Chunk 02: Themes, Ambience and the Live-Background System |
+| `research/wonderspace-inventory-03-audio-music.md` | Wonderspace — Chunk 03: Audio and Music |
+| `research/wonderspace-inventory-04-tasks.md` | Wonderspace — Chunk 04: Tasks and Todo |
+| `research/wonderspace-inventory-05-stats-journal.md` | Wonderspace — Chunk 05: Stats and Journal |
+| `research/wonderspace-inventory-06-accounts-community.md` | Wonderspace — Chunk 06: Accounts, Plans, Sharing and Community |
+| `research/zendesk-inventory-02-states-sla.md` | > EVIDENCE: Zendesk ticket states and SLA, first delivery, docs only. |
+| `research/zendesk-inventory-03-automation-routing-kb.md` | > EVIDENCE: Zendesk automation, routing, KB. Replacement for zendesk-inventory-03, zero extra credit. |
+| `research/zendesk-inventory-06-views-csat.md` | > EVIDENCE: Zendesk views and CSAT, docs only, not tested. Arabic and RTL survey labels unknown. |
+
+### Counts for this part
+
+- 6,144 files in the folder, every one in Part 1 or in this part.
+- 1,386 name at least one path the tree lacks: 1,261 named in Part 1 and 125 named in 3.1. Of the 1,261, one page was edited after the read base and no longer names its path.
+- 4,758 carry no Part 1 row: 2,171 cite a repository file that exists (3.2), 2,156 cite only fragments or pointers (3.3), 431 cite nothing path-shaped (3.4).
+- Nothing in the folder was added or deleted between the read base `e33ab75f` and this commit; the only change to the folder in that range is the one page named above.
+
+
 ## Counts
 
 - 6,778 paths that the spec names exist nowhere at the path it names.
@@ -6831,4 +11758,4 @@ Every row was checked by reading the file named in `Now at`, not by name matchin
 - 22 verified moves on 17 pages, listed in part 2.
 - 1,849 of the 6,778 paths have a same-name file elsewhere in the tree, which is a lead and not a replacement; 4,929 have no file of that name anywhere.
 - 1,638 of the 6,778 are test paths.
-- The folder holds 6,144 files: 6,143 `.md` and `13-settings-i18n/manifest.json`.
+- The folder holds 6,144 files: 6,143 `.md` and `13-settings-i18n/manifest.json`; every one is named in Part 1 or listed in Part 3.
