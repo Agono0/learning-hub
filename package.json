@@ -110,6 +110,8 @@
     "check:i18n-coverage": "tsx scripts/i18n-coverage.mjs",
     "new-locale": "node scripts/new-locale.mjs",
     "check:i18n-parity": "tsx scripts/check-i18n-parity.mjs",
+    "check:i18n-duplicate-keys": "tsx scripts/check-i18n-duplicate-keys.mjs",
+    "check:i18n-duplicate-keys:test": "node --test scripts/check-i18n-duplicate-keys.test.mjs",
     "check:i18n-namespaces": "node scripts/check-i18n-namespaces.mjs --strict",
     "check:i18n-keys-used": "tsx scripts/check-i18n-keys-used.mjs",
     "check:i18n-key-domain:test": "node --test scripts/check-i18n-key-domain.test.mjs",

@@ -89,6 +89,9 @@ export const MEMBERS = [
   // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
   // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  // #6243: parity compares key SETS across locales, so a key bound twice inside one file is
+  // present once in the set and invisible to it. This step asks the within-file question.
+  'check:i18n-duplicate-keys',
   'check:i18n-coverage',
   'check:i18n-keys-used',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
