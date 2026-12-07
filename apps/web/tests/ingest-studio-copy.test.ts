@@ -97,7 +97,7 @@ describe('the ingest counted sentences render', () => {
 
   it('negates at zero in Arabic and still names the deck', () => {
     const zero = render('studios.ingest.savedTo', { count: 0, deck: 'تشريح' }, 'ar')
-    expect(zero).toContain('لم تُحفظ')
+    expect(zero).toContain(ar['studios.proto.saveNotSaved'])
     expect(zero).toContain('تشريح')
   })
 
