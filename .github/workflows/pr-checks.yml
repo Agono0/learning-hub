@@ -105,6 +105,52 @@ jobs:
           ( cd /tmp/base && node -e 'require.resolve("esbuild"); require.resolve("tsx")' )
           echo "base tree ready: $(cd /tmp/base && git rev-parse --short HEAD)"
 
+      # ─── Catalogs and i18n ────────────────────────────────────────────────────────────────────
+      #
+      # Ten tree-reading checks that decide whether what the app declares matches what it renders: a
+      # lane subset, a surface manifest, a registration, a key a component asks for. They are in
+      # ci.yml's `check:members` and in nothing else, so a pull request never saw them, and ci.yml is
+      # main-only and drops a red the base had too. On 2026-12-07 that left six of the ten red on
+      # main and silent, and a catalog that did not parse on main with no gate able to fail for it.
+      #
+      # Each runs at the merge base and on this branch, and only green-then-red fails
+      # (scripts/pr-checks/catalog-family-verdict.cjs holds the comparison and the reasoning).
+      #
+      # What is deliberately not here, so it is a stated choice and not a quiet omission:
+      #   check:surface-lanes       22 s, walks every lane key use in 119 manifests; the slowest of the
+      #                             family and the one whose drift the manifest checks above already
+      #                             see from the other end. Main-only until it is cheap.
+      #   check:members             the whole list is ~30 minutes on a small box; pr-checks.yml's
+      #                             header already explains why a PR does not run it.
+      #   typecheck, lint, tests     separate ci.yml jobs, main-only by the owner's instruction.
+      - name: Catalogs and i18n at the merge base
+        run: |
+          set -uo pipefail
+          cd /tmp/base
+          for name in surface-catalogs surface-manifests lane-registrations surface-lane-manifests \
+            i18n-parity i18n-coverage i18n-keys-used i18n-namespaces i18n-key-families i18n-dynamic-keys; do
+            set +e
+            bun run "check:$name" > "/tmp/base-$name.out" 2>&1
+            echo $? > "/tmp/base-$name.exit"
+            set -e
+          done
+          echo "merge base verdicts: $(ls /tmp/base-*.exit | wc -l) recorded"
+
+      - name: Catalogs and i18n on this branch
+        run: |
+          set -uo pipefail
+          for name in surface-catalogs surface-manifests lane-registrations surface-lane-manifests \
+            i18n-parity i18n-coverage i18n-keys-used i18n-namespaces i18n-key-families i18n-dynamic-keys; do
+            set +e
+            bun run "check:$name" > "/tmp/head-$name.out" 2>&1
+            echo $? > "/tmp/head-$name.exit"
+            set -e
+          done
+          set +e
+          node "$GITHUB_WORKSPACE/scripts/pr-checks/catalog-family-verdict.cjs"
+          echo $? > /tmp/catalog.exit
+          set -e
+
       # If this run does not produce rows, the job fails here. A comparison against a run that did
       # not happen would read as a clean PR, which is the worst answer available.
       - name: Route bytes at the merge base
@@ -182,7 +228,7 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          for name in route-bytes plural render identity; do
+          for name in route-bytes plural render identity catalog; do
             code=$(cat "/tmp/$name.exit")
             echo "== $name: exit $code"
             if [ "$code" != "0" ]; then fail=1; fi
