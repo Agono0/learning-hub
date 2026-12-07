@@ -2592,6 +2592,16 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2793
 
+## /sites (issue #2794)
+
+- **What the page is for:** One site's settings inside a single sheet: who can see it, what is published, what it loads, and the delete at the bottom.
+- **Headline findings:**
+  - Every defect the audit named is fixed on main, and the code says so: delete, rotate and unpublish ask first through `askConfirm` and a `ConfirmDialog` that stays open until the request settles (`SitesWorkspace.tsx:84`, `:635`, `:799`, `:883`); the duplicated editors block is gone (`l7.sites.editors.label` appears once); the sticky banner is cleared on load (`setError(false)` at `:126`, and `setError(true)` is down from fourteen call sites to three); the copy button copies the absolute address and says it copied (`:305-315`); the asset file input has a label (`:897-903`).
+  - The sheet is still a settings page inside a sheet, and it grew from 622 to 932 lines while those fixes landed. Grouping it into who can see it, what is published and what it loads is the audit's live finding.
+- **Still open at the tip:** The shape, not a bug: the grouping in section 1. No defect the audit listed still reproduces at `79e1217a4`, and the issue stays open for the design item. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2794
+
 ## /decks (issue #2803)
 
 
@@ -2630,6 +2640,26 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2810
+
+## /ingest (issue #2813)
+
+- **What the page is for:** Source in, cards out: one panel to take text or a file, a curation preview with per-card selection, then a save to a deck.
+- **Headline findings:**
+  - The English-inside-an-Arabic-shell finding is fixed. Neither `UniversalIngestStudio` nor `capture/ScanToCards` has an English `label="..."` prop left, both call `useAppTranslator`, and the studio makes 28 `t()` calls where the audit counted four.
+  - The save flow has a second act: changing the target deck resets the save mutation (`UniversalIngestStudio.tsx:261`), so a reader can save the rest without re-extracting the whole text.
+- **Still open at the tip:** One item at `79e1217a4`: the Extract button is still disabled under ten characters with nothing on the panel saying why (`UniversalIngestStudio.tsx:385`, `disabled={rawText.trim().length < 10}`), and the only copy beside it is the character and line count (`:376-379`). Fixing it needs one hint string in both locales, so it is a copy decision before it is a code one. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2813
+
+## /card-schedule (issue #2815)
+
+- **What the page is for:** Set or forget a due date across cards, with a server preview before anything runs and a server-held undo after.
+- **Headline findings:**
+  - Two of the audit's top three are fixed: a successful undo retires the strip (`setUndo(null)` at `CardScheduleStudio.tsx:339`, so a second press cannot post the same record again), and the failed-deck callout has a way out - a retry button on the `decksReload` counter (`:375-390`).
+  - The component is the best-built in this family: both actions ask the server for a preview first, the preview says what changes and what stays, and every date goes through `Intl` with the reader's offset.
+- **Still open at the tip:** One item at `79e1217a4`, and it needs copy before code: the forget panel's preview button still carries the set-due label, because both branches render `t('l6c.cs.setDue.preview')` (`CardScheduleStudio.tsx:430` and `:435`) and no `l6c.cs.forget.preview` key exists in any catalog. A reader who chose Forget reads a button about setting a date. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2815
 
 ## /databases (issue #2821)
 
