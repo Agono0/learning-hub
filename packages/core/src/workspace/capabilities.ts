@@ -289,11 +289,18 @@ export const ROUTE_CAPABILITIES = {
  * viewer whose powers - the ones the route itself would answer with - include its capability.
  * Before this table the nav offered Members, Roles and the audit log to every seat, and a viewer
  * without the power clicked into a refusal.
+ *
+ * `/workspace-admin` is here for the console's OWN first read, not for a panel: the page opens by
+ * asking `GET /api/admin/workspaces` for the workspace to point its panels at, and that route asks
+ * `audit.read`. A seat without it landed on the generic "That did not load" callout with a Try
+ * again button that could never succeed, so the entry is offered to the seats the page can open
+ * for. The panel table below still decides which panels that page then draws (#4439).
  */
 export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>> = {
   '/workspace-members': 'members.read',
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
+  '/workspace-admin': 'audit.read',
 }
 
 /**

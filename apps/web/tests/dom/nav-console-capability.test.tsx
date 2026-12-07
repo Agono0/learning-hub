@@ -21,14 +21,18 @@ vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: () => ({ locale: 'en', dir: 'ltr', t: (key: string) => key }),
 }))
 
-import { navForViewer } from '../../src/components/nav'
+import { ALL_NAV_ITEMS, navForViewer } from '../../src/components/nav'
 import {
+  BUILTIN_ROLE_CAPABILITIES,
+  BUILTIN_ROLES,
   CAPABILITIES,
   CONSOLE_PANEL_CAPABILITIES,
   NAV_DESTINATION_CAPABILITIES,
+  consolePanelVisible,
 } from '@learning-hub/core/workspace/capabilities'
 import { ADMIN_TABS } from '../../src/lib/workspace-admin-controller'
 import { WorkspaceAdminConsole } from '../../src/components/workspace-admin/WorkspaceAdminConsole'
+import { HubApiError } from '../../src/lib/transport'
 
 const hrefs = (held: string[] | null) =>
   navForViewer(true, held).flatMap((group) => group.items.map((item) => item.href))
@@ -65,7 +69,8 @@ describe('the console does not list members the seat cannot read', () => {
     stub.get.mockImplementation((url: string) => {
       if (url.includes('/api/admin/workspaces'))
         return Promise.resolve({ workspaces: [{ id: 'ws-1', name: 'Workspace' }] })
-      if (url.includes('/api/access/overview')) return Promise.resolve({ detail: { powers: { held } } })
+      if (url.includes('/api/access/overview'))
+        return Promise.resolve({ detail: { powers: { held } } })
       if (url.includes('/api/admin/members'))
         return Promise.resolve({ members: [{ id: 'm-1', name: 'A Member' }], selfMemberId: null })
       return Promise.resolve({})
@@ -81,7 +86,9 @@ describe('the console does not list members the seat cannot read', () => {
       </QueryClientProvider>,
     )
     await waitFor(() => expect(stub.get.mock.calls.length).toBeGreaterThan(1))
-    const memberReads = stub.get.mock.calls.filter((c) => String(c[0]).includes('/api/admin/members'))
+    const memberReads = stub.get.mock.calls.filter((c) =>
+      String(c[0]).includes('/api/admin/members'),
+    )
     expect(memberReads).toHaveLength(0)
     expect(screen.queryByText('A Member')).toBeNull()
   })
@@ -167,6 +174,88 @@ describe('the console offers only the panels the seat can work (#4439)', () => {
     mount(everyCapability)
     for (const entry of ADMIN_TABS) {
       await waitFor(() => expect(screen.queryByText(entry.labelKey)).not.toBeNull())
+    }
+  })
+})
+
+describe('the console says what it cannot show (#nav-capability)', () => {
+  afterEach(() => {
+    cleanup()
+    stub.get.mockReset()
+  })
+
+  const mount = (held: string[], refused: { workspaces?: boolean; members?: boolean } = {}) => {
+    stub.get.mockImplementation((url: string) => {
+      if (url.includes('/api/admin/workspaces'))
+        return refused.workspaces
+          ? Promise.reject(new HubApiError(403, 'Forbidden'))
+          : Promise.resolve({ workspaces: [{ id: 'ws-1', name: 'Workspace' }] })
+      if (url.includes('/api/access/overview'))
+        return Promise.resolve({ detail: { powers: { held } } })
+      if (url.includes('/api/admin/members'))
+        return refused.members
+          ? Promise.reject(new HubApiError(403, 'Forbidden'))
+          : Promise.resolve({ members: [{ id: 'm-1', name: 'A Member' }], selfMemberId: null })
+      return Promise.resolve({})
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <WorkspaceAdminConsole />
+      </QueryClientProvider>,
+    )
+  }
+
+  const editor = [...BUILTIN_ROLE_CAPABILITIES.editor]
+
+  it('offers the console to exactly the built-in seats that can open one of its panels', () => {
+    for (const role of BUILTIN_ROLES) {
+      const held = [...BUILTIN_ROLE_CAPABILITIES[role]]
+      const opensAPanel = ADMIN_TABS.some((entry) => consolePanelVisible(held, entry.key))
+      expect(
+        hrefs(held).includes('/workspace-admin'),
+        `${role} opens a panel: ${opensAPanel}`,
+      ).toBe(opensAPanel)
+    }
+  })
+
+  it('does not offer a seat the console entry the page would refuse at its first read', () => {
+    expect(hrefs(editor)).not.toContain('/workspace-admin')
+    expect(hrefs(editor)).not.toContain('/workspace-members')
+    expect(hrefs([...BUILTIN_ROLE_CAPABILITIES.admin])).toContain('/workspace-admin')
+  })
+
+  it('says the console cannot be shown when its own workspace read is refused', async () => {
+    mount(editor, { workspaces: true })
+    await waitFor(() => expect(screen.queryByTestId('workspace-admin-not-offered')).not.toBeNull())
+    expect(screen.getByText('l7.admin.common.notOffered')).toBeTruthy()
+    expect(screen.queryByText('l7.admin.common.error')).toBeNull()
+    expect(screen.queryByText('l7.admin.common.retry')).toBeNull()
+    expect(screen.queryByTestId('admin-rename-open')).toBeNull()
+  })
+
+  it('says the console cannot be shown when the seat can open none of its panels', async () => {
+    mount(['audit.read'])
+    await waitFor(() => expect(screen.queryByTestId('workspace-admin-not-offered')).not.toBeNull())
+    expect(screen.getByText('l7.admin.common.notOffered')).toBeTruthy()
+    expect(screen.queryByText('l7.admin.page.tabs')).toBeNull()
+    expect(screen.queryByTestId('admin-rename-open')).toBeNull()
+  })
+
+  it('says the member list cannot be read when the seat is refused it, with no retry', async () => {
+    mount(['audit.read', 'members.read'], { members: true })
+    await waitFor(() =>
+      expect(screen.queryByTestId('workspace-admin-members-failed')).not.toBeNull(),
+    )
+    expect(screen.getByText('l7.admin.common.membersRefused')).toBeTruthy()
+    expect(screen.queryByText('l7.admin.common.error')).toBeNull()
+    expect(screen.queryByText('l7.admin.common.retry')).toBeNull()
+  })
+
+  it('keeps every nav item capability equal to the table the console gates on', () => {
+    for (const item of ALL_NAV_ITEMS) {
+      const row = NAV_DESTINATION_CAPABILITIES[item.href]
+      expect(item.capability ?? null, item.href).toBe(row ?? null)
     }
   })
 })

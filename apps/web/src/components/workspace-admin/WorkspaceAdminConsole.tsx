@@ -62,6 +62,10 @@ export function WorkspaceAdminConsole() {
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
+  // A refusal is not a failure. `audit.read` is the capability the console's own workspace read
+  // asks for, so a seat without it is told the console cannot be shown rather than offered a
+  // Try again button that can only be refused again.
+  const [workspacesRefused, setWorkspacesRefused] = useState(false)
   const [workspacesAttempt, setWorkspacesAttempt] = useState(0)
   const [workspaceId, setWorkspaceId] = useState('')
   // The member list is `members.read` on this workspace; a seat without it is not shown a list its
@@ -73,7 +77,9 @@ export function WorkspaceAdminConsole() {
   const [identityFailed, setIdentityFailed] = useState(false)
   const [members, setMembers] = useState<MemberListEntry[] | null>(null)
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
-  const [membersFailed, setMembersFailed] = useState(false)
+  // Which way the member read went wrong: a refusal is the seat's answer and says so, a failure
+  // is the read's and offers it again.
+  const [membersFailure, setMembersFailure] = useState<'refused' | 'failed' | null>(null)
   const [tab, setTab] = useState<AdminTabKey>('members')
   // WIC-001 rule 2: the rename is a field on this page, not a browser prompt. A prompt carried
   // the browser's own words, could not show the refusal beside the field, and could be suppressed
@@ -126,6 +132,7 @@ export function WorkspaceAdminConsole() {
     void workspacesAttempt
     let alive = true
     setWorkspacesFailed(false)
+    setWorkspacesRefused(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
       .then((body) => {
         if (!alive) return
@@ -134,8 +141,13 @@ export function WorkspaceAdminConsole() {
         setWorkspaceId((cur) => (cur && list.some((w) => w.id === cur) ? cur : (list[0]?.id ?? '')))
       })
       // A failed read is not an empty list: leave `workspaces` null so the failure branch,
-      // not the no-workspace state, answers.
-      .catch(() => alive && setWorkspacesFailed(true))
+      // not the no-workspace state, answers. A 403 is not a failed read either: it is this
+      // seat's answer about this screen.
+      .catch((error) => {
+        if (!alive) return
+        setWorkspacesRefused(error instanceof HubApiError && error.status === 403)
+        setWorkspacesFailed(true)
+      })
     return () => {
       alive = false
     }
@@ -143,7 +155,7 @@ export function WorkspaceAdminConsole() {
 
   const loadMembers = useCallback(async () => {
     if (!workspaceId || canReadMembers !== true) return
-    setMembersFailed(false)
+    setMembersFailure(null)
     try {
       const body = await apiGet<MembersResponse>('/api/admin/members', {
         workspaceId,
@@ -151,8 +163,10 @@ export function WorkspaceAdminConsole() {
       })
       setMembers(body.members ?? [])
       setSelfMemberId(body.selfMemberId ?? null)
-    } catch {
-      setMembersFailed(true)
+    } catch (error) {
+      // The seat holds `members.read` and was still refused, so the powers answer was stale. That
+      // is said in the words for it, not as a load error the reader is invited to retry.
+      setMembersFailure(error instanceof HubApiError && error.status === 403 ? 'refused' : 'failed')
       setMembers([])
       setSelfMemberId(null)
     }
@@ -188,15 +202,23 @@ export function WorkspaceAdminConsole() {
     ? tab
     : (tabs[0]?.key ?? null)
 
+  const header = (
+    <PageHeader
+      title={t('l7.admin.page.title')}
+      subtitle={t('l7.admin.page.subtitle')}
+      icon={<Building2 className="h-5 w-5" />}
+    />
+  )
+
   if (workspaces === null) {
     return (
       <div className="space-y-5 pb-8">
-        <PageHeader
-          title={t('l7.admin.page.title')}
-          subtitle={t('l7.admin.page.subtitle')}
-          icon={<Building2 className="h-5 w-5" />}
-        />
-        {workspacesFailed ? (
+        {header}
+        {workspacesRefused ? (
+          <div className="space-y-2" data-testid="workspace-admin-not-offered">
+            <Callout tone="neutral">{t('l7.admin.common.notOffered')}</Callout>
+          </div>
+        ) : workspacesFailed ? (
           <div className="space-y-2" data-testid="workspace-admin-workspaces-failed">
             <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
             <Button
@@ -228,6 +250,20 @@ export function WorkspaceAdminConsole() {
         <EmptyState title={t('l7.admin.common.noWorkspace.title')}>
           {t('l7.admin.common.noWorkspace.body')}
         </EmptyState>
+      </div>
+    )
+  }
+
+  // A seat whose powers are known and hold none of the console's capabilities can open no panel.
+  // Before this the page drew a workspace picker, a rename control and an empty body, which is a
+  // screen promising work that every route behind it would refuse (#nav-capability).
+  if (held !== null && tabs.length === 0) {
+    return (
+      <div dir={dir} className="space-y-5 pb-8">
+        {header}
+        <div className="space-y-2" data-testid="workspace-admin-not-offered">
+          <Callout tone="neutral">{t('l7.admin.common.notOffered')}</Callout>
+        </div>
       </div>
     )
   }
@@ -335,19 +371,25 @@ export function WorkspaceAdminConsole() {
         )}
       </div>
 
-      {membersFailed ? (
+      {membersFailure ? (
         <div className="space-y-2" data-testid="workspace-admin-members-failed">
-          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setMembers(null)
-              void loadMembers()
-            }}
-          >
-            {t('l7.admin.common.retry')}
-          </Button>
+          <Callout tone="danger">
+            {membersFailure === 'refused'
+              ? t('l7.admin.common.membersRefused')
+              : t('l7.admin.common.error')}
+          </Callout>
+          {membersFailure === 'failed' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setMembers(null)
+                void loadMembers()
+              }}
+            >
+              {t('l7.admin.common.retry')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
@@ -358,7 +400,7 @@ export function WorkspaceAdminConsole() {
         <Tabs items={tabs} value={activeTab} onChange={setTab} label={t('l7.admin.page.tabs')} />
       )}
 
-      {activeTab === null || membersFailed ? null : shared === null ? (
+      {activeTab === null || membersFailure !== null ? null : shared === null ? (
         <Skeleton className="h-64 w-full" />
       ) : activeTab === 'members' ? (
         <MembersPanel {...shared} />

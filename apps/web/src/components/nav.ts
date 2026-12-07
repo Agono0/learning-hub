@@ -698,7 +698,14 @@ export const NAV: NavGroup[] = [
       // active route, so neither is behind a collapsed group when a person is on it.
       { href: '/workspace-members', label: 'Members', icon: Users, capability: 'members.read' },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog, capability: 'settings.roles' },
-      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      // The console's own first read is `GET /api/admin/workspaces` (`audit.read`); without it the
+      // page could only show a load error, so the entry is gated on the same row in core.
+      {
+        href: '/workspace-admin',
+        label: 'Workspace admin',
+        icon: Building2,
+        capability: 'audit.read',
+      },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
