@@ -98,8 +98,7 @@ export const ar: Record<string, string> = {
     'الخانات الرمادية فيها أقل من {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} — بيانات غير كافية',
   's4.el.analytics.leaks.label': 'تسريبات التركيز — تبديلات التبويب يوميًا (الصراحة أولًا)',
   's4.el.analytics.leaks.empty': 'لا جلسات تركيز بعد.',
-  's4.el.analytics.leaks.cell':
-    '⁨{date}⁩: {leaks, plural, zero {صفر تسريبة} one {تسريبة واحدة} two {تسريبتان} few {# تسريبات} many {# تسريبة} other {# تسريبة}} في {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
+  's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks} تسريبة في {sessions} جلسات',
   's4.el.analytics.leaks.row':
     '⁨{date}⁩: {leaks} تسريبة / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.rowAvg': '· متوسط {avg}',
@@ -163,7 +162,7 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.delivery.timeout.value': '{ms} م.ث',
   's4.el.platformServer.delivery.policy': 'السياسة',
   's4.el.platformServer.delivery.policy.value':
-    '{attempts, plural, zero {صفر محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}، أساس {baseMs} م.ث، سقف {maxMs} م.ث',
+    '{attempts} محاولات، أساس {baseMs} م.ث، سقف {maxMs} م.ث',
   's4.el.platformServer.delivery.schedule': 'الجدول',
   's4.el.platformServer.delivery.totalWait': 'إجمالي الانتظار',
   's4.el.platformServer.delivery.totalWait.value': '{s} ث',
@@ -244,7 +243,7 @@ export const ar: Record<string, string> = {
   's4.el.probe.route.system.no': 'لا، فيمر بالحارس العادي',
   's4.el.probe.route.table': 'الجدول',
   's4.el.probe.route.table.value':
-    '{entries, plural, zero {صفر مدخل} one {مدخل واحد} two {مدخلان} few {# مدخلات} many {# مدخلًا} other {# مدخل}} من {files, plural, zero {صفر ملف مسارات} one {ملف مسارات واحد} two {ملفَي مسارات} few {# ملفات مسارات} many {# ملف مسارات} other {# ملف مسارات}}، {dynamic} منها ديناميكية',
+    '{entries} مدخلًا من {files} ملفات مسارات، {dynamic} منها ديناميكية',
   's4.el.probe.token.q': 'هل يجيب هذا الطلب دون رمز؟',
   's4.el.probe.token.body': 'جسم قد يعيده المسبار',
   's4.el.probe.token.body.exact': 'إجابة المسبار تمامًا',
@@ -359,11 +358,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.feedback.failed': 'فشلت المزامنة السحابية',
   's4.el.backup.feedback.test.found': 'تأكّد الاتصال ({provider}) — وُجدت لقطة بعيدة قائمة.',
   's4.el.backup.feedback.test.ready': 'تأكّد الاتصال ({provider}) — جاهز لأول دفع.',
-  // «صف» is taken from the neighbouring backup strings (restore.done and dialog.plain.post count rows
-  // across tables) and from the merge result itself: packages/db/src/sync.ts MergeResult carries
-  // inserted/updated beside tablesProcessed and a per-table breakdown, so these are row counts.
-  's4.el.backup.feedback.mergeSummary':
-    'دُمج +{inserted, plural, zero {صفر صف جديد} one {صف جديد واحد} two {صفين جديدين} few {# صفوف جديدة} many {# صفًا جديدًا} other {# صف جديد}}، {updated, plural, zero {صفر صف محدَّث} one {صف محدَّث واحد} two {صفين محدَّثين} few {# صفوف محدَّثة} many {# صفًا محدَّثًا} other {# صف محدَّث}}{rescheduledSuffix}',
+  's4.el.backup.feedback.mergeSummary': 'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.feedback.mergeSummary.rescheduled':
     '، {count, plural, zero {لم يُعَد تشغيل أي بطاقة FSRS} one {أُعيد تشغيل بطاقة FSRS واحدة} two {أُعيد تشغيل بطاقتي FSRS} few {أُعيد تشغيل # بطاقات FSRS} many {أُعيد تشغيل # بطاقة FSRS} other {أُعيد تشغيل # بطاقة FSRS}}',
   's4.el.backup.feedback.noSnapshot': 'لا لقطة بعيدة بعد',
@@ -412,19 +407,17 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.choose': 'اختر نسخة ⁨.json⁩',
   's4.el.backup.restore.processing': 'جارٍ المعالجة…',
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
-  // Same noun and the same evidence as mergeSummary above.
   's4.el.backup.restore.mergeDone':
-    'اكتمل الدمج الذكي — +{inserted, plural, zero {صفر صف مُدرج} one {صف مُدرج واحد} two {صفين مُدرجين} few {# صفوف مُدرجة} many {# صفًا مُدرجًا} other {# صف مُدرج}}، {updated, plural, zero {صفر صف محدَّث} one {صف محدَّث واحد} two {صفين محدَّثين} few {# صفوف محدَّثة} many {# صفًا محدَّثًا} other {# صف محدَّث}}{rescheduledSuffix}',
+    'اكتمل الدمج الذكي — +{inserted} مُدرج، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':
     '، {count, plural, zero {لم تُعَد جدولة أي بطاقة} one {أُعيد جدولة بطاقة واحدة} two {أُعيد جدولة بطاقتين} few {أُعيد جدولة # بطاقات} many {أُعيد جدولة # بطاقة} other {أُعيد جدولة # بطاقة}}',
-  's4.el.backup.restore.done':
-    'استُعيدت النسخة — {rows, plural, zero {صفر صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًّا} other {# صف}} في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}}',
+  's4.el.backup.restore.done': 'استُعيدت النسخة — {rows} صفًّا في {tables} جدولًا',
   's4.el.backup.dialog.title': 'استيراد لقطة النسخة الاحتياطية',
   's4.el.backup.dialog.encrypted.pre': ' محميّة بـ ',
   's4.el.backup.dialog.encrypted.post': '. أدخل عبارة مرور التشفير لفتحها أدناه.',
   's4.el.backup.dialog.plain.mid': ' تحوي ',
   's4.el.backup.dialog.plain.post':
-    ' صفًّا في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}} (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
+    ' صفًّا في {tables} جدولًا (غير متحقق منها). افحصها قبل اختيار طريقة تطبيقها.',
   's4.el.backup.dialog.passphrase.placeholder': 'أدخل عبارة مرور التشفير للفتح',
   's4.el.backup.dialog.passphrase.aria': 'عبارة مرور تشفير النسخة الاحتياطية',
   's4.el.backup.dialog.cancel': 'إلغاء',
@@ -458,9 +451,7 @@ export const ar: Record<string, string> = {
     'عدّل الجهازان السجل نفسه وغلب التعديل الأحدث. لم تُحفظ النسخة الأقدم.',
   's4.el.sync.conflicts.count':
     '{count, plural, zero {لا تعارضات} one {تعارض واحد} two {تعارضان} few {# تعارضات} many {# تعارضًا} other {# تعارض}}',
-  // The verb agrees with «نسخة», so it takes the feminine form; the count sits inside the block.
-  's4.el.sync.conflicts.both':
-    'أخذت {incoming, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}} الجهاز الآخر، وأبقت {local, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}} هذا الجهاز',
+  's4.el.sync.conflicts.both': 'أخذ {incoming} نسخة الجهاز الآخر، وأبقى {local} نسخة هذا الجهاز',
   's4.el.sync.conflicts.incoming': 'غلبت نسخة الجهاز الآخر',
   's4.el.sync.conflicts.local': 'غلبت نسخة هذا الجهاز',
   's4.el.sync.conflicts.group': '{n}، {won}. الحقول: ⁨{fields}⁩',

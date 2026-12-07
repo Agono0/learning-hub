@@ -41,14 +41,11 @@ export const ar: Record<string, string> = {
   'l6.catchUp.body': 'تأخرت {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس المخططة، من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l6.catchUp.older':
     'الأيام الأقدم من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} مستبعدة. فهي تاريخ وليست عملًا.',
-  'l6.catchUp.clearNow':
-    'بمعدل {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} يومياً تنتهي في {date}.',
-  'l6.catchUp.clearRaised':
-    'بمعدل {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} يومياً تنتهي في {date}.',
+  'l6.catchUp.clearNow': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
+  'l6.catchUp.clearRaised': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
   'l6.catchUp.noDate': 'لا يوجد يوم خلال سنة',
   'l6.catchUp.raise': 'ارفع وقتك اليومي بمقدار',
-  'l6.catchUp.plus':
-    '{min, plural, zero {صفر دقيقة إضافية} one {دقيقة واحدة إضافية} two {دقيقتان إضافيتان} few {# دقائق إضافية} many {# دقيقة إضافية} other {# دقيقة إضافية}}',
+  'l6.catchUp.plus': '{min} دقيقة إضافية',
   'l6.catchUp.note': 'هذا اقتراح فقط. لا تتغير خطتك ولا مواعيد المراجعة.',
   'l6.catchUp.drop': 'تجاهل المتأخرات',
   'l6.catchUp.keep': 'أبقِ وتيرتي',
@@ -57,8 +54,7 @@ export const ar: Record<string, string> = {
   'l6.closeOut.planned': 'الدقائق المخططة',
   'l6.closeOut.done': 'دقائق التركيز المنجزة',
   'l6.closeOut.reviews': 'المراجعات المنجزة',
-  'l6.closeOut.left':
-    'لم تُنجز {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من المخطط. خطتك ومواعيد المراجعة لم تتغير.',
+  'l6.closeOut.left': 'لم تُنجز {min} دقيقة من المخطط. خطتك ومواعيد المراجعة لم تتغير.',
   'l6.closeOut.optional': 'اختياري. يمكنك التخطي.',
   'l6.closeOut.skip': 'تخطَّ',
   'l6.closeOut.done.button': 'تم',
@@ -106,13 +102,10 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {كان الامتحان اليوم} one {كان الامتحان قبل يوم واحد} two {كان الامتحان قبل يومين} few {كان الامتحان قبل # أيام} many {كان الامتحان قبل # يومًا} other {كان الامتحان قبل # يوم}}',
   'l6.pace.noExam': 'لا يوجد امتحان قادم لهذه المادة. أضف تاريخ امتحان لعرض الوتيرة.',
   'l6.pace.reviewOnly': 'اكتملت كل الدروس. تبقّت المراجعة فقط.',
-  'l6.pace.noDays':
-    'تبقّى {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس ولا توجد أيام دراسة قبل الامتحان.',
-  'l6.pace.perDay':
-    '{min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} لكل يوم دراسة على مدى {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
+  'l6.pace.noDays': 'تبقّى {min} دقيقة من الدروس ولا توجد أيام دراسة قبل الامتحان.',
+  'l6.pace.perDay': '{min} دقيقة لكل يوم دراسة على مدى {days} يوم.',
   'l6.pace.fits': 'هذا يناسب طاقتك اليومية.',
-  'l6.pace.over':
-    'هذا يزيد {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} يومياً ({pct}%) عن طاقتك.',
+  'l6.pace.over': 'هذا يزيد {min} دقيقة يومياً ({pct}%) عن طاقتك.',
   'l6.pace.estimated':
     '{n, plural, zero {لم تُقدَّر أي دروس من وسيط المادة.} one {تم تقدير درس واحد من وسيط المادة.} two {تم تقدير درسين من وسيط المادة.} few {تم تقدير # دروس من وسيط المادة.} many {تم تقدير # درسًا من وسيط المادة.} other {تم تقدير # درس من وسيط المادة.}}',
   'l6.pace.error': 'تعذّر تحميل الوتيرة.',
@@ -501,8 +494,7 @@ export const ar: Record<string, string> = {
   'l6.epub.leaveOpen': 'فتح الرابط',
   'l6.epub.leaveApp': 'مغادرة Learning HUB إلى {host}؟',
   'l6.epub.noText': 'هذا الكتاب بلا نص.',
-  'l6.epub.shortSections':
-    'تم تجاوز {value, plural, zero {صفر قسم قصير} one {قسم قصير واحد} two {قسمين قصيرين} few {# أقسام قصيرة} many {# قسمًا قصيرًا} other {# قسم قصير}}.',
+  'l6.epub.shortSections': 'تم تجاوز {value} أقسام قصيرة.',
   'l6.epub.fixedNoTextOptions': 'غير متاح لكتب التنسيق الثابت.',
   'l6.epub.pagesOverLimit': 'عدد صفحات هذا الكتاب يتجاوز الحد.',
   'l6.epub.imageTooBig': 'إحدى صور الصفحات أكبر من الحد.',
@@ -652,10 +644,8 @@ export const ar: Record<string, string> = {
   'l6.cleanup.clean': 'لا شيء لتنظيفه في هذا المستند.',
   'l6.progress.finished': 'منتهٍ',
   'l6.progress.reading': 'قيد القراءة',
-  'l6.pace.default':
-    'بقي نحو {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بمعدل متوسط',
-  'l6.pace.own':
-    'بقي نحو {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بمعدلك',
+  'l6.pace.default': 'بقي نحو {minutes} دقيقة بمعدل متوسط',
+  'l6.pace.own': 'بقي نحو {minutes} دقيقة بمعدلك',
   'l6.modes.skim': 'تصفّح سريع',
   'l6.modes.study': 'دراسة',
   'l6.focus.held': 'تم تعليق {value, plural, zero {صفر إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} أثناء التركيز.',
@@ -676,8 +666,7 @@ export const ar: Record<string, string> = {
   'l6.stats.title': 'قراءة هذا الأسبوع',
   'l6.stats.weeks':
     'آخر {weeks, plural, zero {صفر أسابيع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}',
-  'l6.motivation.seasonXp':
-    '{xp, plural, zero {صفر نقطة موسم} one {نقطة موسم واحدة} two {نقطتا موسم} few {# نقاط موسم} many {# نقطة موسم} other {# نقطة موسم}}',
+  'l6.motivation.seasonXp': '{xp} نقطة موسم',
   'l6.stats.minutes': 'دقائق القراءة',
   'l6.stats.pages': 'الصفحات المقروءة',
   'l6.stats.finished': 'مستندات أُكملت',
