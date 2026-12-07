@@ -178,10 +178,7 @@ describe('a body fallback to English is the same defect as a parameter default',
  * baseline file that is fixed without being struck off fails too: the number can only go down.
  */
 const BODY_FALLBACK_BASELINE = [
-  'app/focus/page.tsx',
-  'app/p/[token]/page.tsx',
   'src/components/NotificationCenter.tsx',
-  'src/components/PrivateVaultStudio.tsx',
   'src/components/TermsGlossary.tsx',
   'src/components/VaultAtRestPanel.tsx',
   'src/components/cards/CardBrowser.tsx',
