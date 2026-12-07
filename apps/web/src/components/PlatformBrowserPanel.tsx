@@ -12,6 +12,8 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 import {
   browserFacts,
   browserSummary,
@@ -20,13 +22,14 @@ import {
   type BrowserFact,
 } from '@/lib/platform-browser-facts'
 
-const CHECKS: Array<{ key: keyof BrowserCase; label: string }> = [
-  { key: 'installed', label: 'The app is already installed' },
-  { key: 'dev', label: 'This is a development build' },
-  { key: 'unpaired', label: 'The extension is unpaired' },
+const CHECKS: Array<{ key: keyof BrowserCase; labelKey: string }> = [
+  { key: 'installed', labelKey: 'platform.browser.check.installed' },
+  { key: 'dev', labelKey: 'platform.browser.check.dev' },
+  { key: 'unpaired', labelKey: 'platform.browser.check.unpaired' },
 ]
 
 export function PlatformBrowserPanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<BrowserCase>(() => defaultBrowserCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -43,22 +46,19 @@ export function PlatformBrowserPanel() {
 
   return (
     <Panel
-      title="The browser install"
+      title={t('platform.browser.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.copy.summary')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the install and the extension do, and the rule behind each answer. Set the case below;
-        nothing here installs anything, stores anything, or leaves the device.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.browser.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Visits</span>
+          <span className="text-tertiary">{t('platform.browser.visits')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -74,7 +74,7 @@ export function PlatformBrowserPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Prompt dismissed, days ago</span>
+          <span className="text-tertiary">{t('platform.browser.dismissed')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -102,18 +102,16 @@ export function PlatformBrowserPanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label}
+            {t(check.labelKey)}
           </label>
         ))}
       </div>
 
       <FactList facts={facts} />
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? <Callout tone="success">{t('platform.copy.done')}</Callout> : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.copy.clipboard')}</Callout>
       ) : null}
     </Panel>
   )
