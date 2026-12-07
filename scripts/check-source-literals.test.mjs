@@ -26,6 +26,8 @@ import {
   isHardcodedCopy,
   isIdentifierList,
   isSourcePath,
+  isTypeExpression,
+  isVoidStatement,
   literalsOnLine,
 } from './check-source-literals.mjs'
 
@@ -58,7 +60,8 @@ const CLEAN = {
 
 /** A source file with one sentence of English in it, which is the shape the gate must refuse. */
 const PLANTED = {
-  'apps/web/src/Bad.tsx': 'export function Bad() {\n  return <p>Save your changes before you leave.</p>\n}\n',
+  'apps/web/src/Bad.tsx':
+    'export function Bad() {\n  return <p>Save your changes before you leave.</p>\n}\n',
 }
 
 function brokenGitEnv() {
@@ -137,12 +140,14 @@ test('the variant exemption is a shape, not a hole: prose with a parenthetical i
   assert.equal(isHardcodedCopy('see (below), for details'), true)
   // The finding carries the sentence, not the quotes and comma it arrived in: main's literalsOnLine
   // reports the literal's text. The control is that the sentence is found at all.
-  assert.deepEqual(literalsOnLine("  'Save your changes before you leave.',").map((f) => f.text), [
-    'Save your changes before you leave.',
-  ])
-  assert.deepEqual(literalsOnLine("  'see (below), for details',").map((f) => f.text), [
-    'see (below), for details',
-  ])
+  assert.deepEqual(
+    literalsOnLine("  'Save your changes before you leave.',").map((f) => f.text),
+    ['Save your changes before you leave.'],
+  )
+  assert.deepEqual(
+    literalsOnLine("  'see (below), for details',").map((f) => f.text),
+    ['see (below), for details'],
+  )
 })
 
 test('a coarse-target class inside a class helper is not copy, and prose beside it is', () => {
@@ -250,7 +255,11 @@ test('a member of a multi-line import list is a construct, not copy', () => {
     '      <p>Save your work before you leave.</p>',
   ].join('\n')
   const found = findingsFor('apps/web/src/X.tsx', src, null)
-  assert.deepEqual(found.map((f) => f.line), [6], 'the import member must not be reported, and the prose line after it must be')
+  assert.deepEqual(
+    found.map((f) => f.line),
+    [6],
+    'the import member must not be reported, and the prose line after it must be',
+  )
 })
 
 test('a property of a multi-line options object is a key, not a sentence', () => {
@@ -264,7 +273,10 @@ test('a property of a multi-line options object is a key, not a sentence', () =>
     '',
     '      <p>Save your work before you leave.</p>',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [8],
+  )
 })
 
 test('the import construct ends with its specifier, so prose after it is still read', () => {
@@ -285,12 +297,20 @@ test('an import that never closes does not swallow the prose after it', () => {
     '',
     '      <p>Save your work before you leave.</p>',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [5])
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [5],
+  )
 })
 
 test('an import left open at the end of the file still reports prose above it', () => {
-  const src = ['  <p>Save your work before you leave.</p>', 'import {', '  guardianForRun,'].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [1])
+  const src = ['  <p>Save your work before you leave.</p>', 'import {', '  guardianForRun,'].join(
+    '\n',
+  )
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [1],
+  )
 })
 
 test('a key-value line is a property only inside an object literal', () => {
@@ -324,7 +344,10 @@ test('an object opened at the start of its own line is still an object', () => {
     '',
     '  Save your changes before you leave.',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [8],
+  )
 })
 
 test('a parameter list and a destructuring pattern are constructs, not copy', () => {
@@ -343,7 +366,10 @@ test('a parameter list and a destructuring pattern are constructs, not copy', ()
     '  )',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [10])
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [10],
+  )
 })
 
 test('a labelled JSX line is copy even inside an object-valued prop', () => {
@@ -356,13 +382,16 @@ test('a labelled JSX line is copy even inside an object-valued prop', () => {
     '  ),',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [4])
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [4],
+  )
 })
 
 test('a file whose braces do not balance is not trusted to have constructs', () => {
   const src = [
     'const opts = {',
-    '  count: d?.reviews ?? 0,',
+    '  count: Click the cross icon,',
     '}',
     '',
     'export function A() {',
@@ -395,33 +424,49 @@ test('a file that ends inside an import list fails the gate', () => {
  * keyed and rendered through `t()`, delete its row.
  */
 const SILENT_COPY = [
-  ["apps/web/app/arena-3d/page.tsx", "Summoning the arena…"],
-  ["apps/web/app/consistency/page.tsx", "Back to Metrics"],
-  ["apps/web/app/courses/certificate/page.tsx", "All courses"],
-  ["apps/web/app/courses/certificate/page.tsx", "← Back to course"],
-  ["apps/web/app/courses/certificate/page.tsx", "Claim certificate"],
-  ["apps/web/app/habits/page.tsx", "Create the first tiny one below — two minutes counts as showing up."],
-  ["apps/web/app/habits/page.tsx", "Create habit"],
-  ["apps/web/app/habits/page.tsx", "Delete habit"],
-  ["apps/web/app/leagues/page.tsx", "Advanced: raw deck id or prompt lines"],
-  ["apps/web/app/leagues/page.tsx", "Advanced: paste raw answer lines"],
-  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Tip: Click the cross icon to strike through distractors you have ruled out."],
-  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Criterion: 2 Consecutive Correct Recalls"],
-  ["apps/web/src/components/ElementInteractivityStudio.tsx", "Overload: NO"],
-  ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
-  ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
-  ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
-  ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
-  ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
-  ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
-  ["apps/web/src/ui/InformationGapHUD.tsx", "Kang et al. (2009 Neuron) striatal dopamine recall boost."],
+  ['apps/web/app/arena-3d/page.tsx', 'Summoning the arena…'],
+  ['apps/web/app/consistency/page.tsx', 'Back to Metrics'],
+  ['apps/web/app/courses/certificate/page.tsx', 'All courses'],
+  ['apps/web/app/courses/certificate/page.tsx', '← Back to course'],
+  ['apps/web/app/courses/certificate/page.tsx', 'Claim certificate'],
+  [
+    'apps/web/app/habits/page.tsx',
+    'Create the first tiny one below — two minutes counts as showing up.',
+  ],
+  ['apps/web/app/habits/page.tsx', 'Create habit'],
+  ['apps/web/app/habits/page.tsx', 'Delete habit'],
+  ['apps/web/app/leagues/page.tsx', 'Advanced: raw deck id or prompt lines'],
+  ['apps/web/app/leagues/page.tsx', 'Advanced: paste raw answer lines'],
+  [
+    'apps/web/src/components/AdaptiveExamStudio.tsx',
+    'Tip: Click the cross icon to strike through distractors you have ruled out.',
+  ],
+  ['apps/web/src/components/AdaptiveExamStudio.tsx', 'Criterion: 2 Consecutive Correct Recalls'],
+  ['apps/web/src/components/ElementInteractivityStudio.tsx', 'Overload: NO'],
+  [
+    'apps/web/src/components/OntologicalShiftStudio.tsx',
+    'Micro: Stochastic independent components · Macro: Statistical steady-state pattern',
+  ],
+  ['apps/web/src/components/pages/LinksPanel.tsx', 'Links could not be loaded.'],
+  ['apps/web/src/components/pages/LinksPanel.tsx', 'Create page'],
+  [
+    'apps/web/src/components/tasks/TaskPlannerBoard.tsx',
+    'The planner could not be loaded — try again.',
+  ],
+  ['apps/web/src/ui/CognitiveLoadFlowHUD.tsx', 'Sweller-Paas-Csikszentmihalyi Engine'],
+  ['apps/web/src/ui/CollaborativeScriptsHUD.tsx', 'Berkowitz & Gibbs (1983) Transactive Ratio'],
+  [
+    'apps/web/src/ui/InformationGapHUD.tsx',
+    'Kang et al. (2009 Neuron) striatal dopamine recall boost.',
+  ],
 ]
 
 test('the copy lines the construct rule went quiet on are read', () => {
   const missing = []
   for (const [file, text] of SILENT_COPY) {
     const src = readFileSync(join(HERE, '..', file), 'utf8')
-    if (!findingsFor(file, src, null).some((finding) => finding.text === text)) missing.push(`${file}: ${text}`)
+    if (!findingsFor(file, src, null).some((finding) => finding.text === text))
+      missing.push(`${file}: ${text}`)
   }
   assert.deepEqual(missing, [])
 })
@@ -564,7 +609,13 @@ test('an allowlisted line is suppressed with its reason and the gate passes', ()
   const planted = run(root)
   const finding = /^(\S+\.tsx):\d+: hardcoded string "(.*)" - key it/m.exec(planted.out)
   assert.ok(finding, `the planted case printed nothing to allow:\n${planted.out}`)
-  allowFile(root, [{ file: finding[1], text: finding[2], reason: 'planted by the test that proves the allowlist works' }])
+  allowFile(root, [
+    {
+      file: finding[1],
+      text: finding[2],
+      reason: 'planted by the test that proves the allowlist works',
+    },
+  ])
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
   assert.equal(status, 0, `an allowed line still failed the gate:\n${out}`)
@@ -589,7 +640,9 @@ test('an allowlist entry that matches nothing fails the run', () => {
   const planted = run(root)
   const finding = /^(\S+\.tsx):\d+: hardcoded string "(.*)" - key it/m.exec(planted.out)
   assert.ok(finding, `the planted case printed nothing to allow:\n${planted.out}`)
-  allowFile(root, [{ file: finding[1], text: 'a line that is no longer there', reason: 'stale on purpose' }])
+  allowFile(root, [
+    { file: finding[1], text: 'a line that is no longer there', reason: 'stale on purpose' },
+  ])
   const { status, out } = run(root)
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a stale allowlist entry passed the gate:\n${out}`)
@@ -598,7 +651,13 @@ test('an allowlist entry that matches nothing fails the run', () => {
 
 test('an entry for a file outside the diff is not stale, because this run could not read it', () => {
   const root = scratch(CLEAN)
-  allowFile(root, [{ file: 'apps/web/src/components/Gone.tsx', text: 'a line that is no longer there', reason: 'the file is not in this diff' }])
+  allowFile(root, [
+    {
+      file: 'apps/web/src/components/Gone.tsx',
+      text: 'a line that is no longer there',
+      reason: 'the file is not in this diff',
+    },
+  ])
   const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
   git('init', '-q', '-b', 'main')
   git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
@@ -606,4 +665,86 @@ test('an entry for a file outside the diff is not stale, because this run could 
   const { status, out } = run(root, { CI_BASE: 'main' })
   rmSync(root, { recursive: true })
   assert.equal(status, 0, `a diff-scoped run treated an out-of-scope entry as stale:\n${out}`)
+})
+
+// The shapes below were reported as findings on real branches: a comment read as prose, a call with
+// its arguments on one line, and a type annotation. Each one is code the gate cannot key, and each
+// one cost a landing. The controls beside them are the point: the gate still fires on copy.
+test('a comment is never copy, however it is shaped', () => {
+  for (const line of [
+    " * The day is the caller's: `today` is built from the server clock and the client's offset",
+    ' * and one habit cannot mint an award per invented date. */',
+    '  // Save your work before you leave.',
+    '        {/* Save your work before you leave. */}',
+  ]) {
+    assert.deepEqual(literalsOnLine(line), [], line)
+  }
+})
+
+test('an apostrophe in a comment is not a string literal in a .ts file', () => {
+  // Read as a whole file, because whether a line is inside a block comment is a fact about the lines
+  // above it: `the caller's` and `the client's` are one pair of quotes to a per-line regex, and the
+  // text between them was reported as a hardcoded string.
+  const src = [
+    '/**',
+    " * The day is the caller's: `today` is built from the server clock",
+    " * and the client's offset, so the streak and the log agree.",
+    ' */',
+    'export const POST = handler',
+    '',
+    "const note = 'Save your work before you leave.'",
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/server/handlers/habits/checkin/route.ts', src, null).map(
+      (f) => f.line,
+    ),
+    [7],
+    'the comment is silent and the real sentence on line 7 is not',
+  )
+})
+
+test('a call with its arguments on one line is code, optional chaining included', () => {
+  for (const line of [
+    "    setWorkspaceId(fromUrl || readDeviceStorage('pages-active-workspace') || '')",
+    '    void navigator.clipboard?.writeText(lensPrompt)',
+    '    void controllerRef.current?.saveWrapUpNote(recordId, text)',
+  ]) {
+    assert.deepEqual(literalsOnLine(line), [], line)
+  }
+  // A call that carries a sentence in an argument is still copy: that is the case the gate exists for.
+  assert.equal(literalsOnLine("    void sendTurn('Could you give me a hint?')").length, 1)
+})
+
+test('a void statement over a bare callee is code', () => {
+  assert.equal(isVoidStatement('void membersAttempt'), true)
+  assert.deepEqual(literalsOnLine('    void membersAttempt'), [])
+  assert.equal(isVoidStatement('void sendTurn(1)'), false, "a call is isCallExpression's shape")
+})
+
+test('a type annotation or an operator chain is not prose', () => {
+  for (const line of [
+    '  onCopyCode?: (code: string) => boolean | Promise<boolean>',
+    '        : e.target.value || null,',
+    "        (draft.draft.density as Density | undefined) ?? 'comfortable',",
+    "    submittedBy?: 'person' | 'timeout' | null",
+  ]) {
+    assert.deepEqual(literalsOnLine(line), [], line)
+  }
+  assert.equal(isTypeExpression('Save your work & come back'), false, 'an ampersand is copy')
+  assert.deepEqual(
+    literalsOnLine('        <p>Save your work before you leave.</p>').map((f) => f.text),
+    ['Save your work before you leave.'],
+  )
+})
+
+test("a surface's own string module and the lane catalogs are out of scope", () => {
+  assert.equal(isSourcePath('apps/web/src/components/pages/aliases-strings.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/lib/form-strings.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/a11-metacognition.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/x.ts'), false)
+  assert.equal(
+    isSourcePath('apps/web/src/components/pages/Aliases.tsx'),
+    true,
+    'a component is still read',
+  )
 })
