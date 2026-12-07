@@ -84,7 +84,11 @@ export const thunderStorm = define(
     lowpassInPlace(out, sampleRate, 380)
     // Rolling thunder: sparse, long, loud brown bursts.
     const burst = new Float32Array(numSamples)
-    addImpulseEvents(burst, rand, sampleRate, 0.15 * Math.max(0.2, intensity), 1800, 1)
+    // Windowed: a rolling-thunder burst has to start and end at silence, or each edge is a click
+    // (AMB-101). Rain keeps the unwindowed impulse - a drop is meant to tick.
+    addImpulseEvents(burst, rand, sampleRate, 0.15 * Math.max(0.2, intensity), 1800, 1, {
+      window: true,
+    })
     lowpassInPlace(burst, sampleRate, 160)
     mixInto(out, burst, 2.2)
     return out
