@@ -474,6 +474,7 @@ import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
+import { savedSearchRunsMigration } from './758-saved-search-runs'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1146,6 +1147,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
   // old index was stricter than the new one.
   deckNamePerWorkspaceMigration,
+  savedSearchRunsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
