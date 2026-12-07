@@ -482,7 +482,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "eedbc9af219046e98bb86b81856f5e140a764c838be31d85730ea5eb85428c1a",
+      "sha256": "73547225a967a8191d67d0264db54ca21bd10fae9b45ba56c250bd2630d8e6e1",
       "directScriptReferences": [
         "check:copy-literals"
       ]

@@ -38,5 +38,10 @@
     "file": "apps/web/src/components/workspace-admin/WorkspaceAdminConsole.tsx",
     "text": ": writeFailureText(error, 'failure.what.newName'),",
     "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
+  },
+  {
+    "file": "apps/web/src/components/pages/PublishDialog.tsx",
+    "text": "t: T",
+    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
   }
 ]

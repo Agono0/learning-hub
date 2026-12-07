@@ -81,7 +81,7 @@ registerLaneCatalogs({
     "s4.el.backup.dropbox.token": "Dropbox Access Token",
     "s4.el.backup.export.ankiTxt": "Anki txt",
     "s4.el.backup.export.cards": "{count, plural, one {# card} other {# cards}}",
-    "s4.el.backup.export.count": "{count, plural, one {# deck} other {# decks}}",
+    "s4.el.backup.export.decks": "{count, plural, one {deck} other {decks}}",
     "s4.el.backup.export.empty.link": "Decks & Cards",
     "s4.el.backup.export.empty.post": ".",
     "s4.el.backup.export.empty.pre": "Import one above or create it on ",

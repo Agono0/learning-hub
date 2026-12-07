@@ -392,6 +392,8 @@ export const en: Record<string, string> = {
   's4.el.backup.import.log': '{headline} into “{deck}”.{warningSuffix}',
   's4.el.backup.export.title': 'Export decks',
   's4.el.backup.export.count': '{count, plural, one {# deck} other {# decks}}',
+  // The word alone: the header draws the number itself, so a message carrying '#' prints it twice.
+  's4.el.backup.export.decks': '{count, plural, one {deck} other {decks}}',
   's4.el.backup.export.loadError': "Couldn't load decks",
   's4.el.backup.export.cards': '{count, plural, one {# card} other {# cards}}',
   's4.el.backup.export.ankiTxt': 'Anki txt',
@@ -938,5 +940,6 @@ export const en: Record<string, string> = {
   's4.el.world.rarity.common': 'Common',
   's4.el.world.rarity.rare': 'Rare',
   's4.el.world.rarity.epic': 'Epic',
-  's4.el.world.rarity.legendary': 'Legendary',  's4.el.metrics.value': '{value}',
+  's4.el.world.rarity.legendary': 'Legendary',
+  's4.el.metrics.value': '{value}',
 }

@@ -387,6 +387,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.title': 'تصدير المجموعات',
   's4.el.backup.export.count':
     '{count, plural, zero {لا مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}',
+  's4.el.backup.export.decks':
+    '{count, plural, zero {لا مجموعات} one {مجموعة} two {مجموعتان} few {مجموعات} many {مجموعة} other {مجموعة}}',
   's4.el.backup.export.loadError': 'تعذّر تحميل المجموعات',
   's4.el.backup.export.cards':
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
@@ -918,13 +920,13 @@ export const ar: Record<string, string> = {
   's4.el.world.needMore':
     'تحتاج {count, plural, zero {لا شيء إضافي} one {واحدًا إضافيًا} two {اثنين إضافيين} few {{count} إضافية} many {{count} إضافيًا} other {{count} إضافي}}',
   's4.el.world.plotsEmptyTitle': 'لا أشجار مزروعة بعد',
-  's4.el.world.plotsEmptyBody':
-    'أكمل جلسات تركيز موثّقة في العالم ثلاثي الأبعاد لتنمّي ملاذ غابتك.',
+  's4.el.world.plotsEmptyBody': 'أكمل جلسات تركيز موثّقة في العالم ثلاثي الأبعاد لتنمّي ملاذ غابتك.',
   's4.el.world.plot.duration':
     'المدة: {count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
   's4.el.world.plot.planted': 'زُرعت: {date}',
   's4.el.world.rarity.common': 'عادي',
   's4.el.world.rarity.rare': 'نادر',
   's4.el.world.rarity.epic': 'ملحمي',
-  's4.el.world.rarity.legendary': 'أسطوري',  's4.el.metrics.value': '{value}',
+  's4.el.world.rarity.legendary': 'أسطوري',
+  's4.el.metrics.value': '{value}',
 }
