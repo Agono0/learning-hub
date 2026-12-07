@@ -108,11 +108,20 @@ run.
   otherwise it falls back to standard v1+v2 signing so the APK is always signed and
   immediately installable on Android devices without certificate errors.
 - **Direct `.apk` distribution:** `native.yml` publishes raw `.apk` assets directly to
-  GitHub Releases (`Learning-HUB-arm64-v8a.apk`, `Learning-HUB-universal.apk`), bypassing
-  GitHub Actions zip wrappers.
+  GitHub Releases (`Learning-HUB-arm64-v8a.apk`, `Learning-HUB-armeabi-v7a.apk`,
+  `Learning-HUB-x86_64.apk`), bypassing GitHub Actions zip wrappers. One job builds one ABI
+  and uploads it as a workflow artifact; the `publish` job uploads the three together, and
+  only after checking that each APK carries its own `lib/<abi>/*.so` and that all three are
+  present. A missing ABI fails that job instead of publishing a half-built set.
+- **No `universal` release asset.** The `universal` product flavor (`buildSrc` RustPlugin)
+  builds an APK that is universal only when one build compiles every Rust target, and every
+  job compiles one. A single-ABI APK under that name installs and then cannot load the
+  shell, so `latest` carries per-ABI assets only.
 - **Deep size optimizations:**
   - **ABI splits:** Produces dedicated `arm64-v8a` APKs for modern devices (slashing binary
-    size by 60%+ compared to bundling all 4 ABIs) alongside universal APKs.
+    size by 60%+ compared to bundling all 4 ABIs). A split is written for every ABI in
+    `splits.abi` even when that ABI has no native code, so a split only becomes a canonical
+    `Learning-HUB-<abi>.apk` when it actually carries `lib/<abi>/*.so`.
   - **R8 Full Mode & Minification:** `isMinifyEnabled = true`, `isShrinkResources = true`,
     and `android.enableR8.fullMode = true` strip unused AndroidX / Material classes and resources.
   - **Rust release optimization:** `opt-level = "z"`, `codegen-units = 1`, `lto = true`,

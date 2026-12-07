@@ -15,6 +15,14 @@ name: Native apps
 # single universal build, so users download only the native code their device
 # needs. Each ABI builds in its own parallel matrix job (fail-fast disabled,
 # so one failing ABI does not cancel the others).
+#
+# Each ABI job keeps its own APK as a workflow artifact and uploads nothing to
+# a release. The `publish` job at the bottom is the only writer: it verifies
+# that all three APKs exist and each carries lib/<abi>/*.so, then uploads the
+# three together. Two things this prevents, both real on 2026-12-07: a Gradle
+# ABI split with no native code in it being published under a name that claims
+# the ABI, and three independent uploads of the same four asset names letting the
+# last job to finish replace the others' APKs.
 
 on:
   # Release builds only: a version tag or a manual run. Pushes to main do not
@@ -34,10 +42,11 @@ on:
           - sideload
           - play
 
-# Least privilege: read-only by default. Only the Android job publishes the
-# canonical per-ABI APKs to the stable `latest` release (a fixed sideload
-# download URL) and so gets
-# contents:write at job level. Windows stays artifact-only.
+# Least privilege: read-only by default. Only the `publish` job writes to the
+# repository — it uploads the canonical per-ABI APKs to the stable `latest`
+# release (a fixed sideload download URL) or to the pushed version tag, and so
+# gets contents:write at job level. Every build job, Windows included, is
+# artifact-only.
 permissions:
   contents: read
 
@@ -188,8 +197,6 @@ jobs:
   android:
     name: Android (${{ matrix.abi }})
     needs: [web-export]
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -287,25 +294,172 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           # The KEY's own password (PKCS12: same value as the store password).
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          # Lets the post-build step publish the canonical APK to the `latest`
-          # release (stable sideload URL).
-          GH_TOKEN: ${{ github.token }}
+          # Which ABI this job builds, so the post-build step knows which
+          # canonical APK is its own and which splits are hollow shells for
+          # ABIs this job did not compile.
+          LH_ANDROID_ABI: ${{ matrix.abi }}
           LH_SKIP_WEB_BUILD: '1'
         run: npm run android:build -- --target ${{ matrix.tauri-target }}
+
+      # Only this job's ABI APK is uploaded, by its exact canonical name, and it
+      # goes up before the unit tests so a red test cannot throw away an APK
+      # that built correctly. Publishing happens later, in `publish`, and only
+      # once every ABI's APK is here.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: learning-hub-android-${{ matrix.abi }}
+          path: apps/native/src-tauri/gen/android/app/build/outputs/apk/Learning-HUB-${{ matrix.abi }}.apk
+          if-no-files-found: error
 
       # The home widget's rules (StudyWidgetModelTest: what it shows with no
       # snapshot, stale data, failed sections, the row order) run on the JVM
       # with no device. Once, on the arm64 job, so a red rule fails the lane.
       # gradlew is tracked without the executable bit, so it runs through bash.
+      #
+      # The task name carries the product flavor. `buildSrc` (RustPlugin) adds an
+      # `abi` flavor dimension, so a bare `testDebugUnitTest` matches nothing and
+      # gradle refuses it as ambiguous: "Candidates are: 'testArmDebugUnitTest',
+      # 'testUniversalDebugUnitTest'" (run 47909792089, 2026-12-07). `universal`
+      # is the flavor the APK build assembles, so it is the variant the rules
+      # belong to.
       - name: Android unit tests (home widget rules)
         if: matrix.abi == 'arm64-v8a'
         working-directory: apps/native/src-tauri/gen/android
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest
+        run: bash ./gradlew --no-daemon :app:testUniversalDebugUnitTest
 
-      # Only this job's ABI APK is uploaded, so each artifact is a single
-      # per-ABI download instead of one universal bundle.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  # The only job that writes to a release, and the reason it exists: publishing
+  # used to happen inside every ABI job, over the same four asset names, so the
+  # last job to finish replaced the other ABIs' APKs. On 2026-12-07 that left
+  # `latest` holding 1.97 MB arm64 and armeabi-v7a APKs with no lib/ at all and
+  # one real x86_64 APK stored twice. Publishing once, from a set that has been
+  # checked complete, makes a partial release impossible to produce by accident.
+  publish:
+    name: Publish APKs
+    needs: [web-export, android]
+    # Runs after a failed ABI leg too, so the failure names the APK that is
+    # missing rather than leaving a half-built set live. Nothing is uploaded
+    # unless all three are present and each carries its own lib/, so a failed
+    # run leaves the previous complete set in place.
+    if: ${{ !cancelled() && needs.web-export.result == 'success' && needs.android.result != 'cancelled' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the per-ABI APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: learning-hub-android-${{ matrix.abi }}
-          path: apps/native/src-tauri/gen/android/app/build/outputs/apk/**/*${{ matrix.abi }}*.apk
-          if-no-files-found: error
+          pattern: learning-hub-android-*
+          path: dist/android
+          merge-multiple: true
+        # A leg that failed uploaded nothing; the gate below says which one.
+        continue-on-error: true
+
+      - name: Require a complete set before publishing
+        id: gate
+        run: |
+          set -euo pipefail
+          ref="${{ github.ref_name }}"
+          # Release targets are main (the stable `latest` sideload URL) and
+          # version tags ONLY. Creating a release from a branch dispatch also
+          # creates a branch-named git tag, which collides with the branch name
+          # and pollutes the Releases page (releases and tags named after fix/*
+          # branches really happened). Branch builds stay workflow artifacts.
+          if [ "$ref" = main ]; then
+            tag=latest
+          elif [[ "$ref" == v[0-9]* ]]; then
+            tag="$ref"
+          else
+            echo "::notice::ref '$ref' is not a release target — APKs stay workflow artifacts"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          # The matrix in `android` above, and `splits.abi.include` in
+          # app/build.gradle.kts. A name missing here is an ABI that did not
+          # build, and the run fails instead of publishing what it has.
+          missing=()
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            apk="dist/android/Learning-HUB-$abi.apk"
+            if [ ! -f "$apk" ]; then
+              missing+=("$abi")
+              continue
+            fi
+            # The same rule the build applied: an APK with no lib/<abi>/*.so
+            # installs on the device and then cannot load the shell.
+            node scripts/tauri-android.mjs verify --abi "$abi" "$apk"
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Not publishing: no APK for ${missing[*]} — that ABI's job failed or uploaded nothing. '$tag' keeps its last complete set."
+            exit 1
+          fi
+          echo "All three per-ABI APKs are present and carry their own lib/."
+
+      - name: Publish the set to '${{ steps.gate.outputs.tag }}'
+        if: steps.gate.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.gate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          # Exactly what this lane builds. There is no `Learning-HUB-universal.apk`
+          # in the list because no job builds one: the universal flavor's APK is
+          # universal only when a single build compiles all three Rust targets,
+          # and every job compiles one. A single-ABI APK under that name is a
+          # download that installs and cannot load the shell.
+          expected=(Learning-HUB-arm64-v8a.apk Learning-HUB-armeabi-v7a.apk Learning-HUB-x86_64.apk)
+          files=()
+          for name in "${expected[@]}"; do files+=("dist/android/$name"); done
+
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --title "Learning HUB $TAG" --notes "Direct signed APK downloads."
+
+          # Drop APK assets this lane no longer produces, so the asset list is
+          # exactly what was built and no stale download keeps answering.
+          while read -r name; do
+            case "$name" in
+              Learning-HUB-*.apk)
+                case " ${expected[*]} " in
+                  *" $name "*) ;;
+                  *) echo "removing stale asset $name"; gh release delete-asset "$TAG" "$name" --yes ;;
+                esac ;;
+            esac
+          done < <(gh release view "$TAG" --json assets --jq '.assets[].name')
+
+          upload() { gh release upload "$TAG" "${files[@]}" --clobber; }
+
+          # Compare what landed with the bytes this run built. The digest is the
+          # exact answer; size is only the fallback on a GitHub that reports no
+          # digest, and size alone would not have caught 2026-12-07 — the x86_64
+          # and "universal" assets were the same 38,403,707 bytes.
+          check() {
+            gh api "repos/${{ github.repository }}/releases/tags/$TAG" > dist/release.json
+            local failed=0 name want got
+            for name in "${expected[@]}"; do
+              want="sha256:$(sha256sum "dist/android/$name" | cut -d' ' -f1)"
+              got=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .digest // empty' dist/release.json)
+              if [ -z "$got" ]; then
+                got="size:$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .size // empty' dist/release.json)"
+                want="size:$(stat -c%s "dist/android/$name")"
+                echo "  $name: the API reported no digest, comparing size only"
+              fi
+              if [ "$got" != "$want" ]; then
+                echo "::error::$name on '$TAG' is $got, this run built $want"
+                failed=1
+              fi
+            done
+            return "$failed"
+          }
+
+          if ! upload; then
+            echo "the upload did not finish; checking what landed before failing"
+          fi
+          if ! check; then
+            echo "the release does not match the build — retrying the upload once"
+            upload
+            check || { echo "::error::'$TAG' still does not match what this run built; the set is incomplete or mixed"; exit 1; }
+          fi
+          echo "'$TAG' holds the three per-ABI APKs this run built, byte for byte."
