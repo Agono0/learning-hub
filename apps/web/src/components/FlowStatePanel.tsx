@@ -122,7 +122,6 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              lang="en"
               aria-label={t('s54.flowstate.minutes.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
@@ -141,7 +140,6 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
               value={lastAccuracy ?? 0}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              lang="en"
               aria-label={t('s54.flowstate.accuracy.aria')}
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
