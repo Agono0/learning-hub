@@ -43,6 +43,12 @@ export interface FocusBlockCardProps {
    * own props, so the card hands them straight through instead of restating them.
    */
   running?: FocusLockPanelProps | null
+  /**
+   * The length of the block waiting to start, when there is one. A block already decided the
+   * length, so the card stops offering a second answer: no chips, and the button says the
+   * block's own minutes.
+   */
+  blockMinutes?: number | null
 }
 
 /** A draft card never ends a session; the panel can only reach this while one runs. */
@@ -57,6 +63,7 @@ export function FocusBlockCard({
   starting,
   locale,
   running = null,
+  blockMinutes = null,
 }: FocusBlockCardProps) {
   const { t } = useAppTranslator(locale)
   const isRunning = running !== null
@@ -66,16 +73,12 @@ export function FocusBlockCard({
       aria-labelledby="focus-block-title"
       data-focus-block={isRunning ? 'running' : 'draft'}
     >
-      <div className="space-y-1">
-        <h2 id="focus-block-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
-          {t('focPhone.block.title')}
-        </h2>
-        {/* The sentence says what the page will do; once a block runs it has done
-            it, and the clock below is the answer instead. */}
-        {!isRunning && (
-          <p className="max-w-[58ch] text-base text-secondary">{t('focPhone.block.subtitle')}</p>
-        )}
-      </div>
+      {/* The page header already says what this page is and what pressing Start does, so the card
+          carries the field and the button rather than saying it a second time. The heading stays
+          for the landmark's name, not for the eye. */}
+      <h2 id="focus-block-title" className="sr-only">
+        {t('focPhone.block.title')}
+      </h2>
 
       {/* The locked screen renders inside the block in both states: while a block
           runs it is the clock, and after one ends it is the line that says how it
@@ -114,15 +117,19 @@ export function FocusBlockCard({
             />
           </label>
 
-          <ChipPicker
-            label={t('focPhone.block.lengths')}
-            value={String(minutes)}
-            items={LENGTHS.map((v) => ({
-              value: v,
-              label: t('focPhone.block.minutes', { n: Number(v) }),
-            }))}
-            onChange={(next) => onMinutes(Number(next))}
-          />
+          {/* With a planned block waiting, the block's length is the answer and the chips would be
+              a third choice nobody needs. They come back when nothing is planned. */}
+          {blockMinutes === null && (
+            <ChipPicker
+              label={t('focPhone.block.lengths')}
+              value={String(minutes)}
+              items={LENGTHS.map((v) => ({
+                value: v,
+                label: t('focPhone.block.minutes', { n: Number(v) }),
+              }))}
+              onChange={(next) => onMinutes(Number(next))}
+            />
+          )}
 
           <button
             type="button"
