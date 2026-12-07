@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11d-template-publish": {
+    "l11d.cap.openExternalLink": "Open a web page, only after you confirm.",
+    "l11d.cap.readLearnerData": "Read counts and averages from your own study data on this device.",
+    "l11d.cap.startStudy": "Start a review, a focus timer or a plan.",
+    "l11d.cap.storeLearnerInput": "Keep what you type or tick in it.",
     "l11d.install.updateApp": "This template needs a newer version of the app, so it was not installed. Update the app and try again.",
     "l11d.install.updateAppMissing": "Missing: {missing}",
     "l11d.map.choose": "Choose one of your decks",

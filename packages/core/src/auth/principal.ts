@@ -80,6 +80,8 @@ export interface PrincipalLookup {
   ownerActorId(): string | null
   /** Whether this actor still has an active seat in the workspace (a removed member's key dies). */
   actorOwnsOrBelongs(actorId: string, workspaceId: string | null): boolean
+  /** The holder's seat capabilities, or `['*']` for the install owner. */
+  seatCapabilities(actorId: string, workspaceId: string | null): readonly string[]
 }
 
 export type PrincipalRefusal =
@@ -209,18 +211,26 @@ export function resolvePrincipal(
     if (!lookup.actorOwnsOrBelongs(key.actorId, key.workspaceId)) {
       return { ok: false, refusal: 'key_refused', detail: 'principal_removed' }
     }
-    // A key can only narrow what its owner could do, never widen it. What it holds is not its
+    // A key can only narrow what its holder could do, never widen it. What it holds is not its
     // scope strings: a route asks for a workspace capability (`content.edit`), so the scopes are
     // translated through `SCOPE_CAPABILITIES` first. Without that translation a key answered "no"
     // to every capability a route named, and no route could be gated by a scope at all.
-    const ownerCaps: readonly string[] = owner !== null && key.actorId === owner ? [CAP_ALL] : []
+    //
+    // The bound is the holder's SEAT, not owner-or-nothing. The install owner's seat is `*`, so
+    // the scope intersection below lets an owner-issued key use only the capabilities its scopes
+    // translate to. The key itself is never the owner: routes that rely on owner identity must
+    // see `isOwner: false` and keys cannot inherit that identity from their issuer.
+    const seat: readonly string[] =
+      owner !== null && constantTimeEqual(key.actorId, owner)
+        ? [CAP_ALL]
+        : lookup.seatCapabilities(key.actorId, key.workspaceId)
     return {
       ok: true,
       principal: {
         actorId: key.actorId,
         workspaceId: key.workspaceId,
-        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), ownerCaps),
-        isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
+        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), seat),
+        isOwner: false,
         via: 'api_key',
         keyId: key.keyId,
       },

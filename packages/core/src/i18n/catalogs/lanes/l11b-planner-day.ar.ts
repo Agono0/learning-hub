@@ -39,7 +39,8 @@ export const ar: Record<string, string> = {
   'planner.day.guardStart': 'ابدأ على أي حال',
   'planner.day.guardTomorrow': 'جدولها للغد',
   'planner.day.guardOff': 'أوقف التنبيه',
-  'planner.day.guardMoved': 'انتقلت إلى الغد. وأُغلق الليل.',
+  'planner.day.guardMoved': 'انتقلت إلى الغد في {time}. وأُغلق الليل. وتبقى هناك حتى يُعاد توليد الخطة لهذا النطاق.',
+  'planner.day.guardNoRoom': 'لا وقت فراغ غدًا يتّسع لها، فلم تنتقل.',
   'planner.day.conflictBanner':
     '{count, plural, zero {لا كتل انتقلت بعيدًا عن وقت مشغول} one {كتلة واحدة انتقلت بعيدًا عن وقت مشغول} two {كتلتان انتقلتا بعيدًا عن وقت مشغول} few {# كتل انتقلت بعيدًا عن وقت مشغول} many {# كتلة انتقلت بعيدًا عن وقت مشغول} other {# كتلة انتقلت بعيدًا عن وقت مشغول}}',
   'planner.day.conflictMoved': 'انتقلت من {from} إلى {to}',

@@ -24,6 +24,8 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { sessionOutcome } from '@/lib/world-session'
+import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { usePalette } from '@/components/ThemeSync'
 import {
   Badge,
@@ -52,10 +54,18 @@ import { writeFailureText } from '@/lib/write-failure'
 // the knowledge graph's react-force-graph-2d, per ENGINE-REFERENCE).
 const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.WorldCanvas), {
   ssr: false,
-  loading: () => (
-    <div className="grid h-full w-full place-items-center text-sm text-faint">Loading world…</div>
-  ),
+  loading: () => <WorldLoading />,
 })
+
+/** The canvas chunk's own loading state: a component, so the line resolves through the catalog. */
+function WorldLoading() {
+  const { t } = useAppTranslator()
+  return (
+    <div className="grid h-full w-full place-items-center text-sm text-faint">
+      {t('s4.el.world.loading')}
+    </div>
+  )
+}
 
 // The preview modal brings the three.js item stage with it. It opens on a click, so the
 // route should not pay for the library on load: same pattern as the canvas above.
@@ -111,15 +121,32 @@ interface MarketItem {
   previewProps?: Record<string, unknown> | null
 }
 
+/** One catalog key per shop category, for the filter chips and the card's category badge. */
+const CATEGORY_LABEL_KEY: Record<MarketItem['category'], string> = {
+  character: 's4.el.world.category.character',
+  companion: 's4.el.world.category.companion',
+  accessory: 's4.el.world.category.accessory',
+  tree: 's4.el.world.category.tree',
+  decor: 's4.el.world.category.decor',
+  timer_theme: 's4.el.world.category.timerTheme',
+}
+
 const CATEGORY_FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'character', label: 'Scholars' },
-  { key: 'companion', label: 'Companions' },
-  { key: 'accessory', label: 'Gear' },
-  { key: 'tree', label: 'Trees' },
-  { key: 'decor', label: 'Decor' },
-  { key: 'timer_theme', label: 'Timers' },
+  { key: 'all', labelKey: 's4.el.world.category.all' },
+  { key: 'character', labelKey: CATEGORY_LABEL_KEY.character },
+  { key: 'companion', labelKey: CATEGORY_LABEL_KEY.companion },
+  { key: 'accessory', labelKey: CATEGORY_LABEL_KEY.accessory },
+  { key: 'tree', labelKey: CATEGORY_LABEL_KEY.tree },
+  { key: 'decor', labelKey: CATEGORY_LABEL_KEY.decor },
+  { key: 'timer_theme', labelKey: CATEGORY_LABEL_KEY.timer_theme },
 ] as const
+
+/** The view mode's own name, for the canvas overlay. */
+const VIEW_MODE_LABEL_KEY: Record<'diorama' | 'third_person' | 'hybrid', string> = {
+  diorama: 's4.el.world.viewMode.diorama',
+  third_person: 's4.el.world.viewMode.third_person',
+  hybrid: 's4.el.world.viewMode.hybrid',
+}
 
 const CATEGORY_ICON: Record<MarketItem['category'], typeof User> = {
   character: User,
@@ -146,6 +173,7 @@ const RARITY_THUMB: Record<MarketItem['rarity'], string> = {
 }
 
 export default function WorldPage() {
+  const { t } = useAppTranslator()
   const [selectedLandmark, setSelectedLandmark] = useState<LandmarkId | null>(null)
   const [sceneStatus, setSceneStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
   const [activeTab, setActiveTab] = useState<'world' | 'market' | 'plots'>('world')
@@ -315,7 +343,7 @@ export default function WorldPage() {
     } catch (err) {
       console.error('Session complete error:', err)
       toast({
-        title: 'Could not save this focus block',
+        title: t('s4.el.world.toast.saveBlockFailed'),
         description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
@@ -369,7 +397,7 @@ export default function WorldPage() {
       }
     } catch (err) {
       toast({
-        title: 'Purchase failed',
+        title: t('s4.el.world.toast.purchaseFailed'),
         description: plainFailureReason(err),
         tone: 'danger',
       })
@@ -380,7 +408,7 @@ export default function WorldPage() {
 
   /** A failed equip is told to the learner, same tone as Purchase failed (spec 07/MKT-38901). */
   function equipFailed(err: unknown) {
-    toast({ title: 'Could not equip', description: plainFailureReason(err), tone: 'danger' })
+    toast({ title: t('s4.el.world.toast.equipFailed'), description: plainFailureReason(err), tone: 'danger' })
   }
 
   async function handleEquipCharacter(charId: string) {
@@ -441,7 +469,7 @@ export default function WorldPage() {
       // The catalog slot decides, not the id text (spec 07/MKT-38903).
       const slot = slotOf(item)
       if (slot === 'head' || slot === 'hand') return handleEquipAccessory(slot, item.id)
-      return equipFailed(new Error(`${item.name} has no slot to wear it in`))
+      return equipFailed(new Error(t('s4.el.world.equipNoSlot', { name: item.name })))
     }
   }
 
@@ -450,8 +478,8 @@ export default function WorldPage() {
     apiSend('/api/world/settings', 'POST', patch).catch((err: unknown) => {
       rollback?.()
       toast({
-        title: `Could not save your ${label}`,
-        description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${writeFailureText(
+        title: t('s4.el.world.toast.saveSettingFailed', { setting: label }),
+        description: `${rollback ? t('s4.el.world.toast.saveSettingRollback') : t('s4.el.world.toast.saveSettingSession')} ${writeFailureText(
           err,
           'failure.what.change',
         )}`,
@@ -465,7 +493,7 @@ export default function WorldPage() {
     const set = (value: string) =>
       setWorldState((w) => (w ? { ...w, settings: { ...w.settings, treeTint: value } } : w))
     set(hex)
-    saveWorldSetting({ treeTint: hex }, 'leaf color', () => set(previous))
+    saveWorldSetting({ treeTint: hex }, t('s4.el.world.setting.leafColor'), () => set(previous))
   }
 
   async function handleChangeTheme(theme: typeof selectedTheme) {
@@ -473,7 +501,7 @@ export default function WorldPage() {
     if (canvasRef.current) {
       canvasRef.current.setTimerTheme(theme)
     }
-    saveWorldSetting({ timerTheme: theme }, 'timer theme')
+    saveWorldSetting({ timerTheme: theme }, t('s4.el.world.setting.timerTheme'))
   }
 
   async function handleChangeViewMode(mode: typeof viewMode) {
@@ -481,7 +509,7 @@ export default function WorldPage() {
     if (canvasRef.current) {
       canvasRef.current.setViewMode(mode)
     }
-    saveWorldSetting({ viewMode: mode }, 'view mode')
+    saveWorldSetting({ viewMode: mode }, t('s4.el.world.setting.viewMode'))
   }
 
   const isItemUnlocked = (item: MarketItem): boolean =>
@@ -507,10 +535,13 @@ export default function WorldPage() {
   const filteredCatalog =
     categoryFilter === 'all' ? catalog : catalog.filter((i) => i.category === categoryFilter)
 
+  // The countdown reads in the stored numerals: two digits each, no grouping.
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60)
     const s = secs % 60
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+    const pad = (n: number) =>
+      formatAppNumber(n, { minimumIntegerDigits: 2, useGrouping: false })
+    return `${pad(m)}:${pad(s)}`
   }
 
   // GSAP moment: the Study Coins balance counts up when the world loads
@@ -535,67 +566,72 @@ export default function WorldPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <PageHeader
-          title="Forest of Focus & 3D Timers"
-          subtitle="Immersive low-poly study sanctuary. Grow trees with verified focus, customize your scholar, and spend study coins in the marketplace."
+          title={t('s4.page.world.title')}
+          subtitle={t('s4.page.world.subtitle')}
         />
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-4 py-2 bg-amber-500/10 border border-amber-500/20 rounded-xl text-status-warning-text font-medium">
             <Coins className="w-5 h-5 text-status-warning-text" />
             <span ref={balanceRef} className="tabular-nums">
-              {balance}
+              {formatAppNumber(balance)}
             </span>
             <span className="text-xs text-status-warning-text/80 uppercase tracking-wider font-semibold">
-              Coins
+              {t('s4.el.world.coins')}
             </span>
           </div>
         </div>
       </div>
 
       {(loadError || marketError) && (
-        <Callout tone="danger" title="World data unavailable">
+        <Callout tone="danger" title={t('s4.el.world.unavailable')}>
           <div className="space-y-2">
             <p>
               {loadError && marketError
-                ? 'The forest state and the marketplace could not be loaded.'
+                ? t('s4.el.world.unavailableBoth')
                 : loadError
-                  ? 'The forest state could not be loaded. The marketplace loaded.'
-                  : 'The marketplace could not be loaded. Your forest state loaded.'}
+                  ? t('s4.el.world.unavailableState')
+                  : t('s4.el.world.unavailableMarket')}
             </p>
             <Button variant="secondary" onClick={() => setReloadKey((k) => k + 1)}>
-              Try again
+              {t('s4.el.world.tryAgain')}
             </Button>
           </div>
         </Callout>
       )}
 
       <Tabs
-        label="3D World Navigation"
+        label={t('s4.el.world.tabs.label')}
         value={activeTab}
-        onChange={(t) => setActiveTab(t)}
+        onChange={(next) => setActiveTab(next)}
         items={[
-          { key: 'world', label: '3D Forest & Timers' },
-          { key: 'market', label: 'Marketplace' },
-          { key: 'plots', label: `Planted Forest (${worldState?.plots.length ?? 0})` },
+          { key: 'world', label: t('s4.el.world.tabs.world') },
+          { key: 'market', label: t('s4.el.world.tabs.market') },
+          {
+            key: 'plots',
+            label: t('s4.el.world.tabs.plots', { count: worldState?.plots.length ?? 0 }),
+          },
         ]}
       />
 
       {activeTab === 'world' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3D Canvas Viewport */}
-          <div className="lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
+          <div className="dark lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
             {showStillWorld(isEInk, sceneOnEInk) ? (
               <div className="grid h-full w-full place-items-center p-6 text-center">
                 <div className="max-w-sm space-y-3">
                   <p className="text-sm text-secondary">
-                    Your forest has {worldState?.plots.length ?? 0} planted trees and{' '}
-                    {worldState?.balance ?? 0} Study Coins. The 3D scene is paused on this display.
+                    {t('s4.el.world.stillWorld', {
+                      trees: worldState?.plots.length ?? 0,
+                      coins: worldState?.balance ?? 0,
+                    })}
                   </p>
                   <button
                     type="button"
                     className="btn-ghost rounded-lg border border-(--glass-border) px-3 py-1.5 text-xs"
                     onClick={() => setSceneOnEInk(true)}
                   >
-                    Show the 3D world
+                    {t('s4.el.world.show3d')}
                   </button>
                 </div>
               </div>
@@ -627,7 +663,9 @@ export default function WorldPage() {
             <div className="absolute top-4 start-4 end-4 flex items-center justify-between pointer-events-none">
               <div className="flex items-center gap-2 pointer-events-auto bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700/50 text-xs text-slate-300">
                 <Compass className="w-4 h-4 text-status-success-text" />
-                <span className="capitalize">{viewMode.replace('_', ' ')} Mode</span>
+                <span className="capitalize">
+                  {t('s4.el.world.viewModeLabel', { mode: t(VIEW_MODE_LABEL_KEY[viewMode]) })}
+                </span>
               </div>
 
               <div className="flex items-center gap-2 pointer-events-auto">
@@ -642,16 +680,22 @@ export default function WorldPage() {
                   ) : (
                     <Minimize2 className="w-3.5 h-3.5 me-1" />
                   )}
-                  {viewMode === 'diorama' ? 'Third-Person (WASD)' : 'Orbit Diorama'}
+                  {viewMode === 'diorama'
+                    ? t('s4.el.world.thirdPerson')
+                    : t('s4.el.world.orbit')}
                 </button>
                 <IconButton
-                  label={soundscape === 'none' ? 'Enable soundscape' : 'Mute soundscape'}
+                  label={
+                    soundscape === 'none'
+                      ? t('s4.el.world.enableSound')
+                      : t('s4.el.world.muteSound')
+                  }
                   onClick={() => {
                     // Saved like the theme and view mode; a failed save puts the old value back (spec 07/MKT-39302).
                     const previous = soundscape
                     const next = previous === 'none' ? 'birds' : 'none'
                     setSoundscape(next)
-                    saveWorldSetting({ soundscape: next }, 'soundscape', () =>
+                    saveWorldSetting({ soundscape: next }, t('s4.el.world.setting.soundscape'), () =>
                       setSoundscape(previous),
                     )
                   }}
@@ -679,18 +723,18 @@ export default function WorldPage() {
                       onClick={handleStartTimer}
                       className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Play className="w-4 h-4 me-1.5" /> Start
+                      <Play className="w-4 h-4 me-1.5" /> {t('s4.el.world.start')}
                     </button>
                   ) : (
                     <button
                       onClick={handlePauseTimer}
                       className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
                     >
-                      <Pause className="w-4 h-4 me-1.5" /> Pause
+                      <Pause className="w-4 h-4 me-1.5" /> {t('s4.el.world.pause')}
                     </button>
                   )}
                   <IconButton
-                    label="Reset focus timer"
+                    label={t('s4.el.world.resetTimer')}
                     onClick={handleResetTimer}
                     className="border border-slate-700 text-faint"
                   >
@@ -718,19 +762,20 @@ export default function WorldPage() {
             <Panel
               title={
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-status-warning-text" /> 3D Timer Theme
+                  <Sparkles className="w-5 h-5 text-status-warning-text" />{' '}
+                  {t('s4.el.world.panel.timerTheme')}
                 </div>
               }
             >
               <ChipPicker<string>
                 className="mt-3"
-                label="3D timer theme"
+                label={t('s4.el.world.chip.timerThemeLabel')}
                 items={[
-                  { id: 'tree', label: 'Growing Tree', icon: <TreePine /> },
-                  { id: 'hourglass', label: 'Hourglass', icon: <Hourglass /> },
-                  { id: 'campfire', label: 'Campfire', icon: <Flame /> },
-                  { id: 'clockwork', label: 'Clockwork', icon: <Compass /> },
-                  { id: 'crystal', label: 'Mystic Crystal', icon: <Sparkles /> },
+                  { id: 'tree', label: t('s4.el.world.theme.tree'), icon: <TreePine /> },
+                  { id: 'hourglass', label: t('s4.el.world.theme.hourglass'), icon: <Hourglass /> },
+                  { id: 'campfire', label: t('s4.el.world.theme.campfire'), icon: <Flame /> },
+                  { id: 'clockwork', label: t('s4.el.world.theme.clockwork'), icon: <Compass /> },
+                  { id: 'crystal', label: t('s4.el.world.theme.crystal'), icon: <Sparkles /> },
                 ].map(({ id, label, icon }) => ({ value: id, label, icon }))}
                 value={selectedTheme}
                 onChange={(theme) => handleChangeTheme(theme as typeof selectedTheme)}
@@ -740,18 +785,19 @@ export default function WorldPage() {
             <Panel
               title={
                 <div className="flex items-center gap-2">
-                  <TreePine className="w-5 h-5 text-status-success-text" /> Study Sprints
+                  <TreePine className="w-5 h-5 text-status-success-text" />{' '}
+                  {t('s4.el.world.panel.sprints')}
                 </div>
               }
             >
               <ChipPicker<string>
                 className="mt-3"
-                label="Focus sprint duration"
+                label={t('s4.el.world.chip.sprintLabel')}
                 items={[
-                  { label: 'Pomodoro (25m)', mins: 25 },
-                  { label: 'Deep Focus (50m)', mins: 50 },
-                  { label: 'Sprint (15m)', mins: 15 },
-                  { label: 'Power Hour (60m)', mins: 60 },
+                  { label: t('s4.el.world.sprint.pomodoro'), mins: 25 },
+                  { label: t('s4.el.world.sprint.deep'), mins: 50 },
+                  { label: t('s4.el.world.sprint.sprint'), mins: 15 },
+                  { label: t('s4.el.world.sprint.power'), mins: 60 },
                 ].map((dur) => ({ value: String(dur.mins), label: dur.label }))}
                 value={String(plannedMinutes)}
                 onChange={(v) => handleSelectDuration(Number(v))}
@@ -759,7 +805,7 @@ export default function WorldPage() {
               {(worldState?.avatar.unlockedTrees.length ?? 0) > 1 && (
                 <ChipPicker<string>
                   className="mt-3"
-                  label="Tree for the next block"
+                  label={t('s4.el.world.chip.treeForBlock')}
                   items={(worldState?.avatar.unlockedTrees ?? []).map((id) => ({
                     value: id,
                     label: catalog.find((c) => c.id === id)?.name ?? id,
@@ -773,61 +819,61 @@ export default function WorldPage() {
                 />
               )}
               <p className="text-xs text-faint mt-3 leading-relaxed">
-                Completing a verified study block earns{' '}
-                <strong className="text-status-warning-text">+30 Study Coins</strong> and plants a
-                permanent tree in your 3D sanctuary.
+                {t('s4.el.world.sprints.note', { coins: 30 })}
               </p>
             </Panel>
 
             <Panel
               title={
                 <div className="flex items-center gap-2">
-                  <User className="w-5 h-5 text-indigo-400" /> Active Scholar
+                  <User className="w-5 h-5 text-indigo-400" /> {t('s4.el.world.panel.scholar')}
                 </div>
               }
             >
               <div className="space-y-3 mt-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-faint">Character:</span>
+                  <span className="text-faint">{t('s4.el.world.field.character')}</span>
                   <span className="font-semibold text-strong capitalize">
                     {worldState?.avatar.characterId.replace('char_', '')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-faint">Headwear:</span>
+                  <span className="text-faint">{t('s4.el.world.field.headwear')}</span>
                   <span className="font-semibold text-strong capitalize">
                     {worldState?.avatar.equippedHead
                       ? worldState.avatar.equippedHead.replace('head_', '').replace('_', ' ')
-                      : 'None'}
+                      : t('s4.el.world.none')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-faint">Handheld:</span>
+                  <span className="text-faint">{t('s4.el.world.field.handheld')}</span>
                   <span className="font-semibold text-strong capitalize">
                     {worldState?.avatar.equippedHand
                       ? worldState.avatar.equippedHand.replace('hand_', '')
-                      : 'None'}
+                      : t('s4.el.world.none')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-faint">Companion:</span>
+                  <span className="text-faint">{t('s4.el.world.field.companion')}</span>
                   {worldState?.avatar.equippedCompanion ? (
                     <button
                       className="font-semibold text-status-success-text capitalize"
                       onClick={() => handleEquipCompanion(null)}
-                      title="Dismiss companion"
+                      title={t('s4.el.world.dismissCompanion')}
                     >
                       {worldState.avatar.equippedCompanion.replace('comp_', '')} ×
                     </button>
                   ) : (
-                    <span className="font-semibold text-strong capitalize">None</span>
+                    <span className="font-semibold text-strong capitalize">
+                      {t('s4.el.world.none')}
+                    </span>
                   )}
                 </div>
                 <button
                   className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs h-6 [@media(pointer:coarse)]:min-h-11"
                   onClick={() => setActiveTab('market')}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> Open Marketplace
+                  <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> {t('s4.el.world.openMarket')}
                 </button>
               </div>
             </Panel>
@@ -839,21 +885,24 @@ export default function WorldPage() {
         <div className="space-y-5">
           {/* Category filters — kit ChipPicker (choose-one) */}
           <ChipPicker<(typeof CATEGORY_FILTERS)[number]['key']>
-            label="Marketplace category"
+            label={t('s4.el.world.chip.marketCategory')}
             items={CATEGORY_FILTERS.map((f) => {
               const count =
                 f.key === 'all'
                   ? catalog.length
                   : catalog.filter((i) => i.category === f.key).length
-              return { value: f.key, label: `${f.label} (${count})` }
+              return { value: f.key, label: `${t(f.labelKey)} (${formatAppNumber(count)})` }
             })}
             value={categoryFilter}
             onChange={setCategoryFilter}
           />
 
           {filteredCatalog.length === 0 ? (
-            <EmptyState icon={<ShoppingBag className="h-8 w-8" />} title="Nothing in this aisle">
-              The marketplace has no items in this category yet.
+            <EmptyState
+              icon={<ShoppingBag className="h-8 w-8" />}
+              title={t('s4.el.world.marketEmptyTitle')}
+            >
+              {t('s4.el.world.marketEmptyBody')}
             </EmptyState>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -872,14 +921,14 @@ export default function WorldPage() {
                     <button
                       onClick={() => setPreviewItem(item)}
                       className={`relative h-28 w-full bg-gradient-to-br ${RARITY_THUMB[item.rarity]} flex items-center justify-center group cursor-pointer`}
-                      aria-label={`Preview ${item.name} in 3D`}
+                      aria-label={t('s4.el.world.previewAria', { name: item.name })}
                     >
                       <Icon className="w-10 h-10 opacity-70 group-hover:scale-110 transition-transform" />
                       <span className="absolute bottom-2 end-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
                         {item.rarity}
                       </span>
                       <span className="absolute bottom-2 start-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
-                        {item.category.replace('_', ' ')}
+                        {t(CATEGORY_LABEL_KEY[item.category])}
                       </span>
                     </button>
 
@@ -892,7 +941,7 @@ export default function WorldPage() {
                       <div className="flex items-center justify-between gap-2 border-t border-(--glass-border) pt-2">
                         <div className="flex items-center gap-1.5 text-sm font-bold text-status-warning-text">
                           <Coins className="w-4 h-4" />
-                          {item.priceCoins === 0 ? 'Free' : item.priceCoins}
+                          {item.priceCoins === 0 ? t('s4.el.world.free') : formatAppNumber(item.priceCoins)}
                         </div>
 
                         <div className="flex items-center gap-1.5">
@@ -900,10 +949,10 @@ export default function WorldPage() {
                             onClick={() => setPreviewItem(item)}
                             className="btn-ghost rounded-lg border border-(--glass-border) px-2.5 py-1.5 text-xs"
                           >
-                            Preview
+                            {t('s4.el.world.preview')}
                           </button>
                           {isEquipped ? (
-                            <Badge tone="success">Equipped</Badge>
+                            <Badge tone="success">{t('s4.el.world.equipped')}</Badge>
                           ) : isUnlocked ? (
                             item.category !== 'tree' &&
                             item.category !== 'decor' &&
@@ -912,10 +961,10 @@ export default function WorldPage() {
                                 className="btn-ghost rounded-lg border border-(--glass-border) px-3 py-1.5 text-xs"
                                 onClick={() => handleEquipItem(item)}
                               >
-                                Equip
+                                {t('s4.el.world.equip')}
                               </button>
                             ) : (
-                              <Badge tone="neutral">Owned</Badge>
+                              <Badge tone="neutral">{t('s4.el.world.owned')}</Badge>
                             )
                           ) : (
                             <button
@@ -924,8 +973,10 @@ export default function WorldPage() {
                               className="btn rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500 disabled:opacity-50"
                             >
                               {canAfford
-                                ? 'Buy'
-                                : `Need ${item.priceCoins - (worldState?.balance ?? 0)} more`}
+                                ? t('s4.el.world.buy')
+                                : t('s4.el.world.needMore', {
+                                    count: item.priceCoins - (worldState?.balance ?? 0),
+                                  })}
                             </button>
                           )}
                         </div>
@@ -943,10 +994,10 @@ export default function WorldPage() {
         <div className="space-y-4">
           {worldState?.plots.length === 0 ? (
             <EmptyState
-              title="No trees planted yet"
+              title={t('s4.el.world.plotsEmptyTitle')}
               icon={<TreePine className="w-12 h-12 text-tertiary" />}
             >
-              <p>Complete verified focus sessions in the 3D World to grow your forest sanctuary.</p>
+              <p>{t('s4.el.world.plotsEmptyBody')}</p>
             </EmptyState>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -958,10 +1009,13 @@ export default function WorldPage() {
                     </span>
                     <Badge tone="success">{plot.growthStage}</Badge>
                   </div>
-                  <div className="text-xs text-faint">Duration: {plot.durationMinutes} mins</div>
+                  <div className="text-xs text-faint">
+                    {t('s4.el.world.plot.duration', { count: plot.durationMinutes })}
+                  </div>
                   <div className="text-xs text-tertiary">
-                    Planted:{' '}
-                    {formatMoment(new Date(plot.createdAt), currentAppLocale(), 'date') ?? ''}
+                    {t('s4.el.world.plot.planted', {
+                      date: formatMoment(new Date(plot.createdAt), currentAppLocale(), 'date') ?? '',
+                    })}
                   </div>
                 </div>
               ))}

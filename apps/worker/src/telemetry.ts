@@ -1,12 +1,30 @@
 /**
- * Cloudflare Worker Crash Telemetry Proxy to GitHub Issues.
+ * Cloudflare Worker Crash Telemetry Proxy to GlitchTip.
  *
  * Receives automated crash reports from Learning HUB clients (web, desktop, Android),
- * sanitizes sensitive tokens & paths, derives a deterministic crash fingerprint,
- * enforces rate limits per IP, and creates or comments on GitHub issues.
+ * sanitizes sensitive tokens & paths, derives a deterministic crash fingerprint, enforces rate
+ * limits per IP, and forwards one error event to a self-hosted GlitchTip.
+ *
+ * The sink used to be GitHub Issues. That needed a token with write access to the repository, put
+ * every crash in public issue text, and made a support tool part of the release record. GlitchTip
+ * takes a write-only DSN instead, and nothing here can read back what it stored.
  */
 import { z } from 'zod'
+import {
+  buildErrorEvent,
+  parseTelemetryConfig,
+  sendErrorEvent,
+  type TelemetryFetch,
+} from '@learning-hub/core/telemetry'
+import { redactTokenRuns } from '@learning-hub/core/logging/scrub'
+import { stripCrashSecrets } from '@learning-hub/core/platform-telemetry'
 import { readBytesCapped } from './body'
+
+/**
+ * The worker's own fetch, as the transport port expects it. Injected rather than imported so the
+ * transport module stays runtime-neutral.
+ */
+const workerFetch: TelemetryFetch = (url, init) => fetch(url, init)
 
 // ─── Crash Report Schema ────────────────────────────────────────────────────
 
@@ -58,80 +76,14 @@ export type CrashReport = z.infer<typeof crashReportSchema>
 // ─── Sanitization Helper ────────────────────────────────────────────────────
 
 /**
- * Redacts the password in `scheme://user:password@host` in a single linear pass.
- * (The previous regex backtracked quadratically on long inputs.) The userinfo ends at the
- * last `@` inside the authority, which stops at the first `/`, `?`, `#` or whitespace.
- */
-export function redactUrlCredentials(text: string): string {
-  let out = ''
-  let pos = 0
-  for (;;) {
-    const i = text.indexOf('://', pos)
-    if (i < 0) break
-    const start = i + 3
-    let end = start
-    while (end < text.length && !/[\/?#\s]/.test(text[end] as string)) end++
-    const authority = text.slice(start, end)
-    const at = authority.lastIndexOf('@')
-    const colon = authority.indexOf(':')
-    if (at > 0 && colon > 0 && colon < at) {
-      out += text.slice(pos, start + colon + 1) + '[REDACTED]'
-      pos = start + at
-    } else {
-      out += text.slice(pos, start)
-      pos = start
-    }
-  }
-  return out + text.slice(pos)
-}
-
-/**
- * Strips auth tokens, credentials, passwords and normalizes platform file paths.
+ * Strips credentials, secrets and user paths. The rules live in core now, so the proxy, the web
+ * seam and the contract cannot drift apart; this function is the proxy's thin name for them.
  */
 export function sanitizeText(raw: string): string {
   if (!raw) return ''
-  let text = String(raw)
-
-  // 1. Strip GitHub tokens (ghp_, gho_, ghu_, ghs_, ghr_, github_pat_...)
-  text = text.replace(
-    /(?:gh[pousr]_[A-Za-z0-9_]{16,}|github_pat_[A-Za-z0-9_]{22,})/gi,
-    '[REDACTED_GH_TOKEN]',
-  )
-
-  // 2. Strip Bearer tokens
-  text = text.replace(/(bearer\s+)[A-Za-z0-9\-._~+/]+=*/gi, '$1[REDACTED]')
-
-  // 3. Strip passwords and credentials in URLs (e.g. https://user:pass@host)
-  text = redactUrlCredentials(text)
-
-  // 4. Strip key-value credentials (password=..., secret: ..., api_key=...)
-  text = text.replace(
-    /(["']?(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|auth[_-]?token|private[_-]?key)["']?\s*[:=]\s*["']?)[^"'\s,;}\]]+(["']?)/gi,
-    '$1[REDACTED]$2',
-  )
-
-  // 5. Strip PEM private keys
-  text = text.replace(
-    /-----BEGIN [A-Z ]+PRIVATE KEY-----[\s\S]*?-----END [A-Z ]+PRIVATE KEY-----/g,
-    '[REDACTED_PRIVATE_KEY]',
-  )
-
-  // 6. Path normalization:
-  // Windows user paths: C:\Users\<name>\... or C:/Users/<name>/...
-  text = text.replace(/[a-zA-Z]:[\\/]Users[\\/][^\s\\/:]+/gi, '<home>')
-
-  // Unix user paths: /home/<name>/... or /Users/<name>/...
-  text = text.replace(/\/(?:home|Users)\/[^\s\/:]+/g, '<home>')
-
-  // Normalize Windows backslashes following <home> or in drive paths
-  text = text.replace(/(<home>)([A-Za-z0-9_./\\-]+)/g, (_match, prefix, rest) => {
-    return prefix + rest.replace(/\\/g, '/')
-  })
-  text = text.replace(/[a-zA-Z]:\\([^\s\r\n:()]+)/g, (_match, rest) => {
-    return '/' + rest.replace(/\\/g, '/')
-  })
-
-  return text
+  // Core's secret and path rules produce the labels this route has always sent. The token-run
+  // rules add the PEM block and the long-run floors the worker used to carry on its own.
+  return redactTokenRuns(stripCrashSecrets(String(raw)))
 }
 
 /**
@@ -274,265 +226,16 @@ export function getClientIp(request: Request): string {
   )
 }
 
-// ─── GitHub Issues Integration ──────────────────────────────────────────────
+// ─── Error sink ─────────────────────────────────────────────────────────────
 
+/**
+ * The worker's environment for the crash route. GlitchTip is the sink: there is no token here,
+ * because the collector takes a write-only DSN and nothing on this side can read issues.
+ */
 export interface TelemetryEnv {
-  GITHUB_ISSUE_TOKEN?: string
-  GITHUB_REPO?: string
-}
-
-export interface GitHubIssueSummary {
-  id: number
-  number: number
-  title: string
-  body?: string | null
-  html_url: string
-  comments_url: string
-  state: string
-  pull_request?: unknown
-}
-
-export interface CrashTelemetryResult {
-  ok: boolean
-  action?: 'created' | 'commented' | 'skipped'
-  issueNumber?: number
-  issueUrl?: string
-  fingerprint: string
-  error?: string
-}
-
-/**
- * Makes untrusted text inert in GitHub markdown: no code-span or fence breakout, no @mention
- * or #ref notifications, no raw HTML or comments, and no line breaks that start new blocks.
- */
-export function neutralizeMarkdown(text: string): string {
-  return String(text)
-    .replace(/`/g, "'")
-    .replace(/</g, '&lt;')
-    .replace(/@(?=\w)/g, '@\u200b')
-    .replace(/#(?=\d)/g, '#\u200b')
-    .replace(/[\r\n]+/g, ' ')
-}
-
-/** Inline-safe text: neutralized and shortened. */
-function inline(text: string | undefined, max: number): string {
-  return neutralizeMarkdown(text ?? '').slice(0, max)
-}
-
-/** Stack text for a fenced block: a run of backticks cannot close the fence. */
-function fenced(text: string | undefined): string {
-  return (text || '(No stack trace provided)').replace(/`/g, "'")
-}
-
-/**
- * Formats breadcrumbs array into Markdown list items.
- */
-export function formatBreadcrumbsMarkdown(breadcrumbs: Breadcrumb[]): string {
-  if (!breadcrumbs || breadcrumbs.length === 0) {
-    return '*(No breadcrumbs)*'
-  }
-
-  const lines = breadcrumbs.map((b, idx) => {
-    if (typeof b === 'string') {
-      return `${idx + 1}. ${inline(b, CRASH_LIMITS.breadcrumbText)}`
-    }
-    const cat = b.category ? `\`${inline(String(b.category), 64)}\`` : ''
-    const lvl = b.level ? `[${inline(String(b.level), 16).toUpperCase()}]` : ''
-    const time = b.timestamp ? `*(${inline(String(b.timestamp), 64)})*` : ''
-    const msg = inline(String(b.message ?? JSON.stringify(b)), CRASH_LIMITS.breadcrumbText)
-    const prefix = [lvl, cat, time].filter(Boolean).join(' ')
-    return `${idx + 1}. ${prefix ? prefix + ' ' : ''}${msg}`
-  })
-
-  return lines.join('\n')
-}
-
-/**
- * Generates issue title: [Crash] <errorName>: <shortMessage>
- */
-export function makeIssueTitle(errorName: string, errorMessage: string): string {
-  const shortMessage = inline(sanitizeText(errorMessage), 80).trim()
-  return `[Crash] ${inline(sanitizeText(errorName), 120)}: ${shortMessage || '(no message)'}`
-}
-
-/**
- * Formats issue body markdown with diagnostics.
- */
-export function makeIssueBody(report: CrashReport, fingerprint: string): string {
-  return `## Automated Crash Report
-
-<!-- fingerprint: ${fingerprint} -->
-
-- **Fingerprint:** \`${fingerprint}\`
-- **Error:** \`${inline(report.errorName, CRASH_LIMITS.errorName)}\`
-- **Message:** \`${inline(report.errorMessage, CRASH_LIMITS.errorMessage) || '(no message)'}\`
-- **App Version:** \`${inline(report.appVersion, CRASH_LIMITS.appVersion)}\`
-- **Platform:** \`${report.platform}\`
-- **Device ABI:** \`${inline(report.deviceAbi, CRASH_LIMITS.deviceAbi) || 'n/a'}\`
-- **Component:** \`${inline(report.component, CRASH_LIMITS.component) || 'n/a'}\`
-- **Timestamp:** \`${inline(String(report.timestamp), CRASH_LIMITS.timestamp)}\`
-
-### Stack Trace
-
-\`\`\`
-${fenced(report.stack)}
-\`\`\`
-
-### Breadcrumbs
-
-${formatBreadcrumbsMarkdown(report.breadcrumbs)}
-
----
-*Reported automatically by Learning HUB Telemetry Proxy.*`
-}
-
-/**
- * Formats comment body markdown on recurring crash issue.
- */
-export function makeCommentBody(report: CrashReport, fingerprint: string): string {
-  return `### ⚠️ Crash Reoccurrence
-
-- **Fingerprint:** \`${fingerprint}\`
-- **App Version:** \`${inline(report.appVersion, CRASH_LIMITS.appVersion)}\`
-- **Platform:** \`${report.platform}\`
-- **Device ABI:** \`${inline(report.deviceAbi, CRASH_LIMITS.deviceAbi) || 'n/a'}\`
-- **Component:** \`${inline(report.component, CRASH_LIMITS.component) || 'n/a'}\`
-- **Timestamp:** \`${inline(String(report.timestamp), CRASH_LIMITS.timestamp)}\`
-
-<details>
-<summary>Stack Trace</summary>
-
-\`\`\`
-${fenced(report.stack)}
-\`\`\`
-</details>
-
-<details>
-<summary>Breadcrumbs</summary>
-
-${formatBreadcrumbsMarkdown(report.breadcrumbs)}
-</details>`
-}
-
-/**
- * Interacts with GitHub REST API to search open crash issues and either comment
- * on an existing match or create a new issue.
- */
-export async function reportCrashToGitHub(
-  report: CrashReport,
-  fingerprint: string,
-  env: TelemetryEnv,
-): Promise<CrashTelemetryResult> {
-  const token = env.GITHUB_ISSUE_TOKEN
-  const repo = env.GITHUB_REPO || 'Agono0/learning-hub'
-
-  if (!token) {
-    return {
-      ok: false,
-      error: 'GITHUB_ISSUE_TOKEN is not configured',
-      fingerprint,
-    }
-  }
-
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${token}`,
-    'User-Agent': 'Learning-HUB-Telemetry/1.0',
-    'X-GitHub-Api-Version': '2022-11-28',
-    'Content-Type': 'application/json',
-  }
-
-  const expectedTitle = makeIssueTitle(report.errorName, report.errorMessage)
-
-  // 1. Search existing open issues labeled crash-report
-  const searchUrl = `https://api.github.com/repos/${repo}/issues?labels=crash-report&state=open&per_page=100`
-  const searchRes = await fetch(searchUrl, {
-    method: 'GET',
-    headers,
-  })
-
-  if (!searchRes.ok) {
-    return {
-      ok: false,
-      error: `GitHub API error fetching open issues (${searchRes.status})`,
-      fingerprint,
-    }
-  }
-
-  const issues = (await searchRes.json()) as GitHubIssueSummary[]
-  const matchingIssue = issues.find((issue) => {
-    if (issue.pull_request) return false
-    if (issue.title.trim() === expectedTitle.trim()) return true
-    if (
-      issue.body &&
-      (issue.body.includes(`<!-- fingerprint: ${fingerprint} -->`) ||
-        issue.body.includes(fingerprint))
-    ) {
-      return true
-    }
-    return false
-  })
-
-  // 2. If matching issue found: POST comment on that issue
-  if (matchingIssue) {
-    const commentUrl = `https://api.github.com/repos/${repo}/issues/${matchingIssue.number}/comments`
-    const commentBody = makeCommentBody(report, fingerprint)
-
-    const commentRes = await fetch(commentUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ body: commentBody }),
-    })
-
-    if (!commentRes.ok) {
-      return {
-        ok: false,
-        error: `GitHub API error posting comment (${commentRes.status})`,
-        fingerprint,
-        issueNumber: matchingIssue.number,
-      }
-    }
-
-    const commentData = (await commentRes.json().catch(() => ({}))) as { html_url?: string }
-    return {
-      ok: true,
-      action: 'commented',
-      issueNumber: matchingIssue.number,
-      issueUrl: commentData.html_url || matchingIssue.html_url,
-      fingerprint,
-    }
-  }
-
-  // 3. If not found: POST new issue
-  const createUrl = `https://api.github.com/repos/${repo}/issues`
-  const issueBody = makeIssueBody(report, fingerprint)
-
-  const createRes = await fetch(createUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      title: expectedTitle,
-      labels: ['bug', 'crash-report', 'automated-telemetry'],
-      body: issueBody,
-    }),
-  })
-
-  if (!createRes.ok) {
-    return {
-      ok: false,
-      error: `GitHub API error creating issue (${createRes.status})`,
-      fingerprint,
-    }
-  }
-
-  const newIssue = (await createRes.json()) as GitHubIssueSummary
-  return {
-    ok: true,
-    action: 'created',
-    issueNumber: newIssue.number,
-    issueUrl: newIssue.html_url,
-    fingerprint,
-  }
+  GLITCHTIP_DSN?: string
+  GLITCHTIP_ENVIRONMENT?: string
+  GLITCHTIP_RELEASE?: string
 }
 
 // ─── HTTP Request Handler ───────────────────────────────────────────────────
@@ -611,20 +314,37 @@ export async function handleCrashTelemetry(request: Request, env: TelemetryEnv):
   const sanitized = sanitizeCrashReport(parsed.data)
   const fingerprint = await computeCrashFingerprint(sanitized.errorName, sanitized.errorMessage)
 
-  // 5. Verify GitHub token configuration
-  if (!env.GITHUB_ISSUE_TOKEN) {
+  // 5. Forward to GlitchTip, which is the sink. A deployment with no DSN accepts the report and
+  //    drops it: the client already decided to send, and a 5xx here would make it hold a crash it
+  //    cannot fix. 202 says "received, not forwarded" without pretending it went somewhere.
+  const config = parseTelemetryConfig({
+    GLITCHTIP_DSN: env.GLITCHTIP_DSN,
+    GLITCHTIP_ENVIRONMENT: env.GLITCHTIP_ENVIRONMENT,
+    GLITCHTIP_RELEASE: env.GLITCHTIP_RELEASE,
+  })
+  if (!config.glitchTip) {
     return telemetryJsonResponse(
-      {
-        ok: false,
-        error: 'GITHUB_ISSUE_TOKEN is not configured',
-        fingerprint,
-      },
-      503,
+      { ok: true, forwarded: false, reason: 'GLITCHTIP_DSN is not configured', fingerprint },
+      202,
     )
   }
 
-  // 6. Report to GitHub
-  const result = await reportCrashToGitHub(sanitized, fingerprint, env)
-  const status = result.ok ? 200 : 502
-  return telemetryJsonResponse(result, status)
+  const event = buildErrorEvent({
+    error: {
+      name: sanitized.errorName,
+      message: sanitized.errorMessage,
+      stack: sanitized.stack,
+    },
+    platform: 'javascript',
+    release: config.glitchTip.release || sanitized.appVersion,
+    environment: config.glitchTip.environment,
+    tags: {
+      platform: sanitized.platform,
+      ...(sanitized.component ? { component: sanitized.component } : {}),
+    },
+  })
+  const sent = event
+    ? await sendErrorEvent(config.glitchTip.dsn, event, workerFetch, { timeoutMs: 4000 })
+    : false
+  return telemetryJsonResponse({ ok: sent, forwarded: sent, fingerprint }, sent ? 200 : 502)
 }

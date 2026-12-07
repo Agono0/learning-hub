@@ -644,4 +644,22 @@ export const en: Record<string, string> = {
   'discussion.sending': 'Sending',
   'discussion.failed': 'The discussion could not be loaded.',
   'discussion.sendFailed': 'That comment did not send. Your text is still here.',
+  'submission.not_found': 'We could not find that submission in this assignment.',
+  'submission.teacher_only': 'Only a teacher of this assignment can do that.',
+  'submission.share_forbidden': 'Only a member of this work or its teacher can share it.',
+  'assignment.admin_only': 'Only a workspace admin can create an assignment.',
+  'assignment.exists': 'This workspace already has an assignment with that name.',
+  'submission.opened': 'Your teacher has already opened this, so it cannot be taken back.',
+  'submission.private': 'This work is private to its members and their teachers.',
+  'split.members': 'The credit split has to name only the members of this work, each with a share.',
+  'split.weights': 'Credit shares must be zero or more, and they must add up to more than zero.',
+  'assignment.not_found':
+    'This assignment does not exist in this workspace, so nothing was turned in.',
+  'turn_in.exists':
+    'This page is already turned in. Ask your teacher to reopen it to hand in a new version.',
+  assignment_closed: 'This assignment has closed, so it no longer takes turn ins.',
+  'submission.consent':
+    'Every member of this work has to say yes before it is shared as an example.',
+  submission_too_large:
+    'This page is too large to turn in. Split it into smaller pages and try again.',
 }

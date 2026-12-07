@@ -310,6 +310,14 @@ export const POST = withRoute(async (req: Request) => {
     submittedBy: 'person' | 'timeout'
     extensionMinutes: number
   } | null = null
+  // TMF-001 rule 2, the other half: a timed form is submitted on its own clock, so a submission
+  // that brings no attempt token is refused rather than graded outside the window it was meant to
+  // answer in. An untimed form is unaffected, because it has no window to be outside of (#3477).
+  if (form.timeLimitMinutes !== null && !body.attemptToken)
+    return Response.json(
+      { error: 'Start the timed attempt before submitting', code: 'attempt_required' },
+      { status: 409 },
+    )
   if (body.attemptToken) {
     const attempt = getAttempt(body.attemptToken)
     // TMF-001 rule 2: the token belongs to the attempt it was issued for. An attempt started on

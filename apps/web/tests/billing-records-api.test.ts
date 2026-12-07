@@ -9,7 +9,7 @@ import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, expect, it } from 'vitest'
+import { beforeAll, expect, it, vi } from 'vitest'
 import {
   createWorkspace,
   listMembers,
@@ -250,6 +250,75 @@ it('answers a refusal in the language the caller asked for', async () => {
   expect(body.error).toContain('بيانات البائع')
   // The keys travel with the sentence, so a log or a test reads structure rather than prose.
   expect(body.detail[0].key).toBe('billing.records.refusal.seller')
+})
+
+it('rolls the void back when the proof row cannot be written', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records.find(
+    (r: { state: string; kind: string }) => r.state !== 'void' && r.kind === 'invoice',
+  )
+  expect(target).toBeTruthy()
+
+  const trail = await import('@learning-hub/db/repos/workspace-audit-trail')
+  // The domain row lands and the proof row after it fails. The status change may not survive that:
+  // a change and the proof that let it through commit together or not at all.
+  const spy = vi.spyOn(trail, 'appendAuditEvent')
+  spy.mockImplementationOnce(() => 1)
+  spy.mockImplementationOnce(() => {
+    throw new Error('the audit store is down')
+  })
+  try {
+    const res = await route.POST(req('billing/records', 'POST', voidBody(target.id)))
+    expect(res.status).toBeGreaterThanOrEqual(500)
+  } finally {
+    spy.mockRestore()
+  }
+
+  const after = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  expect(after.records.find((r: { id: string }) => r.id === target.id).state).not.toBe('void')
+  // The domain row the first call did write is gone with it, so the trail has no void to explain.
+  const { getDb, workspaceAuditLog } = await import('@learning-hub/db')
+  const { eq } = await import('drizzle-orm')
+  const left = getDb()
+    .select()
+    .from(workspaceAuditLog)
+    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+    .all()
+    .filter((e) => e.action === 'billing.invoice.voided' && e.target === target.id)
+  expect(left).toEqual([])
+})
+
+it('records the void and the correction, and the proof behind each, on the trail', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records.find(
+    (r: { state: string; kind: string }) => r.state !== 'void' && r.kind === 'invoice',
+  )
+  expect((await route.POST(req('billing/records', 'POST', voidBody(target.id)))).status).toBe(200)
+
+  const { getDb, workspaceAuditLog } = await import('@learning-hub/db')
+  const { eq } = await import('drizzle-orm')
+  const rows = getDb()
+    .select()
+    .from(workspaceAuditLog)
+    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+    .all()
+
+  // The two writes that had no domain row: the invoice became void, and a credit note was created.
+  const voided = rows.find((e) => e.action === 'billing.invoice.voided' && e.target === target.id)
+  expect(voided).toBeTruthy()
+  expect((voided?.newValue as { reason?: string } | null)?.reason).toBe('Entered twice.')
+  const corrected = rows.find((e) => e.action === 'billing.invoice.corrected')
+  expect(corrected).toBeTruthy()
+  expect((corrected?.newValue as { corrects?: string } | null)?.corrects).toMatch(/^INV-/)
+
+  // And the proof that let each one through, with the action it authorized and what it changed.
+  const proofs = rows
+    .filter((e) => e.action === 'billing.money.step_up_proved')
+    .map((e) => (e.newValue as { action?: string } | null)?.action)
+  expect(proofs).toEqual(expect.arrayContaining(['billing.void', 'billing.correct']))
+  expect(
+    rows.some((e) => e.action === 'billing.money.step_up_proved' && e.target === target.id),
+  ).toBe(true)
 })
 
 it('is registered on the API registry, so the app can reach it', async () => {

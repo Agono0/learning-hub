@@ -4,6 +4,10 @@ export const ar: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'ما قد يرسله هذا الجهاز عندما يتوقف التطبيق عن العمل. يُحفظ هنا ولا يُزامن.',
 
+  'settings.privacy.analyticsMode.label': 'إحصاءات الاستخدام',
+  'settings.privacy.analyticsMode.description':
+    'هل يجوز لهذا الجهاز إرسال أعداد استخدام مجهولة أثناء عمل التطبيق. الإيقاف يعني ألا يغادر هذا الجهاز أي شيء. يُحفظ هنا ولا يُزامن.',
+
   'shell.nav.settings-support': 'المساعدة والدعم',
   'support.intro':
     'افحص التطبيق بنفسك، وجمّع ملفاً للدعم، واقرأ ما سيطلبه الدعم منك وما لن يطلبه. كل ما في هذه الصفحة يعمل على هذا الجهاز.',

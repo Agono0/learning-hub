@@ -39,7 +39,7 @@
  * it was measured at; update that line in the same diff, because the script cannot tell which
  * sentence in a comment is the old number.
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -92,7 +92,7 @@ function measureSpecHonesty(): Record<string, number> {
   const tree = join(ROOT, 'docs/product-spec')
   const archive = join(ROOT, 'docs/spec/archive/24-depth-proposal')
   return analyseSpec([
-    ...specTree(tree, tree, ''),
+    ...(existsSync(tree) ? specTree(tree, tree, '') : []),
     ...specTree(archive, archive, 'archive/24-depth-proposal/'),
   ]).counts as unknown as Record<string, number>
 }

@@ -158,6 +158,17 @@ export const MOTION_SURFACES = {
   'reading.sample': {
     archetype: 'static',
   },
+  'access.header': {
+    archetype: 'entrance',
+    reduced: 'fade',
+  },
+  'access.overview': {
+    archetype: 'list-stagger',
+  },
+  'access.powers': {
+    archetype: 'entrance',
+    reduced: 'fade',
+  },
   'settings.readingSegmentStar': {
     archetype: 'static',
   },
@@ -951,6 +962,10 @@ export const MOTION_SURFACES = {
   },
   'settings.unsaved-mark': {
     archetype: 'static',
+  },
+  'notifications.arriving-row': {
+    archetype: 'entrance',
+    reduced: 'instant',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

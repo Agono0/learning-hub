@@ -69,7 +69,9 @@ describe('catalog', () => {
     expect(b.versionBumped).toBe(true)
     expect(b.listing.version).toBe(2)
     expect(listCatalog(db).some((l) => l.id === 'dusk-theme')).toBe(true)
-    expect(withdrawListing('dusk-theme', db)).toBe(true)
+    expect(withdrawListing('dusk-theme', { workspaceId: null, isInstallOwner: true }, db)).toBe(
+      true,
+    )
     expect(listCatalog(db).some((l) => l.id === 'dusk-theme')).toBe(false)
     expect(getListing('dusk-theme', db)?.withdrawn).toBe(true)
   })
@@ -143,7 +145,7 @@ describe('install, update, rollback', () => {
   })
   it('refuses to install a withdrawn listing', () => {
     publishListing({ doc: mine() }, db)
-    withdrawListing('dusk-theme', db)
+    withdrawListing('dusk-theme', { workspaceId: null, isInstallOwner: true }, db)
     expect(() => installListing('dusk-theme', {}, db)).toThrow(/no longer available/)
   })
 })

@@ -82,6 +82,13 @@ export interface MotionSurfaceProps {
   /** Rise distance in pixels. Clamped to `travel.revealMax`; defaults to `travel.reveal`. */
   y?: number
   /**
+   * Start the entrance under a blur of this many pixels and resolve to sharp. This is the blur
+   * reveal: the page's opening block arrives out of focus rather than simply fading up.
+   */
+  blur?: number
+  /** Override the entrance duration, in milliseconds. Defaults to `duration.base`. */
+  durationMs?: number
+  /**
    * `mount` (default) runs the entrance when the surface mounts. `view` waits until the
    * surface is 10% inside the viewport, once, for blocks below the fold.
    */
@@ -100,6 +107,8 @@ export function MotionSurface({
   dir,
   delayS,
   y,
+  blur = 0,
+  durationMs,
   when = 'mount',
 }: MotionSurfaceProps): ReactElement {
   const spec: MotionSurfaceSpec = MOTION_SURFACES[id]
@@ -116,12 +125,15 @@ export function MotionSurface({
   const selfMoves = animate && spec.archetype !== 'list-stagger'
   const rise = Math.min(Math.max(y ?? travel.reveal, 0), travel.revealMax)
   const delay = Math.min(Math.max(delayS ?? 0, 0), staggerDelay(Number.MAX_SAFE_INTEGER))
+  const softness = Math.max(blur, 0)
+  const entranceMs = durationMs ?? duration.base
 
   useIsoLayoutEffect(() => {
     if (!selfMoves) return
     if (spec.archetype === 'masked-reveal') controls.set({ clipPath: 'inset(0 0 100% 0)' })
+    else if (softness > 0) controls.set({ opacity: 0, y: rise, filter: `blur(${softness}px)` })
     else controls.set({ opacity: 0, y: rise })
-  }, [selfMoves, controls, spec.archetype, rise])
+  }, [selfMoves, controls, spec.archetype, rise, softness])
 
   useIsoLayoutEffect(() => {
     if (!selfMoves || (when === 'view' && !inView)) return
@@ -135,9 +147,10 @@ export function MotionSurface({
     controls.start({
       opacity: 1,
       y: 0,
-      transition: { duration: duration.base / 1000, ease: settleEase, delay },
+      ...(softness > 0 ? { filter: 'blur(0px)' } : {}),
+      transition: { duration: entranceMs / 1000, ease: settleEase, delay },
     })
-  }, [selfMoves, controls, spec.archetype, delay, when, inView])
+  }, [selfMoves, controls, spec.archetype, delay, when, inView, softness, entranceMs])
 
   if (spec.archetype === 'static') {
     const Plain =

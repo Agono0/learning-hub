@@ -18,6 +18,7 @@ import { createAppTranslator } from '@/lib/app-translator'
 import { formatDurationMs } from '@/lib/interval-label'
 import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
 import { useTasksText } from './use-tasks-text'
+import { useTasksText } from './use-tasks-text'
 import { formatCalendarDay } from '@/lib/app-locale'
 
 /** Total tracked ms across a task's per-day map. */
@@ -104,7 +105,14 @@ const PRIORITY_TONE: Record<string, 'danger' | 'warning' | 'neutral'> = {
  * short code and reads as jargon anywhere a learner is looking at their own task.
  */
 export function PriorityBadge({ priority }: { priority: TaskPriority }) {
-  const label = describePriority(priority)
+  const { t } = useTasksText()
+  if (priority === 'none') return null
+  // The shared `describePriority` returns English. A page that is otherwise in Arabic cannot use
+  // it for the badge, so the lane's own line is the label and the shared wording is only the
+  // fallback for a priority the catalog does not name.
+  const key = `taskspanels.priority-badge-${priority}`
+  const line = t(key)
+  const label = line === key ? describePriority(priority) : line
   if (label === '') return null
   return (
     <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>

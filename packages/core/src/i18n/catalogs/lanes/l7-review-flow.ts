@@ -185,6 +185,8 @@ export const en: Record<string, string> = {
   'l7.review.grade.hard': 'Hard',
   'l7.review.grade.good': 'Good',
   'l7.review.grade.easy': 'Easy',
+  'l7.decks.system.selfExplanation': 'Self Explanation',
+  'l7.decks.system.dualCoding': 'Dual Coding',
   'l7.decks.title': 'Decks & Cards',
   'l7.decks.loading': 'Loading decks',
   'l7.decks.newCard': 'New card',

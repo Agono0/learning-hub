@@ -212,7 +212,7 @@ export function SystemDynamicsStudio() {
               className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-cyan-500 bg-cyan-50/40 dark:bg-cyan-950/20 shadow-xs'
-                  : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
+                  : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated'
               }`}
             >
               <div className="flex items-center justify-between text-11 font-medium text-tertiary">
@@ -317,7 +317,7 @@ export function SystemDynamicsStudio() {
                 {activeScenario.stocks.map((stock) => (
                   <div
                     key={stock.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5"
+                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-strong">{stock.name}</span>
@@ -329,7 +329,7 @@ export function SystemDynamicsStudio() {
                             [stock.id]: e.target.value as VariableNature,
                           }))
                         }
-                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong"
+                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong"
                       >
                         <option value="stock">Stock (Accumulation)</option>
                         <option value="flow">Flow (Rate)</option>
@@ -352,7 +352,7 @@ export function SystemDynamicsStudio() {
                 {activeScenario.flows.map((flow) => (
                   <div
                     key={flow.id}
-                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5"
+                    className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-strong">{flow.name}</span>
@@ -364,7 +364,7 @@ export function SystemDynamicsStudio() {
                             [flow.id]: e.target.value as VariableNature,
                           }))
                         }
-                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong"
+                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong"
                       >
                         <option value="flow">Flow (Rate)</option>
                         <option value="stock">Stock (Accumulation)</option>
@@ -409,7 +409,7 @@ export function SystemDynamicsStudio() {
               {activeScenario.canonicalLoops.map((loop) => (
                 <div
                   key={loop.id}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2"
+                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span className="text-xs font-bold text-strong">{loop.name}</span>
@@ -439,7 +439,7 @@ export function SystemDynamicsStudio() {
                             [loop.id]: e.target.value as LoopPolarity,
                           }))
                         }
-                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong font-medium"
+                        className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong font-medium"
                       >
                         <option value="reinforcing">Reinforcing (Positive Feedback R)</option>
                         <option value="balancing">Balancing (Negative Feedback B)</option>
@@ -466,7 +466,7 @@ export function SystemDynamicsStudio() {
                 <select
                   value={selectedArchetype}
                   onChange={(e) => setSelectedArchetype(e.target.value as SystemsArchetype)}
-                  className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2 text-xs text-strong"
+                  className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
                   <option value="limits_to_growth">Limits to Growth (R meets B capacity)</option>
                   <option value="fixes_that_fail">
@@ -501,7 +501,7 @@ export function SystemDynamicsStudio() {
                         | 'asymptotic_stability',
                     )
                   }
-                  className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2 text-xs text-strong"
+                  className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
                   <option value="overshoot_and_collapse">
                     Overshoot and Collapse (Tipping Threshold)
@@ -550,7 +550,7 @@ export function SystemDynamicsStudio() {
             </div>
 
             {/* Interactive Policy Sliders */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)">
               <div>
                 <label className="text-xs font-semibold text-strong flex items-center gap-1 mb-1">
                   <Sliders className="h-3.5 w-3.5 text-cyan-500" />
@@ -697,7 +697,7 @@ export function SystemDynamicsStudio() {
                 {fsrsDeck.cards.map((card) => (
                   <div
                     key={card.id}
-                    className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1"
+                    className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                       <span className="uppercase text-cyan-600 dark:text-cyan-400">

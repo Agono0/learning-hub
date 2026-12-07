@@ -195,7 +195,14 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
  *  - coverage: a tree that measures MIN_ROWS or more routes needs a baseline that records at least
  *    half of them;
  *  - shrink: against the baseline on the base branch, no more than MAX_DROPPED routes that still exist
- *    in the tree may disappear from it in one change. A route deleted from the tree may.
+ *    in the tree may disappear from it in one change. A route deleted from the tree may;
+ *  - unrecorded: no more than MAX_DROPPED routes the tree measures may have no entry at all, whether
+ *    in `routes` or in `accepted`. This one needs no git and no base branch, which is what makes it
+ *    the guard that still works after the wipe has merged (issue #5161): the shrink guard compares
+ *    against `origin/main`, so once a wipe lands on main the base is the wiped file and nothing is
+ *    missing. Coverage alone left the same hole from the other side - it fires below half the routes,
+ *    so a 253-route baseline cut to 127 passed. An unrecorded route is a route with no budget, and
+ *    five of those in one change is the tolerance the shrink guard already uses.
  */
 export const BASELINE_MIN_ROWS = 20
 export const BASELINE_MIN_COVERAGE = 0.5
@@ -283,7 +290,9 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   const failures = []
   const recorded = new Set(Object.keys(baseline.routes ?? {}))
   const measured = new Set(rows.map((row) => row.route))
-  if (rows.length >= BASELINE_MIN_ROWS && recorded.size < rows.length * BASELINE_MIN_COVERAGE) {
+  const coverageFailed =
+    rows.length >= BASELINE_MIN_ROWS && recorded.size < rows.length * BASELINE_MIN_COVERAGE
+  if (coverageFailed) {
     failures.push({
       route: 'scripts/route-bytes-baseline.json',
       kind: 'baseline-empty',
@@ -302,6 +311,21 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
         count: dropped.length,
       })
     }
+  }
+  // A route with no entry in `routes` and none in `accepted` has no budget at all. Reported only
+  // when neither guard above already failed, so one wipe is one failure with one cause.
+  const budgeted = new Set([...recorded, ...Object.keys(baseline.accepted ?? {})])
+  const unrecorded = rows.filter((row) => !budgeted.has(row.route))
+  const shrank = failures.some((failure) => failure.kind === 'baseline-shrank')
+  if (!coverageFailed && !shrank && unrecorded.length > BASELINE_MAX_DROPPED) {
+    failures.push({
+      route: 'scripts/route-bytes-baseline.json',
+      kind: 'baseline-unrecorded',
+      before: budgeted.size,
+      after: rows.length,
+      count: unrecorded.length,
+      routes: unrecorded.slice(0, 5).map((row) => row.route),
+    })
   }
   return failures
 }
@@ -680,8 +704,10 @@ function main(argv) {
               ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
               : failure.kind === 'baseline-empty'
                 ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
-                : failure.kind === 'baseline-shrank'
-                  ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
+                : failure.kind === 'baseline-unrecorded'
+                  ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the tolerance is ${BASELINE_MAX_DROPPED}. A route with no entry has no budget; regenerate with --write-baseline and say why in the PR.`
+                  : failure.kind === 'baseline-shrank'
+                    ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
                   : failure.kind === 'accepted-cap-exceeded'
                     ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
                     : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`

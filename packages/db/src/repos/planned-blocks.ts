@@ -162,6 +162,36 @@ export function setPlannedBlockStatus(
 }
 
 /**
+ * Move one block to another day at the slot the caller chose (spec 08.05 AMB-504 rule 3: the night
+ * guard's "schedule for tomorrow" is a move of the same block, never a second copy).
+ *
+ * Only `date`, `start_minute` and `end_minute` change: the row keeps its id, its minutes, its label
+ * and its course, so the block that comes back is the block that left. The caller owns the slot and
+ * is expected to have looked at the target day; the `(date, start_minute)` index is what refuses a
+ * write onto a block that is already there. State is deliberately not cleared here: a block that
+ * already has time on it is the caller's to refuse, because state never travels across dates.
+ *
+ * Returns the row after the write, or null when the block is gone (nothing is created).
+ */
+export function movePlannedBlock(
+  id: number,
+  to: { date: string; startMinute: number; endMinute: number },
+  opts: { db?: LearningHubDB } = {},
+): PlannedBlockRow | null {
+  return withTransaction((tx) => {
+    const before = tx.select().from(plannedBlocks).where(eq(plannedBlocks.id, id)).get()
+    if (!before) return null
+    const set: Partial<PlannedBlockRow> = {
+      date: to.date,
+      startMinute: to.startMinute,
+      endMinute: to.endMinute,
+    }
+    tx.update(plannedBlocks).set(set).where(eq(plannedBlocks.id, id)).run()
+    return { ...before, ...set }
+  }, opts.db ?? getDb())
+}
+
+/**
  * The focused seconds of every kept session record that was started on a block, and whether any of
  * them ended at or past its planned length. The write back reads this instead of adding to the
  * block, so a record counted twice is still counted once (F15: the key is the session record).

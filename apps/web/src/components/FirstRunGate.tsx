@@ -19,6 +19,7 @@ import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 import '@/ui/lane-catalogs/subsets/src-components--l5-owner-auth'
 
 interface SetupStatus {
@@ -48,6 +49,9 @@ export function FirstRunScreen({
       await apiSend('/api/auth/setup', 'POST', {
         adoptActorId: status.hasExistingData && keep ? status.preAuthActorId : null,
       })
+      // The device now has an owner. The route offers no password or passkey, so the event says
+      // what actually happened rather than naming a method this screen does not have.
+      void trackEvent('signup.completed', '/setup', { method: 'device' })
       onDone()
     } catch (err) {
       setError(

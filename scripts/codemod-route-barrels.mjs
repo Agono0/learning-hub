@@ -31,8 +31,10 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const WRITE = process.argv.includes('--write')
 const AS_JSON = process.argv.includes('--json')

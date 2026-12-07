@@ -14,6 +14,10 @@ math-333/
 
 # Generated files
 package-lock.json
+# Written by scripts/gate-map.mjs, which serializes with JSON.stringify. Prettier collapses short
+# arrays that the generator spreads over lines, so a hand format lasts exactly until the next
+# --write (issue #5058). A generated file is regenerated from its generator, never formatted in place.
+scripts/gate-map.json
 # The render harness's esbuild output (render-preview/build-tax.sh, RUN.md): a
 # bundle is regenerated from its entry, never formatted in place. Same two
 # patterns as eslint.config.mjs, both naming the build's convention.

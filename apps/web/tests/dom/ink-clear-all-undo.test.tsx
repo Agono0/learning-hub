@@ -9,6 +9,7 @@
  * defect was in how the page cleared, not in what the pad could do.
  */
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -68,7 +69,8 @@ describe('clearing the ink page is one undoable step', () => {
 })
 
 describe('the page clears through the pad rather than around it', () => {
-  const source = readFileSync(new URL('../../app/ink/page.tsx', import.meta.url), 'utf8')
+  // happy-dom installs its own URL class, which node:fs does not accept; resolve the path as a string.
+  const source = readFileSync(resolve(process.cwd(), 'app/ink/page.tsx'), 'utf8')
 
   it('asks the mounted pad to clear', () => {
     expect(source).toContain('pad.current?.clear()')

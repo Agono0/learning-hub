@@ -139,6 +139,10 @@ describe('the pause countdown follows the numerals preference', () => {
 
     const latin = createTranslator('ar', { ar: S4_STUDIOS_AR }, { numerals: 'latn' })
     expect(latin.t('s4l.audio-commute.pauseCountdown', { seconds: 2.4 })).toContain('2.4')
+  })
+})
+
+/**
  * The reader toolbar's two settings readouts. They printed the value beside the label with
  * `toFixed` and a bare number, outside the translator, so the only number on the button was Latin
  * in every locale.

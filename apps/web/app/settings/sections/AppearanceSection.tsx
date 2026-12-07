@@ -32,6 +32,7 @@ import {
   type GpuAccelerationOutcome,
 } from '@/platform/gpu-acceleration'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Enum rows in display order. */
 const ROWS = [
@@ -110,7 +111,12 @@ export function AppearanceSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <section id="settings-appearance-lane" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-appearance-lane"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader
         title={t('settings.section.appearanceLane')}
         action={<SectionResetButton section="appearance" />}
@@ -150,6 +156,6 @@ export function AppearanceSection() {
         <span className="label me-2">{t('settings.language.preview')}</span>
         <span>{t('settings.appearance.preview')}</span>
       </p>
-    </section>
+    </GlassPanel>
   )
 }

@@ -16,7 +16,7 @@
 import React, { useMemo } from 'react'
 import { CalendarClock, Trash2, TriangleAlert } from 'lucide-react'
 import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
-import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
+import type { CalendarEvent, PlannerBlock } from '@learning-hub/core/planner/conflicts'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   blockMinutes,

@@ -14,8 +14,10 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
+import { voiceLoopMayWrite } from '@/lib/review-voice-loop'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
 import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
@@ -37,7 +39,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
-import type { IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
@@ -409,6 +411,14 @@ function ReviewPageInner() {
     },
     enabled: started,
   })
+  // The calibration card plots the reader's own confidence against their own outcomes. The route
+  // derives both from revlog and answers an empty history honestly, so a reader with no history
+  // gets no card rather than a sample one.
+  const calibration = useQuery<{ trials: JudgmentOfLearning[]; sampleSize: number }>({
+    queryKey: ['review-calibration'],
+    queryFn: () =>
+      apiGet<{ trials: JudgmentOfLearning[]; sampleSize: number }>('/api/cognitive/metacognition'),
+  })
   // a mixed-practice link starts the session immediately
   useEffect(() => {
     if (courseId !== null && !Number.isNaN(courseId)) setStarted(true)
@@ -661,6 +671,16 @@ function ReviewPageInner() {
     },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
+      // The response belongs to `variables.cardId`, not to whatever card is on screen by the time it
+      // lands (#5677). A hands-free loop speaks for seconds before it posts, so the queue can have
+      // moved: the grade then landed where it was sent, and carrying it over would write the
+      // earlier card's schedule onto this one, store the earlier card for undo and skip a card.
+      if (variables.cardId !== current.id) {
+        console.warn(
+          `[review] dropped a grade response for card ${variables.cardId}: card ${current.id} is on screen`,
+        )
+        return
+      }
       // Haptic texture: a heavy beat for misses (attention), light for passes.
       if (variables.grade === 1) hapticHeavy()
       else hapticLight()
@@ -670,7 +690,16 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = mergeGradedCard(current, data)
+      const merged = mergeGradedCard(current, data)
+      if (merged.refused) {
+        // The response names a different card than the one it would be merged into. Nothing of it
+        // is written here: no merge, no undo entry, no advance.
+        console.warn(
+          `[review] refused a grade response for card ${merged.responseCardId}: card ${merged.expectedCardId} is on screen`,
+        )
+        return
+      }
+      const updatedCard: CardRow = merged.card
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,
@@ -910,10 +939,56 @@ function ReviewPageInner() {
     }
   }, [mode, started])
 
+  // The hands-free loop's identity (#5677). Every decision the loop makes after an await is read
+  // from these refs, never from its own closure: a closure answers with the world as it was when
+  // the loop captured the card, which is exactly how a spoken grade for one card used to land on
+  // another. `voiceLoopWorldRef` holds what the ticket needs; `voiceLoopTokenRef` holds whose loop
+  // is allowed to act.
+  const voiceLoopTokenRef = useRef(0)
+  const voiceLoopWorldRef = useRef<{
+    currentCardId: number | null
+    sessionActive: boolean
+    gradePending: boolean
+  }>({ currentCardId: null, sessionActive: false, gradePending: false })
+  useEffect(() => {
+    voiceLoopWorldRef.current = {
+      currentCardId: current?.id ?? null,
+      sessionActive: started && finishedAt === null,
+      gradePending: gradeMutation.isPending,
+    }
+  }, [current?.id, started, finishedAt, gradeMutation.isPending])
+  // A loop still speaking when the card changes, the mode changes or the session ends has to stop
+  // where it is: bumping the token takes its authority away, and every check below then sees a
+  // token that is no longer live. The deps are primitives on purpose - this cleanup must run on a
+  // real change, not on a re-render.
+  useEffect(() => {
+    return () => {
+      voiceLoopTokenRef.current += 1
+    }
+  }, [current?.id, mode, finishedAt])
+
+  /** Whether the loop holding `token` may still speak about, or grade, the card it captured. */
+  const voiceLoopMayAct = useCallback((token: number, cardId: number) => {
+    const world = voiceLoopWorldRef.current
+    return voiceLoopMayWrite({
+      token,
+      liveToken: voiceLoopTokenRef.current,
+      cardId,
+      currentCardId: world.currentCardId,
+      sessionActive: world.sessionActive,
+      gradePending: world.gradePending,
+    })
+  }, [])
+
   // Hands-free voice review loop for commute mode
   const runVoiceReviewForCurrentCard = useCallback(
     async (card: CardRow) => {
       if (!card) return
+      // Taking the token is what keeps two loops from talking at once: a loop still in flight when
+      // this one starts finds its token replaced at its next check and returns without a word.
+      const token = voiceLoopTokenRef.current + 1
+      voiceLoopTokenRef.current = token
+      const live = () => voiceLoopMayAct(token, card.id)
       setIsListening(false)
       setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
@@ -921,6 +996,7 @@ function ReviewPageInner() {
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
         const promptText = plainMathText(getCardVoicePrompt(card))
         await speakText(promptText)
+        if (!live()) return
 
         playChime('listen')
         setIsListening(true)
@@ -928,6 +1004,9 @@ function ReviewPageInner() {
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
+        // Six seconds of open mic is long enough for the person to grade, advance or end the
+        // session; the loop's card is only still its own if the ticket says so.
+        if (!live()) return
 
         if (!spoken || spoken.trim().length === 0) {
           setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
@@ -947,6 +1026,7 @@ function ReviewPageInner() {
           expected: expectedText,
           spoken,
         })
+        if (!live()) return
 
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
@@ -956,6 +1036,15 @@ function ReviewPageInner() {
               ? keys.t('l7.review.voice.correct')
               : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
           )
+          // The last check, immediately before the write: the card on screen, the session and the
+          // manual grade path have all had seconds to move since this loop captured its card, and a
+          // grade posted now would be written for a card the person has already left.
+          if (!live()) {
+            console.warn(
+              `[review] dropped a spoken grade for card ${card.id}: it is no longer the card on screen`,
+            )
+            return
+          }
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -969,7 +1058,9 @@ function ReviewPageInner() {
     },
     // Every line the loop speaks or shows comes from `keys.t`, so the callback has to rebuild when
     // the language does. Without it the feedback stayed in whatever language the loop started in.
-    [gradeMutation, keys],
+    // `mutate` and the translator are stable, so the callback keeps its identity across the
+    // re-renders this loop causes and the effect below does not restart it on every state change.
+    [gradeMutation.mutate, keys, voiceLoopMayAct],
   )
 
   useEffect(() => {
@@ -1395,7 +1486,7 @@ function ReviewPageInner() {
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
-                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-surface">
+                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-white dark:bg-(--hub-panel)">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
@@ -1627,9 +1718,10 @@ function ReviewPageInner() {
             />
           </MotionSurface>
         )}
-        {stats.total > 0 && (
+        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
           <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
             <MetacognitiveCalibrationCard
+              initialJudgments={calibration.data.trials}
               deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
               className="mt-4"
             />
@@ -2911,7 +3003,9 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           )}
 
           {sketch.referenceText && (
-            <p className="text-sm text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
+            <p className="text-sm text-tertiary dark:text-neutral-200 leading-relaxed">
+              {sketch.referenceText}
+            </p>
           )}
 
           {sketch.rubric && sketch.rubric.length > 0 && (

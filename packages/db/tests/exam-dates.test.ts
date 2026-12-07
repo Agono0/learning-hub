@@ -8,6 +8,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AcademicCalendarDraft, ExamDateDraft } from '@learning-hub/core/exam-dates'
+import { en as tipsEn } from '../../core/src/i18n/catalogs/lanes/onboarding-tips-S6-G'
+
+const laterLabel = tipsEn['tips.skip.later']
+
+const WORKSPACE = 'local'
+const dateOptions = { workspaceId: WORKSPACE }
 
 const dateDraft = (over: Partial<ExamDateDraft> = {}): ExamDateDraft => ({
   title: 'Arabic paper 1',
@@ -62,7 +68,7 @@ describe('migration 200', () => {
       "INSERT INTO exam_dates (title, date, created_at) VALUES ('Old row', '2026-12-01', '2026-11-01T00:00:00.000Z')",
     )
     const { examDatesRepo } = await import('../src/repos')
-    const row = examDatesRepo.listExamDates({ db }).find((d) => d.title === 'Old row')
+    const row = examDatesRepo.listExamDates({ db, ...dateOptions }).find((d) => d.title === 'Old row')
     expect(row).toMatchObject({ time: null, zoneId: null, profileId: null, weight: 1, notes: '' })
   })
 })
@@ -85,41 +91,43 @@ describe('exam date repo (ARE-080)', () => {
   it('creates, updates, lists ascending and deletes', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    const later = examDatesRepo.createExamDate(dateDraft({ title: 'Later', date: '2027-01-10' }), {
+    const later = examDatesRepo.createExamDate(dateDraft({ title: laterLabel, date: '2027-01-10' }), {
       db,
+      ...dateOptions,
     })
     const sooner = examDatesRepo.createExamDate(
       dateDraft({ title: 'Sooner', date: '2026-12-05', time: '09:00', zoneId: 'Africa/Cairo' }),
-      { db },
+      { db, ...dateOptions },
     )
-    expect(examDatesRepo.listExamDates({ db }).map((d) => d.title)).toEqual(['Sooner', 'Later'])
+    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Sooner', laterLabel])
     const updated = examDatesRepo.updateExamDate(sooner.id, dateDraft({ title: 'Sooner v2' }), {
       db,
+      ...dateOptions,
     })
     expect(updated?.title).toBe('Sooner v2')
-    expect(examDatesRepo.getExamDate(later.id, { db })?.date).toBe('2027-01-10')
-    expect(examDatesRepo.deleteExamDate(later.id, { db })).toBe(true)
-    expect(examDatesRepo.getExamDate(later.id, { db })).toBeNull()
+    expect(examDatesRepo.getExamDate(later.id, { db, ...dateOptions })?.date).toBe('2027-01-10')
+    expect(examDatesRepo.deleteExamDate(later.id, { db, ...dateOptions })).toBe(true)
+    expect(examDatesRepo.getExamDate(later.id, { db, ...dateOptions })).toBeNull()
   })
 
   it('rejects an invalid draft', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    expect(() => examDatesRepo.createExamDate(dateDraft({ date: '2026-13-40' }), { db })).toThrow()
+    expect(() => examDatesRepo.createExamDate(dateDraft({ date: '2026-13-40' }), { db, ...dateOptions })).toThrow()
   })
 
   it('archives dates whose day passed, keeping the row (ARE-082 rule 4)', async () => {
     const db = await setup()
     const { examDatesRepo } = await import('../src/repos')
-    const past = examDatesRepo.createExamDate(dateDraft({ date: '2026-11-01' }), { db })
-    examDatesRepo.createExamDate(dateDraft({ title: 'Future', date: '2027-05-01' }), { db })
-    const moved = examDatesRepo.archivePassedExamDates('2026-12-01', { db })
+    const past = examDatesRepo.createExamDate(dateDraft({ date: '2026-11-01' }), { db, ...dateOptions })
+    examDatesRepo.createExamDate(dateDraft({ title: 'Future', date: '2027-05-01' }), { db, ...dateOptions })
+    const moved = examDatesRepo.archivePassedExamDates('2026-12-01', { db, ...dateOptions })
     expect(moved).toEqual([past.id])
     // Active list hides it; includeArchived keeps the row.
-    expect(examDatesRepo.listExamDates({ db }).map((d) => d.title)).toEqual(['Future'])
-    expect(examDatesRepo.listExamDates({ db, includeArchived: true })).toHaveLength(2)
+    expect(examDatesRepo.listExamDates({ db, ...dateOptions }).map((d) => d.title)).toEqual(['Future'])
+    expect(examDatesRepo.listExamDates({ db, includeArchived: true, ...dateOptions })).toHaveLength(2)
     // Idempotent: nothing moves twice.
-    expect(examDatesRepo.archivePassedExamDates('2026-12-01', { db })).toEqual([])
+    expect(examDatesRepo.archivePassedExamDates('2026-12-01', { db, ...dateOptions })).toEqual([])
   })
 })
 
@@ -196,5 +204,35 @@ describe('academic calendar repo (ARE-081)', () => {
     expect(examDatesRepo.deleteAcademicCalendar(created.calendar.id, { db })).toBe(true)
     expect(examDatesRepo.getAcademicCalendar(created.calendar.id, { db })).toBeNull()
     expect(examDatesRepo.listAcademicCalendarVersions(created.calendar.id, { db })).toEqual([])
+  })
+})
+
+/**
+ * ARE-080 rule 3: the shared-date read. It has no caller yet (the function carries the note), so
+ * this pins what it does today, not what a route should do with it: every row that carries a
+ * workspace, from every workspace, and nothing unshared. A future caller that needs it scoped has
+ * to change these tests on purpose.
+ */
+describe('listSharedExamDates (ARE-080 rule 3)', () => {
+  it('returns shared dates from every workspace and leaves unshared ones out', async () => {
+    const db = await setup()
+    const { examDatesRepo } = await import('../src/repos')
+    examDatesRepo.createExamDate(dateDraft({ title: 'Our school', workspaceId: 'ws-own' }), { db })
+    examDatesRepo.createExamDate(
+      dateDraft({ title: 'Another school', date: '2026-12-22', workspaceId: 'ws-other' }),
+      { db },
+    )
+    examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), { db })
+    expect(examDatesRepo.listSharedExamDates({ db }).map((d) => d.title)).toEqual([
+      'Our school',
+      'Another school',
+    ])
+  })
+
+  it('takes no workspace argument, so nothing can scope it to a caller', async () => {
+    const { examDatesRepo } = await import('../src/repos')
+    // A required first parameter would make this 1. Today the only parameter is the optional opts,
+    // which names a db and a clock and nothing about who is asking.
+    expect(examDatesRepo.listSharedExamDates.length).toBe(0)
   })
 })

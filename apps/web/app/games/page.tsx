@@ -941,7 +941,7 @@ function DuelsArenaSection() {
     const pts = isCorrect ? 130 : 0
     const newPlayerScore = playerScore + pts
 
-    // Simulated opponent answer (70% accuracy)
+    // Simulated opponent answer (75% accuracy)
     const botCorrect = Math.random() < 0.75
     const botPts = botCorrect ? Math.floor(100 + Math.random() * 40) : 0
     const newBotScore = botScore + botPts
@@ -974,9 +974,9 @@ function DuelsArenaSection() {
           <div>
             <h2 className="text-base font-semibold">1v1 Rapid-Recall Arena</h2>
             <p className="text-xs text-faint">
-              Engage in fast 5-round recall duels. Correct answers earn points, with instant speed
-              bonuses for rapid responses.
+              {t('duels.practice.intro', { rounds: 5, points: 130 })}
             </p>
+            <p className="text-xs text-faint">{t('duels.local.only')}</p>
           </div>
           {!inMatch && (
             <Button onClick={startNewDuel}>
@@ -1053,8 +1053,8 @@ function DuelsArenaSection() {
               Recent duels could not be loaded.
             </Callout>
           ) : recentDuels.length === 0 ? (
-            <EmptyState title="No duels yet">
-              Start a 1v1 duel above to test your recall speed.
+            <EmptyState title={t('duels.history.emptyTitle')}>
+              {t('duels.history.emptyBody')}
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">

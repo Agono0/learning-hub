@@ -20,11 +20,8 @@ export { ScrollFade, type ScrollFadeProps } from './ScrollFade'
 export { Scroller } from './Scroller'
 export { Sheet, type SheetProps } from './Sheet'
 export { EmptyState, Badge, Bidi, Callout, LoadingStatus, LtrBlock, Skeleton } from './Feedback'
-export { LoadFailure } from './LoadFailure'
 export { StatCard, type StatCardProps } from './StatCard'
 export { LeitnerProgression, type LeitnerBoxData, type LeitnerProgressionProps } from './LeitnerBox'
-export { CognitiveLoadMeter, type CognitiveLoadMeterProps } from './CognitiveLoadMeter'
-export { MetacognitionRadar, type MetacognitionRadarProps } from './MetacognitionRadar'
 export {
   MetacognitiveCalibrationCard,
   type MetacognitiveCalibrationCardProps,
@@ -35,7 +32,6 @@ export {
   type LiveCalibrationState,
 } from './MetacognitiveCalibrationLivePanel'
 export { FeynmanExplanationCard, type FeynmanExplanationCardProps } from './FeynmanExplanationCard'
-export { PrototypeExemplarHud, type PrototypeExemplarHudProps } from './PrototypeExemplarHud'
 
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from './Toast'
 export { ProgressBar, ProgressRing } from './Progress'

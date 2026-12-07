@@ -103,6 +103,15 @@ export const CAPABILITIES = [
   { id: 'members.role', area: 'members', label: "Change a member's role" },
   { id: 'members.remove', area: 'members', label: 'Remove a member' },
   { id: 'settings.workspace', area: 'settings', label: 'Change workspace settings' },
+  // API-key webhook access uses independent read, write, secrets, and deliver grants.
+  { id: 'webhooks.read', area: 'settings', label: 'Read webhook endpoints, events and deliveries' },
+  { id: 'webhooks.write', area: 'settings', label: 'Create and update webhook endpoints' },
+  { id: 'webhooks.secrets', area: 'settings', label: 'Rotate webhook secrets' },
+  {
+    id: 'webhooks.deliver',
+    area: 'settings',
+    label: 'Replay webhook deliveries and test inbound webhooks',
+  },
   { id: 'settings.roles', area: 'settings', label: 'Create and edit custom roles' },
   { id: 'settings.domains', area: 'settings', label: 'Manage join domains' },
   { id: 'audit.read', area: 'settings', label: 'Read and export the audit log' },
@@ -170,13 +179,15 @@ export const CAPABILITIES = [
   // `content` beside the reading siblings for the same reason they do: syncing a deck is content
   // work, not a new kind of power.
   { id: 'anki.sync', area: 'content' },
+  // Journal privacy changes who may read the owner's journal, so no API-key scope grants it.
+  // Journal privacy changes who may read the owner's journal; this is the deliberate fail-closed key boundary.
+  { id: 'journal.privacy', area: 'content' },
   // Five more names a route asked for through a local constant rather than a literal, so they were
   // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
   // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
   // the name is one the catalog knows, which is what typing the option requires.
   { id: 'cognitive.metacognition', area: 'content' },
   { id: 'devices.pair', area: 'settings' },
-  { id: 'journal.privacy', area: 'content' },
   { id: 'platform.intake', area: 'settings' },
   { id: 'tutor.practice', area: 'content' },
   // None of those six carries a label, and that is the point: no person is asked to grant
@@ -197,12 +208,14 @@ export const CAPABILITIES = [
   // so a key is refused whatever it was minted for.
   { id: 'vault.read', area: 'content', label: 'Read the secret vault' },
   { id: 'vault.write', area: 'content', label: 'Add to and change the secret vault' },
-  { id: 'session.manage', area: 'content', label: 'List and revoke sign-in sessions' },
+  { id: 'session.manage', area: 'content', label: 'Read, record and change focus-session records' },
   // Quarantine is a staff decision about someone else's content, so it rides with admin and the
   // owner only; no scope grants it and a key is refused.
   { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
+  // AI calls can send private text to a configured provider and spend the owner's credit. A key
+  // needs an explicit `ai:invoke` scope; neither content reads nor writes imply it.
+  { id: 'ai:invoke', area: 'content', label: 'Run AI features and use your AI credit' },
 ] as const satisfies readonly CapabilityDef[]
-
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
@@ -231,6 +244,7 @@ export const ROUTE_CAPABILITIES = {
   vaultWrite: 'vault.write',
   sessionManage: 'session.manage',
   securityStaff: 'security.staff',
+  aiInvoke: 'ai:invoke',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -304,7 +318,9 @@ const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c
  * A moderation decision can hide or remove someone else's work, so it must never arrive with a
  * role: a new workspace member, or a role edit, would otherwise hand it out silently. These
  * capabilities therefore default to nobody, and the only way to hold one is a row in its allowlist
- * (for moderation, `marketplace_moderators`). Removing the row takes it back.
+ * (for moderation, `marketplace_moderators`). These are not in any built-in role. `ai:invoke` and
+ * webhook capabilities are ordinary role capabilities, but an API key still needs its explicit
+ * matching scope because key scopes are intersected with the holder's seat.
  */
 export const ALLOWLIST_ONLY_CAPABILITIES = [
   'marketplace.moderate',
@@ -380,14 +396,13 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   //     the only thing standing between a viewer and the vault on any handler that asks for it by
   //     name. `vault.read` stays: reading a vault the workspace shares is the same reach as reading
   //     its content.
-  //   - `session.manage` is labelled "List and revoke sign-in sessions", and every handler it
-  //     gates is a focus-session record instead (handlers/sessions/route.ts:31, :113, :156,
-  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32). Those
-  //     handlers read and delete every record in the workspace with no actor or owner predicate
-  //     (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the capability can only
-  //     be held safely by a role allowed to touch everyone's records. It sits with admin and the
-  //     owner until those routes can say whose record they are; the follow-up is the label and the
-  //     missing column, not a wider grant.
+  //   - `session.manage` gates focus-session records (handlers/sessions/route.ts:31, :113, :156,
+  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32), and its
+  //     label says so. Those handlers read and delete every record in the workspace with no actor
+  //     or owner predicate (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the
+  //     capability can only be held safely by a role allowed to touch everyone's records. It sits
+  //     with admin and the owner until those routes can say whose record they are; the follow-up is
+  //     the missing column, not a wider grant.
   viewer: caps('content.read', 'reading.read', 'vault.read'),
 }
 

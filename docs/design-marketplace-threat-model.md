@@ -1,6 +1,6 @@
 # Design marketplace threat model
 
-Spec row: `MKT-040` in `docs/product-spec/07-design-marketplace/01-design-systems.md`.
+Spec row: `MKT-040` in `docs/spec-inventory.md`.
 
 ## Status of this document
 

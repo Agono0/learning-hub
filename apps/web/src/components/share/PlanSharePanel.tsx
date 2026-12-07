@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 
 type Mode = 'countdown' | 'plan'
 type Visibility = 'link' | 'invite'
@@ -104,6 +105,8 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         allowCopy: false,
       }),
     onSuccess: (share) => {
+      // A plan share is a link, which is the only channel this panel makes.
+      void trackEvent('share.created', '/share/plan', { channel: 'link' })
       setCreated(share)
       setCopied(false)
       refresh()

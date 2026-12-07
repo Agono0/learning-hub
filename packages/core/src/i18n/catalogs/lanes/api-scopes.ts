@@ -27,4 +27,9 @@ export const en: Record<string, string> = {
   'api.scope.usage.read': 'Read plan usage and limits',
   'api.scope.exam.read': 'Read exam profiles, sittings and results',
   'api.scope.exam.write': 'Start, answer and submit exam sittings',
+  'api.scope.ai.invoke': 'Run AI features and use your AI credit',
+  'api.scope.webhooks.read': 'Read webhook endpoints, events and deliveries',
+  'api.scope.webhooks.write': 'Create and update webhook endpoints',
+  'api.scope.webhooks.secrets': 'Rotate webhook secrets',
+  'api.scope.webhooks.deliver': 'Replay webhook deliveries and test inbound webhooks',
 }

@@ -12,7 +12,9 @@
  *  - any translator name (`t`, `t.t`, `tr.t`, `en().t`, `say`, ...), not a fixed list.
  * Kept free of the catalogs so a plain node test can import it.
  */
-import ts from 'typescript'
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 
 /** Callee names whose result is a string, however the argument looks. */
 const STRING_CALLEES = new Set([

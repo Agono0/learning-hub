@@ -115,7 +115,11 @@ export function PageTreeBulkBar({
     })
   }
 
-  async function confirmThen(action: BulkAction, ids: readonly string[], parentId?: string | null) {
+  async function confirmThen(
+    action: 'move' | 'archive' | 'trash',
+    ids: readonly string[],
+    parentId?: string | null,
+  ) {
     const ok = await ask({
       title: t('s6d.bulk.confirmTitle', { action: t(`s6d.bulk.${action}`), count: ids.length }),
       confirmLabel: t(`s6d.bulk.${action}`),

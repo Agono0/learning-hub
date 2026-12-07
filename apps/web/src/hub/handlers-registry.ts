@@ -269,6 +269,7 @@ import * as captureOrganizeDigestRoute from '../server/handlers/capture/organize
 import * as captureSourcesRoute from '../server/handlers/capture/sources/route'
 import * as captureSourceIdRoute from '../server/handlers/capture/sources/[id]/route'
 import * as captureSourceAttachRoute from '../server/handlers/capture/sources/[id]/attach/route'
+import * as captureSourceRestoreRoute from '../server/handlers/capture/sources/[id]/restore/route'
 import * as captureSourcesBibliographyRoute from '../server/handlers/capture/sources/bibliography/route'
 import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
 import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
@@ -330,6 +331,7 @@ import * as vaultCanvasesImport from '../server/handlers/vault/canvases/import/r
 import * as supportBundleRoute from '../server/handlers/support/bundle/route'
 import * as supportCrashReportRoute from '../server/handlers/support/crash-report/route'
 import * as supportLogExportRoute from '../server/handlers/support/log-export/route'
+import * as telemetryCrashRoute from '../server/handlers/telemetry/crash/route'
 import * as vaultCanvasesId from '../server/handlers/vault/canvases/[id]/route'
 import * as vaultCanvasesIdExport from '../server/handlers/vault/canvases/[id]/export/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
@@ -647,6 +649,7 @@ import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/
 import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
 import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
+import * as selfExplanationCards from '../server/handlers/self-explanation/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
 import * as ingestMultimodal from '../server/handlers/ingest/multimodal/route'
@@ -1020,6 +1023,7 @@ add('capture/organize/digest', captureOrganizeDigestRoute)
 add('capture/sources', captureSourcesRoute)
 add('capture/sources/[id]', captureSourceIdRoute)
 add('capture/sources/[id]/attach', captureSourceAttachRoute)
+add('capture/sources/[id]/restore', captureSourceRestoreRoute)
 add('capture/sources/bibliography', captureSourcesBibliographyRoute)
 add('capture/auto-tags', captureAutoTagsRoute)
 add('capture/remove-tag', captureRemoveTagRoute)
@@ -1380,6 +1384,7 @@ add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
 add('deletion-requests/record', deletionRequestsRecord)
 add('deletion-requests/run', deletionRequestsRun)
 add('dual-coding/cards', dualCodingCards)
+add('self-explanation/cards', selfExplanationCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
 add('ingest/multimodal', ingestMultimodal)
@@ -2292,6 +2297,7 @@ add('raids', raidsRoute)
 add('support/bundle', supportBundleRoute)
 add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
+add('v1/telemetry/crash', telemetryCrashRoute)
 
 // Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
 import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'

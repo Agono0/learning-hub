@@ -23,6 +23,7 @@ function ToggleRow({ id, t, disabled }: { id: string; t: T; disabled?: boolean }
 }
 import { ToggleFrame } from './rows'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function KeyboardSection() {
   const locale = useStoredSetting<string>('language.locale')
@@ -30,10 +31,15 @@ export function KeyboardSection() {
   const shortcuts = useStoredSetting<boolean>('shortcuts.enabled')
 
   return (
-    <section id="settings-keyboard" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-keyboard"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.pageSection.shortcuts')} />
       <ToggleRow id="shortcuts.enabled" t={t} />
       <ToggleRow id="shortcuts.keep-chords" t={t} disabled={shortcuts} />
-    </section>
+    </GlassPanel>
   )
 }

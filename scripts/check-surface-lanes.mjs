@@ -60,11 +60,13 @@ import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { LANE_LOADERS } from '../packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs'
 import { execFileSync } from 'node:child_process'
-import ts from 'typescript'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
 const wantsMap = args.some(

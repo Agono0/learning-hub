@@ -2,11 +2,25 @@
  * Motion-numbers gate (MO-3) - run via `npm run check:motion-numbers`.
  *
  * Motion timing comes from the tokens in apps/web/app/globals.css (`--duration-press|fast|base|
- * slow|story`), never from a number typed at the call site. Two rules:
+ * slow|story`), never from a number typed at the call site. Four rules:
  *
  *   1. `duration-<digits>` and `duration-[<n>ms|s]` utilities fail. Use `duration-(--duration-base)`.
  *   2. An `infinite` animation fails unless it is one of the named loops in ALLOWED_LOOPS: breathe,
  *      glow-pulse, shimmer, and the three glass-field drift loops the ambient layer runs.
+ *   3. `duration-literal`: a time typed anywhere a transition or animation is declared - a CSS
+ *      shorthand, a JS timing object (`duration: 0.3` for framer, GSAP or an inline style), or the
+ *      same thing spelled inside an inline-style string. Rule 1 only sees Tailwind classes, so a
+ *      `transition={{ duration: 300 }}` or `.x { animation: pop-in 0.5s }` walked straight past it.
+ *   4. `easing-literal`: a curve typed at the call site - `cubic-bezier(...)` in any file, or
+ *      `ease: [...]` / `ease: 'power2.out'` in a timing object. Use `ease.settle` and `cssEase()`.
+ *
+ * Rules 3 and 4 skip the lines that DEFINE a token (`--ease-*:` / `--duration-*:`) and skip the
+ * named loops in ALLOWED_LOOPS, because in both cases the number is the source, not a copy of it.
+ *
+ * They landed with no exemption rows at all: the four literals they found when they were written
+ * (`.celebrate`'s `0.5s`, a `150ms` fallback inside `var(--duration-fast, …)`, and the GSAP
+ * reveal's `duration: 0.5` / `ease: 'power2.out'`) were fixed in the same change. So the target is
+ * enforced, not aimed at: there is nothing left for a new literal to hide behind.
  *
  * Vendored library files (`apps/web/src/components/reactbits/**`) are not scanned: they are byte
  * identical to upstream and are never edited, so a source rule on them can only be satisfied by
@@ -47,7 +61,66 @@ const ALLOWED_LOOPS = new Set([
  * Files that are never scanned: vendored library source, copied byte for byte. A style rule cannot
  * be applied to them without editing them, and editing them is what the vendoring rule forbids.
  */
-const VENDORED = [/^apps\/web\/src\/components\/reactbits\//]
+function vendoredMatchers() {
+  // The prefix covers the copies that predate the manifest; the manifest is the list that grows.
+  const out = [/^apps\/web\/src\/components\/reactbits\//]
+  try {
+    const manifest = JSON.parse(readFileSync(join(root, 'docs', 'motion', 'vendored', 'index.json'), 'utf8'))
+    for (const c of manifest.components ?? []) {
+      if (c.path) out.push(new RegExp(`^${c.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
+    }
+  } catch {
+    // No manifest: the prefix above still covers the copies that were there before it existed.
+  }
+  return out
+}
+
+const VENDORED = vendoredMatchers()
+
+/**
+ * Paths whose numbers are not call-site numbers. Each one is here for a reason, and the reason is
+ * the test: if a path stops being true to its reason, the row goes, not the rule.
+ */
+export const NOT_CALL_SITES = [
+  // The theme preset catalog. These strings ARE token values - `'--ease-clay': 'cubic-bezier(...)'`
+  // - and a theme's easing belongs in the theme the same way the default belongs in globals.css.
+  ['packages/core/src/design-systems/', 'theme preset catalog: token values, not call sites'],
+  // The designer's motion presets, offered to page authors as a choice. The app does not run them;
+  // a document that picks one carries it as content.
+  ['packages/core/src/designer/motion.ts', 'designer presets offered as content'],
+  // A printer: it formats a cubic-bezier out of an imported token value. The number comes from the
+  // imported document, so there is no call site here to tokenise.
+  ['packages/core/src/template-doc/tokens-import.ts', 'formats an imported token value'],
+  // The render harness's fixtures: approximations of pages, used to take screenshots, never shipped.
+  ['apps/web/render-preview/', 'render harness fixtures, never shipped'],
+]
+
+/** The token source itself: the numbers here are the tokens every other file must use. */
+const TOKEN_SOURCES = [/^apps\/web\/src\/motion\/tokens\.ts$/]
+
+/** A token definition line (`--ease-settle: …`, `--duration-base: …`) is the source, not a copy. */
+const TOKEN_DEFINITION = /(?<![\w-])--(?:ease|duration)-[\w-]+\s*:[^;}]*/g
+
+const withoutTokenDefinitions = (text) => text.replace(TOKEN_DEFINITION, '')
+
+/**
+ * Lines the literal rules leave alone:
+ *  - a named loop in ALLOWED_LOOPS keeps its own duration and curve (the ambient layer's business);
+ *  - any other line carrying `infinite` is already reported by the `infinite` rule, and one line
+ *    should be reported once, under the rule that actually names the problem.
+ */
+const withoutAllowedLoops = (text) =>
+  text
+    .split('\n')
+    .filter((line) => {
+      if (/\binfinite\b/.test(line)) return false
+      const loop = /animation\s*:\s*([a-z][\w-]*)/.exec(line)
+      return !(loop && ALLOWED_LOOPS.has(loop[1]))
+    })
+    .join('\n')
+
+/** Everything both literal rules share: the token sources and the named loops are not call sites. */
+const callSitesOnly = (text) => withoutAllowedLoops(withoutTokenDefinitions(text))
 
 export const RULES = {
   'duration-number': (text) =>
@@ -64,6 +137,44 @@ export const RULES = {
       if (!ALLOWED_LOOPS.has(m[1].split('_')[0])) hits.push(m[0])
     }
     return hits
+  },
+  /**
+   * A literal time anywhere a transition or animation is declared. The three shapes below are the
+   * three ways this app has ever spelled one: a CSS shorthand, a JS timing object, and an inline
+   * style string. A named loop keeps its own duration (ALLOWED_LOOPS above).
+   */
+  'duration-literal': (text) => {
+    const t = callSitesOnly(text)
+    const hits = []
+    // CSS shorthand. Quotes are excluded so an inline-style string is counted once, below.
+    for (const m of t.matchAll(/(?:transition|animation)\s*:[^;{}'"]*?(\d*\.?\d+m?s)\b/g)) {
+      hits.push(m[0].trim().slice(0, 90))
+    }
+    // A JS timing value: framer's `transition={{ duration: 0.3 }}`, a GSAP tween, an inline style.
+    // Only motion-scale values: the slowest token is 400ms, so a second or more is a session
+    // length, a video, or a timeout - not a number this system owns.
+    for (const m of t.matchAll(
+      /(?<![\w-])(?:duration|transitionDuration|animationDuration)\s*:\s*(\d+(?:\.\d+)?)(?![\w-])/g,
+    )) {
+      if (Number(m[1]) < 1000) hits.push(m[0])
+    }
+    // The same thing inside an inline-style string: `transition: 'transform 200ms …'`.
+    for (const m of t.matchAll(/(?:transition|animation)\s*:\s*['"`][^'"`]*?\d*\.?\d+m?s\b/g)) {
+      hits.push(m[0].trim().slice(0, 90))
+    }
+    return hits
+  },
+  /**
+   * A curve typed at the call site. `cubic-bezier(` covers CSS, inline styles and JS strings;
+   * `ease: [...]` and `ease: 'power2.out'` cover the timing objects framer and GSAP read.
+   */
+  'easing-literal': (text) => {
+    const t = callSitesOnly(text)
+    return [
+      ...t.matchAll(/cubic-bezier\(/g),
+      ...t.matchAll(/(?<![\w-])ease\s*:\s*\[/g),
+      ...t.matchAll(/(?<![\w-])ease\s*:\s*['"][a-zA-Z][\w.]*['"]/g),
+    ]
   },
 }
 
@@ -153,6 +264,8 @@ export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')])
       else if (EXTS.test(e.name) && include(p)) {
         const rel = relative(root, p).split('\\').join('/')
         if (VENDORED.some((re) => re.test(rel))) continue
+        if (TOKEN_SOURCES.some((re) => re.test(rel))) continue
+        if (NOT_CALL_SITES.some(([prefix]) => rel.startsWith(prefix))) continue
         const counts = countText(readFileSync(p, 'utf8'))
         for (const [rule, n] of Object.entries(counts)) out[`${rel}|${rule}`] = n
       }
@@ -163,6 +276,14 @@ export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')])
 }
 
 /** Problems: new hits above an exemption (or none), and stale rows. */
+/** What to do about a hit, per rule: the message is the fix, not a complaint. */
+const HINT = {
+  'duration-number': 'Use a --duration-* token (or breathe/glow-pulse/shimmer for loops).',
+  infinite: 'Name the loop in ALLOWED_LOOPS with a reason, or drop it.',
+  'duration-literal': 'Use a --duration-* token: var(--duration-base) in CSS, duration.base / 1000 in JS.',
+  'easing-literal': 'Use a token curve: var(--ease-settle) in CSS, ease.settle or cssEase() in JS.',
+}
+
 export function problems(found, exemptions = EXEMPTIONS) {
   const allowed = {}
   for (const [file, rule, count] of exemptions) allowed[`${file}|${rule}`] = count
@@ -197,7 +318,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const [file, rule] = b.key.split('|')
       console.error(
         b.kind === 'over'
-          ? `motion-numbers: ${file}: ${b.found} ${rule} hit(s), ${b.allowed} allowed. Use a --duration-* token (or breathe/glow-pulse/shimmer for loops).`
+          ? `motion-numbers: ${file}: ${b.found} ${rule} hit(s), ${b.allowed} allowed. ${HINT[rule] ?? ''}`
           : `motion-numbers: stale exemption ${file} (${rule}): row allows ${b.allowed}, file has ${b.found}. Lower or delete the row.`,
       )
     }

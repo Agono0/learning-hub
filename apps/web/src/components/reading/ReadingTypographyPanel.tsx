@@ -12,7 +12,9 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { ReadingTextSample } from './ReadingTextSample'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -53,7 +55,7 @@ export function ReadingTypographyPanel() {
   const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-xl border border-border bg-panel p-3">
+    <div className="rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3">
       <button
         type="button"
         aria-expanded={open}

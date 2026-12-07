@@ -344,6 +344,12 @@ function str(val: unknown): string {
   return String(val)
 }
 
+/** Whether `incoming` is a later stamp than `local`: numeric when both are epoch numbers, else ISO text order. */
+function isNewerStamp(incoming: string, local: string): boolean {
+  if (/^\d+$/.test(incoming) && /^\d+$/.test(local)) return Number(incoming) > Number(local)
+  return incoming > local
+}
+
 function rowTimestamp(row: Record<string, unknown>): string {
   return (
     str(row['updated_at']) ||
@@ -1528,7 +1534,34 @@ export async function mergeBackup(
             bump('inserted')
           }
         } else {
-          // Composite PK or text PK table
+          // Composite PK or text PK table. A row already present under the same key is updated when
+          // the incoming copy is newer (#5665); INSERT OR IGNORE alone kept the older local row for
+          // every edit and reported nothing.
+          const keyCols = pkCols.map((c) => c.name)
+          if (keyCols.length > 0 && !APPEND_ONLY_TABLES.has(table)) {
+            const keyValues = keyCols.map((c) => normalizeBackupValue(remapped[c] as never))
+            const existing = database
+              .prepare(
+                `SELECT * FROM "${table}" WHERE ${keyCols.map((c) => `"${c}" = ?`).join(' AND ')}`,
+              )
+              .get(...keyValues) as Record<string, unknown> | undefined
+            if (existing) {
+              const incTs = rowTimestamp(remapped)
+              const locTs = rowTimestamp(existing)
+              if (incTs) noteConflict(table, columns, remapped, existing, isNewerStamp(incTs, locTs))
+              const setCols = columns.filter((c) => !keyCols.includes(c))
+              if (incTs && isNewerStamp(incTs, locTs) && setCols.length > 0) {
+                database
+                  .prepare(
+                    `UPDATE "${table}" SET ${setCols.map((c) => `"${c}" = ?`).join(', ')}
+                     WHERE ${keyCols.map((c) => `"${c}" = ?`).join(' AND ')}`,
+                  )
+                  .run(...setCols.map((c) => normalizeBackupValue(remapped[c] as never)), ...keyValues)
+                bump('updated')
+              }
+              continue
+            }
+          }
           const insertOrIgnore = database.prepare(
             `INSERT OR IGNORE INTO "${table}" (${columns.map((c) => `"${c}"`).join(', ')})
              VALUES (${columns.map(() => '?').join(', ')})`,

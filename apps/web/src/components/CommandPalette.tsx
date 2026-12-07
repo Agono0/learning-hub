@@ -31,7 +31,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
+import { frecencyBonus, topCommands } from '@learning-hub/core/commands/frecency'
+import type { UsageMap } from '@learning-hub/core/commands/frecency'
+import { effectiveKeymap } from '@learning-hub/core/commands/keymap'
 import { useVisibleNav } from './nav/use-visible-nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
@@ -188,11 +190,11 @@ export function CommandPalette() {
   useEffect(() => {
     if (!open || cut.query.length === 0 || cut.query.startsWith('>')) return
     if (isFetching) return
-    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits.length ?? 0)}`
+    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits?.length ?? 0)}`
     if (announcedRef.current === settledKey) return
     if (!isError && !data) return
     announcedRef.current = settledKey
-    announce(searchOutcomeText(isError ? null : (data?.hits.length ?? 0)))
+    announce(searchOutcomeText(isError ? null : (data?.hits?.length ?? 0)))
   }, [announce, open, cut.query, isFetching, isError, data])
 
   const go = (href: string) => {
@@ -317,7 +319,7 @@ export function CommandPalette() {
             </Command.Group>
           )}
 
-          {!parsed.commandsOnly && (data?.hits.length ?? 0) > 0 && (
+          {!parsed.commandsOnly && (data?.hits?.length ?? 0) > 0 && (
             <Command.Group
               heading={
                 <span className="px-2 text-10 uppercase tracking-widest text-faint">

@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'
 import { emitWebhookManageEvent } from '../../manage-events'
 
@@ -15,8 +15,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const { id } = await ctx.params
   const { workspaceId, reason } = await readJson(req, schema)
   requireEndpointWorkspace(principal, workspaceId)

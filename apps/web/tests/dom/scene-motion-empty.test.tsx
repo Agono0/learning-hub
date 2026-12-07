@@ -2,9 +2,9 @@
  * AMB-1 and AMB-5 of #2065.
  *
  * AMB-1: the browser adapter in `src/motion/capability.ts` answers "is motion reduced" and "which
- * tier" through the core rules (`reducedMotionActive`, the degradation order), so a
- * `prefers-reduced-motion: reduce` context yields the `off` tier, and the in-app e-ink theme can
- * only make that stricter, never looser.
+ * tier" from the OS media query and the in-app e-ink theme (`prefersStillness()`, then `tierFor()`),
+ * so a `prefers-reduced-motion: reduce` context yields the `off` tier, and the e-ink theme can only
+ * make that stricter, never looser.
  *
  * AMB-5: `/scene` with no scenes shows a real empty state in the reader's language: a heading, the
  * reason, and one action that opens the switcher.
