@@ -14,6 +14,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { TRASH_TTL_DAYS, TrashEntry } from '@learning-hub/core/tasks'
 import { daysLeft as retentionDaysLeft } from '@learning-hub/core/history-rules/trash'
 import { apiSend } from '@/lib/transport'
+import { formatCalendarDay } from '@/lib/app-locale'
 import {
   expiredTrashIds,
   listTrashEntries,
@@ -45,7 +46,7 @@ const VIA_KEYS: Record<TrashEntry['deletedVia'], string> = {
 }
 
 export function TrashView({ today, onRestored }: TrashViewProps) {
-  const { t } = useTasksText()
+  const { t, locale, numerals } = useTasksText()
   const [entries, setEntries] = useState<TrashEntry[]>([])
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -132,20 +133,26 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
               Date.parse(e.deletedAt),
               Date.parse(`${today}T00:00:00.000Z`),
             )
+            // The badge and the restore button used to share the row with the title, which left it
+            // about 190px at 360: two clamped lines still ended in an ellipsis on an ordinary long
+            // title. The title takes the full width and the controls sit under it.
             return (
-              <li key={e.taskId} className="flex items-center justify-between gap-2 py-1.5">
+              <li key={e.taskId} className="flex flex-col gap-1 py-1.5">
                 <div className="min-w-0">
-                  <p dir="auto" className="truncate text-neutral-700 dark:text-neutral-200">
+                  {/* Two lines, not one: at 360 a single clamped line left about twelve characters of a
+                      real title ("Email th..."), and the restore button beside it is the whole width
+                      budget. The full title stays one press away in the detail sheet. */}
+                  <p dir="auto" className="line-clamp-2 text-neutral-700 dark:text-neutral-200">
                     {e.title}
                   </p>
                   <p className="text-xs text-tertiary">
                     {t('taskspanels.trash-row', {
-                      date: e.deletedAt.slice(0, 10),
+                      date: formatCalendarDay(e.deletedAt, locale, numerals),
                       via: t(VIA_KEYS[e.deletedVia]),
                     })}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <Badge tone={expiryTone(daysLeft)}>
                     {t('taskspanels.trash-left', { count: daysLeft })}
                   </Badge>
