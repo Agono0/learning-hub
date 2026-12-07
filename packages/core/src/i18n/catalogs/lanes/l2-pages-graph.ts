@@ -167,6 +167,7 @@ export const en: Record<string, string> = {
   'graph.display.force.distance': 'Distance',
   'graph.display.reset-forces': 'Reset forces',
   'graph.share.title': 'Share',
+  'graph.share.copy-failed': 'Could not copy the link. Allow clipboard access and try again.',
   'graph.share.to-workspace': 'Share with workspace',
   'graph.share.unshare': 'Unshare',
   'graph.share.copy-link': 'Copy link',

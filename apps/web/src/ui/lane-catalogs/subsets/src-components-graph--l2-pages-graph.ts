@@ -111,6 +111,7 @@ registerLaneCatalogs({
     "graph.share.link-copied": "Link copied",
     "graph.share.owner-line": "Shared by {owner} · updated {updated}",
     "graph.share.readonly-note": "Others get a read-only copy; your edits publish on Save.",
+    "graph.share.copy-failed": "Could not copy the link. Allow clipboard access and try again.",
     "graph.share.title": "Share",
     "graph.share.to-workspace": "Share with workspace",
     "graph.share.unshare": "Unshare",
