@@ -139,7 +139,13 @@ describe('planNextSession', () => {
         after: 90,
         verdict: 'steady',
       },
-      advice: { maxReviews: null, minutes: null, breakMinutes: 5, why: 'No sign of a drop.' },
+      advice: {
+        maxReviews: null,
+        minutes: null,
+        breakMinutes: 5,
+        why: 'No sign of a drop.',
+        whyKey: 'sched.fatigue.why.steady',
+      },
     })
     expect(planNextSession(queue(10), steady).kneeAt).toBeNull()
   })

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 /** True when every field the spec coerces accepts the value this table gives it. */
-function acceptsProps(spec: { coerce: Record<string, (v: unknown) => { ok: boolean }> }, props: Record<string, unknown>): boolean {
+function acceptsProps(
+  spec: {
+    coerce: Record<string, (v: unknown) => { ok: boolean }>
+    defaultProps?: Record<string, unknown>
+  },
+  props: Record<string, unknown>,
+): boolean {
   const merged = { ...spec.defaultProps, ...props } as Record<string, unknown>
   return Object.entries(spec.coerce).every(([key, coerce]) => coerce(merged[key]).ok)
 }

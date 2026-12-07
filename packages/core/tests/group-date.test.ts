@@ -9,9 +9,10 @@ import {
   queryDatabase,
   loadViewConfig,
   weekStartDay,
+  type DatabaseState,
   type DateGroupContext,
   type DateGroupMode,
-  type DatabaseState,
+  type DateValue,
 } from '../src/databases/index'
 
 // Golden tests for DBS-142 (date buckets). Every expectation is a boundary the entry states:
@@ -37,7 +38,7 @@ function at(value: string) {
   return { start: value, hasTime: true }
 }
 
-function key(value: { start: string; hasTime: boolean }, mode: DateGroupMode, c = ctx()): string {
+function key(value: DateValue, mode: DateGroupMode, c = ctx()): string {
   return dateGroupKey(value, mode, c)
 }
 

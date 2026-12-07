@@ -17,6 +17,7 @@ describe('buildSharePayload', () => {
     const fromHandoff = shareToItem(
       buildSharePayload(new URLSearchParams('handoff=x'), {
         id: 'x',
+        owner: 'owner-token',
         title: null,
         text: null,
         url: null,

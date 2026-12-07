@@ -49,7 +49,8 @@ describe('the size band copy states the constants it describes', () => {
   })
 
   it('leaves no placeholder raw in either language', () => {
-    for (const [key, p] of Object.entries(params)) {
+    for (const key of Object.keys(params) as (keyof typeof params)[]) {
+      const p = params[key]
       for (const locale of ['en', 'ar'] as const) {
         const value = (locale === 'en' ? en : ar)[`vaultitems.history.band.${key}`]
         expect(formatMessage(value, p, locale)).not.toMatch(/[{}]/)
