@@ -32,7 +32,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const q = readQuery(req, querySchema)
   // The log itself is what this route hands back, so it asks the PRINCIPAL for `audit.read`. The
   // repo's own check reads the member row's role, and a key minted by the owner carries the owner's

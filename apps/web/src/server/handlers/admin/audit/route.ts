@@ -49,7 +49,10 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // The capability is named at the identity call, not only checked below: a bare
+  // `requirePrincipal(req)` refuses a key with `key_route_ungated` before this body runs, so the
+  // refusal never said which capability was missing and the check below could never be reached.
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const q = readQuery(req, querySchema)
   // A key is pinned to the one workspace it was made for. Its owner's seat in another workspace
   // must not open that workspace's log through this key.

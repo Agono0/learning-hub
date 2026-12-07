@@ -22,7 +22,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'danger.delete-workspace' })
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
   // The read above names the capability this write needs, for the same workspace. It is asked for
@@ -40,7 +40,7 @@ export const POST = withRoute(async (req: Request) => {
  */
 export const GET = withRoute(async (req: Request) => {
   // Refuse an anonymous caller for its identity before its parameters are judged.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'danger.delete-workspace' })
   const { workspaceId } = readQuery(req, querySchema)
   // danger.delete-workspace, not just a session: this read names the workspace and its pending delete.
   requirePrincipal(req, { capability: 'danger.delete-workspace', workspaceId })

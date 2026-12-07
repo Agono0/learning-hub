@@ -15,7 +15,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const body = await readJson(req, bodySchema)
   requireSeat(principal, body.workspaceId)
   // Running the tamper check is an audit act, and the answer - how many rows, where the chain first

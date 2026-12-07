@@ -32,7 +32,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const b = await readJson(req, postSchema)
   assertMemberClaim(principal, b.workspaceId, b.actorId)
   // The audit log leaving the install is the `audit.read` act the console asks for everywhere else
@@ -77,7 +77,7 @@ export const POST = withRoute(async (req: Request) => {
 const getSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const { workspaceId } = readQuery(req, getSchema)
   // Who took the log out, when and over which range is audit data, not a listing a key may read
   // (#4793): `audit.read` is the capability the rest of the console asks for, and no scope grants it.
