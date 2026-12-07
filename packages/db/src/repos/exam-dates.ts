@@ -302,7 +302,22 @@ export function listAcademicCalendarVersions(
     .reverse()
 }
 
-/** Reference kept for handlers that distinguish shared dates (ARE-080 rule 3). */
+/**
+ * The dates a workspace has shared with its members (ARE-080 rule 3).
+ *
+ * It returns every row that carries a `workspace_id` and it takes no caller: there is no workspace
+ * argument, so there is nothing to compare a caller's own workspace against. Called as it stands, it
+ * answers with every workspace's shared dates at once, which is why the test beside it pins that
+ * shape rather than a route's use of it.
+ *
+ * Before it is wired it needs one of two things: a `workspaceId` argument filtered with
+ * `eq(examDates.workspaceId, workspaceId)`, or a caller that already holds the rows to the caller's
+ * own workspace and passes that scope in. Wired as it is, the first member-facing route to call it
+ * hands one workspace another workspace's dates.
+ *
+ * NO CALL SITE YET. Nothing on main calls it. It ships as a tested reference for the member-facing
+ * read ARE-080 rule 3 describes, rather than as a query wired to a route that has not been built.
+ */
 export function listSharedExamDates(opts: ExamDateOptions = {}): ExamDate[] {
   const db = opts.db ?? getDb()
   return db

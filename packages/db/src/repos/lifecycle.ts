@@ -378,7 +378,18 @@ export function trackExists(trackId: number, db: LearningHubDB = getDb()): boole
   return db.select().from(tracks).where(eq(tracks.id, trackId)).all().length > 0
 }
 
-/** Every course that holds a slug, live or retired, so a collision can name the holder. */
+/**
+ * Every course that holds a slug, live or retired, so a collision can name the holder.
+ *
+ * Collision detection is install-wide by nature - two courses in different tracks can still collide
+ * on one slug - so it filters on nothing and returns the title of every course holding a slug,
+ * including courses another account owns (`courses.owner_actor_id`). A route that named a holder
+ * back to a caller would therefore name another owner's course title; that caller needs the rows
+ * scoped to the courses it may see before it answers with one.
+ *
+ * NO CALL SITE YET. Only the tests call it; slug collision on import is the caller it is written
+ * for, and that path is not on main.
+ */
 export function slugHolders(db: LearningHubDB = getDb()): SlugHolder[] {
   return db
     .select()

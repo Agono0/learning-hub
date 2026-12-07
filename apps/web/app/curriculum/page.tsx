@@ -714,7 +714,11 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <WeaknessRadarPanel radar={skillData.radar} t={t} />
+              <WeaknessRadarPanel
+                radar={skillData.radar}
+                t={t}
+                formatPercent={fmt.percent}
+              />
             )}
 
           {/* Skill tree */}

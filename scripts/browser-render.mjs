@@ -149,9 +149,17 @@ async function serve(entry, options = {}) {
       return `<link rel="stylesheet" href="/${name}">`
     })
     .join('')
+  // `process` is not defined in a browser, and Next's client modules read `process.env.__NEXT_*`
+  // and call `process.emit` at module scope. Without this shim the bundle throws
+  // `ReferenceError: process is not defined` during evaluation, before React mounts, so every spec
+  // fails with an empty #root whatever it tests. Measured: the control spec failed the same way as
+  // the real one until this existed.
+  const shim =
+    '<script>window.process={env:{},emit(){},on(){},off(){},removeListener(){},browser:true,version:""}</script>'
   const html =
     `<!doctype html><html class="dark" data-theme="${shellPalette}" style="color-scheme:dark">` +
     '<head><meta charset="utf-8"><title>browser-render</title>' +
+    shim +
     links +
     '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'

@@ -223,26 +223,30 @@ function render(
         : formatNumber(value, locale, undefined, numerals)
       : String(value)
   }
+  /**
+   * A text piece as it lands in the message. Inside a plural case `#` is the counted number; a
+   * piece the fold only partly consumed keeps the same substitution on what is left of it.
+   */
+  const textOut = (text: string, next?: Piece): string =>
+    counted === undefined
+      ? text
+      : text.replace(/#/g, (hash, offset: number) => {
+          // `#` is the counted number inside a plural case, but `#{tag}` is a literal hash in
+          // front of a placeholder - the catalogs write tag labels that way. The parser hands
+          // the `#` and the `{tag}` over as two pieces, so the hash to leave alone is either
+          // followed by `{` in this piece or is its last character with an argument next
+          // (#2987).
+          const after = text[offset + 1]
+          const literal = after === '{' || (after === undefined && next?.kind === 'arg')
+          return literal
+            ? hash
+            : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
+        })
   let out = ''
   for (let index = 0; index < pieces.length; index += 1) {
     const piece = pieces[index]!
     if (piece.kind === 'text') {
-      out +=
-        counted === undefined
-          ? piece.text
-          : piece.text.replace(/#/g, (hash, offset: number) => {
-              // `#` is the counted number inside a plural case, but `#{tag}` is a literal hash in
-              // front of a placeholder - the catalogs write tag labels that way. The parser hands
-              // the `#` and the `{tag}` over as two pieces, so the hash to leave alone is either
-              // followed by `{` in this piece or is its last character with an argument next
-              // (#2987).
-              const next = piece.text[offset + 1]
-              const literal =
-                next === '{' || (next === undefined && pieces[index + 1]?.kind === 'arg')
-              return literal
-                ? hash
-                : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
-            })
+      out += textOut(piece.text, pieces[index + 1])
     } else if (piece.kind === 'arg') {
       // A ratio is one run. Isolating each slot on its own put two neutral objects either side of
       // a slash, and in a right-to-left sentence the bidi algorithm drew them in the opposite
@@ -272,10 +276,9 @@ function render(
       // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
       // the far side of the digits. Only at the message level: inside a plural case the text piece
       // belongs to the counted-number substitution, which owns its own `#`.
-      const unit =
-        counted === undefined ? unitRun(pieces, index, params, write ?? String) : undefined
+      const unit = unitRun(pieces, index, params, write ?? String)
       if (unit) {
-        out += iso(unit.body) + unit.tail
+        out += iso(unit.body) + textOut(unit.tail, pieces[index + 2])
         index += 1
         continue
       }
@@ -294,7 +297,7 @@ function render(
         )
       }
       const decimals = piece.decimals
-      out += iso(
+      const formatted =
         decimals === undefined
           ? write
             ? write(value)
@@ -308,8 +311,21 @@ function render(
                 maximumFractionDigits: decimals,
               },
               numerals,
-            ),
-      )
+            )
+      // A percent sign written after the slot belongs to the number it follows, the same rule the
+      // plain slot takes: `{pct, number, 0}%` is one figure. This branch wrote the number and left
+      // the sign to the next text piece, so the sign fell outside the isolate (#5057).
+      const afterNumber = pieces[index + 1]
+      const afterNumberText =
+        afterNumber !== undefined && afterNumber.kind === 'text' ? afterNumber.text : ''
+      const numberSign = UNIT_AFTER.exec(afterNumberText)
+      if (numberSign) {
+        const signText = numberSign[1] ?? ''
+        out += iso(`${formatted}${signText}`) + textOut(afterNumberText.slice(signText.length), pieces[index + 2])
+        index += 1
+      } else {
+        out += iso(formatted)
+      }
     } else if (piece.block === 'select') {
       const chosen = piece.cases.get(String(params[piece.name])) ?? piece.cases.get('other')
       out +=

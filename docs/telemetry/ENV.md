@@ -1,12 +1,17 @@
 # Telemetry environment variables
 
 Everything here is optional. An app with none of these set is a working app that sends nothing:
-each half is inert on its own, and `TELEMETRY_OFF` turns both off at once. Nothing in this file
-requires a deploy to change — every value is a Config Var.
+each half is inert on its own, and `TELEMETRY_OFF` turns off everything that reads it.
 
-The two services themselves are self-hosted (GlitchTip, Umami), so "where it runs" is a URL you
-give the app, not a vendor it talks to. Section 11 of `PLAN.md` has the hosting options and what
-each costs.
+There are two kinds of variable here, and they behave differently at deploy:
+
+- **Runtime.** Read from `process.env` when the server needs them. `heroku config:set` and a restart
+  is enough.
+- **Build-time.** `NEXT_PUBLIC_*` is inlined into the browser bundle by Next when the app is built.
+  Set it before the deploy that builds, and changing it needs another deploy, not a restart.
+
+The two services themselves are self-hosted (GlitchTip, Umami), so "where it runs" is a URL the app
+talks to, not a vendor. Section 11 of `PLAN.md` has the hosting options and what each costs.
 
 ## Order to set them in
 
@@ -14,7 +19,8 @@ each costs.
 2. In GlitchTip: create the org, two projects (`learning-hub-web`, `learning-hub-server`), copy
    each project's DSN.
 3. In Umami: create the website, copy its website id (a UUID).
-4. `heroku config:set` the variables below, in any order, then deploy the app.
+4. `heroku config:set` everything below, including the two `NEXT_PUBLIC_*` values, **then** deploy.
+   The deploy is what bakes the browser values in.
 5. Check: one error in each GlitchTip project, one pageview in Umami's realtime view, one custom
    event.
 
@@ -22,37 +28,49 @@ each costs.
 
 ### GlitchTip (errors)
 
-| Variable | Used by | What it is for | If it is missing |
-| --- | --- | --- | --- |
-| `GLITCHTIP_DSN` | Next server, headless REST server, worker | the DSN of the **server** project: `https://<key>@<host>/<project id>` | server errors are a console line and nothing else |
-| `NEXT_PUBLIC_GLITCHTIP_DSN` | browser bundle | the DSN of the **web** project. Public by design: a DSN is a write key, and it cannot read anything | the browser posts to the existing proxy endpoint instead, and the proxy forwards |
-| `GLITCHTIP_ENVIRONMENT` | both | `production`, `staging`, or anything you want to filter by | `production` |
-| `GLITCHTIP_RELEASE` | both | the version an issue is filed against. Set it to `$HEROKU_RELEASE_VERSION` so a release is a Heroku release | the app version from `package.json` |
-| `GLITCHTIP_TRACES_SAMPLE_RATE` | Next server | fraction of API requests that become a transaction, `0`–`1`. Start at `0.01` | `0` (no transactions; errors still send) |
+| Variable | Kind | Used by | What it is for | If it is missing |
+| --- | --- | --- | --- | --- |
+| `GLITCHTIP_DSN` | runtime | Next server, headless REST server, worker | the DSN of the project that server-side errors go to: `https://<key>@<host>/<project id>` | server errors are a console line and nothing else, and the crash route drops browser reports quietly |
+| `GLITCHTIP_ENVIRONMENT` | runtime | same | `production`, `staging`, or anything you want to filter by | `production` |
+| `GLITCHTIP_RELEASE` | runtime | same | the version an issue is filed against. Set the literal value (`heroku config:set GLITCHTIP_RELEASE=v42`); Heroku does not expand `$HEROKU_RELEASE_VERSION` in a config var, and the app would send that string as written | the app version from `package.json` |
+| `GLITCHTIP_TRACES_SAMPLE_RATE` | runtime | Next server | fraction of API requests that become a transaction, `0`–`1`. Start at `0.01` | `0` (no transactions; errors still send) |
+| `TELEMETRY_OFF` | runtime | Next server, headless REST server | `1` stops the server-side reporter and closes the crash route, whatever else is set | unset |
 
-A DSN is not a secret in the way a token is: it can only write events to one project. Treat it as
+There is **no** `NEXT_PUBLIC_GLITCHTIP_DSN`, and there should not be one: a DSN in the browser
+bundle is a write key handed to every visitor. Browser crash reports go to this app's own
+`POST /api/v1/telemetry/crash`, and that route forwards them server-side with `GLITCHTIP_DSN`. Same
+origin, no CORS, no public variable, nothing else needs to be reachable.
+
+`TELEMETRY_OFF` is read by the Next server and the headless REST server. It is **not** read by the
+Cloudflare Worker, which has its own configuration: to stop the worker forwarding, remove its
+`GLITCHTIP_DSN`.
+
+A DSN is not a secret the way a token is: it can only write events to one project. Treat it as
 public and never paste a GlitchTip **auth token** here — that one can read.
 
 ### Umami (analytics)
 
-| Variable | Used by | What it is for | If it is missing |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_UMAMI_HOST` | browser | origin of the Umami instance, `https://stats.example.com` (no trailing slash needed) | no analytics at all |
-| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | browser | the website's id, a UUID | no analytics at all |
-| `UMAMI_HOST` | Next server | same origin, for events that only exist on the server | no server-side events; the browser half still works |
-| `UMAMI_WEBSITE_ID` | Next server | same website id | same |
+| Variable | Kind | Used by | What it is for | If it is missing |
+| --- | --- | --- | --- | --- |
+| `NEXT_PUBLIC_UMAMI_HOST` | build-time | browser | origin of the Umami instance, `https://stats.example.com` (no trailing slash needed) | no analytics at all |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | build-time | browser | the website's id, a UUID | no analytics at all |
 
-Both halves are needed for a half to work: a host without an id, or an id without a host, is one
-problem line at boot and an inert service, not a request to nowhere.
+Both are needed together: a host without an id, or an id without a host, is an inert service, not a
+request to nowhere.
 
-### Both
+Umami is browser-only in this build. Nothing sends a server-side event, so there is no server-side
+host or website id to set; a `UMAMI_HOST` or `UMAMI_WEBSITE_ID` in the environment is parsed by
+`packages/core/src/telemetry/config.ts` and then never used.
 
-| Variable | What it does | If it is missing |
-| --- | --- | --- |
-| `TELEMETRY_OFF` | `1` turns every telemetry request off, whatever else is set | unset; both halves follow their own variables |
+`privacy.analytics.mode` is a per-device setting, not an environment variable: `off` means no
+request leaves the device at all, and the browser's Do Not Track or Global Privacy Control signal
+has the same effect.
 
-`TELEMETRY_OFF=1` is the kill switch. It needs no redeploy of GlitchTip or Umami, and it is the
-first thing to set if a collector misbehaves.
+### The worker
+
+The Cloudflare Worker reads its own `GLITCHTIP_DSN`, `GLITCHTIP_ENVIRONMENT` and `GLITCHTIP_RELEASE`
+from its bindings (`wrangler secret put` or `[vars]`), not from Heroku. It is only in the path when
+something routes to it; with the crash route above, a Heroku-only deployment never needs it.
 
 ## What is never sent, whatever is configured
 
@@ -62,15 +80,8 @@ first thing to set if a collector misbehaves.
 - no query strings (they are stripped from every path, in both tools)
 - no user id at all unless the public id is already exposed to the client
 
-## What the app logs at boot
+## What the app logs
 
-One line, and it never contains a value:
-
-```
-telemetry: errors on (production), analytics on
-telemetry: off (TELEMETRY_OFF)
-telemetry: errors off, analytics off; ignored: UMAMI_HOST is not an http(s) URL
-```
-
-If that line says `ignored`, the variable was set but unusable, and the text says which one and
-why — never what it was set to.
+Nothing at boot. `describeTelemetry` in `packages/core/src/telemetry/config.ts` builds one line
+saying what is on and which variable was rejected, and it never contains a value, but no app code
+calls it yet: it is exercised by tests only. Today a misconfigured variable is silent.

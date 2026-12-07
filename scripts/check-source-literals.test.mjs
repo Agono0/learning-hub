@@ -510,3 +510,49 @@ test('an empty diff says nothing was compared instead of claiming a clean tree',
   assert.match(out, /0 files compared/)
   assert.doesNotMatch(out, /no new hardcoded strings/)
 })
+
+/**
+ * The allowlist is the one way a line gets through, so it has to be visible and it has to be honest:
+ * a suppression prints with its reason, a suppression without one is not a suppression at all, and
+ * an entry that no longer matches anything fails rather than sitting there quietly. Without the
+ * third case this file would be a baseline that grows and never shrinks, which is the thing the gate
+ * header refuses.
+ */
+function allowFile(root, entries) {
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  writeFileSync(join(root, 'scripts/source-literals-allow.json'), JSON.stringify(entries, null, 2))
+}
+
+test('an allowlisted line is suppressed with its reason and the gate passes', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const planted = run(root)
+  const finding = /^(\S+\.tsx):\d+: hardcoded string "(.*)" - key it/m.exec(planted.out)
+  assert.ok(finding, `the planted case printed nothing to allow:\n${planted.out}`)
+  allowFile(root, [{ file: finding[1], text: finding[2], reason: 'planted by the test that proves the allowlist works' }])
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, `an allowed line still failed the gate:\n${out}`)
+  assert.match(out, /suppressed "/)
+  assert.match(out, /planted by the test that proves the allowlist works/)
+})
+
+test('an allowlist entry with no reason fails the run', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const planted = run(root)
+  const finding = /^(\S+\.tsx):\d+: hardcoded string "(.*)" - key it/m.exec(planted.out)
+  assert.ok(finding, `the planted case printed nothing to allow:\n${planted.out}`)
+  allowFile(root, [{ file: finding[1], text: finding[2], reason: '   ' }])
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `a suppression with no reason passed the gate:\n${out}`)
+  assert.match(out, /carries no reason/)
+})
+
+test('an allowlist entry that matches nothing fails the run', () => {
+  const root = scratch(CLEAN)
+  allowFile(root, [{ file: 'apps/web/src/components/Gone.tsx', text: 'a line that is no longer there', reason: 'stale on purpose' }])
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `a stale allowlist entry passed the gate:\n${out}`)
+  assert.match(out, /matched nothing/)
+})

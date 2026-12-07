@@ -8,6 +8,7 @@
  * `conditions.ts`; validation in `validate.ts`.
  */
 import type { PropertyType } from '../databases/types'
+import { assertSafePattern } from '../databases/formula/functions'
 import {
   FORM_LIMITS,
   FormError,
@@ -140,6 +141,15 @@ export function assertFieldRules(propertyType: string, rules: FieldRules): void 
   if (rules.maxChars !== undefined && (!Number.isInteger(rules.maxChars) || rules.maxChars < 1))
     throw new FormError('bad_rule', 'maxChars is a positive character count')
   if (rules.pattern !== undefined) {
+    // FN-010, applied where the pattern is stored rather than where an answer is judged. The
+    // 500-character cap lives inside the guard, so the two paths cannot drift apart: a pattern that
+    // could never be compiled safely cannot be saved in the first place, and the public submit path
+    // never has to refuse an answer because of a rule the builder accepted.
+    try {
+      assertSafePattern(rules.pattern)
+    } catch {
+      throw new FormError('bad_rule', 'The pattern is too long or would need backtracking to check')
+    }
     try {
       new RegExp(rules.pattern)
     } catch {
