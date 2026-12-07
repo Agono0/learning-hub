@@ -81,6 +81,26 @@ The heap flag is inert on the native compiler: `--max-old-space-size` is only re
 JavaScript compiler (`node node_modules/typescript/lib/tsc.js -p <project> --noEmit`). Treat it as
 a way to move where a run aborts, not as a way to get a verdict.
 
+### The closure scope, when the change is a handful of files
+
+`scripts/typecheck-closure.mjs` builds a program rooted at the files you changed rather than at a
+directory, which is what makes a typecheck affordable inside a lane on this box. On a 1993 MB / 1 CPU
+box a program rooted at three changed files completes in about 70 s at about 1.5 GB, while the same
+project as one program is killed at 39 s with 1.8 GB free. Cap the heap, or V8 takes the whole box
+and the kernel kills it:
+
+```bash
+NODE_OPTIONS=--max-old-space-size=1536 node scripts/typecheck-closure.mjs --group <changed files>
+```
+
+A run that cannot resolve the workspace says so and exits 2 instead of printing a page of `TS2307`
+for `@learning-hub/*` specifiers, so a genuine type error and a tree that was never installed do not
+look alike (#5928).
+
+Whole-package `tsc` is not a lane command on a box this size, at any heap setting. The measurements
+are in [BUILD-MEMORY-CEILING.md](./BUILD-MEMORY-CEILING.md); when a run is killed, report
+`did-not-fit`, never `clean`.
+
 ## 3. The gate runner
 
 Three things go wrong when the checks are run as a list of commands by hand, and this script is
