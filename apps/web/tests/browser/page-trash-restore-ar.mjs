@@ -22,6 +22,9 @@ const NOT_COVERED = 'Decks, cards and notes are not restored'
 export default {
   entry: 'apps/web/tests/browser/entries/page-trash-restore.tsx',
   viewport: { width: 1100, height: 900 },
+  // The app's own stylesheet: without it the row's flex classes do nothing and the frame proves
+  // nothing about layout. Built by `node apps/web/render-preview/build-css.mjs`.
+  css: ['apps/web/render-preview/panel.css'],
   alias: aliases,
   external: ['node:*', 'fs', 'path', 'url', 'better-sqlite3'],
   steps: [

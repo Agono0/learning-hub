@@ -112,3 +112,26 @@ Two routes work, and both are in use:
 - point the harness at the system browser: `BROWSER_RENDER_CHROME=/usr/bin/google-chrome node scripts/browser-render.mjs <spec>`.
 
 Do not read the launch error as a broken spec: it is a missing binary.
+
+## Shoot with the app's stylesheet, or the frame proves nothing about layout
+
+A spec with no `css` entry renders unstyled DOM: every Tailwind class and token in the component does
+nothing, so rows collapse into one inline run, text slides under buttons, and a correct row looks
+broken. That mistake cost a round on #3811: the row was fine, the frames were naked.
+
+Build the stylesheet once per worktree, then name it in the spec:
+
+```sh
+node apps/web/render-preview/build-css.mjs      # writes apps/web/render-preview/panel.css (git-ignored)
+```
+
+```js
+export default {
+  entry: 'apps/web/tests/browser/entries/page-trash-restore.tsx',
+  css: ['apps/web/render-preview/panel.css'],
+  // ...
+}
+```
+
+Then a frame shows what a person sees. Without it, say in the PR body that the frame proves content,
+direction and text runs only, not layout.
