@@ -35,8 +35,18 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { ar: arabicCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/ar.ts',
+  'scripts/check-plural-forms.mjs',
+  import.meta.url,
+)
+const { en: englishCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'scripts/check-plural-forms.mjs',
+  import.meta.url,
+)
 import {
   collectFindings,
   fixedEntries,
