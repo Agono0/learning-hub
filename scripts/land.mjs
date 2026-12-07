@@ -104,6 +104,7 @@ import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { regenerateGeneratedFiles } from './lib/regenerate-generated.mjs'
 
 const API = 'https://api.github.com'
 const REPO = process.env.LAND_REPO || 'Agono0/learning-hub'
@@ -524,6 +525,13 @@ export async function land({
       throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
     }
   }
+
+  // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
+  // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
+  // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
+  // would delete a line the branch itself added, in which case the landing stops rather than commit
+  // the generator's answer over a person's work.
+  ;({ tree } = regenerateGeneratedFiles({ repo, tree, mainSha, headSha, log }))
 
   // Before the commit is written: a squash of a branch whose content is already on main has no diff.
   assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
