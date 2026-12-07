@@ -1,15 +1,20 @@
 /**
  * Ephemeral server wrapper for the Playwright smoke suite (`npm run test:ui`).
  *
- * Never touches the developer database: it checkpoints `data/learning-hub.db`,
- * copies it to an isolated `data/test-dbs/ui-smoke-<ts>.db` clone (same
- * isolation strategy as tests/e2e/helpers/test-db.ts; the name carries port and pid so parallel
- * shards on one machine never collide), seeds a tiny UI fixture
- * deck directly into the clone, then boots `next dev` on port 3100 with
- * `LEARNING_HUB_DB` pointed at the clone. The clone is deleted on exit.
+ * Reads nothing from the developer database. It creates a fresh file at
+ * `data/test-dbs/ui-smoke-<port>-<pid>-<ts>.db` (the name carries port and pid so parallel shards
+ * on one machine never collide), builds the schema into it with `packages/db/src/push.ts` and the
+ * curated rows with `packages/db/src/seed.ts` - both pointed at the clone through `LEARNING_HUB_DB`,
+ * so `resolveDbPath()` never falls back to the developer's file - writes a tiny UI fixture deck into
+ * the clone, then boots `next dev` on port 3100 with `LEARNING_HUB_DB` pointed at the clone. The
+ * clone is deleted on exit.
+ *
+ * A clean runner therefore needs no `db:push`, no `db:seed` and no existing database: the harness
+ * used to copy `data/learning-hub.db` as a schema source and refuse to start without it, which is
+ * why the release workflow seeds the repo database before the render step (issue #7020).
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,28 +34,41 @@ if (process.env.LH_PROD === '1' && !existsSync(path.join(webDir, '.next', 'BUILD
   process.exit(1)
 }
 
-const baseDb = path.join(rootDir, 'data', 'learning-hub.db')
-if (!existsSync(baseDb)) {
-  console.error(
-    '[ui-smoke] No developer database at data/learning-hub.db — run `npm run db:push && npm run db:seed` first.',
-  )
-  process.exit(1)
-}
-
 const testDir = path.join(rootDir, 'data', 'test-dbs')
 mkdirSync(testDir, { recursive: true })
 
-// Checkpoint the WAL so the plain file copy is a complete snapshot.
-try {
-  const src = new Database(baseDb)
-  src.pragma('wal_checkpoint(TRUNCATE)')
-  src.close()
-} catch {
-  // A dev server may hold the DB — the copy proceeds anyway.
-}
-
 const clone = path.join(testDir, `ui-smoke-${PORT}-${process.pid}-${Date.now()}.db`)
-copyFileSync(baseDb, clone)
+
+// The repo root's require context, the same resolution the pairing step below uses: npm may hoist
+// tsx to the root, and spawning node on the CLI avoids a shell and the Windows .cmd shims.
+const tsxBin = createRequire(path.join(rootDir, 'package.json')).resolve('tsx/cli')
+
+// The clone starts empty, so the two things the copy used to inherit have to be built into it:
+// `push.ts` applies ensureSchemaTables, ensureSchemaIndexes, runMigrations and ensureViews through
+// `getRawDb()`, and `seed.ts` is idempotent by its own header. `LEARNING_HUB_DB` is what
+// `resolveDbPath()` reads first, so neither step can touch the developer's database.
+for (const [label, script] of [
+  ['schema', path.join(rootDir, 'packages/db/src/push.ts')],
+  ['seed', path.join(rootDir, 'packages/db/src/seed.ts')],
+]) {
+  const step = spawnSync(process.execPath, [tsxBin, script], {
+    cwd: rootDir,
+    env: {
+      ...process.env,
+      LEARNING_HUB_DB: clone,
+      // `seed.ts` refuses a production environment or a production-looking path (seed-guard.ts).
+      // The target here is a throwaway file, so the step is told what it is even when the caller's
+      // shell exported NODE_ENV=production for a production build.
+      ...(label === 'seed' ? { NODE_ENV: 'test' } : {}),
+    },
+    stdio: 'inherit',
+  })
+  if (step.status !== 0) {
+    console.error(`[ui-smoke] could not prepare the smoke database: the ${label} step failed`)
+    rmSync(clone, { force: true })
+    process.exit(1)
+  }
+}
 
 // ── UI fixture: one deck with five due basic cards ──────────────────────────
 // Created directly in the throwaway clone (grading still goes through the
@@ -102,7 +120,6 @@ copyFileSync(baseDb, clone)
 // ── Owner session: pair the browser through the real pairing code, no bypass ──
 const ownerState = path.join(testDir, `ui-owner-${PORT}.json`)
 {
-  const tsxBin = createRequire(path.join(rootDir, 'package.json')).resolve('tsx/cli')
   const r = spawnSync(process.execPath, [tsxBin, path.join(here, 'pair-owner.ts'), ownerState], {
     cwd: webDir,
     env: { ...process.env, LEARNING_HUB_DB: clone },
