@@ -124,7 +124,7 @@
       "quantity": "files holding a physical-direction CSS property where a logical one belongs",
       "unit": "files",
       "shape": "map",
-      "count": 15,
+      "count": 14,
       "measuredBy": "scripts/check-logical-direction.mjs",
       "command": "node scripts/check-logical-direction.mjs",
       "measured": "2026-12-07",
