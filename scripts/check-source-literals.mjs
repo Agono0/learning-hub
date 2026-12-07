@@ -679,7 +679,7 @@ function main(argv) {
 
   if (real.length > 0) {
     console.log(
-      `\nsource-literals: ${real.length} hardcoded string(s) added. Put the sentence in the catalog and render it through t().`,
+      `\nsource-literals: ${real.length} hardcoded string(s) added in the ${files.length} file(s) this run read. Put the sentence in the catalog and render it through t().`,
     )
     return 1
   }
@@ -699,7 +699,14 @@ function main(argv) {
     console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
     return 0
   }
-  if (!quiet) console.log('source-literals: no new hardcoded strings')
+  // The count is in the verdict line, not only in the header: a run that read nothing and a run
+  // that read the tree both end in the same words otherwise, and that zero has been misread here
+  // once already.
+  if (!quiet) {
+    console.log(
+      `source-literals: no new hardcoded strings in the ${files.length} file(s) this run read`,
+    )
+  }
   return 0
 }
 
