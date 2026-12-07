@@ -36,7 +36,7 @@ describe('publishDeckAsChannel', () => {
   })
 
   it('turns a deck into a valid channel manifest at v1', () => {
-    const deck = findOrCreateDeck('Physics', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Physics', { db })
     createBasicCards(deck.id, 'Speed of light? :: c\nUnit of force? :: newton', { db })
     const result = publishDeckAsChannel({
       deckId: deck.id,
@@ -53,7 +53,7 @@ describe('publishDeckAsChannel', () => {
   })
 
   it('updates carry a truthful change summary for subscribers', () => {
-    const deck = findOrCreateDeck('Physics', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Physics', { db })
     createBasicCards(deck.id, 'Q1? :: A1\nQ2? :: A2', { db })
     const first = publishDeckAsChannel({
       deckId: deck.id,
@@ -80,7 +80,7 @@ describe('publishDeckAsChannel', () => {
   })
 
   it('refuses decks with no transportable cards', () => {
-    const deck = findOrCreateDeck('Empty', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Empty', { db })
     const result = publishDeckAsChannel({
       deckId: deck.id,
       channelId: 'ch-empty',

@@ -43,7 +43,7 @@ beforeEach(() => {
   g = createGuild({ name: `S${n++}`, tag: 'ss', leaderAlias: 'lea' }).id
   joinGuild(g, 'ann')
   joinGuild(g, 'bob')
-  deckId = findOrCreateDeck(`Deck${n}`).id
+  deckId = findOrCreateDeck({ workspaceId: null }, `Deck${n}`).id
   createBasicCards(deckId, 'Q: one\nA: uno\nQ: two\nA: dos')
 })
 
