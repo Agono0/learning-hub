@@ -87,7 +87,12 @@ export function PermissionCenter() {
     if (readiness.actionable.length === 0) return t('permission.center.readiness.partial', params)
     return t('permission.center.readiness.pending', {
       ...params,
-      pending: readiness.actionable.map((id) => pc.title(id).toLowerCase()).join(', '),
+      // The list joins with the reader's own punctuation, not with a Latin comma: the Arabic
+      // sentence was reading "الإشعارات, إشعارات الويب". The separator is a catalog key
+      // (message.ts, LIST_SEPARATOR_KEY), so it is the reader's and not a guess about `dir`.
+      pending: readiness.actionable
+        .map((id) => pc.title(id).toLowerCase())
+        .join(t('common.list.separator')),
     })
   }, [readiness, t])
   const limitedFeatures = readiness
@@ -95,7 +100,7 @@ export function PermissionCenter() {
         (id) => snapshot.data?.[id] !== 'unsupported' && snapshot.data?.[id] !== 'granted',
       )
         .flatMap((id) => pc.enables(id))
-        .join(', ')
+        .join(t('common.list.separator'))
     : ''
 
   // Announce status transitions politely (e.g. after returning from OS settings).

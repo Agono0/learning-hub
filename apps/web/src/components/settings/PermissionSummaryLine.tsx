@@ -23,7 +23,7 @@ import './settings-lane-catalogs'
 export function PermissionSummaryLine(): ReactElement {
   const snapshot = usePermissionSnapshot()
   const pc = usePermissionCopy()
-  const { t, dir } = useAppTranslator()
+  const { t } = useAppTranslator()
   if (snapshot.isError) {
     return <p className="text-xs text-tertiary">{t('settings.permissions.unavailable')}</p>
   }
@@ -42,10 +42,11 @@ export function PermissionSummaryLine(): ReactElement {
           : t('permission.center.readiness.pending', {
               ...params,
               // Same words the Permission Center header uses: lowercased titles, in the reader's
-              // list separator.
+              // list separator. The separator is a catalog key, so Arabic gets the Arabic comma
+              // and no component has to guess it from `dir`.
               pending: readiness.actionable
                 .map((id) => pc.title(id).toLowerCase())
-                .join(dir === 'rtl' ? '، ' : ', '),
+                .join(t('common.list.separator')),
             })
   return <p className="text-sm text-body">{summary}</p>
 }

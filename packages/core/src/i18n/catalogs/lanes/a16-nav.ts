@@ -23,4 +23,9 @@ export const en: Record<string, string> = {
   'nav.link.kind.course': 'Course',
   'nav.link.kind.lesson': 'Lesson',
   'nav.link.kind.bank': 'Question bank',
+
+  // A list of words joins with this, in the reader's own punctuation (message.ts, LIST_SEPARATOR_KEY).
+  // It sits with the shell's words and not in a feature lane: every surface joins a list somewhere,
+  // and a surface that has to load the billing lane to find a comma pays for the whole lane.
+  'common.list.separator': ', ',
 }

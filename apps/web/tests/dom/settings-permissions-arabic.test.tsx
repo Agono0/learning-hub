@@ -15,13 +15,17 @@ const h = vi.hoisted(() => ({ snapshot: {} as Record<string, unknown> }))
 vi.mock('@/lib/use-permissions', () => ({ usePermissionSnapshot: () => h.snapshot }))
 vi.mock('@/lib/use-app-translator', async () => {
   const cat = await import('@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar')
+  // The list separator lives with the shell's words (a16-nav, an eager lane), so the mock needs it
+  // too: the readiness line joins the pending permissions with it.
+  const nav = await import('@learning-hub/core/i18n/catalogs/lanes/a16-nav.ar')
+  const table: Record<string, string> = { ...nav.ar, ...cat.ar }
   const fill = (text: string, params?: Record<string, string | number>) =>
     text.replace(/\{(\w+)\}/g, (_, k: string) => String(params?.[k] ?? `{${k}}`))
   return {
     useAppTranslator: () => ({
       dir: 'rtl',
       t: (key: string, params?: Record<string, string | number>) => {
-        const value = (cat.ar as Record<string, string>)[key]
+        const value = table[key]
         return value === undefined ? key : fill(value, params)
       },
     }),
