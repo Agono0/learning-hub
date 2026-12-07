@@ -8,4 +8,6 @@ export const ar: Record<string, string> = {
   'collab.search.saved.scope.all': 'كل شيء',
   'collab.search.saved.scope.shared': 'المشاركة معي',
   'collab.search.saved.scope.mine': 'مكتبتي',
+  'collab.search.saved.runsCap':
+    'استهلكت هذه المساحة حصتها من تشغيل عمليات البحث المحفوظة لهذا الشهر. تعمل من جديد الشهر القادم.',
 }
