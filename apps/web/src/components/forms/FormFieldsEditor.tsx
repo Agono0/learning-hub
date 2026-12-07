@@ -29,10 +29,10 @@ import {
 } from '@/lib/form-editor'
 import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 export function FormFieldsEditor({
   formId,
@@ -54,7 +54,10 @@ export function FormFieldsEditor({
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
+  // A write that failed keeps its sentence; a read that failed keeps the error itself, so the
+  // shared <LoadFailure> can say whether a retry helps and offer the read that actually failed.
   const [error, setError] = useState('')
+  const [readError, setReadError] = useState<unknown>(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   // Add form
@@ -83,9 +86,10 @@ export function FormFieldsEditor({
       const r = await apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`)
       setFields(r.fields)
       setError('')
+      setReadError(null)
       setLoadError(false)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setReadError(e)
       setLoadError(true)
     } finally {
       setLoaded(true)
@@ -163,9 +167,7 @@ export function FormFieldsEditor({
           build on top of fields they never saw. */}
       {!loadError && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
       {loadError ? (
-        <Button type="button" variant="secondary" onClick={() => void load()}>
-          {tr.t('s4.failure.retry')}
-        </Button>
+        <LoadFailure error={readError} what="failure.what.this" onRetry={() => void load()} />
       ) : null}
       <ol className="space-y-2">
         {fields.map((f, i) => {

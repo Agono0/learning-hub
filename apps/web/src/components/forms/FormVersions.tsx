@@ -12,10 +12,10 @@ import { diffVersions, type FormField, type VersionDefinition } from '@learning-
 import { apiGet, apiSend } from '@/lib/transport'
 import { describeDiff } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface VersionRow {
   id: string
@@ -39,7 +39,10 @@ export function FormVersions({
   const [compare, setCompare] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
   const [result, setResult] = useState<{ broken: string[]; state: string } | null>(null)
+  // A write that failed keeps its sentence; a read that failed keeps the error itself, so the
+  // shared <LoadFailure> can say whether a retry helps and offer the read that actually failed.
   const [error, setError] = useState('')
+  const [readError, setReadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const { t, dir } = useAppTranslator()
 
@@ -51,9 +54,9 @@ export function FormVersions({
       ])
       setVersions(v.versions)
       setCurrent(f.fields)
-      setError('')
+      setReadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setReadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -103,6 +106,9 @@ export function FormVersions({
       <h2 id="fv-title" className="text-lg font-semibold">
         {t('l7.forms.versions.title')}
       </h2>
+      {readError ? (
+        <LoadFailure error={readError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {result ? (
         <Callout tone={result.broken.length ? 'warning' : 'success'}>

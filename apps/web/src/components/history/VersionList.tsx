@@ -17,7 +17,7 @@ import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import './history-lane-catalogs'
 
 const button =
@@ -85,7 +85,11 @@ export function VersionList({
   const [compare, setCompare] = useState<HistoryDiffResult | null>(null)
   const [pinName, setPinName] = useState('')
   const [busy, setBusy] = useState(false)
+  // A write that failed keeps its sentence; each read that failed keeps its own error, because a
+  // retry has to be the read that failed: the version list, or the selected version's preview.
   const [error, setError] = useState('')
+  const [listError, setListError] = useState<unknown>(null)
+  const [previewError, setPreviewError] = useState<unknown>(null)
   const [notice, setNotice] = useState('')
 
   const load = useCallback(async () => {
@@ -93,48 +97,54 @@ export function VersionList({
     setVersions(r.versions)
   }, [pageId, workspaceId])
 
+  const loadList = useCallback(async () => {
+    try {
+      const r = await listHistory(pageId, workspaceId)
+      setVersions(r.versions)
+      setListError(null)
+    } catch (e) {
+      setListError(e)
+    }
+  }, [pageId, workspaceId])
+
+  const loadPreview = useCallback(async () => {
+    if (selected === null) return
+    try {
+      const [p, d] = await Promise.all([
+        readHistoryPreview(pageId, workspaceId, selected),
+        against === 'current'
+          ? diffHistory(pageId, workspaceId, selected)
+          : diffHistory(
+              pageId,
+              workspaceId,
+              Math.min(selected, against),
+              Math.max(selected, against),
+            ),
+      ])
+      setPreview(p)
+      setCompare(d)
+      setPreviewError(null)
+    } catch (e) {
+      setPreviewError(e)
+    }
+  }, [pageId, workspaceId, selected, against])
+
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
-    let current = true
     setSelected(null)
     setPreview(null)
     setCompare(null)
-    listHistory(pageId, workspaceId)
-      .then((r) => current && setVersions(r.versions))
-      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
-    return () => {
-      current = false
-    }
-  }, [pageId, workspaceId, refreshKey])
+    void loadList()
+  }, [loadList, refreshKey])
 
   useEffect(() => {
     // the prop is the trigger: a new value re-runs this read
     void refreshKey
     if (selected === null) return
-    let current = true
-    setError('')
-    Promise.all([
-      readHistoryPreview(pageId, workspaceId, selected),
-      against === 'current'
-        ? diffHistory(pageId, workspaceId, selected)
-        : diffHistory(
-            pageId,
-            workspaceId,
-            Math.min(selected, against),
-            Math.max(selected, against),
-          ),
-    ])
-      .then(([p, d]) => {
-        if (!current) return
-        setPreview(p)
-        setCompare(d)
-      })
-      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
-    return () => {
-      current = false
-    }
-  }, [pageId, workspaceId, selected, against, refreshKey])
+    setPreviewError(null)
+    void loadPreview()
+  }, [loadPreview, refreshKey, selected])
 
   async function run(fn: () => Promise<void>) {
     setBusy(true)
@@ -186,6 +196,16 @@ export function VersionList({
     >
       {confirmDialog}
       <h3 className="text-sm font-medium">History</h3>
+      {listError ? (
+        <LoadFailure error={listError} what="failure.what.this" onRetry={() => void loadList()} />
+      ) : null}
+      {previewError ? (
+        <LoadFailure
+          error={previewError}
+          what="failure.what.this"
+          onRetry={() => void loadPreview()}
+        />
+      ) : null}
       {error && (
         <p dir="auto" role="alert" className="mt-2 rounded-lg border border-rose-400 p-2 text-sm">
           {error}

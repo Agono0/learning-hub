@@ -9,7 +9,7 @@
  * export step, so there is no second renderer to keep in step with the editor.
  * Each sub-page starts on a new sheet, and the sheet numbers run through the whole document.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Page, SheetNumerals } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
 import { canSavePageFile, pageExportFile } from '@learning-hub/core/pages/index'
@@ -21,7 +21,7 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
-import { loadFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
@@ -43,7 +43,13 @@ export function PrintView() {
   const [withSubpages, setWithSubpages] = useState(false)
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [blockBodies, setBlockBodies] = useState<Record<string, Block[]>>({})
-  const [error, setError] = useState('')
+  // The page list and the pages' own blocks are two reads: a retry has to be the one that failed,
+  // so each keeps its own error instead of sharing one sentence.
+  const [pagesError, setPagesError] = useState<unknown>(null)
+  const [detailError, setDetailError] = useState<unknown>(null)
+  // Why the export button refuses to write a file: a state of this page, not a read that failed.
+  const [exportNotice, setExportNotice] = useState('')
+  const detailRun = useRef(0)
   // Pages whose block read failed: the sheet still prints, and says what it is missing.
   const [blocksFailed, setBlocksFailed] = useState<string[]>([])
 
@@ -54,47 +60,58 @@ export function PrintView() {
     setRootId(q.get('pageId') ?? '')
     setWithSubpages(q.get('subpages') === '1')
   }, [setWorkspaceId])
-  useEffect(() => {
+  const loadPages = useCallback(async () => {
     if (!workspaceId) return
-    pagesRequest<{ pages: Page[] }>('pages', workspaceId)
-      .then((r) => setPages(r.pages.filter((p) => p.deletedAt === null)))
-      .catch((e) => setError(loadFailureText(e, 'failure.what.printView')))
+    try {
+      const r = await pagesRequest<{ pages: Page[] }>('pages', workspaceId)
+      setPages(r.pages.filter((p) => p.deletedAt === null))
+      setPagesError(null)
+    } catch (e) {
+      setPagesError(e)
+    }
   }, [workspaceId])
+
+  useEffect(() => {
+    void loadPages()
+  }, [loadPages])
 
   const ids = useMemo(
     () => (rootId ? printOrder(pages, rootId, withSubpages) : []),
     [pages, rootId, withSubpages],
   )
-  useEffect(() => {
-    let alive = true
-    setError('')
+  const loadDetails = useCallback(async () => {
+    const run = ++detailRun.current
     setBlocksFailed([])
+    setExportNotice('')
     const blocksFailedIds: string[] = []
-    Promise.all(
-      ids.map(async (id) => {
-        const [detail, blocks] = await Promise.all([
-          pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
-          // The sheet is built from the page's own blocks, so a page with blocks prints what the
-          // canvas shows; a page that only has Markdown gets the planned sheet below.
-          fetchPageBlocks(id, workspaceId).catch(() => {
-            blocksFailedIds.push(id)
-            return [] as Block[]
-          }),
-        ])
-        return { detail: loadedFromStored(id, detail), blocks }
-      }),
-    )
-      .then((all) => {
-        if (!alive) return
-        setLoaded(all.map((entry) => entry.detail))
-        setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
-        setBlocksFailed(blocksFailedIds)
-      })
-      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.printView')))
-    return () => {
-      alive = false
+    try {
+      const all = await Promise.all(
+        ids.map(async (id) => {
+          const [detail, blocks] = await Promise.all([
+            pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
+            // The sheet is built from the page's own blocks, so a page with blocks prints what the
+            // canvas shows; a page that only has Markdown gets the planned sheet below.
+            fetchPageBlocks(id, workspaceId).catch(() => {
+              blocksFailedIds.push(id)
+              return [] as Block[]
+            }),
+          ])
+          return { detail: loadedFromStored(id, detail), blocks }
+        }),
+      )
+      if (detailRun.current !== run) return
+      setLoaded(all.map((entry) => entry.detail))
+      setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
+      setBlocksFailed(blocksFailedIds)
+      setDetailError(null)
+    } catch (e) {
+      if (detailRun.current === run) setDetailError(e)
     }
   }, [ids, workspaceId])
+
+  useEffect(() => {
+    void loadDetails()
+  }, [loadDetails])
 
   return (
     <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
@@ -140,7 +157,7 @@ export function PrintView() {
             // body, and nothing in it or in the app could tell it from a page that really has no
             // blocks, so it is not written at all.
             if (blocksFailed.includes(root.id)) {
-              setError(t('vault.print.exportUnavailable'))
+              setExportNotice(t('vault.print.exportUnavailable'))
               return
             }
             const file = pageExportFile(
@@ -162,17 +179,35 @@ export function PrintView() {
           {t('vault.canvas.back')}
         </a>
       </div>
-      {error && (
-        <p dir="auto" role="alert" className="mb-3 text-rose-800 print:hidden dark:text-rose-200">
-          {error}
+      {exportNotice ? (
+        <p dir="auto" role="alert" className="mb-3 text-amber-800 dark:text-amber-200">
+          {exportNotice}
         </p>
-      )}
+      ) : null}
+      {pagesError ? (
+        <div className="mb-3">
+          <LoadFailure
+            error={pagesError}
+            what="failure.what.printView"
+            onRetry={() => void loadPages()}
+          />
+        </div>
+      ) : null}
+      {detailError ? (
+        <div className="mb-3">
+          <LoadFailure
+            error={detailError}
+            what="failure.what.printView"
+            onRetry={() => void loadDetails()}
+          />
+        </div>
+      ) : null}
       {blocksFailed.length > 0 && (
-        <p dir="auto" role="alert" className="mb-3 text-amber-800 print:hidden dark:text-amber-200">
+        <p dir="auto" role="alert" className="mb-3 text-amber-800 dark:text-amber-200">
           {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}
-      {loaded.length === 0 && !error ? (
+      {loaded.length === 0 && !pagesError && !detailError ? (
         <p dir="auto" className="mb-3 text-sm print:hidden">
           {t('a3.pages.printNothing')}
         </p>
