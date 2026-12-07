@@ -13,6 +13,7 @@ import { Hand, Activity, Layers, Footprints } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readEmbodiedDraft, writeEmbodiedDraft } from '@/lib/embodied-draft'
 import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea, TextField } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
 
 interface GestureSpec {
@@ -70,7 +71,7 @@ interface EnactmentReport {
 }
 
 export function EmbodiedLearningStudio() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['embodied-learning'],
     queryFn: () => apiGet<LibraryResponse>('/api/embodied-learning'),
   })
@@ -227,6 +228,12 @@ export function EmbodiedLearningStudio() {
   }
 
   if (isLoading) return <p className="text-sm text-neutral-500">Loading…</p>
+  // Only `isLoading` was handled, so a failed read fell through to the tabs with `data` undefined
+  // and every list rendered empty - a studio with no scenarios rather than a read that did not
+  // happen (#5663).
+  if (isError) {
+    return <LoadFailure error={error} what="failure.what.this" onRetry={() => void refetch()} />
+  }
 
   return (
     <div className="space-y-4">
