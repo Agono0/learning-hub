@@ -35,6 +35,7 @@ import { en as en_l15b_admin_console } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-admin'
 import { en as en_l2_pages_collab } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
+import { en as en_l30_skill_graph } from '@learning-hub/core/i18n/catalogs/lanes/l30-skill-graph'
 import { en as en_l3_design_marketplace } from '@learning-hub/core/i18n/catalogs/lanes/l3-design-marketplace'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
@@ -79,6 +80,7 @@ registerLaneCatalogs({
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   'l2-pages-collab': en_l2_pages_collab,
   'l2-pages-graph': en_l2_pages_graph,
+  'l30-skill-graph': en_l30_skill_graph,
   'l3-design-marketplace': en_l3_design_marketplace,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,

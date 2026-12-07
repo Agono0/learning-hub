@@ -27,6 +27,7 @@ export const LIB_HELPER_LANES = [
   'l3-design-marketplace',
   'l3-designer-settings',
   'l3-page-designer-layout',
+  'l30-skill-graph',
   'l4d-p10-collab',
   'l5-owner-auth',
   'l5-security-vault',
