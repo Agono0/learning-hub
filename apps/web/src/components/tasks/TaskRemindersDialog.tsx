@@ -15,7 +15,9 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { Bell, Trash2 } from 'lucide-react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button, IconButton, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
@@ -90,6 +92,7 @@ export function TaskRemindersDialog({
   onClose,
 }: TaskRemindersDialogProps) {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const { ask, confirmDialog } = useConfirm()
   const [type, setType] = useState<'at_time' | 'relative'>('at_time')
   const [remindAt, setRemindAt] = useState('')
@@ -171,7 +174,13 @@ export function TaskRemindersDialog({
     >
       <div className="space-y-4">
         {/* Existing reminders */}
-        {rows.length === 0 ? (
+        {reminders.isError ? (
+          <LocalizedLoadFailure
+            error={reminders.error}
+            what={t('failure.what.taskReminders')}
+            onRetry={() => void reminders.refetch()}
+          />
+        ) : rows.length === 0 ? (
           <p className="text-xs text-tertiary">No reminders on this task yet.</p>
         ) : (
           <ul className="space-y-1">
