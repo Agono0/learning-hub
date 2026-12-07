@@ -7,11 +7,14 @@ import {
   saveScene,
 } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // The scenes table has no owner and no workspace column, so there is nothing a key could be
+  // scoped to: every row is the install's own. A session and nothing else.
+  requireSessionOnly(req)
   ensureBuiltinScenes()
   const rows = listScenes()
   // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
