@@ -56,6 +56,19 @@ The stub holds rows. A write appends or merges by id, a later read returns what 
 - **Not the whole app.** It renders one component, not a route. Booting the app itself is a different job: `next dev` compiling `/tasks` is killed on a 2 GB box (the log stops at "Compiling /tasks ..." with no error and the process is gone), so a full page render needs a production build and enough memory.
 - **Not a CI gate.** Nothing runs this automatically.
 
+## What an entry must not impose
+
+The harness gives an entry the whole viewport. An entry that wraps its component in a column of its
+own - a `max-w-md` phone column, a card shell, extra page padding - is measuring a layout the route
+does not have, and it cuts both ways: a correct layout can look wrong, and a wrong one can look fine.
+
+Measured on the backup safety screen at 360, after a shared entry helper started wrapping every
+entry in `mx-auto max-w-md p-4`: the copy's button moved from 13..129 to 29..173 and the sentence
+box narrowed from 360 to 328. Nothing about the screen had changed; the frame was of the wrapper.
+
+A route's own column belongs in the entry only when the route itself provides it. A spec that needs
+a narrower viewport asks for one with `viewport` / `setViewportSize`, not with a class.
+
 ## Running a route sweep on a box that can serve one
 
 The database a served run needs is built once:
