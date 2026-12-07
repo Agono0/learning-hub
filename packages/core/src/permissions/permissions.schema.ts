@@ -261,11 +261,15 @@ export function withDecision(
   // A second "later" is a "no": asking a third time is nagging, and the user has now told us twice.
   if (decision === 'later' && isSecondLater(prefs, id, now)) {
     return {
+      // `...prefs` first: `claims` is the person's own record that a manual permission is on, and a
+      // decision must not erase it. `claimManualPermission` already kept it; this path dropped it.
+      ...prefs,
       decisions: { ...prefs.decisions, [id]: 'never' },
       lastAskedAt: prefs.lastAskedAt,
     }
   }
   return {
+    ...prefs,
     decisions: { ...prefs.decisions, [id]: decision },
     // "later" carries a date too, or the three days it promises could never start.
     lastAskedAt:

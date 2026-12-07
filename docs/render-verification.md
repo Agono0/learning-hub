@@ -79,3 +79,32 @@ that never takes one is not the same thing.
 
 In the PR body, one line per page: rendered or not, what it looked like, and anything found. A page
 handed to a merger without that line has not been rendered.
+
+## An honest absence, and why it is counted
+
+`check:render-manifest` fails when a page file changed and its row does not say the page was seen.
+A seen verdict means a picture exists: `rendered` or `captured`. Everything else counts as unseen.
+
+One case has no picture to give and never will: a box that cannot hold the server. `next-server`
+alone holds 1.5-1.7 GB against a 1993 MB ceiling, and `next build` dies at 1.8 GB, so on a box like
+that a route shot is did-not-fit rather than failed (`docs/BUILD-MEMORY-CEILING.md`). For that case
+a row may carry
+
+```json
+{ "verdict": "unrun", "reason": "blocked" }
+```
+
+and the gate stops demanding a picture no run can produce. The reasons are a closed set -
+`blocked` (a box could not hold a server) and `did-not-fit` (the work did not fit the run) - because
+a gate that accepts any word is satisfied by writing one.
+
+This is an absence, not a render. The row still says `unrun`, the text beside it must say in its
+first sentence that no frame was inspected, and nobody may read it as evidence of pixels. Two things
+keep that honest:
+
+- **The count is printed on every run**, pass or fail: `OK - every page changed since <base> has a
+  rendered verdict (git); 220 unrun (no reason: 220)`. On main on 2026-12-07 that number was 220, all
+  of them without a reason. An exemption that lives only in a JSON file is one nobody is watching.
+- **A row that claims an older render still fails.** A seen verdict describes the page it was taken
+  of; a row whose recorded `sha` is not the page's current blob is claiming a picture of a page that
+  no longer exists, and the gate reports it as `<verdict> (older render)`.

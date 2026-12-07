@@ -27,6 +27,7 @@ import {
   type AnswerValue,
 } from './inputs'
 import { useExerciseT } from './use-exercise-t'
+import { writeFailureText } from '@/lib/write-failure'
 
 export interface PracticeResponse {
   result: GradeResult
@@ -99,7 +100,7 @@ export function ExercisePractice({
       setResponse(r)
       onAnswered?.(r)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not check the answer.')
+      setError(writeFailureText(e, 'failure.what.answer'))
     } finally {
       setBusy(false)
     }
