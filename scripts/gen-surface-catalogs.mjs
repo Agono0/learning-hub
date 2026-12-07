@@ -117,11 +117,21 @@ const slug = (dir) => relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0
  * The keys a source file names, added to `set` for the lanes a surface declares.
  *
  * A file can be a surface's own component or a core module that component imports, which is why
- * this is a function. `VaultHistoryPanel` paints `vaultitems.history.unknownAuthor` and the
- * `vaultitems.history.limit.*` family, but `authorLabel` and `historyLimits` in
- * `packages/core/src/private-vault/versions.ts` are what name those keys. Reading only the web
- * roots left them out of the subset, so a client-side navigation into the panel painted the keys
- * themselves until `ensureAllLanes` resolved.
+ * this is a function: `VaultHistoryPanel` paints `vaultitems.history.unknownAuthor`, and the core
+ * module it imports is what names that key.
+ *
+ * What this collection sees, and what it does not. It sees `t()` calls, template calls, and a map
+ * whose binding name contains KEY. It does NOT see a function that returns key literals, and that
+ * gap shipped: `historyLimits()` and `comparisonLimits()` in
+ * `packages/core/src/private-vault/versions.ts` returned literal lists, no subset carried them, and
+ * the version panel painted seven dotted key names under the list for every English reader. Nothing
+ * caught it because there is no English source string behind those keys: the fallback chain ends at
+ * the key, so unlike every other gap in this area the English page broke too. `ensureAllLanes` is
+ * not called on that route (outside tests it is called only in `QualityChecksPanel`), so no later
+ * rescue ran either. Both functions now return `Object.values()` of a KEY-named map.
+ *
+ * A comment claiming a shape is covered is not a gate. If a new way of naming keys appears, teach
+ * the collection below about it or name the keys in a KEY-named map; do not write a note here.
  */
 
 /**
