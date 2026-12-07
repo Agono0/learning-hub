@@ -114,7 +114,7 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 471,
+      "count": 469,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
       "measured": "2026-12-06"
