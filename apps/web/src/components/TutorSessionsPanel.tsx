@@ -13,6 +13,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { StatementList } from '@/components/TutorStatementsNote'
 import { TutorNotesPanel } from '@/components/TutorNotesPanel'
 import { RatingSummary, type RatingAggregateView } from '@/components/TutorRatingSummary'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
@@ -186,6 +187,7 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
     tutor: RatingAggregateView | null
     learner: RatingAggregateView | null
   } | null>(null)
+  const [ratingsError, setRatingsError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
@@ -199,8 +201,12 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
           learner: RatingAggregateView | null
         }>(`/api/social/tutor-sessions?ratings=1`)
         setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
-      } catch {
+        setRatingsError(null)
+      } catch (e) {
+        // The aggregates stay best effort, but "no ratings" is not what a failed read found: the
+        // sessions are still shown, and the line says which read did not come back.
         setRatings(null)
+        setRatingsError(e)
       }
     } catch {
       setState('error')
@@ -234,6 +240,9 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
       <div className="space-y-1">
         <StatementList locale={locale} />
       </div>
+      {!ratings && ratingsError ? (
+        <LocalizedLoadFailure error={ratingsError} what="the ratings" onRetry={() => void load()} />
+      ) : null}
       {ratings?.tutor || ratings?.learner ? (
         <div className="space-y-1" data-testid="session-ratings">
           {ratings.tutor ? (

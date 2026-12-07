@@ -31,6 +31,7 @@ export function SourceTrashPanel({
   const [rows, setRows] = useState<TrashSource[]>([])
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -40,8 +41,11 @@ export function SourceTrashPanel({
       // the reader the page: #3359 traced that crash to a stub answering {} where the route
       // answers { sources }.
       setRows(res.sources ?? [])
+      setFailed(false)
     } catch {
+      // "No deleted sources" is a claim about the trash. A read that failed cannot make it.
       setRows([])
+      setFailed(true)
     }
   }, [])
   useEffect(() => {
@@ -91,7 +95,11 @@ export function SourceTrashPanel({
         <Trash2 className="h-3.5 w-3.5" aria-hidden />
         {t('l6.sourceTrash.title')}
       </h3>
-      {rows.length === 0 ? (
+      {failed ? (
+        <p className="text-xs text-danger-text" role="alert">
+          {t('l18.inbox.error')}
+        </p>
+      ) : rows.length === 0 ? (
         <p className="text-xs text-tertiary">{t('l6.sourceTrash.empty')}</p>
       ) : (
         <ul className="space-y-2 text-xs">

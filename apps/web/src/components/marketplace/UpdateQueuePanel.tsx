@@ -44,6 +44,7 @@ export function UpdateQueueView({
   online,
   budgetLeft,
   busy,
+  failed,
   onApply,
   onKeepBoth,
   onKeepMine,
@@ -55,16 +56,19 @@ export function UpdateQueueView({
   online: boolean
   budgetLeft: number
   busy: boolean
+  /** The queue read failed, so an empty list is not "nothing waiting". */
+  failed: boolean
   onApply: (row: UpdateRow) => void
   onKeepBoth: (row: UpdateRow) => void
   onKeepMine: (row: UpdateRow) => void
   onSkip: (row: UpdateRow) => void
 }) {
-  if (rows.length === 0 && dropped.length === 0) return null
+  if (!failed && rows.length === 0 && dropped.length === 0) return null
   return (
     <Panel title={t('marketplace.updates.title')}>
       <div data-testid="update-queue" className="space-y-3">
         {!online && <Callout tone="neutral">{t('marketplace.updates.offline')}</Callout>}
+        {failed && <Callout tone="danger">{t('marketplace.action.failed')}</Callout>}
         {rows.length > 0 && (
           <ul className="space-y-2">
             {rows.map((row) => {
@@ -151,6 +155,7 @@ export function UpdateQueuePanel({ t }: { t: T }) {
   const [online, setOnline] = useState(true)
   const [busy, setBusy] = useState(false)
   const [applied, setApplied] = useState(0)
+  const [failed, setFailed] = useState(false)
 
   const refresh = useCallback(async () => {
     try {
@@ -166,10 +171,13 @@ export function UpdateQueuePanel({ t }: { t: T }) {
         next.push({ update, edited: detail.update.editedLocally, name: detail.listing.name })
       }
       setRows(next)
+      setFailed(false)
       setDropped(pruned.dropped.map((item) => item.toVersion))
     } catch {
+      // An empty queue is a claim that nothing is waiting. A read that failed cannot make it.
       setRows([])
       setDropped([])
+      setFailed(true)
     }
   }, [])
 
@@ -227,6 +235,7 @@ export function UpdateQueuePanel({ t }: { t: T }) {
       online={online}
       budgetLeft={budgetLeft}
       busy={busy}
+      failed={failed}
       onApply={(row) => {
         if (!applicable.has(row.update.themeId)) return
         void applyRow(row, false)

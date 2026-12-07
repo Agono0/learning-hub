@@ -53,6 +53,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
   const [items, setItems] = useState<ReadingQueueItem[]>([])
   const [counts, setCounts] = useState<ReasonCounts | null>(null)
   const [state, setState] = useState<'empty' | 'read' | 'waiting'>('empty')
+  const [failed, setFailed] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
   const [note, setNote] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -65,10 +66,14 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
       setItems(sortReadingQueue(res.items))
       setCounts(res.counts)
       setState(res.state)
+      setFailed(false)
     } catch {
+      // An empty inbox answers "you have nothing to read". A read that failed cannot answer it, so
+      // the card that says so is replaced by the line this panel already uses for a failure.
       setItems([])
       setCounts(null)
       setState('empty')
+      setFailed(true)
     }
   }, [])
 
@@ -188,7 +193,11 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
         </p>
       ) : null}
 
-      {state === 'empty' ? (
+      {failed ? (
+        <p className="mt-4 text-sm text-danger-text" role="alert">
+          {t('l18.inbox.error')}
+        </p>
+      ) : state === 'empty' ? (
         <div className="mt-4 rounded-2xl border border-dashed border-neutral-200 dark:border-(--hub-border) p-4">
           <p className="text-sm font-medium">{t('l18.inbox.empty.title')}</p>
           <p className="mt-1 text-xs text-tertiary">{t('l18.inbox.empty.hint')}</p>
