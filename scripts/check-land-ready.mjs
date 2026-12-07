@@ -492,6 +492,17 @@ function checkGenerators() {
     // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated
     // by the map itself, which is the edit under review rather than a map change.
     { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node', args: [] },
+    // `check:callers` is a check:members member too, so a baseline that drifts reaches main with the
+    // red arriving after the landing - and it did: #6678 had to prune an entry, and #6636's landing
+    // was blocked by the same drift. `--ratchet --strict` is the gate; `--check` prints the default
+    // report and exits 0 on exactly this drift, so it cannot stand in for the ratchet. Measured at
+    // 2.4s on a lane box, which is inside this file's seconds budget.
+    {
+      label: 'module callers',
+      script: 'scripts/module-callers.mjs',
+      via: 'tsx',
+      args: ['--ratchet', '--strict'],
+    },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -503,7 +514,8 @@ function checkGenerators() {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
     }
-    const result = run(command, [script, ...(generator.args ?? ['--check'])])
+    const argv = generator.args ?? ['--check']
+    const result = run(command, [script, ...argv])
     ran += 1
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
@@ -549,12 +561,12 @@ function checkGenerators() {
         lines[0] ??
         `--check ${how}`
       failures.push(
-        `${generator.label}: could not run: ${first} (${generator.script} --check, ${how}) - this is not a verdict on the tree`,
+        `${generator.label}: could not run: ${first} (${generator.script} ${argv.join(' ')}, ${how}) - this is not a verdict on the tree`,
       )
       continue
     }
     failures.push(
-      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} --check, ${how})`,
+      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} ${argv.join(' ')}, ${how})`,
     )
   }
   lines.push(
