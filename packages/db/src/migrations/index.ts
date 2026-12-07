@@ -465,6 +465,7 @@ import { databasePropertyConversionsMigration } from './671-database-property-co
 import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { readingInboxMigration } from './720-reading-inbox'
 import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
+import { pageAssignmentsMigration } from './753-page-assignments'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1110,6 +1111,9 @@ export const MIGRATIONS: readonly Migration[] = [
   actorPreferencesMigration,
   // Make duplicate URL keys unique within, not across, workspace inboxes.
   readingQueueWorkspaceUrlKeyMigration,
+  // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
+  // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
+  pageAssignmentsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

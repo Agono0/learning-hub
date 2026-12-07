@@ -153,12 +153,17 @@ export function DatabaseCalendar({
       setBusy(false)
     }
   }
+  // A month cell is 40-50px wide at 360, so an event chip that grows with its title turns one day
+  // into a column of single characters and pushes every later week down the page. The chip keeps
+  // two lines and clips the rest; the day panel and the row page carry the whole title.
   const eventLink = (event: CalendarEvent) => (
     <a
-      className="block min-h-8 break-words rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
+      className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi>{event.row.title || t('database.calendar.untitled')}</bdi>
+      <bdi className="line-clamp-2 break-words">
+        {event.row.title || t('database.calendar.untitled')}
+      </bdi>
     </a>
   )
   return (
@@ -374,7 +379,7 @@ export function DatabaseCalendar({
                           .map(({ event, start, end, lane }) => (
                             <div
                               key={event.row.id}
-                              className="min-w-0 px-1"
+                              className="min-w-0 overflow-hidden px-1"
                               style={{ gridColumn: `${start + 1} / ${end + 2}`, gridRow: lane + 1 }}
                             >
                               {eventLink(event)}

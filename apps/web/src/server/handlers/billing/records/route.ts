@@ -47,6 +47,8 @@ import {
   requireMoneyProof,
 } from '../step-up-gate'
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
+import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import {
   asSummaryInvoice,
   listInvoicesForWorkspace,
@@ -357,10 +359,28 @@ export const POST = withRoute(async (req: Request) => {
         'billing.records.void_refused',
       )
     }
-    const voided = markInvoiceVoided({ workspaceId, invoiceId: record.id })
+    // One transaction for the whole write: the status change, the row that says this invoice
+    // became void, and the row that says which proof let it through. A failure in any of them
+    // leaves none of them, so the trail can never hold a void nobody proved or a proof of a void
+    // that did not happen.
+    const voided = getDb().transaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const result = markInvoiceVoided({ workspaceId, invoiceId: record.id }, { db: t })
+      if (!result.ok) return result
+      appendAuditEvent(t, {
+        workspaceId,
+        actor: memberId,
+        action: 'billing.invoice.voided',
+        target: record.id,
+        oldValue: { status: record.status },
+        newValue: { number: result.number, reason: body.reason },
+        at: input.now,
+      })
+      auditMoneyProof(t, principal, workspaceId, proof, record.id)
+      return result
+    })
     if (!voided.ok)
       throw new ApiError(422, voided.reason, undefined, 'billing.records.void_refused')
-    auditMoneyProof(principal, workspaceId, proof, record.id)
     return Response.json(
       {
         action: 'void',
@@ -387,28 +407,49 @@ export const POST = withRoute(async (req: Request) => {
       'billing.records.correction_refused',
     )
   }
-  const saved = recordInvoice({
-    workspaceId,
-    number: correction.number,
-    kind: 'credit_note',
-    periodStart: record.issuedAt.slice(0, 10),
-    periodEnd: record.issuedAt.slice(0, 10),
-    currency: record.currency,
-    netMinor: record.netMinor,
-    taxMinor: 0,
-    totalMinor: record.totalMinor,
-    status: 'open',
-    issuedAt: input.now,
-    dueAt: null,
-    buyerReference: record.buyerReference,
-    lines: [
+  // The credit note, the row that says which invoice it corrects, and the row that says which
+  // proof let it through are one transaction: a failure in any of them leaves none of them.
+  const saved = getDb().transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const note = recordInvoice(
       {
-        description: `Correction of ${record.number}: ${body.correctedPosition}`,
-        amountMinor: body.correctedAmountMinor,
+        workspaceId,
+        number: correction.number,
+        kind: 'credit_note',
+        periodStart: record.issuedAt.slice(0, 10),
+        periodEnd: record.issuedAt.slice(0, 10),
+        currency: record.currency,
+        netMinor: record.netMinor,
+        taxMinor: 0,
+        totalMinor: record.totalMinor,
+        status: 'open',
+        issuedAt: input.now,
+        dueAt: null,
+        buyerReference: record.buyerReference,
+        lines: [
+          {
+            description: `Correction of ${record.number}: ${body.correctedPosition}`,
+            amountMinor: body.correctedAmountMinor,
+          },
+        ],
       },
-    ],
+      { db: t },
+    )
+    appendAuditEvent(t, {
+      workspaceId,
+      actor: memberId,
+      action: 'billing.invoice.corrected',
+      target: note.id,
+      newValue: {
+        corrects: record.number,
+        amountMinor: body.correctedAmountMinor,
+        reason: body.reason,
+      },
+      at: input.now,
+    })
+    auditMoneyProof(t, principal, workspaceId, proof, note.id)
+    return note
   })
-  auditMoneyProof(principal, workspaceId, proof, saved.id)
   return Response.json(
     {
       action: 'correct',

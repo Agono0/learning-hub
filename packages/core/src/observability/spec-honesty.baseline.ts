@@ -26,7 +26,7 @@ export interface SpecHonestyBaseline {
   readonly counts: SpecHonestyCounts
 }
 
-/** Measured on main over docs/product-spec; `commit` below names the exact commit. */
+/** Measured on main over the spec folder before phase 4 removed it; `commit` below names the exact commit. */
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
   measuredAt: '2026-12-06T07:19:43.141Z',
   commit: '62e59aa02',

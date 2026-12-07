@@ -9,7 +9,8 @@
  *  4. the `{name}` placeholders of a key differ between en and ar;
  *  5. an English value is written in Arabic script, outside the few keys where
  *     the Arabic is the subject (see ARABIC_IN_ENGLISH_ALLOWED).
- * Warns (non-fatal) for keys that no product source file mentions, and counts
+ * Warns (non-fatal) for keys that no product source file mentions or provably reaches (a run-time
+ * built key counts only through a stated domain, see lib/i18n-key-domain.mjs), and counts
  * separately the keys only a test mentions.
  *
  * Needs a TypeScript-aware runner because the catalogs are .ts files: the
@@ -39,6 +40,7 @@ import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 import { validateMessage } from '../packages/core/src/i18n/plural.ts'
 // Placeholder extraction and the set comparison live in ./i18n-placeholders.mjs so the
 // parity rule has a test that can reach it.
+import { dynamicKeysFromSource } from './lib/i18n-key-domain.mjs'
 import { placeholderDiff } from './i18n-placeholders.mjs'
 
 registerCatalog('ar', arabicCatalog)
@@ -132,16 +134,16 @@ const prodSource = prodTexts.join('\n')
 const testSource = testTexts.join('\n')
 
 // Aho-Corasick over the key patterns: the source is walked once, not once per
-// key. Two patterns per key, at indexes 2i and 2i+1 - the key itself, and its
-// namespace prefix opening a template (`prefix.${`), which is how run-time
-// built keys appear in source. Substring semantics are identical to the
-// String#includes calls this replaces.
+// key. One pattern per key, at index i: the key itself. Substring semantics are
+// identical to the String#includes calls this replaces.
+//
+// A key built at run time (`prefix.${x}`) used to count its whole namespace as used, which is a
+// guess: the code may never produce most of those keys. It now reaches a key only when the
+// variable has a provable domain (a union of string literals, an array literal or `as const`
+// tuple of ids) and every member of that domain is a catalog key - see lib/i18n-key-domain.mjs.
+// Any other expression reaches nothing, and its keys are reported unused.
 const keys = Object.keys(en)
-const patterns = []
-for (const key of keys) {
-  const prefix = key.split('.').slice(0, -1).join('.')
-  patterns.push(key, `${prefix}.\${`)
-}
+const patterns = [...keys]
 const next = [new Map()]
 const fail = [0]
 const out = [null]
@@ -204,10 +206,33 @@ const scan = (text) => {
 }
 const matchedProd = scan(prodSource)
 const matchedTest = scan(testSource)
+// Only a file with a key-shaped literal followed by `${` or `+` can hold a key expression.
+const KEY_EXPRESSION = /['"`][a-z][A-Za-z0-9]*\.[A-Za-z0-9_.-]*(?:\$\{|['"]\s*\+)/
+const keySet = new Set(keys)
+/** Every dotted prefix of a catalog key, so a template whose head is none of them is not a key. */
+const keyHeads = new Set()
+for (const key of keys) {
+  const parts = key.split('.')
+  for (let n = 1; n < parts.length; n += 1) keyHeads.add(`${parts.slice(0, n).join('.')}.`)
+}
+const couldStartKey = (head) => [...keyHeads].some((h) => h.startsWith(head) || head.startsWith(h))
+function reachedByDomain(files, texts) {
+  const reached = new Set()
+  const unresolved = []
+  files.forEach((file, i) => {
+    if (!KEY_EXPRESSION.test(texts[i])) return
+    const found = dynamicKeysFromSource(texts[i], file, (k) => keySet.has(k), couldStartKey)
+    for (const k of found.keys) reached.add(k)
+    for (const u of found.unresolved) unresolved.push({ file: relative(root, file), ...u })
+  })
+  return { reached, unresolved }
+}
+const prodDynamic = reachedByDomain(prodFiles, prodTexts)
+const testDynamic = reachedByDomain(testFiles, testTexts)
 let testOnlyCount = 0
 for (let k = 0; k < keys.length; k++) {
-  const inProd = matchedProd[2 * k] !== 0 || matchedProd[2 * k + 1] !== 0
-  const inTest = matchedTest[2 * k] !== 0 || matchedTest[2 * k + 1] !== 0
+  const inProd = matchedProd[k] !== 0 || prodDynamic.reached.has(keys[k])
+  const inTest = matchedTest[k] !== 0 || testDynamic.reached.has(keys[k])
   if (!inProd && !inTest) warnings.push(`unused key: ${keys[k]}`)
   else if (!inProd) {
     testOnlyCount += 1
@@ -284,6 +309,14 @@ if (errors.length > 0) {
   console.error(`i18n parity failed: ${errors.length} error(s) after ${elapsed}s`)
   process.exit(1)
 }
+const unresolvedExpressions = [...prodDynamic.unresolved, ...testDynamic.unresolved]
+const reachedByDomainCount = new Set([...prodDynamic.reached, ...testDynamic.reached]).size
+console.log(
+  `i18n key expressions: ${reachedByDomainCount} key(s) reached through a provable domain, ${unresolvedExpressions.length} expression(s) with none (their keys stay unreferenced)`,
+)
+if (process.argv.includes('--list-expressions'))
+  for (const u of unresolvedExpressions)
+    console.log(`  ${u.file}:${u.line}  ${u.text}  (${u.reason})`)
 console.log(
   `i18n parity ok: ${keys.length} keys in en and ar, ${warnings.length - testOnlyCount} unused, ${testOnlyCount} used only by a test (${elapsed}s)`,
 )
