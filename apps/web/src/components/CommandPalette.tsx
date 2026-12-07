@@ -243,15 +243,15 @@ export function CommandPalette() {
          * menu follows underneath and is what the reader came for.
          */}
         <div className="px-4 pb-1 pt-2">
-          <p className="text-[13px] font-medium text-ac-text">Everything, one search</p>
-          <p className="text-[11px] text-tertiary">Commands, workspaces and notes</p>
+          <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Everything, one search</p>
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Commands, workspaces and notes</p>
         </div>
         <Command.Input
           autoFocus
           value={query}
           onValueChange={setQuery}
           placeholder={t('palette.placeholder')}
-          className="w-full bg-transparent px-4 py-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[color-mix(in_oklab,var(--ac-text)_12%,transparent)]"
+          className="w-full bg-transparent px-4 py-3 text-sm outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[color-mix(in_oklab,var(--ac-text)_12%,transparent)]"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
         {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
