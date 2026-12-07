@@ -124,6 +124,17 @@ export function calculateDeceleratedLambda(
  * Predicts retention probability R(t) after t days under decay rate lambda:
  * R(t) = exp(-lambda * t)
  */
+/**
+ * The decay every relearning-savings report describes, so a retention and the FSRS stability beside
+ * it are two readings of ONE curve.
+ *
+ * Three hosts used to pass their own literals — the HTTP route and the MCP tool `0.1` for retention
+ * with `0.08` for stability, the CLI `0.08` for both — so the same learner question answered with
+ * a different retention depending on which surface asked it, and the route's pair did not describe
+ * any single curve: `calibrateFSRSStability` derives days-to-R=0.9 from the lambda it is given.
+ */
+export const RELEARNING_DECAY_LAMBDA = 0.08
+
 export function predictRetentionAtDays(decayLambda: number, daysElapsed: number): number {
   if (daysElapsed <= 0) return 1.0
   const r = Math.exp(-decayLambda * daysElapsed)

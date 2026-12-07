@@ -21,6 +21,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw, ServerCog } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   FetchResult,
   ManifestEntry,
@@ -73,6 +74,24 @@ export function PlatformRuntimePanel() {
     queryFn: () => apiGet<PlatformRuntimeEnvelope>('/api/platform/runtime'),
     staleTime: 0,
   })
+
+  // A read that failed is not a read still in flight: without this the page said "Reading the
+  // headless server..." for good, and a server that was down read as a hang (#5663).
+  if (query.isError && !query.data) {
+    return (
+      <section className="space-y-4">
+        <h1 className="flex items-center gap-2 text-xl font-semibold">
+          <ServerCog aria-hidden className="size-5 text-tertiary" />
+          Platform runtime
+        </h1>
+        <LoadFailure
+          error={query.error}
+          what="failure.what.this"
+          onRetry={() => void query.refetch()}
+        />
+      </section>
+    )
+  }
 
   if (query.isLoading || !query.data) {
     return (
@@ -284,9 +303,7 @@ export function PlatformRuntimePanel() {
             </div>
             <p className="mt-2 text-xs text-tertiary">
               Showing {shownEntries.length} of {entries.length} routes
-              {entries.length > shownEntries.length
-                ? '; the full list is at '
-                : ''}
+              {entries.length > shownEntries.length ? '; the full list is at ' : ''}
               <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5">
                 /platform/manifest
               </code>

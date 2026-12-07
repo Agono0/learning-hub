@@ -7,6 +7,8 @@ import { join } from 'node:path'
 let R: typeof import('../src/repos/assignments')
 let db: import('../src/index').LearningHubDB
 let courseId = 0
+const LEARNER = 'u1'
+const OUTSIDER = 'u-outsider'
 const NOW = Date.UTC(2026, 11, 1, 9, 0)
 const DUE = Date.UTC(2026, 11, 10, 17, 0)
 
@@ -30,6 +32,11 @@ beforeEach(async () => {
     .values({ trackId: track.id, title: 'Writing' })
     .returning({ id: S.courses.id })
     .all()[0]!.id
+  // The work belongs to the course and only its learners read it, so the learner this suite reads
+  // as is enrolled here. `outsider` is the same install without an enrolment.
+  db.insert(S.enrollments)
+    .values({ courseId, userId: LEARNER, state: 'active', enrolledAt: NOW })
+    .run()
 })
 
 describe('publishing', () => {
@@ -60,17 +67,39 @@ describe('what a learner reads', () => {
       db,
     )
     const id = (created as { id: number }).id
-    expect(R.getAssignmentForLearner(id, db)).toBeNull()
+    expect(R.getAssignmentForLearner(id, LEARNER, db)).toBeNull()
     expect(R.listAssignments(courseId, db)).toHaveLength(1)
+    expect(R.listAssignmentsForLearner(courseId, LEARNER, db)).toHaveLength(0)
     R.updateAssignment(
       id,
       { dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20, rubricId: 'rub-9', state: 'published' },
       NOW,
       db,
     )
-    const view = R.getAssignmentForLearner(id, db)!
+    const view = R.getAssignmentForLearner(id, LEARNER, db)!
     expect(view.judgingBasis).toBe('Marked out of 20 against the rubric.')
     expect(view.state).toBe('published')
+    expect(R.listAssignmentsForLearner(courseId, LEARNER, db).map((a) => a.id)).toEqual([id])
+  })
+
+  it('gives a learner outside the course nothing, published or not', () => {
+    const created = R.createAssignment(
+      {
+        courseId,
+        title: 'Visible to the course only',
+        dueAt: DUE,
+        zone: 'Africa/Cairo',
+        pointsMax: 10,
+        state: 'published',
+      },
+      NOW,
+      db,
+    )
+    const id = (created as { id: number }).id
+    expect(R.learnerEnrolledIn(courseId, OUTSIDER, db)).toBe(false)
+    expect(R.getAssignmentForLearner(id, OUTSIDER, db)).toBeNull()
+    expect(R.listAssignmentsForLearner(courseId, OUTSIDER, db)).toEqual([])
+    expect(R.listAssignments(courseId, db)).toHaveLength(1)
   })
 })
 
@@ -90,7 +119,7 @@ describe('editing', () => {
     )
     const id = (created as { id: number }).id
     const { createSubmission } = await import('../src/repos/submissions')
-    createSubmission({ assignmentId: id, userId: 'u1', text: 'my work' }, NOW, db)
+    createSubmission({ assignmentId: id, userId: LEARNER, text: 'my work' }, NOW, db)
     expect(R.updateAssignment(id, { pointsMax: 15 }, NOW, db)).toEqual({
       ok: false,
       error: { code: 'points_locked', pointsMax: 10 },
@@ -98,7 +127,7 @@ describe('editing', () => {
     expect(R.updateAssignment(id, { instructions: 'New wording.' }, NOW, db)).toEqual({
       ok: true,
     })
-    expect(R.getAssignmentForLearner(id, db)!.instructions).toBe('New wording.')
+    expect(R.getAssignmentForLearner(id, LEARNER, db)!.instructions).toBe('New wording.')
     expect(R.updateAssignment(id, { pointsMax: 15 }, NOW, db)).toEqual({
       ok: false,
       error: { code: 'points_locked', pointsMax: 10 },

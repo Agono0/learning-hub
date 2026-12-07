@@ -28,6 +28,7 @@ import { tasksRoutes } from './tasks'
 import { planningRoutes } from './planning'
 import { goalsRoutes } from './goals'
 import { pairingRoutes } from './pairing'
+import { vaultHistoryRoutes } from './vault-history'
 import { describeRoutes, platformRoutes } from './platform'
 import { type Route } from './shared'
 
@@ -61,6 +62,7 @@ const areaRoutes: Route[] = [
   ...planningRoutes,
   ...goalsRoutes,
   ...pairingRoutes,
+  ...vaultHistoryRoutes,
 ]
 
 /**

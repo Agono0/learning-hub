@@ -89,13 +89,6 @@
       ]
     },
     {
-      "key": "apps/web/src/components/settings/WebhookSubscriptionsPanel.tsx",
-      "why": "Stubbed by the /settings/developer header test, which reads the header around it. No test mounts it.",
-      "stubbedBy": [
-        "apps/web/tests/dom/settings-developer-page-header.test.tsx"
-      ]
-    },
-    {
       "key": "dynamic|apps/web/tests/dom/capture-i18n-ar.test.tsx",
       "why": "Mocks the capture panels in a for loop with a template specifier, so no static scan can say which modules it replaces."
     },

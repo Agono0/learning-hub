@@ -7,6 +7,7 @@
  * check in scripts/render-online-library.mjs does exactly that).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Plus, RefreshCw, Star } from 'lucide-react'
 import React, { useState } from 'react'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
@@ -17,11 +18,29 @@ import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
-import { writeFailureText } from '@/lib/write-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
+import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './online-lane-catalogs'
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
+
+/**
+ * The refusals `/api/online/library` names, in the person's language (#6445). The route already
+ * sends `code` next to its English message; this page was reading the message - and, on the thrown
+ * path, painting `writeFailureText`'s English over it. An unmapped code keeps the classified
+ * recovery line.
+ *
+ * The name says KEY because `scripts/gen-surface-catalogs.mjs` reads a map of dotted strings by its
+ * binding name; without it these keys reach no subset and the panel paints the raw key.
+ */
+const PUBLISH_REFUSAL_KEYS: Record<string, string | undefined> = {
+  register_required: 'online.hub.library.panel.publish.refused.register',
+  verification_unavailable: 'online.hub.library.panel.publish.refused.unverified',
+  signature_rejected: 'online.hub.library.panel.publish.refused.signature',
+  marketplace_closed: 'online.hub.library.panel.publish.refused.closed',
+}
 
 /** The licence an item carries, in the words a reader understands. */
 export function licenceLabel(license: string | undefined, t: Translate): string {
@@ -93,9 +112,15 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
       onPublished()
     },
     onError: (error) => {
+      // The route refuses a publish with a code and a sentence; the sentence is English, so the
+      // page says the refusal in the person's language and keeps the generic line for a code it
+      // does not know.
+      const key = refusalKeyForCode(refusalCode(error), PUBLISH_REFUSAL_KEYS)
       setNotice({
         tone: 'danger',
-        text: writeFailureText(error, 'failure.what.change'),
+        text: key
+          ? t(key)
+          : localizedFailureText('write', error, t('s4.el.failure.what.change'), t),
       })
     },
   })
@@ -213,9 +238,22 @@ export function LibraryRating({
       void qc.invalidateQueries({ queryKey: ['library-rating', itemId] })
     },
     onError: (error) => {
-      setRefusal(writeFailureText(error, 'failure.what.change'))
+      setRefusal(localizedFailureText('write', error, t('s4.el.failure.what.change'), t))
     },
   })
+
+  // The summary and the stars are this read. Without it the panel said "no ratings yet", which is a
+  // statement about other readers rather than about the read, and it offered the rating buttons
+  // against a state nobody had loaded.
+  if (ratingQuery.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={ratingQuery.error}
+        what={t('failure.what.rating')}
+        onRetry={() => void ratingQuery.refetch()}
+      />
+    )
+  }
 
   const data = ratingQuery.data
   // The average, drawn: a reader believes the picture over the number, so the stars must agree
@@ -236,7 +274,8 @@ export function LibraryRating({
         </span>
         <span>
           {data && data.count > 0
-            ? t('online.hub.library.panel.rating.summary', { max: 5,
+            ? t('online.hub.library.panel.rating.summary', {
+                max: 5,
                 score: data.score.toFixed(1),
                 count: data.count,
               })
@@ -314,7 +353,7 @@ export function InstalledThemesPanel() {
       void qc.invalidateQueries({ queryKey: ['online-themes'] })
     },
     onError: (error) => {
-      setNotice(writeFailureText(error, 'failure.what.change'))
+      setNotice(localizedFailureText('write', error, t('s4.el.failure.what.change'), t))
     },
   })
 
@@ -327,7 +366,15 @@ export function InstalledThemesPanel() {
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.themes.intro')}</p>
       </div>
 
-      {themes.length === 0 ? (
+      {themesQuery.isError && (
+        <LocalizedLoadFailure
+          error={themesQuery.error}
+          what={t('failure.what.libraryThemes')}
+          onRetry={() => void themesQuery.refetch()}
+        />
+      )}
+
+      {!themesQuery.isError && themes.length === 0 ? (
         <p className="text-xs text-faint">{t('online.hub.library.panel.themes.empty')}</p>
       ) : (
         <ul className="space-y-3">
@@ -454,9 +501,11 @@ export function PublisherInsightsPanel() {
     return <Panel>{t('online.hub.library.panel.insights.loading')}</Panel>
   if (insightsQuery.isError) {
     return (
-      <Callout tone="danger" title={t('online.hub.library.panel.insights.unavailable.title')}>
-        {t('online.hub.library.panel.insights.unavailable.body')}
-      </Callout>
+      <LocalizedLoadFailure
+        error={insightsQuery.error}
+        what={t('failure.what.installNumbers')}
+        onRetry={() => void insightsQuery.refetch()}
+      />
     )
   }
 
@@ -551,7 +600,7 @@ export function BundleImportPanel() {
       setNotice(
         error instanceof BundleUnreadable
           ? t('online.hub.library.panel.bundle.unreadable')
-          : writeFailureText(error, 'failure.what.change'),
+          : localizedFailureText('write', error, t('s4.el.failure.what.change'), t),
       )
     },
   })
@@ -666,7 +715,7 @@ export function GovernanceChecklistPanel() {
       void qc.invalidateQueries({ queryKey: ['online-governance'] })
     },
     onError: (error) => {
-      setNotice(writeFailureText(error, 'failure.what.change'))
+      setNotice(localizedFailureText('write', error, t('s4.el.failure.what.change'), t))
     },
   })
 
@@ -678,6 +727,13 @@ export function GovernanceChecklistPanel() {
         <h3 className="font-bold">{t('online.hub.library.panel.gov.title')}</h3>
         <p className="text-xs text-tertiary">{t('online.hub.library.panel.gov.intro')}</p>
       </div>
+      {listQuery.isError && (
+        <LocalizedLoadFailure
+          error={listQuery.error}
+          what={t('failure.what.libraryRows')}
+          onRetry={() => void listQuery.refetch()}
+        />
+      )}
       <ul className="space-y-2 text-sm">
         {rows.map((row) => {
           const answerKey = ROW_ANSWER[row.item] ?? null

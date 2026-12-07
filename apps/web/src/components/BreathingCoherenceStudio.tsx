@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAppPercent } from '@/lib/format'
+import { formatAppNumber, formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -510,7 +510,7 @@ export function BreathingCoherenceStudio({
               {t('s61.coherence.stat.cycles')}
             </span>
             <p className="text-lg font-bold text-white">
-              {completedCycles}{' '}
+              {formatAppNumber(completedCycles)}{' '}
               <span className="text-xs font-normal text-slate-300">
                 {t('s61.coherence.stat.cycles.hint')}
               </span>

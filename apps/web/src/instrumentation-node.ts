@@ -6,6 +6,12 @@
 type RunDueBackups = typeof import('./server/backup-due').runDueBackups
 
 export async function registerNodeRuntime(): Promise<void> {
+  // Register the migration list before anything can open the database. `lib/db.ts` re-exports the
+  // lazy `db` proxy from `@learning-hub/db/client`, which migrates a fresh database on its first
+  // access, and `client.ts` no longer imports the 462 migrations itself (packages/db/src/client.ts).
+  // This import lives here rather than in `lib/db.ts` so the migrations blob stays out of the type
+  // closure of the 28 server modules that import it.
+  await import('@learning-hub/db/migrations')
   const { runDueBackups } = await import('./server/backup-due')
   const [{ setPinnedFetch }, { setPinnedSender }, pin, mail] = await Promise.all([
     import('./server/bounded-fetch'),

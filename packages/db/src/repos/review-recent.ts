@@ -8,7 +8,9 @@
  * scan on `revlog_card_idx`.
  */
 import { sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import type { Confidence } from '@learning-hub/core/types'
+import { CARD_REVIEW } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from '../client'
 
 export interface RecentRevlogRow {
@@ -48,11 +50,67 @@ export function latestActiveRevlogByCard(
         SELECT max(id) AS id
         FROM revlog
         WHERE card_id IN (${ids})
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
+          AND ${notUndoneReview(sql`revlog.id`)}
         GROUP BY card_id
       ) latest ON latest.id = r.id
     `)
     for (const row of rows) out.set(row.card_id, row)
   }
   return out
+}
+
+/**
+ * How many reviews each deck has already served since `sinceIso` — the ledger the daily review cap
+ * is measured against.
+ *
+ * Only reviews of cards that were ALREADY in review state count (`revlog.state` is the pre-review
+ * state, Anki's own convention), because `maxReviewsPerDay` caps reviews, not the first sighting of
+ * a new card or a learning step. Undone reviews never happened, so they do not count either.
+ *
+ * The review route used to write this query itself, with the state rule and the tombstone filter
+ * inline. `executeReview` is the only writer of `revlog` (`review-service.ts`) and it records the
+ * pre-review state on every row, so the route's copy was faithful — but the number was the route's
+ * to define, and a change to what that column means would have moved the cap silently.
+ */
+export function servedTodayByDeck(opts: {
+  sinceIso: string
+  db?: LearningHubDB
+}): Map<number, number> {
+  const db = opts.db ?? getDb()
+  const rows = db.all<{ deck_id: number; n: number }>(sql`
+    SELECT c.deck_id AS deck_id, count(*) AS n
+    FROM revlog r JOIN cards c ON c.id = r.card_id
+    WHERE r.state = ${CARD_REVIEW}
+      AND r.reviewed_at >= ${opts.sinceIso}
+      AND ${notUndoneReview(sql`r.id`)}
+    GROUP BY c.deck_id
+  `)
+  return new Map(rows.map((row) => [row.deck_id, Number(row.n)]))
+}
+
+/**
+ * The most recent ratings across a set of decks, newest first — the measurement the adaptive
+ * new-card dose reads. Undone reviews are excluded, so a review the learner took back never counts
+ * as evidence of their ability. Bounded by `limit`: the caller wants a recent window, not a history.
+ */
+export function recentRatingsForDecks(opts: {
+  deckIds: readonly number[]
+  limit: number
+  db?: LearningHubDB
+}): number[] {
+  if (opts.deckIds.length === 0) return []
+  const db = opts.db ?? getDb()
+  const ids = sql.join(
+    [...new Set(opts.deckIds)].map((id) => sql`${id}`),
+    sql`, `,
+  )
+  const rows = db.all<{ rating: number }>(sql`
+    SELECT r.rating AS rating
+    FROM revlog r JOIN cards c ON c.id = r.card_id
+    WHERE c.deck_id IN (${ids})
+      AND ${notUndoneReview(sql`r.id`)}
+    ORDER BY r.reviewed_at DESC
+    LIMIT ${opts.limit}
+  `)
+  return rows.map((row) => Number(row.rating))
 }

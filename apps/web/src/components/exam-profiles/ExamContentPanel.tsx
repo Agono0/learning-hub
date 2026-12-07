@@ -360,9 +360,9 @@ export function ExamContentView({
           <p className="text-sm" role="status" data-testid="exam-import-preview" dir="auto">
             {t('exam.content.import.profileSummary', {
               name: arabic ? preview.data.profile.nameAr : preview.data.profile.nameEn,
-              sections: preview.data.profile.sections,
-              questions: preview.data.questions,
-              passages: preview.data.passages,
+              sections: preview.data.profile.sections ?? 0,
+              questions: preview.data.questions ?? 0,
+              passages: preview.data.passages ?? 0,
             })}
           </p>
         )}
@@ -419,8 +419,8 @@ export function ExamContentView({
                 </p>
                 <p className="text-xs text-tertiary">
                   {t('exam.content.templates.meta', {
-                    sections: tpl.sections,
-                    minutes: tpl.totalMinutes,
+                    sections: tpl.sections ?? 0,
+                    minutes: tpl.totalMinutes ?? 0,
                   })}
                 </p>
               </div>

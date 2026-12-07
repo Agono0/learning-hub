@@ -57,9 +57,19 @@ function resolvable(sha) {
 }
 
 test('the six closes that motivated the gate are all refused, offline', (t) => {
-  // The two claims that rest on a commit being present need those commits in this clone. A shallow
-  // or partial clone cannot answer, and skipping is honest where guessing is not.
-  for (const sha of ['f6f6c82ae', 'b3ad4e66e']) {
+  // Every claim rests on a commit, so every claim needs its commit in this clone. A shallow or
+  // partial clone cannot answer, and skipping is honest where guessing is not. This guard used to
+  // name only the two claims that expect the commit to BE on main; the four that expect it to be
+  // missing from main need their commits just as much, because `shasIn` keeps only ids git can
+  // resolve and an absent object reads as "the comment names no commit" instead of "not on main".
+  for (const sha of [
+    'f6f6c82ae',
+    'b3ad4e66e',
+    '6ef01e6e7',
+    '72ee3c6b7',
+    '5edec3e7f',
+    '30f188fd1',
+  ]) {
     if (!resolvable(sha)) {
       t.skip(`commit ${sha} is not in this clone`)
       return

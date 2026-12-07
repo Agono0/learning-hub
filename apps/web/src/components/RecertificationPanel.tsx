@@ -66,7 +66,7 @@ export function PreviewSheet({ p, t }: { p: RecertPreview; t: Translator }) {
         {/* The formatter no longer throws on a missing count (#5891), but the line still reads
             better with a sentence than with a number quietly dropped out of it. */}
         {Number.isFinite(p.total) && Number.isFinite(p.batches)
-          ? t.t('l9.recert.batches', { total: p.total, batches: p.batches })
+          ? t.t('l9.recert.batches', { total: p.total ?? 0, batches: p.batches ?? 0 })
           : t.t('l9.recert.batches.unknown')}
       </p>
     </div>

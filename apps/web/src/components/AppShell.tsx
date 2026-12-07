@@ -20,7 +20,16 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Cloud,
+  Menu,
+  RefreshCw,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -112,13 +121,21 @@ interface SyncSummary {
   lastSyncRevision: string | null
 }
 
-function useQuickCloudSync() {
+/**
+ * Exported so a test can hold the state the sync control is drawn from without mounting the whole
+ * shell (the shell's own provider loop cannot be mounted in a render harness).
+ */
+export function useQuickCloudSync() {
   const t = useShellT()
   const router = useRouter()
   const qc = useQueryClient()
   const { toast } = useToast()
 
-  const { data } = useQuery<{ ok: boolean; sync: SyncSummary }>({
+  const {
+    data,
+    isError: syncReadFailed,
+    refetch: refetchSyncConfig,
+  } = useQuery<{ ok: boolean; sync: SyncSummary }>({
     queryKey: ['sync-config'],
     queryFn: () => apiGet('/api/sync'),
     staleTime: 30_000,
@@ -182,6 +199,12 @@ function useQuickCloudSync() {
 
   const configured = Boolean(data?.sync && data.sync.provider !== 'none')
   const trigger = () => {
+    // A read that never answered is not "no provider set up": sending the person to /backup to set
+    // up sync they may already have is an act built from nothing. Read it again instead.
+    if (syncReadFailed) {
+      void refetchSyncConfig()
+      return
+    }
     if (!configured) {
       router.push('/backup')
       return
@@ -191,6 +214,7 @@ function useQuickCloudSync() {
 
   return {
     configured,
+    readFailed: syncReadFailed,
     provider: data?.sync?.provider ?? 'none',
     isPending: syncNow.isPending,
     trigger,
@@ -320,7 +344,13 @@ function Sidebar({
           type="button"
           onClick={sync.trigger}
           disabled={sync.isPending}
-          title={sync.configured ? `Sync now (${sync.provider})` : 'Set up free Cloud Sync'}
+          title={
+            sync.readFailed
+              ? t('shell.sync.unknown')
+              : sync.configured
+                ? `Sync now (${sync.provider})`
+                : 'Set up free Cloud Sync'
+          }
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)"
         >
           {sync.isPending ? (
@@ -336,9 +366,11 @@ function Sidebar({
           <span className="truncate">
             {sync.isPending
               ? t('shell.sync.syncing')
-              : sync.configured
-                ? t('shell.sync.now')
-                : t('shell.sync.cloud')}
+              : sync.readFailed
+                ? t('shell.sync.unknown')
+                : sync.configured
+                  ? t('shell.sync.now')
+                  : t('shell.sync.cloud')}
           </span>
         </button>
 
@@ -618,6 +650,29 @@ function TabPill() {
   )
 }
 
+/**
+ * The phone sheet's open state, with a navigation closing it in the render that first sees the new
+ * route.
+ *
+ * The render that first sees a new route already knows the sheet belonged to the old one, so it
+ * closes there instead of in an effect that watches `pathname`: an effect would leave the old
+ * route's sheet on screen for a frame, and `pathname` is a change signal here, not a value the close
+ * reads. Extracted so the behaviour has a render test of its own: the shell is not mountable without
+ * the router, the query client and the sync hooks, and a test that mocks all of those proves less
+ * than one that mounts this.
+ */
+export function useSheetClosedOnNavigation(pathname: string | null) {
+  const [sheet, setSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname,
+  })
+  if (sheet.open && sheet.at !== pathname) setSheet({ open: false, at: pathname })
+  return {
+    open: sheet.open,
+    setOpen: (open: boolean) => setSheet({ open, at: pathname }),
+  }
+}
+
 /** Phone top bar + bottom tab bar (< md). */
 function PhoneChrome({
   pathname,
@@ -632,17 +687,11 @@ function PhoneChrome({
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
-  const [moreSheet, setMoreSheet] = useState<{ open: boolean; at: string | null }>({
-    open: false,
-    at: pathname
-  })
-  // A navigation closes the sheet (back button included). The render that first sees the new route
-  // already knows the sheet belonged to the old one, so it closes there instead of in an effect that
-  // watches `pathname`: an effect would leave the old route's sheet on screen for a frame, and
-  // `pathname` is a change signal here, not a value the close reads.
-  if (moreSheet.open && moreSheet.at !== pathname) setMoreSheet({ open: false, at: pathname })
+  // A navigation closes the sheet (back button included); the rule lives in the hook so it has a
+  // render test of its own.
+  const moreSheet = useSheetClosedOnNavigation(pathname)
   const moreOpen = moreSheet.open
-  const setMoreOpen = (open: boolean) => setMoreSheet({ open, at: pathname })
+  const setMoreOpen = moreSheet.setOpen
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()
@@ -667,7 +716,10 @@ function PhoneChrome({
       {/* Padding is max(design, inset) on every edge: in landscape the notch sits
           on the left or right edge, so the bar's controls need the side insets
           too, not only the top one. */}
-      <header data-shell-chrome="header" className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      <header
+        data-shell-chrome="header"
+        className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85"
+      >
         {back && (
           <IconButton
             label={t('shell.back')}
@@ -681,11 +733,7 @@ function PhoneChrome({
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ms-auto flex items-center gap-1">
           {onOpenSettings && (
-            <IconButton
-              label={t('shell.settings')}
-              onClick={onOpenSettings}
-              className="rounded-lg"
-            >
+            <IconButton label={t('shell.settings')} onClick={onOpenSettings} className="rounded-lg">
               <SlidersHorizontal className="h-4 w-4" />
             </IconButton>
           )}
@@ -852,11 +900,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // same way.
   const [settingsSheet, setSettingsSheet] = useState<{ open: boolean; at: string | null }>({
     open: false,
-    at: pathname
+    at: pathname,
   })
   // Same as the phone's more-sheet: the route change closes the drawer during the render that first
   // sees it, so nothing is left open over the screen it just opened.
-  if (settingsSheet.open && settingsSheet.at !== pathname) setSettingsSheet({ open: false, at: pathname })
+  if (settingsSheet.open && settingsSheet.at !== pathname)
+    setSettingsSheet({ open: false, at: pathname })
   const settingsOpen = settingsSheet.open
   const setSettingsOpen = (open: boolean) => setSettingsSheet({ open, at: pathname })
 

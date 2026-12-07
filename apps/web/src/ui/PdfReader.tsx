@@ -357,7 +357,13 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     },
     strokesUrl,
   )
-  const inkStrokes: InkStroke[] = ink.state.status === 'ready' ? ink.state.data : []
+  // What the pad has drawn since this page's ink was read. The pad keeps its own copy of the
+  // strokes it draws, but the count under it and the layer panel read the page's list, so without
+  // this the number stayed at whatever the last read answered until the page was reopened.
+  const [drawnStrokes, setInkStrokes] = useState<InkStroke[] | null>(null)
+  useEffect(() => setInkStrokes(null), [strokesUrl])
+  const inkStrokes: InkStroke[] =
+    drawnStrokes ?? (ink.state.status === 'ready' ? ink.state.data : [])
 
   // The pinned hiding this device remembers, read once when the reader opens (LYR-005 rule 5).
   useEffect(() => {
@@ -657,7 +663,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             pageLayout(pageDirection, { inner: 24, outer: 12, top: 16, bottom: 16 }).binding
           }
           data-export-direction={exportDirection(pageDirection).pageDirection}
-          data-toolbar-direction={toolbarDirection(locale ?? 'en')}
+          data-toolbar-direction={toolbarDirection(locale)}
         >
           {!loaded ? (
             <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>

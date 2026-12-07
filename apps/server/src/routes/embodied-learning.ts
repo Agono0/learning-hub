@@ -17,7 +17,7 @@ import {
   scoreEnactmentSession,
   STUDIO_PHASE_ORDER,
   validateFadingLadder,
-} from '@learning-hub/core'
+} from '@learning-hub/core/embodied-learning/engine'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
 

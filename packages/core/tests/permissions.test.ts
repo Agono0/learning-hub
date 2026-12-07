@@ -3,11 +3,25 @@
  * onboarding decisions, and persistence-shape hardening.
  */
 import { describe, expect, it } from 'vitest'
-import { PERMISSION_CATALOG, PERMISSION_IDS, PERMISSION_STATUSES, emptySnapshot, isActionable, isSettled, mergeSnapshot, nextPermissionToAsk, permissionReadiness, permissionSummaryLine, shouldOfferPrompt, type PermissionPromptPrefs, type PermissionSnapshot } from '../src/permissions'
+import {
+  PERMISSION_CATALOG,
+  PERMISSION_IDS,
+  PERMISSION_STATUSES,
+  emptySnapshot,
+  isActionable,
+  isSettled,
+  manualClaimAt,
+  mergeSnapshot,
+  nextPermissionToAsk,
+  permissionReadiness,
+  permissionSummaryLine,
+  shouldOfferPrompt,
+  type PermissionPromptPrefs,
+  type PermissionSnapshot,
+} from '../src/permissions'
 
 import * as core from '../src/index'
 import { parsePermissionPrefs, withDecision } from '../src/permissions/permissions.schema'
-
 
 const FRESH: PermissionPromptPrefs = { decisions: {}, lastAskedAt: {} }
 
@@ -216,8 +230,8 @@ describe('snapshot merge & prefs parsing hardening', () => {
   })
 
   it('parsePermissionPrefs survives corrupt storage', () => {
-    expect(parsePermissionPrefs(null)).toEqual({ decisions: {}, lastAskedAt: {} })
-    expect(parsePermissionPrefs('garbage')).toEqual({ decisions: {}, lastAskedAt: {} })
+    expect(parsePermissionPrefs(null)).toEqual({ decisions: {}, lastAskedAt: {}, claims: {} })
+    expect(parsePermissionPrefs('garbage')).toEqual({ decisions: {}, lastAskedAt: {}, claims: {} })
     expect(
       parsePermissionPrefs({ decisions: { notifications: 'never' } }).decisions.notifications,
     ).toBe('never')
@@ -264,6 +278,31 @@ describe('snapshot merge & prefs parsing hardening', () => {
     const again = withDecision(first, 'notifications', 'later', new Date('2026-01-11T12:00:00Z'))
     expect(again.decisions.notifications).toBe('later')
     expect(again.lastAskedAt.notifications).toBe('2026-01-11T12:00:00.000Z')
+  })
+
+  it('keeps a stored manual claim when a decision is recorded', () => {
+    const now = new Date('2026-01-10T12:00:00Z')
+    const claimed: PermissionPromptPrefs = {
+      decisions: {},
+      lastAskedAt: {},
+      claims: { exact_alarms: '2026-01-01T00:00:00.000Z' },
+    }
+    const after = withDecision(claimed, 'notifications', 'never', now)
+    // A decision is not a statement about any other permission's claim.
+    expect(after.claims).toEqual({ exact_alarms: '2026-01-01T00:00:00.000Z' })
+    expect(manualClaimAt(after, 'exact_alarms')).toBe('2026-01-01T00:00:00.000Z')
+  })
+
+  it('keeps a claim on the path where a second "later" becomes "never"', () => {
+    const claimed: PermissionPromptPrefs = {
+      decisions: {},
+      lastAskedAt: {},
+      claims: { exact_alarms: '2026-01-01T00:00:00.000Z' },
+    }
+    const first = withDecision(claimed, 'notifications', 'later', new Date('2026-01-10T12:00:00Z'))
+    const again = withDecision(first, 'notifications', 'later', new Date('2026-01-14T12:00:00Z'))
+    expect(again.decisions.notifications).toBe('never')
+    expect(again.claims).toEqual({ exact_alarms: '2026-01-01T00:00:00.000Z' })
   })
 
   it('a "later" with no date on it is offered once more instead of hiding forever', () => {

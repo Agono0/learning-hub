@@ -7,11 +7,13 @@
  * with a single line.
  */
 import { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pin, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PinnedQuote {
   id: number
@@ -20,6 +22,7 @@ interface PinnedQuote {
 }
 
 export function GoalQuotePins({ goalId }: { goalId: number }) {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [picking, setPicking] = useState(false)
   const [choice, setChoice] = useState('')
@@ -53,7 +56,10 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
   const pinned = pins.data?.quotes ?? []
   const pinnedIds = new Set(pinned.map((q) => q.id))
   const options = (library.data?.quotes ?? []).filter((q) => !pinnedIds.has(q.id))
-  const failure = pin.error ?? unpin.error ?? (pins.isError ? pins.error : null)
+  // A read that failed and a pin that did not save are different faults: the first is drawn as a
+  // load with a retry, the second as an action that did not happen. They used to share one Callout
+  // that printed whatever the server said, which is the transport's words, not a sentence.
+  const writeFailure = pin.error ?? unpin.error ?? null
 
   return (
     <div className="mt-2 space-y-1">
@@ -77,17 +83,25 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
         </div>
       ))}
 
-      {failure && (
-        <Callout tone="danger" title="Couldn't update the pinned quotes">
-          {(failure as Error).message || 'Please try again.'}
+      {pins.isError ? (
+        <LocalizedLoadFailure
+          error={pins.error}
+          what={t('failure.what.pinnedQuotes')}
+          onRetry={() => void pins.refetch()}
+        />
+      ) : null}
+
+      {writeFailure ? (
+        <Callout tone="danger">
+          {writeFailureText(writeFailure, 'failure.what.pinnedQuotes')}
         </Callout>
-      )}
+      ) : null}
 
       {picking ? (
         <div className="flex flex-wrap items-center gap-2">
           <select
             className="input min-w-0 flex-1"
-            lang="en" aria-label="Quote to pin"
+            aria-label={t('l6x.excerpts.pinPickerLabel')}
             value={choice}
             onChange={(e) => setChoice(e.target.value)}
           >

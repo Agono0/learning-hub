@@ -10,13 +10,24 @@
  */
 import { rowLimit } from '../limits'
 import { requireContentScope, type ContentScope } from './content-scope'
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, sql, type Column, type SQL } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
 import { withTransaction } from '../transaction'
 
 export type CardRow = typeof cards.$inferSelect
 export type DeckRow = typeof decks.$inferSelect
+
+/**
+ * The one definition of "a review that happened": `revlog_undos` is append-only, so an undone review
+ * never happened. Every read that counts review work goes through this, which is the point — the
+ * definition changes here or nowhere. It was hand-written in eleven places across the repos and the
+ * web handlers before this, so study days, the streak, first-run and the skills radar each drifted
+ * on their own the first time the definition changed.
+ */
+export function notUndoneReview(revlogId: SQL | Column): SQL {
+  return sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlogId})`
+}
 
 /** One parsed basic card ("front"/"back" pair) before insertion. */
 export interface ParsedBasicCard {
@@ -227,7 +238,7 @@ export function recentFatigueReviews(
       reviewedAt: revlog.reviewedAt,
     })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.id))
     .limit(rowLimit(limit))
     .all()
@@ -251,7 +262,7 @@ export function recentReviewEvents(
       createdAt: revlog.reviewedAt,
     })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.id))
     .limit(rowLimit(limit))
     .all()

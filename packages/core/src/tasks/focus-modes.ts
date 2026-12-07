@@ -18,52 +18,277 @@
  * Pure: `nowMs` injected; phases are wall-clock `phaseEndsAtMs` like the
  * focus-timer module (drift-free resume).
  */
-import { z } from 'zod'
-
 export const FOCUS_STRATEGIES = ['pomodoro', 'flowtime', 'countdown'] as const
 
 /** The {@link FOCUS_STRATEGIES} union. */
 export type FocusStrategy = (typeof FOCUS_STRATEGIES)[number]
 
-/** Pomodoro cadence (SP defaults: 25/5, long 15 every 4). */
-export const pomodoroConfigSchema = z.object({
-  focusMinutes: z.number().int().min(5).max(120).default(25),
-  breakMinutes: z.number().int().min(1).max(60).default(5),
-  longBreakMinutes: z.number().int().min(5).max(60).default(15),
-  longBreakEvery: z.number().int().min(2).max(10).default(4),
-})
+/** One validation problem: the field it belongs to, and what was wrong with it. */
+export interface FocusModeIssue {
+  path: (string | number)[]
+  message: string
+}
 
-/** Flowtime earn rule: break = elapsed × ratio, floored at the minimum. */
-export const flowtimeConfigSchema = z.object({
+function describe(raw: unknown): string {
+  if (raw === null) return 'null'
+  if (Array.isArray(raw)) return 'array'
+  return typeof raw
+}
+
+function integerInRange(
+  raw: unknown,
+  path: (string | number)[],
+  min: number,
+  max: number,
+): { data: number } | { issues: FocusModeIssue[] } {
+  if (typeof raw !== 'number' || !Number.isInteger(raw)) {
+    return { issues: [{ path, message: `Expected an integer, received ${describe(raw)}` }] }
+  }
+  if (raw < min) {
+    return { issues: [{ path, message: `Number must be greater than or equal to ${min}` }] }
+  }
+  if (raw > max) {
+    return { issues: [{ path, message: `Number must be less than or equal to ${max}` }] }
+  }
+  return { data: raw }
+}
+
+function integerAtLeast(
+  raw: unknown,
+  path: (string | number)[],
+  min: number,
+): { data: number } | { issues: FocusModeIssue[] } {
+  if (typeof raw !== 'number' || !Number.isInteger(raw)) {
+    return { issues: [{ path, message: `Expected an integer, received ${describe(raw)}` }] }
+  }
+  if (raw < min) {
+    return { issues: [{ path, message: `Number must be greater than or equal to ${min}` }] }
+  }
+  return { data: raw }
+}
+
+/** A config object's field: absent means the default, present means validated. */
+function configField(
+  raw: Record<string, unknown>,
+  key: string,
+  fallback: number,
+  min: number,
+  max: number,
+  issues: FocusModeIssue[],
+): number {
+  const value = raw[key] === undefined ? fallback : raw[key]
+  const parsed = integerInRange(value, [key], min, max)
+  if ('issues' in parsed) {
+    issues.push(...parsed.issues)
+    return fallback
+  }
+  return parsed.data
+}
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+/** Pomodoro cadence (SP defaults: 25/5, long 15 every 4). */
+export interface PomodoroConfig {
+  focusMinutes: number
+  breakMinutes: number
+  longBreakMinutes: number
+  longBreakEvery: number
+}
+
+export const POMODORO_DEFAULTS: PomodoroConfig = {
+  focusMinutes: 25,
+  breakMinutes: 5,
+  longBreakMinutes: 15,
+  longBreakEvery: 4,
+}
+
+export function validatePomodoroConfig(
+  input: unknown,
+): { data: PomodoroConfig } | { issues: FocusModeIssue[] } {
+  if (!isPlainObject(input)) {
+    return { issues: [{ path: [], message: `Expected an object, received ${describe(input)}` }] }
+  }
+  const issues: FocusModeIssue[] = []
+  const data: PomodoroConfig = {
+    focusMinutes: configField(input, 'focusMinutes', 25, 5, 120, issues),
+    breakMinutes: configField(input, 'breakMinutes', 5, 1, 60, issues),
+    longBreakMinutes: configField(input, 'longBreakMinutes', 15, 5, 60, issues),
+    longBreakEvery: configField(input, 'longBreakEvery', 4, 2, 10, issues),
+  }
+  return issues.length > 0 ? { issues } : { data }
+}
+
+/** Flowtime earn rule: break = elapsed x ratio, floored at the minimum. */
+export interface FlowtimeConfig {
   /** Break as a percentage of the elapsed focus run (SP: ~20%). */
-  breakRatioPercent: z.number().int().min(10).max(50).default(20),
-  minBreakMinutes: z.number().int().min(1).max(30).default(5),
-})
+  breakRatioPercent: number
+  minBreakMinutes: number
+}
+
+export const FLOWTIME_DEFAULTS: FlowtimeConfig = {
+  breakRatioPercent: 20,
+  minBreakMinutes: 5,
+}
+
+export function validateFlowtimeConfig(
+  input: unknown,
+): { data: FlowtimeConfig } | { issues: FocusModeIssue[] } {
+  if (!isPlainObject(input)) {
+    return { issues: [{ path: [], message: `Expected an object, received ${describe(input)}` }] }
+  }
+  const issues: FocusModeIssue[] = []
+  const data: FlowtimeConfig = {
+    breakRatioPercent: configField(input, 'breakRatioPercent', 20, 10, 50, issues),
+    minBreakMinutes: configField(input, 'minBreakMinutes', 5, 1, 30, issues),
+  }
+  return issues.length > 0 ? { issues } : { data }
+}
 
 /** Countdown: one fixed block (S3-80 defaults it to the task's remainder). */
-export const countdownConfigSchema = z.object({
-  minutes: z.number().int().min(1).max(240).default(25),
-})
+export interface CountdownConfig {
+  minutes: number
+}
+
+export const COUNTDOWN_DEFAULTS: CountdownConfig = { minutes: 25 }
+
+export function validateCountdownConfig(
+  input: unknown,
+): { data: CountdownConfig } | { issues: FocusModeIssue[] } {
+  if (!isPlainObject(input)) {
+    return { issues: [{ path: [], message: `Expected an object, received ${describe(input)}` }] }
+  }
+  const issues: FocusModeIssue[] = []
+  const data: CountdownConfig = {
+    minutes: configField(input, 'minutes', 25, 1, 240, issues),
+  }
+  return issues.length > 0 ? { issues } : { data }
+}
 
 /** The running-mode state (persisted by the timer glue, same as its own state). */
-export const focusModeStateSchema = z.object({
-  strategy: z.enum(FOCUS_STRATEGIES),
-  pomodoro: pomodoroConfigSchema.prefault({}),
-  flowtime: flowtimeConfigSchema.prefault({}),
-  countdown: countdownConfigSchema.prefault({}),
+export interface FocusModeState {
+  strategy: FocusStrategy
+  pomodoro: PomodoroConfig
+  flowtime: FlowtimeConfig
+  countdown: CountdownConfig
   /** Current phase. */
-  phase: z.enum(['focus', 'break']),
+  phase: 'focus' | 'break'
   /** Whether the current break is the long one (pomodoro). */
-  longBreak: z.boolean().default(false),
+  longBreak: boolean
   /** Wall-clock end of the current phase. */
-  phaseEndsAtMs: z.number().int().positive(),
+  phaseEndsAtMs: number
   /** Completed focus runs since the mode started. */
-  completedRuns: z.number().int().nonnegative().default(0),
-  /** The bound task (S3-34) — ticks log against it; null = untracked mode. */
-  taskId: z.number().int().positive().nullable().default(null),
-})
+  completedRuns: number
+  /** The bound task (S3-34) - ticks log against it; null = untracked mode. */
+  taskId: number | null
+}
 
-export type FocusModeState = z.infer<typeof focusModeStateSchema>
+/**
+ * Validate a persisted mode state. Unknown keys are dropped, absent keys take
+ * their defaults, and every present value is checked against the same bounds
+ * the schema this replaced enforced - so a state that used to throw still
+ * throws, and a state that used to be repaired is still repaired.
+ */
+export function validateFocusModeState(
+  input: unknown,
+): { data: FocusModeState } | { issues: FocusModeIssue[] } {
+  if (!isPlainObject(input)) {
+    return { issues: [{ path: [], message: `Expected an object, received ${describe(input)}` }] }
+  }
+  const raw = input
+  const issues: FocusModeIssue[] = []
+
+  const strategy = raw.strategy
+  if (typeof strategy !== 'string' || !(FOCUS_STRATEGIES as readonly string[]).includes(strategy)) {
+    issues.push({
+      path: ['strategy'],
+      message: `Invalid enum value. Expected 'pomodoro' | 'flowtime' | 'countdown', received ${describe(strategy)}`,
+    })
+  }
+
+  const config = <T>(
+    key: string,
+    validate: (value: unknown) => { data: T } | { issues: FocusModeIssue[] },
+    fallback: T,
+  ): T => {
+    const parsed = validate(raw[key] === undefined ? {} : raw[key])
+    if ('issues' in parsed) {
+      issues.push(...parsed.issues.map((issue) => ({ ...issue, path: [key, ...issue.path] })))
+      return fallback
+    }
+    return parsed.data
+  }
+
+  const pomodoro = config('pomodoro', validatePomodoroConfig, POMODORO_DEFAULTS)
+  const flowtime = config('flowtime', validateFlowtimeConfig, FLOWTIME_DEFAULTS)
+  const countdown = config('countdown', validateCountdownConfig, COUNTDOWN_DEFAULTS)
+
+  const phase = raw.phase
+  if (phase !== 'focus' && phase !== 'break') {
+    issues.push({
+      path: ['phase'],
+      message: `Invalid enum value. Expected 'focus' | 'break', received ${describe(phase)}`,
+    })
+  }
+
+  const longBreak = raw.longBreak === undefined ? false : raw.longBreak
+  if (typeof longBreak !== 'boolean') {
+    issues.push({
+      path: ['longBreak'],
+      message: `Expected boolean, received ${describe(longBreak)}`,
+    })
+  }
+
+  const endsAt = integerAtLeast(raw.phaseEndsAtMs, ['phaseEndsAtMs'], 1)
+  if ('issues' in endsAt) issues.push(...endsAt.issues)
+
+  const completedRuns = integerAtLeast(
+    raw.completedRuns === undefined ? 0 : raw.completedRuns,
+    ['completedRuns'],
+    0,
+  )
+  if ('issues' in completedRuns) issues.push(...completedRuns.issues)
+
+  const taskIdRaw = raw.taskId === undefined ? null : raw.taskId
+  const taskId =
+    taskIdRaw === null
+      ? ({ data: null } as { data: number | null })
+      : integerAtLeast(taskIdRaw, ['taskId'], 1)
+  if ('issues' in taskId) issues.push(...taskId.issues)
+
+  if (issues.length > 0) return { issues }
+
+  return {
+    data: {
+      strategy: strategy as FocusStrategy,
+      pomodoro,
+      flowtime,
+      countdown,
+      phase: phase as 'focus' | 'break',
+      longBreak: longBreak as boolean,
+      phaseEndsAtMs: 'data' in endsAt ? endsAt.data : 0,
+      completedRuns: 'data' in completedRuns ? completedRuns.data : 0,
+      taskId: 'data' in taskId ? taskId.data : null,
+    },
+  }
+}
+
+/**
+ * The state, or the error `.parse` used to throw. The timer glue hands this
+ * persisted state it wrote itself, so a throw here means the stored state is
+ * corrupt rather than that a user typed something wrong.
+ */
+export function parseFocusModeState(input: unknown): FocusModeState {
+  const parsed = validateFocusModeState(input)
+  if ('issues' in parsed) {
+    const first = parsed.issues[0]
+    throw new Error(
+      `Invalid focus mode state at ${first.path.join('.') || '<root>'}: ${first.message}`,
+    )
+  }
+  return parsed.data
+}
 
 /** Events `advanceFocusMode` derives (idempotent per transition). */
 export const FOCUS_MODE_EVENTS = ['phase_complete', 'long_break_start'] as const
@@ -76,11 +301,11 @@ export function defaultFocusModeState(
   taskId: number | null,
   nowMs: number,
 ): FocusModeState {
-  const base = focusModeStateSchema.parse({
+  const base = parseFocusModeState({
     strategy,
-    pomodoro: pomodoroConfigSchema.parse({}),
-    flowtime: flowtimeConfigSchema.parse({}),
-    countdown: countdownConfigSchema.parse({}),
+    pomodoro: { ...POMODORO_DEFAULTS },
+    flowtime: { ...FLOWTIME_DEFAULTS },
+    countdown: { ...COUNTDOWN_DEFAULTS },
     taskId,
     phase: 'focus',
     phaseEndsAtMs: nowMs,
@@ -137,7 +362,7 @@ function advanceOnce(
   state: FocusModeState,
   nowMs: number,
 ): { state: FocusModeState; events: FocusModeEvent[] } {
-  const parsed = focusModeStateSchema.parse(state)
+  const parsed = parseFocusModeState(state)
   const events: FocusModeEvent[] = []
 
   if (nowMs < parsed.phaseEndsAtMs) return { state: parsed, events }
@@ -212,7 +437,7 @@ export function completeFocusRunEarly(
   state: FocusModeState,
   nowMs: number,
 ): { state: FocusModeState; earnedBreakMinutes: number } {
-  const parsed = focusModeStateSchema.parse(state)
+  const parsed = parseFocusModeState(state)
   if (parsed.phase !== 'focus') {
     throw new Error('completeFocusRunEarly is only valid during a focus phase.')
   }
@@ -242,7 +467,7 @@ export function completeFocusRunEarly(
 
 /** Abandon the mode (timer cancelled): the state resets, nothing logged. */
 export function cancelFocusMode(state: FocusModeState, nowMs: number): FocusModeState {
-  return focusModeStateSchema.parse({
+  return parseFocusModeState({
     strategy: state.strategy,
     pomodoro: state.pomodoro,
     flowtime: state.flowtime,

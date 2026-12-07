@@ -11,7 +11,6 @@
  * The manifest itself rides inside the encrypted envelope like every other session payload
  * (LSYN-003); it carries hashes and sizes, never content.
  */
-import { z } from 'zod'
 import {
   CHUNK_ENCODINGS,
   ChunkError,
@@ -21,33 +20,201 @@ import {
   type ChunkHeader,
 } from './chunks'
 
-const sha256Schema = z.string().regex(/^[0-9a-f]{64}$/)
+const SHA256 = /^[0-9a-f]{64}$/
 
-export const recordManifestEntrySchema = z.object({
-  index: z.number().int().nonnegative(),
-  byteLength: z.number().int().nonnegative(),
-  sha256: sha256Schema,
-})
-export type RecordManifestEntry = z.infer<typeof recordManifestEntrySchema>
+/** One validation problem: where it is and what zod used to say about it. */
+export interface ManifestIssue {
+  path: (string | number)[]
+  message: string
+}
 
-export const chunkManifestEntrySchema = z.object({
-  index: z.number().int().nonnegative(),
-  recordIndex: z.number().int().nonnegative(),
-  recordOffset: z.number().int().nonnegative(),
-  plainLength: z.number().int().nonnegative().max(LAN_CHUNK_CAP_BYTES),
-  encoding: z.enum(CHUNK_ENCODINGS),
-  byteLength: z.number().int().nonnegative().max(LAN_CHUNK_CAP_BYTES),
-  sha256: sha256Schema,
-})
-export type ChunkManifestEntry = z.infer<typeof chunkManifestEntrySchema>
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
 
-export const sessionManifestSchema = z.object({
-  v: z.literal(1),
-  sessionId: z.string().min(1),
-  records: z.array(recordManifestEntrySchema),
-  chunks: z.array(chunkManifestEntrySchema),
-})
-export type SessionManifest = z.infer<typeof sessionManifestSchema>
+const typeName = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+function nonNegativeInt(
+  v: unknown,
+  path: (string | number)[],
+  issues: ManifestIssue[],
+): number | undefined {
+  if (typeof v !== 'number') {
+    issues.push({ path, message: `Invalid input: expected number, received ${typeName(v)}` })
+    return undefined
+  }
+  if (!Number.isInteger(v)) {
+    issues.push({ path, message: 'Invalid input: expected int, received number' })
+    return undefined
+  }
+  if (v < 0) {
+    issues.push({ path, message: 'Too small: expected number to be >=0' })
+    return undefined
+  }
+  return v
+}
+
+function cappedInt(
+  v: unknown,
+  path: (string | number)[],
+  max: number,
+  issues: ManifestIssue[],
+): number | undefined {
+  const parsed = nonNegativeInt(v, path, issues)
+  if (parsed === undefined) return undefined
+  if (parsed > max) {
+    issues.push({ path, message: `Too big: expected number to be <=${max}` })
+    return undefined
+  }
+  return parsed
+}
+
+function sha256(
+  v: unknown,
+  path: (string | number)[],
+  issues: ManifestIssue[],
+): string | undefined {
+  if (typeof v !== 'string') {
+    issues.push({ path, message: `Invalid input: expected string, received ${typeName(v)}` })
+    return undefined
+  }
+  if (!SHA256.test(v)) {
+    issues.push({ path, message: 'Invalid string: must match pattern /^[0-9a-f]{64}$/' })
+    return undefined
+  }
+  return v
+}
+
+export interface RecordManifestEntry {
+  index: number
+  byteLength: number
+  sha256: string
+}
+
+export interface ChunkManifestEntry {
+  index: number
+  recordIndex: number
+  recordOffset: number
+  plainLength: number
+  encoding: (typeof CHUNK_ENCODINGS)[number]
+  byteLength: number
+  sha256: string
+}
+
+export interface SessionManifest {
+  v: 1
+  sessionId: string
+  records: RecordManifestEntry[]
+  chunks: ChunkManifestEntry[]
+}
+
+function validateRecordEntry(
+  raw: unknown,
+  path: (string | number)[],
+  issues: ManifestIssue[],
+): void {
+  if (!isObject(raw)) {
+    issues.push({ path, message: `Invalid input: expected object, received ${typeName(raw)}` })
+    return
+  }
+  nonNegativeInt(raw.index, [...path, 'index'], issues)
+  nonNegativeInt(raw.byteLength, [...path, 'byteLength'], issues)
+  sha256(raw.sha256, [...path, 'sha256'], issues)
+}
+
+function validateChunkEntry(
+  raw: unknown,
+  path: (string | number)[],
+  issues: ManifestIssue[],
+): void {
+  if (!isObject(raw)) {
+    issues.push({ path, message: `Invalid input: expected object, received ${typeName(raw)}` })
+    return
+  }
+  nonNegativeInt(raw.index, [...path, 'index'], issues)
+  nonNegativeInt(raw.recordIndex, [...path, 'recordIndex'], issues)
+  nonNegativeInt(raw.recordOffset, [...path, 'recordOffset'], issues)
+  cappedInt(raw.plainLength, [...path, 'plainLength'], LAN_CHUNK_CAP_BYTES, issues)
+  const encoding = raw.encoding
+  if (typeof encoding !== 'string' || !(CHUNK_ENCODINGS as readonly string[]).includes(encoding)) {
+    issues.push({
+      path: [...path, 'encoding'],
+      message: `Invalid option: expected one of ${CHUNK_ENCODINGS.map((e) => `"${e}"`).join('|')}`,
+    })
+  }
+  cappedInt(raw.byteLength, [...path, 'byteLength'], LAN_CHUNK_CAP_BYTES, issues)
+  sha256(raw.sha256, [...path, 'sha256'], issues)
+}
+
+/**
+ * Validate a received manifest against the same contract the schema held: `v` is exactly 1, a
+ * session id is present, every entry carries its index, lengths and SHA-256, and no chunk is
+ * larger than the LAN cap. Non-strict, as the schema was: unknown keys are dropped.
+ */
+export function validateSessionManifestShape(
+  input: unknown,
+): { data: SessionManifest } | { issues: ManifestIssue[] } {
+  if (!isObject(input)) {
+    return {
+      issues: [
+        { path: [], message: `Invalid input: expected object, received ${typeName(input)}` },
+      ],
+    }
+  }
+  const issues: ManifestIssue[] = []
+  if (input.v !== 1) issues.push({ path: ['v'], message: 'Invalid input: expected 1' })
+  const sessionId = input.sessionId
+  if (typeof sessionId !== 'string') {
+    issues.push({
+      path: ['sessionId'],
+      message: `Invalid input: expected string, received ${typeName(sessionId)}`,
+    })
+  } else if (sessionId.length < 1) {
+    issues.push({
+      path: ['sessionId'],
+      message: 'Too small: expected string to have >=1 characters',
+    })
+  }
+  const records = input.records
+  if (!Array.isArray(records)) {
+    issues.push({
+      path: ['records'],
+      message: `Invalid input: expected array, received ${typeName(records)}`,
+    })
+  } else {
+    records.forEach((entry, i) => validateRecordEntry(entry, ['records', i], issues))
+  }
+  const chunks = input.chunks
+  if (!Array.isArray(chunks)) {
+    issues.push({
+      path: ['chunks'],
+      message: `Invalid input: expected array, received ${typeName(chunks)}`,
+    })
+  } else {
+    chunks.forEach((entry, i) => validateChunkEntry(entry, ['chunks', i], issues))
+  }
+  if (issues.length > 0) return { issues }
+  return {
+    data: {
+      v: 1,
+      sessionId: sessionId as string,
+      records: (records as Record<string, unknown>[]).map((r) => ({
+        index: r.index as number,
+        byteLength: r.byteLength as number,
+        sha256: r.sha256 as string,
+      })),
+      chunks: (chunks as Record<string, unknown>[]).map((c) => ({
+        index: c.index as number,
+        recordIndex: c.recordIndex as number,
+        recordOffset: c.recordOffset as number,
+        plainLength: c.plainLength as number,
+        encoding: c.encoding as ChunkManifestEntry['encoding'],
+        byteLength: c.byteLength as number,
+        sha256: c.sha256 as string,
+      })),
+    },
+  }
+}
 
 export interface BuiltManifest {
   manifest: SessionManifest
@@ -106,11 +273,11 @@ function assertContiguousIndexes(kind: string, indexes: number[]): void {
  * plaintext length with no gaps or overlaps (LSYN-069 rules 2 and 3).
  */
 export function validateSessionManifest(input: unknown): SessionManifest {
-  const parsed = sessionManifestSchema.safeParse(input)
-  if (!parsed.success) {
+  const parsed = validateSessionManifestShape(input)
+  if ('issues' in parsed) {
     throw new ChunkError(
       'bad_chunk',
-      `manifest invalid: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`,
+      `manifest invalid: ${parsed.issues[0]?.message ?? 'schema mismatch'}`,
     )
   }
   const manifest = parsed.data

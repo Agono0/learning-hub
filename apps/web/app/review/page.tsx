@@ -118,6 +118,7 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { usePrimingRecord } from '@/lib/use-priming-record'
 import { teachingCopy } from '@/components/teaching-copy'
 import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
@@ -380,7 +381,12 @@ function ReviewPageInner() {
   // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
   const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
-  const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
+  const {
+    data: decksData,
+    isError: decksFailed,
+    error: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
     queryFn: () => apiGet<{ decks: DeckInfo[] }>('/api/decks'),
   })
@@ -1267,6 +1273,26 @@ function ReviewPageInner() {
     )
     .reduce((acc, d) => acc + d.due, 0)
   if (!started) {
+    // Every number on this panel comes from the deck list: the due headline, the per-deck counts,
+    // and the session Start would open. A failed read used to paint "No decks yet" over a full
+    // library and leave Start live, so the person was told their day was clear and could open an
+    // empty session. Say the read failed and offer it again instead of drawing a state.
+    if (decksFailed) {
+      return (
+        <div className="space-y-4">
+          <MotionSurface id="review.panel">
+            <PageHeader title={t('l7.review.title')} />
+          </MotionSurface>
+          <MotionSurface id="review.panel" delayS={staggerDelay(1)} className="panel">
+            <LocalizedLoadFailure
+              error={decksError}
+              what={t('failure.what.decks')}
+              onRetry={() => void refetchDecks()}
+            />
+          </MotionSurface>
+        </div>
+      )
+    }
     return (
       // Entrance: header (beat 0) and the setup panel (beat 1) rise + fade on
       // the clay spring (motion law: transform/opacity only, gated by
@@ -2129,15 +2155,11 @@ function ReviewPageInner() {
                               <span className="flex items-baseline justify-center gap-1 text-sm font-semibold">
                                 {t(g.labelKey)}
                                 {!keyHintsDismissed && (
-                                  <span className="text-10 font-normal opacity-70">
-                                    {g.grade}
-                                  </span>
+                                  <span className="text-10 font-normal opacity-70">{g.grade}</span>
                                 )}
                               </span>
                               {nextLabel && !current.blind && (
-                                <span className="text-11 font-normal opacity-90">
-                                  {nextLabel}
-                                </span>
+                                <span className="text-11 font-normal opacity-90">{nextLabel}</span>
                               )}
                             </Button>
                           </MotionItem>

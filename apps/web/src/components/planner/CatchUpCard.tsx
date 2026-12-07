@@ -117,7 +117,7 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
         {t('l6.catchUp.title')}
       </h2>
       <p className="mb-2 text-sm text-secondary">
-        {t('l6.catchUp.body', { min: view.backlog.minutes, days: view.backlog.days })}
+        {t('l6.catchUp.body', { min: view.backlog.minutes ?? 0, days: view.backlog.days ?? 0 })}
       </p>
       {view.backlog.excludedOlder && (
         <p className="mb-2 text-xs text-tertiary">

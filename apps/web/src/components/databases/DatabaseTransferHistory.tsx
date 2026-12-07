@@ -61,7 +61,7 @@ export function DatabaseTransferHistory({
         return
       }
       setEdited(null)
-      setMessage(t('database.transfer.undone', { rows: r.removedRows }))
+      setMessage(t('database.transfer.undone', { rows: r.removedRows ?? 0 }))
       changed()
       setReload((n) => n + 1)
     } catch (e) {
@@ -100,7 +100,7 @@ export function DatabaseTransferHistory({
               <span className="min-w-0 break-words">
                 {t('database.transfer.runLine', {
                   source: importSourceLabel(r.source),
-                  rows: r.rows,
+                  rows: r.rows ?? 0,
                   date: whenLabel(r.createdAt),
                 })}
               </span>
@@ -127,7 +127,7 @@ export function DatabaseTransferHistory({
             <li key={x.id} className="break-words">
               {t('database.transfer.auditLine', {
                 format: exportFormatLabel(x.format),
-                rows: x.rowCount,
+                rows: x.rowCount ?? 0,
                 date: whenLabel(x.createdAt),
               })}
             </li>

@@ -1,0 +1,8 @@
+{
+  "ceiling": 1,
+  "names": [
+    "check:perf"
+  ],
+  "measuredAt": "83588120fe",
+  "note": "The repo checks that are red on main and therefore inherited by every run (#4728). The count may only shrink: a run whose inherited set is larger than `ceiling` fails and names the checks that appeared. Lower `ceiling` and delete the names in the same commit that fixes one. The eight names first recorded here came from the workflow prose plus check:arabic at `c5fc54279`; each was re-measured at `83588120fe` and seven are green, so only `check:perf` is left. check:arabic is the case the rule is written for: it was red at `c5fc54279` and green at `48dddc6b5`, so the comment that called it a pass was right when written and stale within the hour. Lowering the ceiling after a measurement is MANDATORY, not optional, because the two directions of a wrong ceiling are not symmetric: too low fails loudly and names the difference, which is the safe direction, while too high is silent - a ceiling of 8 would let seven new reds appear without a word - and a ceiling left at the highest number anyone ever guessed becomes an allowance for exactly the drift this ratchet exists to catch. If the whole set goes green the ledger is empty and the ratchet has nothing to ratchet, which is the outcome to want, not a reason to keep a ceiling around."
+}

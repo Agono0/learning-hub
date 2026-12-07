@@ -19,7 +19,7 @@ import {
   type StorageHealth,
 } from '@/platform/storage-health'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import './lane-catalogs/l8d-platform'
 import { currentNumerals } from '@/lib/format'
 
 interface IntakeState {

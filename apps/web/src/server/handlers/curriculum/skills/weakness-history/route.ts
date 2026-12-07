@@ -16,6 +16,7 @@ import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards, revlog } from '@learning-hub/db/schema/01-content'
 import * as weaknessSnapshotsRepo from '@learning-hub/db/repos/weakness-snapshots'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
 import { weaknessTrend } from '@learning-hub/core/weakness'
 import { readJson, readQuery, withRoute } from '@/lib/api'
@@ -70,7 +71,7 @@ export const POST = withRoute(async (req: Request) => {
         eq(revlog.confidence, 1),
         eq(revlog.rating, 1),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
-        sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+        notUndoneReview(revlog.id),
       ),
     )
 

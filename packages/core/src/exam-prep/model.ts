@@ -53,6 +53,8 @@ export interface CramSummary {
 }
 
 export const PREP_DEFAULTS = {
+  /** Target recall the plan aims at when the caller names none. */
+  targetRecall: 0.85,
   perDay: 30,
   minGain: 0.01,
   maxReviewsPerCard: 3,

@@ -5,7 +5,6 @@
  * same rule deck cards and lessons follow. Each item's JSON must fit the channel per-item byte
  * cap; a page over the cap fails the publish and names the page.
  */
-import { z } from 'zod'
 import { MAX_ITEM_CONTENT_BYTES } from '../share-channels/bounded-body'
 import { parseTemplateDocument, type TemplateDocument } from '../template-doc'
 
@@ -13,12 +12,76 @@ export const TEMPLATE_DOCUMENT_ITEM_ID = 'document'
 export const templatePageItemId = (pageId: string) => `page:${pageId}`
 
 /** Payload of one template channel item (VTB-410.3): the group's JSON. */
-export const TemplateItemPayloadSchema = z.object({
-  group: z.enum(['document', 'page']),
-  pageId: z.string().min(1).optional(),
-  data: z.record(z.string(), z.unknown()),
-})
-export type TemplateItemPayload = z.infer<typeof TemplateItemPayloadSchema>
+export interface TemplateItemPayload {
+  group: 'document' | 'page'
+  pageId?: string
+  data: Record<string, unknown>
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+/** One validation problem, shaped like a zod issue so callers can keep rendering paths. */
+export interface PayloadValidationIssue {
+  path: (string | number)[]
+  message: string
+}
+
+const describe = (v: unknown): string =>
+  v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v
+
+/**
+ * Validate one item payload. Was `TemplateItemPayloadSchema`, a non-strict object,
+ * so unknown keys are dropped rather than rejected - same as before.
+ */
+export function validateTemplateItemPayload(
+  raw: unknown,
+): { data: TemplateItemPayload } | { issues: PayloadValidationIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: `Expected object, received ${describe(raw)}` }] }
+  }
+  const issues: PayloadValidationIssue[] = []
+  const group = raw.group
+  if (group !== 'document' && group !== 'page') {
+    issues.push({ path: ['group'], message: "Invalid enum value. Expected 'document' | 'page'" })
+  }
+  if (raw.pageId !== undefined && (typeof raw.pageId !== 'string' || raw.pageId.length < 1)) {
+    issues.push({ path: ['pageId'], message: 'String must contain at least 1 character(s)' })
+  }
+  if (!isPlainObject(raw.data)) {
+    issues.push({ path: ['data'], message: `Expected object, received ${describe(raw.data)}` })
+  }
+  if (issues.length > 0) return { issues }
+  const data: TemplateItemPayload = {
+    group: group as TemplateItemPayload['group'],
+    data: { ...(raw.data as Record<string, unknown>) },
+  }
+  if (typeof raw.pageId === 'string') data.pageId = raw.pageId
+  return { data }
+}
+
+export function parseTemplateItemPayloadValue(raw: unknown): TemplateItemPayload | null {
+  const result = validateTemplateItemPayload(raw)
+  return 'data' in result ? result.data : null
+}
+
+/** Compatibility shim for the two `safeParse` call sites in this module. */
+export const TemplateItemPayloadSchema = {
+  parse(raw: unknown): TemplateItemPayload {
+    const value = parseTemplateItemPayloadValue(raw)
+    if (!value) throw new Error('invalid template item payload')
+    return value
+  },
+  safeParse(raw: unknown) {
+    const value = parseTemplateItemPayloadValue(raw)
+    return value
+      ? { success: true as const, data: value }
+      : {
+          success: false as const,
+          error: { issues: [{ path: [] as string[], message: 'invalid template item payload' }] },
+        }
+  },
+}
 
 export interface ChannelItem {
   id: string

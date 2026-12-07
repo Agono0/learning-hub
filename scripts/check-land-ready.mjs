@@ -82,6 +82,353 @@ const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560'
   .filter(Boolean)
   .join(' ')
 
+/**
+ * 0. The lines this landing removes, and how recently they landed.
+ *
+ * A branch rebuilt from a stale copy of a file deletes work that is already on main, and git records
+ * the difference as a normal deletion - nothing red, no gate sees it, and a test file can lose its
+ * cases with every runner still green. #6157 did exactly that to
+ * `packages/db/tests/workspace-admin-repo.test.ts` at 8fff793f9: 395 lines removed, the four
+ * suspension-refusal cases among them, and the branch's base was current to within a minute - so
+ * "is my base behind" would have passed it. The signal is the removed lines, not the base.
+ *
+ * So: blame the removed lines at the merge-base and refuse when any of them was introduced inside
+ * the window. The override is not a flag: a PR body that names the commit being reverted is the
+ * statement that this deletion is intended, and it is a sentence a reviewer can read.
+ */
+const RECENT_WINDOW_HOURS = 12
+
+/**
+ * How much a single recent commit has to lose before this refuses rather than notes.
+ *
+ * Measured on main's last 15 landings at the 12-hour window: five would have been refused on
+ * magnitude alone, and every one of them deleted between one and six lines - ordinary churn on
+ * scripts other lanes touched the same afternoon. The casualty this exists for deleted 102 lines
+ * from one commit. So the refusal is for a block, and a line or two is a note.
+ */
+const RECENT_MIN_LINES = 20
+
+/**
+ * The artifacts a generator writes, from `scripts/generated-paths.json`.
+ *
+ * A generated file is not a deletion and not a rewrite: its line counts are an artifact of what the
+ * generator emitted this time. Two of tonight's findings meet here. A regeneration that removes 200
+ * lines and adds 190 is not a loss, and a regeneration that adds more than it removes can still drop
+ * a line somebody added on main - so counting either way tells the wrong story, and the file is
+ * reported instead of counted.
+ */
+function generatedEntries() {
+  const manifest = join(root, 'scripts/generated-paths.json')
+  if (!existsSync(manifest)) return []
+  let parsed
+  try {
+    parsed = JSON.parse(readFileSync(manifest, 'utf8'))
+  } catch {
+    return []
+  }
+  if (!Array.isArray(parsed?.files)) return []
+  return parsed.files.filter((row) => row && typeof row.path === 'string' && typeof row.generator === 'string')
+}
+
+/** One repo-relative path against one entry: exact, a directory prefix, or a `*`/`**` pattern. */
+function generatedMatch(file, entryPath) {
+  if (entryPath.endsWith('/')) return file.startsWith(entryPath)
+  if (!entryPath.includes('*')) return file === entryPath
+  const pattern = entryPath
+    .split('**')
+    .map((part) =>
+      part
+        .split('*')
+        .map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^/]*'),
+    )
+    .join('.*')
+  return new RegExp(`^${pattern}$`).test(file)
+}
+
+function generatedEntryFor(file, entries) {
+  return entries.find((entry) => generatedMatch(file, entry.path)) ?? null
+}
+
+/**
+ * Generated files this branch carries that the base also regenerated since the merge base.
+ *
+ * Both copies are current for their own tree, so both look mergeable and neither the generators'
+ * own `--check` nor a line count can see the collision. A note, not a refusal: the branch's copy can
+ * be the right one, and the sentence names the commit it would undo.
+ */
+function generatedCollisions(mergeBase) {
+  const entries = generatedEntries()
+  if (entries.length === 0) return []
+  const diff = run('git', ['diff', '--name-only', mergeBase])
+  if (diff.status !== 0) return []
+  const touched = diff.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter((file) => generatedEntryFor(file, entries))
+  const now = Date.now()
+  const notes = []
+  for (const file of touched) {
+    const entry = generatedEntryFor(file, entries)
+    const log = run('git', ['log', '-1', '--format=%h%x09%ct%x09%s', `${mergeBase}..${base}`, '--', file])
+    if (log.status !== 0) continue
+    const row = log.stdout.trim()
+    if (!row) continue
+    const [sha, seconds, subject = ''] = row.split('\t')
+    const age = ageWords(now - Number(seconds) * 1000)
+    notes.push(
+      `generated: ${file} is written by ${entry.generator}, and this branch carries its own copy of it while ${sha} (${subject}) regenerated it on ${base} ${age}. Regenerate it before landing - writing this branch's copy would undo ${sha}. Line counts cannot judge a regenerated file, so this is a note and not a refusal`,
+    )
+  }
+  return notes
+}
+
+/** `sha -> {time, subject}`, filled once per run. */
+const commitMeta = new Map()
+
+function commitInfo(sha) {
+  if (commitMeta.has(sha)) return commitMeta.get(sha)
+  const shown = run('git', ['log', '-1', '--format=%ct%x09%s', sha])
+  if (shown.status !== 0) {
+    commitMeta.set(sha, null)
+    return null
+  }
+  const [seconds, subject = ''] = shown.stdout.trim().split('\t')
+  const info = { time: Number(seconds) * 1000, subject }
+  commitMeta.set(sha, info)
+  return info
+}
+
+function ageWords(ms) {
+  const minutes = Math.max(0, Math.round(ms / 60_000))
+  if (minutes < 90) return `${minutes} minute(s) ago`
+  const hours = Math.round(minutes / 60)
+  return hours < 48 ? `${hours} hour(s) ago` : `${Math.round(hours / 24)} day(s) ago`
+}
+
+/**
+ * Lines added and removed per file, from the same diff.
+ *
+ * A file that adds at least as many lines as it removes is a rewrite, and a rewrite of recent code
+ * with better code is not the failure this guard exists for. The failure it exists for is a file that
+ * only loses lines: the casualty's test file removed 409 and added nothing. So the counts decide
+ * refusal or note, per file, and a file whose numbers are close is still reported - as a note that
+ * carries both numbers, because 200 removed against 190 added could hide ten that mattered.
+ */
+function lineCounts(mergeBase) {
+  const numstat = run('git', ['diff', '--numstat', '--diff-filter=ACMR', mergeBase])
+  const byFile = new Map()
+  if (numstat.status !== 0) return byFile
+  for (const line of numstat.stdout.split('\n')) {
+    const [added, removed, file] = line.split('\t')
+    if (!file) continue
+    // Binary files print `-` for both counts; treat them as rewrites so they never refuse on bytes.
+    byFile.set(file, {
+      added: Number.isFinite(Number(added)) ? Number(added) : 0,
+      removed: Number.isFinite(Number(removed)) ? Number(removed) : 0,
+    })
+  }
+  return byFile
+}
+
+/** Removed line ranges per file, from a zero-context diff against the merge base. */
+function removedRanges(mergeBase) {
+  const diff = run('git', ['diff', '--unified=0', '--no-color', '--diff-filter=ACMR', mergeBase])
+  if (diff.status !== 0) return new Map()
+  const byFile = new Map()
+  let file = null
+  for (const line of diff.stdout.split('\n')) {
+    if (line.startsWith('+++ b/')) {
+      file = line.slice('+++ b/'.length)
+      if (!byFile.has(file)) byFile.set(file, [])
+      continue
+    }
+    if (!file || !line.startsWith('@@')) continue
+    const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(line)
+    if (!header) continue
+    const start = Number(header[1])
+    const count = header[2] === undefined ? 1 : Number(header[2])
+    if (count > 0) byFile.get(file).push([start, start + count - 1])
+  }
+  return byFile
+}
+
+/** `line number -> commit sha` for one file at the merge base. */
+function blameAt(mergeBase, file) {
+  const blame = run('git', ['blame', '--line-porcelain', mergeBase, '--', file], {
+    maxBuffer: 64 * 1024 * 1024,
+  })
+  if (blame.status !== 0) return null
+  const byLine = new Map()
+  let sha = null
+  for (const line of blame.stdout.split('\n')) {
+    const header = /^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/.exec(line)
+    if (header) {
+      sha = header[1]
+      byLine.set(Number(header[2]), sha)
+    }
+  }
+  return byLine
+}
+
+function recentDeletions({ prBody = '' } = {}) {
+  const mergeBase = run('git', ['merge-base', 'HEAD', base])
+  if (mergeBase.status !== 0) return { lines: [], failures: [], overridden: [] }
+  const mb = mergeBase.stdout.trim()
+  if (!mb) return { lines: [], failures: [], overridden: [] }
+
+  const generated = generatedCollisions(mb)
+  const entries = generatedEntries()
+  const byFile = removedRanges(mb)
+  if (byFile.size === 0) return { lines: generated, failures: [], overridden: [] }
+  const counts = lineCounts(mb)
+
+  const now = Date.now()
+  const cutoff = now - RECENT_WINDOW_HOURS * 3_600_000
+  /** sha -> { lines, files:Set, info } */
+  const recent = new Map()
+
+  for (const [file, ranges] of byFile) {
+    if (ranges.length === 0) continue
+    // A generated file is reported by generatedCollisions and counted nowhere.
+    if (generatedEntryFor(file, entries)) continue
+    const blamed = blameAt(mb, file)
+    if (!blamed) continue
+    for (const [from, to] of ranges) {
+      for (let line = from; line <= to; line += 1) {
+        const sha = blamed.get(line)
+        if (!sha || /^0+$/.test(sha)) continue
+        const info = commitInfo(sha)
+        if (!info || info.time < cutoff) continue
+        const entry = recent.get(sha) ?? {
+          lossLines: 0,
+          rewriteLines: 0,
+          lossFiles: new Set(),
+          rewriteFiles: new Set(),
+          info,
+        }
+        const count = counts.get(file)
+        // A file that adds at least as many lines as it removes is a rewrite: its removals are
+        // reported, never refused.
+        if (count && count.added >= count.removed) {
+          entry.rewriteLines += 1
+          entry.rewriteFiles.add(file)
+        } else {
+          entry.lossLines += 1
+          entry.lossFiles.add(file)
+        }
+        recent.set(sha, entry)
+      }
+    }
+  }
+
+  const failures = []
+  const notes = []
+  const ordered = [...recent.entries()].sort((a, b) => b[1].info.time - a[1].info.time)
+  for (const [sha, entry] of ordered) {
+    const short = sha.slice(0, 7)
+    const age = ageWords(now - entry.info.time)
+    const named = prBody.includes(short) || prBody.includes(sha)
+
+    if (entry.lossLines > 0) {
+      const files = [...entry.lossFiles].slice(0, 3).join(', ')
+      const more = entry.lossFiles.size > 3 ? ` and ${entry.lossFiles.size - 3} more` : ''
+      const sentence = `${entry.lossLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age}, in file(s) that only lose lines`
+      if (named) notes.push(`${sentence} - the PR body names ${short}, so the deletion is stated`)
+      else if (entry.lossLines >= RECENT_MIN_LINES)
+        failures.push(
+          `this branch deletes ${sentence}. If that is intended, name ${short} in the PR body; if it is not, the file was rebuilt from an older copy and the lines are work already on main`,
+        )
+      else notes.push(`${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`)
+    }
+
+    if (entry.rewriteLines > 0) {
+      const files = [...entry.rewriteFiles].slice(0, 3).join(', ')
+      const more = entry.rewriteFiles.size > 3 ? ` and ${entry.rewriteFiles.size - 3} more` : ''
+      notes.push(
+        `${entry.rewriteLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age} were replaced, not dropped: the file adds at least as many lines as it removes, so this is a rewrite and not the loss this guard is for`,
+      )
+    }
+  }
+  return { lines: [...notes, ...generated], failures, overridden: [...notes, ...generated] }
+}
+
+/**
+ * 0b. Test cases a landing removes. Unconditional: it prints even when a deletion was stated in the
+ * PR body, because an intended revert of a test block is exactly where the record matters most.
+ */
+function testCaseDelta() {
+  const touched = touchedFiles().filter((file) => /\.test\.[mc]?[jt]sx?$/.test(file))
+  const warnings = []
+  for (const file of touched) {
+    const diff = run('git', ['diff', '--unified=0', base, '--', file])
+    if (diff.status !== 0) continue
+    let removed = 0
+    let added = 0
+    for (const line of diff.stdout.split('\n')) {
+      if (!/^[-+]/.test(line) || /^(---|\+\+\+)/.test(line)) continue
+      if (!/^[-+]\s*(it|test)(\.(only|skip|each|concurrent|failing))?\s*\(/.test(line)) continue
+      if (line.startsWith('-')) removed += 1
+      else added += 1
+    }
+    if (removed > added) {
+      warnings.push(
+        `test cases: ${file} loses ${removed - added} case(s) (${removed} removed, ${added} added) - a test that disappears is invisible to every runner`,
+      )
+    }
+  }
+  return warnings
+}
+
+/**
+ * 1b. Does the tree build?
+ *
+ * Every other step here reads the tree as text: manifests, registries, duplicate bindings, eslint,
+ * generated artefacts. None of them compiles anything, and on 2026-12-07 main was unbuildable from
+ * 15:48 to 16:31 while three landings went into the broken tree - a registry entry whose symbol was
+ * missing, which no amount of reading finds and a bundler finds immediately.
+ *
+ * `scripts/build-hub-worker.mjs --check` is the cheapest thing in the repo that compiles: one esbuild
+ * call over the worker's whole import graph (every handler, the i18n registry, the route table), in
+ * memory, writing nothing, 8.4 s measured at 8773c3963. It is the same bundle the Tauri target and CI
+ * ship, so it cannot drift from what a broken landing breaks, and it already prints the importing
+ * file and line for a missing export or an unaliased built-in.
+ *
+ * The lander ran that bundle by hand in front of every `land.mjs` call before this existed; a habit
+ * dies with the lane, so it is here now.
+ */
+function checkBuild() {
+  const build = join(root, 'scripts', 'build-hub-worker.mjs')
+  if (!existsSync(build)) {
+    couldNotRun.push('build: scripts/build-hub-worker.mjs is missing, so nothing was compiled')
+    lines.push('build: COULD-NOT-RUN (the script that compiles the tree is missing)')
+    return
+  }
+  const result = run(process.execPath, [build, '--check'])
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  if (result.status === 0) {
+    lines.push('build: ok (the hub worker bundles: every import resolves)')
+    return
+  }
+  const all = output
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (result.status === 2 || result.signal) {
+    couldNotRun.push(
+      `build: the compile check could not run (${result.signal ?? `exit ${result.status}`}): ${all[0] ?? 'no output'}`,
+    )
+    lines.push('build: COULD-NOT-RUN (the compile check did not fit)')
+    return
+  }
+  const diagnostics = all.filter((line) => /^\[hub-worker\]|^- /.test(line))
+  for (const line of (diagnostics.length ? diagnostics : all.slice(-3)).slice(0, 6)) {
+    failures.push(`build: ${line}`)
+  }
+  lines.push('build: FAIL (the tree does not build: the hub worker bundle does not compile)')
+}
+
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
   const before = failures.length
@@ -104,13 +451,23 @@ function checkGenerators() {
     const result = run(command, [script, '--check'])
     ran += 1
     if (result.status === 0) continue
-    const first = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    // A generator that died - missing module, missing binary, killed - prints a stack whose first
+    // line is a file position and says nothing. Quote the line that names the error instead, and
+    // say so when there was no verdict at all: a crash is not a finding.
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    const lines = output
       .split('\n')
       .map((line) => line.trim())
-      .find(Boolean)
-    failures.push(
-      `${generator.label}: ${first || `--check exited ${result.status}`} (${generator.script} --check)`,
-    )
+      .filter(Boolean)
+    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
+    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
+    const how = result.signal
+      ? `killed by ${result.signal}`
+      : result.status === null
+        ? 'did not exit'
+        : `exit ${result.status}`
+    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
+    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
@@ -354,7 +711,27 @@ function checkLint(touched) {
   lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
 }
 
+const prBodyPath = flag('--pr-body')
+const prBody = prBodyPath
+  ? existsSync(prBodyPath)
+    ? readFileSync(prBodyPath, 'utf8')
+    : ''
+  : (process.env.LAND_PR_BODY ?? '')
+const deletions = recentDeletions({ prBody })
+for (const line of deletions.lines) lines.push(`deletions: ${line}`)
+for (const failure of deletions.failures) failures.push(failure)
+for (const warning of testCaseDelta()) lines.push(warning)
+
+// A diagnostic mode for replaying a landed branch: this check alone, and nothing that needs a
+// toolchain. It is what produced the refusal quoted in the pull request that added it.
+if (args.includes('--deletions-only')) {
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  process.exit(failures.length ? 1 : 0)
+}
+
 checkGenerators()
+checkBuild()
 checkTemplateGates()
 await checkTouchedFiles()
 checkLint(touchedFiles())

@@ -91,10 +91,10 @@ function AuthoringOutlines() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-secondary" data-testid="health-totals">
               {t.t('l9.outline.health.totals', {
-                courses: String(data.health.courses),
-                blocking: String(data.health.bySeverity.blocking),
-                warnings: String(data.health.bySeverity.warning),
-                notes: String(data.health.bySeverity.note),
+                courses: data.health.courses ?? 0,
+                blocking: data.health.bySeverity.blocking ?? 0,
+                warnings: data.health.bySeverity.warning ?? 0,
+                notes: data.health.bySeverity.note ?? 0,
               })}
             </p>
             <Button onClick={download} data-testid="health-download">
@@ -123,9 +123,9 @@ function AuthoringOutlines() {
                     </Link>
                     <span className="text-xs text-tertiary">
                       {t.t('l9.outline.health.counts', {
-                        lessons: String(row.lessons),
-                        cards: String(row.cards),
-                        minutes: row.minutes,
+                        lessons: row.lessons ?? 0,
+                        cards: row.cards ?? 0,
+                        minutes: row.minutes ?? 0,
                       })}
                     </span>
                   </div>

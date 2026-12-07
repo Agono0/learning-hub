@@ -22,9 +22,12 @@ const NOTE_LABEL = en['editor.render.callout.note']
  */
 const EXAMPLE_HOST = en['focus.block.add.placeholder']
 
+/** The fixture property's id: a FilterCondition names the property it reads. */
+const PROPERTY_ID = 'p1'
+
 function prop(type: 'url' | 'email' | 'text'): DatabaseProperty {
   return {
-    id: 'p1',
+    id: PROPERTY_ID,
     name: type === 'email' ? EMAIL_LABEL : type === 'url' ? LINK_LABEL : NOTE_LABEL,
     type,
     config: {},
@@ -77,30 +80,30 @@ describe('contact operators (DBS-117, DBS-100)', () => {
 
   it('rule 4: contains compares the normalized stored form', () => {
     const url = prop('url')
-    const clause: FilterCondition = { operator: 'contact.contains', value: EXAMPLE_HOST }
+    const clause: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.contains', value: EXAMPLE_HOST }
     expect(matchClause(url, 'https://Example.com/page', clause, ctx)).toBe(true)
     expect(matchClause(url, 'https://example.org/page', clause, ctx)).toBe(false)
   })
 
   it('rule 2: an email is equal across domain case and different in local-part case', () => {
     const email = prop('email')
-    const same: FilterCondition = { operator: 'contact.is', value: 'Ahmed@example.COM' }
-    const different: FilterCondition = { operator: 'contact.is', value: 'ahmed@example.com' }
+    const same: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'Ahmed@example.COM' }
+    const different: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'ahmed@example.com' }
     expect(matchClause(email, 'Ahmed@Example.com', same, ctx)).toBe(true)
     expect(matchClause(email, 'Ahmed@Example.com', different, ctx)).toBe(false)
   })
 
   it('rule 5: import junk still matches what a reader typed', () => {
     const url = prop('url')
-    const clause: FilterCondition = { operator: 'contact.is', value: 'not a url' }
+    const clause: FilterCondition = { propertyId: PROPERTY_ID, operator: 'contact.is', value: 'not a url' }
     expect(matchClause(url, 'not a url', clause, ctx)).toBe(true)
   })
 
   it('rule 6: emptiness goes through the shared classifier', () => {
     const url = prop('url')
-    expect(matchClause(url, '   ', { operator: 'contact.is_empty' }, ctx)).toBe(true)
-    expect(matchClause(url, 'https://example.com', { operator: 'contact.is_empty' }, ctx)).toBe(false)
-    expect(matchClause(url, 'https://example.com', { operator: 'contact.is_not_empty' }, ctx)).toBe(
+    expect(matchClause(url, '   ', { propertyId: PROPERTY_ID, operator: 'contact.is_empty' }, ctx)).toBe(true)
+    expect(matchClause(url, 'https://example.com', { propertyId: PROPERTY_ID, operator: 'contact.is_empty' }, ctx)).toBe(false)
+    expect(matchClause(url, 'https://example.com', { propertyId: PROPERTY_ID, operator: 'contact.is_not_empty' }, ctx)).toBe(
       true,
     )
   })
@@ -108,6 +111,7 @@ describe('contact operators (DBS-117, DBS-100)', () => {
   it('refuses a contact operator on a property that is not a contact type', () => {
     expect(() =>
       validateClause(prop('text'), {
+        propertyId: PROPERTY_ID,
         operator: 'contact.contains' as FilterOperator,
         value: 'x',
       }),
@@ -116,6 +120,7 @@ describe('contact operators (DBS-117, DBS-100)', () => {
 
   it('keeps a contact clause valid through validation, so a saved view survives a round trip', () => {
     const validated = validateClause(prop('url'), {
+      propertyId: PROPERTY_ID,
       operator: 'contact.contains',
       value: '  example.com  ',
     })

@@ -7,15 +7,15 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { graphOverview } from '@learning-hub/db/repos/knowledge-graph'
 import {
   createNote,
   deleteNote,
   getNoteDetail,
-  graphOverview,
   linkNoteBulletCard,
   listNotes,
   updateNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notes'
 import { jsonError, readJson, readQuery, sendJson } from '../http'
 import type { Route } from './shared'
 

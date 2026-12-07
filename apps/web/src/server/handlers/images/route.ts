@@ -10,6 +10,15 @@ import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'
 
 const MAX_BYTES = 8 * 1024 * 1024
+
+/**
+ * Stable refusals, so the deck editor can say them in the person's language instead of the English
+ * message (#6445). Same shape as `backup/route.ts` and `pages/route.ts`: the code rides next to
+ * `error` and never replaces it.
+ */
+export const IMAGE_FILE_REQUIRED = 'image_file_required'
+export const IMAGE_TYPE_UNSUPPORTED = 'image_type_unsupported'
+export const IMAGE_TOO_LARGE = 'image_too_large'
 const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 export const POST = withRoute(async (req: Request) => {
@@ -18,14 +27,24 @@ export const POST = withRoute(async (req: Request) => {
   try {
     form = await req.formData()
   } catch {
-    throw new ApiError(400, 'file required (multipart)')
+    throw new ApiError(400, 'file required (multipart)', undefined, IMAGE_FILE_REQUIRED)
   }
   const file = form.get('file')
   if (!(file instanceof File))
-    return Response.json({ error: 'file required (multipart)' }, { status: 400 })
+    return Response.json(
+      { error: 'file required (multipart)', code: IMAGE_FILE_REQUIRED },
+      { status: 400 },
+    )
   if (!ALLOWED.has(file.type))
-    return Response.json({ error: `unsupported type: ${file.type}` }, { status: 400 })
-  if (file.size > MAX_BYTES) return Response.json({ error: 'image exceeds 8MB' }, { status: 400 })
+    return Response.json(
+      { error: `unsupported type: ${file.type}`, code: IMAGE_TYPE_UNSUPPORTED },
+      { status: 400 },
+    )
+  if (file.size > MAX_BYTES)
+    return Response.json(
+      { error: 'image exceeds 8MB', code: IMAGE_TOO_LARGE },
+      { status: 400 },
+    )
 
   const ext =
     (file.name.split('.').pop() ?? 'png').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'png'

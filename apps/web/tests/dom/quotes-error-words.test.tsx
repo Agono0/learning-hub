@@ -16,6 +16,7 @@ vi.mock('@/lib/transport', async (importOriginal) => ({
 }))
 
 import QuotesPage from '../../app/quotes/page'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 afterEach(() => cleanup())
 
@@ -29,9 +30,7 @@ describe('quotes page load failures', () => {
     )
     const alerts = await screen.findAllByRole('alert')
     const text = alerts.map((a) => a.textContent).join(' | ')
-    expect(text).toContain(
-      'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
-    )
+    expect(text).toContain(s4En['s4.el.failure.recovery.server'])
     expect(text).not.toContain('SQLITE')
   })
 })

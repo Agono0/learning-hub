@@ -114,7 +114,7 @@ export function LeitnerProgression({
 
       {/* Compact strip (below sm): the same five boxes as one row of chips, each with its count and a
           due marker, so the card list stays near the top. Same selection as the full tiles. */}
-      <div className="grid grid-cols-5 gap-1.5 sm:hidden" role="group" lang="en" aria-label="Leitner boxes">
+      <div className="grid grid-cols-5 gap-1.5 sm:hidden" role="group" aria-label="Leitner boxes">
         {boxes.map((box) => {
           const isSelected = selectedLevel === box.level
           const accent = TIER_ACCENTS[box.level] ?? TIER_ACCENTS[1]

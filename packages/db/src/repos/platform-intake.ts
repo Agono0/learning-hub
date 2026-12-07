@@ -132,8 +132,14 @@ export function saveImportManifest(
   const at = (opts.now ?? new Date()).toISOString()
   const prev = getImportManifest(ownerId, batchId, { db })
   // A batch id is a client-chosen string, so a second principal naming an existing one is refused
-  // rather than allowed to replace or take over the first principal's batch.
-  if (prev && prev.ownerId !== ownerId) return null
+  // rather than allowed to replace or take over the first principal's batch. `batch_id` is this
+  // table's primary key, so the id is global while ownership is per principal, and the lookup above
+  // is owner-scoped: it cannot see another principal's row, so ask by id alone. Without that the
+  // insert reaches the unique index and throws where the contract says refuse.
+  const claimed = prev
+    ? undefined
+    : db.select().from(importManifests).where(eq(importManifests.batchId, batchId)).get()
+  if (claimed && claimed.ownerId !== ownerId) return null
   const finishedAt = finished ? (prev?.finishedAt ?? at) : null
   const row = prev
     ? db

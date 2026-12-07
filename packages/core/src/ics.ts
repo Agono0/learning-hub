@@ -5,7 +5,6 @@
  * Pure module: no I/O — the fetch happens in the /api/calendar/import handler
  * (rule 1); this file only understands the RFC 5545 text.
  */
-import { z } from 'zod'
 import { instantFromWall } from './time-prefs/zone'
 
 /** One all-day event. `date` is a local calendar day (YYYY-MM-DD). */
@@ -118,40 +117,97 @@ export function nextDay(compact: string): string {
  * master event is imported and the planner shows it once (expansion is a
  * planner concern with its own clock, not a text-parsing one).
  */
-export const calendarFeedEventSchema = z.object({
+export interface CalendarFeedEvent {
   /** Feed-native UID (stable across refreshes — used as the dedupe key). */
-  uid: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().nullable(),
+  uid: string
+  title: string
+  description: string | null
   /** `YYYY-MM-DD` (all-day) or ISO datetime (timed). */
-  start: z.string().min(1),
+  start: string
   /** Same shape as `start`; exclusive for all-day spans (RFC 5545 DTEND). */
-  end: z.string().nullable(),
-  allDay: z.boolean(),
+  end: string | null
+  allDay: boolean
   /** VEVENT STATUS, lowercased (`confirmed` / `tentative` / `cancelled`). */
-  status: z.string().nullable(),
+  status: string | null
   /** `TZID` the feed named on DTSTART, kept so the zone is never silently dropped. */
-  tzid: z.string().nullable().optional(),
+  tzid?: string | null
   /** The UTC instant of `start` when `tzid` is set: Cairo 09:00 stays 09:00 Cairo. */
-  startUtc: z.string().nullable().optional(),
+  startUtc?: string | null
   /** The RRULE text when the event repeats. Listed, never expanded here. */
-  rrule: z.string().nullable().optional(),
-})
-export type CalendarFeedEvent = z.infer<typeof calendarFeedEventSchema>
+  rrule?: string | null
+}
 
 /** A VTODO read out of a CalDAV calendar-data payload. */
-export const calendarFeedTodoSchema = z.object({
-  uid: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string().nullable(),
+export interface CalendarFeedTodo {
+  uid: string
+  title: string
+  description: string | null
   /** RFC 5545 STATUS lowercased (`needs-action` / `completed` / …). */
-  status: z.string().nullable(),
+  status: string | null
   /** Due instant/day in the same normalization as events. */
-  due: z.string().nullable(),
+  due: string | null
   /** 0 = undefined, 1–9 = priority (1 highest) per RFC 5545 §3.8.1.9. */
-  priority: z.number().int().min(0).max(9),
-})
-export type CalendarFeedTodo = z.infer<typeof calendarFeedTodoSchema>
+  priority: number
+}
+
+/**
+ * The boundary, narrowed by hand (#2089): the parser below builds these rows
+ * from untrusted ICS text, so what it built is checked before it is published.
+ * The checks are the ones the zod schemas made and nothing more - a row with an
+ * empty `uid`, `title` or `start` is dropped, and a VTODO priority outside the
+ * RFC 5545 range is dropped rather than clamped. A malformed property must
+ * never reach a caller and must never throw.
+ */
+function narrowCalendarFeedEvent(input: {
+  uid: string
+  title: string
+  description: string | null
+  start: string
+  end: string | null
+  allDay: boolean
+  status: string | null
+  tzid?: string
+  startUtc?: string
+  rrule?: string
+}): CalendarFeedEvent | null {
+  if (input.uid === '' || input.title === '' || input.start === '') return null
+  const event: CalendarFeedEvent = {
+    uid: input.uid,
+    title: input.title,
+    description: input.description,
+    start: input.start,
+    end: input.end,
+    allDay: input.allDay,
+    status: input.status,
+  }
+  // Only present when the feed said so: a floating time keeps the exact shape
+  // it had before zone keeping existed.
+  if (input.tzid) event.tzid = input.tzid
+  if (input.startUtc) event.startUtc = input.startUtc
+  if (input.rrule) event.rrule = input.rrule
+  return event
+}
+
+function narrowCalendarFeedTodo(input: {
+  uid: string
+  title: string
+  description: string | null
+  status: string | null
+  due: string | null
+  priority: number
+}): CalendarFeedTodo | null {
+  if (input.uid === '' || input.title === '') return null
+  const { priority } = input
+  if (!Number.isInteger(priority) || priority < 0 || priority > 9) return null
+  return {
+    uid: input.uid,
+    title: input.title,
+    description: input.description,
+    status: input.status,
+    due: input.due,
+    priority,
+  }
+}
 
 /** What a full feed parse produced (both collections may be non-empty). */
 export interface ParsedCalendarFeed {
@@ -300,7 +356,7 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
 
   const flush = (): void => {
     if (kind === 'event' && event) {
-      const parsed = calendarFeedEventSchema.safeParse({
+      const parsed = narrowCalendarFeedEvent({
         uid: event.uid ?? '',
         title: event.title ?? '',
         description: event.description ?? null,
@@ -314,11 +370,11 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
         ...(event.startUtc ? { startUtc: event.startUtc } : {}),
         ...(event.rrule ? { rrule: event.rrule } : {}),
       })
-      if (parsed.success && parsed.data.uid !== '' && parsed.data.start !== '') {
-        events.push(parsed.data)
+      if (parsed) {
+        events.push(parsed)
       }
     } else if (kind === 'todo' && todo) {
-      const parsed = calendarFeedTodoSchema.safeParse({
+      const parsed = narrowCalendarFeedTodo({
         uid: todo.uid ?? '',
         title: todo.title ?? '',
         description: todo.description ?? null,
@@ -326,8 +382,8 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
         due: todo.due ?? null,
         priority: todo.priority ?? 0,
       })
-      if (parsed.success && parsed.data.uid !== '' && parsed.data.title !== '') {
-        todos.push(parsed.data)
+      if (parsed) {
+        todos.push(parsed)
       }
     }
     kind = null

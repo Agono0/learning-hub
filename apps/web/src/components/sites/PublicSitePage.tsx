@@ -355,7 +355,7 @@ function PublicDatabaseTable({
       )}
       {table.capped && (
         <p className="text-xs text-tertiary">
-          {t('l7.sites.table.limit', { maxRows: table.maxRows })}
+          {t('l7.sites.table.limit', { maxRows: table.maxRows ?? 0 })}
         </p>
       )}
       {table.nextOffset !== null && (

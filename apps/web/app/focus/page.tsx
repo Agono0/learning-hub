@@ -58,6 +58,7 @@ import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
+import { ReadGate } from '@/components/ReadGate'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -276,7 +277,7 @@ function DeviceOwnerPanel() {
  * /api/distractions CRUD — the surface the friction gate and the browser
  * extension read. One primary action (add); remove is quiet.
  */
-function DistractionAppsPanel() {
+export function DistractionAppsPanel() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [newName, setNewName] = useState('')
@@ -301,7 +302,6 @@ function DistractionAppsPanel() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
 
-  const rows = list.data?.distractions ?? []
   return (
     <div className="panel space-y-3">
       <p className="label">{t('focusRoute.distraction.title')}</p>
@@ -326,28 +326,35 @@ function DistractionAppsPanel() {
           <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
         </Button>
       </div>
-      {rows.length === 0 ? (
-        <p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>
-      ) : (
-        <ul className="space-y-1">
-          {rows.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                {r.name}
-                <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
-              </span>
-              <Button
-                variant="ghost"
-                className="px-2 py-1 text-tertiary hover:text-danger-text"
-                title={`Remove ${r.name}`}
-                onClick={() => remove.mutate(r.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ReadGate
+        query={list}
+        what={t('failure.what.distractions')}
+        isEmpty={(answer) => answer.distractions.length === 0}
+        empty={<p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>}
+      >
+        {(answer) => (
+          <ul className="space-y-1">
+            {answer.distractions.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
+                  {r.name}
+                  <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
+                    {r.kind}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  className="px-2 py-1 text-tertiary hover:text-danger-text"
+                  title={`Remove ${r.name}`}
+                  onClick={() => remove.mutate(r.id)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ReadGate>
     </div>
   )
 }

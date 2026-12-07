@@ -16,6 +16,7 @@ import React from 'react'
  */
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   Bell,
   BookOpen,
@@ -94,17 +95,6 @@ import { SocialLimitsPanel } from '@/components/SocialLimitsPanel'
 import { CommunityItemsPanel } from '@/components/CommunityItemsPanel'
 import { GroupMessagesPanel } from '@/components/GroupMessagesPanel'
 import { PresencePanel } from '@/components/PresencePanel'
-import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
-import { CourseGradingPanel } from '@/components/CourseGradingPanel'
-import { CourseMarkScalePanel } from '@/components/CourseMarkScalePanel'
-import { CourseModerationPanel } from '@/components/CourseModerationPanel'
-import { CourseResultPanel } from '@/components/CourseResultPanel'
-import { CourseGradebookPanel } from '@/components/CourseGradebookPanel'
-import { CourseAccommodationsPanel } from '@/components/CourseAccommodationsPanel'
-import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
-import { CourseSubmissionPanel } from '@/components/CourseSubmissionPanel'
-import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmissionsPanel'
-import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { GuildLeavePanel } from '@/components/GuildLeavePanel'
 import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
@@ -1312,6 +1302,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
     enabled: selectedGuildId !== null,
   })
 
+  // The role the management panels are given is read from this roster. A failed read leaves it
+  // empty, which every panel renders as "no rights": a leader loses every control and cannot tell
+  // that anything is wrong. Say the read failed instead of drawing a permission state from nothing.
+  const guildRoleFailed = guildDetailQuery.isError
+
   const createMutation = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
     mutationFn: () =>
@@ -1473,7 +1468,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()) })}</span>
+                  <span>
+                    {t('rooms.guild.totalXp', {
+                      xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()),
+                    })}
+                  </span>
                   <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
@@ -1482,50 +1481,66 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       </Panel>
 
-      <GuildInvitesPanel
-        guildId={selectedGuildId}
-        locale={locale}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {guildRoleFailed && (
+        <LocalizedLoadFailure
+          error={guildDetailQuery.error}
+          what={t('failure.what.guildMembers')}
+          onRetry={() => void guildDetailQuery.refetch()}
+        />
+      )}
+
+      {!guildRoleFailed && (
+        <GuildInvitesPanel
+          guildId={selectedGuildId}
+          locale={locale}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
       <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
-      <SharedDecksPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canModerate={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <SharedDecksPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canModerate={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
-      <GuildWaitlistPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <GuildWaitlistPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
-      <GuildJoinRequestsPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <GuildJoinRequestsPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
@@ -1564,17 +1579,21 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <CourseEnrolmentPanel courseId={null} locale={locale} />
-      <CourseAssignmentPanel courseId={null} />
-      <CourseSubmissionPanel assignmentId={null} />
-      <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
-      <CourseGradingPanel submissionId={null} courseId={null} />
-      <CourseMarkScalePanel courseId={null} />
-      <CourseModerationPanel submissionId={null} assignmentId={null} />
-      <CourseResultPanel submissionId={null} />
-      <CourseGradebookPanel courseId={null} />
-      <CourseAccommodationsPanel courseId={null} locale={locale} />
-      <CourseLifecyclePanel courseId={null} />
+      {/*
+       * Eleven course panels used to be mounted here with null ids: an enrolment panel, the
+       * authoring panel, the submission composer, the teacher's submission list, grading, the mark
+       * scale, moderation, results, the gradebook, accommodations and the course lifecycle. Not one
+       * of them ever appeared. Each needs a course, an assignment or a submission to render, and this
+       * page has none of those - so the composer that a learner is supposed to hand work in with was
+       * unreachable from the whole app while this block read as if it were wired.
+       *
+       * They are mounted where that context exists, and no component was deleted:
+       *   /courses/assignments  authoring, teacher submissions, mark scale, grading (staff desk);
+       *                         the learner's published work and the composer (learner branch)
+       *   /courses/gradebook    gradebook, results, accommodations
+       *   /courses/moderation   moderation, grading
+       *   /courses/course       enrolment, course lifecycle
+       */}
       <GuildLeavePanel
         guildId={selectedGuildId}
         alias={identity?.alias || 'Learner'}
@@ -1694,7 +1713,9 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()) })}
+                    {t('rooms.guild.memberXp', {
+                      xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()),
+                    })}
                   </span>
                 </div>
               ))}

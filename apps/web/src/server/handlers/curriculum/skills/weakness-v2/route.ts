@@ -4,7 +4,7 @@
  * 2. Forward topic retrievability decay forecasting (FSRS power model).
  * 3. 1-click leech atomic decomposition (Wozniak Rule 1).
  */
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards, decks, revlog } from '@learning-hub/db/schema/01-content'
@@ -22,6 +22,7 @@ import {
 import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
 
 function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   front: string
@@ -153,7 +154,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
 
@@ -170,11 +171,15 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (!targetDeckId) {
-    const [firstDeck] = await db.select({ id: decks.id }).from(decks).limit(1)
+    const [firstDeck] = await db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(sameDeckWorkspace(principal.workspaceId))
+      .limit(1)
     if (!firstDeck) {
       const [newDeck] = await db
         .insert(decks)
-        .values({ name: 'Decomposed Cards' })
+        .values({ workspaceId: principal.workspaceId, name: 'Decomposed Cards' })
         .returning({ id: decks.id })
       targetDeckId = newDeck.id
     } else {

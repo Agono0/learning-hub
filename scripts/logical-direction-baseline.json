@@ -1,15 +1,16 @@
 {
   "apps/web/app/globals.css": 7,
-  "apps/web/src/components/ambient/SceneScreen.tsx": 1,
   "apps/web/src/components/AnalogicalTransferStudio.tsx": 1,
   "apps/web/src/components/DesirableDifficultyStudio.tsx": 1,
-  "apps/web/src/components/diagnostics/DirectionAuditPanel.tsx": 6,
   "apps/web/src/components/DualCodingStudio.tsx": 2,
   "apps/web/src/components/EpistemicNetworkStudio.tsx": 2,
   "apps/web/src/components/KnowledgeSpaceStudio.tsx": 1,
   "apps/web/src/components/QuickHudModal.tsx": 1,
   "apps/web/src/components/SelfExplanationStudio.tsx": 1,
   "apps/web/src/components/TransportPanel.tsx": 1,
+  "apps/web/src/components/ambient/SceneScreen.tsx": 1,
+  "apps/web/src/components/diagnostics/DirectionAuditPanel.tsx": 6,
+  "apps/web/src/components/planner/OneClockDial.tsx": 1,
   "apps/web/src/server/handlers/ai/ask/route.ts": 1,
   "apps/web/src/ui/CognitiveApprenticeshipHUD.tsx": 1,
   "apps/web/src/ui/InfoHint.tsx": 1

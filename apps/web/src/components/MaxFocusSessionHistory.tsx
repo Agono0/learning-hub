@@ -1,11 +1,11 @@
 'use client'
 
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
-import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
+import { Badge, EmptyState, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
 import { formatDatePref, formatTimePref } from '@learning-hub/core/settings/calendar-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
@@ -97,15 +97,11 @@ export function MaxFocusSessionHistory() {
           <Skeleton className="h-10" />
         </div>
       ) : history.isError ? (
-        <Callout tone="danger" title={t('maxfocus.history.loadError')}>
-          {/* The reason a fetch failed is the transport's business, not the reader's: a raw
-              message here printed "Request failed (500)" or a JSON detail on a page whose other
-              panels all say a sentence. Same helper as the focus page's own history panel, so the
-              two say the same thing in the same language. */}
-          {history.error
-            ? loadFailureText(history.error, 'failure.what.history')
-            : t('maxfocus.history.retry')}
-        </Callout>
+        <LocalizedLoadFailure
+          error={history.error}
+          what={t('failure.what.history')}
+          onRetry={() => void history.refetch()}
+        />
       ) : sessions.length === 0 ? (
         <EmptyState
           icon={<History className="h-6 w-6" aria-hidden />}

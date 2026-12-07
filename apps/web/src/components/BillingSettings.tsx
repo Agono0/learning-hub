@@ -24,7 +24,8 @@ import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import './lane-catalogs/l20-billing'
+import './lane-catalogs/bil-integrity'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 

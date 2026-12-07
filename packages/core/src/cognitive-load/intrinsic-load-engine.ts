@@ -20,37 +20,24 @@
  *    Bridges cognitive load into dynamic FSRS retention adjustments
  */
 
-import { z } from 'zod'
-
 // ─── ZOD SCHEMAS & DOMAIN TYPES ──────────────────────────────────────────────
 
-export const flowZoneSchema = z.enum([
-  'boredom',
-  'relaxation',
-  'flow',
-  'arousal',
-  'anxiety',
-  'cognitive_collapse',
-])
-export type FlowZoneType = z.infer<typeof flowZoneSchema>
+export type FlowZoneType =
+  'boredom' | 'relaxation' | 'flow' | 'arousal' | 'anxiety' | 'cognitive_collapse'
 
-export const efficiencyQuadrantSchema = z.enum([
-  'high_efficiency', // High performance, low mental effort (schema automated)
-  'medium_efficiency', // Balanced effort-performance ratio
-  'low_efficiency', // Low performance despite high effort (cognitive thrashing)
-  'critical_thrashing', // Severe overload, immediate format step-down needed
-])
-export type EfficiencyQuadrantType = z.infer<typeof efficiencyQuadrantSchema>
+export type EfficiencyQuadrantType =
+  | 'high_efficiency' // High performance, low mental effort (schema automated)
+  | 'medium_efficiency' // Balanced effort-performance ratio
+  | 'low_efficiency' // Low performance despite high effort (cognitive thrashing)
+  | 'critical_thrashing' // Severe overload, immediate format step-down needed
 
-export const loadInterventionTypeSchema = z.enum([
-  'none',
-  'scaffold_hint',
-  'worked_example',
-  'format_stepdown',
-  'rest_pause',
-  'accelerate_challenge',
-])
-export type LoadInterventionType = z.infer<typeof loadInterventionTypeSchema>
+export type LoadInterventionType =
+  | 'none'
+  | 'scaffold_hint'
+  | 'worked_example'
+  | 'format_stepdown'
+  | 'rest_pause'
+  | 'accelerate_challenge'
 
 export interface TripartiteCognitiveLoad {
   readonly intrinsicChunks: number // 0.0 - 4.0 Cowan chunks

@@ -93,7 +93,7 @@ export function CardVersions({ cardId, onRestored }: { cardId: number; onRestore
             {(data) => (
               <>
                 <p className="text-xs text-tertiary">
-                  {t.t('l11b.versions.cap', { cap: data.cap })}
+                  {t.t('l11b.versions.cap', { cap: data.cap ?? 0 })}
                 </p>
                 <ul className="space-y-1.5">
                   {data.versions.map((version) => (

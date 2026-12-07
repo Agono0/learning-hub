@@ -116,9 +116,10 @@ function SyllabusImport() {
             <h2 className="text-sm font-medium">{t.t('l9.outline.import.parsed')}</h2>
             <p className="text-sm text-secondary">
               {t.t('l9.outline.import.parsed.counts', {
-                modules: String(preview.parsed.modules.length),
-                lessons: String(
-                  preview.parsed.modules.reduce((sum, module) => sum + module.lessons.length, 0),
+                modules: preview.parsed.modules.length ?? 0,
+                lessons: preview.parsed.modules.reduce(
+                  (sum, module) => sum + module.lessons.length,
+                  0,
                 ),
               })}
             </p>

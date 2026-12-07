@@ -198,8 +198,12 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.projectDeleteTitle': 'حذف هذا المشروع؟',
   's4l.tasks-detail.projectDeleteBody':
     'سيُزال المشروع وتنتقل مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
+  's4l.tasks-detail.projectDeleteBodyNoCount':
+    'المشروع هيتشال ومهامه هتنزل صندوق الوارد، وسجل الوقت والتاريخ هيفضلوا. مش هتقدر ترجع في ده.',
   's4l.tasks-detail.tagDeleteBody':
     'سيُزال الوسم من مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
+  's4l.tasks-detail.tagDeleteBodyNoCount':
+    'الوسم هيتشال من المهام بتاعته. المهام نفسها مش هتتحذف. مش هتقدر ترجع في ده.',
   's4l.tasks-detail.projectEmptyLead': 'لا مهام في هذا المشروع بعد. أضفها من',
   's4l.tasks-detail.projectEmptyTail': 'باستخدام',
   's4l.tasks-detail.saved': 'تم الحفظ.',

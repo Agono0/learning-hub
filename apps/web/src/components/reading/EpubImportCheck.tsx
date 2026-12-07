@@ -108,8 +108,8 @@ export function EpubImportCheck({
           </p>
           <p>
             {t('l6.epub.preflight.images', {
-              inside: check.images.inside,
-              external: check.images.external,
+              inside: check.images.inside ?? 0,
+              external: check.images.external ?? 0,
             })}
           </p>
           {check.scriptFiles > 0 && (

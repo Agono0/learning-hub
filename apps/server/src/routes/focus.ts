@@ -10,24 +10,25 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createDistractionApp, listDistractionApps } from '@learning-hub/db/repos/focus-extras'
 import {
   abandonFocusSession,
   cancelMaxFocusEarlyExit,
   confirmMaxFocusEarlyExit,
-  createDistractionApp,
   finishFocusSession,
   frictionByTrigger,
   getActiveFocusLock,
   getOpenFocusSession,
-  listDistractionApps,
   listRecentFocusSessions,
   requestMaxFocusEarlyExit,
   startFocusSession,
   startMaxFocusSession,
   sumFocusMinutes,
-} from '@learning-hub/db'
-import { dayKey, focusExitActionSchema, maxFocusStartSchema } from '@learning-hub/core'
+} from '@learning-hub/db/repos/focus-lock'
+import { focusExitActionSchema, maxFocusStartSchema } from '@learning-hub/core/focus-lock/index'
+import { dayKey } from '@learning-hub/core/streaks'
 import { ApiError, jsonError, sendJson, readJson, readQuery } from '../http'
+import { repoFailure, type KnownCause } from './repo-error'
 import type { Route } from './shared'
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
@@ -70,20 +71,24 @@ const focusInsightsQuerySchema = z.object({
 
 // ── Error mapping ───────────────────────────────────────────────────────────
 
+/** The two causes a focus repo states (#6599); anything else is rethrown and answers 500. */
+const FOCUS_CAUSES: readonly KnownCause[] = [
+  { match: 'not found', status: 404, code: 'session_not_found' },
+  { match: 'already in progress', status: 409, code: 'session_in_progress' },
+]
+
 /**
- * Re-throw a shared repo's plain Error as an ApiError with web-handler parity:
- * missing session → 404, "already in progress" → 409, everything else → 400.
- * The repos throw bare Errors (they are host-agnostic); left unmapped,
- * sendError would turn them into a sanitized 500.
+ * Answer the causes a focus repo states - a missing session → 404, "already in progress" → 409 -
+ * and rethrow everything else, which sendError answers as a sanitized 500 and logs (#6599).
+ *
+ * The repos throw bare Errors because they are host-agnostic, so a route can only map a cause the
+ * repo's own refusal establishes. It used to answer 400 for everything else, which told the caller
+ * their request was wrong when the fault was the server's.
  */
 function repoErrorToApi(err: unknown): never {
-  const message = err instanceof Error ? err.message : String(err)
-  const status = message.includes('not found')
-    ? 404
-    : message.includes('already in progress')
-      ? 409
-      : 400
-  throw new ApiError(status, message)
+  // A cause the route can establish, or a 500 (#6599): an unexpected repo failure used to answer
+  // 400, which told the caller their request was wrong when the fault was the server's.
+  return repoFailure(err, FOCUS_CAUSES)
 }
 
 // ── Handlers ────────────────────────────────────────────────────────────────

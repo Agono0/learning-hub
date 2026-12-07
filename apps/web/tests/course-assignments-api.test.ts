@@ -35,11 +35,16 @@ beforeAll(async () => {
     .values({ trackId: track.id, title: 'Poster' })
     .returning({ id: S.courses.id })
     .all()[0]!.id
+  // Handing work in needs a learner of the course, so the account these requests act as is enrolled.
+  const owner = await (await import('./helpers/owner-auth')).testOwnerId()
+  db.insert(S.enrollments)
+    .values({ courseId, userId: owner, state: 'active', enrolledAt: Date.now() })
+    .run()
   R = await import('../src/server/handlers/curriculum/assignments/route')
 })
 
 describe('publishing an assignment', () => {
-  it('names both missing fields, then publishes and shows it to a learner', async () => {
+  it('names both missing fields, then publishes it and serves it', async () => {
     const refused = await R.POST(
       req({ action: 'create', courseId, title: 'Poster brief', publish: true }),
     )
@@ -48,7 +53,12 @@ describe('publishing an assignment', () => {
 
     const created = await R.POST(req({ action: 'create', courseId, title: 'Poster brief' }))
     const id = ((await created.json()) as { id: number }).id
-    expect((await R.GET(new Request(`http://x/api?id=${id}`))).status).toBe(404)
+    // The desk reads its own draft by id. A learner reading the same id gets 404, on the learner
+    // branch of the same route: course-assignments-learner-scope.test.ts proves that side.
+    const draft = (await (await R.GET(new Request(`http://x/api?id=${id}`))).json()) as {
+      assignment: { state: string }
+    }
+    expect(draft.assignment.state).toBe('draft')
     expect(
       (await R.POST(req({ action: 'update', id, dueAt: DUE, zone: 'Africa/Cairo', pointsMax: 20 })))
         .status,
