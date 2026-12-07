@@ -114,7 +114,7 @@ function walk(dir, out) {
     const full = join(dir, name)
     const st = statSync(full)
     if (st.isDirectory()) walk(full, out)
-    else if (/\.(ts|tsx|mjs)$/.test(name) && !full.includes(join('i18n', 'catalogs')))
+    else if (/\.(ts|tsx|mjs|html)$/.test(name) && !full.includes(join('i18n', 'catalogs')))
       out.push(full)
   }
   return out
@@ -125,7 +125,15 @@ function walk(dir, out) {
 // "used" means the product, and a key only a test names is reported as its own count
 // rather than silently counted as alive.
 const isTestFile = (f) => /\/(tests?|__tests__)\//.test(f) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(f)
-const allFiles = [...walk(join(root, 'apps/web'), []), ...walk(join(root, 'packages'), [])]
+// Every app that ships copy, not only the web app: the extension reads its sentences through
+// `data-i18n` attributes and `translate(locale, 'key')` calls, and a scan that never opened its
+// files called every key it reads unused - which is how #4684 deleted a lane the popup still reads.
+// `.html` is in the walk for the same reason: a `data-i18n` attribute is a key use.
+const allFiles = [
+  ...walk(join(root, 'apps/web'), []),
+  ...walk(join(root, 'apps/extension'), []),
+  ...walk(join(root, 'packages'), []),
+]
 const prodFiles = allFiles.filter((f) => !isTestFile(f))
 const testFiles = allFiles.filter(isTestFile)
 const prodTexts = prodFiles.map((f) => readFileSync(f, 'utf8'))
