@@ -271,6 +271,7 @@ export function CommandPalette() {
          * glass rather than as a frosted rectangle, not that the palette becomes a landing page. The
          * menu follows underneath and is what the reader came for.
          */}
+        <div className="palette-surface rounded-xl">
         <div className="px-4 pb-1 pt-2">
           <p className="text-[13px] font-semibold text-neutral-900 dark:text-neutral-100">Everything, one search</p>
           <p className="text-[11px] text-neutral-600 dark:text-neutral-400">Commands, workspaces and notes</p>
@@ -288,18 +289,10 @@ export function CommandPalette() {
           onValueChange={setQuery}
           placeholder={t('palette.placeholder')}
           data-glass-field
-          className="palette-search w-full bg-transparent px-4 py-3 text-sm outline-none"
+          className="palette-search w-full rounded-lg bg-transparent px-4 py-3 text-sm outline-none"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
         {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
-        {/*
-         * The rows sit on their own surface. The lens is clear on purpose, and over a page of text that
-         * means the page's words stay visible behind the palette's - not illegible, the numbers cleared
-         * 4.5:1, but busy, and a list is the one thing a reader is trying to scan. This is a scrim, not
-         * a blur: the lens keeps its 1px frost and its bend, and the rows get a surface of their own.
-         * Worst row-label contrast over /access: 10.59:1 light, 8.62:1 dark (was 5.01:1 / 5.00:1).
-         */}
-        <div className="rounded-xl bg-[color-mix(in_oklab,var(--bg-subtle)_70%,transparent)]">
         <Command.List ref={listRef} className="max-h-[50dvh] overflow-y-auto p-2" style={listMask}>
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
             {isFetching
