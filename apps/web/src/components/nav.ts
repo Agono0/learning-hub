@@ -510,7 +510,11 @@ export const NAV: NavGroup[] = [
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
-      // #3848: the trash screen existed with no entry anywhere in the app.
+      // #3848: the trash screen existed with no entry anywhere in the app. The label below is the
+      // English fallback, not a second copy of the word: navItemLabel translates through
+      // `shell.nav.${navSlug(href)}`, so this entry reads `shell.nav.pages-trash`, which no catalog
+      // carries yet. Until the a15-route-titles lane adds that pair, an Arabic reader sees the
+      // English word here.
       { href: '/pages/trash', label: 'Trash', icon: Trash2 },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
