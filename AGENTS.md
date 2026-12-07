@@ -129,6 +129,17 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     gate while its contents are dead. Check that there is exactly one of the
     thing, not that your change is present.
 
+22. **An issue search is not a pull-request search.** Before you branch on an
+    issue, list the open pull requests - drafts included - and check them for the
+    issue number in the title, in the branch name, and in the files the issue
+    names. An issue that reads as unstarted can already have a draft against it,
+    and no issue-level search will ever show you that draft: the issue text keeps
+    saying nobody has rendered it, sent it, or fixed it, because nobody has edited
+    the issue. Two of three picks in one afternoon duplicated an open draft for
+    exactly this reason, and one of the duplicates reached the owner's copy queue
+    before anyone noticed. Search the issues and the tree for what is missing;
+    fetch the open branches for what is already being built.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
