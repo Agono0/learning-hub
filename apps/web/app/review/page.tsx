@@ -1404,7 +1404,7 @@ function ReviewPageInner() {
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
-                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-surface">
+                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-white dark:bg-(--hub-panel)">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
