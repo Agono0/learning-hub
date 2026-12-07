@@ -396,7 +396,16 @@ export function isTypeMember(line) {
 
 /** The shape of a property line: `key: value`. Whether it *is* one depends on where it sits. */
 export function isPropertyShape(line) {
-  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim()) || isTypeMember(line)
+  const text = line.trim()
+  // A quoted key is a key: a feature-detection map writes its capability names that way
+  // ('bidi-isolates': null, 'font-mark-positioning': measureMarkPositioning()), and the quote marks
+  // are the only difference between that line and an unquoted property. The value still has to be
+  // something other than whitespace, so a line that is only a quoted word stays a line.
+  return (
+    /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(text) ||
+    /^(['"]).+?\1\s*:\s*\S/.test(text) ||
+    isTypeMember(line)
+  )
 }
 
 /**

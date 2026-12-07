@@ -6,9 +6,10 @@
  * POST { workspaceId?, ids? } -> restore what the policy allows and name everything that stayed.
  *
  * The policy is not decided here: `planContentRestore` in packages/core holds the 30-day window, the
- * anonymised-row refusal and the reasons, and this route only supplies the rows and the clock. Only
- * the workspace owner may ask. A member's own deletions are their business, but a restore re-attaches
- * rows to a workspace and that is the owner's decision, so the gate is the owner and not a seat.
+ * anonymised-row refusal, the "not yours" refusal and the reasons, and this route only supplies the
+ * rows, the requester and the clock. Only the workspace owner may ask, and only for pages the owner
+ * wrote: the store scopes both reads to `principal.actorId`, so the list is the owner's own trash and
+ * a member's page cannot come back through it.
  *
  * The response always carries `notCovered` and `statement`: decks, cards and notes have no deletion
  * record, so a response that listed only pages would read as "you deleted nothing else".
@@ -56,7 +57,7 @@ export const GET = withRoute(async (request: Request) => {
       { ok: false, code: 'workspace_required' },
       { status: 400 },
     )
-  const plan = planPageRestore(workspaceId)
+  const plan = planPageRestore(workspaceId, principal.actorId)
   return Response.json({
     ok: true,
     windowDays: CONTENT_RESTORE_WINDOW_DAYS,
@@ -79,7 +80,7 @@ export const POST = withRoute(async (request: Request) => {
       { ok: false, code: 'workspace_required' },
       { status: 400 },
     )
-  const outcome = restoreDeletedPages(workspaceId, { ids: body.ids })
+  const outcome = restoreDeletedPages(workspaceId, principal.actorId, { ids: body.ids })
   return Response.json({
     ok: true,
     windowDays: CONTENT_RESTORE_WINDOW_DAYS,

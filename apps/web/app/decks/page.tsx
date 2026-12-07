@@ -61,6 +61,7 @@ import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
   IconButton,
@@ -94,6 +95,17 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
+
+/**
+ * The body of a pause request.
+ *
+ * `today` is the reader's day, not UTC's: the handler plans the pause and answers
+ * `paused: isPausedOn(plan.pausedUntil, today)` from it, so a UTC day shifts whether a deck reads as
+ * paused for everyone east or west of it, for part of every day (#2905).
+ */
+export function pauseBody(until: string): { until: string; today: string } {
+  return { until, today: readerTodayKey() }
+}
 
 interface DeckInfo {
   id: number
@@ -395,10 +407,7 @@ export default function DecksPage() {
   // be re-read; the cards are untouched by design.
   const pauseDeck = useMutation({
     mutationFn: (payload: { id: number; until: string }) =>
-      apiSend(`/api/decks/${payload.id}/pause`, 'POST', {
-        until: payload.until,
-        today: new Date().toISOString().slice(0, 10),
-      }),
+      apiSend(`/api/decks/${payload.id}/pause`, 'POST', pauseBody(payload.until)),
     onSuccess: () => {
       setPauseFor(null)
       setPauseUntil('')

@@ -13,7 +13,9 @@ import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MAX_APPLIES_PER_OPEN, type QueuedUpdate } from '@learning-hub/core/marketplace/offline-ops'
+import { ReadOutcome } from '@/components/ReadOutcome'
 import { apiGet, apiSend } from '@/lib/transport'
+import type { ReadResult } from '@/lib/read-state'
 import type { BrowseResponse, DetailResponse } from '@/lib/marketplace-client'
 import {
   loadUpdates,
@@ -145,9 +147,16 @@ export function UpdateQueueView({
   )
 }
 
+interface QueuedView {
+  rows: UpdateRow[]
+  dropped: string[]
+}
+
 export function UpdateQueuePanel({ t }: { t: T }) {
-  const [rows, setRows] = useState<UpdateRow[]>([])
-  const [dropped, setDropped] = useState<string[]>([])
+  // One read, kept in the state that can say it failed. This used to be two arrays whose `catch`
+  // wrote `[]` - the value a successful read with nothing queued leaves - and the view returns null
+  // for that, so a failed read drew nothing at all and the person was told nothing (#2854).
+  const [read, setRead] = useState<ReadResult<QueuedView>>({ status: 'loading' })
   const [online, setOnline] = useState(true)
   const [busy, setBusy] = useState(false)
   const [applied, setApplied] = useState(0)
@@ -165,12 +174,21 @@ export function UpdateQueuePanel({ t }: { t: T }) {
         if (!detail.update) continue
         next.push({ update, edited: detail.update.editedLocally, name: detail.listing.name })
       }
-      setRows(next)
-      setDropped(pruned.dropped.map((item) => item.toVersion))
-    } catch {
-      setRows([])
-      setDropped([])
+      setRead({
+        status: 'ready',
+        data: { rows: next, dropped: pruned.dropped.map((i) => i.toVersion) },
+      })
+    } catch (error) {
+      setRead({ status: 'failed', error })
     }
+  }, [])
+
+  const updateRows = useCallback((change: (rows: UpdateRow[]) => UpdateRow[]) => {
+    setRead((current) =>
+      current.status === 'ready'
+        ? { status: 'ready', data: { ...current.data, rows: change(current.data.rows) } }
+        : current,
+    )
   }, [])
 
   useEffect(() => {
@@ -201,7 +219,7 @@ export function UpdateQueuePanel({ t }: { t: T }) {
         saveAsNew,
       })
       saveUpdates(markApplied(loadUpdates(), row.update.themeId, row.update.toVersion))
-      setRows((current) => current.filter((item) => item.update.themeId !== row.update.themeId))
+      updateRows((current) => current.filter((item) => item.update.themeId !== row.update.themeId))
       setApplied((n) => n + 1)
       window.dispatchEvent(new Event(UPDATES_CHANGED_EVENT))
     } catch {
@@ -212,33 +230,50 @@ export function UpdateQueuePanel({ t }: { t: T }) {
   }
 
   const budgetLeft = Math.max(0, MAX_APPLIES_PER_OPEN - applied)
-  // Rule 8 and rule 3: the plan decides what may apply, so the panel and the rules cannot disagree.
-  const plan = planUpdates(
-    rows.map((row) => row.update),
-    { online, editedThemeIds: rows.filter((row) => row.edited).map((row) => row.update.themeId) },
-  )
-  const applicable = new Set(plan.apply.map((item) => item.themeId))
 
   return (
-    <UpdateQueueView
-      t={t}
-      rows={rows}
-      dropped={dropped}
-      online={online}
-      budgetLeft={budgetLeft}
-      busy={busy}
-      onApply={(row) => {
-        if (!applicable.has(row.update.themeId)) return
-        void applyRow(row, false)
+    <ReadOutcome
+      state={read}
+      what={t('marketplace.updates.title')}
+      onRetry={() => void refresh()}
+      isEmpty={(data) => data.rows.length === 0 && data.dropped.length === 0}
+      empty={null}
+    >
+      {(data) => {
+        // Rule 8 and rule 3: the plan decides what may apply, so the panel and the rules cannot disagree.
+        const plan = planUpdates(
+          data.rows.map((row) => row.update),
+          {
+            online,
+            editedThemeIds: data.rows.filter((row) => row.edited).map((row) => row.update.themeId),
+          },
+        )
+        const applicable = new Set(plan.apply.map((item) => item.themeId))
+        return (
+          <UpdateQueueView
+            t={t}
+            rows={data.rows}
+            dropped={data.dropped}
+            online={online}
+            budgetLeft={budgetLeft}
+            busy={busy}
+            onApply={(row) => {
+              if (!applicable.has(row.update.themeId)) return
+              void applyRow(row, false)
+            }}
+            onKeepBoth={(row) => void applyRow(row, true)}
+            onKeepMine={() => {
+              /* Kept queued on purpose: the update waits and is offered again. */
+            }}
+            onSkip={(row) => {
+              saveUpdates(skipUpdate(loadUpdates(), row.update.themeId, row.update.toVersion))
+              updateRows((current) =>
+                current.filter((item) => item.update.themeId !== row.update.themeId),
+              )
+            }}
+          />
+        )
       }}
-      onKeepBoth={(row) => void applyRow(row, true)}
-      onKeepMine={() => {
-        /* Kept queued on purpose: the update waits and is offered again. */
-      }}
-      onSkip={(row) => {
-        saveUpdates(skipUpdate(loadUpdates(), row.update.themeId, row.update.toVersion))
-        setRows((current) => current.filter((item) => item.update.themeId !== row.update.themeId))
-      }}
-    />
+    </ReadOutcome>
   )
 }

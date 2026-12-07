@@ -19,7 +19,10 @@ const stub = vi.hoisted(() => ({ exportSchedule: vi.fn(), bundles: vi.fn() }))
 
 vi.mock('@/lib/l7-api', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/lib/l7-api')>()
-  return { ...original, l7: { ...original.l7, bundles: stub.bundles, exportSchedule: stub.exportSchedule } }
+  return {
+    ...original,
+    l7: { ...original.l7, bundles: stub.bundles, exportSchedule: stub.exportSchedule },
+  }
 })
 
 import { BundlesCard } from '../../src/components/automations/BundlesCard'
@@ -65,8 +68,7 @@ describe('a failed scheduled export names its reason', () => {
       runs: [run({ reasonClass: 'pin_limit' })],
     })
     await renderCard()
-    // 'l7.export.err.pin_limit': 'You can keep up to 3 exports. Stop keeping one first.'
-    expect(screen.getByText('You can keep up to 3 exports. Stop keeping one first.')).toBeTruthy()
+    expect(screen.getByText(t('l7.export.err.pin_limit'))).toBeTruthy()
   })
 
   it('falls back to the generic sentence for a reason with no key, and never prints the code', async () => {
@@ -75,8 +77,8 @@ describe('a failed scheduled export names its reason', () => {
       runs: [run({ reasonClass: 'internal' })],
     })
     await renderCard()
-    // 'l7.common.error': 'Something went wrong. Try again.'
-    expect(screen.getByText('Something went wrong. Try again.')).toBeTruthy()
+    // A code with no sentence falls back to the generic one rather than printing the code.
+    expect(screen.getByText(t('l7.common.error'))).toBeTruthy()
     expect(screen.queryByText('internal')).toBeNull()
   })
 
@@ -87,6 +89,6 @@ describe('a failed scheduled export names its reason', () => {
     })
     render(<BundlesCard t={t} workspaceId="ws-1" actorId="actor-1" isOwner />)
     await screen.findByText('Done')
-    expect(screen.queryByText('Something went wrong. Try again.')).toBeNull()
+    expect(screen.queryByText(t('l7.common.error'))).toBeNull()
   })
 })

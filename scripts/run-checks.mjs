@@ -79,6 +79,11 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
+  // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
+  // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
+  // with --strict, which is the only mode that fails.
+  'check:i18n-namespaces',
   // The other half of the same question. The two steps above read the keys a call NAMES; this one
   // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
   // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
@@ -265,6 +270,21 @@ export const MEMBERS = [
   // plants an identity-only POST and proves the gate names it rather than passing.
   'check:key-routes',
   'check:key-routes:test',
+  // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
+  // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
+  // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
+  // is frozen against a setting the reader chose. The step class lives in globals.css's @theme
+  // block (text-7 ... text-13); its own self-test plants a px size and proves the gate names it.
+  'check:text-scale',
+  'check:text-scale:test',
+  // Three gates that existed, ran clean at main 901968fc7, and were invoked by nothing: an undecoded
+  // character reference in copy (1660 files), a call site passing a prop its component does not
+  // declare (12756 files, 1482 components), and the zod door rows (113 of them). The last is also the
+  // inner half of check-pr-doors, which nothing runs either - so the door chain is dead end to end
+  // and this step is the half that works on its own.
+  'check:jsx-entities',
+  'check:prop-names',
+  'check:zod-doors',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -277,8 +297,8 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
-  'check:tooling:sharded':
-    'the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it',
+  'check:land-ready':
+    'runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':

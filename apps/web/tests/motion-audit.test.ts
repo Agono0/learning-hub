@@ -202,7 +202,7 @@ describe('registry bundle split', () => {
     const importers = [...sources.entries()]
       .filter(([path]) => path !== 'src/motion/surface-notes.ts')
       .filter(([, code]) =>
-        /from\s+['"][^'"]*surface-notes['"]/.test(
+        /from\s+['"](?:[^'"]*\/)?surface-notes['"]/.test(
           code
             .replace(/import\s+type[^\n]*\n/g, '')
             .replace(/export\s+type[^\n]*surface-notes[^\n]*\n/g, ''),

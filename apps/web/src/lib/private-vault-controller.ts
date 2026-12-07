@@ -47,6 +47,11 @@ import {
   recordWrong,
 } from '@learning-hub/core/private-vault/unlock-attempts'
 import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import {
+  lockReasonFor,
+  sharedSettings,
+  type SharedSettings,
+} from '@learning-hub/core/private-vault/shared-device'
 import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
 import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
 import {
@@ -87,6 +92,12 @@ interface StoredItem {
   sealed: SealedItem
   updatedAt: number
   /**
+   * Who last wrote what the item holds now, as the shell named them. Absent on items written before
+   * the store recorded an actor. The version in force reads this, because it is the current body
+   * rather than a kept revision and has no revision row of its own.
+   */
+  author?: string | null
+  /**
    * The workspace vault epoch this item was sealed under (ENC-294). Absent on items written before the
    * column existed, which read as the first epoch: the model already states that content a person
    * could already read stays readable to them.
@@ -107,6 +118,11 @@ export interface StoredRevision {
   sealed: SealedItem
   savedAt: number
   pinned: boolean
+  /**
+   * Who saved it, as the shell named them at the time. Absent on rows written before the store
+   * recorded an actor, which is honest: nothing on this device can name the person who wrote them.
+   */
+  author?: string | null
 }
 
 /** The stored size of a seal: the ciphertext is base64, so its byte count is the decoded length. */
@@ -210,6 +226,9 @@ export interface ControllerDeps {
   epoch?: WorkspaceEpochReporter
 }
 
+/** The shared-device rules, resolved once: every field of them is fixed for a shared session. */
+const SHARED_SESSION: SharedSettings = sharedSettings({ chosen: true })
+
 export class PrivateVaultController {
   private key: CryptoKey | null = null
   private lastInputMono = 0
@@ -218,6 +237,8 @@ export class PrivateVaultController {
   private listeners = new Set<() => void>()
   /** The key's vault id and the notice are kept for the screen. */
   lastLockReason: LockReason | null = null
+  /** True while the tab is a guest or kiosk session, which is a shared device (spec 27.14). */
+  private sharedSession = false
 
   constructor(private deps: ControllerDeps) {}
 
@@ -254,6 +275,15 @@ export class PrivateVaultController {
   status(): VaultStatus {
     if (this.key) return 'unlocked'
     return this.read() ? 'locked' : 'none'
+  }
+
+  /**
+   * The stored envelope, byte for byte, so the person can keep a copy of it (#2383). Nothing is
+   * decrypted: this is the same sealed value that sits on the device, and the file is useless
+   * without the passphrase. Null when there is no vault here.
+   */
+  exportEnvelope(): string | null {
+    return this.deps.storage.getItem(VAULT_STORAGE_KEY)
   }
 
   /** True when a stored value exists but cannot be read (corrupt), so the screen can say so. */
@@ -492,9 +522,20 @@ export class PrivateVaultController {
     this.pickerOpenSinceMono = open ? this.deps.mono() : null
   }
 
+  /**
+   * The tab's session kind (`sessionKind()` in `capture-session.ts`). A guest or kiosk tab is a
+   * shared device, and the shared rules replace the stored relock settings rather than adding to
+   * them: a hidden tab locks in 30 s and an idle one in five minutes (ENC-880 rule 2, ENC-882
+   * rule 2), whatever this device's account settings say.
+   */
+  setSharedSession(shared: boolean) {
+    this.sharedSession = shared
+  }
+
   /** Call on a timer; locks when the policy says so and reports the reason. */
   tick(): LockReason | null {
     if (!this.key) return null
+    if (this.sharedSession) return this.tickShared()
     const v = this.read()
     const reason = relockReason({
       settings: v?.relock ?? DEFAULT_RELOCK,
@@ -505,6 +546,30 @@ export class PrivateVaultController {
     })
     if (reason) this.lock(reason)
     return reason
+  }
+
+  /**
+   * The shared-device lock times. A picker does not hold the vault open here: on a shared device the
+   * person who walked away is the case these rules are written for.
+   */
+  private tickShared(): LockReason | null {
+    const nowMono = this.deps.mono()
+    const reason = lockReasonFor(
+      {
+        idleMs: nowMono - this.lastInputMono,
+        hiddenMs: this.backgroundSinceMono === null ? null : nowMono - this.backgroundSinceMono,
+      },
+      SHARED_SESSION,
+    )
+    if (reason === 'hidden') {
+      this.lock('background')
+      return 'background'
+    }
+    if (reason === 'idle') {
+      this.lock('idle')
+      return 'idle'
+    }
+    return null
   }
 
   /**
@@ -601,6 +666,8 @@ export class PrivateVaultController {
     title: string
     body: string
     expiry?: Expiry | null
+    /** Who saved it, as the shell names them. Null when nothing on this device can name them. */
+    author?: string | null
   }): Promise<ItemResult> {
     const v = this.read()
     if (!this.key || !v) return { ok: false, error: 'locked' }
@@ -648,7 +715,12 @@ export class PrivateVaultController {
     const kept = previous
       ? [
           ...(previous.history ?? []),
-          { sealed: previous.sealed, savedAt: previous.updatedAt, pinned: false },
+          {
+            sealed: previous.sealed,
+            savedAt: previous.updatedAt,
+            pinned: false,
+            author: input.author ?? null,
+          },
         ]
       : []
     const pinnedKept = kept.filter((r) => r.pinned)
@@ -661,7 +733,13 @@ export class PrivateVaultController {
       ...v,
       items: {
         ...v.items,
-        [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH, history },
+        [id]: {
+          sealed,
+          updatedAt,
+          epoch: v.vaultEpoch ?? FIRST_EPOCH,
+          author: input.author ?? null,
+          history,
+        },
       },
     })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
@@ -699,7 +777,12 @@ export class PrivateVaultController {
     const updatedAt = this.deps.now()
     const nextHistory = history.map((revision, i) =>
       i === index
-        ? { sealed: item.sealed, savedAt: item.updatedAt, pinned: revision.pinned }
+        ? {
+            sealed: item.sealed,
+            savedAt: item.updatedAt,
+            pinned: revision.pinned,
+            author: revision.author ?? null,
+          }
         : revision,
     )
     this.write({
@@ -731,7 +814,7 @@ export class PrivateVaultController {
       itemId: id,
       version: index + 1,
       savedAt: revision.savedAt,
-      author: null,
+      author: revision.author ?? null,
       authorUnverified: false,
       pinned: revision.pinned,
       restoredFrom: null,
@@ -742,9 +825,12 @@ export class PrivateVaultController {
       itemId: id,
       version: kept.length + 1,
       savedAt: item.updatedAt,
-      author: null,
+      author: item.author ?? null,
       authorUnverified: false,
       pinned: false,
+      // The version in force is what the item holds now, not a revision: the store cannot pin it
+      // (`pinVersion` addresses kept revisions only), so the panel must not offer the control.
+      inForce: true,
       restoredFrom: null,
       fingerprint: sealedFingerprint(item.sealed),
       bytes: sealedBytes(item.sealed),

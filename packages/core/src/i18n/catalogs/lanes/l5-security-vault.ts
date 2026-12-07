@@ -21,10 +21,10 @@ export const en: Record<string, string> = {
   'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
-    'privatevault.field.passphraseHint':
+  'privatevault.field.passphraseHint':
     'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
   'privatevault.create.action': 'Create vault',
-    'privatevault.error.short':
+  'privatevault.error.short':
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
@@ -40,7 +40,7 @@ export const en: Record<string, string> = {
     'The vault was erased from this device after too many wrong tries, as you chose.',
   'privatevault.unlock.unreadable':
     'The stored vault could not be read. Nothing was changed. Export a backup before you try anything else.',
-    'privatevault.unlock.notice':
+  'privatevault.unlock.notice':
     '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
   'privatevault.lock.idle': 'Locked after a while with no input.',
   'privatevault.lock.background': 'Locked when you left the app.',
@@ -52,7 +52,7 @@ export const en: Record<string, string> = {
   'privatevault.list.emptyTitle': 'Nothing in the vault yet',
   'privatevault.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
-    'privatevault.list.damaged':
+  'privatevault.list.damaged':
     '{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.',
   'privatevault.list.untitled': 'Untitled',
   'privatevault.editor.heading.new': 'New note',
@@ -79,9 +79,9 @@ export const en: Record<string, string> = {
   'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
     'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
-    'privatevault.settings.seconds':
+  'privatevault.settings.seconds':
     '{n, plural, zero {0 seconds} one {# second} two {# seconds} few {# seconds} many {# seconds} other {# seconds}}',
-    'privatevault.settings.minutes':
+  'privatevault.settings.minutes':
     '{n, plural, zero {0 minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
   'privatevault.settings.immediately': 'Right away',
   'privatevault.settings.change': 'Change passphrase',
@@ -105,6 +105,9 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
+  'privatevault.limits.6':
+    "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
+  'privatevault.export.action': 'Download an encrypted copy',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
@@ -132,6 +135,7 @@ export const en: Record<string, string> = {
   'audit.empty.filtered': 'No events match these filters',
   'audit.empty.guest': 'Nothing to show here',
   'audit.export.csv': 'Export CSV',
+  'audit.export.failed': 'The file did not download. Nothing was exported. Try again.',
   'audit.export.json': 'Export JSON',
   'audit.export.hint':
     'An export covers the whole range, not just the page on screen. It is recorded in the log.',
@@ -646,6 +650,7 @@ export const en: Record<string, string> = {
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
   'compliance.error.retry': 'Try again',
-  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.workspace.missing':
+    'Open a page first. The checklist reads the controls of a workspace.',
   'compliance.action.label': 'Next step:',
 }

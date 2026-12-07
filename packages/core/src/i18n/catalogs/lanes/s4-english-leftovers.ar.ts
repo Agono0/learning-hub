@@ -299,6 +299,7 @@ export const ar: Record<string, string> = {
     'مزامنة سحابية مجانية متعددة الأجهزة، ودمج ذكي غير إتلافي، واستيراد Anki، ولقطات كاملة',
   's4.el.backup.download.preparing': 'جارٍ التحضير…',
   's4.el.backup.download': 'تنزيل النسخة الاحتياطية',
+  's4.el.backup.vault.note': 'خزنتك الخاصة ليست في هذا الملف. نسختها المشفّرة تُنزَّل من صفحة الخزنة.',
   's4.el.backup.sync.title': 'المزامنة السحابية المجانية',
   's4.el.backup.sync.lastSynced': 'آخر مزامنة {when}',
   's4.el.backup.sync.notSynced': 'لم تُزامَن بعد — اختر مزودًا مجانيًا أدناه',
@@ -372,7 +373,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.import.drop.or': 'أو',
   's4.el.backup.import.drop.tail': 'هنا',
   's4.el.backup.import.drop.hint':
-    'حزم بطاقات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
+    'ملفات مجموعات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
   's4.el.backup.import.choose.pending': 'جارٍ الاستيراد…',
   's4.el.backup.import.choose': 'اختر ملفًا',
   's4.el.backup.import.newDeck': 'مجموعة جديدة',

@@ -42,6 +42,42 @@ function schemaTables(): FoundTable[] {
   return found
 }
 
+const SRC_DIRS = [
+  fileURLToPath(new URL('../src/', import.meta.url)),
+  fileURLToPath(new URL('../../../apps/web/src/', import.meta.url)),
+]
+
+function sourceFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = `${dir}${entry.name}`
+    if (entry.isDirectory()) out.push(...sourceFiles(`${path}/`))
+    else if (entry.name.endsWith('.ts')) out.push(path)
+  }
+  return out
+}
+
+/**
+ * What the writers of a table put in `workspaceId`: `'null'`, `'value'`, or nothing when no writer
+ * mentions it. Read as text on purpose - this is the check that the decision and the writers agree,
+ * and it must not depend on the package compiling.
+ */
+function insertWrites(tableName: string): string[] {
+  const identifier = tableName.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())
+  const found: string[] = []
+  for (const dir of SRC_DIRS)
+    for (const file of sourceFiles(dir)) {
+    const lines = readFileSync(file, 'utf8').split('\n')
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i]!.includes(`insert(${identifier})`)) continue
+      const block = lines.slice(Math.max(0, i - 30), i + 18).join('\n')
+      if (/workspaceId:\s*null\b/.test(block)) found.push('null')
+      else if (/\bworkspaceId\b/.test(block)) found.push('value')
+    }
+  }
+  return found
+}
+
 const tables = schemaTables()
 const byName = new Map(tables.map((t) => [t.name, t]))
 
@@ -61,18 +97,30 @@ describe('every landed family has a tenancy decision for each of its tables', ()
     expect(unknown).toEqual([])
   })
 
-  it('gives a workspace decision a workspace column, and a global one none', () => {
+  it('gives a workspace decision a column a writer fills, and a global one neither', () => {
+    // The family was given one nullable column at a time, so a global table still carries the column
+    // while nothing fills it. What makes the decision real is the writer: a workspace table must have
+    // one, and a global table must not - which is also how a decision that quietly flips back to
+    // `workspace` while every writer still writes null gets caught.
     const wrong: string[] = []
     for (const [name, decision] of Object.entries(TENANCY_DECISIONS)) {
       const table = byName.get(name)
       if (!table) continue
       const hasColumn = /\bworkspaceId\s*:/.test(table.body)
-      if (decision.owns === 'workspace' && !hasColumn)
-        wrong.push(`${name}: decided workspace, no column`)
-      if (decision.owns === 'global' && hasColumn)
-        wrong.push(`${name}: decided global, has a column`)
-      if (decision.owns === 'global' && decision.reason.trim() === '')
-        wrong.push(`${name}: global with no reason`)
+      const writes = insertWrites(name)
+      if (decision.owns === 'workspace') {
+        if (!hasColumn) wrong.push(`${name}: decided workspace, no column`)
+        if (!writes.includes('value'))
+          wrong.push(`${name}: decided workspace, no writer fills the column`)
+      }
+      if (decision.owns === 'global') {
+        if (decision.reason.trim() === '') wrong.push(`${name}: global with no reason`)
+        const columnLine = table.body.split('\n').find((line) => /\bworkspaceId\s*:/.test(line)) ?? ''
+        if (columnLine.includes('.notNull()'))
+          wrong.push(`${name}: decided global, its column is not nullable`)
+        if (writes.includes('value'))
+          wrong.push(`${name}: decided global, a writer fills the column`)
+      }
     }
     expect(wrong).toEqual([])
   })

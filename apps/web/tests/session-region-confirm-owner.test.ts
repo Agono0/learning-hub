@@ -66,9 +66,11 @@ describe('answering a region check', () => {
       { db: db.getDb(), now: at(-40 * MIN) },
     )
     db.noteSessionRegion({ sessionId: id, ...cairo }, { db: db.getDb(), now: at(-30 * MIN) })
+    // Raised on the real clock, not the fixture's fixed NOW: a check may wait a quarter hour, and
+    // this one is answered immediately.
     const raised = db.noteSessionRegion(
       { sessionId: id, ...london },
-      { db: db.getDb(), now: at(-20 * MIN) },
+      { db: db.getDb(), now: new Date(Date.now() - 2 * MIN).toISOString() },
     ).challenge
     if (!raised) throw new Error('the fixture did not raise a check')
 

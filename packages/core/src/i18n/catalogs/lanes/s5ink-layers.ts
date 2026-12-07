@@ -29,6 +29,7 @@ export const en: Record<string, string> = {
   's5ink.scan.noTextYet': 'This document has no text yet, so there is nothing to search.',
   's5ink.scan.pageMark': 'No text',
   's5ink.scan.dismiss': 'Dismiss',
+  's5ink.ink.strokes': "the page's ink",
   's5ink.ink.heavy':
     'This page has {count, plural, zero {no strokes} one {# stroke} two {# strokes} few {# strokes} many {# strokes} other {# strokes}}. Ink is shown as a picture here so the page stays quick.',
 }

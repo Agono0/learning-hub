@@ -17,7 +17,7 @@
  *   node scripts/check-land-ready.mjs --base HEAD~1      # a different landing base
  *   node scripts/check-land-ready.mjs --root /tmp/other  # another checkout (a worktree at an old commit)
  *
- * Three sections, reported separately so a failure names its own artifact:
+ * Four sections, reported separately so a failure names its own artifact:
  *   1. generated artifacts - every generator's own `--check`, one line each.
  *   2. registry symbols - in a file this landing touches, a top-level array of bare identifiers (a
  *      registry) must have every element bound: imported, declared, or an enum member. The 750
@@ -27,6 +27,23 @@
  *      versions are `check:duplicate-bindings` and `check:dupe-keys` in `scripts/run-checks.mjs`;
  *      this one is scoped so it stays fast, and so a landing is not blocked by a duplicate that was
  *      already there.
+ *   4. the gates the pull-request template asks the author to confirm, run on this tree instead of
+ *      trusted as a tick. The template's "`npm run check:direction` passes" and "`check:scope-order`
+ *      passes" were claims nothing checked: `check:direction` went red on main in c1246e0b and no
+ *      run refused it. `check:direction` runs on every landing because it takes a second;
+ *      `check:scope-order` runs only when the landing touches `apps/web`, because it spawns tsc and
+ *      that is the case the template names it for. A gate that could not run exits 2, and this
+ *      script then exits 2 rather than reading it as a pass. A red the gate names in a file this
+ *      landing does not touch is reported as the base's, not as this landing's failure. The rest of
+ *      the template (tsc, `check`, lint, render verification) stays with the author: it does not fit
+ *      in seconds, and a slow pre-land check is the check that gets skipped.
+ *   5. eslint on the touched files, with warnings as errors. This is the one class no gate could
+ *      catch: `@typescript-eslint/no-unused-vars` is a warning in eslint.config.mjs, CI runs eslint
+ *      without `--max-warnings`, and Biome's two hook rules say nothing about an unused import, so a
+ *      dead import reaches main as a warning nobody reads. A landing is the last cheap place to
+ *      catch it, and this file is the thing a landing runs on the tree it is about to push. It is
+ *      here rather than in a workflow because Actions does not run on this repo, and a check that
+ *      never runs is the defect this file exists to stop.
  *
  * Exit 0 when every section passes, 1 when any fails, 2 when it could not run (a base git cannot
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
@@ -48,11 +65,22 @@ const root = flag('--root') ?? here
 const base = flag('--base') ?? 'origin/main'
 
 const failures = []
+const couldNotRun = []
 const lines = []
 
-function run(command, commandArgs) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8' })
+function run(command, commandArgs, options = {}) {
+  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
 }
+
+/**
+ * V8's default old-space ceiling on the worker box is smaller than `check-scope-order` needs: it
+ * scans 5,095 files under `apps/web` in one `tsc --noResolve` pass and peaks around 1.4 GB, which
+ * the default heap aborts on (SIGABRT, reported as COULD-NOT-RUN). Raising the ceiling lets the
+ * same single scan finish in about 25 s; nothing about what the gate proves changes.
+ */
+const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560']
+  .filter(Boolean)
+  .join(' ')
 
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
@@ -67,7 +95,8 @@ function checkGenerators() {
   for (const generator of generators) {
     const script = join(root, generator.script)
     if (!existsSync(script)) continue
-    const command = generator.via === 'tsx' ? join(root, 'node_modules', '.bin', 'tsx') : process.execPath
+    const command =
+      generator.via === 'tsx' ? join(root, 'node_modules', '.bin', 'tsx') : process.execPath
     if (generator.via === 'tsx' && !existsSync(command)) {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
@@ -86,6 +115,70 @@ function checkGenerators() {
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
   )
+}
+
+/** The files this landing changes, relative to the base. */
+function touchedFiles() {
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  if (diff.status !== 0) return []
+  return diff.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+/** 4. The gates the pull-request template asks the author to confirm, run here instead. */
+function checkTemplateGates() {
+  const before = failures.length
+  const touched = touchedFiles()
+  const touchedWeb = touched.some((file) => file.startsWith('apps/web/'))
+  const gates = [
+    { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
+    { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
+  ]
+  let ran = 0
+  const skipped = []
+  const inherited = []
+  for (const gate of gates) {
+    if (!gate.when) {
+      skipped.push(gate.label)
+      continue
+    }
+    const script = join(root, gate.script)
+    if (!existsSync(script)) {
+      failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
+      continue
+    }
+    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
+    ran += 1
+    if (result.status === 0) continue
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    const first = output
+      .split('\n')
+      .map((line) => line.trim())
+      .find(Boolean)
+    if (result.status === 2) {
+      couldNotRun.push(`${gate.label}: ${first || 'exited 2'} (${gate.script})`)
+      continue
+    }
+    // A red the gate names in a file this landing does not touch belongs to the base. A landing is
+    // answerable for its own files, not for main: the same rule section 3 already keeps for a
+    // duplicate that was there before.
+    if (!touched.some((file) => output.includes(file))) {
+      inherited.push(`${gate.label}: ${first || `exited ${result.status}`}`)
+      continue
+    }
+    failures.push(`${gate.label}: ${first || `exited ${result.status}`} (${gate.script})`)
+  }
+  const verdict = failures.length > before ? 'FAIL' : couldNotRun.length ? 'COULD-NOT-RUN' : 'ok'
+  lines.push(
+    `template gates: ${verdict} (${ran} gate(s) run on this tree${
+      skipped.length ? `, ${skipped.join(' and ')} not applicable to this landing` : ''
+    })`,
+  )
+  for (const note of inherited) {
+    lines.push(`template gates: red on the base, not this landing - ${note}`)
+  }
 }
 
 /** 2 and 3. The touched files: a registry entry nothing binds, a binding or key declared twice. */
@@ -149,9 +242,11 @@ async function checkTouchedFiles() {
         const clause = statement.importClause
         if (clause.name) addImport(clause.name.text, lineAt(clause.name))
         const bindings = clause.namedBindings
-        if (bindings && ts.isNamespaceImport(bindings)) addImport(bindings.name.text, lineAt(bindings.name))
+        if (bindings && ts.isNamespaceImport(bindings))
+          addImport(bindings.name.text, lineAt(bindings.name))
         if (bindings && ts.isNamedImports(bindings)) {
-          for (const element of bindings.elements) addImport(element.name.text, lineAt(element.name))
+          for (const element of bindings.elements)
+            addImport(element.name.text, lineAt(element.name))
         }
         continue
       }
@@ -164,7 +259,10 @@ async function checkTouchedFiles() {
           if (!init || !ts.isArrayLiteralExpression(init)) continue
           if (init.elements.length < 3) continue
           if (!init.elements.every((element) => ts.isIdentifier(element))) continue
-          registries.push({ name: declaration.name.text, elements: init.elements.map((e) => e.text) })
+          registries.push({
+            name: declaration.name.text,
+            elements: init.elements.map((e) => e.text),
+          })
         }
         continue
       }
@@ -220,14 +318,61 @@ async function checkTouchedFiles() {
   failures.push(...registryFailures, ...duplicateFailures)
 }
 
+/** 5. eslint on the touched files, warnings as errors. */
+function checkLint(touched) {
+  const before = failures.length
+  const binary = join(root, 'node_modules', '.bin', 'eslint')
+  if (!existsSync(binary)) {
+    couldNotRun.push('eslint: node_modules/.bin/eslint is missing')
+    lines.push('eslint on the touched files: COULD-NOT-RUN (0 file(s))')
+    return
+  }
+  const files = touched
+    .filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !file.endsWith('.d.ts'))
+    .filter((file) => existsSync(join(root, file)))
+  if (!files.length) {
+    lines.push('eslint on the touched files: ok (0 file(s))')
+    return
+  }
+  // `--max-warnings 0` is the point of this section, not a detail: every rule that would have
+  // caught the classes above is configured as a warning, so without it this section reports ok on
+  // the very tree it exists to stop.
+  const result = run(binary, ['--max-warnings', '0', '--no-warn-ignored', ...files])
+  if (result.status === 0) {
+    lines.push(`eslint on the touched files: ok (${files.length} file(s), warnings as errors)`)
+    return
+  }
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const diagnostics = output.filter((line) => /\s(error|warning)\s/.test(line))
+  for (const line of (diagnostics.length ? diagnostics : output).slice(0, 5)) {
+    failures.push(`eslint: ${line}`)
+  }
+  if (failures.length === before) failures.push(`eslint: exited ${result.status} with no diagnostic line`)
+  lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
+}
+
 checkGenerators()
+checkTemplateGates()
 await checkTouchedFiles()
+checkLint(touchedFiles())
 
 for (const line of lines) console.log(`land-ready: ${line}`)
-if (!failures.length) {
-  console.log(`land-ready: ok - nothing this landing would push is stale, unbound or duplicated (base ${base})`)
+if (!failures.length && !couldNotRun.length) {
+  console.log(
+    `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
+  )
   process.exit(0)
 }
 for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+if (!failures.length) {
+  console.error(
+    `land-ready: could not run - ${couldNotRun.length} check(s) did not fit, so this landing is unverified rather than clean`,
+  )
+  process.exit(2)
+}
 console.error(`land-ready: ${failures.length} failure(s)`)
 process.exit(1)

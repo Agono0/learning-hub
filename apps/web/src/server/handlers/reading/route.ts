@@ -25,7 +25,10 @@ import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
-const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+const MAX_UPLOAD_MB = 50
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
+/** The number the refusal names, carried beside its code so the screen never hardcodes it (#3946). */
+const UPLOAD_LIMIT_PARAMS = { mb: MAX_UPLOAD_MB }
 
 const pasteSourceSchema = z.object({
   title: z.string().trim().min(1, 'title and content required'),
@@ -98,7 +101,12 @@ export const POST = withRoute(async (req: Request) => {
     // Refuse before buffering the multipart body when the client declares an oversized one.
     const declared = Number(req.headers.get('content-length'))
     if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES + 1024 * 1024) {
-      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
+      throw new ApiError(
+        413,
+        `file exceeds the ${MAX_UPLOAD_MB}MB upload limit`,
+        UPLOAD_LIMIT_PARAMS,
+        'file_too_large',
+      )
     }
     let form: FormData
     try {
@@ -110,7 +118,12 @@ export const POST = withRoute(async (req: Request) => {
     if (!(file instanceof File))
       return Response.json({ error: 'file required', code: 'file_required' }, { status: 400 })
     if (file.size > MAX_UPLOAD_BYTES) {
-      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
+      throw new ApiError(
+        413,
+        `file exceeds the ${MAX_UPLOAD_MB}MB upload limit`,
+        UPLOAD_LIMIT_PARAMS,
+        'file_too_large',
+      )
     }
     const rawName = file.name.toLowerCase()
     const customTitle = String(form.get('title') ?? '').trim()

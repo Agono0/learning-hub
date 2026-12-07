@@ -78,7 +78,7 @@ export default function NotesPage() {
     const id = raw && /^\d{1,12}$/.test(raw) ? Number(raw) : null
     if (id) setActiveId(id)
   }, [])
-  const active = list?.notes.find((n) => n.id === activeId) ?? null
+  const active = list?.notes?.find((n) => n.id === activeId) ?? null
 
   const {
     data: detail,
@@ -138,7 +138,7 @@ export default function NotesPage() {
   const setFields = (value: (current: Record<string, string>) => Record<string, string>) =>
     editor.edit({ fields: value(editor.state.values.fields) })
   useEffect(() => {
-    if (!detail || detail.note.id !== activeId) return
+    if (!detail?.note || detail.note.id !== activeId) return
     editor.dispatch({
       type: 'detail',
       id: detail.note.id,

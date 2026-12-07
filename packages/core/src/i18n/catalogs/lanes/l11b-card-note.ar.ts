@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'l11b.note.mark': 'تحمل ملاحظة',
   'l11b.note.left':
     '{count, plural, zero {لا حروف متبقية} one {بقي حرف واحد} two {بقي حرفان} few {بقيت # حروف} many {بقي # حرفًا} other {بقي # حرف}}',
-  'l11b.note.tooLong': 'الملاحظة تحمل حتى {max} حرفًا. ضع الباقي في البطاقة.',
+  'l11b.note.tooLong': 'الملاحظة تحمل حتى {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. ضع الباقي في البطاقة.',
   'l11b.note.err.save': 'لم تُحفظ الملاحظة. حاول مرة أخرى.',
   'l11b.note.err.load': 'تعذّر تحميل الملاحظة.',
 }
