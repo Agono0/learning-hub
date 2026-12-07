@@ -1467,6 +1467,7 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
         evidence: { StudyHours: 6, PriorKnowledge: 45, ExamScore: 50 },
         interventions: { StudyHours: 20 },
         targetVariableId: 'ExamScore',
+        adjustmentSet: ['PriorKnowledge'],
       })
       const result = await mock.execute()
       expect(result.statusCode).toBe(200)

@@ -116,8 +116,18 @@ const epistemicAnalyzeBodySchema = z.object({
 
 const causalCounterfactualBodySchema = z.object({
   evidence: z.record(z.string(), z.number()),
-  interventions: z.record(z.string(), z.number()),
+  // Required and non-empty: the route used to fall back to 'StudyHours' when the caller sent no
+  // intervention, so it answered a counterfactual about an intervention nobody chose (#5850).
+  interventions: z
+    .record(z.string(), z.number())
+    .refine((value) => Object.keys(value).length > 0, {
+      message: 'interventions must name at least one variable to intervene on',
+    }),
   targetVariableId: z.string().default('ExamScore'),
+  // Required: the route used to test admissibility against a literal ['Aptitude'], so
+  // isBackdoorAdmissible and dSeparationPathsCount answered "is {Aptitude} admissible" whatever the
+  // caller asked (#5850). An empty array is a real answer - the caller chose no adjustment set.
+  adjustmentSet: z.array(z.string()),
 })
 
 const thresholdLiminalBodySchema = z.object({
@@ -458,11 +468,18 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     interventions: body.interventions,
     targetVariableId: body.targetVariableId,
   })
-  const interventionKey = Object.keys(body.interventions)[0] ?? 'StudyHours'
-  const backdoor = evaluateBackdoorAdmissibility(model, interventionKey, body.targetVariableId, [
-    'Aptitude',
-  ])
-  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, ['Aptitude'])
+  const [interventionKey] = Object.keys(body.interventions)
+  if (interventionKey === undefined) {
+    // The schema refuses an empty map; this keeps the narrowing honest without a `!`.
+    throw new ApiError(400, 'interventions must name at least one variable to intervene on')
+  }
+  const backdoor = evaluateBackdoorAdmissibility(
+    model,
+    interventionKey,
+    body.targetVariableId,
+    body.adjustmentSet,
+  )
+  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, body.adjustmentSet)
   sendJson(res, 200, {
     ok: true,
     factualValue: result.factualValue,

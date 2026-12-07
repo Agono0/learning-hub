@@ -115,7 +115,10 @@ const contrastingEvaluateBodySchema = InventedMetricSubmissionSchema.extend({
     'dim-mass',
     'dim-volume',
   ]),
-  variantRankings: InventedMetricSubmissionSchema.shape.variantRankings.default([]),
+  // Required and non-empty: the route used to sort the variants by outcomeValue and hand the true
+  // gradient to the engine as the learner's answer, so an empty body scored a perfect ranking
+  // accuracy while the same response listed the dimensions the learner missed (#5850).
+  variantRankings: InventedMetricSubmissionSchema.shape.variantRankings.min(1),
   reflectionNotes: InventedMetricSubmissionSchema.shape.reflectionNotes.default(
     'Noticed that volume or mass alone fails, but mass/volume coordinates cases.',
   ),
@@ -181,28 +184,28 @@ const systemDynamicsEvaluateBodySchema = z.object({
       }),
     )
     .default([]),
-  identifiedArchetype: z
-    .enum([
-      'limits_to_growth',
-      'shifting_the_burden',
-      'tragedy_of_the_commons',
-      'fixes_that_fail',
-      'eroding_goals',
-      'escalation',
-    ])
-    .default('limits_to_growth'),
+  // Required: 'limits_to_growth' is the correct archetype for the default scenario, so a caller who
+  // sent nothing was scored as having diagnosed it (#5850).
+  identifiedArchetype: z.enum([
+    'limits_to_growth',
+    'shifting_the_burden',
+    'tragedy_of_the_commons',
+    'fixes_that_fail',
+    'eroding_goals',
+    'escalation',
+  ]),
   proposedHighLeverageIntervention: z
     .string()
     .default('Rewire system rules and information channels.'),
-  predictedBehavior: z
-    .enum([
-      'exponential_growth',
-      's_shaped_growth',
-      'overshoot_and_collapse',
-      'damped_oscillation',
-      'asymptotic_stability',
-    ])
-    .default('overshoot_and_collapse'),
+  // Required for the same reason: a prediction that matches the scenario's archetype adds ten points
+  // to the archetype score, so a defaulted one earned the caller credit it did not claim (#5850).
+  predictedBehavior: z.enum([
+    'exponential_growth',
+    's_shaped_growth',
+    'overshoot_and_collapse',
+    'damped_oscillation',
+    'asymptotic_stability',
+  ]),
 })
 
 const systemDynamicsDeckBodySchema = z.object({
@@ -460,10 +463,7 @@ async function postContrastingEvaluate(req: IncomingMessage, res: ServerResponse
     inventedMetricName: body.inventedMetricName,
     formulaDescription: body.formulaDescription,
     selectedDimensionIds: body.selectedDimensionIds,
-    variantRankings:
-      body.variantRankings.length > 0
-        ? body.variantRankings
-        : [...caseSet.variants].sort((a, b) => a.outcomeValue - b.outcomeValue).map((v) => v.id),
+    variantRankings: body.variantRankings,
     impasseEncountered: body.impasseEncountered,
     reflectionNotes: body.reflectionNotes,
   }
