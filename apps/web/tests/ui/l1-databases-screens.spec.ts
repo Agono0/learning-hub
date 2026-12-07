@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 /** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
 const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
@@ -327,7 +328,7 @@ test('empty, loading and error states say what they are', async ({ page }) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the workspace's.
   await expect(page.locator('main div[role="alert"]')).toContainText(
-    "Couldn't load these rows. Nothing was changed. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    `Couldn't load these rows. Nothing was changed. ${s4En['s4.el.failure.recovery.server']!}`,
   )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)

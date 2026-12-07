@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 /**
  * L1 screen: the block editor that now edits a page body. Filled, empty, loading and error, in both
@@ -142,7 +143,7 @@ test('block editor loading and error states', async ({ page }) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the block surface's.
   await expect(page.locator('section[aria-label="Page blocks"] p[role="alert"]')).toContainText(
-    "Couldn't load this. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    `Couldn't load this. ${s4En['s4.el.failure.recovery.server']!}`,
   )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)
