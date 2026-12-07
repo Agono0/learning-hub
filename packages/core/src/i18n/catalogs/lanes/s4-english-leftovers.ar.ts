@@ -412,6 +412,10 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.processing': 'جارٍ المعالجة…',
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
   // Same noun and the same evidence as mergeSummary above.
+  's4.el.backup.restore.passphraseNeeded':
+    'هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور لاستعادتها.',
+  's4.el.backup.restore.wrongPassphrase':
+    'عبارة المرور هذه لم تفتح النسخة الاحتياطية. تحقّق منها، أو استعد نسخة احتياطية غير مشفّرة.',
   's4.el.backup.restore.mergeDone':
     'اكتمل الدمج الذكي — +{inserted, plural, zero {صفر صف مُدرج} one {صف مُدرج واحد} two {صفين مُدرجين} few {# صفوف مُدرجة} many {# صفًا مُدرجًا} other {# صف مُدرج}}، {updated, plural, zero {صفر صف محدَّث} one {صف محدَّث واحد} two {صفين محدَّثين} few {# صفوف محدَّثة} many {# صفًا محدَّثًا} other {# صف محدَّث}}{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':
