@@ -16,10 +16,10 @@ import { ApiError, withRoute } from '@/lib/api'
 import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
-import { requireOwnerActorId } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
-  requireOwnerActorId(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const cursor = url.searchParams.get('cursor')
   const rawLimit = url.searchParams.get('limit')
@@ -82,7 +82,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requireOwnerActorId(req, { capability: 'content.edit' })
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const poll = pollHeldEvents({ queue: heldEventQueue })
   return Response.json({
     ok: true,

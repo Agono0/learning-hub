@@ -67,8 +67,7 @@ import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { recordMergedChangeSet } from '@/server/nearby/event-stream'
 import { recordSessionConflicts } from '@/server/nearby/conflict-records'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { requireOwnerActorId } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 /** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
 const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
@@ -344,7 +343,7 @@ function isLocalNetworkHost(host: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requireOwnerActorId(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   admission.prune(now)
   syncHealth.prune(now)
@@ -363,7 +362,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   // A key authenticates reads within its scopes; it does not start a sync session. A session moves
   // this install's content to a peer, so the caller has to be a person at a signed-in session.
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
   if (principal.via === 'api_key')
     throw new ApiError(
       403,

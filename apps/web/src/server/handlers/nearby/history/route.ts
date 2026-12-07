@@ -13,12 +13,12 @@ import * as peerHealthRepo from '@learning-hub/db/repos/peer-health'
 import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
 import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
 import { readJson, withRoute } from '@/lib/api'
-import { requireOwnerActorId } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 const bodySchema = z.object({ action: z.enum(['prune', 'clear']) })
 
 export const GET = withRoute(async (req: Request) => {
-  requireOwnerActorId(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const storage = syncRetentionRepo.syncStorageReport()
   return Response.json({
     ok: true,
@@ -41,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requireOwnerActorId(req, { capability: 'content.edit' })
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const result =
     body.action === 'clear'
