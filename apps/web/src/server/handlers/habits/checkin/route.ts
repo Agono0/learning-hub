@@ -36,13 +36,11 @@ export const POST = withRoute(async (req: Request) => {
   })
 
   if (result.notFound) return Response.json({ error: 'Habit not found' }, { status: 404 })
-  if (result.archived)
-    return Response.json({ error: 'Habit is archived', code: 'habit_archived' }, { status: 409 })
+  // A refusal is a code, not a sentence: the screen renders its own keyed copy for a failed write
+  // (lib/write-failure.ts), and a sentence built here could never be translated (#5657).
+  if (result.archived) return Response.json({ ok: false, code: 'habit_archived' }, { status: 409 })
   if (result.outOfWindow)
-    return Response.json(
-      { error: 'A check-in can only name today or yesterday', code: 'date_out_of_window' },
-      { status: 400 },
-    )
+    return Response.json({ ok: false, code: 'checkin_out_of_window' }, { status: 400 })
   if (result.alreadyDone) return Response.json({ ok: true, alreadyDone: true, date: result.date })
 
   // Fact after the commit: the habit was checked off for `result.date`.

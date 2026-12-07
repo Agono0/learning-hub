@@ -181,17 +181,13 @@ async function postHabitCheckin(req: IncomingMessage, res: ServerResponse): Prom
     return
   }
   if (result.outOfWindow) {
-    jsonError(
-      res,
-      400,
-      'A check-in can only name today or yesterday',
-      undefined,
-      'date_out_of_window',
-    )
+    // A refusal is a code, not a sentence: this envelope is read by scripts and the CLI, and the
+    // screen that shows a habit renders its own keyed copy (#5657).
+    jsonError(res, 400, 'checkin_out_of_window', undefined, 'checkin_out_of_window')
     return
   }
   if (result.archived) {
-    jsonError(res, 409, 'Habit is archived', undefined, 'habit_archived')
+    jsonError(res, 409, 'habit_archived', undefined, 'habit_archived')
     return
   }
   if (result.alreadyDone) {
