@@ -710,6 +710,9 @@ export const MOTION_SURFACES = {
   'tasks.tags.page': {
     archetype: 'static',
   },
+  'templates.page': {
+    archetype: 'entrance',
+  },
   'tutor.page': {
     archetype: 'entrance',
   },

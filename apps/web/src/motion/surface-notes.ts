@@ -1027,6 +1027,12 @@ export const SURFACE_NOTES = {
     note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
     implementedIn: 'app/tasks/tags/page.tsx (no entrance)',
   },
+  'templates.page': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'Entrance for app/templates/page.tsx: the studio settles in once on arrival, the same shape the other studio routes use. Opacity and a short rise only, instant under reduced motion.',
+    implementedIn: 'app/templates/page.tsx',
+  },
   'tutor.page': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
