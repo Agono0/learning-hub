@@ -43,6 +43,7 @@ import {
 } from '@/lib/srl-session-input'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
@@ -277,7 +278,13 @@ export function SelfRegulatedLearningStudio() {
   const handleCopyDeck = async () => {
     hapticLight()
     // copySrlDeck reports the clipboard outcome, so a refusal cannot claim success.
-    const { ok } = await copySrlDeck((text) => navigator.clipboard.writeText(text), exportedCards)
+    const { ok } = await copySrlDeck(
+      (text) =>
+        writeClipboardText(text).then((copied) => {
+          if (!copied) throw new Error()
+        }),
+      exportedCards,
+    )
     triggerToast(
       ok
         ? 'Copied FSRS Regulatory Flashcards to clipboard!'

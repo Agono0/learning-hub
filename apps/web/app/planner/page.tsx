@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { CalendarPlus, CalendarCheck, Check, ChevronDown, Copy, Play } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import { PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { staggerDelay } from '@/lib/motion'
@@ -655,6 +656,7 @@ const hhmm = (minute: number) =>
 function CalendarSubscriptionCard() {
   const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [origin, setOrigin] = useState('')
 
   useEffect(() => {
@@ -665,13 +667,14 @@ function CalendarSubscriptionCard() {
   const webcalUrl = feedUrl.replace(/^https?:/, 'webcal:')
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(feedUrl)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      /* clipboard unavailable (e.g. insecure context) — the anchor still works */
+    const ok = await writeClipboardText(feedUrl)
+    if (!ok) {
+      setCopyFailed(true)
+      setTimeout(() => setCopyFailed(false), 3000)
+      return
     }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -698,6 +701,11 @@ function CalendarSubscriptionCard() {
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
           {copied ? t('pln.page.copied') : t('pln.page.copy')}
         </button>
+        {copyFailed && (
+          <span role="status" className="text-xs text-rose-700 dark:text-rose-400">
+            {t('common.copy.failed')}
+          </span>
+        )}
       </div>
     </div>
   )
