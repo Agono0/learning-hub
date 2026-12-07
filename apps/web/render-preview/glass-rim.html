@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rounded-rect rim map bench</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <!-- The app's own theme init (app/layout.tsx THEME_INIT_SCRIPT), which a static fixture does
+         not otherwise run: without it every shot is dark and light is never proven. `?theme=light`
+         overrides; otherwise it reads the same localStorage keys the app does. -->
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search)
+          var t = q.get('theme') || localStorage.getItem('lh-theme') || 'dark'
+          var p = q.get('palette') || localStorage.getItem('lh-palette') || 'atelier'
+          var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', d)
+          document.documentElement.style.colorScheme = d ? 'dark' : 'light'
+          document.documentElement.dataset.theme = p
+        } catch (e) {}
+      })()
+    </script>
+
+    <div id="root"></div>
+    <script src="glass-rim-bundle.js"></script>
+  </body>
+</html>
