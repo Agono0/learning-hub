@@ -12,7 +12,8 @@ import { z } from 'zod'
 import * as peerHealthRepo from '@learning-hub/db/repos/peer-health'
 import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
 import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
-import { ApiError, readJson, withRoute } from '@/lib/api'
+import { readJson, withRoute } from '@/lib/api'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 
 const bodySchema = z.object({ action: z.enum(['prune', 'clear']) })
@@ -41,15 +42,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
-  if (principal.via === 'api_key') {
-    throw new ApiError(
-      403,
-      'Changing sync history requires a signed-in session',
-      { code: 'session_required' },
-      'session_required',
-    )
-  }
+  const principal = requireSessionOnly(req, {
+    capability: 'content.edit',
+    message: 'Changing sync history requires a signed-in session',
+  })
   const body = await readJson(req, bodySchema)
   const result =
     body.action === 'clear'

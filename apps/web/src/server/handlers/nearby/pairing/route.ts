@@ -19,6 +19,7 @@ import { guidanceFor, isRetryable } from '@learning-hub/core/local-sync/pairing-
 import { PairingSession } from '@learning-hub/core/local-sync/pairing'
 import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 import { storePairKey } from '@/server/nearby/pair-keys'
 
@@ -70,14 +71,10 @@ export const POST = withRoute(async (req: Request) => {
   // A key authenticates reads within its scopes; it does not authenticate a device pairing. The code
   // this route mints is what binds a new device to the account, so this is a session and nothing
   // else, the same rule the api-keys routes hold.
-  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
-  if (principal.via === 'api_key')
-    throw new ApiError(
-      403,
-      'Pairing a device is not a key action. Use a signed-in session.',
-      { code: 'session_required' },
-      'session_required',
-    )
+  const principal = requireSessionOnly(req, {
+    capability: 'content.edit',
+    message: 'Pairing a device is not a key action. Use a signed-in session.',
+  })
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   pruneExpired(now, EXPIRED_SESSION_GRACE_MS)
