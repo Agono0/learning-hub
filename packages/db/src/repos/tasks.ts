@@ -730,6 +730,18 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       .all()
       .map((r) => r.id)
     const doomed = [id, ...subIds]
+    // #6517: the repeat configs these tasks own. `task_items.repeat_cfg_id` is the only column that
+    // references `task_repeat_cfgs`, so a config is orphaned exactly when no surviving task points
+    // at it - and that is the whole condition, not a proxy for one.
+    const cfgIds = new Set<number>()
+    for (const taskId of doomed) {
+      const row = conn
+        .select({ repeatCfgId: taskItems.repeatCfgId })
+        .from(taskItems)
+        .where(eq(taskItems.id, taskId))
+        .get()
+      if (row?.repeatCfgId != null) cfgIds.add(row.repeatCfgId)
+    }
     const commits = doomed.map((taskId) =>
       pendingTombstone('task_items', taskId, tombstoneDb(database)),
     )
@@ -741,6 +753,16 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       conn.delete(taskArchiveTiers).where(eq(taskArchiveTiers.taskId, taskId)).run()
     }
     conn.delete(taskItems).where(inArray(taskItems.id, doomed)).run()
+    // A config another task still points at survives untouched, and no surviving task needs its
+    // repeatCfgId nulled, because by construction none points at a config deleted here.
+    for (const cfgId of cfgIds) {
+      const stillUsed = conn
+        .select({ id: taskItems.id })
+        .from(taskItems)
+        .where(eq(taskItems.repeatCfgId, cfgId))
+        .get()
+      if (!stillUsed) conn.delete(taskRepeatCfgs).where(eq(taskRepeatCfgs.id, cfgId)).run()
+    }
     for (const commit of commits) commit()
     return true
   }, database)

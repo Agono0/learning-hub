@@ -714,3 +714,51 @@ describe('metric days', () => {
     expect(getMetricDay('2026-02-01')!.reflection).toBe('Solid day')
   })
 })
+
+describe('deleting a task and the repeat config it owned (#6517)', () => {
+  const cfg = (title: string) =>
+    createRepeatCfgRow({
+      title,
+      cycle: 'd',
+      interval: 2,
+      startDate: '2026-02-01',
+      endDate: null,
+      skipDates: [],
+      reAnchor: 'scheduled',
+    })
+
+  it('keeps a config another task still points at, then removes it with the last one', () => {
+    const rule = cfg('Shared rule')
+    const first = createTaskItem({ title: 'First', repeatCfgId: rule.id })
+    const second = createTaskItem({ title: 'Second', repeatCfgId: rule.id })
+
+    expect(deleteTaskItem(first.id)).toBe(true)
+    // The survivor still owns it, so it is not an orphan yet.
+    expect(getRepeatCfg(rule.id)).not.toBeNull()
+    expect(getTaskItem(second.id)!.repeatCfgId).toBe(rule.id)
+
+    expect(deleteTaskItem(second.id)).toBe(true)
+    expect(getRepeatCfg(rule.id)).toBeNull()
+  })
+
+  it('leaves a config alone when the deleted task carried no rule of its own', () => {
+    const rule = cfg('Someone else rule')
+    const owner = createTaskItem({ title: 'Owner', repeatCfgId: rule.id })
+    const oneOff = createTaskItem({ title: 'One-off' })
+
+    expect(deleteTaskItem(oneOff.id)).toBe(true)
+    // A careless "delete the configs of everything I just deleted" would take this one with it.
+    expect(getRepeatCfg(rule.id)).not.toBeNull()
+    expect(getTaskItem(owner.id)!.repeatCfgId).toBe(rule.id)
+  })
+
+  it('removes a subtask-owned config with the parent that takes the subtask down', () => {
+    const rule = cfg('Subtask rule')
+    const parent = createTaskItem({ title: 'Parent' })
+    const child = createTaskItem({ title: 'Child', parentId: parent.id, repeatCfgId: rule.id })
+
+    expect(deleteTaskItem(parent.id)).toBe(true)
+    expect(getTaskItem(child.id)).toBeNull()
+    expect(getRepeatCfg(rule.id)).toBeNull()
+  })
+})
