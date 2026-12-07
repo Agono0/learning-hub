@@ -627,10 +627,27 @@ export async function main(argv) {
   if (!names.length) usage()
 
   let problems = 0
+  // A preset that cannot run is not a pass. The refusal used to escape `main` as a throw, so a
+  // sweep stopped at the first preset it hit: every preset after it was never shot and never named,
+  // and the output could not be told apart from a shorter sweep that finished. Name it, count it,
+  // keep going with the rest, and let the count decide the exit code (#6801).
+  const couldNotRun = []
   for (const name of names) {
     console.log(`\n== ${name}`)
-    const result = await runPreset(name, overrides)
-    problems += result.problems
+    try {
+      const result = await runPreset(name, overrides)
+      problems += result.problems
+    } catch (error) {
+      console.log(`could not run: ${error instanceof Error ? error.message : String(error)}`)
+      couldNotRun.push(name)
+      problems += 1
+    }
+  }
+  if (couldNotRun.length) {
+    console.log(
+      `\n${couldNotRun.length} preset${couldNotRun.length === 1 ? '' : 's'} could not run: ` +
+        couldNotRun.join(', '),
+    )
   }
   return problems === 0 ? 0 : 1
 }
