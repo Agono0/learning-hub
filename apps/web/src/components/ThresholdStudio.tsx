@@ -1,6 +1,7 @@
 'use client'
 
 import { formatAppPercent } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState, useMemo } from 'react'
 import {
   KeyRound,
@@ -36,6 +37,7 @@ type LiminalEvaluation = {
 }
 
 export function ThresholdStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
     'benchmarks' | 'mimicry' | 'trajectory' | 'curriculum'
   >('benchmarks')
@@ -154,7 +156,9 @@ export function ThresholdStudio() {
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-xs dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         <div>
-          <span className="font-bold uppercase tracking-wider text-strong">Oscillation index</span>
+          <span className="font-bold uppercase tracking-wider text-strong">
+            {t('s4m.threshold.01')}
+          </span>
           <p className="mt-1 text-secondary">
             Mean drift of the confidence-to-performance gap across {evaluations.length} attempts.
             0.00 is settled, 1.00 is turbulent.
@@ -180,7 +184,7 @@ export function ThresholdStudio() {
 
       {/* Main Studio Tabs */}
       <Tabs
-        label="Threshold concepts studio tabs"
+        label={t('s4m.threshold.02')}
         items={[
           { key: 'benchmarks', label: 'Benchmark Gateways (Meyer & Land)' },
           { key: 'mimicry', label: 'Mimicry vs Integration Probes' },
@@ -255,7 +259,7 @@ export function ThresholdStudio() {
                   <div className="space-y-1.5">
                     <div>
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
-                        <span>Transformative (Ontological Shift)</span>
+                        <span>{t('s4m.threshold.03')}</span>
                         <span className="font-semibold">
                           {`${formatAppPercent(currentConcept.criteriaScores.transformativeScore)}`}
                         </span>
@@ -272,7 +276,7 @@ export function ThresholdStudio() {
 
                     <div>
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
-                        <span>Irreversible (Cannot be Unlearned)</span>
+                        <span>{t('s4m.threshold.04')}</span>
                         <span className="font-semibold">
                           {`${formatAppPercent(currentConcept.criteriaScores.irreversibleScore)}`}
                         </span>
@@ -289,7 +293,7 @@ export function ThresholdStudio() {
 
                     <div>
                       <div className="flex justify-between text-11 mb-0.5 text-secondary">
-                        <span>Integrative (Exposes Hidden Cohesion)</span>
+                        <span>{t('s4m.threshold.05')}</span>
                         <span className="font-semibold">
                           {`${formatAppPercent(currentConcept.criteriaScores.integrativeScore)}`}
                         </span>
@@ -311,9 +315,9 @@ export function ThresholdStudio() {
               <div className="panel-inset p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    Downstream Competency Cluster
+                    {t('s4m.threshold.06')}
                   </span>
-                  <Badge tone="success">Gateway Unlocked</Badge>
+                  <Badge tone="success">{t('s4m.threshold.07')}</Badge>
                 </div>
 
                 <p className="text-xs text-secondary">
@@ -331,13 +335,13 @@ export function ThresholdStudio() {
                         <Unlock className="h-4 w-4 text-status-success-text shrink-0" />
                         <span className="font-semibold text-strong">{item}</span>
                       </div>
-                      <Badge tone="neutral">Advanced</Badge>
+                      <Badge tone="neutral">{t('s4m.threshold.08')}</Badge>
                     </div>
                   ))}
                 </div>
 
                 <div className="pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-xs text-secondary">
-                  <span className="font-semibold text-strong">Prerequisites Required: </span>
+                  <span className="font-semibold text-strong">{t('s4m.threshold.09')} </span>
                   {currentConcept.prerequisiteConcepts.join(', ')}
                 </div>
               </div>
@@ -353,7 +357,7 @@ export function ThresholdStudio() {
             <div className="mb-4 pb-3 border-b border-neutral-100 dark:border-(--hub-border)">
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-status-warning-text" />
-                Boundary Perturbation: Ritualized Mimicry Diagnostic
+                {t('s4m.threshold.10')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
                 Novices survive standard exams by mimicking textbook formulas. Altering the boundary
@@ -376,7 +380,7 @@ export function ThresholdStudio() {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="panel-inset p-3 space-y-1.5">
                           <div className="text-11 font-bold uppercase tracking-wider text-secondary">
-                            Standard Textbook Framing (Mimicry Safe):
+                            {t('s4m.threshold.11')}
                           </div>
                           <p className="text-xs text-strong">{probe.standardProblem}</p>
                           <div className="text-11 text-secondary font-mono bg-neutral-50 dark:bg-(--hub-sunken) p-1.5 rounded">
@@ -386,7 +390,7 @@ export function ThresholdStudio() {
 
                         <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
                           <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
-                            Perturbed Boundary Problem (Stress Test):
+                            {t('s4m.threshold.12')}
                           </div>
                           <p className="text-xs text-strong">{probe.perturbedProblem}</p>
                         </div>
@@ -395,7 +399,7 @@ export function ThresholdStudio() {
                       {/* Diagnostic Options */}
                       <div className="space-y-2 pt-2">
                         <div className="text-xs font-semibold text-strong">
-                          Select the accurate explanation for this boundary perturbation:
+                          {t('s4m.threshold.13')}
                         </div>
                         {probe.options.map((opt) => {
                           const isSelected = selectedId === opt.id
@@ -473,7 +477,9 @@ export function ThresholdStudio() {
                   <span className="font-bold text-strong uppercase tracking-wider">
                     1. Pre-Liminal
                   </span>
-                  <Badge tone={phase === 'PRE_LIMINAL' ? 'accent' : 'neutral'}>Intuitive</Badge>
+                  <Badge tone={phase === 'PRE_LIMINAL' ? 'accent' : 'neutral'}>
+                    {t('s4m.threshold.14')}
+                  </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
                   Everyday naive intuition. Unaware of the portal. Relies on common-sense metaphors
@@ -492,7 +498,7 @@ export function ThresholdStudio() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-strong uppercase tracking-wider">2. Liminal</span>
                   <Badge tone={phase === 'LIMINAL_OSCILLATING' ? 'warning' : 'neutral'}>
-                    Oscillating
+                    {t('s4m.threshold.15')}
                   </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
@@ -514,7 +520,7 @@ export function ThresholdStudio() {
                     3. Post-Liminal
                   </span>
                   <Badge tone={phase === 'POST_LIMINAL_TRANSFORMED' ? 'success' : 'neutral'}>
-                    Transformed
+                    {t('s4m.threshold.16')}
                   </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
@@ -526,7 +532,7 @@ export function ThresholdStudio() {
 
             <div className="panel-inset p-4 space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Prescribed Liminal De-Anchoring Scaffold:
+                {t('s4m.threshold.17')}
               </div>
               <p className="text-xs text-strong leading-relaxed">
                 {diagnosticResult.prescribedRemediation}
@@ -544,30 +550,28 @@ export function ThresholdStudio() {
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                   <Layers className="h-4 w-4 text-ac-text" />
-                  Curriculum Gateway Transfer Multiplier
+                  {t('s4m.threshold.18')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  How crossing a threshold unblocks exponential knowledge graph retention.
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.threshold.19')}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="panel-inset p-4 space-y-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Curriculum Transfer Metrics
+                  {t('s4m.threshold.20')}
                 </div>
 
                 <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-(--hub-border)">
                   <div>
-                    <div className="text-xs text-secondary">Base Mastery</div>
+                    <div className="text-xs text-secondary">{t('s4m.threshold.21')}</div>
                     <div className="text-lg font-bold text-strong">
                       {`${formatAppPercent(curriculumBridge.originalMastery)}`}
                     </div>
                   </div>
                   <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                   <div>
-                    <div className="text-xs text-secondary">Modulated Gateway Mastery</div>
+                    <div className="text-xs text-secondary">{t('s4m.threshold.22')}</div>
                     <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
                       {`${formatAppPercent(curriculumBridge.modulatedMastery)}`}
                     </div>
@@ -575,14 +579,14 @@ export function ThresholdStudio() {
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-secondary">Gateway Multiplier:</span>
+                  <span className="text-secondary">{t('s4m.threshold.23')}</span>
                   <span className="font-bold text-ac-text dark:text-indigo-400">
                     {`${curriculumBridge.gatewayMultiplier}x`}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-secondary">Connected Competencies:</span>
+                  <span className="text-secondary">{t('s4m.threshold.24')}</span>
                   <span className="font-bold text-strong">
                     {`${curriculumBridge.unlockedConceptsCount} Competencies`}
                   </span>
@@ -591,7 +595,7 @@ export function ThresholdStudio() {
 
               <div className="panel-inset p-4 space-y-3">
                 <div className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Pedagogical Diagnostic Notes:
+                  {t('s4m.threshold.25')}
                 </div>
                 <div className="space-y-1.5 text-xs text-secondary">
                   {curriculumBridge.reasoningNotes.map((note, idx) => (
