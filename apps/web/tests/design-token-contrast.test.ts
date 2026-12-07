@@ -56,6 +56,27 @@ function varsFor(palette: string, mode: 'light' | 'dark') {
   return collectVars(blocks, selectors)
 }
 
+/**
+ * The `@theme inline` block: the colour aliases a component names (`border-subtle`, `text-strong`,
+ * ...), which `parseCssCustomProperties` does not collect because its selector pattern excludes
+ * at-rules. `--color-subtle` is one of these, and it is the alias this file pins.
+ */
+function themeAliases(): Record<string, string> {
+  const at = css.indexOf('@theme inline')
+  if (at === -1) throw new Error('globals.css has no @theme inline block')
+  const open = css.indexOf('{', at)
+  let depth = 1
+  let i = open + 1
+  for (; depth > 0 && i < css.length; i++) {
+    if (css[i] === '{') depth++
+    else if (css[i] === '}') depth--
+  }
+  const body = css.slice(open + 1, i - 1).replace(/\/\*[\s\S]*?\*\//g, '')
+  const aliases: Record<string, string> = {}
+  for (const m of body.matchAll(/(--[a-zA-Z0-9-]+)\s*:\s*([^;]+);/g)) aliases[m[1]] = m[2].trim()
+  return aliases
+}
+
 const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 }
 const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 }
 
@@ -96,6 +117,18 @@ describe('design-token contrast (globals.css, both modes, every palette)', () =>
     expect(relativeLuminance(BLACK)).toBeCloseTo(0, 5)
   })
 
+  /**
+   * `--color-subtle` reads like the next step down from `--color-secondary` and `--color-tertiary`,
+   * which are text colours. It is not: it is `var(--border-subtle)`, the hairline, and 61 call sites
+   * name it as `border-subtle`. This pins the alias to the border ramp so a palette edit cannot
+   * quietly turn it into a text colour and redraw every one of those borders with nothing failing.
+   */
+  it('the subtle alias is the border ramp, not a text step', () => {
+    const aliases = themeAliases()
+    expect(aliases['--color-subtle']).toBe('var(--border-subtle)')
+    expect(aliases['--color-border-subtle']).toBe('var(--border-subtle)')
+  })
+
   it('color-mix math agrees with the CSS engine on a known mix', () => {
     // color-mix(in oklab, white 50%, black) is mid gray ≈ #777 per spec oklab mix
     const mixed = mixOklab(WHITE, BLACK, 0.5, 0.5)
@@ -125,6 +158,21 @@ describe('design-token contrast (globals.css, both modes, every palette)', () =>
           }
         })
       }
+
+      it('the subtle alias paints the border colour in both modes', () => {
+        const alias = themeAliases()['--color-subtle']
+        for (const [mode, vars] of [
+          ['light', light],
+          ['dark', dark],
+        ] as const) {
+          const resolved = parseColor(alias, vars)
+          expect(resolved, `${mode} ${palette} --color-subtle did not parse`).not.toBeNull()
+          expect(
+            contrastRatio(resolved!, resolve('--border-subtle', vars)),
+            `${mode} ${palette} --color-subtle is not --border-subtle`,
+          ).toBeCloseTo(1, 5)
+        }
+      })
 
       it('light: --text-faint clears AA on white and the page background', () => {
         const fg = resolve('--text-faint', light)
