@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -16,18 +17,25 @@ import {
   XCircle,
 } from 'lucide-react'
 import { IconButton } from '@/ui'
-import { CALIBRATED_QUESTION_BANKS, type AdaptiveExamConfig, type AdaptiveQuestionItem, type BloomCognitiveLevel } from '@learning-hub/core/practice'
+import {
+  CALIBRATED_QUESTION_BANKS,
+  type AdaptiveExamConfig,
+  type AdaptiveQuestionItem,
+  type BloomCognitiveLevel,
+} from '@learning-hub/core/practice'
 
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { AdaptiveExamHUD } from '../ui/AdaptiveExamHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
-import { AdaptiveExamSession, SuccessiveRelearningBuffer } from '@learning-hub/core/practice/cat-engine.schema'
+import {
+  AdaptiveExamSession,
+  SuccessiveRelearningBuffer,
+} from '@learning-hub/core/practice/cat-engine.schema'
 
 /** The coarse-pointer floor for a control whose fine-pointer box is already 24px. */
 const coarseTarget = '[@media(pointer:coarse)]:min-h-11'
-
 
 export interface AdaptiveExamStudioProps {
   initialDomain?: string
@@ -50,6 +58,7 @@ export function AdaptiveExamStudio({
   onExportRemedialCards,
   className,
 }: AdaptiveExamStudioProps) {
+  const { t } = useAppTranslator()
   // Domain selection
   const [selectedDomain, setSelectedDomain] = useState<string>(initialDomain)
   const itemPool = useMemo(() => {
@@ -311,7 +320,7 @@ export function AdaptiveExamStudio({
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-white tracking-tight">{examConfig.title}</h2>
               <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
-                Item Response Theory
+                {t('s4m.adaptiveexam.01')}
               </span>
             </div>
             <p className="text-11 text-faint">
@@ -330,20 +339,20 @@ export function AdaptiveExamStudio({
               className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
             >
               <option value="neuroscience_memory" className="bg-slate-900">
-                Neurobiology of Memory (CA1/LTP/STC)
+                {t('s4m.adaptiveexam.02')}
               </option>
               <option value="distributed_consensus" className="bg-slate-900">
-                Distributed Systems (Raft/CAP/CRDT)
+                {t('s4m.adaptiveexam.03')}
               </option>
               <option value="cognitive_psychology" className="bg-slate-900">
-                Cognitive Science (FSRS/Sweller)
+                {t('s4m.adaptiveexam.04')}
               </option>
             </select>
           )}
 
           {/* Sound Toggle */}
           <IconButton
-            label="Toggle Audio Cues"
+            label={t('s4m.adaptiveexam.05')}
             size="sm"
             onClick={() => setSoundEnabled((p) => !p)}
             className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -368,7 +377,7 @@ export function AdaptiveExamStudio({
 
             <div className="space-y-2">
               <h3 className="text-xl font-bold text-white tracking-tight">
-                High-Stakes Adaptive Examination
+                {t('s4m.adaptiveexam.06')}
               </h3>
               <p className="text-xs text-secondary leading-relaxed max-w-md mx-auto">
                 Unlike static quizzes, questions adapt to your latent ability (θ) in real time using
@@ -380,7 +389,7 @@ export function AdaptiveExamStudio({
             <div className="grid grid-cols-3 gap-3 text-start">
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
-                  Stopping Rule
+                  {t('s4m.adaptiveexam.07')}
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
                   SEM ≤ {examConfig.targetSem} or SPRT
@@ -388,7 +397,7 @@ export function AdaptiveExamStudio({
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
-                  Time Budget
+                  {t('s4m.adaptiveexam.08')}
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
                   {Math.round(examConfig.timeLimitSeconds / 60)} Minutes
@@ -396,7 +405,7 @@ export function AdaptiveExamStudio({
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
-                  Pass Standard
+                  {t('s4m.adaptiveexam.09')}
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
                   θ ≥ +{examConfig.passingThetaStandard.toFixed(2)}
@@ -410,7 +419,7 @@ export function AdaptiveExamStudio({
               className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/40 bg-indigo-600/30 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-600/50 shadow-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <Play className="h-4 w-4" />
-              <span>Begin Adaptive Examination</span>
+              <span>{t('s4m.adaptiveexam.10')}</span>
             </button>
           </div>
         )}
@@ -471,9 +480,7 @@ export function AdaptiveExamStudio({
               </h3>
 
               {/* Distractor Elimination Hint */}
-              <p className="text-11 text-faint italic">
-                Tip: Click the cross icon to strike through distractors you have ruled out.
-              </p>
+              <p className="text-11 text-faint italic">{t('s4m.adaptiveexam.11')}</p>
 
               {/* Multiple Choice Options */}
               <div className="space-y-2.5 pt-2">
@@ -547,7 +554,7 @@ export function AdaptiveExamStudio({
                   onClick={handleSubmitAnswer}
                   className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
-                  <span>Submit & Route Next</span>
+                  <span>{t('s4m.adaptiveexam.12')}</span>
                   <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                 </button>
               </div>
@@ -562,7 +569,7 @@ export function AdaptiveExamStudio({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
                 <div className="space-y-1">
                   <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                    Diagnostic Autopsy & Mastery Verdict
+                    {t('s4m.adaptiveexam.13')}
                   </span>
                   <h3 className="text-lg font-bold text-white tracking-tight">
                     Examination Completed · Latent Ability θ ={' '}
@@ -599,7 +606,7 @@ export function AdaptiveExamStudio({
                     className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Retake</span>
+                    <span>{t('s4m.adaptiveexam.14')}</span>
                   </button>
                 </div>
               </div>
@@ -608,7 +615,7 @@ export function AdaptiveExamStudio({
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
                   <span className="text-10 font-bold uppercase text-faint block mb-0.5">
-                    Percentile Rank
+                    {t('s4m.adaptiveexam.15')}
                   </span>
                   <span className="font-mono text-base font-black text-indigo-300">
                     {diagnosticReport.percentile}th %ile
@@ -616,7 +623,7 @@ export function AdaptiveExamStudio({
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
                   <span className="text-10 font-bold uppercase text-faint block mb-0.5">
-                    Raw Accuracy
+                    {t('s4m.adaptiveexam.16')}
                   </span>
                   <span className="font-mono text-base font-black text-white">
                     {diagnosticReport.scorePercent}%
@@ -624,7 +631,7 @@ export function AdaptiveExamStudio({
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
                   <span className="text-10 font-bold uppercase text-faint block mb-0.5">
-                    Administered Items
+                    {t('s4m.adaptiveexam.17')}
                   </span>
                   <span className="font-mono text-base font-black text-white">
                     {administeredCount} Items
@@ -635,7 +642,7 @@ export function AdaptiveExamStudio({
               {/* Bloom Taxonomy Breakdown */}
               <div className="space-y-2 pt-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint block">
-                  Bloom Cognitive Taxonomy Performance
+                  {t('s4m.adaptiveexam.18')}
                 </span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-xs">
                   {(Object.keys(diagnosticReport.bloomBreakdown) as BloomCognitiveLevel[]).map(
@@ -676,13 +683,13 @@ export function AdaptiveExamStudio({
                   <div className="flex items-center gap-2">
                     <RefreshCw className="h-4 w-4 text-status-warning-text" />
                     <h3 className="text-sm font-bold text-white tracking-tight">
-                      Successive Relearning Criterion Crucible (Rawson & Dunlosky 2011)
+                      {t('s4m.adaptiveexam.19')}
                     </h3>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-status-warning-text">
-                      Criterion: 2 Consecutive Correct Recalls
+                      {t('s4m.adaptiveexam.20')}
                     </span>
                     <button
                       type="button"
@@ -690,7 +697,7 @@ export function AdaptiveExamStudio({
                       className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      <span>Export to FSRS Deck</span>
+                      <span>{t('s4m.adaptiveexam.21')}</span>
                     </button>
                   </div>
                 </div>
@@ -720,7 +727,9 @@ export function AdaptiveExamStudio({
                     </p>
 
                     <div className="rounded-lg border border-white/5 bg-slate-950 p-3 text-xs text-slate-300 space-y-1">
-                      <span className="font-bold text-status-success-text">Target Answer:</span>
+                      <span className="font-bold text-status-success-text">
+                        {t('s4m.adaptiveexam.22')}
+                      </span>
                       <p>
                         {
                           activeRelearningItem.questionItem.options[
@@ -736,7 +745,7 @@ export function AdaptiveExamStudio({
                         onClick={() => handleRelearningAttempt(false)}
                         className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
-                        Reset Streak (Incorrect)
+                        {t('s4m.adaptiveexam.23')}
                       </button>
                       <button
                         type="button"
@@ -750,7 +759,7 @@ export function AdaptiveExamStudio({
                 ) : (
                   <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-xs font-bold text-status-success-text">
                     <CheckCircle2 className="h-5 w-5 mx-auto mb-1 text-status-success-text" />
-                    All missed items have achieved the Successive Relearning criterion!
+                    {t('s4m.adaptiveexam.24')}
                   </div>
                 )}
               </div>
