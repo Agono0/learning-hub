@@ -22,8 +22,10 @@
  *   GITHUB_TOKEN=... node scripts/check-pr-doors.mjs --json
  *   GITHUB_TOKEN=... node scripts/check-pr-doors.mjs --floor 5 --limit 40
  *
- * No token is read from disk; pass it in the environment. Exit 0 always: this is a
- * diagnostic for triage, not a gate.
+ * No token is read from disk; pass it in the environment. Exit 0 on a completed run: this
+ * is a diagnostic for triage, not a gate. Exit 2 when it could not run at all, which today
+ * means no token - a skip that exited 0 read as a clean triage of zero PRs, and the two are
+ * not the same answer.
  */
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
@@ -39,8 +41,10 @@ const LIMIT = limitIdx >= 0 ? Number(args[limitIdx + 1]) : 0
 
 const token = process.env.GITHUB_TOKEN
 if (!token) {
-  console.error('GITHUB_TOKEN is not set; pass the token in the environment, never on disk.')
-  process.exit(0)
+  console.error(
+    'check-pr-doors: could not run - GITHUB_TOKEN is not set; pass the token in the environment, never on disk.',
+  )
+  process.exit(2)
 }
 
 const OWNER = process.env.GH_OWNER ?? 'Agono0'
