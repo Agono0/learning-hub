@@ -17,56 +17,67 @@
  * maximum-likelihood attention weight optimization.
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing parsed them - the fit and classification
+// functions below build these values and their callers read them - so they are plain
+// types now. Every field the schemas defaulted is required here, which is what a caller
+// already had to pass or receive: the defaults only ever applied to a parse, and there
+// was none.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** The generalised context model's parameters: sensitivity, Minkowski exponent, attention weights, category biases and response scaling. */
+export interface GcmParameters {
+  /** Sensitivity c, 0.01-30. Builders set 3.0. */
+  sensitivity: number
+  /** Minkowski exponent r, 1-2: 1 city-block (separable), 2 Euclidean (integral). Builders set 1.0. */
+  minkowskiR: number
+  /** Attention weights w_m, each 0-1 and summing to 1. Builders set [0.5, 0.5]. */
+  attentionWeights: number[]
+  /** Category bias beta per category, each 0-1. Builders set { A: 0.5, B: 0.5 }. */
+  categoryBiases: Record<string, number>
+  /** Response scaling gamma, 0.1-10. Builders set 1.0. */
+  responseScaling: number
+}
 
-export const gcmParametersSchema = z.object({
-  sensitivity: z.number().min(0.01).max(30).default(3.0), // c
-  minkowskiR: z.number().min(1).max(2).default(1.0), // r: 1 = city-block (separable), 2 = Euclidean (integral)
-  attentionWeights: z.array(z.number().min(0).max(1)).default([0.5, 0.5]), // w_m, sum = 1
-  categoryBiases: z.record(z.string(), z.number().min(0).max(1)).default({ A: 0.5, B: 0.5 }), // beta
-  responseScaling: z.number().min(0.1).max(10).default(1.0), // gamma
-})
-export type GcmParameters = z.infer<typeof gcmParametersSchema>
+/** One stored exemplar the classifier compares a stimulus against. */
+export interface GcmExemplar {
+  id: string
+  category: string
+  features: number[]
+  /** Presentation frequency, 1 or more. Builders set 1. */
+  presentationFrequency: number
+}
 
-export const gcmExemplarSchema = z.object({
-  id: z.string(),
-  category: z.string(),
-  features: z.array(z.number()),
-  presentationFrequency: z.number().min(1).default(1),
-})
-export type GcmExemplar = z.infer<typeof gcmExemplarSchema>
+/** Fitted attention weights and the statistics that say whether attention shifted. */
+export interface AttentionFitResult {
+  fittedWeights: number[]
+  fittedSensitivity: number
+  fittedResponseScaling: number
+  logLikelihood: number
+  bic: number
+  aic: number
+  dimensionSalienceRanking: {
+    dimensionIndex: number
+    weight: number
+    relativeImportance: number
+  }[]
+  selectiveAttentionShiftDetected: boolean
+  attendedDimension?: number
+  distortionDescription: string
+}
 
-export const attentionFitResultSchema = z.object({
-  fittedWeights: z.array(z.number()),
-  fittedSensitivity: z.number(),
-  fittedResponseScaling: z.number(),
-  logLikelihood: z.number(),
-  bic: z.number(),
-  aic: z.number(),
-  dimensionSalienceRanking: z.array(
-    z.object({
-      dimensionIndex: z.number().int(),
-      weight: z.number(),
-      relativeImportance: z.number(),
-    }),
-  ),
-  selectiveAttentionShiftDetected: z.boolean(),
-  attendedDimension: z.number().int().optional(),
-  distortionDescription: z.string(),
-})
-export type AttentionFitResult = z.infer<typeof attentionFitResultSchema>
-
-export const gcmClassificationResultSchema = z.object({
-  stimulusId: z.string(),
-  features: z.array(z.number()),
-  predictedCategory: z.string(),
-  categoryProbabilities: z.record(z.string(), z.number()),
-  exemplarSimilarities: z.record(z.string(), z.number()),
-  categoryEvidence: z.record(z.string(), z.number()),
-})
-export type GcmClassificationResult = z.infer<typeof gcmClassificationResultSchema>
+/** One stimulus classified: the winning category and the evidence behind it. */
+export interface GcmClassificationResult {
+  stimulusId: string
+  features: number[]
+  predictedCategory: string
+  /** Category name to probability. */
+  categoryProbabilities: Record<string, number>
+  /** Exemplar id to similarity. */
+  exemplarSimilarities: Record<string, number>
+  /** Category name to summed evidence. */
+  categoryEvidence: Record<string, number>
+}
 
 // ── Pure GCM Distance & Similarity Functions ──────────────────────────────────
 

@@ -15,85 +15,75 @@
  *    - Extraneous cognitive load minimization through integrated diagrammatic schematization.
  */
 
-import { z } from 'zod'
-
 // ---------------------------------------------------------------------------
 // 1. Zod Schemas & Types
 // ---------------------------------------------------------------------------
 
-export const logogenModalityEnum = z.enum([
-  'verbal_proposition',
-  'mathematical_formula',
-  'syntactic_rule',
-  'mechanistic_thesis',
-])
-export type LogogenModality = z.infer<typeof logogenModalityEnum>
+export type LogogenModality =
+  'verbal_proposition' | 'mathematical_formula' | 'syntactic_rule' | 'mechanistic_thesis'
 
-export const imagenShapeEnum = z.enum([
-  'geometric_node',
-  'directional_vector',
-  'spatial_boundary',
-  'state_box',
-  'feedback_loop',
-])
-export type ImagenShape = z.infer<typeof imagenShapeEnum>
+export type ImagenShape =
+  'geometric_node' | 'directional_vector' | 'spatial_boundary' | 'state_box' | 'feedback_loop'
 
-export const referentialTypeEnum = z.enum([
-  'illustrates', // Logogen proposition is depicted by Imagen
-  'spatializes', // Abstract sequence mapped to visual topology
-  'grounds', // Formal formula grounded in concrete diagram
-  'isomorphic_mapping', // Structural identity between verbal rule and spatial form
-])
-export type ReferentialType = z.infer<typeof referentialTypeEnum>
+export type ReferentialType =
+  | 'illustrates' // Logogen proposition is depicted by Imagen
+  | 'spatializes' // Abstract sequence mapped to visual topology
+  | 'grounds' // Formal formula grounded in a concrete diagram
+  | 'isomorphic_mapping' // Structural identity between verbal rule and spatial form
 
-export const logogenNodeSchema = z.object({
-  id: z.string(),
-  text: z.string().min(1),
-  modality: logogenModalityEnum,
-  importanceWeight: z.number().min(0).max(1).default(0.8),
-  keyTokens: z.array(z.string()).default([]),
-})
-export type LogogenNode = z.infer<typeof logogenNodeSchema>
+export interface LogogenNode {
+  id: string
+  text: string
+  modality: LogogenModality
+  /** 0-1. Builders set 0.8. */
+  importanceWeight: number
+  /** Builders set []. */
+  keyTokens: string[]
+}
 
-export const imagenNodeSchema = z.object({
-  id: z.string(),
-  label: z.string().min(1),
-  shape: imagenShapeEnum,
-  /** Normalized coordinates 0-100 on canvas viewBox */
-  x: z.number().min(0).max(100),
-  y: z.number().min(0).max(100),
-  width: z.number().min(5).max(60).default(20),
-  height: z.number().min(5).max(60).default(12),
-  colorTone: z.enum(['cyan', 'emerald', 'amber', 'violet', 'rose', 'neutral']).default('cyan'),
-  iconSymbol: z.string().default('box'),
-  signalingHighlight: z.boolean().default(false),
-})
-export type ImagenNode = z.infer<typeof imagenNodeSchema>
+export interface ImagenNode {
+  id: string
+  label: string
+  shape: ImagenShape
+  /** Normalized coordinates 0-100 on the canvas viewBox. */
+  x: number
+  y: number
+  /** 5-60. Builders set 20. */
+  width: number
+  /** 5-60. Builders set 12. */
+  height: number
+  /** Builders set 'cyan'. */
+  colorTone: 'cyan' | 'emerald' | 'amber' | 'violet' | 'rose' | 'neutral'
+  /** Builders set 'box'. */
+  iconSymbol: string
+  /** Builders set false. */
+  signalingHighlight: boolean
+}
 
-export const referentialConnectionSchema = z.object({
-  id: z.string(),
-  logogenId: z.string(),
-  imagenId: z.string(),
-  relation: referentialTypeEnum,
-  couplingStrength: z.number().min(0).max(1).default(0.85),
-  /** Distance in normalized coordinates between verbal text and visual shape */
-  spatialSeparationDistance: z.number().min(0).max(141.4), // max sqrt(100^2 + 100^2)
-  isIntegratedCaption: z.boolean(),
-})
-export type ReferentialConnection = z.infer<typeof referentialConnectionSchema>
+export interface ReferentialConnection {
+  id: string
+  logogenId: string
+  imagenId: string
+  relation: ReferentialType
+  /** 0-1. Builders set 0.85. */
+  couplingStrength: number
+  /** Distance in normalized coordinates between the verbal text and the shape; 0 to 141.4. */
+  spatialSeparationDistance: number
+  isIntegratedCaption: boolean
+}
 
-export const dualCodingSchemaItemSchema = z.object({
-  id: z.string(),
-  domain: z.enum(['distributed_systems', 'neuroscience', 'machine_learning', 'psychometrics']),
-  title: z.string(),
-  coreConcept: z.string(),
-  summary: z.string(),
-  logogens: z.array(logogenNodeSchema),
-  imagens: z.array(imagenNodeSchema),
-  referentialLinks: z.array(referentialConnectionSchema),
-  stageSteps: z.array(z.string()).default([]),
-})
-export type DualCodingSchemaItem = z.infer<typeof dualCodingSchemaItemSchema>
+export interface DualCodingSchemaItem {
+  id: string
+  domain: 'distributed_systems' | 'neuroscience' | 'machine_learning' | 'psychometrics'
+  title: string
+  coreConcept: string
+  summary: string
+  logogens: LogogenNode[]
+  imagens: ImagenNode[]
+  referentialLinks: ReferentialConnection[]
+  /** Builders set []. */
+  stageSteps: string[]
+}
 
 export interface MayerComplianceAudit {
   overallComplianceScore: number // 0 to 100

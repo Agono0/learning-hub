@@ -14,8 +14,6 @@
  * 4. FSRS Spaced Repetition Stability Scaling based on Justification Depth.
  */
 
-import { z } from 'zod'
-
 // TD-05: scenario corpora (content, not logic) live in './content'.
 import { CALIBRATED_EXPLANATION_PROBLEMS } from './content'
 
@@ -23,25 +21,20 @@ import { CALIBRATED_EXPLANATION_PROBLEMS } from './content'
 // 1. Types & Zod Schemas
 // ---------------------------------------------------------------------------
 
-export const justificationTypeEnum = z.enum([
-  'principle_based', // Deep: explicitly articulates domain axiom, invariant, or causal mechanism
-  'goal_operator', // Intermediate: describes mechanistic sub-goal ("The goal is to cancel out term X...")
-  'coherence_building', // Intermediate: connects current step to antecedent lemmas or global context
-  'superficial_paraphrase', // Shallow: superficial restatement of mathematical text with zero insight
-])
-export type JustificationType = z.infer<typeof justificationTypeEnum>
+export type JustificationType =
+  | 'principle_based' // Deep: explicitly articulates a domain axiom, invariant or causal mechanism
+  | 'goal_operator' // Intermediate: describes the mechanistic sub-goal
+  | 'coherence_building' // Intermediate: connects the current step to antecedent lemmas or global context
+  | 'superficial_paraphrase' // Shallow: restates the text with no insight
 
-export const ruleCategoryEnum = z.enum(['axiom', 'theorem', 'definition', 'lemma', 'invariant'])
-export type RuleCategory = z.infer<typeof ruleCategoryEnum>
+export type RuleCategory = 'axiom' | 'theorem' | 'definition' | 'lemma' | 'invariant'
 
-export const inversionViolationEnum = z.enum([
-  'precondition_failure',
-  'soundness_breach',
-  'completeness_omission',
-  'concurrency_race',
-  'divergence_instability',
-])
-export type InversionViolation = z.infer<typeof inversionViolationEnum>
+export type InversionViolation =
+  | 'precondition_failure'
+  | 'soundness_breach'
+  | 'completeness_omission'
+  | 'concurrency_race'
+  | 'divergence_instability'
 
 export interface InversionOption {
   id: string
