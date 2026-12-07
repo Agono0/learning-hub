@@ -148,7 +148,7 @@ export function DatabaseTimeline({
   }
   const eventLink = (event: TimelineEvent) => (
     <a
-      className="flex min-h-11 items-center truncate px-2 py-1 text-sm underline"
+      className="block min-h-11 truncate px-2 py-3 text-sm underline"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
       <bdi>{event.row.title || t('database.timeline.untitled')}</bdi>
