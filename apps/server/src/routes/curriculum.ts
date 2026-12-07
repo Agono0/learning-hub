@@ -99,7 +99,8 @@ async function postDeleteCourse(
   const guard = deleteGuard(courseRecords(q.id))
   if (!guard.ok)
     throw new ApiError(409, guard.code, { reasons: guard.reasons, summary: guard.summary })
-  // false → 404: the course never existed (or was already deleted).
+  // Deleted between the lifecycle read above and this call: a conflict, not a missing course.
+  // The 404 for an id that names nothing already ran; reaching here means it existed a moment ago.
   if (!deleteCourse(q.id)) throw new ApiError(409, 'course_changed')
   sendJson(res, 200, { ok: true, summary: guard.summary, line: guard.line })
 }
