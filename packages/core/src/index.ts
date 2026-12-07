@@ -46,7 +46,6 @@ export * from './commands/frecency'
 export * from './commands/presets'
 export * from './commands/cheatsheet'
 export * from './time-prefs'
-export * from './boards'
 export * from './metrics'
 export * from './journal'
 export * from './quotes'
@@ -172,7 +171,6 @@ export * from './planner'
 // package-level PlanBlock uses the id/startMinute/endMinute shape. The planner's own versions stay
 // reachable as '@learning-hub/core/planner'. The planner renamed its block type to PlannerBlock so
 // the two modules stop colliding; the package-level name stays PlanBlock for the consumers above.
-export { addDays } from './boards'
 export { formatClock } from './focus-timer'
 export { weekdayOf, type Adherence } from './habits/index'
 export { type MergeResult } from './share-channels'
