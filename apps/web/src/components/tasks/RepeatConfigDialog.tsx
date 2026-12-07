@@ -17,6 +17,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
 import { formatDayKey } from './format-day'
 import './tasks-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -44,6 +45,7 @@ export interface RepeatCfgDraft {
 }
 
 export function draftFromCfg(cfg: RepeatCfgRow | null, today: string): RepeatCfgDraft {
+  const t = useAppTranslator()
   return {
     title: cfg?.title ?? '',
     cycle: cfg?.cycle ?? 'w',
@@ -233,6 +235,7 @@ export function RepeatConfigDialog({
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
               aria-label={t('taskspanels.repeat-skip-add-label')}
+              aria-label={t('taskspanels.skipDate.add.aria')}
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               {t('taskspanels.addbar-add')}

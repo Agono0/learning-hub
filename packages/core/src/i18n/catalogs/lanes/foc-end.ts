@@ -14,5 +14,7 @@ export const en: Record<string, string> = {
   'focEnd.offer.no': 'No',
   'focEnd.restore.sceneGone': 'That scene is no longer available. The default scene is playing.',
   'focEnd.report.aria': 'Max Focus session ended',
+  'focEnd.report.dismiss.aria': 'Dismiss session report',
 }
+
 

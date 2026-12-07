@@ -666,4 +666,6 @@ export const en: Record<string, string> = {
     'Every member of this work has to say yes before it is shared as an example.',
   submission_too_large:
     'This page is too large to turn in. Split it into smaller pages and try again.',
+  'l2.share.dialog.aria': 'Share this page',
 }
+

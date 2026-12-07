@@ -669,4 +669,6 @@ export const ar: Record<string, string> = {
   'split.weights': 'يجب أن تكون الأنصبة صفرًا أو أكثر، وأن يزيد مجموعها على صفر.',
   assignment_closed: 'أُغلق هذا الواجب ولم يعد يقبل التسليم.',
   submission_too_large: 'هذه الصفحة أكبر من أن تُسلَّم. قسّمها إلى صفحات أصغر وحاول مرة أخرى.',
+  'l2.share.dialog.aria': 'شارك هذه الصفحة',
 }
+

@@ -209,4 +209,6 @@ export const en: Record<string, string> = {
   'taskspanels.trackreminder.dismiss-label': 'Dismiss {key} for today',
   'taskspanels.trackreminder.close': 'Close',
   'taskspanels.trackreminder.later': 'Later',
+  'taskspanels.skipDate.add.aria': 'Add a skip date',
 }
+

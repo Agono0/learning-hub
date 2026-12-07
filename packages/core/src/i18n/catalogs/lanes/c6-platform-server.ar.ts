@@ -121,6 +121,8 @@ export const ar: Record<string, string> = {
   'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
   'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
   'c6.platform.links.link.aria': 'الرابط المراد فحصه',
+  'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
 }
+
 
 

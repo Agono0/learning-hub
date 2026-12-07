@@ -90,6 +90,7 @@ registerLaneCatalogs({
     "c6.direction.summary.title": "How a right-to-left locale is handled",
     "c6.direction.title": "A right-to-left interface",
     "c6.platform.capabilities.text.aria": "Text to check",
+    "c6.platform.capabilities.typedTime.aria": "Typed time",
     "c6.platform.links.link.aria": "Link to check",
     "c6.platform.runtime": "Platform runtime",
     "c6.server.areas": "{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}",

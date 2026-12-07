@@ -146,6 +146,7 @@ registerLaneCatalogs({
     "taskspanels.row-today": "Schedule to today",
     "taskspanels.row-unsection": "Remove “{title}” from its section",
     "taskspanels.row-up": "Move “{title}” up",
+    "taskspanels.skipDate.add.aria": "Add a skip date",
     "taskspanels.sort-deadline": "Deadline",
     "taskspanels.sort-due": "Due date",
     "taskspanels.sort-estimate": "Estimate",
