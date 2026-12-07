@@ -1,78 +1,69 @@
 /**
- * Schemas and validators for `representational-fluency-engine` — split out so importing the
- * logic does not pull zod into every route that reaches it.
+ * Types and validators for `representational-fluency-engine` — split out so importing the
+ * logic does not pull zod into every route that reaches it. The six schemas this file held
+ * became plain types in #2089: nothing parsed them, and every consumer wanted the type.
  */
-import { z } from 'zod'
 import type { FSRSTranslationCard, ModalityCatalogEntry } from './representational-fluency-engine'
 
-export const RepresentationModalitySchema = z.enum([
-  'symbolic_formal', // Mathematical equations, formal symbolic proofs, linear algebra
-  'computational_code', // Executable algorithmic implementations, vectorized tensor expressions
-  'visual_geometric', // Geometric diagrams, phase-space vector plots, computation graphs
-  'concrete_physical', // Grounded physical analogies, water/pipe flows, mechanical intuition
-  'verbal_narrative', // Structured causal prose, explanatory mechanistic stories
-])
+export type RepresentationModality =
+  | 'symbolic_formal' // Equations, formal proofs, linear algebra
+  | 'computational_code' // Executable implementations, vectorized tensor expressions
+  | 'visual_geometric' // Diagrams, phase-space plots, computation graphs
+  | 'concrete_physical' // Grounded analogies, flows, mechanical intuition
+  | 'verbal_narrative' // Structured causal prose, explanatory stories
 
-export type RepresentationModality = z.infer<typeof RepresentationModalitySchema>
+export type AinsworthDeFTFunction =
+  | 'complementary' // Divergent information, or support for distinct cognitive processes
+  | 'constraining' // A familiar representation constrains an unfamiliar one
+  | 'constructing' // Multi-modal integration builds a deeper abstracted schema
 
-export const AinsworthDeFTFunctionSchema = z.enum([
-  'complementary', // Representations contain divergent information or support distinct cognitive processes
-  'constraining', // Familiar representation constrains interpretation of unfamiliar/ambiguous representation
-  'constructing', // Multi-modal integration constructs a deeper, abstracted mental schema
-])
+export interface ModalityArtifact {
+  modality: RepresentationModality
+  title: string
+  content: string
+  keyElements: string[]
+  /** What this modality makes easy to perceive. */
+  cognitiveAffordance: string
+  /** What this modality obscures or makes difficult. */
+  cognitiveLimitation: string
+}
 
-export type AinsworthDeFTFunction = z.infer<typeof AinsworthDeFTFunctionSchema>
+export interface CrossModalMappingChallenge {
+  id: string
+  sourceModality: RepresentationModality
+  targetModality: RepresentationModality
+  deftFunction: AinsworthDeFTFunction
+  prompt: string
+  sourceElement: string
+  targetElementOptions: string[]
+  correctTargetElement: string
+  structuralMappingExplanation: string
+  goldstoneFadingStep: 'grounded_concrete' | 'intermediate_visual' | 'idealized_formal'
+}
 
-export const ModalityArtifactSchema = z.object({
-  modality: RepresentationModalitySchema,
-  title: z.string(),
-  content: z.string(),
-  keyElements: z.array(z.string()),
-  cognitiveAffordance: z.string(), // What this modality makes easy to perceive
-  cognitiveLimitation: z.string(), // What this modality obscures or makes difficult
-})
+export interface RepresentationalProblem {
+  id: string
+  domain: 'information_theory' | 'state_estimation' | 'signal_processing' | 'deep_learning'
+  title: string
+  coreInvariancePrinciple: string
+  artifacts: Record<RepresentationModality, ModalityArtifact>
+  translationChallenges: CrossModalMappingChallenge[]
+  deepSynthesisSynthesis: string
+}
 
-export type ModalityArtifact = z.infer<typeof ModalityArtifactSchema>
-
-export const CrossModalMappingChallengeSchema = z.object({
-  id: z.string(),
-  sourceModality: RepresentationModalitySchema,
-  targetModality: RepresentationModalitySchema,
-  deftFunction: AinsworthDeFTFunctionSchema,
-  prompt: z.string(),
-  sourceElement: z.string(),
-  targetElementOptions: z.array(z.string()),
-  correctTargetElement: z.string(),
-  structuralMappingExplanation: z.string(),
-  goldstoneFadingStep: z.enum(['grounded_concrete', 'intermediate_visual', 'idealized_formal']),
-})
-
-export type CrossModalMappingChallenge = z.infer<typeof CrossModalMappingChallengeSchema>
-
-export const RepresentationalProblemSchema = z.object({
-  id: z.string(),
-  domain: z.enum(['information_theory', 'state_estimation', 'signal_processing', 'deep_learning']),
-  title: z.string(),
-  coreInvariancePrinciple: z.string(),
-  artifacts: z.record(RepresentationModalitySchema, ModalityArtifactSchema),
-  translationChallenges: z.array(CrossModalMappingChallengeSchema),
-  deepSynthesisSynthesis: z.string(),
-})
-
-export type RepresentationalProblem = z.infer<typeof RepresentationalProblemSchema>
-
-export const RepresentationalSessionMetricsSchema = z.object({
-  problemId: z.string(),
-  exploredModalities: z.array(RepresentationModalitySchema),
-  completedChallengeIds: z.array(z.string()),
-  correctChallengeIds: z.array(z.string()),
-  averageTranslationLatencyMs: z.number(),
-  representationalCoordinationGap: z.number().min(0).max(1),
-  crossModalCoherenceScore: z.number().min(0).max(1),
-  representationalFluencyIndex: z.number().min(0).max(1),
-})
-
-export type RepresentationalSessionMetrics = z.infer<typeof RepresentationalSessionMetricsSchema>
+export interface RepresentationalSessionMetrics {
+  problemId: string
+  exploredModalities: RepresentationModality[]
+  completedChallengeIds: string[]
+  correctChallengeIds: string[]
+  averageTranslationLatencyMs: number
+  /** 0-1. */
+  representationalCoordinationGap: number
+  /** 0-1. */
+  crossModalCoherenceScore: number
+  /** 0-1. */
+  representationalFluencyIndex: number
+}
 
 export const CANONICAL_MODALITY_CATALOG: Record<RepresentationModality, ModalityCatalogEntry> = {
   symbolic_formal: {
