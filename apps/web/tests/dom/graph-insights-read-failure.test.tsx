@@ -11,6 +11,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
+import { en as insightsEn } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 import { GraphInsightsPanel } from '@/components/pages/GraphInsightsPanel'
 
 let fail = false
@@ -46,9 +48,11 @@ describe('GraphInsightsPanel', () => {
     fail = true
     render(<GraphInsightsPanel workspaceId="w1" />)
     await screen.findByTestId('localized-load-failure')
-    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: s4En['s4.failure.retry'] })).toBeTruthy()
     expect(screen.queryByText(/No insight cards for this graph/)).toBeNull()
-    expect(screen.queryByText(/Insight cards start at/)).toBeNull()
+    expect(
+      screen.queryByText(new RegExp(insightsEn['graph.insights.min-pages'].split('{min}')[0]!)),
+    ).toBeNull()
   })
 
   it('keeps the empty sentence for a read that answered with nothing', async () => {

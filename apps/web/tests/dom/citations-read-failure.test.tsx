@@ -12,6 +12,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
+import { en as citeEn } from '@learning-hub/core/i18n/catalogs/lanes/l6d-reading-studio'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 import { CitationsPanel } from '@/components/reading/studio/CitationsPanel'
 
 let failHighlights = false
@@ -74,9 +76,11 @@ describe('CitationsPanel', () => {
     render(<CitationsPanel />)
     await pickDocument()
     await screen.findByTestId('localized-load-failure')
-    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: s4En['s4.failure.retry'] })).toBeTruthy()
     expect(screen.queryByTestId('export-plan')).toBeNull()
-    expect(screen.queryByText(/Includes 0 annotations/)).toBeNull()
+    expect(
+      screen.queryByText(new RegExp(citeEn['l6d.cite.exportForeground'].replace('{n}', '0'))),
+    ).toBeNull()
   })
 
   it('draws the passage and the export plan when the read answered', async () => {
@@ -84,6 +88,8 @@ describe('CitationsPanel', () => {
     await pickDocument()
     await waitFor(() => expect(screen.getByTestId('export-plan')).toBeTruthy())
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
-    expect(screen.getByText(/Includes 1 annotations/)).toBeTruthy()
+    expect(
+      screen.getByText(new RegExp(citeEn['l6d.cite.exportForeground'].replace('{n}', '1'))),
+    ).toBeTruthy()
   })
 })

@@ -10,6 +10,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 import { AuditIntegrityPanel } from '@/components/AuditIntegrityPanel'
 
 let fail = false
@@ -58,7 +59,7 @@ describe('AuditIntegrityPanel', () => {
     fail = true
     render(<AuditIntegrityPanel {...props} />)
     await screen.findByTestId('localized-load-failure')
-    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: s4En['s4.failure.retry'] })).toBeTruthy()
   })
 
   it('draws the panel when the read answered', async () => {
