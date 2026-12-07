@@ -500,6 +500,7 @@ export const ar: Record<string, string> = {
   'shell.sync.complete': 'اكتملت المزامنة السحابية',
   'shell.sync.merged': 'تم الدمج مع {provider} بلا تعارض.',
   'shell.settings': 'الإعدادات',
+  'shell.settings.all': 'كل الإعدادات',
   'shell.aria.main': 'الرئيسية',
   'shell.aria.allSections': 'كل الأقسام',
   'shell.aria.primary': 'الأساسية',
