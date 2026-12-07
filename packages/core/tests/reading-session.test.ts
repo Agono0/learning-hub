@@ -9,6 +9,7 @@
 
 import { describe, expect, it } from 'vitest'
 import {
+  focusLockSuppressesIdle,
   noteReaderActivity,
   readingSessionSummary,
   resolveReadingGap,
@@ -86,5 +87,39 @@ describe('reading session timer (FCL-008)', () => {
       'pagesRead',
       'sessions',
     ])
+  })
+})
+
+describe('the Max Focus lock read (fail closed)', () => {
+  const max = { active: true, mode: 'max' }
+  const off = { active: false, mode: 'off' }
+
+  it('suppresses the idle question while the lock read has not answered', () => {
+    expect(focusLockSuppressesIdle(undefined, 'pending')).toBe(true)
+    expect(focusLockSuppressesIdle(undefined, 'error')).toBe(true)
+    expect(focusLockSuppressesIdle(null, 'error')).toBe(true)
+  })
+
+  it('still reads a lock that answered', () => {
+    expect(focusLockSuppressesIdle(max, 'success')).toBe(true)
+    expect(focusLockSuppressesIdle(off, 'success')).toBe(false)
+    expect(focusLockSuppressesIdle(null, 'success')).toBe(false)
+  })
+
+  it('does not interrupt a protected session on a lock read that failed', () => {
+    // The page passes this value into every activity tick; a long gap must not raise the
+    // question, and must not be counted as focus either.
+    const suppressed = focusLockSuppressesIdle(undefined, 'error')
+    const session = startReadingSession(at(0))
+    const result = noteReaderActivity(session, at(60 * 12), { maxFocusActive: suppressed })
+    expect(result.prompted).toBeNull()
+    expect(result.session.countedMs).toBe(0)
+
+    // What the page computed before this fix: `data?.lock?.active === true` on a read that never
+    // answered is false, so the same gap raised the question.
+    const before = noteReaderActivity(startReadingSession(at(0)), at(60 * 12), {
+      maxFocusActive: false,
+    })
+    expect(before.prompted).not.toBeNull()
   })
 })

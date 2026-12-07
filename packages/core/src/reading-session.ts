@@ -164,6 +164,30 @@ export function tickReadingSession(session: ReadingSession, now: Date): ReadingS
   return { ...session, pending: null, endedAt: session.lastActivityAt, autoEnded: true }
 }
 
+/**
+ * Whether the idle question is suppressed because the Max Focus lock may be on.
+ *
+ * The reader asks this page to protect a session from interruption; the lock is what says so.
+ * A lock read that has not answered is not evidence that no lock is on, and the two ways of
+ * being wrong do not cost the same:
+ *
+ * - read it as "no lock" and the app asks an idle question in a session the learner asked to
+ *   protect. The promise is broken, and the learner is interrupted at the moment they were
+ *   most deliberate about.
+ * - read it as "locked" and a stretch of focus goes uncounted until the read answers. A number
+ *   is briefly lower than the truth.
+ *
+ * So an unresolved read (pending or failed) counts as protected. `success` is the only status
+ * that can say "no lock is on", because it is the only one that heard an answer.
+ */
+export function focusLockSuppressesIdle(
+  lock: { active: boolean; mode: string } | null | undefined,
+  status: 'pending' | 'error' | 'success',
+): boolean {
+  if (status !== 'success') return true
+  return lock?.active === true && lock.mode === 'max'
+}
+
 /** The summary numbers (rule 7): whole counted minutes and whole removed minutes. */
 export function readingSessionSummary(session: ReadingSession): {
   countedMin: number
