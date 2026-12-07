@@ -682,14 +682,30 @@ export function readSharedPlan(
  * addressed by a handle and accepted by the account that holds it (PLN-231 rule 5), so this is the
  * one place that says which handle "this account" means.
  */
-export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
+/**
+ * The handle this install answers to: the online identity's alias, which is the name the person
+ * chose for themselves, falling back to the actor id when no identity row exists yet. Invites are
+ * addressed by a handle and accepted by the account that holds it (PLN-231 rule 5), so this is the
+ * one place that says which handle "this account" means.
+ *
+ * `null` is the one state it reports instead of throwing: an install with no owner at all has no
+ * handle to compare against. Every other failure - a database that cannot be read - surfaces, so a
+ * caller that has something to tell the person cannot turn "could not check" into "nothing to
+ * check" (#3791 review).
+ */
+export function ownerHandleOrNull(opts: { db?: LearningHubDB } = {}): string | null {
   const db = opts.db ?? getDb()
   const row = db.select().from(onlineIdentity).orderBy(onlineIdentity.id).limit(1).get()
   const alias = row?.alias?.trim()
   if (alias && alias !== '') return alias
-  const owner = getOwnerActorId({ db })
-  if (!owner) throw new Error('no owner account to name as the sharer')
-  return owner
+  return getOwnerActorId({ db })
+}
+
+/** `ownerHandleOrNull`, for a caller that cannot go on without a handle. */
+export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
+  const handle = ownerHandleOrNull(opts)
+  if (handle === null) throw new Error('no owner account to name as the sharer')
+  return handle
 }
 
 /**

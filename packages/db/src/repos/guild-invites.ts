@@ -36,7 +36,7 @@ import {
 } from '../schema'
 import type { GuildInviteRow, GuildJoinRequestRow } from '../schema'
 import { normalizeHandle } from '@learning-hub/core/share/plan-invite'
-import { ownerHandle } from './plan-shares'
+import { ownerHandleOrNull } from './plan-shares'
 import { withTransaction } from '../transaction'
 
 /** Kept for readers of the repo: errors an invite call can return. */
@@ -352,13 +352,15 @@ export interface LiveGroupShare {
 export type LeaveGuildResult =
   { ok: true; liveGroupShares: LiveGroupShare[] } | { ok: false; error: LeaveError }
 
-/** The account this install answers to, or null when there is none to compare against. */
+/**
+ * The account this install answers to, or null when there is none to compare against.
+ *
+ * Only an install with no owner is null. The catch that used to be here swallowed a failed owner
+ * lookup as well, so the leaver was told that none of their shares was live when the truth was that
+ * it could not be checked - the one answer this notice must never give (#3791 review).
+ */
 function ownerAliasOrNull(db: LearningHubDB): string | null {
-  try {
-    return ownerHandle({ db })
-  } catch {
-    return null
-  }
+  return ownerHandleOrNull({ db })
 }
 
 /** Leaves the guild. The sole leader must name a successor, who then becomes leader. */
