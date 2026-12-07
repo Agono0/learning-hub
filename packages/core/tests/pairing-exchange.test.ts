@@ -19,6 +19,7 @@ import {
   recordRateEvent,
   type DeviceDescriptor,
   type ExchangeRecord,
+  type RateState,
 } from '../src/device-discovery'
 
 const NOW = Date.parse('2026-12-01T00:00:00.000Z')
@@ -161,7 +162,11 @@ describe('claim', () => {
     ).toMatchObject({ reason: 'not_found' })
   })
 
-  it('counts every failure and blocks the actor at the limit, even for the right code', async () => {
+  // This test used to be named "blocks the actor at the limit, even for the right code", and that
+  // "even" was the defect #5865 describes: the budget's key is the caller's address, so behind a proxy
+  // one client's failures refused every other client's valid code. The budget still counts every
+  // failure and still refuses further guesses; what it no longer refuses is the code itself.
+  it('counts every failure, refuses further guesses at the limit, and admits the code that names a live record', async () => {
     const { code, record } = await open()
     let rate = emptyRateState()
     for (let i = 0; i < DEFAULT_CLAIM_FAILURE_LIMIT; i++) {
@@ -175,23 +180,22 @@ describe('claim', () => {
       expect(miss.ok).toBe(false)
       rate = miss.claimRate
     }
-    const blocked = await claimExchange({
+    const blockedGuess = await claimExchange({
+      code: generatePairingCode(),
+      peer: phone,
+      nowMs: NOW + 100,
+      records: [record],
+      claimRate: rate,
+    })
+    expect(blockedGuess).toMatchObject({ ok: false, reason: 'rate_limited' })
+    const claim = await claimExchange({
       code,
       peer: phone,
       nowMs: NOW + 100,
       records: [record],
       claimRate: rate,
     })
-    expect(blocked).toMatchObject({ ok: false, reason: 'rate_limited' })
-    const later = await claimExchange({
-      code,
-      peer: phone,
-      nowMs: NOW + DEFAULT_CLAIM_WINDOW_MS + 100,
-      records: [record],
-      claimRate: rate,
-    })
-    expect(later.ok).toBe(false)
-    expect(later).toMatchObject({ reason: 'expired' })
+    expect(claim.ok).toBe(true)
   })
 })
 
@@ -276,5 +280,47 @@ describe('confirm and complete', () => {
     expect(isExchangeLive(cancelled, NOW)).toBe(false)
     expect(purgeableExchanges([record, cancelled], NOW).map((r) => r.state)).toEqual(['cancelled'])
     expect(purgeableExchanges([record], NOW + DEFAULT_PAIRING_TTL_MS)).toHaveLength(1)
+  })
+})
+
+describe('the actor budget refuses failures, not claims (#5865)', () => {
+  // The budget's key is the caller's address, which a claimant does not control: behind a proxy every
+  // client shares it. Spending it must stop guessing, not stop the person holding a valid code.
+  async function spentBudget(): Promise<RateState> {
+    let state = emptyRateState()
+    for (let i = 0; i <= DEFAULT_CLAIM_FAILURE_LIMIT; i++) {
+      state = recordRateEvent(state, { nowMs: NOW, windowMs: DEFAULT_CLAIM_WINDOW_MS })
+    }
+    expect(checkRate(state, { nowMs: NOW, limit: DEFAULT_CLAIM_FAILURE_LIMIT, windowMs: DEFAULT_CLAIM_WINDOW_MS }).allowed).toBe(false)
+    return state
+  }
+
+  it('admits a claim that names a live code even when the address budget is spent', async () => {
+    const { code, record } = await open()
+    const claimRate = await spentBudget()
+    const claimed = await claimExchange({
+      code,
+      peer: phone,
+      nowMs: NOW + 1000,
+      records: [record],
+      claimRate,
+      failureLimit: DEFAULT_CLAIM_FAILURE_LIMIT,
+    })
+    expect(claimed.ok).toBe(true)
+  })
+
+  it('still refuses an attempt that names nothing once the budget is spent', async () => {
+    const { record } = await open()
+    const claimRate = await spentBudget()
+    const refused = await claimExchange({
+      code: 'ZZZZZZ',
+      peer: phone,
+      nowMs: NOW + 1000,
+      records: [record],
+      claimRate,
+      failureLimit: DEFAULT_CLAIM_FAILURE_LIMIT,
+    })
+    expect(refused.ok).toBe(false)
+    if (!refused.ok) expect(refused.reason).toBe('rate_limited')
   })
 })

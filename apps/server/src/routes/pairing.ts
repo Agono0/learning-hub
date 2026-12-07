@@ -71,7 +71,12 @@ export interface PairingMediatorOptions {
   newCode?: () => string
 }
 
-function createPairingMediator(options: PairingMediatorOptions = {}) {
+/**
+ * Exported for the route's own tests: `pairing-claim-limit.test.ts` drives this mediator to hold the
+ * code budget and the address backstop apart, and it was written against this name before the export
+ * existed, so it could not import it and never ran (#5865).
+ */
+export function createPairingMediator(options: PairingMediatorOptions = {}) {
   const now = options.now ?? (() => Date.now())
   const newSessionId = options.newSessionId ?? (() => randomBytes(16).toString('base64url'))
   const newCode = options.newCode ?? (() => generatePairingCode())

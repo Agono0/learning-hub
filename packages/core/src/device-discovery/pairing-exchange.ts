@@ -186,35 +186,42 @@ export type ClaimResult =
 /**
  * Device B submits a code. Every failure counts against the actor, including a malformed code, so typing
  * random strings cannot be used to probe without cost. A success clears nothing: the window slides on its own.
+ *
+ * The budget refuses failures, not claims (#5865). Its key is the caller's address, which the claimant
+ * does not control: behind a proxy every client shares one, so refusing before the code was read let one
+ * client's failures lock every other client out of pairing. The code is the proof, so a claim that names
+ * a live record is admitted whatever the budget says, and every attempt that names nothing counts.
  */
 export async function claimExchange(input: ClaimInput): Promise<ClaimResult> {
   const windowMs = input.windowMs ?? DEFAULT_CLAIM_WINDOW_MS
   const limit = input.failureLimit ?? DEFAULT_CLAIM_FAILURE_LIMIT
   const before = input.claimRate ?? emptyRateState()
   const decision = checkRate(before, { nowMs: input.nowMs, limit, windowMs })
-  if (!decision.allowed) {
-    return {
-      ok: false,
-      reason: 'rate_limited',
-      claimRate: decision.state,
-      retryAfterMs: decision.retryAfterMs,
-    }
-  }
   const fail = (reason: ExchangeRefusal): ClaimResult => ({
     ok: false,
     reason,
     claimRate: recordRateEvent(decision.state, { nowMs: input.nowMs, windowMs }),
   })
+  // A spent budget answers a failed attempt with `rate_limited` rather than with which part of the code
+  // was wrong, and it does not count the attempt again.
+  const spent = (): ClaimResult => ({
+    ok: false,
+    reason: 'rate_limited',
+    claimRate: decision.state,
+    retryAfterMs: decision.retryAfterMs,
+  })
+  const refuse = (reason: ExchangeRefusal): ClaimResult => (decision.allowed ? fail(reason) : spent())
   const peer = deviceDescriptorSchema.safeParse(input.peer)
-  if (!peer.success) return fail('invalid_code')
+  if (!peer.success) return refuse('invalid_code')
   const key = await pairingLookupKey(input.code)
-  if (key === null) return fail('invalid_code')
+  if (key === null) return refuse('invalid_code')
   const found = input.records.find((record) => record.lookupKey === key)
-  if (!found) return fail('not_found')
-  if (found.state === 'cancelled') return fail('cancelled')
-  if (!isExchangeLive(found, input.nowMs)) return fail('expired')
-  if (found.state !== 'open') return fail('already_claimed')
-  if (found.initiator.deviceId === peer.data.deviceId) return fail('self_pairing')
+  if (!found) return refuse('not_found')
+  if (found.state === 'cancelled') return refuse('cancelled')
+  if (!isExchangeLive(found, input.nowMs)) return refuse('expired')
+  if (found.state !== 'open') return refuse('already_claimed')
+  if (found.initiator.deviceId === peer.data.deviceId) return refuse('self_pairing')
+  // The code names a live record: admit the claim even when the address's budget is spent.
   return {
     ok: true,
     claimRate: decision.state,

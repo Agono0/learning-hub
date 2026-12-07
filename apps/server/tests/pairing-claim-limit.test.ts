@@ -92,4 +92,36 @@ describe('pairing claim limit', () => {
       }),
     ).rejects.toMatchObject({ status: 429 })
   })
+
+  it('a claim that names the live code is admitted even after the address backstop is spent', async () => {
+    const m = mediator()
+    const opened = await m.create('127.0.0.1', {
+      device: device('device-initiator-1'),
+      fingerprint: FP,
+    })
+    for (let i = 0; i < 40; i += 1) {
+      await expect(
+        m.claim('127.0.0.1', {
+          code: generatePairingCode(),
+          device: device(`device-flood-${i}`),
+          fingerprint: FP,
+        }),
+      ).rejects.toMatchObject({ status: 404 })
+    }
+    // The address's budget is spent, so another guess is refused...
+    await expect(
+      m.claim('127.0.0.1', {
+        code: generatePairingCode(),
+        device: device('device-flood-last'),
+        fingerprint: FP,
+      }),
+    ).rejects.toMatchObject({ status: 429 })
+    // ...and the device holding the code still pairs: the budget stops guessing, not the code.
+    const claimed = await m.claim('127.0.0.1', {
+      code: opened.code,
+      device: device('device-claimer-1'),
+      fingerprint: FP,
+    })
+    expect(claimed.sessionId).toBe(opened.sessionId)
+  })
 })
