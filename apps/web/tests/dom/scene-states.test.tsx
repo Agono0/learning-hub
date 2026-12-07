@@ -22,6 +22,9 @@ vi.mock('next/navigation', () => ({
 
 const net = { scenesFail: false, scenesCalls: 0, sends: 0 }
 
+/** The capped state's one action is `window.location.reload()` (#2775). Seen, not performed. */
+const reload = vi.fn()
+
 vi.mock('@/lib/transport', async () => {
   const { createDefaultScene } = await import('@learning-hub/core/ambient/scene')
   const one = createDefaultScene('library', en_p1_designer_panels['designerPanels.option.library'])
@@ -77,6 +80,14 @@ beforeEach(async () => {
   net.scenesCalls = 0
   net.sends = 0
   battery = null
+  reload.mockClear()
+  // The page reloads from the capped failure state, and a test that really reloaded would leave the
+  // document it is asserting about.
+  Object.defineProperty(window.location, 'reload', {
+    configurable: true,
+    writable: true,
+    value: reload,
+  })
   setSize(1280, 800)
   window.matchMedia = ((query: string) =>
     ({
@@ -166,12 +177,15 @@ describe('a scene list that cannot load (AMB-7200, AMB-7203, AMB-8100, AMB-8101)
     await waitFor(() => expect(net.scenesCalls).toBe(2))
     await retry()
     await waitFor(() => expect(net.scenesCalls).toBe(3))
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: en_t7_ambient_resurface['t7.room.retryNow'] }),
-      ).toBeNull(),
-    )
+    // The cap holds: no third refetch. What is left under the same word is the reload the reader
+    // would have performed by hand (#2775), so the assertion is about what the button does, not
+    // about nothing being there - a sentence with nothing to click was the bug that changed.
     expect((await screen.findByRole('alert')).textContent).toContain('starts a new try')
+    const capped = screen.getByRole('button', {
+      name: en_t7_ambient_resurface['t7.room.retryNow'],
+    })
+    fireEvent.click(capped)
+    expect(reload).toHaveBeenCalledTimes(1)
     expect(net.scenesCalls).toBe(3)
   })
 
