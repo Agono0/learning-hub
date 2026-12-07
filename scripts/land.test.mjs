@@ -21,6 +21,7 @@ import {
   composeSquashMessage,
   OWNER_EMAIL,
   OWNER_NAME,
+  regeneratedNote,
   staleBaseCollisions,
   stripCoAuthors,
 } from './land.mjs'
@@ -299,4 +300,16 @@ test('land() asks the stale-base guard before it pushes', () => {
   assert.ok(guard > -1, 'land() does not call assertBaseIsCurrent')
   assert.ok(push > -1, 'land() has no push call')
   assert.ok(guard < push, 'the stale-base guard runs after the push')
+})
+
+test('the landing comment names the regenerated file and the lanes that moved', () => {
+  const note = regeneratedNote(['regenerated lib-lanes.ts: +1 -0; 23 to 24 lanes, added vault-items'])
+  const text = note.join('\n')
+  assert.match(text, /regenerated lib-lanes\.ts/)
+  assert.match(text, /23 to 24 lanes, added vault-items/)
+  assert.doesNotMatch(text, /\+1 -0$/)
+})
+
+test('a landing that regenerated nothing says nothing about regenerating', () => {
+  assert.deepEqual(regeneratedNote([]), [])
 })
