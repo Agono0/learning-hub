@@ -418,11 +418,16 @@ export function PageWorkspace() {
       blocks: [],
     })
   // Embedded pages are read once per page id and kept until this page is saved or the workspace
-  // changes, so a long page with many embeds does not refetch on every keystroke.
+  // changes, so a long page with many embeds does not refetch on every keystroke. The key is built
+  // from those three inputs and compared here, in the render that first sees them: an effect would
+  // only clear the cache after the children that read it had already rendered against the old one.
   const embedCache = useRef(new Map<string, Promise<string | null>>())
-  useEffect(() => {
-    embedCache.current.clear()
-  }, [workspaceId, detail?.page?.id, dirty])
+  const embedCacheKey = `${workspaceId}\u0000${detail?.page?.id ?? ''}\u0000${dirty}`
+  const embedCacheAt = useRef(embedCacheKey)
+  if (embedCacheAt.current !== embedCacheKey) {
+    embedCacheAt.current = embedCacheKey
+    embedCache.current = new Map()
+  }
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
     embed: async (span: RefSpan) => {
