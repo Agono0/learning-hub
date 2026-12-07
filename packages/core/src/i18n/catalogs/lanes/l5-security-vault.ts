@@ -135,6 +135,7 @@ export const en: Record<string, string> = {
   'audit.empty.filtered': 'No events match these filters',
   'audit.empty.guest': 'Nothing to show here',
   'audit.export.csv': 'Export CSV',
+  'audit.export.failed': 'The file did not download. Nothing was exported. Try again.',
   'audit.export.json': 'Export JSON',
   'audit.export.hint':
     'An export covers the whole range, not just the page on screen. It is recorded in the log.',
