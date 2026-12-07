@@ -46,6 +46,18 @@ beforeAll(async () => {
     search: await import('@/server/handlers/s/[publicId]/plain/search/route'),
   }
   const workspaceId = store.createPageWorkspace('No-script').id
+  // This file publishes a site of 205 pages, and the free plan allows five published pages
+  // (`packages/core/src/plans/limits.ts`: `published_pages` is 5 on free and unlimited on paid).
+  // Without this the publish is refused 403 `plan.limit.exceeded` and the whole file fails in
+  // `beforeAll`, so the two tests in it never run (#5370).
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const rootId = store.createStoredPage({
     workspaceId,
     title: 'Handbook',
