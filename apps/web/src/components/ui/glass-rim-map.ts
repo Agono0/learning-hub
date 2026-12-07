@@ -95,7 +95,24 @@ export function buildRimMapDataUrl({
       // Falloff: full strength at the rim, zero at the inner edge of the band. Squared so the bend
       // concentrates where a lens would bend hardest.
       const t = 1 - depth / bandPx
-      const s = gainPx * t * t
+      // Gain varies around the perimeter: full near the corners, about a quarter through the middle
+      // of each straight edge. A uniform band bends every horizontal edge it crosses by the same
+      // amount, which is what turns those crossings into chevrons; a band that is nearly flat along
+      // the middle of an edge bends them into a soft pull instead, and keeps the corner's pooling.
+      const corners = [
+        [-(halfW - r), -(halfH - r)],
+        [halfW - r, -(halfH - r)],
+        [-(halfW - r), halfH - r],
+        [halfW - r, halfH - r],
+      ]
+      let dc = Infinity
+      for (const [cx, cy] of corners) {
+        const dd = Math.hypot(px - cx, py - cy)
+        if (dd < dc) dc = dd
+      }
+      const fall = Math.max(0, Math.min(1, 1 - dc / (r + 60 * dpr)))
+      const perimeterGain = 0.25 + 0.75 * fall * fall
+      const s = gainPx * t * t * perimeterGain
       // Pull the backdrop inward, which is what a magnifying rim does.
       const dx = (-nx / len) * s
       const dy = (-ny / len) * s
