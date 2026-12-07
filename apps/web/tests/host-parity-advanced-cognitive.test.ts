@@ -60,17 +60,15 @@ function createMockHttp(method: string, path: string, body?: unknown) {
   req.url = path
   req.headers = { 'content-type': 'application/json' }
 
-  let statusCode = 200
   let responseData = ''
 
   const res = {
     statusCode: 200,
     setHeader: vi.fn(),
     writeHead: (code: number) => {
-      // The status has to land on the response, not only in this closure: `execute()` reads it back
+      // The status has to land on the response, not only in a local: `execute()` reads it back
       // off `res`, so a handler that refuses with 400 was indistinguishable from one that answered
       // 200 and a refusal could only be asserted through the body (#6064).
-      statusCode = code
       res.statusCode = code
       return res
     },
