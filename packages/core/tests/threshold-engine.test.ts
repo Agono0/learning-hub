@@ -124,3 +124,22 @@ describe('Threshold Concepts & Liminal Space Navigation Engine', () => {
     expect(bridgePreliminal.modulatedMastery).toBeLessThan(0.75)
   })
 })
+
+describe('an id the threshold set does not hold (#5851)', () => {
+  it('refuses an unknown concept id instead of diagnosing the first concept', () => {
+    expect(() => evaluateLiminalTrajectory('no-such-concept', {})).toThrow(
+      /Unknown threshold concept 'no-such-concept'\. Known: .*tc_pointers_memory/,
+    )
+  })
+
+  it('refuses to bridge a concept the set does not hold', () => {
+    expect(() =>
+      bridgeThresholdToCurriculum(0.7, 85, 'POST_LIMINAL_TRANSFORMED', 'no-such-concept'),
+    ).toThrow(/Unknown threshold concept 'no-such-concept'/)
+  })
+
+  it('still evaluates a concept that exists', () => {
+    const diagnostic = evaluateLiminalTrajectory('tc_pointers_memory', {})
+    expect(diagnostic.overallFluencyScore).toBeGreaterThanOrEqual(0)
+  })
+})

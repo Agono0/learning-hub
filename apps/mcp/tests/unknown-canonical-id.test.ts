@@ -29,6 +29,18 @@ describe('an advanced-learning tool called with an id that names nothing', () =>
     )
   })
 
+  it('refuses an unknown skill name instead of running the first skill', async () => {
+    await expect(call('skills_execute_autonomous', { skillName: 'nope', inputs: {} })).rejects.toThrow(
+      /Unknown skill: nope\. Known: /,
+    )
+  })
+
+  it('refuses a prototype key, which is not a skill', async () => {
+    await expect(
+      call('skills_execute_autonomous', { skillName: 'constructor', inputs: {} }),
+    ).rejects.toThrow(/Unknown skill: constructor/)
+  })
+
   it('still runs for an id that exists', async () => {
     const result = await call('pi_evaluate_trajectory', { suiteId: 'ct-thermal-expansion-plate' })
     expect(result).toBeDefined()

@@ -36,8 +36,6 @@
  *      S_0 = S_base * (1 + 0.35 * RepairQuality - 0.20 * BugSeverity)
  */
 
-import { z } from 'zod'
-
 // ============================================================================
 // 1. Types & Zod Schemas
 // ============================================================================
@@ -135,14 +133,6 @@ export interface FSRSMicroRepairCard {
   readonly emtReframingMnemonic: string
   readonly recommendedStabilityMultiplier: number
 }
-
-// Zod schemas
-export const DrillAnswerSubmissionSchema = z.object({
-  suiteId: z.string().min(1),
-  drillId: z.string().min(1),
-  selectedOptionId: z.string().min(1),
-  reactionTimeMs: z.number().nonnegative(),
-})
 
 // Bug severity lookup table
 export const BUG_SEVERITY_WEIGHTS: Record<BugClass, number> = {

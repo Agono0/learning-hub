@@ -443,6 +443,27 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   }
 }
 
+/**
+ * The lander runs from the working tree, so a modified copy can carry a weaker gate than the one
+ * on main - and a landing that passed a weaker gate is a green gate over a red main. Refuse unless
+ * the copy being run is byte-identical to main's copy, or the caller says in the record why it is
+ * not. The override exists for the one honest case: the lander itself is the fix being landed.
+ */
+function assertLanderIsMain(repo, { override = '' } = {}) {
+  const running = git(['hash-object', join(repo, 'scripts', 'land.mjs')], { cwd: repo })
+  const onMain = git(['rev-parse', 'refs/remotes/origin/main:scripts/land.mjs'], { cwd: repo })
+  if (running === onMain) return { running, onMain, overridden: false }
+  if (!override) {
+    throw new Error(
+      `this is not main's lander: the copy being run is ${running.slice(0, 10)} and origin/main has ` +
+        `${onMain.slice(0, 10)}. A modified lander can carry a weaker gate, so it refuses to land. ` +
+        `Run main's copy, or pass --lander-override "<why this copy differs>" and the reason goes ` +
+        'into the landing comment.',
+    )
+  }
+  return { running, onMain, overridden: true, override }
+}
+
 export async function land({
   number,
   token,
@@ -451,6 +472,7 @@ export async function land({
   dryRun = false,
   allowDraft = false,
   reconciled = '',
+  landerOverride = '',
   remote = 'origin',
   log = console.log,
 }) {
@@ -470,6 +492,7 @@ export async function land({
   })
 
   fetchRefs()
+  const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
   if (pr.head?.sha && headSha !== pr.head.sha) {
@@ -542,8 +565,13 @@ export async function land({
   git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
   assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
 
+  const landerLine = lander.overridden
+    ? `Gate: the lander that ran this was \`${lander.running}\`, not main's \`${lander.onMain}\` - overridden: ${lander.override}. land-ready checked base \`${mainSha}\`.`
+    : `Gate: lander \`${lander.running}\` (main's copy), land-ready checked base \`${mainSha}\`.`
   const note = [
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
+    '',
+    landerLine,
     '',
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
@@ -574,9 +602,11 @@ if (isMain) {
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   const reconciledIndex = argv.indexOf('--reconciled')
   const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
+  const landerIndex = argv.indexOf('--lander-override')
+  const landerOverride = landerIndex >= 0 ? (argv[landerIndex + 1] ?? '') : ''
   if (!number) {
     console.error(
-      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"]',
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
     )
     process.exit(2)
   }
@@ -589,6 +619,7 @@ if (isMain) {
       dryRun: argv.includes('--dry-run'),
       allowDraft: argv.includes('--allow-draft'),
       reconciled,
+      landerOverride,
     })
   } catch (err) {
     console.error(String(err.message || err))
