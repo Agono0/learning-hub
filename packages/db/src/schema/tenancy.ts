@@ -57,9 +57,27 @@ export const TENANCY_DECISIONS: Readonly<Record<string, TenancyDecision>> = {
  */
 export const LANDED_FAMILIES: readonly string[] = ['01-content.ts']
 
+/**
+ * Tables that have no decision yet, and the family that has to make it.
+ *
+ * These appear in `withoutWorkspace` below because that number is measured from the schema, not from
+ * this file. That is a statement about a column, not a ruling: a table in the count is not a table
+ * anybody decided. Each entry names the family whose landing owes the decision, so the next reader
+ * sees an open question rather than a settled one, and the check fails if a pending table gains a
+ * `workspace_id`, or gets a decision without being removed from here.
+ */
+export const PENDING_DECISIONS: Readonly<
+  Record<string, { readonly family: string; readonly note: string }>
+> = {
+  priming_sessions: {
+    family: '09-physiology.ts',
+    note: 'One finished paced-breathing session: device-synced, per person, and with no workspace_id. The physiology family has not landed; when it does the decision belongs there, and "global" may be the wrong answer because the row belongs to one person.',
+  },
+}
+
 /** The counts the check holds the tree to, and the numbers the programme reports in public. */
 export const TENANCY_COUNTS = {
-  tables: 621,
+  tables: 622,
   withWorkspace: 147,
-  withoutWorkspace: 474,
+  withoutWorkspace: 475,
 } as const

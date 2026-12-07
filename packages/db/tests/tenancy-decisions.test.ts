@@ -16,7 +16,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LANDED_FAMILIES, TENANCY_COUNTS, TENANCY_DECISIONS } from '../src/schema/tenancy'
+import {
+  LANDED_FAMILIES,
+  PENDING_DECISIONS,
+  TENANCY_COUNTS,
+  TENANCY_DECISIONS,
+} from '../src/schema/tenancy'
 
 const SCHEMA_DIR = fileURLToPath(new URL('../src/schema/', import.meta.url))
 
@@ -130,5 +135,23 @@ describe('every landed family has a tenancy decision for each of its tables', ()
     expect(tables.length).toBe(TENANCY_COUNTS.tables)
     expect(withWorkspace).toBe(TENANCY_COUNTS.withWorkspace)
     expect(tables.length - withWorkspace).toBe(TENANCY_COUNTS.withoutWorkspace)
+  })
+
+  // The count above is measured from the schema, so a table with no decision is counted in
+  // `withoutWorkspace` whether or not anyone ruled on it. This keeps the difference visible: a
+  // pending table says which family owes the decision, and stops being pending the moment it could
+  // be decided, rather than turning into a quiet "no workspace" by arithmetic.
+  it('names the family that owes each pending decision, and drops one that is ready', () => {
+    const wrong: string[] = []
+    for (const [name, pending] of Object.entries(PENDING_DECISIONS)) {
+      const table = byName.get(name)
+      if (!table) wrong.push(`${name}: pending, and no table of that name exists`)
+      else if (/\bworkspaceId\s*:/.test(table.body))
+        wrong.push(`${name}: pending, but the column is there, so it can be decided now`)
+      if (name in TENANCY_DECISIONS) wrong.push(`${name}: pending and decided at once`)
+      if (!pending.family) wrong.push(`${name}: pending without the family that owes the decision`)
+      if (pending.note.trim().length < 40) wrong.push(`${name}: pending without a note saying why`)
+    }
+    expect(wrong).toEqual([])
   })
 })
