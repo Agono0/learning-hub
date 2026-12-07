@@ -189,7 +189,7 @@ export function DeckDoctorSheet({
             {mechanicalActions.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-neutral-200">
+                  <h3 className="font-semibold text-strong dark:text-neutral-200">
                     One-Click Fixes ({mechanicalActions.length})
                   </h3>
                   {mechanicalActions.some((a) => a.kind !== 'delete-card') && (
@@ -291,7 +291,7 @@ export function DeckDoctorSheet({
             {diagnosis.generationSuggestions && diagnosis.generationSuggestions.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 font-semibold text-neutral-200">
+                  <h3 className="flex items-center gap-1.5 font-semibold text-strong dark:text-neutral-200">
                     <Sparkles className="h-4 w-4 text-indigo-400" />
                     Active Generation Challenges ({diagnosis.generationSuggestions.length})
                   </h3>
@@ -341,7 +341,7 @@ export function DeckDoctorSheet({
             {/* Section 3: Cognitive Formulation Guidelines */}
             {manualActions.length > 0 && (
               <div className="space-y-2">
-                <h3 className="font-semibold text-neutral-200">
+                <h3 className="font-semibold text-strong dark:text-neutral-200">
                   Formulation Recommendations ({manualActions.length})
                 </h3>
                 <div className="space-y-2">
@@ -373,7 +373,7 @@ export function DeckDoctorSheet({
                 diagnosis.generationSuggestions.length === 0) && (
                 <div className="flex flex-col items-center justify-center py-6 text-center text-faint">
                   <CheckCircle2 className="mb-2 h-8 w-8 text-status-success-text" />
-                  <div className="font-semibold text-neutral-200">Deck in pristine health!</div>
+                  <div className="font-semibold text-strong dark:text-neutral-200">Deck in pristine health!</div>
                   <div className="text-xs text-tertiary">
                     No interference risks, leeches, or formulation violations found.
                   </div>
