@@ -82,6 +82,225 @@ const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560'
   .filter(Boolean)
   .join(' ')
 
+/**
+ * 0. The lines this landing removes, and how recently they landed.
+ *
+ * A branch rebuilt from a stale copy of a file deletes work that is already on main, and git records
+ * the difference as a normal deletion - nothing red, no gate sees it, and a test file can lose its
+ * cases with every runner still green. #6157 did exactly that to
+ * `packages/db/tests/workspace-admin-repo.test.ts` at 8fff793f9: 395 lines removed, the four
+ * suspension-refusal cases among them, and the branch's base was current to within a minute - so
+ * "is my base behind" would have passed it. The signal is the removed lines, not the base.
+ *
+ * So: blame the removed lines at the merge-base and refuse when any of them was introduced inside
+ * the window. The override is not a flag: a PR body that names the commit being reverted is the
+ * statement that this deletion is intended, and it is a sentence a reviewer can read.
+ */
+const RECENT_WINDOW_HOURS = 12
+
+/**
+ * How much a single recent commit has to lose before this refuses rather than notes.
+ *
+ * Measured on main's last 15 landings at the 12-hour window: five would have been refused on
+ * magnitude alone, and every one of them deleted between one and six lines - ordinary churn on
+ * scripts other lanes touched the same afternoon. The casualty this exists for deleted 102 lines
+ * from one commit. So the refusal is for a block, and a line or two is a note.
+ */
+const RECENT_MIN_LINES = 20
+
+/** `sha -> {time, subject}`, filled once per run. */
+const commitMeta = new Map()
+
+function commitInfo(sha) {
+  if (commitMeta.has(sha)) return commitMeta.get(sha)
+  const shown = run('git', ['log', '-1', '--format=%ct%x09%s', sha])
+  if (shown.status !== 0) {
+    commitMeta.set(sha, null)
+    return null
+  }
+  const [seconds, subject = ''] = shown.stdout.trim().split('\t')
+  const info = { time: Number(seconds) * 1000, subject }
+  commitMeta.set(sha, info)
+  return info
+}
+
+function ageWords(ms) {
+  const minutes = Math.max(0, Math.round(ms / 60_000))
+  if (minutes < 90) return `${minutes} minute(s) ago`
+  const hours = Math.round(minutes / 60)
+  return hours < 48 ? `${hours} hour(s) ago` : `${Math.round(hours / 24)} day(s) ago`
+}
+
+/**
+ * Lines added and removed per file, from the same diff.
+ *
+ * A file that adds at least as many lines as it removes is a rewrite, and a rewrite of recent code
+ * with better code is not the failure this guard exists for. The failure it exists for is a file that
+ * only loses lines: the casualty's test file removed 409 and added nothing. So the counts decide
+ * refusal or note, per file, and a file whose numbers are close is still reported - as a note that
+ * carries both numbers, because 200 removed against 190 added could hide ten that mattered.
+ */
+function lineCounts(mergeBase) {
+  const numstat = run('git', ['diff', '--numstat', '--diff-filter=ACMR', mergeBase])
+  const byFile = new Map()
+  if (numstat.status !== 0) return byFile
+  for (const line of numstat.stdout.split('\n')) {
+    const [added, removed, file] = line.split('\t')
+    if (!file) continue
+    // Binary files print `-` for both counts; treat them as rewrites so they never refuse on bytes.
+    byFile.set(file, {
+      added: Number.isFinite(Number(added)) ? Number(added) : 0,
+      removed: Number.isFinite(Number(removed)) ? Number(removed) : 0,
+    })
+  }
+  return byFile
+}
+
+/** Removed line ranges per file, from a zero-context diff against the merge base. */
+function removedRanges(mergeBase) {
+  const diff = run('git', ['diff', '--unified=0', '--no-color', '--diff-filter=ACMR', mergeBase])
+  if (diff.status !== 0) return new Map()
+  const byFile = new Map()
+  let file = null
+  for (const line of diff.stdout.split('\n')) {
+    if (line.startsWith('+++ b/')) {
+      file = line.slice('+++ b/'.length)
+      if (!byFile.has(file)) byFile.set(file, [])
+      continue
+    }
+    if (!file || !line.startsWith('@@')) continue
+    const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(line)
+    if (!header) continue
+    const start = Number(header[1])
+    const count = header[2] === undefined ? 1 : Number(header[2])
+    if (count > 0) byFile.get(file).push([start, start + count - 1])
+  }
+  return byFile
+}
+
+/** `line number -> commit sha` for one file at the merge base. */
+function blameAt(mergeBase, file) {
+  const blame = run('git', ['blame', '--line-porcelain', mergeBase, '--', file], {
+    maxBuffer: 64 * 1024 * 1024,
+  })
+  if (blame.status !== 0) return null
+  const byLine = new Map()
+  let sha = null
+  for (const line of blame.stdout.split('\n')) {
+    const header = /^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/.exec(line)
+    if (header) {
+      sha = header[1]
+      byLine.set(Number(header[2]), sha)
+    }
+  }
+  return byLine
+}
+
+function recentDeletions({ prBody = '' } = {}) {
+  const mergeBase = run('git', ['merge-base', 'HEAD', base])
+  if (mergeBase.status !== 0) return { lines: [], failures: [], overridden: [] }
+  const mb = mergeBase.stdout.trim()
+  if (!mb) return { lines: [], failures: [], overridden: [] }
+
+  const byFile = removedRanges(mb)
+  if (byFile.size === 0) return { lines: [], failures: [], overridden: [] }
+  const counts = lineCounts(mb)
+
+  const now = Date.now()
+  const cutoff = now - RECENT_WINDOW_HOURS * 3_600_000
+  /** sha -> { lines, files:Set, info } */
+  const recent = new Map()
+
+  for (const [file, ranges] of byFile) {
+    if (ranges.length === 0) continue
+    const blamed = blameAt(mb, file)
+    if (!blamed) continue
+    for (const [from, to] of ranges) {
+      for (let line = from; line <= to; line += 1) {
+        const sha = blamed.get(line)
+        if (!sha || /^0+$/.test(sha)) continue
+        const info = commitInfo(sha)
+        if (!info || info.time < cutoff) continue
+        const entry = recent.get(sha) ?? {
+          lossLines: 0,
+          rewriteLines: 0,
+          lossFiles: new Set(),
+          rewriteFiles: new Set(),
+          info,
+        }
+        const count = counts.get(file)
+        // A file that adds at least as many lines as it removes is a rewrite: its removals are
+        // reported, never refused.
+        if (count && count.added >= count.removed) {
+          entry.rewriteLines += 1
+          entry.rewriteFiles.add(file)
+        } else {
+          entry.lossLines += 1
+          entry.lossFiles.add(file)
+        }
+        recent.set(sha, entry)
+      }
+    }
+  }
+
+  const failures = []
+  const notes = []
+  const ordered = [...recent.entries()].sort((a, b) => b[1].info.time - a[1].info.time)
+  for (const [sha, entry] of ordered) {
+    const short = sha.slice(0, 7)
+    const age = ageWords(now - entry.info.time)
+    const named = prBody.includes(short) || prBody.includes(sha)
+
+    if (entry.lossLines > 0) {
+      const files = [...entry.lossFiles].slice(0, 3).join(', ')
+      const more = entry.lossFiles.size > 3 ? ` and ${entry.lossFiles.size - 3} more` : ''
+      const sentence = `${entry.lossLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age}, in file(s) that only lose lines`
+      if (named) notes.push(`${sentence} - the PR body names ${short}, so the deletion is stated`)
+      else if (entry.lossLines >= RECENT_MIN_LINES)
+        failures.push(
+          `this branch deletes ${sentence}. If that is intended, name ${short} in the PR body; if it is not, the file was rebuilt from an older copy and the lines are work already on main`,
+        )
+      else notes.push(`${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`)
+    }
+
+    if (entry.rewriteLines > 0) {
+      const files = [...entry.rewriteFiles].slice(0, 3).join(', ')
+      const more = entry.rewriteFiles.size > 3 ? ` and ${entry.rewriteFiles.size - 3} more` : ''
+      notes.push(
+        `${entry.rewriteLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age} were replaced, not dropped: the file adds at least as many lines as it removes, so this is a rewrite and not the loss this guard is for`,
+      )
+    }
+  }
+  return { lines: notes, failures, overridden: notes }
+}
+
+/**
+ * 0b. Test cases a landing removes. Unconditional: it prints even when a deletion was stated in the
+ * PR body, because an intended revert of a test block is exactly where the record matters most.
+ */
+function testCaseDelta() {
+  const touched = touchedFiles().filter((file) => /\.test\.[mc]?[jt]sx?$/.test(file))
+  const warnings = []
+  for (const file of touched) {
+    const diff = run('git', ['diff', '--unified=0', base, '--', file])
+    if (diff.status !== 0) continue
+    let removed = 0
+    let added = 0
+    for (const line of diff.stdout.split('\n')) {
+      if (!/^[-+]/.test(line) || /^(---|\+\+\+)/.test(line)) continue
+      if (!/^[-+]\s*(it|test)(\.(only|skip|each|concurrent|failing))?\s*\(/.test(line)) continue
+      if (line.startsWith('-')) removed += 1
+      else added += 1
+    }
+    if (removed > added) {
+      warnings.push(
+        `test cases: ${file} loses ${removed - added} case(s) (${removed} removed, ${added} added) - a test that disappears is invisible to every runner`,
+      )
+    }
+  }
+  return warnings
+}
+
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
   const before = failures.length
@@ -362,6 +581,25 @@ function checkLint(touched) {
   }
   if (failures.length === before) failures.push(`eslint: exited ${result.status} with no diagnostic line`)
   lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
+}
+
+const prBodyPath = flag('--pr-body')
+const prBody = prBodyPath
+  ? existsSync(prBodyPath)
+    ? readFileSync(prBodyPath, 'utf8')
+    : ''
+  : (process.env.LAND_PR_BODY ?? '')
+const deletions = recentDeletions({ prBody })
+for (const line of deletions.lines) lines.push(`deletions: ${line}`)
+for (const failure of deletions.failures) failures.push(failure)
+for (const warning of testCaseDelta()) lines.push(warning)
+
+// A diagnostic mode for replaying a landed branch: this check alone, and nothing that needs a
+// toolchain. It is what produced the refusal quoted in the pull request that added it.
+if (args.includes('--deletions-only')) {
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  process.exit(failures.length ? 1 : 0)
 }
 
 checkGenerators()
