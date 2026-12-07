@@ -334,10 +334,12 @@ dark:bg-red-900` fails the design-law test.
 An entry needs an owner, a reason worth reading, a deadline that has not passed, and a file that
 still exists. The same check fails on a fixture that carries a real mail-provider address.
 
-### `docs/product-spec/**` and `npm run check:spec` — counts have to be real
+### `docs/spec-inventory.md` — the spec folder is gone
 
-An entry id is defined once across the whole tree, and a folder README that states its file and
-entry counts states the real ones.
+`docs/product-spec` was removed before the 0.1 alpha. The record is `docs/spec-inventory.md`: every
+path the folder named that the tree does not contain, with the pages that name it and the nearest
+same-name file. `check:spec` and `scripts/spec-status-census.mjs` were retired with the folder; a
+gate that measures zero folders is a green light over nothing.
 
 ### `.github/pull_request_template.md` — the merge path a lane actually walks
 
