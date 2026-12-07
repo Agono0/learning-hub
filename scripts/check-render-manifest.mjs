@@ -63,6 +63,36 @@ export const KNOWN_VERDICTS = new Set([...SEEN_VERDICTS, 'unrun', 'failed', 'not
  *
  * @param {Array<{route?: string, verdict?: string}>} rows
  */
+/**
+ * Reasons a row may give for having no picture. Closed on purpose: a reason outside this set is not
+ * an honest absence, it is a word, and a gate that accepts any word is satisfied by writing one.
+ * Each one is checkable from outside the row: `blocked` means a box could not hold a server (see
+ * docs/BUILD-MEMORY-CEILING.md), `did-not-fit` means the work did not fit the run.
+ */
+export const EXEMPT_REASONS = new Set(['blocked', 'did-not-fit'])
+
+/**
+ * Whether a row says, in a word this gate knows, that nobody could render it. This is not a seen
+ * verdict: the gate still refuses to call the page rendered, it stops demanding a picture no run
+ * can produce. The count is printed on every run so an exemption is never silent.
+ */
+export function isExempt(row) {
+  return row?.verdict === 'unrun' && EXEMPT_REASONS.has(row?.reason ?? '')
+}
+
+/** Every unrun row in the manifest and how many carry each reason, for the pass line. */
+export function unrunCounts(rows) {
+  const byReason = new Map()
+  let unrun = 0
+  for (const row of rows) {
+    if (row?.verdict !== 'unrun') continue
+    unrun++
+    const reason = row?.reason ?? 'no reason'
+    byReason.set(reason, (byReason.get(reason) ?? 0) + 1)
+  }
+  return { unrun, byReason }
+}
+
 export function unknownVerdicts(rows) {
   return rows.filter((row) => !KNOWN_VERDICTS.has(row?.verdict ?? 'missing'))
 }
@@ -152,7 +182,7 @@ export function specSources(root) {
  *   the verdict is waiting for. `mapped` false means no live route maps to the file at all, so there
  *   is no route for a picture to describe.
  */
-export function staleRoutes(rows, routeFiles, changedFiles, canShootRoute = () => true) {
+export function staleRoutes(rows, routeFiles, changedFiles, canShootRoute = () => true, shaOf = () => undefined) {
   const byFile = new Map(routeFiles.map((r) => [r.file, r]))
   const byRoute = new Map(rows.map((r) => [r.route === '/' ? '' : r.route, r]))
   const out = []
@@ -172,16 +202,33 @@ export function staleRoutes(rows, routeFiles, changedFiles, canShootRoute = () =
     }
     const row = byRoute.get(live.route)
     const verdict = row?.verdict ?? 'missing'
-    if (!SEEN_VERDICTS.has(verdict)) {
-      out.push({
-        file,
-        route: live.route || '/',
-        name: live.name,
-        verdict,
-        shootable: canShootRoute(live.route),
-        mapped: true,
-      })
+    if (isExempt(row)) continue
+    if (SEEN_VERDICTS.has(verdict)) {
+      // A seen verdict describes the page it was taken of. A row that still names an older page
+      // blob is claiming a picture of a page that no longer exists, which is the false claim this
+      // gate is for - so it is stale, whatever the verdict says.
+      const current = shaOf(file)
+      if (current && row?.sha && row.sha !== current) {
+        out.push({
+          file,
+          route: live.route || '/',
+          name: live.name,
+          verdict: `${verdict} (older render)`,
+          shootable: canShootRoute(live.route),
+          mapped: true,
+        })
+      }
+      continue
     }
+    out.push({
+      file,
+      route: live.route || '/',
+      name: live.name,
+      verdict,
+      reason: row?.reason ?? '',
+      shootable: canShootRoute(live.route),
+      mapped: true,
+    })
   }
   return out.sort((a, b) => (a.route < b.route ? -1 : a.route > b.route ? 1 : 0))
 }
@@ -322,11 +369,19 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
   const commit =
     base ??
     baseOf(manifestCommit(root, manifestPath), branchPoint(root), (a, b) => isAncestor(root, a, b))
+  const shaOf = (file) => {
+    try {
+      return blobSha(join(root, file))
+    } catch {
+      return undefined
+    }
+  }
   if (commit) {
     return {
-      stale: staleRoutes(rows, routeFiles, changedSince(root, commit), shootable),
+      stale: staleRoutes(rows, routeFiles, changedSince(root, commit), shootable, shaOf),
       base: commit,
       mode: 'git',
+      counts: unrunCounts(rows),
     }
   }
   // No commit to diff against (shallow clone): fall back to the blob sha each
@@ -345,9 +400,10 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
     })
     .map(({ file }) => file)
   return {
-    stale: staleRoutes(rows, routeFiles, changed, shootable),
+    stale: staleRoutes(rows, routeFiles, changed, shootable, shaOf),
     base: '',
     mode: 'blob-sha (no git history)',
+    counts: unrunCounts(rows),
   }
 }
 
@@ -363,6 +419,20 @@ function parseArgs(argv) {
   return args
 }
 
+/**
+ * How many rows say `unrun`, and under which reason. Printed on every run, pass or fail: an
+ * exemption that only exists in a JSON file is an exemption nobody is watching, and a proof gate
+ * that can be satisfied by writing a word will be satisfied by writing that word. The defence is
+ * that the word is always on screen and always counted.
+ */
+export function countsLine(counts) {
+  const pairs = [...counts.byReason.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([reason, n]) => `${reason}: ${n}`)
+    .join(', ')
+  return `${counts.unrun} unrun${pairs ? ` (${pairs})` : ''}`
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2))
   let result
@@ -372,7 +442,7 @@ function main() {
     console.error(`check-render-manifest: ${error.message}`)
     return 2
   }
-  const { stale, base, mode } = result
+  const { stale, base, mode, counts } = result
   const { blocked, unshootable, unmapped } = classifyStale(stale)
   if (args.json) {
     console.log(
@@ -380,6 +450,8 @@ function main() {
         {
           mode,
           base,
+          unrun: counts.unrun,
+          unrunReasons: Object.fromEntries(counts.byReason),
           stale,
           blocked,
           unshootable,
@@ -392,8 +464,10 @@ function main() {
     )
   } else if (stale.length === 0) {
     console.log(
-      `check-render-manifest: OK - every page changed since ${base ? base.slice(0, 9) : 'the manifest was written'} has a rendered verdict (${mode})`,
+      `check-render-manifest: OK - every page changed since ${base ? base.slice(0, 9) : 'the manifest was written'} has a rendered verdict (${mode}); ${countsLine(counts)}`,
     )
+  } else {
+    console.log(`check-render-manifest: ${countsLine(counts)} (${mode})`)
   }
   // A changed page whose route no spec visits: no run can shoot it, so its verdict cannot move, and
   // the branch that changed the page is the last place anyone can see it was never looked at. That
