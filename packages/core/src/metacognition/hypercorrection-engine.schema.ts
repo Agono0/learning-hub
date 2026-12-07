@@ -1,72 +1,70 @@
 /**
- * Schemas and validators for `hypercorrection-engine` — split out so importing the
- * logic does not pull zod into every route that reaches it.
+ * Types and validators for `hypercorrection-engine` — split out so importing the logic does
+ * not pull zod into every route that reaches it. The four schemas this file held became
+ * plain types in #2089: nothing parsed them, and every consumer wanted the type.
  */
-import { z } from 'zod'
 import { EPISTEMIC_CRUCIBLE_PROBLEMS } from './content'
 import { METACOGNITION_MIN_TRIALS } from './hypercorrection-engine'
-import type { CalibrationBin, FSRSHypercorrectionCard, HypercorrectionSessionState, MetacognitiveCalibrationProfile, MurphyBrierDecomposition } from './hypercorrection-engine'
+import type {
+  CalibrationBin,
+  FSRSHypercorrectionCard,
+  HypercorrectionSessionState,
+  MetacognitiveCalibrationProfile,
+  MurphyBrierDecomposition,
+} from './hypercorrection-engine'
 
-export const cognitiveIllusionTypeSchema = z.enum([
-  'fluency_illusion',
-  'intuitive_physics_bias',
-  'conjunction_fallacy',
-  'lexical_familiarity',
-  'availability_cascade',
-  'gambler_fallacy',
-  'memory_concurrency_illusion',
-  'base_rate_neglect',
-])
+export type CognitiveIllusionType =
+  | 'fluency_illusion'
+  | 'intuitive_physics_bias'
+  | 'conjunction_fallacy'
+  | 'lexical_familiarity'
+  | 'availability_cascade'
+  | 'gambler_fallacy'
+  | 'memory_concurrency_illusion'
+  | 'base_rate_neglect'
 
-export type CognitiveIllusionType = z.infer<typeof cognitiveIllusionTypeSchema>
+export interface CrucibleOption {
+  id: string
+  text: string
+  isCorrect: boolean
+  illusionType?: CognitiveIllusionType
+  misconceptionRationale: string
+}
 
-export const crucibleOptionSchema = z.object({
-  id: z.string(),
-  text: z.string(),
-  isCorrect: z.boolean(),
-  illusionType: cognitiveIllusionTypeSchema.optional(),
-  misconceptionRationale: z.string(),
-})
+export interface EpistemicCrucibleItem {
+  id: string
+  domain:
+    | 'physics_thermodynamics'
+    | 'cognitive_heuristics'
+    | 'probability_fallacies'
+    | 'systems_concurrency'
+    | 'neuroscience_myths'
+  title: string
+  stem: string
+  /** At least two options. */
+  options: CrucibleOption[]
+  canonicalScientificExplanation: string
+  epistemicPredictionErrorExplanation: string
+  counterEvidence: string
+  subGoalChunking: string[]
+}
 
-export type CrucibleOption = z.infer<typeof crucibleOptionSchema>
-
-export const epistemicCrucibleItemSchema = z.object({
-  id: z.string(),
-  domain: z.enum([
-    'physics_thermodynamics',
-    'cognitive_heuristics',
-    'probability_fallacies',
-    'systems_concurrency',
-    'neuroscience_myths',
-  ]),
-  title: z.string(),
-  stem: z.string(),
-  options: z.array(crucibleOptionSchema).min(2),
-  canonicalScientificExplanation: z.string(),
-  epistemicPredictionErrorExplanation: z.string(),
-  counterEvidence: z.string(),
-  subGoalChunking: z.array(z.string()),
-})
-
-export type EpistemicCrucibleItem = z.infer<typeof epistemicCrucibleItemSchema>
-
-export const trialMetacognitiveRecordSchema = z.object({
-  itemId: z.string(),
-  selectedOptionId: z.string(),
-  isCorrect: z.boolean(),
-  /** Prospective Judgment of Learning before viewing options (0 to 1) */
-  prospectiveJOL: z.number().min(0).max(1),
-  /** Retrospective subjective confidence rating after choosing answer (0 to 1) */
-  retrospectiveConfidence: z.number().min(0).max(1),
-  responseLatencyMs: z.number().min(0),
-  /** Epistemic surprise index: Confidence * (1 - Accuracy) */
-  epistemicSurpriseScore: z.number().min(0).max(1),
-  /** High confidence error (Confidence >= 0.70 and !isCorrect) */
-  isHypercorrectionCandidate: z.boolean(),
-  detectedIllusion: cognitiveIllusionTypeSchema.optional(),
-})
-
-export type TrialMetacognitiveRecord = z.infer<typeof trialMetacognitiveRecordSchema>
+export interface TrialMetacognitiveRecord {
+  itemId: string
+  selectedOptionId: string
+  isCorrect: boolean
+  /** Prospective judgment of learning before seeing the options, 0-1. */
+  prospectiveJOL: number
+  /** Retrospective confidence after choosing an answer, 0-1. */
+  retrospectiveConfidence: number
+  /** 0 or more. */
+  responseLatencyMs: number
+  /** Epistemic surprise index, confidence * (1 - accuracy), 0-1. */
+  epistemicSurpriseScore: number
+  /** A high-confidence error: confidence >= 0.70 and not correct. */
+  isHypercorrectionCandidate: boolean
+  detectedIllusion?: CognitiveIllusionType
+}
 
 export function calculateGoodmanKruskalGamma(trials: TrialMetacognitiveRecord[]): number {
   if (trials.length < 2) return 0
