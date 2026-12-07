@@ -292,7 +292,7 @@ export function ElementInteractivityStudio() {
               setSelectedSuiteId(e.target.value)
               handleReset()
             }}
-            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
+            className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-3 py-1.5 text-xs font-medium text-strong shadow-sm focus:outline-none focus:ring-1 focus:ring-(--ac-strong)"
           >
             {Object.values(CALIBRATED_INTERACTIVITY_SUITES).map((s) => (
               <option key={s.id} value={s.id}>

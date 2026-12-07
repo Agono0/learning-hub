@@ -231,7 +231,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('adaptive_assessment')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'adaptive_assessment'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -245,7 +245,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('prerequisite_graph')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'prerequisite_graph'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -259,7 +259,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('state_lattice')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'state_lattice'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -273,7 +273,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('fsrs_deck')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'fsrs_deck'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >
@@ -287,7 +287,7 @@ export function KnowledgeSpaceStudio() {
           onClick={() => setActiveTab('curriculum_audit')}
           className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'curriculum_audit'
-              ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
+              ? 'bg-(--glass-bg) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
           }`}
         >

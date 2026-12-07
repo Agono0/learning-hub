@@ -1091,7 +1091,7 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
           setId: map.setId,
           items: t('s4m.categorization.map.items', { count: map.points.length }),
         })}
-        className="h-56 w-full rounded-lg border border-neutral-200 bg-white dark:bg-(--hub-panel) dark:border-(--hub-border)"
+        className="h-56 w-full rounded-lg border border-neutral-200 bg-(--glass-bg) dark:border-(--hub-border)"
       >
         <line
           x1="24"

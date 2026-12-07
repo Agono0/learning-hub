@@ -108,7 +108,7 @@ export function ReciprocalTeachingHUD({
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. RDMS Master Score */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
@@ -121,7 +121,7 @@ export function ReciprocalTeachingHUD({
         </div>
 
         {/* 2. ICAP Composite (ICS) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Layers className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
@@ -150,7 +150,7 @@ export function ReciprocalTeachingHUD({
         </div>
 
         {/* 3. Strategy Balance Score (RSBS) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <TrendingUp className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
@@ -166,7 +166,7 @@ export function ReciprocalTeachingHUD({
         </div>
 
         {/* 4. Elaboration & Metacognitive Repair */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Wrench className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
@@ -191,7 +191,7 @@ export function ReciprocalTeachingHUD({
       </div>
 
       {/* Reciprocal 4-Role Mini Strip */}
-      <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-2.5">
+      <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5">
         <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
           <span>{t('s57.reciprocalhud.24')}</span>
           {evaluation.strategy.neglectedRoles.length > 0 && (
