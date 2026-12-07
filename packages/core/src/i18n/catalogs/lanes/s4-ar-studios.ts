@@ -1351,8 +1351,8 @@ export const en: Record<string, string> = {
   's4m.modelinquiry.53': 'Intuitive Expectation: “{name}”',
   's4m.modelinquiry.54': 'Asymptotic Consequence:',
   's4m.modelinquiry.55': 'Fidelity: {n}%',
-  's4m.modelinquiry.56': 
-    'Revealed {n} internal contradiction(s) in folk model. The model must now be modified using bridging analogies.',
+  's4m.modelinquiry.56':
+    '{n, plural, one {Revealed # internal contradiction in the folk model. The model must now be modified using bridging analogies.} other {Revealed # internal contradictions in the folk model. The model must now be modified using bridging analogies.}}',
   's4m.modelinquiry.57': 'Resolving Structural Insight:',
   's4m.modelinquiry.58': 'Canonical Resolution: {name}',
   's4m.modelinquiry.59': 'Difficulty: {n}/10',
@@ -1412,13 +1412,14 @@ export const en: Record<string, string> = {
   's4m.systemdynamics.50': 'Unit: {unit} · Baseline Initial Value: {value}',
   's4m.systemdynamics.51': 'Rate: {rate} {unit}',
   's4m.systemdynamics.52': 'Next: Causal Loops & Delays',
-  's4m.systemdynamics.53': 'Latent Lag: {desc} ({steps} steps)',
+  's4m.systemdynamics.53':
+    'Latent Lag: {desc} ({steps, plural, one {# step} other {# steps}})',
   's4m.systemdynamics.54': 'Next: Run Euler Dynamic Simulation',
   's4m.systemdynamics.55': 'Deterministic Euler Numerical Integration (dt = {dt})',
   's4m.systemdynamics.56': 'Stock(t + dt) = Stock(t) + dt × (Inflows - Outflows)',
   's4m.systemdynamics.57': 'Primary Flow Multiplier Policy: {mult}×',
   's4m.systemdynamics.58': 'Scale rate of primary driver flow ({name})',
-  's4m.systemdynamics.59': 'Simulation Duration: {n} Steps',
+  's4m.systemdynamics.59': 'Simulation Duration: {n, plural, one {# step} other {# steps}}',
   's4m.systemdynamics.60': 'Next: Consolidate Leverage Points & FSRS Deck',
   's4m.systemdynamics.61': 'Evaluating Telemetry...',
   's4m.systemdynamics.62': 'Compute Full Systemic Evaluation',
