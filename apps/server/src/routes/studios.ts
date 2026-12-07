@@ -5,16 +5,16 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { getCanonicalKnowledgeSpaces } from '@learning-hub/core/knowledge-space/canonical-spaces'
+import { auditCurriculumStructure } from '@learning-hub/core/knowledge-space/curriculum-bridge'
+import { generateKSTCalibratedDeck } from '@learning-hub/core/knowledge-space/fsrs-integration'
 import {
-  getCanonicalKnowledgeSpaces,
   initializeMarkovianSession,
   updateBeliefPosterior,
   diagnoseLearner,
-  computeFringes,
-  generateKSTCalibratedDeck,
-  auditCurriculumStructure,
-  AdaptiveAssessmentSessionSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/knowledge-space/markov-engine'
+import { computeFringes } from '@learning-hub/core/knowledge-space/structure'
+import { AdaptiveAssessmentSessionSchema } from '@learning-hub/core/knowledge-space/types'
 import {
   CANONICAL_COLLABORATIVE_SCENARIOS,
   evaluateCollaborativeDiscourse,
@@ -346,7 +346,10 @@ function requireCanonical<T extends { id: string }>(
   known: readonly T[],
 ): T {
   if (!item) {
-    const ids = known.map((k) => k.id).sort().join(', ')
+    const ids = known
+      .map((k) => k.id)
+      .sort()
+      .join(', ')
     throw new ApiError(404, `Unknown ${kind}: ${id}. Known: ${ids}.`, undefined, 'unknown_id')
   }
   return item

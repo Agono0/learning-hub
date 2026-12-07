@@ -27,7 +27,7 @@ import {
 } from '@learning-hub/core/platform-server/config-policy'
 import { readGuardConfig } from '@learning-hub/core/platform-server/guard'
 import { SERVER_NAME, SERVER_VERSION } from '@learning-hub/core/platform-server/entry'
-import { resolveDbPath } from '@learning-hub/db'
+import { resolveDbPath } from '@learning-hub/db/client'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 

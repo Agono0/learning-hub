@@ -21,7 +21,8 @@ const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
-  const { cards, mastery, revlog, skills, skillEdges } = await import('@learning-hub/db')
+  const { cards, revlog } = await import('@learning-hub/db/schema/01-content')
+  const { mastery, skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
   // Three independent reads, started together, each carrying only the columns this page renders:
   // the catalog and the mastery table are read whole, but not with every column they carry.
   const [skillRows, edgeRows, masteryRows] = await Promise.all([

@@ -42,8 +42,8 @@ import {
   recordTournamentMatchResult,
   rematchLeagueDuel,
   submitDuelAnswers,
-} from '@learning-hub/db'
-import { DIVISION_ORDER } from '@learning-hub/core'
+} from '@learning-hub/db/repos/leagues'
+import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { jsonError, sendJson, readJson, readQuery } from '../http'
 import { repoFailure, type KnownCause } from './repo-error'
 import type { Route } from './shared'

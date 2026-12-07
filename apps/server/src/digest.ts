@@ -20,7 +20,7 @@ import {
   planDigest,
   type WeeklyNumbers,
 } from '@learning-hub/core/platform-server/digest'
-import { getDb } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
 import { sendPushToAll } from './push'
 import { parseWebhookSpec, postDigestSummary } from './webhooks'
 

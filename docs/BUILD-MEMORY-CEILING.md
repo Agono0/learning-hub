@@ -110,3 +110,39 @@ as six bounded partitions (`scripts/typecheck-web.sh`), each its own program: 89
 `program=` 7,615-8,803, 30-35 s wall, peak RSS 3,583-4,349 MB, coverage complete. The compiler the
 partition script resolves there is the native one (7.0.2), so `--max-old-space-size` is inert on
 those runs and the box, not a flag, is the bound.
+
+
+## The barrel at the server boundary, measured (2026-12-07)
+
+`apps/server/src/routes` had never been typechecked on a box like this: a program rooted at one
+route file resolved 3,008 files and the native compiler was killed at 1,761 MB. The cause was the
+package barrel, not the route. `packages/db/src/index.ts` re-exports every service, repo and table,
+and `packages/core/src/index.ts` re-exports 73 namespaces, so one bare import buys the whole surface:
+969 files under `packages/db` and 2,036 under `packages/core` in that program.
+
+| program rooted at                                              | files | wall   | peak RSS | verdict                               |
+| -------------------------------------------------------------- | ----- | ------ | -------- | ------------------------------------- |
+| `apps/server/src/routes/review.ts`, imports on the barrel      | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified    |
+| `apps/server/src/routes/review.ts`, imports on the modules     | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                      |
+| `packages/db/src/client.ts` (the floor a route needing `db` pays) | 1,175 | 5.4 s | 875 MB   | exit 0, 0 errors                      |
+
+Every file under `apps/server/src` now imports the module that declares each name instead of the
+barrel, and `scripts/check-server-barrel-imports.mjs` (in `check:members`) keeps it that way. 23 of
+the 25 files under `apps/server/src/routes` typecheck as their own program. Two do not, and neither
+is a barrel problem:
+
+- `share-channels.ts` — 1,320 files, killed at 1,685 MB. It imports nine
+  `packages/db/src/repos/share-channel-*` modules; each already sits on the 1,175-file `client.ts`
+  floor, and the protocol adds about 145 files of zod-inferred types. The next lever is that floor:
+  `client.ts` imports `./migrations` eagerly for `runMigrations`, which is 462 files every program
+  that touches `db` pays for.
+- `index.ts` — the composition root, which imports every route module, so its closure is the union
+  (1,635 files) and it cannot fit until every module it imports does.
+
+The four `apps/web/tests/page-history-*.test.ts` files still cannot be typechecked, and the
+measurement corrects the earlier diagnosis: their closure is 4,803 files and no file in it imports
+the db or core barrel any more (the one literal match is a comment; the `@learning-hub/ai-adapters`
+barrel, 39 files, remains and is not the problem). The accumulator is
+`apps/web/src/hub/handlers-registry.ts` — 1,093 eager handler imports that make the worker bundle
+self-contained — reached from the route under test, adding 1,114 files at depth 2. That is a
+worker-bundling decision, not an import-specifier one.

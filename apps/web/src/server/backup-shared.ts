@@ -3,7 +3,7 @@
  * imports another route file and each route module exports only its HTTP methods.
  */
 import { resolveDbPath } from '@learning-hub/db/client'
-import { LATEST_MIGRATION_ID } from '@learning-hub/db'
+import { LATEST_MIGRATION_ID } from '@learning-hub/db/migrations'
 import { validateDestinationPath } from '@learning-hub/core/pages/backup-plan'
 import { ApiError } from '@/lib/api'
 

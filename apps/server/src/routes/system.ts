@@ -4,8 +4,8 @@
  * pattern; composition lives in ./index.ts.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { getRawDb } from '@learning-hub/db'
-import { listPlugins } from '@learning-hub/core'
+import { getRawDb } from '@learning-hub/db/client'
+import { listPlugins } from '@learning-hub/core/plugin-loader'
 import {
   livenessPayload,
   readinessHttpStatus,
