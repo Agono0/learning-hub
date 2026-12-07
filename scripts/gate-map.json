@@ -826,7 +826,7 @@
     },
     {
       "path": "scripts/check-migration-collisions.mjs",
-      "sha256": "85cb0d874fbeba7f421487e95bfe52428421572fbbe3f7440215d3bc4011b41c",
+      "sha256": "956155ac3b8614e7408cae98e4cb9287362472c78f933db98edca0666c4e4370",
       "directScriptReferences": [
         "check:migration-collisions"
       ]

@@ -101,6 +101,18 @@ function localHalf() {
 }
 const MAX_PAGES = 10 // 1000 files per PR; beyond that the list is reported as incomplete
 
+/**
+ * One request at a time, with a pause between them.
+ *
+ * This check is a few hundred calls - every open pull request's file list, page by page - and a
+ * burst of them is what put the shared token into secondary rate limiting on 2026-12-08, where it
+ * stopped every lane from commenting, closing or opening a pull request. Eight at a time through
+ * `Promise.all` was enough to do it. The pause costs a gate that already spends its time waiting,
+ * and it is the difference between a slow check and a blocked account.
+ */
+const PAUSE_MS = Number(process.env.CHECK_MIGRATION_PAUSE_MS ?? 300)
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 async function api(path) {
   const res = await fetch(`https://api.github.com/repos/${repo}${path}`, {
     headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
@@ -138,6 +150,7 @@ async function addedMigrations(number) {
       if (m && f.status === 'added') found.push({ id: Number(m[1]), file: f.filename })
     }
     if (files.length < 100) return { found, complete: true }
+    await sleep(PAUSE_MS)
   }
   return { found, complete: false }
 }
@@ -173,29 +186,22 @@ const mainNumbers = await migrationsAt('main')
 const pulls = await openPulls()
 const claims = new Map() // id -> [{ pr, file }]
 const incomplete = []
-let next = 0
-await Promise.all(
-  Array.from({ length: 8 }, async () => {
-    while (next < pulls.length) {
-      const pr = pulls[next++]
-      let { found, complete } = await addedMigrations(pr.number)
-      if (!complete) {
-        // Too many files to list page by page. Read the head tree instead: a number it carries that
-        // main does not is the same claim the file list would have reported, and the listing is one
-        // call with a hard limit of 1000 entries against 430 migrations.
-        incomplete.push(pr.number)
-        const atHead = await migrationsAt(pr.head)
-        found = [...atHead]
-          .filter(([id]) => !mainNumbers.has(id))
-          .map(([id, file]) => ({ id, file }))
-      }
-      for (const f of found) {
-        if (!claims.has(f.id)) claims.set(f.id, [])
-        claims.get(f.id).push({ pr: pr.number, file: f.file.split('/').pop(), draft: pr.draft })
-      }
-    }
-  }),
-)
+for (const pr of pulls) {
+  let { found, complete } = await addedMigrations(pr.number)
+  if (!complete) {
+    // Too many files to list page by page. Read the head tree instead: a number it carries that
+    // main does not is the same claim the file list would have reported, and the listing is one
+    // call with a hard limit of 1000 entries against 430 migrations.
+    incomplete.push(pr.number)
+    const atHead = await migrationsAt(pr.head)
+    found = [...atHead].filter(([id]) => !mainNumbers.has(id)).map(([id, file]) => ({ id, file }))
+  }
+  for (const f of found) {
+    if (!claims.has(f.id)) claims.set(f.id, [])
+    claims.get(f.id).push({ pr: pr.number, file: f.file.split('/').pop(), draft: pr.draft })
+  }
+  await sleep(PAUSE_MS)
+}
 
 const total = [...claims.values()].reduce((n, c) => n + c.length, 0)
 const collisions = [...claims].filter(([, c]) => c.length > 1).sort((a, b) => a[0] - b[0])
