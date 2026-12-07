@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { getLeagueAchievement } from '@learning-hub/core/leagues/achievements'
 import {
   awardLeaguePoints,
   buildLeagueDigest,
@@ -142,6 +143,12 @@ describe('buildLeagueDigest', () => {
     const ids = digest.newAchievements.map((a) => a.achievementId)
     expect(ids.length).toBeGreaterThan(0)
     expect(digest.newAchievements.every((a) => a.handle === 'amr')).toBe(true)
+    // The digest carries the catalogue's title, so a reader sees "First blood" and not the row's
+    // id: the page and the CLI both render this field (#6869).
+    for (const a of digest.newAchievements) {
+      expect(a.title).toBe(getLeagueAchievement(a.achievementId)?.title ?? a.achievementId)
+      expect(a.title).not.toBe(a.achievementId)
+    }
 
     // backdate the earned rows beyond the window: they drop out of the digest
     const old = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
