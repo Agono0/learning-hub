@@ -123,6 +123,13 @@ export const en: Record<string, string> = {
   'failure.what.reminders': 'your reminders',
   'failure.what.pinnedQuotes': 'your pinned quotes',
   'failure.what.reminderSettings': 'your reminder settings',
+  'failure.what.taskProjects': 'your projects',
+  'failure.what.taskTags': 'your tags',
+  'failure.what.subtasks': 'the subtasks',
+  'failure.what.taskReminders': 'the reminders',
+  'failure.what.taskAttachments': 'the attachments',
+  'failure.what.libraryRows': 'the library checklist',
+  'failure.what.libraryThemes': 'the themes',
   'failure.what.exemplarSets': 'your example sets',
   'failure.what.digestStatus': 'the digest status',
 }

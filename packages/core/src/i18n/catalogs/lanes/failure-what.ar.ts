@@ -123,6 +123,13 @@ export const ar: Record<string, string> = {
   'failure.what.reminders': 'تذكيراتك',
   'failure.what.pinnedQuotes': 'الاقتباسات المثبتة',
   'failure.what.reminderSettings': 'إعدادات التذكير الخاصة بك',
+  'failure.what.taskProjects': 'مشاريعك',
+  'failure.what.taskTags': 'وسومك',
+  'failure.what.subtasks': 'المهام الفرعية',
+  'failure.what.taskReminders': 'التذكيرات',
+  'failure.what.taskAttachments': 'المرفقات',
+  'failure.what.libraryRows': 'قائمة المكتبة',
+  'failure.what.libraryThemes': 'السمات',
   'failure.what.exemplarSets': 'مجموعات الأمثلة',
   'failure.what.digestStatus': 'حالة الملخص',
 }
