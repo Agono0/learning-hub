@@ -25,6 +25,7 @@ import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
+import { readerZone } from '@/lib/reader-day'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useWorklogTranslator } from './worklog-locale'
@@ -63,7 +64,7 @@ type RangeKey = 'day' | 'week'
  */
 export function localDayKey(
   offsetDays = 0,
-  zone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+  zone: string = readerZone(),
 ): string {
   return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
