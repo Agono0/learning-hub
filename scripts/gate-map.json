@@ -2019,7 +2019,7 @@
       "name": "check:tooling:sharded",
       "command": "node scripts/check-tooling-shards.mjs",
       "groups": [],
-      "exclusionReason": "the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it",
+      "exclusionReason": "the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass",
       "workflowReferences": []
     },
     {
