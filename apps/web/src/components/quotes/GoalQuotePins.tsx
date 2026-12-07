@@ -101,7 +101,6 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
         <div className="flex flex-wrap items-center gap-2">
           <select
             className="input min-w-0 flex-1"
-            lang="en"
             aria-label={t('l6x.excerpts.pinPickerLabel')}
             value={choice}
             onChange={(e) => setChoice(e.target.value)}
