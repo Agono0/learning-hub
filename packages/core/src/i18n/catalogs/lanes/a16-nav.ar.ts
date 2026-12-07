@@ -19,4 +19,6 @@ export const ar: Record<string, string> = {
   'nav.link.kind.course': 'مقرر',
   'nav.link.kind.lesson': 'درس',
   'nav.link.kind.bank': 'بنك أسئلة',
+
+  'common.list.separator': '، ',
 }

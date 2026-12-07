@@ -2201,4 +2201,84 @@ export const ar: Record<string, string> = {
   'permission.battery_optimization.title': 'بطارية بلا قيود (أندرويد)',
   'permission.local_network.title': 'الشبكة المحلية (آبل)',
   'permission.nearby_devices.title': 'الأجهزة القريبة (أندرويد)',
+
+  // كل سطر هنا جملة عربية قائمة بذاتها، لا نسخة كلمة بكلمة من الإنجليزية: نفس المعنى الذي يحمله
+  // PERMISSION_CATALOG، مصاغًا لمن يقرأ بالعربية.
+  'permission.notifications.summary':
+    'يسمح لـ Learning HUB بإظهار تذكيرات المراجعة واكتمال مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
+  'permission.notifications.denied.0': 'لا تظهر تذكيرات المراجعة أبدًا وأنت بعيد عن التطبيق',
+  'permission.notifications.denied.1': 'لا تنبيه عندما ينتهي مؤقت التركيز في الخلفية',
+  'permission.notifications.denied.2': 'تنبيهات حماية السلسلة محصورة في لافتات داخل التطبيق',
+  'permission.notifications.enable.0': 'تذكيرات المراجعة',
+  'permission.notifications.enable.1': 'تنبيهات مؤقت التركيز',
+  'permission.notifications.enable.2': 'حماية السلسلة',
+  'permission.notifications.enable.3': 'العد التنازلي للاختبار',
+  'permission.notifications.step.web.0': 'اضغط رمز القفل في شريط العنوان',
+  'permission.notifications.step.web.1': 'اجعل «الإشعارات» على «السماح»',
+  'permission.notifications.step.web.2': 'أعد تحميل الصفحة',
+  'permission.notifications.step.android.0': 'افتح إعدادات أندرويد، ثم التطبيقات، ثم Learning HUB',
+  'permission.notifications.step.android.1': 'اضغط الإشعارات وفعّلها',
+  'permission.notifications.step.android.2': 'ارجع إلى Learning HUB، وستتحدث الحالة تلقائيًا',
+  'permission.notifications.step.ios.0': 'افتح إعدادات iOS، ثم الإشعارات، ثم Learning HUB',
+  'permission.notifications.step.ios.1': 'فعّل «السماح بالإشعارات»',
+  'permission.notifications.step.ios.2': 'ارجع إلى Learning HUB',
+  'permission.notifications.step.desktop.0':
+    'افتح إعدادات الإشعارات في نظامك (في ويندوز: النظام، ثم الإشعارات)',
+  'permission.notifications.step.desktop.1': 'فعّل الإشعارات لـ Learning HUB',
+  'permission.notifications.step.desktop.2': 'أعد تشغيل التطبيق',
+  'permission.push.summary':
+    'يوصّل تذكيرات المراجعة عبر المتصفح حتى ولو لم يكن Learning HUB مفتوحًا (للتثبيت على الويب فقط).',
+  'permission.push.denied.0': 'تتوقف تذكيرات المتصفح عند إغلاق التبويب',
+  'permission.push.denied.1': 'يظل الجدول داخل التطبيق يعمل كلما فتحت Learning HUB',
+  'permission.push.enable.1': 'تذكيرات والتبويب مغلق',
+  'permission.push.step.web.0': 'اسمح بطلب إذن المتصفح عندما يظهر',
+  'permission.push.step.web.1': 'إن كنت قد حظرته سابقًا، فافتح إعدادات الموقع من رمز القفل',
+  'permission.push.step.web.2': 'اجعل «الإشعارات» على «السماح»، ثم أعد تحميل الصفحة',
+  'permission.exact_alarms.summary':
+    'يجدول تنبيهات الاستراحة وتنبيهات اكتمال المؤقت في الثانية نفسها، حتى في وضع Doze.',
+  'permission.exact_alarms.denied.0': 'قد تتأخر تنبيهات المؤقت دقائق على أندرويد الأصلي',
+  'permission.exact_alarms.denied.1':
+    'تنطلق تنبيهات الاستراحة في نوافذ تقريبية بدل الأوقات المضبوطة',
+  'permission.exact_alarms.enable.0': 'تنبيهات مؤقت التركيز المضبوطة',
+  'permission.exact_alarms.enable.1': 'تنبيهات الاستراحة المضبوطة',
+  'permission.exact_alarms.step.android.0': 'افتح إعدادات أندرويد، ثم التطبيقات، ثم Learning HUB',
+  'permission.exact_alarms.step.android.1':
+    'اضغط «المنبهات والتذكيرات» (أو «الوصول الخاص بالتطبيقات»)',
+  'permission.exact_alarms.step.android.2': 'اسمح بـ «المنبهات والتذكيرات»',
+  'permission.battery_optimization.summary':
+    'يستثني Learning HUB من تحسين البطارية كي تستمر جلسات التركيز الطويلة في الخلفية.',
+  'permission.battery_optimization.denied.0':
+    'قد يوقف أندرويد مؤقتات التركيز الطويلة عند إطفاء الشاشة',
+  'permission.battery_optimization.enable.0': 'جلسات تركيز في الخلفية',
+  'permission.battery_optimization.enable.1': 'توقيت موثوق للتذكيرات',
+  'permission.battery_optimization.step.android.0':
+    'افتح إعدادات أندرويد، ثم التطبيقات، ثم Learning HUB',
+  'permission.battery_optimization.step.android.1': 'اضغط البطارية (أو «استهلاك البطارية للتطبيق»)',
+  'permission.battery_optimization.step.android.2': 'اختر «غير مقيّد»',
+  'permission.local_network.summary':
+    'يسمح لـ Learning HUB بالعثور على أجهزتك الأخرى على شبكة Wi-Fi نفسها، فتقترن بها المزامنة المحلية دون رحلة إلى السحابة.',
+  'permission.local_network.denied.0':
+    'يتوقف اكتشاف الأجهزة القريبة، وتبقى أكواد الاقتران اليدوي تعمل',
+  'permission.local_network.denied.1': 'تحتاج المزامنة المحلية عندئذ إلى اقتران الجهازين بكود',
+  'permission.local_network.enable.0': 'اكتشاف الأجهزة القريبة',
+  'permission.local_network.enable.1': 'اقتران المزامنة المحلية',
+  'permission.local_network.step.ios.0': 'افتح إعدادات iOS، ثم الخصوصية والأمان، ثم الشبكة المحلية',
+  'permission.local_network.step.ios.1': 'فعّل Learning HUB',
+  'permission.local_network.step.ios.2': 'ارجع إلى Learning HUB وافتح الأجهزة القريبة',
+  'permission.local_network.step.desktop.0':
+    'افتح إعدادات النظام، ثم الخصوصية والأمان، ثم الشبكة المحلية',
+  'permission.local_network.step.desktop.1': 'فعّل Learning HUB',
+  'permission.local_network.step.desktop.2': 'ارجع إلى Learning HUB وافتح الأجهزة القريبة',
+  'permission.nearby_devices.summary':
+    'يسمح لـ Learning HUB بالبحث عن أجهزتك الأخرى والاتصال بها عبر البلوتوث وWi-Fi Direct.',
+  'permission.nearby_devices.denied.0':
+    'يتوقف الاكتشاف عبر البلوتوث وWi-Fi Direct، وتبقى المزامنة عبر الشبكة المحلية تعمل',
+  'permission.nearby_devices.denied.1': 'أكواد الاقتران اليدوي تعمل في كل الحالات',
+  'permission.nearby_devices.enable.0': 'الاكتشاف عبر البلوتوث',
+  'permission.nearby_devices.enable.1': 'الاكتشاف عبر Wi-Fi Direct',
+  'permission.nearby_devices.enable.2': 'اقتران المزامنة المحلية',
+  'permission.nearby_devices.step.android.0': 'افتح إعدادات أندرويد، ثم التطبيقات، ثم Learning HUB',
+  'permission.nearby_devices.step.android.1': 'اضغط الأذونات، ثم الأجهزة القريبة، واسمح بها',
+  'permission.nearby_devices.step.android.2': 'ارجع إلى Learning HUB وافتح الأجهزة القريبة',
+
 }

@@ -2991,4 +2991,50 @@ export const PRESETS = {
       return failures
     },
   },
+
+  'permission-prompt': {
+    readOnly: true,
+    page: 'permission-prompt.html',
+    states: [
+      { label: 'ar', query: 'lang=ar' },
+      { label: 'en', query: 'lang=en' },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 390, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 1500,
+    name: 'permission-prompt-{state}-{width}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const region = document.querySelector('[role="region"]')
+        const text = (region?.textContent || '').replace(/\s+/g, ' ').trim()
+        const body = (document.body.textContent || '').replace(/\s+/g, ' ')
+        return {
+          dir: document.documentElement.dir,
+          lang: document.documentElement.lang,
+          nudge: text.slice(0, 260),
+          center: body.slice(0, 700),
+          arabicSummary: text.includes('يسمح لـ Learning HUB بإظهار تذكيرات المراجعة'),
+          arabicDenied: text.includes('لا تظهر تذكيرات المراجعة'),
+          englishSummary: text.includes('Lets Learning HUB show review reminders'),
+          englishDenied: text.includes('Review reminders never appear'),
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        }
+      }),
+    check: (probe, ctx) => {
+      const failures = []
+      if (probe.overflow) failures.push('the page scrolls sideways')
+      if (ctx.state.label === 'ar') {
+        if (probe.dir !== 'rtl') failures.push(`document dir is ${probe.dir}, not rtl`)
+        if (!probe.arabicSummary) failures.push('the summary is not the Arabic sentence')
+        if (!probe.arabicDenied) failures.push('the denial line is not the Arabic sentence')
+        if (probe.englishSummary || probe.englishDenied)
+          failures.push('an English catalog sentence is on the Arabic prompt')
+      }
+      return failures
+    },
+  },
 }
