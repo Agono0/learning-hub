@@ -74,7 +74,12 @@ export const MAX_FOCUS_BLOCK_MINUTES = 600
 export interface FocusSessionCoinCheckInput {
   plannedMinutes: number
   actualSeconds: number
-  heartbeatsCount: number
+  /**
+   * Heartbeats the client reported, or `null` when the caller does not record them. The count only ever
+   * bounded a client's own claim; a caller that measures elapsed time on the server passes `null`, and
+   * the two checks below are skipped because there is nothing left for them to bound.
+   */
+  heartbeatsCount: number | null
   completedWithoutExit: boolean
 }
 
@@ -117,7 +122,7 @@ export function verifyFocusSessionForCoins(
       reason: `Actual focus time (${input.actualSeconds}s) is longer than the plan allows`,
     }
   }
-  if (input.heartbeatsCount > Math.floor(input.actualSeconds / 60) + 1) {
+  if (input.heartbeatsCount !== null && input.heartbeatsCount > Math.floor(input.actualSeconds / 60) + 1) {
     return {
       valid: false,
       coinsAwarded: 0,
@@ -136,7 +141,11 @@ export function verifyFocusSessionForCoins(
 
   // Verify heartbeats (at least 1 per 75s of elapsed time)
   const expectedHeartbeats = Math.floor(input.actualSeconds / 75)
-  if (input.actualSeconds >= 120 && input.heartbeatsCount < expectedHeartbeats) {
+  if (
+    input.heartbeatsCount !== null &&
+    input.actualSeconds >= 120 &&
+    input.heartbeatsCount < expectedHeartbeats
+  ) {
     return {
       valid: false,
       coinsAwarded: 0,
