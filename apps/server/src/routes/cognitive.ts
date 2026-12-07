@@ -603,7 +603,9 @@ async function getTmrPlan(_req: IncomingMessage, res: ServerResponse, url: URL):
       .map((r) => ({ id: r.id, stability: r.stability, difficulty: r.difficulty, due: r.due })),
   )
     .sort((a, b) => fragilityScore(b) - fragilityScore(a))
-    .slice(q.limit ?? 12)
+    // slice(0, n) — the head of a descending sort is the most fragile n. `slice(n)` dropped them
+    // and kept the least fragile, and a night with fewer than n candidates was planned from none.
+    .slice(0, q.limit ?? 12)
 
   const plan = buildTonightPlan(profile, candidates)
   sendJson(res, 200, {
