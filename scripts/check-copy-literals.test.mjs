@@ -9,6 +9,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   catalogStrings,
+  isCopyShaped,
   literalsIn,
   motionCopyFindings,
   newFindings,
@@ -387,4 +388,40 @@ test('a surface string module is indexed beside the shared catalogs', async () =
   assert.ok(values.includes('Up to {n} other names for one page.'))
   assert.ok(values.includes('Other names for this page'))
   assert.ok(!values.some((v) => /[\u0600-\u06FF]/.test(v)))
+})
+
+// A literal has to look like copy before it is compared with anything (#3941).
+test('the shape floor drops a punctuation-only literal', () => {
+  assert.equal(isCopyShaped('*'), false)
+  assert.equal(isCopyShaped('%'), false)
+  assert.equal(isCopyShaped(', '), false)
+})
+
+test('the shape floor drops a single short word', () => {
+  assert.equal(isCopyShaped('Continue'), false)
+  assert.equal(isCopyShaped('Settings'), false)
+  assert.equal(isCopyShaped('Continue?'), false)
+})
+
+test('the shape floor keeps a single long token with a letter in it', () => {
+  assert.equal(isCopyShaped('Notifications'), true)
+  assert.equal(isCopyShaped('Notifications!'), true)
+})
+
+test('the shape floor keeps a two-word phrase', () => {
+  assert.equal(isCopyShaped('Overdue by'), true)
+  assert.equal(isCopyShaped('No backup yet'), true)
+})
+
+test('the shape floor keeps a fragment assertion', () => {
+  const rendered = tpl('Overdue by {days} days. Pay now to keep the course.')
+  const found = newFindings(
+    'tests/x.test.ts',
+    "expect(row).toContain('Overdue by 3 days')\n",
+    new Map(),
+    {},
+    undefined,
+    rendered,
+  )
+  assert.equal(found.length, 1)
 })
