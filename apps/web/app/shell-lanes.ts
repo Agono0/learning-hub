@@ -22,6 +22,7 @@ export const APP_SHELL_LANES = [
   'c1-capture-intake',
   'context-variability-page',
   'failure-what',
+  'foc-room',
   'foc-week',
   'interference-page',
   'l11b-card-reports',
