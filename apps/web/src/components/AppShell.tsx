@@ -61,6 +61,7 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
+import { useSheetClosedOnNavigation } from '@/ui/use-sheet-closed-on-navigation'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -632,17 +633,14 @@ function PhoneChrome({
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
-  const [moreSheet, setMoreSheet] = useState<{ open: boolean; at: string | null }>({
-    open: false,
-    at: pathname
-  })
-  // A navigation closes the sheet (back button included). The render that first sees the new route
-  // already knows the sheet belonged to the old one, so it closes there instead of in an effect that
-  // watches `pathname`: an effect would leave the old route's sheet on screen for a frame, and
-  // `pathname` is a change signal here, not a value the close reads.
-  if (moreSheet.open && moreSheet.at !== pathname) setMoreSheet({ open: false, at: pathname })
+  // A navigation closes the sheet (back button included), in the render that first sees the new
+  // route. `useSheetClosedOnNavigation` carries that rule and its reason, and lives in its own module
+  // so the behaviour has a render test: the shell is not mountable without the router, the query
+  // client and the sync hooks, and a test that mocks all of those proves less than one that mounts
+  // the hook.
+  const moreSheet = useSheetClosedOnNavigation(pathname)
   const moreOpen = moreSheet.open
-  const setMoreOpen = (open: boolean) => setMoreSheet({ open, at: pathname })
+  const setMoreOpen = moreSheet.setOpen
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()
