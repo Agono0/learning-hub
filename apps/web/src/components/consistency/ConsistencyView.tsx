@@ -235,7 +235,7 @@ export function ConsistencyView({
   report: ConsistencyReport
   locale?: string
 }) {
-  const { t, dir } = useConsistencyCopy(locale)
+  const { t, dir, locale: activeLocale } = useConsistencyCopy(locale)
 
   // A report the server did not describe is not a report. Every block below reads `combined`,
   // `reconciliation`, `recorded`, `window` and `sources` off it, so an unshaped body shows the same
@@ -262,7 +262,7 @@ export function ConsistencyView({
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
-  const fmt = (n: number) => formatNumber(n, locale ?? 'en', undefined, currentNumerals())
+  const fmt = (n: number) => formatNumber(n, activeLocale, undefined, currentNumerals())
 
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'

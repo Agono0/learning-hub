@@ -182,7 +182,6 @@ const BODY_FALLBACK_BASELINE = [
   'src/components/TermsGlossary.tsx',
   'src/components/VaultAtRestPanel.tsx',
   'src/components/cards/CardBrowser.tsx',
-  'src/components/consistency/ConsistencyView.tsx',
   'src/components/graph/GraphHistory.tsx',
   'src/components/graph/TimeSlider.tsx',
   'src/components/tasks/PlanTomorrow.tsx',
