@@ -110,8 +110,12 @@ export function buildRimMapDataUrl({
         const dd = Math.hypot(px - cx, py - cy)
         if (dd < dc) dc = dd
       }
-      const fall = Math.max(0, Math.min(1, 1 - dc / (r + 60 * dpr)))
-      const perimeterGain = 0.25 + 0.75 * fall * fall
+      // A flat edge does not refract: refraction comes from curvature, and a rounded rectangle has
+      // curvature only at its corners. The bend therefore lives in the corner zones and goes to zero
+      // by the end of them; along a straight edge the rim highlight carries the material instead.
+      const zone = r + 24 * dpr
+      const fall = Math.max(0, Math.min(1, 1 - dc / zone))
+      const perimeterGain = fall * fall
       const s = gainPx * t * t * perimeterGain
       // Pull the backdrop inward, which is what a magnifying rim does.
       const dx = (-nx / len) * s
