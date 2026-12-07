@@ -89,4 +89,10 @@ export const ar: Record<string, string> = {
   'leagues.page.tournaments.winner': 'اسم الفائز المستعار',
   'leagues.page.tournaments.resultRecorded': 'سُجّلت النتيجة في {slug}.',
   'leagues.page.tournaments.pickLeague': 'اختر دوريًا',
+  'leagues.page.error.title': 'حدث خطأ ما',
+  'leagues.page.error.loadLeagues': 'تعذّر تحميل الدوريات',
+  'leagues.page.error.loadLeague': 'تعذّر تحميل الدوري',
+  'leagues.page.error.exportFailed': 'تعذّر التصدير',
+  'leagues.page.error.loadProfile': 'تعذّر تحميل الملف الشخصي',
+  'leagues.page.error.loadDivision': 'تعذّر تحميل القسم',
 }

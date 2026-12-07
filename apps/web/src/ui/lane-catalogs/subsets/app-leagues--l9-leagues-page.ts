@@ -38,6 +38,7 @@ registerLaneCatalogs({
     "leagues.page.duels.yourAnswer": "Your answer",
     "leagues.page.empty.noLeagues": "No leagues yet",
     "leagues.page.empty.noLeaguesBody": "Create a season and invite study partners — everyone starts in bronze.",
+    "leagues.page.error.title": "Something went wrong",
     "leagues.page.headToHead.failed": "Head-to-head failed",
     "leagues.page.headToHead.playerA": "Player A",
     "leagues.page.headToHead.playerB": "Player B",
@@ -90,7 +91,6 @@ registerLaneCatalogs({
     "leagues.page.transfer.import": "Import as new league",
     "leagues.page.transfer.importFile": "Import a transfer file (paste its JSON)",
     "leagues.page.transfer.imported": "League imported as a new league.",
-    "leagues.page.transfer.notJson": "That is not valid JSON — paste the exported transfer file.",
     "leagues.page.transfer.title": "Export / import",
   },
 })

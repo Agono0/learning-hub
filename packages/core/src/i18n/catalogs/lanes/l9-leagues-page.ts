@@ -89,4 +89,10 @@ export const en: Record<string, string> = {
   'leagues.page.tournaments.winner': 'Winner handle',
   'leagues.page.tournaments.resultRecorded': 'Result recorded in {slug}.',
   'leagues.page.tournaments.pickLeague': 'Pick a league',
+  'leagues.page.error.title': 'Something went wrong',
+  'leagues.page.error.loadLeagues': 'failed to load leagues',
+  'leagues.page.error.loadLeague': 'failed to load league',
+  'leagues.page.error.exportFailed': 'export failed',
+  'leagues.page.error.loadProfile': 'failed to load profile',
+  'leagues.page.error.loadDivision': 'failed to load division',
 }

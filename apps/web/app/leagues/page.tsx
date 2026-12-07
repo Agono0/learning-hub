@@ -213,13 +213,29 @@ const TIER_TONE: Record<string, 'neutral' | 'accent' | 'success' | 'warning' | '
 
 // ── Page ────────────────────────────────────────────────────────────────────
 
+/**
+ * A failure the page keeps until the person retries or the next load succeeds.
+ *
+ * It is stored as the catalog key that names it, not as the words. A message resolved inside an
+ * effect keeps whatever language was loaded when the effect ran, so an Arabic reader whose chunk
+ * landed after the first failure saw the English sentence; the banner now resolves the key on every
+ * render. `text` carries the failures that arrive already worded: a server refusal, a write failure.
+ */
+type Failure = { key: string } | { text: string }
+
+const failureKey = (key: string): Failure => ({ key })
+
+function failureText(failure: Failure, t: (key: string) => string): string {
+  return 'key' in failure ? t(failure.key) : failure.text
+}
+
 export default function LeaguesPage() {
   const { t } = useAppTranslator()
   const [tab, setTab] = useState('overview')
   const [leagues, setLeagues] = useState<LeagueRow[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Failure | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const refreshList = useCallback(async () => {
@@ -248,14 +264,14 @@ export default function LeaguesPage() {
           setSelected((cur) => cur ?? rows[0]!.slug)
         }
       })
-      .catch((err) => setError('failed to load leagues'))
+      .catch((err) => setError(failureKey('leagues.page.error.loadLeagues')))
   }, [refreshList])
 
   useEffect(() => {
     // The previous league's table is not shown while the next one loads.
     setDetail(null)
     if (selected) {
-      refreshDetail(selected).catch((err) => setError('failed to load league'))
+      refreshDetail(selected).catch((err) => setError(failureKey('leagues.page.error.loadLeague')))
     }
   }, [selected, refreshDetail])
 
@@ -280,16 +296,16 @@ export default function LeaguesPage() {
       check,
     })
     if (result.refusal !== null) {
-      setError(result.refusal)
+      setError({ text: result.refusal })
       return false
     }
     if (!result.written) {
-      setError(writeFailureText(result.error, 'failure.what.change'))
+      setError({ text: writeFailureText(result.error, 'failure.what.change') })
       return false
     }
     setNotice(okMessage)
     if (result.refreshFailed) {
-      setError(t('leagues.refresh.failed'))
+      setError(failureKey('leagues.refresh.failed'))
     }
     return true
   }
@@ -304,8 +320,8 @@ export default function LeaguesPage() {
         {t('leagues.page.practice.body')}
       </Callout>
       {error && (
-        <Callout tone="danger" title="Something went wrong">
-          <Bidi>{error}</Bidi>
+        <Callout tone="danger" title={t('leagues.page.error.title')}>
+          <Bidi>{failureText(error, t)}</Bidi>
         </Callout>
       )}
       {notice && <Callout tone="success">{notice}</Callout>}
@@ -627,7 +643,7 @@ function TransferPanel({
   const [exportSlug, setExportSlug] = useState('')
   const [exportJson, setExportJson] = useState('')
   const [importText, setImportText] = useState('')
-  const [transferError, setTransferError] = useState<string | null>(null)
+  const [transferError, setTransferError] = useState<Failure | null>(null)
 
   const effectiveSlug = exportSlug || selected || leagues[0]?.slug || ''
 
@@ -640,7 +656,7 @@ function TransferPanel({
       )
       setExportJson(JSON.stringify(res.transfer, null, 2))
     } catch (err) {
-      setTransferError('export failed')
+      setTransferError(failureKey('leagues.page.error.exportFailed'))
     }
   }
 
@@ -652,7 +668,7 @@ function TransferPanel({
       </p>
       {transferError && (
         <Callout tone="danger" title={t('leagues.page.transfer.failed')}>
-          <Bidi>{transferError}</Bidi>
+          <Bidi>{failureText(transferError, t)}</Bidi>
         </Callout>
       )}
       <div className="space-y-3">
@@ -691,7 +707,7 @@ function TransferPanel({
             try {
               parsed = JSON.parse(importText)
             } catch {
-              setTransferError(t('leagues.page.transfer.notJson'))
+              setTransferError(failureKey('leagues.page.transfer.notJson'))
               return
             }
             void act(
@@ -989,7 +1005,7 @@ function PlayerProfilePanel({
   const [achievements, setAchievements] = useState<
     { achievementId: string; title: string; description: string; earnedAt: string }[]
   >([])
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Failure | null>(null)
   const [achievementsError, setAchievementsError] = useState<unknown>(null)
   const [achievementsAttempt, setAchievementsAttempt] = useState(0)
 
@@ -1005,7 +1021,7 @@ function PlayerProfilePanel({
       `/api/leagues?view=player&slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(handle)}`,
     )
       .then((res) => setProfile(res.profile))
-      .catch((err) => setError('failed to load profile'))
+      .catch((err) => setError(failureKey('leagues.page.error.loadProfile')))
     apiGet<{
       ok: boolean
       achievements: {
@@ -1024,7 +1040,7 @@ function PlayerProfilePanel({
   if (error) {
     return (
       <Callout tone="danger" title={t('leagues.page.standings.profileFailed')}>
-        <Bidi>{error}</Bidi>
+        <Bidi>{failureText(error, t)}</Bidi>
       </Callout>
     )
   }
@@ -1163,7 +1179,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
   const { t } = useAppTranslator()
   const practice = mode === 'practice'
   const [division, setDivision] = useState<DivisionDetail | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<Failure | null>(null)
 
   useEffect(() => {
     setDivision(null)
@@ -1172,13 +1188,13 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
       `/api/leagues?view=division&slug=${encodeURIComponent(slug)}&tier=${encodeURIComponent(tier)}`,
     )
       .then((res) => setDivision(res.division))
-      .catch((err) => setError('failed to load division'))
+      .catch((err) => setError(failureKey('leagues.page.error.loadDivision')))
   }, [slug, tier])
 
   if (error) {
     return (
       <Callout tone="danger" title={t('leagues.page.standings.divisionFailed')}>
-        <Bidi>{error}</Bidi>
+        <Bidi>{failureText(error, t)}</Bidi>
       </Callout>
     )
   }

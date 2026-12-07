@@ -10,8 +10,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l9_leagues_actions } from '@learning-hub/core/i18n/catalogs/lanes/l9-leagues-actions'
+import { en as en_l9_leagues_page } from '@learning-hub/core/i18n/catalogs/lanes/l9-leagues-page'
 
 registerLaneCatalogs({
   'failure-what': en_failure_what,
   'l9-leagues-actions': en_l9_leagues_actions,
+  'l9-leagues-page': en_l9_leagues_page,
 })
