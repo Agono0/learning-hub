@@ -74,3 +74,46 @@ test('IconButton is credited for its own coarse sizing only when the call site l
     ['lg.tsx', 'pinned.tsx'],
   )
 })
+
+test('the gate measures inputs, selects and textareas, and skips the boxless input types (#3931)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-tags-'))
+  // Three tags the gate never looked at before #3931: "0 small controls" used to mean only that no
+  // button, link, summary or IconButton had a small fixed box.
+  writeFileSync(join(dir, 'input.tsx'), 'export const A = () => <input className="h-4 w-4" />\n')
+  writeFileSync(join(dir, 'select.tsx'), 'export const B = () => <select className="h-8 w-8" />\n')
+  writeFileSync(join(dir, 'textarea.tsx'), 'export const C = () => <textarea className="h-6 w-6" />\n')
+  // The browser draws these hit areas, not the class: a hidden input has no box at all, and a
+  // range or colour input's thumb is the browser's own widget.
+  writeFileSync(join(dir, 'hidden.tsx'), 'export const D = () => <input type="hidden" className="h-4 w-4" />\n')
+  writeFileSync(join(dir, 'range.tsx'), 'export const E = () => <input type="range" className="h-1 w-4" />\n')
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found)
+      .map((path) => path.split('/').pop())
+      .sort(),
+    ['input.tsx', 'select.tsx', 'textarea.tsx'],
+  )
+})
+
+test('a plain element with a control role is measured, and one with a presentational role is not (#3931)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-roles-'))
+  writeFileSync(
+    join(dir, 'button.tsx'),
+    'export const A = () => <div role="button" className="h-6 w-6">x</div>\n',
+  )
+  writeFileSync(
+    join(dir, 'checkbox.tsx'),
+    'export const B = () => <span role="checkbox" className="h-5 w-5" />\n',
+  )
+  writeFileSync(
+    join(dir, 'presentation.tsx'),
+    'export const C = () => <div role="presentation" className="h-6 w-6">x</div>\n',
+  )
+  const found = scan(dir)
+  assert.deepEqual(
+    Object.keys(found)
+      .map((path) => path.split('/').pop())
+      .sort(),
+    ['button.tsx', 'checkbox.tsx'],
+  )
+})
