@@ -771,7 +771,6 @@
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.titleLabel|packages/core/tests/reading-book-structure.test.ts": "vault.canvas.titleLabel",
   "packages/core/src/i18n/catalogs/legacy-en.ts:notes.tags.notes|packages/core/tests/reading-book-structure.test.ts": "notes.tags.notes",
   "packages/core/src/i18n/catalogs/lanes/l4c-search-export.ts:collab.search.export.no-filters|packages/core/tests/search-export.test.ts": "collab.search.export.no-filters",
-  "packages/core/src/i18n/catalogs/lanes/l4c-collab.ts:collab.search.source.library|packages/core/tests/search-snippet.test.ts": "collab.search.source.library",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:permission.platform.desktop|packages/core/tests/shells-unavailable.test.ts": "permission.platform.desktop",
   "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ts:l7.noscript.site.search.scope|packages/core/tests/sites-no-script.test.ts": "l7.noscript.site.search.scope",
   "packages/core/src/i18n/catalogs/lanes/l7-forms-export.ts:l7.noscript.site.search.results|packages/core/tests/sites-no-script.test.ts": "l7.noscript.site.search.results",
