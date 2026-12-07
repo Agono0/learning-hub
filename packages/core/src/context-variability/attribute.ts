@@ -1,5 +1,6 @@
 /** Attach a context (place, noise, time of day) to every review. */
 import {
+import { isCorrectGrade } from '../../grades'
   CTX_DEFAULTS,
   UNLOGGED,
   bucketOfHour,
@@ -54,7 +55,7 @@ export function attributeReviews(
     const day = localWeekday(r.reviewedAt, tz)
     out.push({
       cardId: r.cardId,
-      success: r.rating >= 3,
+      success: isCorrectGrade(r.rating),
       at: r.reviewedAt,
       place: hit ? hit.s.place : UNLOGGED,
       noise: hit ? hit.s.noise : null,
