@@ -7,7 +7,9 @@
  *   - a row that was anonymised is not, because anonymising is one way: the row that survived no
  *     longer holds the person's data, and re-attaching it would write a different record rather
  *     than restore the old one;
- *   - only the workspace owner may ask.
+ *   - only the workspace owner may ask, and only for pages they wrote themselves: the store hands
+ *     this module the requester's own rows, and a request for anyone else's row is refused by name
+ *     rather than silently dropped.
  *
  * Two facts about this tree shape what the module can promise. `workspace_pages` records
  * `deleted_at`, so a page's deletion has a date to measure against the window. Decks, cards and
@@ -24,6 +26,13 @@ export const CONTENT_RESTORE_WINDOW_DAYS = 30
 export type RestoreSkipReason =
   | 'older-than-window'
   | 'not-found'
+  /**
+   * The id names a page in this workspace's trash that the requester did not write. It is not theirs
+   * to bring back, and the refusal says that rather than folding it into `not-found`: an owner who
+   * is told "not found" about a page that is plainly in the workspace's trash learns the wrong thing.
+   * The title is left empty, because it is not the requester's page to read.
+   */
+  | 'not-yours'
   | 'anonymised'
   /** The row was eligible and the restore itself refused: named rather than counted. */
   | 'restore-failed'
@@ -62,15 +71,23 @@ export function isAnonymisedRef(ref: string | null): boolean {
  * rows it is given, so the same decision runs in a test and in the route.
  */
 export function planContentRestore(input: {
+  /** The requester's own deleted rows, and nobody else's. */
   readonly rows: readonly DeletedContentRow[]
-  /** The rows asked for; omit to consider every deleted row in the workspace. */
+  /** The rows asked for; omit to consider every deleted row the requester owns. */
   readonly requestedIds?: readonly string[]
+  /**
+   * Deleted rows in the same workspace that belong to someone else, by id and owner ref only. They
+   * are never candidates: an id that names one is refused by name, and the ref is what tells an
+   * anonymised row from another person's row.
+   */
+  readonly others?: readonly { readonly id: string; readonly ownerRef: string | null }[]
   readonly now: number
   readonly windowDays?: number
 }): ContentRestorePlan {
   const windowDays = input.windowDays ?? CONTENT_RESTORE_WINDOW_DAYS
   const cutoff = input.now - windowDays * 24 * 60 * 60 * 1000
   const byId = new Map(input.rows.map((row) => [row.id, row]))
+  const othersById = new Map((input.others ?? []).map((row) => [row.id, row]))
   const wanted = input.requestedIds ?? input.rows.map((row) => row.id)
   const restore: DeletedContentRow[] = []
   const notRestored: NotRestored[] = []
@@ -80,7 +97,15 @@ export function planContentRestore(input: {
     seen.add(id)
     const row = byId.get(id)
     if (!row) {
-      notRestored.push({ id, title: '', reason: 'not-found' })
+      // Not the requester's row. An anonymised row is named as anonymised even here: the policy says
+      // such a row stays gone, and "someone else's" would be the weaker true answer.
+      const other = othersById.get(id)
+      const reason: RestoreSkipReason = !other
+        ? 'not-found'
+        : isAnonymisedRef(other.ownerRef)
+          ? 'anonymised'
+          : 'not-yours'
+      notRestored.push({ id, title: '', reason })
       continue
     }
     if (isAnonymisedRef(row.ownerRef)) {

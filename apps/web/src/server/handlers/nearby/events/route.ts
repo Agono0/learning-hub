@@ -17,7 +17,6 @@ import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requireOwnerPrincipal } from '../access'
-import { ApiError } from '@/lib/api'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requireOwnerPrincipal(req, { capability: 'content.read' })

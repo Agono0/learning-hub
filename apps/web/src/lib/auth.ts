@@ -24,7 +24,8 @@ import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import { actorAddresses, memberActorId } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
-import { rememberPrincipal } from './request-principal'
+import { markCapabilityChecked } from './key-scope-mark'
+import { principalOf, rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -130,6 +131,10 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
     csrf: { status: 403, code: 'cross_site_write', text: 'Cross-site request refused' },
   }
 
+// A capability refusal carries its own code and reuses the sentence the owner refusal already
+// answers with: the code is what a caller acts on, and this body is developer-facing.
+const DENIED_TEXT = STATUS.actor_not_owner.text
+
 /**
  * The one call a protected route makes. Throws a tagged 401/403 `withRoute` turns into JSON.
  * Pass `capability` to also require a named capability (owner sessions hold `*`, keys only what
@@ -144,22 +149,27 @@ export function requirePrincipal(
     const s = STATUS[r.refusal]
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  const p = r.principal
+  // One principal object per request: helpers resolve again from inside themselves
+  // (`pageScope`, `requirePageAccess`, `requireKeyHolds`), and a mark one of them puts on the
+  // principal has to be visible to the request's end. Resolution is the same evidence either way.
+  const first = principalOf(req)
+  const p =
+    first !== null && first.actorId === r.principal.actorId && first.via === r.principal.via
+      ? first
+      : r.principal
   // A member session may use a route that checks a seat for itself. API keys are never the owner,
-  // but reach a route only through their named capability, so identity alone does not admit them.
+  // so a key that names no capability is refused when the request ends (`withRoute`), not here: at
+  // this point no route has had the chance to say what it needs (#5718).
   if (p.via === 'session' && !p.isOwner && opts.allowMember !== true) {
     const s = STATUS.actor_not_owner
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
-  // A key must name a capability to reach a route at all. Its scopes are its authority, while
-  // `isOwner` is reserved for the verified owner session (and the trusted in-process caller).
-  // Otherwise an owner-issued key would inherit the install owner's identity and every scope
-  // would be decorative on routes that only test `isOwner` or omit a capability.
-  if (p.via === 'api_key' && !opts.capability) {
-    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
-  }
-  if (opts.capability && !hasCapability(p, opts.capability)) {
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  if (opts.capability) {
+    if (!hasCapability(p, opts.capability)) {
+      throw new ApiError(403, DENIED_TEXT, undefined, 'capability_missing')
+    }
+    // A key that named a capability is bounded by its scopes, whatever the route does next.
+    markCapabilityChecked(p)
   }
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
@@ -183,6 +193,9 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
   if (principal.via !== 'api_key') return
   if (!hasCapability(principal, capability))
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  // This route reads the key's authority for itself, so the key is bounded here and not by the
+  // end-of-request refusal in `withRoute`.
+  markCapabilityChecked(principal)
 }
 
 /**

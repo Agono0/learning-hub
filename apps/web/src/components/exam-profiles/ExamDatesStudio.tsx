@@ -428,10 +428,20 @@ export function ExamDatesStudio() {
     },
   })
 
+/** The values a sentence names, narrowed to the ones a translator can fill. */
+const fillable = (details?: Record<string, unknown>) => {
+  if (!details) return undefined
+  const out: Record<string, string | number> = {}
+  for (const [name, value] of Object.entries(details)) {
+    if (typeof value === 'string' || typeof value === 'number') out[name] = value
+  }
+  return Object.keys(out).length > 0 ? out : undefined
+}
+
   const dateViolations = editingDate ? validateExamDate(editingDate.draft) : []
   const calendarViolations = editingCalendar ? validateAcademicCalendar(editingCalendar.draft) : []
   const violationText = (violations: ExamDateViolation[]) => [
-    ...new Set(violations.map((v) => t(`exam.error.${v.code}`))),
+    ...new Set(violations.map((v) => t(`exam.error.${v.code}`, fillable(v.details)))),
   ]
 
   const profileName = (id: number | null) => {

@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 let rowOneResponsePer: string | null = 'account'
 /** The stale setting the panel used to read; it must not decide what the select shows. */
-let staleSetting: string | undefined = undefined
+let staleSetting: string | undefined
 
 vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()

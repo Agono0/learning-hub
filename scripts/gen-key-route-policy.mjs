@@ -400,7 +400,12 @@ function importedModule(where, name) {
   const re = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g
   let m
   while ((m = re.exec(readFileSync(where.from, 'utf8')))) {
-    const names = m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())
+    const names = m[1].split(',').map((n) =>
+      n
+        .trim()
+        .split(/\s+as\s+/)
+        .pop(),
+    )
     if (!names.includes(name)) continue
     return moduleFileFor(where.root, where.from, m[2])
   }
@@ -431,7 +436,9 @@ function constantCapability(where, expression, depth = 0) {
     ).exec(readFileSync(where.from, 'utf8'))
     if (declared) return constantCapability(where, declared[1], depth + 1)
     const module = importedModule(where, plain[1])
-    return module ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1) : null
+    return module
+      ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1)
+      : null
   }
   const member = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/.exec(text)
   if (!member) return null
@@ -450,7 +457,8 @@ function constantCapability(where, expression, depth = 0) {
  */
 function checkVerdict(check, args, where = {}) {
   if (check.kind) return { kind: check.kind, reason: check.name }
-  if (typeof check.capability !== 'number') return { kind: 'capability', capability: check.capability }
+  if (typeof check.capability !== 'number')
+    return { kind: 'capability', capability: check.capability }
   const argument = args[check.capability]
   const named = quotedCapability(argument) ?? constantCapability(where, argument)
   if (named) return { kind: 'capability', capability: named }
@@ -500,7 +508,14 @@ function keyBoundReason(body, where = {}) {
       if (callsHelper(body, check.name)) return { kind, reason: check.name }
     }
   }
-  if (body.includes("via === 'api_key'")) return { kind: 'seat', reason: 'key-pin-check' }
+  if (body.includes("via === 'api_key'")) {
+    // `withRoute`'s end-of-request backstop is not this route's bound. A key that reaches the end of
+    // a route with nothing reading its scopes is refused there, so the wrapper reads as a refusal
+    // and the route is still classified by what its own body does (the share routes that resolve an
+    // identity only to answer a token are `public` by design, not seat-only).
+    if (body.includes('key_route_ungated')) return null
+    return { kind: 'seat', reason: 'key-pin-check' }
+  }
   return null
 }
 
@@ -590,7 +605,10 @@ function helperBounds(root, handlerFile, body) {
     // Only a helper whose OWN body bounds the key counts. A module that merely contains a bound
     // somewhere (lib/api.ts holds `ApiError` next to other helpers) is not a bound on this call.
     if (!helperBody) continue
-    best = preferBound(best, boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }))
+    best = preferBound(
+      best,
+      boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }),
+    )
   }
   return best
 }
@@ -760,7 +778,9 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     const path = key.slice(space + 1)
     const read = routes[path]?.[method]
     if (read !== 'public') {
-      staleSeeds.push(`${key} is seeded public (${why}), but the table reads ${read ?? 'no such route'}`)
+      staleSeeds.push(
+        `${key} is seeded public (${why}), but the table reads ${read ?? 'no such route'}`,
+      )
     }
     if (declaredPublic && !declaredPublic.has(path.replace(/^\//, ''))) {
       staleSeeds.push(

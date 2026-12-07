@@ -51,7 +51,7 @@ import {
  * so instead of pretending, and retrying does not loop. Actions that write rows, pages or
  * cards need the owner's permission context and are added with their services.
  */
-export const serverExecutor: ActionExecutor = createStoredExecutor()
+const serverExecutor: ActionExecutor = createStoredExecutor()
 
 export interface AutomationRuntime {
   subscribed: number

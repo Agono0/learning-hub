@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l2-pages-graph": {
+    "comments.body.empty": "This comment is empty.",
+    "comments.mentions.limit": "A comment mentions at most {limit} people.",
+    "comments.mentions.no-access": "Some people you mentioned cannot see this page.",
+    "comments.reply.missing": "The comment you are replying to is gone.",
     "copy.action.link": "Copy link",
     "copy.action.markdown": "Copy as Markdown",
     "copy.action.page-link": "Copy page link",
@@ -101,6 +105,12 @@ registerLaneCatalogs({
     "related.pin.remove": "Unpin",
     "related.pin.self": "A page cannot be related to itself.",
     "related.pin.title": "Add a related page",
+    "related.reason.linked-from-this": "Linked from this page",
+    "related.reason.links-to-this": "Links to this page",
+    "related.reason.no-access": "You cannot open this page",
+    "related.reason.same-parent": "In the same parent page",
+    "related.reason.tags": "Shares {tags}",
+    "related.reason.tags-more": "Shares {tags} and {count} more",
     "related.retry": "Try again",
     "related.section.linked-from": "Linked from",
     "related.section.links-to": "Links to",
@@ -111,6 +121,9 @@ registerLaneCatalogs({
     "related.show-fewer": "Show fewer",
     "related.title": "Related pages",
     "workflow.cancel": "Cancel",
+    "workflow.error.closed": "This review is already closed.",
+    "workflow.error.invalid-body": "The request was not in a shape this page understands. Reload the page and try again.",
+    "workflow.error.invalid-json": "The request could not be read. Reload the page and try again.",
     "workflow.error.load": "The page workflow could not load.",
     "workflow.freshness.days": "{count, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}",
     "workflow.freshness.interval": "Review every",

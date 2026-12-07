@@ -1086,6 +1086,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 habitId={habitId}
                 locale={locale}
                 legacyRunning={running}
+                onTask={setTask}
                 onRequestLegacyStart={(draft) =>
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
@@ -1111,6 +1112,104 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 lockStrict={isMaxFocusActive}
                 onLeaveRoom={() => writeRoom(leaveRoom())}
               />
+
+              {!running && lifecyclePhase === 'draft' && (
+                // On a phone the summary's Start is the one control that starts a session, and the
+                // task it starts on is the field in this panel: at phone width the panel comes first
+                // (#2256). `order-first` only applies under `max-sm`, so the desktop column keeps the
+                // summary above the draft exactly as it reads.
+                <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
+                  <div className="panel space-y-4">
+                    {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
+                    starts from one instead of from a blank task. Hidden on a shared screen, which
+                    is what the shared-space setting promises about the plan. */}
+                    {!sharedOn && (
+                      <>
+                        <FocusPlanStrip
+                          plan={plan}
+                          t={tShared}
+                          locale={locale ?? 'en'}
+                          numerals={numeralsPref}
+                          planChanged={planChanged}
+                          onStart={(view) => {
+                            const start = startFromBlock(view)
+                            setMinutes(start.plannedMinutes)
+                            setTask(start.taskLabel)
+                            setPlanNote(planFloorNote(start.notes, tShared))
+                          }}
+                        />
+                        {/* F18: one line when the day has no block, from the person's own history. */}
+                        <FocusPlanSuggestion
+                          t={tShared}
+                          userScope="me"
+                          dayHasAnyBlock={planRows.rows.length > 0}
+                          onAccept={(fill) => {
+                            setMinutes(fill.minutes)
+                            setTask(fill.task)
+                          }}
+                        />
+                      </>
+                    )}
+                    {subject !== null && (
+                      <p className="text-xs text-tertiary" data-testid="focus-subject">
+                        {tShared('focBlockStart.subject', { label: subject.label })}
+                      </p>
+                    )}
+                    {blockQuery.isError && (
+                      <p
+                        role="status"
+                        className="text-xs text-tertiary"
+                        data-testid="focus-block-failed"
+                      >
+                        {tShared('focBlockStart.loadFailed')}
+                      </p>
+                    )}
+                    {planNote !== null && (
+                      <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+                        {planNote}
+                      </p>
+                    )}
+                    {/* S3-32: focus strategies over the standard timer — the
+                    picker applies the strategy's focus length; countdown
+                    defaults to the bound task's remaining estimate (S3-80,
+                    S3-34 binding via the task input below). */}
+                    <FocusModePicker
+                      today={readerTodayKey()}
+                      boundTask={
+                        task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
+                      }
+                      onApplyMinutes={setMinutes}
+                    />
+
+                    <div className="flex items-center justify-between">
+                      {/* ETA is quiet info, not a second control. The summary's Start is the one
+                      control that starts a session (AMB-2700 rule 5, F1); the length above is
+                      a readout of the preset that pre-filled it, and the summary owns the edit. */}
+                      <p className="text-sm text-secondary" aria-live="polite">
+                        {finishLine}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
+                      <p className="label mb-2 flex items-center gap-2">
+                        <Phone className="h-3.5 w-3.5" /> {tShared('focPhone.protocol.title')}
+                      </p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {phoneProtocolChecklist.map((item) => (
+                          <Toggle
+                            key={item.id}
+                            label={tShared(`focPhone.protocol.${item.id}`)}
+                            checked={protocol[item.id] === true}
+                            onChange={(checked) =>
+                              setProtocol((p) => ({ ...p, [item.id]: checked }))
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </MotionSurface>
+              )}
 
               {quick.active && (
                 <FocusTrap

@@ -215,7 +215,7 @@ describe('approval and leaving', () => {
       error: { code: 'sole_leader', mustNameSuccessor: true },
     })
     expect(leaveGuildChecked('boss', 'ghost', db).ok).toBe(false)
-    expect(leaveGuildChecked('boss', 'heir', db)).toEqual({ ok: true })
+    expect(leaveGuildChecked('boss', 'heir', db)).toEqual({ ok: true, liveGroupShares: [] })
     expect(db.select().from(guildMembers).where(eq(guildMembers.alias, 'heir')).get()?.role).toBe(
       'leader',
     )

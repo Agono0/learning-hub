@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { PlaneTakeoff, PlaneLanding } from 'lucide-react'
 import { Button, Callout } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -33,6 +34,9 @@ export function VacationSwitch(): React.ReactElement | null {
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
   const [state, setState] = useState<VacationState | null>(null)
+  // Kept apart from `state`: a null state used to mean both "not answered yet" and "the read
+  // failed", and the panel simply disappeared in the second case (#5662 census).
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [date, setDate] = useState('')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
@@ -41,9 +45,12 @@ export function VacationSwitch(): React.ReactElement | null {
 
   const load = useCallback(async () => {
     try {
-      setState(await apiGet<VacationState>('/api/vacation', { today: today() }))
-    } catch {
+      const next = await apiGet<VacationState>('/api/vacation', { today: today() })
+      setState(next)
+      setLoadError(null)
+    } catch (err) {
       setState(null)
+      setLoadError(err)
     }
   }, [])
 
@@ -83,7 +90,19 @@ export function VacationSwitch(): React.ReactElement | null {
   }
 
   // Nothing to say until the state is known, and nothing at all when there are no decks to pause.
-  if (!state) return null
+  // A read that failed is neither of those: the switch is not missing, it could not be read.
+  if (!state) {
+    if (loadError === null) return null
+    return (
+      <section id="vacation-mode" className="panel space-y-3">
+        <LocalizedLoadFailure
+          error={loadError}
+          what={t.t('l11b.vacation.state')}
+          onRetry={() => void load()}
+        />
+      </section>
+    )
+  }
   const running = state.vacation
 
   return (

@@ -65,7 +65,7 @@ describe('waiting to sync', () => {
   })
 
   it('says the name was not recorded when the caller never gave one', () => {
-    let q = enqueue(emptyQueue, 'page-7', 'x', { kind: 'edit', queuedAt: NOW })
+    const q = enqueue(emptyQueue, 'page-7', 'x', { kind: 'edit', queuedAt: NOW })
     const html = render(buildQueueView(q, { now: NOW }))
     expect(html).toContain(en['syncQueue.nameUnknown'])
     // A row that never carried a name must not claim the learner lost access to the object.

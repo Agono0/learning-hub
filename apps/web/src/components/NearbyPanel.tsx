@@ -3,17 +3,14 @@
 /**
  * Nearby devices (spec 26-local-sync DISC-031..035): pairing and the trusted device list.
  *
- * Pairing is a two-minute, single-use code. This sheet can show a code for the other device to
- * enter, or take the code the other device shows. The server owns the expiry, the attempt
- * count and the lockout, so the countdown and the remaining-tries text here are display only.
+ * Pairing is a two-minute, single-use code this device shows for another device to enter. The
+ * server owns the expiry, so the countdown here is display only.
  *
  * The device list carries each pair's local label, its last sync, and revocation. Revoking
  * stops sync and says plainly that already-synced content stays on both devices.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  FailureStreak,
-  PAIRING_FAILURE_CODES,
   guidanceFor,
   type PairingFailureCode,
 } from '@learning-hub/core/local-sync/pairing-failures'
@@ -165,15 +162,6 @@ function failureStage(code: string): SessionFailureStage {
 
 function formatCountdown(msLeft: number): number {
   return Math.max(0, Math.ceil(msLeft / 1000))
-}
-
-/** Groups a typed code as XXXX-XXXX while the user types; the server normalizes anyway. */
-function formatCodeInput(raw: string): string {
-  const cleaned = raw
-    .toUpperCase()
-    .replace(/[^0-9A-Z]/g, '')
-    .slice(0, 8)
-  return cleaned.length > 4 ? `${cleaned.slice(0, 4)}-${cleaned.slice(4)}` : cleaned
 }
 
 /**
@@ -1051,28 +1039,10 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   const [peers, setPeers] = useState<PeerRow[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [sheet, setSheet] = useState<'closed' | 'choose' | 'show' | 'enter'>('closed')
+  const [sheet, setSheet] = useState<'closed' | 'choose' | 'show'>('closed')
   const [session, setSession] = useState<PairingSnapshot | null>(null)
   const [pairError, setPairError] = useState<string | null>(null)
-  const [pairFailure, setPairFailure] = useState<{
-    reason: PairingFailureCode
-    attemptsRemaining: number
-    showHelp: boolean
-  } | null>(null)
-  /** Consecutive pairing failures, so the third one offers help instead of another retry. */
-  const failureStreak = useRef(new FailureStreak())
-  // The failure card and the streak behind it belong to the attempt that made them, so every way
-  // out of an attempt drops both: a cancel that left them behind made the next attempt open on a
-  // verdict it never earned.
-  const clearPairFailure = useCallback(() => {
-    failureStreak.current.reset()
-    setPairFailure(null)
-  }, [])
-  const [pairNotice, setPairNotice] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
-  const [code, setCode] = useState('')
-  const [peerName, setPeerName] = useState('')
-  const [peerDeviceId, setPeerDeviceId] = useState('')
   const [busy, setBusy] = useState(false)
   const [revoking, setRevoking] = useState<PeerRow | null>(null)
   const [activeSessions, setActiveSessions] = useState<SessionView[]>([])
@@ -1438,10 +1408,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   const cancelSession = useCallback(async () => {
     // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
     // be drawn as done: the session stays on screen, the failure is reported, and they can try
-    // again. `confirmCode` below handles the same endpoint the same way.
+    // again.
     if (!session) {
       setPairError(null)
-      clearPairFailure()
       setSheet('closed')
       return
     }
@@ -1462,54 +1431,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     }
     setSession(null)
     setPairError(null)
-    clearPairFailure()
     setSheet('closed')
-  }, [session, t, clearPairFailure])
-
-  const confirmCode = useCallback(async () => {
-    if (!session) return
-    setBusy(true)
-    setPairError(null)
-    try {
-      await apiSend('/api/nearby/pairing', 'POST', {
-        action: 'confirm',
-        sessionId: session.sessionId,
-        code,
-        peerDeviceId,
-        peerName,
-      })
-      failureStreak.current.reset()
-      setPairFailure(null)
-      setPairNotice(t('nearby.pair.confirmed', { name: peerName }))
-      setSession(null)
-      setCode('')
-      setPeerName('')
-      setPeerDeviceId('')
-      setSheet('closed')
-      loadPeers()
-    } catch (err) {
-      const detail =
-        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
-          ? (err.detail as { reason?: string; session?: PairingSnapshot })
-          : null
-      if (detail?.session) setSession(detail.session)
-      const reason = detail?.reason
-      if (reason && (PAIRING_FAILURE_CODES as readonly string[]).includes(reason)) {
-        const streak = failureStreak.current.record()
-        setPairFailure({
-          reason: reason as PairingFailureCode,
-          attemptsRemaining: detail?.session?.attemptsRemaining ?? 0,
-          showHelp: streak.showHelp,
-        })
-        setPairError(null)
-      } else {
-        setPairFailure(null)
-        setPairError(t('nearby.pair.error'))
-      }
-    } finally {
-      setBusy(false)
-    }
-  }, [session, code, peerDeviceId, peerName, t, loadPeers])
+  }, [session, t])
 
   const setSyncMode = useCallback(
     async (peer: PeerRow, mode: NonNullable<PeerRow['syncMode']>) => {
@@ -1575,7 +1498,6 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         }
       />
 
-      {pairNotice ? <Callout tone="success">{pairNotice}</Callout> : null}
       {sessionNotice ? <Callout tone={sessionNotice.tone}>{sessionNotice.text}</Callout> : null}
       {heldStream ? (
         <section className="flex flex-col gap-2" aria-label={t('nearby.held.title')}>
@@ -1678,10 +1600,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         open={sheet !== 'closed'}
         onClose={() => {
           if (sheet === 'show') void cancelSession()
-          else {
-            clearPairFailure()
-            setSheet('closed')
-          }
+          else setSheet('closed')
         }}
         title={t('nearby.pair.title')}
         closeLabel={t('nearby.pair.cancel')}
@@ -1712,79 +1631,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 : t('nearby.pair.expiresIn', { seconds: secondsLeft })}
             </p>
             <p className="text-xs text-tertiary">{t('nearby.pair.show.hint')}</p>
-            {/* The confirm step lives here, behind a code this device is already hosting, so the
-                sheet it opens always has a session to confirm against. Entering a peer's code to
-                join their session is a different feature and has no route yet. */}
-            <Button
-              onClick={() => {
-                setPairError(null)
-                setSheet('enter')
-              }}
-              disabled={busy}
-            >
-              {t('nearby.pair.enter')}
-            </Button>
             <Button variant="ghost" onClick={() => void cancelSession()}>
               {t('nearby.pair.cancel')}
             </Button>
-          </div>
-        ) : null}
-
-        {sheet === 'enter' ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-secondary">{t('nearby.pair.enter.title')}</p>
-            <TextField
-              label={t('nearby.pair.enter.code')}
-              value={code}
-              inputMode="text"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="XXXX-XXXX"
-              onChange={(event) => setCode(formatCodeInput(event.target.value))}
-            />
-            <TextField
-              label={t('nearby.pair.enter.name')}
-              hint={t('nearby.pair.enter.nameHint')}
-              value={peerName}
-              maxLength={80}
-              onChange={(event) => setPeerName(event.target.value)}
-            />
-            <TextField
-              label={t('nearby.pair.enter.deviceId')}
-              hint={t('nearby.pair.enter.deviceIdHint')}
-              value={peerDeviceId}
-              maxLength={128}
-              onChange={(event) => setPeerDeviceId(event.target.value)}
-            />
-            {pairFailure ? (
-              <PairingFailureNotice
-                failure={pairFailure.reason}
-                attemptsRemaining={pairFailure.attemptsRemaining}
-                showHelp={pairFailure.showHelp}
-                t={t}
-              />
-            ) : null}
-            {pairError ? <Callout tone="danger">{pairError}</Callout> : null}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                onClick={() => void confirmCode()}
-                disabled={
-                  busy || code.length < 8 || peerName.trim() === '' || peerDeviceId.trim() === ''
-                }
-              >
-                {t('nearby.pair.enter.action')}
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setPairError(null)
-                  clearPairFailure()
-                  setSheet('choose')
-                }}
-              >
-                {t('nearby.pair.cancel')}
-              </Button>
-            </div>
           </div>
         ) : null}
 

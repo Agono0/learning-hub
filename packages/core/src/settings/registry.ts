@@ -105,6 +105,14 @@ export interface SettingDef {
   min?: number
   max?: number
   /**
+   * Clamps what a number field accepts, without deciding whether a value is valid. `min`/`max` are
+   * validity: a stored value outside them falls back to the default. This narrows only what the
+   * field writes, for a row whose range belongs to the surface that reads it - the vault history
+   * count is the case, where the panel clamps and explains, so a device carrying an older, wider
+   * number must still read it back and be told the range rather than have it silently replaced.
+   */
+  inputRange?: { min: number; max: number }
+  /**
    * The value lives in a server column and its control is written by hand on the
    * page, not generated from this entry. Declared so the settings search can
    * find the row; the wiring ratchet skips it, because there is no registry
@@ -365,6 +373,10 @@ export const SETTINGS_REGISTRY = defineRegistry(
       descriptionParams: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
       type: 'number',
       default: MAX_VERSIONS_PER_ITEM,
+      // The field accepts the range the rules allow; the panel owns explaining a number that is
+      // already stored outside it. Declaring min/max instead would reject that stored number and
+      // hand back the default, and the person would never be told what happened.
+      inputRange: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
       scope: 'device',
       apply: 'live',
     },

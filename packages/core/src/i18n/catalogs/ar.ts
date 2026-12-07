@@ -438,8 +438,8 @@ export const ar: Record<string, string> = {
   'database.grid.handleHelp':
     'اسحب أو اضغط مفتاح سهم لنسخ هذه القيمة إلى الخلايا التالية. اضغط Alt لعدّ الأرقام تصاعديًا.',
   'database.grid.nothing': 'لم يُكتب شيء. تعذّرت قراءة أي خلية ملصوقة.',
-  'database.grid.pasted': 'تم لصق {cells} خلية.',
-  'database.grid.filled': 'تمت تعبئة {cells} خلية.',
+  'database.grid.pasted': 'تم لصق {cells, plural, zero {صفر خلية} one {خلية واحدة} two {خليتين} few {# خلايا} many {# خلية} other {# خلية}}.',
+  'database.grid.filled': 'تمت تعبئة {cells, plural, zero {صفر خلية} one {خلية واحدة} two {خليتين} few {# خلايا} many {# خلية} other {# خلية}}.',
   'database.grid.rowsAdded':
     '{count, plural, zero {لم تُضف أي صفوف.} one {أُضيف صف واحد.} two {أُضيف صفان.} few {أُضيفت # صفوف.} many {أُضيف # صفًا.} other {أُضيف # صف.}}',
   'database.grid.issues':
@@ -447,8 +447,8 @@ export const ar: Record<string, string> = {
   'database.grid.undo': 'تراجع',
   'database.grid.undone': 'تم التراجع.',
   'database.grid.report': 'تنزيل الخلايا التي لم تُقرأ',
-  'database.grid.confirmTitle': 'كتابة {cells} خلية؟',
-  'database.grid.confirmBody': 'سيغيّر هذا {cells} خلية في خطوة واحدة. يمكنك التراجع مباشرة بعدها.',
+  'database.grid.confirmTitle': 'كتابة {cells, plural, zero {صفر خلية} one {خلية واحدة} two {خليتين} few {# خلايا} many {# خلية} other {# خلية}}؟',
+  'database.grid.confirmBody': 'سيغيّر هذا {cells, plural, zero {صفر خلية} one {خلية واحدة} two {خليتين} few {# خلايا} many {# خلية} other {# خلية}} في خطوة واحدة. يمكنك التراجع مباشرة بعدها.',
   'database.grid.confirmGo': 'كتابة الخلايا',
   'database.grid.cancel': 'إلغاء',
   'database.xlsx.file': 'ملف Excel (‎.xlsx)',
@@ -474,16 +474,16 @@ export const ar: Record<string, string> = {
   'database.mapping.clearAll': 'نسيان الكل',
   'database.notion.zip': 'تصدير Notion (‎.zip)',
   'database.notion.skipped':
-    'لم يُستورد: {csv} ملفات CSV (استخدم استيراد CSV) و{assets} صورًا أو ملفات أخرى.',
+    'لم يُستورد: {csv, plural, zero {صفر ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} CSV و{assets, plural, zero {صفر صورة} one {صورة واحدة} two {صورتين} few {# صور} many {# صورة} other {# صورة}} أو ملفات أخرى.',
   'database.markdown.title': 'استيراد ملفات Markdown كصفوف',
   'database.markdown.help':
     'يصبح كل ملف صفًا: اسم الملف هو العنوان، والنص هو محتوى الصفحة، وتملأ بيانات الواجهة الأمامية الخصائص المطابقة.',
   'database.markdown.files': 'ملفات Markdown',
   'database.markdown.folder': 'أو مجلد كامل',
-  'database.markdown.preview': 'سيتم إنشاء {rows} صفًا.',
+  'database.markdown.preview': 'سيتم إنشاء {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
   'database.markdown.frontmatter': 'ستُضاف خاصية Frontmatter للمفاتيح التي لا تطابق أي خاصية.',
-  'database.markdown.commit': 'استيراد {rows} صفًا',
-  'database.markdown.done': 'تم استيراد {rows} صفًا.',
+  'database.markdown.commit': 'استيراد {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}',
+  'database.markdown.done': 'تم استيراد {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
   'database.markdown.undo': 'تراجع عن هذا الاستيراد',
   'database.markdown.undone': 'تم التراجع عن الاستيراد.',
   'database.markdown.issue.not_markdown': 'تم التخطي، الملف ليس Markdown.',
@@ -499,7 +499,7 @@ export const ar: Record<string, string> = {
   'database.importNew.json': 'JSON الخاص بالتطبيق',
   'database.importNew.trello': 'لوحة Trello',
   'database.importNew.file': 'اختر ملفًا',
-  'database.importNew.done': 'أُنشئت قاعدة بيانات فيها {rows} صفًا. وهي محددة الآن.',
+  'database.importNew.done': 'أُنشئت قاعدة بيانات فيها {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}. وهي محددة الآن.',
   'database.importNew.warnings':
     '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.',
   'database.importNew.toolarge': 'هذا الملف أكبر من أن يُستورد.',
@@ -507,7 +507,7 @@ export const ar: Record<string, string> = {
   'database.transfer.jsonNote':
     'يحتوي JSON على كل الخصائص والعروض والصفوف وصفحات الصفوف. يتجاهل العرض المحفوظ وأي صفوف محددة.',
   'database.transfer.undo': 'التراجع عن هذا الاستيراد',
-  'database.transfer.undone': 'تم التراجع عن الاستيراد. أُزيل {rows} صفًا.',
+  'database.transfer.undone': 'تم التراجع عن الاستيراد. أُزيل {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
   'database.transfer.undoEdited':
     'عُدّل {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}} من الصفوف المستوردة بعد الاستيراد، لذلك لم يُزل شيء.',
   'database.transfer.undoSkip': 'التراجع عن الباقي مع إبقاء الصفوف المعدّلة',
@@ -517,19 +517,19 @@ export const ar: Record<string, string> = {
     'انسخ خلايا من جدول بيانات ثم الصقها هنا. يُقرأ الصف الأول كعناوين.',
   'database.transfer.pasteUse': 'استخدام الخلايا الملصوقة',
   'database.transfer.pasteLarge':
-    'يحتوي هذا اللصق على {rows} صفًا. فوق {limit} صف، استورده كملف بدلًا من ذلك.',
+    'يحتوي هذا اللصق على {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}. فوق {limit, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}، استورده كملف بدلًا من ذلك.',
   'database.transfer.pasteCsv': 'تنزيل الخلايا الملصوقة بصيغة CSV',
   'database.transfer.pasteNotTable': 'لا يبدو هذا جدولًا. انسخ أكثر من خلية واحدة.',
   'database.transfer.history': 'سجل الاستيراد والتصدير',
   'database.transfer.runs': 'عمليات الاستيراد',
   'database.transfer.noRuns': 'لا توجد عمليات استيراد بعد.',
-  'database.transfer.runLine': '{source}، {rows} صفًا، {date}',
+  'database.transfer.runLine': '{source}، {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}، {date}',
   'database.transfer.runAvailable': 'يمكن التراجع عنه',
   'database.transfer.runRolledBack': 'تم التراجع',
   'database.transfer.runExpired': 'انتهت مهلة التراجع',
   'database.transfer.audit': 'عمليات التصدير',
   'database.transfer.noAudit': 'لا توجد عمليات تصدير بعد.',
-  'database.transfer.auditLine': '{format}، {rows} صفًا، {date}',
+  'database.transfer.auditLine': '{format}، {rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}، {date}',
   'database.transfer.ready': 'مراجعة قبل الاستيراد',
   'database.transfer.done': 'اكتمل الاستيراد',
   'database.transfer.counts':
@@ -578,7 +578,7 @@ export const ar: Record<string, string> = {
   'database.bulk.undoNote':
     'التراجع محلي لهذه الجلسة حتى ٥٠ إجراءً. ينتهي بإعادة التشغيل أو انتهاء الصلاحية. تحفظ تعديلات الصفوف اللاحقة وتعرض كتعارضات.',
   'database.bulk.review':
-    'يمكن تغيير {count} صف، ورفض {refused}. تتأثر {pages} صفحة بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.',
+    'يمكن تغيير {count, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}، ورفض {refused, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}. تتأثر {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} بما فيها الصفحات الفرعية عند الحذف أو الاستعادة.',
   'database.bulk.refused': 'الصفوف المرفوضة',
   'database.bulk.applied': 'تم تطبيق التغييرات',
   'database.bulk.trashTitle': 'مهملات المجموعة (أول ١٠٠ صف)',

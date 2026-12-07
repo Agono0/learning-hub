@@ -57,7 +57,9 @@ describe('the generated key-route policy is current', () => {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
       for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(verdict.split(':')[0])
+        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(
+          verdict.split(':')[0],
+        )
       }
     }
   })
@@ -98,7 +100,11 @@ describe('the classification matches what the handlers do', () => {
     // control moves with them, because a control that stops being `refuse` is the change working.
     // It moved once more when `/api/share/plan/view` left `refuse` for `public`: the share token is
     // that route's credential, so it was never the finding this control stands for.
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe('refuse')
+    // The reader's page-order route named nothing until it was given a capability (#5718): it read
+    // `refuse` here while a page:read key could reorder a reader's pages on identity alone.
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
+      'capability:content.read',
+    )
   })
 
   it('a route whose credential is in the request is `public`, not `refuse`', () => {
@@ -143,15 +149,19 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('a bare requirePrincipal is `refuse`: the key is admitted on identity alone', () => {
-    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest` were this control
-    // until their handlers named a capability at the identity call. The committed table already
-    // said so while these assertions still expected `refuse`, which made this file red on main;
-    // they point at a route that still names nothing. The reader's page-order route calls
-    // `requirePrincipal(req)` with no capability and no helper, so a narrowed key reaches it on
-    // identity alone - the defect this classification exists to count, not a property to be proud of.
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe('refuse')
-    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe('refuse')
+  it('leaves one `refuse`, and it refuses a key in its own words', () => {
+    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
+    // page-order route were this control until their handlers named a capability at the identity
+    // call. One is left: the public form submit, which reads the caller with `resolvePrincipal` and
+    // refuses a key itself rather than asking it for a capability.
+    expect(committed.counts.refuse).toBe(1)
+    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('refuse')
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
+      'capability:content.read',
+    )
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe(
+      'capability:content.edit',
+    )
   })
 })
 

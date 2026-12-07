@@ -54,7 +54,11 @@ describe('requesting access', () => {
       at: 0,
       existing: [],
     })
-    expect(long).toEqual({ ok: false, key: 'access.request.note-too-long' })
+    expect(long).toEqual({
+      ok: false,
+      key: 'access.request.note-too-long',
+      params: { max: REQUEST_NOTE_MAX },
+    })
   })
 
   it('allows one open request per page', () => {
@@ -81,7 +85,11 @@ describe('requesting access', () => {
       at: 1000 + REQUEST_COOLDOWN_MS - 1,
       existing: [denied],
     })
-    expect(tooSoon).toEqual({ ok: false, key: 'access.request.cooldown' })
+    expect(tooSoon).toEqual({
+      ok: false,
+      key: 'access.request.cooldown',
+      params: { hours: REQUEST_COOLDOWN_MS / 3_600_000 },
+    })
     const later = createRequest({
       id: 'r3',
       pageId: 'p1',
@@ -129,7 +137,7 @@ describe('deciding a request', () => {
         level: 'view',
         at: REQUEST_TTL_MS + 1,
       }),
-    ).toEqual({ ok: false, key: 'access.request.expired' })
+    ).toEqual({ ok: false, key: 'access.request.expired', params: { days: 14 } })
   })
 
   it('expires open requests after 14 days and reports who to tell', () => {

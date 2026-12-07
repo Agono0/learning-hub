@@ -5,9 +5,9 @@
     "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
   },
   {
-    "file": "apps/web/src/lib/auth.ts",
+    "file": "apps/web/src/lib/api.ts",
     "text": "This route does not accept keys",
-    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. It moved here from `auth.ts` when the refusal moved to the end of the request (#5718): a route that names no capability is refused by `withRoute` after the handler returns."
   },
   {
     "file": "apps/web/src/server/handlers/nearby/history/route.ts",
@@ -138,5 +138,25 @@
     "file": "apps/web/src/components/pages/PageWorkflow.tsx",
     "text": "bad-due-date': 'workflow.error.bad-due-date",
     "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PublishDialog.tsx",
+    "text": "t: T",
+    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/components/BreathingCoherenceStudio.tsx",
+    "text": "loopConfig.inhaleMs + loopConfig.holdMs + loopConfig.exhaleMs + loopConfig.pauseMs",
+    "reason": "An arithmetic sum of four numeric fields, not copy: the heuristic reads the spaced plus signs and the length as a sentence. Nothing on this line is rendered; it computes a duration in milliseconds."
+  },
+  {
+    "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
+    "text": "sessions?: readonly PrimingSessionView[]",
+    "reason": "A prop's type annotation, not copy: this is a field inside an interface, and the heuristic reads the colon and the capital letters as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/components/AuditIntegrityPanel.tsx",
+    "text": ": !v.ok",
+    "reason": "A code-shaped false positive, not copy: the heuristic reads the second arm of a nested ternary (`verdict = !v ? ... : !v.ok ? ... : ...`) as a quoted sentence. Every sentence in this function is rendered through t(); the fragment is the condition of the branch, not a string the app can paint. Delete this entry if the ternary is rewritten and the fragment stops matching."
   }
 ]

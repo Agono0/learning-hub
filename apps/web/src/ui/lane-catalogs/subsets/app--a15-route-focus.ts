@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a15-route-focus": {
+    "focus.history.empty": "No sessions yet",
+    "focus.history.emptyBody": "Start your first protected block above - completed blocks and honest leak counts land here.",
+    "focus.history.title": "Session history",
     "focusRoute.deviceOwner.body": "One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.",
     "focusRoute.deviceOwner.copied": "Copied",
     "focusRoute.deviceOwner.copy": "Copy command",

@@ -62,6 +62,7 @@ export function ExamDisputeQueue() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
+  const [errorParams, setErrorParams] = useState<Record<string, string | number> | undefined>()
 
   const q = useQuery({
     queryKey: ['exam-dispute-queue'],
@@ -86,9 +87,14 @@ export function ExamDisputeQueue() {
       }),
     onSuccess: () => {
       setError('')
+      setErrorParams(undefined)
       void queryClient.invalidateQueries({ queryKey: ['exam-dispute-queue'] })
     },
-    onError: (err: unknown) => setError(refusalKey(err)),
+    onError: (err: unknown) => {
+      const refusal = refusalKey(err)
+      setError(refusal.key)
+      setErrorParams(refusal.params)
+    },
   })
 
   const header = <PageHeader title={t('exam.disputeQueue.title')} />
@@ -131,7 +137,7 @@ export function ExamDisputeQueue() {
   return (
     <div className="space-y-3" data-testid="exam-dispute-queue">
       {header}
-      {error && <Callout tone="warning">{t(error)}</Callout>}
+      {error && <Callout tone="warning">{t(error, errorParams)}</Callout>}
       {rows.map((row) => (
         <DisputeRow
           // Keyed on state as well, so a row remounts when its dispute moves and the typed reason
@@ -146,11 +152,16 @@ export function ExamDisputeQueue() {
   )
 }
 
-function refusalKey(err: unknown): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code ?? '')
-      : ''
+/** The sentence a refusal asks for, with the numbers the server sent beside its code. */
+function refusalKey(err: unknown): {
+  key: string
+  params?: Record<string, string | number>
+} {
+  const shaped = err as { code?: unknown; detail?: { params?: unknown } } | null
+  const code = typeof shaped?.code === 'string' ? shaped.code : ''
+  const raw = shaped?.detail?.params
+  const params =
+    raw && typeof raw === 'object' ? (raw as Record<string, string | number>) : undefined
   const known = [
     'not_the_grader',
     'illegal_transition',
@@ -159,7 +170,10 @@ function refusalKey(err: unknown): string {
     'reason_required',
     'bad_credit',
   ]
-  return known.includes(code) ? `exam.dispute.code.${code}` : 'exam.disputeQueue.failed'
+  return {
+    key: known.includes(code) ? `exam.dispute.code.${code}` : 'exam.disputeQueue.failed',
+    params: known.includes(code) ? params : undefined,
+  }
 }
 
 type DecisionOutcome = 'upheld' | 'rejected' | 'partially_upheld'

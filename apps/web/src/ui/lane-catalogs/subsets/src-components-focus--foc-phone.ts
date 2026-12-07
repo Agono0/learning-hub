@@ -18,6 +18,7 @@ registerLaneCatalogs({
     "focPhone.block.task": "What you are working on (optional)",
     "focPhone.block.taskPlaceholder": "e.g. Chapter 4 problem set",
     "focPhone.block.title": "Focus",
+    "focPhone.draft.taskPlaceholder": "One task only (task-player mode): what will you finish?",
     "focPhone.summary.seconds": "{seconds} s",
   },
 })

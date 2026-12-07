@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "foc-start": {
     "focStart.discard.refusedStrictLock": "A strict focus lock is running. End the session from the lock screen instead.",
     "focStart.discard.roomLeft": "You left the room.",
+    "focStart.start.offline": "You are offline. This session is kept on this device and syncs when you are back.",
     "focStart.start.retry": "Try again",
   },
 })

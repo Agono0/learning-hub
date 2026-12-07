@@ -15,6 +15,7 @@
 import { z } from 'zod'
 import { getWorkspaceSettings, listWorkspaceAudit } from '@learning-hub/db/repos/workspace-admin'
 import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail'
+import { TRASH_RETENTION_DAYS } from '@learning-hub/core/history-rules/trash'
 import { readWorkspaceRegion } from '@learning-hub/db/repos/workspace-region'
 import { AGREEMENT_LATEST_VERSION } from '@learning-hub/core/admin/agreements'
 import {
@@ -100,22 +101,23 @@ export const GET = withRoute(async (req: Request) => {
     read('retention', () => {
       // The retention keys have registry defaults, so the rules are in force even when nobody set
       // them. The detail says which values are the defaults rather than calling that a gap.
-      const trash = setting('retentionTrashDays') as number | undefined
+      //
+      // Trashed content is no longer one of them (#3811): its period is fixed by the deletion
+      // policy, the purge reads that constant, and a stored `retentionTrashDays` would change
+      // nothing. The line states the effective number rather than a setting no run reads.
       const archives = setting('retentionExportArchivesDays') as number | undefined
       const auditDays = auditRetentionDays(workspaceId)
-      const trashDays = trash ?? 90
       const archiveDays = archives ?? 30
-      const unchanged = [
-        trash === undefined ? 'trashed content' : null,
-        archives === undefined ? 'export archives' : null,
-      ].filter((name): name is string => name !== null)
+      const unchanged = [archives === undefined ? 'export archives' : null].filter(
+        (name): name is string => name !== null,
+      )
       const tail = unchanged.length
-        ? ` ${unchanged.join(' and ')} use the registry defaults this workspace has not changed.`
+        ? ` ${unchanged.join(' and ')} ${unchanged.length === 1 ? 'uses' : 'use'} the registry defaults this workspace has not changed.`
         : ''
       return {
         item: 'retention',
         state: 'on',
-        detail: `Trashed content is kept ${trashDays} days, export archives ${archiveDays} days, audit events ${auditDays} days.${tail}`,
+        detail: `Trashed content is deleted ${TRASH_RETENTION_DAYS} days after it was deleted, and a restore is possible only inside that window; the period is fixed and no workspace setting changes it. Export archives are kept ${archiveDays} days, audit events ${auditDays} days.${tail}`,
       }
     }),
 
