@@ -102,6 +102,11 @@ export const CAPABILITIES = [
   // is deliberately absent here rather than guessed.
   { id: 'row.read', area: 'content', label: 'Read database rows' },
   { id: 'row.write', area: 'content', label: 'Create and edit database rows' },
+  // No scope grants this ability either, and for the reason `ADMIN_ONLY_RESOURCES` in
+  // `core/publicapi/scopes.ts` names `export` among the resources no key may hold at all. The route
+  // that takes a deck or a course out of the app asks it by this name so the refusal is reachable:
+  // `content.read` - which five scopes grant - was the only door that route had.
+  { id: 'content.export', area: 'content', label: 'Take content out of the app as a file' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
