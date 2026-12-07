@@ -164,6 +164,30 @@ suite on the same tree reported 15 of 15 once `node_modules` was hardlink-farmed
 So there are two broken trees and they fail differently: one cannot run at all, the other runs and
 lies about the code. Before believing a red result you did not expect, check which one you are in.
 
+### A pipeline reports the exit status of its last command
+
+`tsc -p packages/core | head` returns `head`'s status, not `tsc`'s. So a typecheck that was OOM-killed,
+or that printed nothing and died, reads as success; the same holds for `eslint | tail` and
+`bun test | grep`. Measured here:
+
+```sh
+$ false | head -3; echo $?                      # 0
+$ set -o pipefail; false | head -3; echo $?     # 1
+$ node -e "process.exit(2)" | head -2; echo $?  # 0
+```
+
+This is not a corner case on a box that kills processes for a living: it is how a typecheck gets
+reported green while the kernel is ending it, and an evening of "tsc clean on `packages/core`"
+readings in another lane turned out to be exactly this and nothing else.
+
+The rule: when you need a command's result, either run it bare and read its status, or `set -o
+pipefail` first, or write the output to a file and read the file separately. And when a command
+prints nothing and exits 0, report **no output**, not "clean", until you know the status came from
+the command rather than from its reader.
+
+This is the third member of one family: the truncated install, the unfarmed worktree, and the piped
+status are all an instrument reporting something that is not the thing being measured.
+
 ## Running a server across shell calls
 
 A backgrounded process started with a plain `cmd &` is killed when the shell call that started it
