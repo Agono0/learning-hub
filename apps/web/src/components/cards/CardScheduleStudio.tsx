@@ -228,6 +228,8 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
     return () => {
       live = false
     }
+    // `decksReload` is the retry counter: the body reads the offset and the deck list, and a retry
+    // has to re-read them, so the counter is what says when to run again.
   }, [offsetMinutes, decksReload])
 
   useEffect(() => {

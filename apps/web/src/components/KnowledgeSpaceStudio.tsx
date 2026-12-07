@@ -72,6 +72,8 @@ export function KnowledgeSpaceStudio() {
       }
     }
     loadSpaces()
+    // `spacesAttempt` is the retry counter: the body reads nothing else that changes on a retry, so
+    // the counter is what says when to run again.
   }, [spacesAttempt])
 
   // 2. Start a new Markovian session

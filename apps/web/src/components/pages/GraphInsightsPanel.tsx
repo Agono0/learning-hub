@@ -248,6 +248,8 @@ export function GraphInsightsPanel({
     [save, state],
   )
 
+  // `state` is the recompute trigger, not a value this reads: `now` is the clock at the render that
+  // saw a dismissal change, so the cards' relative times are measured from that moment.
   const now = useMemo(() => Date.now(), [state])
 
   const exportGraph = useCallback(

@@ -156,6 +156,8 @@ export function DesignEditor({ t }: { t: T }) {
       }
     }, 250)
     return () => clearTimeout(id)
+    // `grayAttempt` is the retry counter: the body reads the document and the gray toggle, and a
+    // retry re-runs the same read, so the counter is what says when to run again.
   }, [doc, grayOn, grayAttempt])
 
   const taken = useMemo(
