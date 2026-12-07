@@ -8,6 +8,11 @@
  * scope in the map translates to, so a key was refused only because that mapping is absent: add one
  * and every key carrying that scope could hand work in as the owner, with nothing here to notice.
  * `requireSessionOnly` refuses a key outright instead, before the body is read.
+ *
+ * A member session is a person, so it is admitted (`allowMember`): the row it writes is the
+ * verified actor's own, and the enrolment check inside `createSubmission` is what decides whether
+ * that person may hand work in at all. Admitting members here does not touch `courseActor`, whose
+ * callers treat an unrostered caller as the owner - see the note in `server/classroom.ts`.
  */
 import { z } from 'zod'
 import {
@@ -121,7 +126,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const LEARNER = requireSessionOnly(req).actorId
+  // A member may hand work in. The row this writes is named by the verified actor and nothing else:
+  // `createSubmission` files it against `userId` and refuses a course the learner is not enrolled
+  // in, so the member is admitted to a route whose every write is already scoped to them. A key is
+  // still refused - handing work in is a session and nothing else - and `allowMember` does not
+  // change that.
+  const LEARNER = requireSessionOnly(req, { allowMember: true }).actorId
   const body = await readJson(req, bodySchema)
   const res = createSubmission({
     assignmentId: body.assignmentId,

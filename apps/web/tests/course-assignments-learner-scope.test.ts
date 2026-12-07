@@ -2,14 +2,24 @@
  * The assignments route as a learner reaches it: published work of a course they are enrolled in,
  * and a refusal for a course they are not. The staff desk keeps its drafts on a different query.
  *
- * Every request here goes through the real handler with a real credential: the staff side uses the
- * paired owner's session, the learner side a real API key whose scopes carry no `coursesStaff`, so
- * `hasCapability` decides the role and nothing in the request can claim one.
+ * Every request here goes through the real handler with a real credential. The staff side uses the
+ * paired owner's session. The learner side is two credentials on purpose, because the two routes
+ * answer different ones:
+ *
+ *  - reading assignments is open to the owner and to a key (its scopes carry no `coursesStaff`, so
+ *    `hasCapability` decides the role), and the curriculum identity layer admits no member session
+ *    yet, so those requests carry `mintRestrictedKey(staff)`;
+ *  - handing work in is a session and nothing else (`requireSessionOnly`), so the learner who
+ *    submits is a real member - seat, session, not the owner - built by `makeTestMember`.
+ *
+ * The submission is filed against the verified actor and refused for a course that actor is not
+ * enrolled in, so the member tests below cover both the admission and the scoping it rests on.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestMember, type TestMember } from './helpers/member-session'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mintRestrictedKey } from './helpers/restricted-principal'
 
@@ -18,6 +28,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-scope-')), 'sc
 let A: typeof import('../src/server/handlers/curriculum/assignments/route')
 let S: typeof import('../src/server/handlers/curriculum/submissions/route')
 let staff: TestOwner
+let member: TestMember
 let learnerHeaders: Record<string, string>
 /** The course the learner is enrolled in, and one they are not. */
 let enrolled = 0
@@ -31,6 +42,7 @@ const DUE = Date.UTC(2026, 11, 20, 17, 0)
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   staff = await makeTestOwner()
+  member = await makeTestMember()
   learnerHeaders = mintRestrictedKey(staff).headers
   const d = db.getDb()
   const track = d
@@ -69,9 +81,13 @@ beforeAll(async () => {
   draftInEnrolled = await mkAssignment(enrolled, 'Draft in my course', false)
   publishedInEnrolled = await mkAssignment(enrolled, 'Published in my course', true)
   publishedInOther = await mkAssignment(other, 'Published in another course', true)
-  // The learner's own enrolment, written the way the enrolment route writes it.
+  // The enrolments, written the way the enrolment route writes them: the key's learner (the owner
+  // the key was minted by) in the enrolled course, and the member in the same one.
   d.insert(db.enrollments)
     .values({ courseId: enrolled, userId: staff.actorId, state: 'active', enrolledAt: Date.now() })
+    .run()
+  d.insert(db.enrollments)
+    .values({ courseId: enrolled, userId: member.actorId, state: 'active', enrolledAt: Date.now() })
     .run()
 })
 
@@ -84,6 +100,13 @@ const learner = (path: string, method = 'GET', body?: unknown) =>
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+/** A member request: the member's session, so the principal is a person who is not the owner. */
+const asMember = (path: string, method = 'POST', body?: unknown) =>
+  member.request(`/api/curriculum${path}`, {
+    method,
+    ...(body === undefined ? {} : { json: body }),
   })
 
 const staffGet = (path: string) => A.GET(staff.request(`/api/curriculum${path}`, { method: 'GET' }))
@@ -100,9 +123,9 @@ describe('a learner outside the course', () => {
     expect(res.status).toBe(404)
   })
 
-  it('cannot hand work in to it', async () => {
+  it('cannot hand work in to it, even with a session of their own', async () => {
     const res = await S.POST(
-      learner('/submissions', 'POST', {
+      asMember('/submissions', 'POST', {
         action: 'submit',
         assignmentId: publishedInOther,
         text: 'work for a course I am not in',
@@ -131,21 +154,6 @@ describe('a learner inside the course', () => {
     expect(res.status).toBe(404)
   })
 
-  it('opens the published assignment and hands work in', async () => {
-    const one = await A.GET(learner(`/assignments?id=${publishedInEnrolled}`))
-    expect(one.status).toBe(200)
-    const submitted = await S.POST(
-      learner('/submissions', 'POST', {
-        action: 'submit',
-        assignmentId: publishedInEnrolled,
-        text: 'my work',
-      }),
-    )
-    expect(submitted.status).toBe(200)
-    const body = (await submitted.json()) as { submission: { reference: string } }
-    expect(body.submission.reference).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
-  })
-
   it('lists only their own enrolled work under mine=1', async () => {
     const res = await A.GET(learner('/assignments?mine=1'))
     expect(res.status).toBe(200)
@@ -156,6 +164,55 @@ describe('a learner inside the course', () => {
     expect(body.role).toBe('learner')
     expect(body.work.map((c) => c.courseId)).toEqual([enrolled])
     expect(body.work[0]!.assignments.map((a) => a.id)).toEqual([publishedInEnrolled])
+  })
+})
+
+describe('handing work in', () => {
+  it('files it against the member who handed it in', async () => {
+    const opened = await A.GET(learner(`/assignments?id=${publishedInEnrolled}`))
+    expect(opened.status).toBe(200)
+    const res = await S.POST(
+      asMember('/submissions', 'POST', {
+        action: 'submit',
+        assignmentId: publishedInEnrolled,
+        text: 'my work',
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { submission: { reference: string } }
+    expect(body.submission.reference).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+    // Reading the receipt back is a GET, and that half of the route still admits only the owner
+    // and keys: a member who has just handed work in is refused `not_owner` there. Asserted so the
+    // asymmetry is visible rather than assumed away; it is named in the pull request.
+    const receipt = await S.GET(
+      member.request(`/api/curriculum/submissions?assignmentId=${publishedInEnrolled}`, {
+        method: 'GET',
+      }),
+    )
+    expect(receipt.status).toBe(403)
+    expect(((await receipt.json()) as { code: string }).code).toBe('not_owner')
+  })
+
+  it('leaves the owner able to hand work in, unchanged', async () => {
+    const res = await S.POST(
+      staff.request('/api/curriculum/submissions', {
+        method: 'POST',
+        json: { action: 'submit', assignmentId: publishedInEnrolled, text: 'the owner, working' },
+      }),
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it('still refuses an API key, with session_required', async () => {
+    const res = await S.POST(
+      learner('/submissions', 'POST', {
+        action: 'submit',
+        assignmentId: publishedInEnrolled,
+        text: 'a key, not a person',
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code: string }).code).toBe('session_required')
   })
 })
 
