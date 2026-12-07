@@ -183,6 +183,7 @@ export const en: Record<string, string> = {
     'Write or sketch with a pen. Strokes stay editable, and everything saves on this device.',
   'l6.ink.download': 'Download SVG',
   'l6.ink.clear': 'Clear page',
+  'l6.ink.cleared': 'Page cleared',
   'l6.ink.pen': 'Pen',
   'l6.ink.highlighter': 'Highlighter',
   'l6.ink.strokeEraser': 'Erase whole stroke',
