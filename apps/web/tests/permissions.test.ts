@@ -23,15 +23,15 @@ function stubBrowser(opts: {
     removeEventListener: vi.fn(),
   }
   if (opts.permission !== null) {
-    class N {
+    class Notification {
       static permission = opts.permission ?? 'default'
       static requestPermission = opts.request ?? (async () => 'granted')
       constructor(title: string, o: unknown) {
         shown.push([title, o])
       }
     }
-    win.Notification = N
-    vi.stubGlobal('Notification', N)
+    win.Notification = Notification
+    vi.stubGlobal(Notification.name, Notification)
   }
   vi.stubGlobal('window', win)
   vi.stubGlobal('navigator', { userAgent: opts.ua ?? 'Mozilla/5.0 (X11; Linux)' })
@@ -113,11 +113,11 @@ describe('platform permissions adapter (web)', () => {
   it('deliverLocalNotification shows with tag, only when granted', async () => {
     const { shown } = stubBrowser({ permission: 'granted' })
     const p = await load()
-    expect(await p.deliverLocalNotification('T', 'B', { tag: 'session' })).toBe(true)
+    expect(await p.deliverLocalNotification('T', 'body text', { tag: 'session' })).toBe(true)
     expect(shown[0]![0]).toBe('T')
-    expect(shown[0]![1]).toMatchObject({ body: 'B', tag: 'session', icon: '/icon-192.png' })
+    expect(shown[0]![1]).toMatchObject({ body: 'body text', tag: 'session', icon: '/icon-192.png' })
     stubBrowser({ permission: 'denied' })
-    expect(await (await load()).deliverLocalNotification('T', 'B')).toBe(false)
+    expect(await (await load()).deliverLocalNotification('T', 'body text')).toBe(false)
   })
 
   it('sendTestNotification is false until granted', async () => {

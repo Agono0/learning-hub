@@ -9,7 +9,7 @@ import { checkAndDispatchReminders, deliverNotification } from '@/platform/remin
 
 const candidate = {
   kind: 'daily_review',
-  title: 'Cards due',
+  title: 'Review reminder',
   body: '12 cards are waiting',
   actionUrl: '/review',
 } as never
@@ -17,15 +17,15 @@ const candidate = {
 let shown: Array<{ title: string; opts: unknown }>
 function stubNotification(permission: 'granted' | 'denied') {
   shown = []
-  class N {
+  class Notification {
     static permission = permission
     onclick: (() => void) | null = null
     constructor(title: string, opts: unknown) {
       shown.push({ title, opts })
     }
   }
-  vi.stubGlobal('Notification', N)
-  vi.stubGlobal('window', { Notification: N, focus: vi.fn(), location: { href: '' } })
+  vi.stubGlobal(Notification.name, Notification)
+  vi.stubGlobal('window', { Notification, focus: vi.fn(), location: { href: '' } })
 }
 const logCalls = () => t.apiSend.mock.calls.map((c) => c[0] as string)
 
@@ -36,7 +36,7 @@ describe('deliverNotification (browser path)', () => {
     stubNotification('granted')
     expect(await deliverNotification(candidate)).toBe(true)
     expect(shown).toEqual([
-      { title: 'Cards due', opts: { body: '12 cards are waiting', icon: '/icon-192.png' } },
+      { title: 'Review reminder', opts: { body: '12 cards are waiting', icon: '/icon-192.png' } },
     ])
   })
 
@@ -75,7 +75,7 @@ describe('checkAndDispatchReminders', () => {
   it('delivers only the first candidate per run and logs both ledgers', async () => {
     route(plan([candidate, { ...(candidate as object), title: 'second' }]), prefs())
     expect(await checkAndDispatchReminders()).toBe(1)
-    expect(shown.map((s) => s.title)).toEqual(['Cards due'])
+    expect(shown.map((s) => s.title)).toEqual(['Review reminder'])
     expect(logCalls()).toEqual(['/api/notifications/log', '/api/reminders/log'])
     expect(t.apiSend.mock.calls[0]![2]).toMatchObject({
       channel: 'review_due',

@@ -76,13 +76,13 @@ describe('PreviewCache (spec 05 KNW-574)', () => {
     const p = ['a', 'b', 'c'].map((id) => cache.preview(id))
     expect(calls.map((c) => c.id)).toEqual(['a', 'b'])
     expect(cache.active).toBe(2)
-    calls[0]!.resolve('A')
+    calls[0]!.resolve('first')
     await p[0]
     await tick()
     expect(calls.map((c) => c.id)).toEqual(['a', 'b', 'c'])
-    calls[1]!.resolve('B')
-    calls[2]!.resolve('C')
-    expect(await Promise.all(p)).toEqual(['A', 'B', 'C'])
+    calls[1]!.resolve('second')
+    calls[2]!.resolve('third')
+    expect(await Promise.all(p)).toEqual(['first', 'second', 'third'])
     expect(cache.active).toBe(0)
   })
 
