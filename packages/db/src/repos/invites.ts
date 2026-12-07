@@ -17,27 +17,11 @@ import {
 } from '@learning-hub/core/workspace'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../client'
-import { ValidationError } from '../review-service'
 import { inviteRateCounters, workspaceInvites, workspaceMembers, workspaces } from '../schema'
+import { NoSeatError, RateLimitedError } from './invite-errors'
+import { ValidationError } from '../review-errors'
 
-/** A refused create or accept because the seats are full (PRM-029 rule 5). */
-export class NoSeatError extends Error {
-  readonly code = 'no_seat'
-  constructor() {
-    super('no_seat: this workspace has no free seat; ask an owner to raise the limit')
-    this.name = 'NoSeatError'
-  }
-}
-
-/** A refused create over the rate limit (PRM-025 rule 3): retryAfterSeconds, no detail. */
-export class RateLimitedError extends Error {
-  readonly retryAfterSeconds: number
-  constructor(retryAfterSeconds: number) {
-    super('too many invites; try again later')
-    this.name = 'RateLimitedError'
-    this.retryAfterSeconds = retryAfterSeconds
-  }
-}
+export { NoSeatError, RateLimitedError }
 
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
