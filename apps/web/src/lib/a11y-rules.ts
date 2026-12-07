@@ -4,16 +4,15 @@
  * a reason and a date, and the list is capped so it cannot grow into a
  * permanent allow list. Source-level only: it complements the rendered axe run.
  *
- * One class of finding is deliberately not a rule here: the language of an accessible name.
- * `scripts/check-aria-labels.mjs` owns it, and it answers the question this file used to answer the
- * other way round (#5244). Prose written in English as a name is translated with a catalog key, and
- * `lang="en"` on it is a defect rather than a fix. A name that must stay English - a product term, a
- * keyboard shortcut, a Latin example of an identifier - is finished as a catalog value that keeps the
- * name in Latin script and carries no language tag, because an attribute cannot hold the nested
- * `<span lang="en">` that visible prose uses. `BRAND_ALLOWLIST` is for the literal that cannot go
- * through the catalog at all, and it carries the reason. A rule here asking for `lang="en"` on the
- * same elements made the two gates contradict each other, and eighteen files sat in BASELINE below
- * holding the contradiction in place. The rule is gone; translating those names is #6778.
+ * One class of finding is deliberately not a rule here: the language of an accessible name, which
+ * `scripts/check-aria-labels.mjs` owns. The rule in one sentence, in the words #6857 gave this file:
+ * prose in an accessible name is a catalog key, and a name that must stay English is a brand name
+ * and belongs in the BRAND_ALLOWLIST with its reason. An attribute cannot carry the nested
+ * `<span lang="en">` that visible prose uses, so a name that must stay English is finished as a
+ * catalog value in Latin script with no language tag, and `lang="en"` on an English name is a
+ * finding rather than a fix (#5244). A rule here asking for that attribute on the same elements made
+ * the two gates contradict each other, and eighteen files sat in BASELINE holding the contradiction
+ * in place. The rule is gone; translating those names is #6778.
  */
 export interface A11yRule {
   id: string
