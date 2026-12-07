@@ -16,51 +16,121 @@
  * double centering and non-metric Shepard-Kruskal stress optimization.
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing parsed them - the scaling functions below
+// build these values and their callers read them - so they are plain types now. Every
+// field the configuration schema defaulted is required here: the defaults only applied
+// to a parse, and there was none, so callers were already passing them.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** The distance metrics the scaling loop can run on. */
+export type MdsMetricType = 'euclidean' | 'manhattan' | 'minkowski'
 
-export const mdsMetricTypeSchema = z.enum(['euclidean', 'manhattan', 'minkowski'])
-export type MdsMetricType = z.infer<typeof mdsMetricTypeSchema>
+/** How the scaling loop runs: target dimensions, iteration cap, tolerances and the metric. */
+export interface MdsConfiguration {
+  /** 1-10. Builders set 2. */
+  targetDimensions: number
+  /** 10-2000. Builders set 300. */
+  maxIterations: number
+  /** 1e-7 to 0.1. Builders set 1e-5. */
+  stressTolerance: number
+  /** 0.001-1. Builders set 0.15. */
+  learningRate: number
+  /** Builders set 'euclidean'. */
+  metric: MdsMetricType
+  /** 1-5. Builders set 2. */
+  minkowskiP: number
+  randomSeed?: number
+}
 
-export const mdsConfigurationSchema = z.object({
-  targetDimensions: z.number().int().min(1).max(10).default(2),
-  maxIterations: z.number().int().min(10).max(2000).default(300),
-  stressTolerance: z.number().min(1e-7).max(0.1).default(1e-5),
-  learningRate: z.number().min(0.001).max(1.0).default(0.15),
-  metric: mdsMetricTypeSchema.default('euclidean'),
-  minkowskiP: z.number().min(1).max(5).default(2),
-  randomSeed: z.number().int().optional(),
-})
-export type MdsConfiguration = z.infer<typeof mdsConfigurationSchema>
+/** One observed-versus-fitted dissimilarity pair, for the Shepard diagram. */
+export interface ShepardPoint {
+  i: number
+  j: number
+  observedDissimilarity: number
+  fittedDistance: number
+  monotoneDisparity: number
+}
 
-export const shepardPointSchema = z.object({
-  i: z.number().int(),
-  j: z.number().int(),
-  observedDissimilarity: z.number(),
-  fittedDistance: z.number(),
-  monotoneDisparity: z.number(),
-})
-export type ShepardPoint = z.infer<typeof shepardPointSchema>
+/** A scaling solution: coordinates, stress, explained variance and the Shepard points. */
+export interface MdsResult {
+  coordinates: number[][]
+  dimensionCount: number
+  stress: number
+  stressCategory: 'perfect' | 'excellent' | 'good' | 'fair' | 'poor'
+  varianceExplained: number[]
+  totalVarianceExplained: number
+  iterations: number
+  converged: boolean
+  shepardPoints: ShepardPoint[]
+}
 
-export const mdsResultSchema = z.object({
-  coordinates: z.array(z.array(z.number())),
-  dimensionCount: z.number().int(),
-  stress: z.number(),
-  stressCategory: z.enum(['perfect', 'excellent', 'good', 'fair', 'poor']),
-  varianceExplained: z.array(z.number()),
-  totalVarianceExplained: z.number(),
-  iterations: z.number().int(),
-  converged: z.boolean(),
-  shepardPoints: z.array(shepardPointSchema),
-})
-export type MdsResult = z.infer<typeof mdsResultSchema>
+/** A confusion matrix over stimulus labels, as a classification study reports it. */
+export interface StimulusConfusionMatrix {
+  /** At least two labels. */
+  labels: string[]
+  /** One row per label; each probability 0-1. */
+  probabilities: number[][]
+}
 
-export const stimulusConfusionMatrixSchema = z.object({
-  labels: z.array(z.string()).min(2),
-  probabilities: z.array(z.array(z.number().min(0).max(1))),
-})
-export type StimulusConfusionMatrix = z.infer<typeof stimulusConfusionMatrixSchema>
+/** Bounds the configuration schema enforced before #2089, kept so a bad value still fails loudly. */
+function assertMdsRange(field: string, value: number, min: number, max: number): void {
+  if (!Number.isFinite(value) || value < min || value > max) {
+    throw new RangeError(
+      `MdsConfiguration.${field} must be between ${min} and ${max}, got ${String(value)}`,
+    )
+  }
+}
+
+function assertMdsInteger(field: string, value: number, min: number, max: number): void {
+  if (!Number.isInteger(value)) {
+    throw new RangeError(`MdsConfiguration.${field} must be an integer, got ${String(value)}`)
+  }
+  assertMdsRange(field, value, min, max)
+}
+
+/**
+ * Resolve a partial configuration into a complete one.
+ *
+ * `performMultidimensionalScaling` used to do this with
+ * `mdsConfigurationSchema.parse(configPartial ?? {})`, so the defaults below are behaviour
+ * and not decoration: a caller that passes `{}` gets two target dimensions, 300
+ * iterations, a 1e-5 stress tolerance, a 0.15 learning rate, the Euclidean metric and
+ * Minkowski p = 2. The bounds the schema enforced are checked with the same limits, and a
+ * value outside them throws a RangeError naming the field, which is what a parse failure
+ * was.
+ */
+function resolveMdsConfiguration(partial: Partial<MdsConfiguration> = {}): MdsConfiguration {
+  const config: MdsConfiguration = {
+    targetDimensions: partial.targetDimensions ?? 2,
+    maxIterations: partial.maxIterations ?? 300,
+    stressTolerance: partial.stressTolerance ?? 1e-5,
+    learningRate: partial.learningRate ?? 0.15,
+    metric: partial.metric ?? 'euclidean',
+    minkowskiP: partial.minkowskiP ?? 2,
+    randomSeed: partial.randomSeed,
+  }
+  assertMdsInteger('targetDimensions', config.targetDimensions, 1, 10)
+  assertMdsInteger('maxIterations', config.maxIterations, 10, 2000)
+  assertMdsRange('stressTolerance', config.stressTolerance, 1e-7, 0.1)
+  assertMdsRange('learningRate', config.learningRate, 0.001, 1)
+  assertMdsRange('minkowskiP', config.minkowskiP, 1, 5)
+  if (
+    config.metric !== 'euclidean' &&
+    config.metric !== 'manhattan' &&
+    config.metric !== 'minkowski'
+  ) {
+    throw new RangeError(
+      `MdsConfiguration.metric must be euclidean, manhattan or minkowski, got ${String(config.metric)}`,
+    )
+  }
+  if (config.randomSeed !== undefined && !Number.isInteger(config.randomSeed)) {
+    throw new RangeError(
+      `MdsConfiguration.randomSeed must be an integer, got ${String(config.randomSeed)}`,
+    )
+  }
+  return config
+}
 
 // ── Classical Metric MDS (Torgerson 1952, Gower 1966) ────────────────────────
 
@@ -335,7 +405,7 @@ export function performMultidimensionalScaling(
   dissimilarityMatrix: number[][],
   configPartial?: Partial<MdsConfiguration>,
 ): MdsResult {
-  const config = mdsConfigurationSchema.parse(configPartial ?? {})
+  const config = resolveMdsConfiguration(configPartial)
   const n = dissimilarityMatrix.length
 
   if (n <= 1) {
