@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildErrorEvent, eventFromCrashPayload, parseStack } from '../src/telemetry/event'
+import { en as settingsText } from '../src/i18n/catalogs/lanes/l3-designer-settings'
 
 const CONFIG = { release: '0.1.0', environment: 'production' }
 
@@ -76,7 +77,7 @@ describe('eventFromCrashPayload', () => {
   it('turns the seam payload into the same event shape', () => {
     const event = eventFromCrashPayload(
       {
-        errorName: 'Error',
+        errorName: settingsText['settings.diagnostics.level.error'],
         errorMessage: 'boom',
         stack: 'Error: boom\n    at run (/app/src/a.ts:1:2)',
         component: 'app/error',

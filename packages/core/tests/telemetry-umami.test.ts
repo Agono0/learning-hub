@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { en as reviewText } from '../src/i18n/catalogs/lanes/l7-review-flow'
 import {
   buildEvent,
   buildPageview,
@@ -62,10 +63,10 @@ describe('eventData', () => {
 
 describe('payloads', () => {
   it('a pageview is an event with no name', () => {
-    const pageview = buildPageview(CONTEXT, '/dashboard?tab=1', 'Dashboard')
+    const pageview = buildPageview(CONTEXT, '/dashboard?tab=1', reviewText['l7.review.dashboard'])
     expect(pageview.type).toBe('event')
     expect(pageview.payload.url).toBe('/dashboard')
-    expect(pageview.payload.title).toBe('Dashboard')
+    expect(pageview.payload.title).toBe(reviewText['l7.review.dashboard'])
     expect('name' in pageview.payload).toBe(false)
     expect(pageview.payload.website).toBe(CONTEXT.websiteId)
   })
