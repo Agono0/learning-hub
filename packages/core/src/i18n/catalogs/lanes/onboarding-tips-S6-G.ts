@@ -47,6 +47,20 @@ export const en: Record<string, string> = {
     'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
   'tips.boss.detailed':
     'Runs of 15+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day, and the gate banner always shows the active twist.',
+  'tips.guardian.title': 'One guardian stands for the whole session',
+  'tips.guardian.short': 'Its health bar is your remaining cards.',
+  'tips.guardian.detailed':
+    'The guardian has one point of health per challenge left in this session, so its bar is the same progress your normal session shows. Three guardians rotate: the Warden is the baseline, the Colossus plates itself against strikes, the Shade slips every third round. None of them changes what a review earns.',
+  'tips.crit.title': 'Fast, confident answers crit',
+  'tips.crit.short': 'A correct answer in about four seconds crits.',
+  'tips.crit.detailed':
+    'A correct answer given in four seconds or less lands as a crit and takes a bigger bite out of the guardian. Slower correct answers are still full reviews; they just strike normally.',
+  'tips.shield.title': 'The shield takes the counterattack',
+  'tips.shield.short': 'A miss hits your shield before your progress.',
+  'tips.shield.detailed':
+    'Each miss lets the guardian counterattack, and your shield absorbs that hit before anything reaches your progress. Every third correct answer in a row repairs one shield, so a clean streak keeps you covered.',
+  'tips.boss.title': 'Long runs end in a boss',
+  'tips.boss.short': 'Runs of 15+ challenges face a boss.',
   'cognitive.gate.hidden': 'Simple mode is hiding the advanced settings. Search still finds them.',
   'cognitive.gate.show': 'Turn simple mode off',
   'cognitive.flow.back': 'Back',
