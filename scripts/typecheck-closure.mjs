@@ -64,15 +64,13 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
  * scrolling past as a generic memory hint, and keeps the size of the problem visible: a route handler
  * whose type closure needs 1.7 GB is importing far more than it uses. Remove an entry the moment its
  * program fits - the script says so when that happens.
+ *
+ * Empty now, and the one entry it held is the reason this stays: `ai/feynman/grade/route.ts` was
+ * killed at 1756 MB because the db type graph reached every AI route through `@/lib/ai`; with that
+ * graph gone its closure is 1145 files and the program runs clean. Add a file here only with a peak
+ * measured on the box that could not run it, and an issue for bringing the closure down.
  */
-const KNOWN_CLOSURE_GAPS = {
-  'apps/web/src/server/handlers/ai/feynman/grade/route.ts': {
-    peakMb: 1756,
-    boxMb: 1993,
-    issue: '#6455',
-  },
-}
-
+const KNOWN_CLOSURE_GAPS = {}
 const argv = process.argv.slice(2)
 let group = false
 let changed = false
