@@ -235,7 +235,8 @@ export const ar: Record<string, string> = {
   'exam.error.section_minutes_invalid': 'وقت القسم يجب أن يكون عددا صحيحا من الدقائق.',
   'exam.error.section_minutes_over_total':
     'لا يمكن أن يتجاوز وقت القسم وقت الورقة ({total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}).',
-  'exam.error.timing_total_invalid': 'يجب أن تستغرق الورقة بين {min} و{max} دقيقة.',
+  'exam.error.timing_total_invalid':
+    'يجب أن تستغرق الورقة بين {min} و{max, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.section_minutes_not_total':
     'أوقات الأقسام تجمع {sum, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بينما تستغرق الورقة {total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.points_invalid': 'الدرجات لكل سؤال يجب أن تكون أكبر من صفر.',
@@ -247,7 +248,8 @@ export const ar: Record<string, string> = {
   'exam.error.band_name_missing': 'كل فئة تحتاج الاسمين.',
   'exam.error.band_overlap': 'فئتان متداخلتان حول {from}.',
   'exam.error.band_gap': 'درجة قريبة من {from} لا تقع في أي فئة.',
-  'exam.error.retake_hours_invalid': 'يجب أن تكون المدة بين الجلسات من {min} إلى {max} ساعة.',
+  'exam.error.retake_hours_invalid':
+    'يجب أن تكون المدة بين الجلسات من {min} إلى {max, plural, zero {صفر ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'exam.error.retake_per_day_invalid': 'يجب أن يكون عدد الجلسات في اليوم من {min} إلى {max}.',
   'exam.retake.field': 'إعادة الاختبار',
   'exam.retake.unlimited': 'بلا حد',
