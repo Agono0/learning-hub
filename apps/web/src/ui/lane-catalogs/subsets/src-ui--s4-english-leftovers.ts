@@ -37,5 +37,6 @@ registerLaneCatalogs({
     "s4.el.failure.title.unknown": "Something unexpected happened",
     "s4.el.failure.title.validation": "That input needs a small fix",
     "s4.el.shared.loadFailure.tryAgain": "Try again",
+    "s4.el.world.canvas.label": "Interactive study island. Use the Discover the island panel for keyboard navigation.",
   },
 })

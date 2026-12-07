@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-06",
-  "unreachable": 471,
+  "unreachable": 469,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -317,7 +317,6 @@
     "packages/core/src/platform-tauri-edge.ts",
     "packages/core/src/platform-tauri-edge/index.ts",
     "packages/core/src/platform-tauri-shims/index.ts",
-    "packages/core/src/platform-telemetry/index.ts",
     "packages/core/src/platform-three/index.ts",
     "packages/core/src/platform-tracked-title/index.ts",
     "packages/core/src/platform-upgrade-permissions.ts",
@@ -409,7 +408,6 @@
     "packages/core/src/private-vault/vault-accessibility.ts",
     "packages/core/src/private-vault/vault-export.ts",
     "packages/core/src/private-vault/vault-windows.ts",
-    "packages/core/src/private-vault/versions.ts",
     "packages/core/src/private-vault/waiting-actions.ts",
     "packages/core/src/private-vault/weak-device.ts",
     "packages/core/src/private-vault/workspace-vault-state.ts",

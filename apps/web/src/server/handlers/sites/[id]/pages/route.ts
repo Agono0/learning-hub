@@ -9,6 +9,7 @@ import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { indexRebuiltPayload } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite, publishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
@@ -31,6 +32,27 @@ export const POST = withRoute(async (req: Request) => {
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
   const body = await readJson(req, bodySchema)
+  // A live site is a hosted page per page in its include list (USE-001 rule 8), so this write raises
+  // the published-pages level and is guarded before the list is replaced. The guard measures the
+  // level the list will create, not the one it replaces: the level is a union, so a page that
+  // already answers on its own costs nothing here, and a page this write drops lowers it. A draft
+  // site raises nothing - the publish route is what makes its pages count.
+  const now = Date.now()
+  if (site.publishedAt !== null && site.unpublishedAt === null) {
+    const usage = publishedPageLevel(site.workspaceId, now)
+    const after = publishedPageLevel(site.workspaceId, now, {
+      siteId: id,
+      pageIds: body.pages.map((page) => page.pageId),
+    })
+    if (after > usage)
+      guardHostedWrite({
+        workspaceId: site.workspaceId,
+        limitKey: 'published_pages',
+        usage,
+        pending: after - usage,
+        now: new Date(now).toISOString(),
+      })
+  }
   return guardSiteError(() => {
     const detail = sitesRepo.setSitePages(id, body.pages)
     // NAV-002 rule 8: the index is rebuilt when the include list changes, not on a later sweep.

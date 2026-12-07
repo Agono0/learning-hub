@@ -62,7 +62,7 @@ function tableSizes(raw: RawSqliteHandle): TableSize[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.read' })
   const raw = getRawDb()
   const pageSize = pragmaNumber(raw, 'page_size')
   const report = databaseSizeReport({

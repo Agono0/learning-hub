@@ -13,6 +13,13 @@
  * runner knows which files it selected — on a `--changed` run that set is the import graph of the
  * diff, not a glob — so the runner is asked, through its own JSON report.
  *
+ * The other direction is the same defect in a nicer outfit (#5824). A file that collected and then
+ * executed no test — every case skipped, or a `beforeAll` that threw and took the cases with it — is
+ * collected by this script's first rule and reads as exercised: the shard prints `1 failed` and
+ * `3 skipped`, and a reader counting files moves on. So a selected file is also asked how many of its
+ * cases ran, and one that ran none fails the run by name, unless it is on `ZERO_EXECUTED_EXEMPT` with
+ * a stated reason.
+ *
  * Usage:
  *   node scripts/check-test-collection.mjs --config apps/web/vitest.dom.config.ts [vitest args...]
  *   node scripts/check-test-collection.mjs --report <json>     # read a report, run nothing
@@ -21,8 +28,9 @@
  * `bun run --filter @learning-hub/web test:dom --changed "$CI_BASE" --passWithNoTests` keeps its
  * meaning.
  *
- * Exit codes: 1 when any selected file did not collect, naming each one; otherwise the runner's own
- * exit code, so a genuine test failure is still a failure with its own output.
+ * Exit codes: 1 when any selected file did not collect or collected and ran no test, naming each one;
+ * otherwise the runner's own exit code, so a genuine test failure is still a failure with its own
+ * output.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -31,6 +39,28 @@ import { join } from 'node:path'
 
 /** Statuses a file can hold when its contents ran. Anything else with no assertion is a collection failure. */
 const RAN = new Set(['passed', 'pending', 'skipped', 'todo'])
+
+/**
+ * Files allowed to collect and execute nothing, with the reason. A file belongs here only when it has
+ * no case that could run on this box (a device, a speech engine, a browser the runner does not have),
+ * and the reason is read out loud rather than kept as a silent skip: the entry is the record of a
+ * decision, and an entry without a reason is the defect this gate exists for.
+ */
+export const ZERO_EXECUTED_EXEMPT = new Map([])
+
+/** Whether a file's name is on the exempt list. Suffix rather than equality: reports carry absolute paths. */
+function isExempt(name) {
+  for (const path of ZERO_EXECUTED_EXEMPT.keys()) if (name.endsWith(path)) return true
+  return false
+}
+
+/** How many of a file's cases ran, from the counts when the runner sends them and the cases when it does not. */
+function executedTests(file) {
+  const counted = Number(file?.numPassedTests ?? 0) + Number(file?.numFailedTests ?? 0)
+  if (counted > 0) return counted
+  const assertions = Array.isArray(file?.assertionResults) ? file.assertionResults : []
+  return assertions.filter((a) => a?.status === 'passed' || a?.status === 'failed').length
+}
 
 /**
  * Split a runner's JSON report into the files that collected and the files that did not.
@@ -43,22 +73,30 @@ export function collectionVerdict(report) {
   const files = Array.isArray(report?.testResults) ? report.testResults : []
   const collected = []
   const uncollected = []
+  const zeroExecuted = []
   for (const file of files) {
     const name = file?.name ?? '(unnamed file)'
     const assertions = Array.isArray(file?.assertionResults) ? file.assertionResults.length : 0
-    if (assertions > 0 || RAN.has(file?.status)) collected.push(name)
-    else uncollected.push(name)
+    if (assertions > 0 || RAN.has(file?.status)) {
+      collected.push(name)
+      if (executedTests(file) === 0 && !isExempt(name)) zeroExecuted.push(name)
+    } else uncollected.push(name)
   }
-  return { selected: files.length, collected, uncollected }
+  return { selected: files.length, collected, uncollected, zeroExecuted }
 }
 
 /** The line a person reads, whatever the verdict. */
 export function summaryLine(verdict) {
-  const { selected, collected, uncollected } = verdict
+  const { selected, collected, uncollected, zeroExecuted = [] } = verdict
   if (selected === 0) return 'collection: 0 files selected by this run'
-  if (uncollected.length === 0)
-    return `collection: ${collected.length} of ${selected} selected files collected`
-  return `collection: ${collected.length} of ${selected} selected files collected, ${uncollected.length} did not collect:\n${uncollected
+  const head =
+    uncollected.length === 0
+      ? `collection: ${collected.length} of ${selected} selected files collected`
+      : `collection: ${collected.length} of ${selected} selected files collected, ${uncollected.length} did not collect:\n${uncollected
+          .map((name) => `  ${name}`)
+          .join('\n')}`
+  if (zeroExecuted.length === 0) return head
+  return `${head}, ${zeroExecuted.length} collected but executed no test:\n${zeroExecuted
     .map((name) => `  ${name}`)
     .join('\n')}`
 }
@@ -77,7 +115,7 @@ function main(argv) {
     }
     const verdict = collectionVerdict(JSON.parse(readFileSync(path, 'utf8')))
     console.log(summaryLine(verdict))
-    return verdict.uncollected.length === 0 ? 0 : 1
+    return verdict.uncollected.length === 0 && verdict.zeroExecuted.length === 0 ? 0 : 1
   }
 
   const output = reportPath()
@@ -108,7 +146,7 @@ function main(argv) {
 
   const verdict = collectionVerdict(report)
   console.log(summaryLine(verdict))
-  if (verdict.uncollected.length > 0) return 1
+  if (verdict.uncollected.length > 0 || verdict.zeroExecuted.length > 0) return 1
   return run.status ?? 1
 }
 

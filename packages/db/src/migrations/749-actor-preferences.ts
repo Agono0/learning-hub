@@ -1,4 +1,6 @@
-import type { Migration } from './runner'
+import type { Migration, MigrationContext } from './runner'
+import type { BackfillRun } from '@learning-hub/core/integrity/backfill-run'
+import { verifyBackfill } from '@learning-hub/core/integrity/backfill-check'
 
 /**
  * 749, per-actor preferences: theme, haptics and the collapsed sidebar groups.
@@ -21,10 +23,66 @@ import type { Migration } from './runner'
  *
  * No index beyond the primary key: every read is by actor, which is the key's first column.
  */
+const MIGRATION = 'actor-preferences'
+
+/**
+ * The rows that already existed when `up()` started, captured per context so `verify()` can tell a
+ * row this copy wrote from one the endpoint wrote before it. `ON CONFLICT DO NOTHING` deliberately
+ * leaves an existing row alone, so comparing it against the source would report a person's own
+ * change as a backfill failure.
+ */
+const existingBefore = new WeakMap<MigrationContext, ReadonlySet<string>>()
+
+const ROW_ID = (row: { actor_id: string; key: string }) => `${row.actor_id}/${row.key}`
+
+function keysInTable(ctx: MigrationContext): ReadonlySet<string> {
+  const table = ctx.raw
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'actor_preferences'")
+    .get()
+  if (!table) return new Set()
+  const rows = ctx.raw.prepare('SELECT actor_id, key FROM actor_preferences').all() as {
+    actor_id: string
+    key: string
+  }[]
+  return new Set(rows.map(ROW_ID))
+}
+
+/**
+ * What the three copies were each meant to write, derived from the source rows rather than from the
+ * target, so a row the copy never wrote shows up as a mismatch instead of as an absence nobody
+ * counted.
+ */
+const EXPECTED = `
+  SELECT o.actor_id AS actor_id, 'theme' AS key, s.theme AS value
+    FROM owner_identity o, user_settings s
+   WHERE s.id = 'default'
+  UNION ALL
+  SELECT o.actor_id, 'hapticsEnabled',
+         CASE WHEN s.haptics_enabled = 1 THEN 'true' ELSE 'false' END
+    FROM owner_identity o, user_settings s
+   WHERE s.id = 'default'
+  UNION ALL
+  SELECT o.actor_id, 'sidebarCollapsedGroups', s.sidebar_collapsed_groups
+    FROM owner_identity o, user_settings s
+   WHERE s.id = 'default' AND s.sidebar_collapsed_groups IS NOT NULL
+`
+
+type Expected = { actor_id: string; key: string; value: string | null }
+
+function writtenValues(ctx: MigrationContext): Map<string, string> {
+  const rows = ctx.raw.prepare('SELECT actor_id, key, value FROM actor_preferences').all() as {
+    actor_id: string
+    key: string
+    value: string
+  }[]
+  return new Map(rows.map((row) => [ROW_ID(row), row.value]))
+}
+
 export const actorPreferencesMigration: Migration = {
   id: 749,
   name: 'actor-preferences',
   up(ctx) {
+    existingBefore.set(ctx, keysInTable(ctx))
     ctx.raw.exec(`
       CREATE TABLE IF NOT EXISTS actor_preferences (
         actor_id TEXT NOT NULL,
@@ -55,5 +113,46 @@ export const actorPreferencesMigration: Migration = {
        WHERE s.id = 'default' AND s.sidebar_collapsed_groups IS NOT NULL
       ON CONFLICT (actor_id, key) DO NOTHING;
     `)
+  },
+  /**
+   * REL-1005: every row this copy wrote is compared against the settings row it came from, and a
+   * missing or different value blocks the step instead of passing quietly.
+   *
+   * An install with no owner row copies nothing and reports that honestly: zero compared, zero
+   * mismatched. The capture is consumed before the first query that can throw, so a second verify
+   * fails loudly rather than reusing a stale set.
+   */
+  verify(ctx): BackfillRun {
+    const before = existingBefore.get(ctx)
+    if (!before) throw new Error('749: missing pre-copy capture')
+    existingBefore.delete(ctx)
+
+    const expected = (ctx.raw.prepare(EXPECTED).all() as Expected[]).filter(
+      (row) => !before.has(ROW_ID(row)),
+    )
+    const actual = writtenValues(ctx)
+    const mismatched = expected.filter((row) => {
+      const key = ROW_ID(row)
+      return !actual.has(key) || actual.get(key) !== row.value
+    })
+    const ranAt = new Date().toISOString()
+    const batches = expected.length === 0 ? [] : [expected.length]
+    return {
+      result: verifyBackfill({
+        migration: MIGRATION,
+        compared: expected.length,
+        mismatched: mismatched.length,
+        sampleIds: mismatched.map(ROW_ID),
+        batches,
+        onCopy: false,
+        ranAt,
+      }),
+      scanned: expected.length,
+      truncated: false,
+      complete: true,
+      onCopy: false,
+      batches,
+      ranAt,
+    }
   },
 }

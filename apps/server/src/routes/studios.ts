@@ -73,7 +73,8 @@ import {
   InquirySessionInput,
   InquirySessionInputSchema,
 } from '@learning-hub/core/model-inquiry'
-import { sendJson, readJson } from '../http'
+import { ApiError, sendJson, readJson } from '../http'
+import { canonicalOr404 } from './_canonical'
 import type { Route } from './shared'
 
 const anchoredEvaluateBodySchema = LearnerSolutionSubmissionSchema.extend({
@@ -330,13 +331,37 @@ async function getAnchoredCases(_req: IncomingMessage, res: ServerResponse): Pro
   })
 }
 
+/**
+ * The canonical item the caller named, or a 404 naming what does exist.
+ *
+ * These routes used to fall back to the first canonical item, so an unknown id came back as a 200
+ * describing a different case. The web handlers for the same evaluations already refuse an unknown
+ * id (apps/web/src/server/handlers/anchored/route.ts L64, contrasting/route.ts L50), and so do the
+ * deliberate-practice and apprenticeship handlers.
+ */
+function requireCanonical<T extends { id: string }>(
+  item: T | undefined,
+  kind: string,
+  id: string,
+  known: readonly T[],
+): T {
+  if (!item) {
+    const ids = known.map((k) => k.id).sort().join(', ')
+    throw new ApiError(404, `Unknown ${kind}: ${id}. Known: ${ids}.`, undefined, 'unknown_id')
+  }
+  return item
+}
+
 /** POST /cognitive/anchored/evaluate — evaluate situated problem-solving trajectory */
 /** POST /cognitive/anchored/evaluate — evaluate situated problem-solving trajectory */
 async function postAnchoredEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, anchoredEvaluateBodySchema)
-  const macroCase =
-    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId) ??
-    CANONICAL_MACROCONTEXT_CASES[0]!
+  const macroCase = requireCanonical(
+    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId),
+    'anchored case',
+    body.caseId,
+    CANONICAL_MACROCONTEXT_CASES,
+  )
   const submission: LearnerSolutionSubmission = {
     caseId: macroCase.id,
     extractedDataValues: body.extractedDataValues,
@@ -357,9 +382,12 @@ async function postAnchoredEvaluate(req: IncomingMessage, res: ServerResponse): 
 /** POST /cognitive/anchored/sensitivity — what-if sensitivity simulator */
 async function postAnchoredSensitivity(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, anchoredSensitivityBodySchema)
-  const macroCase =
-    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId) ??
-    CANONICAL_MACROCONTEXT_CASES[0]!
+  const macroCase = requireCanonical(
+    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId),
+    'anchored case',
+    body.caseId,
+    CANONICAL_MACROCONTEXT_CASES,
+  )
   const simulation = simulateAnchoredSensitivity(macroCase, body.parameterId, body.variedValue)
   sendJson(res, 200, {
     ok: true,
@@ -371,9 +399,12 @@ async function postAnchoredSensitivity(req: IncomingMessage, res: ServerResponse
 /** POST /cognitive/anchored/deck — generate calibrated FSRS-6 review deck */
 async function postAnchoredDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, anchoredDeckBodySchema)
-  const macroCase =
-    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId) ??
-    CANONICAL_MACROCONTEXT_CASES[0]!
+  const macroCase = requireCanonical(
+    CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId),
+    'anchored case',
+    body.caseId,
+    CANONICAL_MACROCONTEXT_CASES,
+  )
   const dummySubmission: LearnerSolutionSubmission = {
     caseId: macroCase.id,
     extractedDataValues: {},
@@ -418,8 +449,12 @@ async function getContrastingSets(_req: IncomingMessage, res: ServerResponse): P
 /** POST /cognitive/contrasting/evaluate — evaluate contrasting cases invention attempt */
 async function postContrastingEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, contrastingEvaluateBodySchema)
-  const caseSet =
-    CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId) ?? CANONICAL_CONTRASTING_SETS[0]!
+  const caseSet = requireCanonical(
+    CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId),
+    'contrasting set',
+    body.setId,
+    CANONICAL_CONTRASTING_SETS,
+  )
   const submission: InventedMetricSubmission = {
     setId: caseSet.id,
     inventedMetricName: body.inventedMetricName,
@@ -444,8 +479,12 @@ async function postContrastingEvaluate(req: IncomingMessage, res: ServerResponse
 /** POST /cognitive/contrasting/deck — generate calibrated FSRS-6 review deck */
 async function postContrastingDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, contrastingDeckBodySchema)
-  const caseSet =
-    CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId) ?? CANONICAL_CONTRASTING_SETS[0]!
+  const caseSet = requireCanonical(
+    CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId),
+    'contrasting set',
+    body.setId,
+    CANONICAL_CONTRASTING_SETS,
+  )
   const dummySubmission: InventedMetricSubmission = {
     setId: caseSet.id,
     inventedMetricName: 'Ratio Invariant',
@@ -810,7 +849,7 @@ async function getKstSpaces(_req: IncomingMessage, res: ServerResponse): Promise
 async function postKstStart(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstStartBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const session = initializeMarkovianSession(structure, body.priorType)
   const diagnosis = diagnoseLearner(session, structure)
   sendJson(res, 200, {
@@ -827,7 +866,7 @@ async function postKstStart(req: IncomingMessage, res: ServerResponse): Promise<
 async function postKstProbe(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstProbeBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const updatedSession = updateBeliefPosterior(body.session, structure, {
     itemId: body.itemId,
     isCorrect: body.isCorrect,
@@ -846,7 +885,7 @@ async function postKstProbe(req: IncomingMessage, res: ServerResponse): Promise<
 async function postKstFringes(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstFringesBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const fringes = computeFringes(body.stateItems, structure)
   sendJson(res, 200, {
     ok: true,
@@ -863,11 +902,9 @@ async function postKstFringes(req: IncomingMessage, res: ServerResponse): Promis
 async function postKstDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstDeckBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const targetState = body.stateId
-    ? structure.states.find((s) => s.stateId === body.stateId) ||
-      structure.states[1] ||
-      structure.states[0]!
+    ? canonicalOr404(structure.states, body.stateId, 'knowledge state', (s) => s.stateId)
     : structure.states[1] || structure.states[0]!
 
   const cards = generateKSTCalibratedDeck(structure, targetState, { maxCards: body.maxCards })

@@ -262,7 +262,6 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/diagnostics/platform-server': 'route.title.diagnostics.platform-server',
   '/diagnostics/verify': 'route.title.diagnostics.verify',
   '/notes/transfer': 'route.title.notes.transfer',
-  '/reading/tools': 'route.title.reading.tools',
   '/settings/about': 'route.title.settings.about',
   '/settings/browser': 'route.title.settings.browser',
   '/settings/compliance': 'route.title.settings.compliance',
