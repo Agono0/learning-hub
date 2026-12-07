@@ -2,7 +2,6 @@
   "packages/core/src/i18n/catalogs/lanes/a6-ambient-blocklist.ts:ambient.presets.nameTooLong": "hardcoded-quantity: \"60\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/a6-ambient-blocklist.ts:scenes.name.tooLong": "hardcoded-quantity: \"80\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l1-editor-databases.ts:blocks.off": "hardcoded-quantity: \"1\" written into the sentence",
-  "packages/core/src/i18n/catalogs/lanes/l10b-inbox-insights.ts:journal.date.tooOld": "hardcoded-quantity: \"7\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-graph.ts:graph.filter.value-duration": "hardcoded-quantity: \"7\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:rooms.field.codePlaceholder": "hardcoded-quantity: \"7\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.navShort.palace-3d": "hardcoded-quantity: \"3\" written into the sentence",

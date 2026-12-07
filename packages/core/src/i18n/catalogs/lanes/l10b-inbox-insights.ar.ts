@@ -9,7 +9,8 @@ export const ar: Record<string, string> = {
   'notifications.error': 'تعذّر تحميل الإشعارات.',
   'notifications.retry': 'حاول مرة أخرى',
   'journal.date.future': 'لا يمكنك كتابة مذكرة ليوم قادم.',
-  'journal.date.tooOld': 'يمكن كتابة المذكرة حتى 7 أيام للخلف.',
+  'journal.date.too_old':
+    'يمكن كتابة المذكرة حتى {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} للخلف.',
   'journal.date.backdateNote':
     'المدخل بتاريخ سابق يُحتسب في سلسلة أيامك وعدد أيامك، لكنه لا يمنح نقاط خبرة.',
   'notifications.dismiss': 'إخفاء',
