@@ -11,6 +11,12 @@ export interface LanguageChoice {
   code: string
   installed: boolean
   packBytes: number
+  /**
+   * The language's own name for itself, written in its own script. A pack row names the language a
+   * person is installing, so a language the catalog has no display name for still reads as itself
+   * rather than as a code.
+   */
+  endonym?: string
 }
 
 /** The first language is tried first, then mixed detection (rule 1). */
@@ -63,8 +69,8 @@ export type ScanLanguage = (typeof SCAN_LANGUAGES)[number]
  * pack yet, so every pack is installed until an installer reports otherwise.
  */
 export const LANGUAGE_PACKS: Record<ScanLanguage, LanguageChoice> = {
-  ar: { code: 'ar', installed: true, packBytes: 1_400_000 },
-  en: { code: 'en', installed: true, packBytes: 4_100_000 },
+  ar: { code: 'ar', installed: true, packBytes: 1_400_000, endonym: 'العربية' },
+  en: { code: 'en', installed: true, packBytes: 4_100_000, endonym: 'English' },
 }
 
 /** A stored list reduced to known languages, once each, in the stored order. */

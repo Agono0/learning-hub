@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l5-owner-auth": {
     "l5auth.done": "Paired. Opening the app.",
+    "l5auth.error.owner": "This install already has an owner. Use a device pairing code.",
     "l5auth.field.device": "Name for this browser",
     "l5auth.field.devicePlaceholder": "For example, Laptop",
     "l5auth.field.label": "Pairing code",
