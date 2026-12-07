@@ -19,9 +19,6 @@ vi.mock('@/components/TransportPanel', () => ({
   useAiStatus: () => ({ data: { configured: false } }),
 }))
 vi.mock('@/lib/useGsapReveal', () => ({ useGsapReveal: () => ({ current: null }) }))
-vi.mock('@/components/MetacognitiveJournalStudio', () => ({
-  MetacognitiveJournalStudio: () => null,
-}))
 vi.mock('@/lib/write-failure', () => ({
   writeFailureText: () => 'Entry was not saved',
   writeFailureNotice: vi.fn(),
