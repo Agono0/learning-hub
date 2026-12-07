@@ -44,7 +44,7 @@ export function UpdateQueueView({
   online,
   budgetLeft,
   busy,
-  failed,
+  failed = false,
   onApply,
   onKeepBoth,
   onKeepMine,
@@ -57,7 +57,7 @@ export function UpdateQueueView({
   budgetLeft: number
   busy: boolean
   /** The queue read failed, so an empty list is not "nothing waiting". */
-  failed: boolean
+  failed?: boolean
   onApply: (row: UpdateRow) => void
   onKeepBoth: (row: UpdateRow) => void
   onKeepMine: (row: UpdateRow) => void
