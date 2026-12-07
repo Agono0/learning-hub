@@ -29,5 +29,7 @@ export const ar: Record<string, string> = {
   'lwd.err': 'لم يُحفظ النمط. تُحفظ خيارات المجموعة بشكل منفصل، ولم يتغيّر فيها شيء بسبب هذا.',
   'lwd.refused': 'أبقِ يومًا واحدًا على الأقل عاديًا أو أخف، ليكون هناك يوم للدراسة.',
   'l11b.consolidation.chronotype.aria': 'النمط الزمني',
+  'l11b.consolidation.sleepDebt.aria': 'ساعات دين النوم',
 }
+
 

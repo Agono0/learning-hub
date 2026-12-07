@@ -372,5 +372,9 @@ export const en: Record<string, string> = {
   'l7.review.insights': 'What this session measured',
   'l7.review.insights.hint': 'Load, calibration and confidence, from the answers you gave',
   'l7.pretest.guess.aria': 'Your pretest guess',
+  'l7.leitner.boxes.aria': 'Leitner boxes',
+  'l7.pretest.retest.aria': 'Retest answer',
 }
+
+
 

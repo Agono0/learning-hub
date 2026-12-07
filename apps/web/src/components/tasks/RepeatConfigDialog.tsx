@@ -14,6 +14,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, SelectField, Sheet, TextField } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -41,6 +42,7 @@ export interface RepeatCfgDraft {
 }
 
 export function draftFromCfg(cfg: RepeatCfgRow | null, today: string): RepeatCfgDraft {
+  const t = useAppTranslator()
   return {
     title: cfg?.title ?? '',
     cycle: cfg?.cycle ?? 'w',
@@ -217,7 +219,7 @@ export function RepeatConfigDialog({
               className="input h-9 flex-1"
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
-              lang="en" aria-label="Add a skip date"
+              aria-label={t('taskspanels.skipDate.add.aria')}
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               Add

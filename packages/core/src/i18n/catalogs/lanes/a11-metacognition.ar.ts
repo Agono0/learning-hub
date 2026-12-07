@@ -81,4 +81,6 @@ export const ar: Record<string, string> = {
   'mtc.calib.drill.grade': 'كيف كان أداؤك؟',
   'mtc.calib.drill.missed': 'أخطأت',
   'mtc.calib.drill.recalled': 'تذكّرت',
+  'a11.calibration.live.aria': 'المعايرة من سجل مراجعتك',
 }
+

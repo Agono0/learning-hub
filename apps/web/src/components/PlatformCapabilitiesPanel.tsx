@@ -314,7 +314,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-32 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={timeText}
                   onChange={(event) => setTimeText(event.target.value)}
-                  lang="en" aria-label="Typed time"
+                  aria-label={t('c6.platform.capabilities.typedTime.aria')}
                 />
               </Bench>
               <Bench

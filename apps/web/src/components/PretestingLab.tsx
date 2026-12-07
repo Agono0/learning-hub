@@ -271,7 +271,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 value={retestInput}
                 onChange={(e) => setRetestInput(e.target.value)}
                 placeholder="Type the answer from memory…"
-                lang="en" aria-label="Retest answer"
+                aria-label={t('l7.pretest.retest.aria')}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="grid grid-cols-2 gap-3">

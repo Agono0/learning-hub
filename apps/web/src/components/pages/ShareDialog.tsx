@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type ShareLevel = 'full' | 'edit' | 'comment' | 'view'
 export type LinkState = 'off' | 'workspace' | 'anyone'
@@ -53,6 +54,7 @@ const LINK_LABEL: Record<LinkState, string> = {
 
 /** The address the dialog shows for the link, or null while the link is off. */
 export function shareUrl(address: string | null): string | null {
+  const t = useAppTranslator()
   return address ? `https://app.learning-hub.local/s/${address}` : null
 }
 
@@ -123,7 +125,7 @@ export function ShareDialogView({
       <div
         role="dialog"
         aria-modal="true"
-        lang="en" aria-label="Share this page"
+        aria-label={t('l2.share.dialog.aria')}
         data-testid="share-dialog"
         className="w-full max-w-lg rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >

@@ -188,7 +188,6 @@ export function MaxFocusAllowlistEditor() {
           placeholder="New preset name…"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          lang="en"
           aria-label={t('focus.allowlist.nameLabel')}
         />
         <Button

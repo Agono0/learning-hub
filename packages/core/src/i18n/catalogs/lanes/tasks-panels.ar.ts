@@ -160,4 +160,6 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {عند الاستحقاق} one {قبل الاستحقاق بدقيقة} two {قبل الاستحقاق بدقيقتين} few {قبل الاستحقاق بـ# دقائق} many {قبل الاستحقاق بـ# دقيقة} other {قبل الاستحقاق بـ# دقيقة}}',
   'taskspanels.detail-rem-after':
     '{count, plural, zero {عند الاستحقاق} one {بعد الاستحقاق بدقيقة} two {بعد الاستحقاق بدقيقتين} few {بعد الاستحقاق بـ# دقائق} many {بعد الاستحقاق بـ# دقيقة} other {بعد الاستحقاق بـ# دقيقة}}',
+  'taskspanels.skipDate.add.aria': 'أضف تاريخ تخطٍّ',
 }
+

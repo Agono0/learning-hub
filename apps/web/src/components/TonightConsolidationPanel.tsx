@@ -199,7 +199,7 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              lang="en" aria-label="Sleep debt hours"
+              aria-label={t('l11b.consolidation.sleepDebt.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>

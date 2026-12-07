@@ -79,6 +79,8 @@ export const en: Record<string, string> = {
   'c6.server.db': 'Database: {path}',
   'c6.platform.capabilities.text.aria': 'Text to check',
   'c6.platform.links.link.aria': 'Link to check',
+  'c6.platform.capabilities.typedTime.aria': 'Typed time',
 }
+
 
 

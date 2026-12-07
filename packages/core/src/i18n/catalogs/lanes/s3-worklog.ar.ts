@@ -37,4 +37,14 @@ export const ar: Record<string, string> = {
   'worklog.delete.retry': 'حاول مرة أخرى',
   'worklog.sessions.empty': 'لا توجد جلسات تركيز بعد. ابدأ جلسة من مشهد، أو سجّل واحدة أعلاه.',
   'worklog.sessions.editedAfterWindow': 'عُدّلت بعد نافذة السبعة أيام',
+  'worklog.session.date.aria': 'تاريخ الجلسة',
+  'worklog.session.startTime.aria': 'وقت البدء',
+  'worklog.session.minutes.aria': 'دقائق التركيز',
+  'worklog.session.editRating.aria': 'عدّل التقييم',
+  'worklog.session.delete.aria': 'احذف الجلسة',
 }
+
+
+
+
+

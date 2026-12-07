@@ -154,4 +154,6 @@ export const en: Record<string, string> = {
   'taskspanels.detail-rem-before':
     '{count, plural, one {# min before due} other {# min before due}}',
   'taskspanels.detail-rem-after': '{count, plural, one {# min after due} other {# min after due}}',
+  'taskspanels.skipDate.add.aria': 'Add a skip date',
 }
+

@@ -15,6 +15,7 @@ import React from 'react'
 import { Activity, Scale, ShieldCheck, Target } from 'lucide-react'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FeedbackStudioHUDProps {
   /** Feedback Quality Index, 0-100. */
@@ -81,12 +82,13 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
  * component score, each with a tooltip naming its research basis.
  */
 export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
+  const t = useAppTranslator()
   const summaryLine = `${props.statementCount} statement${props.statementCount === 1 ? '' : 's'} analyzed`
   const fqi = Math.round(props.feedbackQualityIndex)
   return (
     <section
       dir="ltr"
-      lang="en" aria-label="Feedback quality metrics"
+      aria-label={t('s54.feedback.quality.aria')}
       className={cx(
         'rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur-sm dark:border-neutral-700/60 dark:bg-neutral-900/40',
         props.className,

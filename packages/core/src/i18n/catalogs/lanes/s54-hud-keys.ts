@@ -341,4 +341,6 @@ export const en: Record<string, string> = {
     'You are answering fast and right, which means this has stopped teaching you. Raise the difficulty, or test yourself on putting it together.',
   's54.flowstate.recommend.hold-flow':
     'The difficulty and your skill are lined up: this is the state where it sticks. Stay with it.',
+  's54.feedback.quality.aria': 'Feedback quality metrics',
 }
+
