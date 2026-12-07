@@ -128,18 +128,37 @@ describe('resolvePrincipal', () => {
     expect(l.touched).toEqual([])
   })
 
-  it('admits a session that belongs to someone other than the owner, with no capabilities', () => {
+  it('admits a session that belongs to someone other than the owner, carrying its seat capabilities', () => {
     const token = generateSessionToken()
-    const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: 'someone' }) } })
+    const l = lookup({
+      seat: ['content.read'],
+      sessions: {
+        [hashSessionToken(token)]: session({ actorId: 'someone', workspaceId: 'ws1' }),
+      },
+    })
     const r = resolvePrincipal({ sessionToken: token }, l, NOW)
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.principal.actorId).toBe('someone')
-    // Identity, not authority: a member's capabilities come from their seat on the route, never
-    // from holding a session.
+    // What the actor may DO comes from the seat they hold in the workspace the session was started
+    // in, and from nothing else: this used to be empty for every non-owner, so a member route that
+    // named a capability refused the member one line after `allowMember` let them in (#2860).
+    expect(r.principal.capabilities).toEqual(['content.read'])
+    expect(hasCapability(r.principal, 'content.read')).toBe(true)
+    expect(hasCapability(r.principal, 'content.edit')).toBe(false)
+    expect(l.touched).toHaveLength(1)
+  })
+
+  it('admits a member session with no seat, and it carries nothing', () => {
+    const token = generateSessionToken()
+    const l = lookup({
+      sessions: { [hashSessionToken(token)]: session({ actorId: 'someone', workspaceId: 'ws1' }) },
+    })
+    const r = resolvePrincipal({ sessionToken: token }, l, NOW)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
     expect(r.principal.capabilities).toEqual([])
     expect(hasCapability(r.principal, 'content.read')).toBe(false)
-    expect(l.touched).toHaveLength(1)
   })
 
   it('still gives the owner every capability', () => {
