@@ -11,36 +11,38 @@
  * session-scoped (not synced): reversing an op on another device is a
  * conflict the sync layer never sees.
  */
-import { z } from 'zod'
 import type { TaskItem } from './shared'
 
 /** Max undo depth (SP parity: enough to walk back a working session). */
 export const UNDO_STACK_LIMIT = 20
 
-/** One reversible operation, carrying exactly what reversal needs. */
-export const undoOpSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('complete'), taskId: z.number().int().positive() }),
-  z.object({ op: z.literal('reopen'), taskId: z.number().int().positive() }),
-  z.object({ op: z.literal('wontdo'), taskId: z.number().int().positive(), prev: z.boolean() }),
-  z.object({
-    op: z.literal('update'),
-    taskId: z.number().int().positive(),
-    /** Field values BEFORE the patch (only the keys that changed). */
-    prev: z.record(z.string(), z.unknown()),
-    /** Field values AFTER the patch (same keys — the reversal guard). */
-    next: z.record(z.string(), z.unknown()),
-  }),
-  z.object({
-    op: z.literal('delete'),
-    taskId: z.number().int().positive(),
-    /** Trash entry created at delete time (S3-12 restores from it). */
-    trashRef: z.string().nullable(),
-  }),
-  z.object({ op: z.literal('create'), taskId: z.number().int().positive() }),
-])
-
-/** The parsed {@link undoOpSchema} shape. */
-export type UndoOp = z.infer<typeof undoOpSchema>
+/**
+ * One reversible operation, carrying exactly what reversal needs.
+ *
+ * This was a zod discriminated union that nothing ever parsed, so it is a
+ * TypeScript union now. The constraints the schema declared are the contract
+ * written down instead: `taskId` is a positive integer on every variant and
+ * `op` is one of {@link UNDO_OP_KINDS}.
+ */
+export type UndoOp =
+  | { op: 'complete'; taskId: number }
+  | { op: 'reopen'; taskId: number }
+  | { op: 'wontdo'; taskId: number; prev: boolean }
+  | {
+      op: 'update'
+      taskId: number
+      /** Field values BEFORE the patch (only the keys that changed). */
+      prev: Record<string, unknown>
+      /** Field values AFTER the patch (same keys — the reversal guard). */
+      next: Record<string, unknown>
+    }
+  | {
+      op: 'delete'
+      taskId: number
+      /** Trash entry created at delete time (S3-12 restores from it). */
+      trashRef: string | null
+    }
+  | { op: 'create'; taskId: number }
 
 /** The known op discriminants — the kind-only guard set for the stack. */
 export const UNDO_OP_KINDS = ['complete', 'reopen', 'wontdo', 'update', 'delete', 'create'] as const
