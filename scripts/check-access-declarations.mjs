@@ -12,6 +12,15 @@
  *     route and declares the capability its target enforces);
  *   - `public: false` must be accompanied by at least one gate call in the file or its target.
  *
+ * "In the file" includes a server helper the file imports and calls, one level: a route whose gate is
+ * `classroomStaff` reads its capability inside `apps/web/src/server/classroom.ts` (the roster helper's
+ * first line is `courseActor(req, 'content.read')`), and the route that calls it names nothing itself.
+ * Reading only the file reported that route as drift when it was correctly gated (#7017).
+ *
+ * One hop, and only one: a helper that delegates again to another helper is not followed, and a
+ * declaration whose capability lives two hops away is still reported, with the same sentence. That is
+ * a report, not a guess: nothing here decides that a route is correctly gated when it cannot see it.
+ *
  * It does not decide whether the gate is the RIGHT one - that needs a read. It decides whether the
  * declaration and the gate name the same thing, which is the part a machine can settle and the part
  * that drifts silently.
@@ -30,7 +39,11 @@ export function declarationOf(src) {
   const body = m[1]
   const cap = /capability:\s*'([^']+)'/.exec(body)
   const pub = /public:\s*(true|false)/.exec(body)
-  return { capability: cap ? cap[1] : null, public: pub ? pub[1] : null, body: body.replace(/\s+/g, ' ').trim() }
+  return {
+    capability: cap ? cap[1] : null,
+    public: pub ? pub[1] : null,
+    body: body.replace(/\s+/g, ' ').trim(),
+  }
 }
 
 export function gatesOf(src) {
@@ -50,6 +63,45 @@ export function shimTarget(src, file) {
   return null
 }
 
+/** A module file for a resolved import base, in the order a bundler would try it. */
+function moduleFile(base) {
+  for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {}
+  }
+  return null
+}
+
+/**
+ * The server helpers this file imports and calls, one level down.
+ *
+ * Only `@/server/...` and relative imports are followed: a route's gate is a server helper it calls,
+ * and following `@/lib/...` as well would pull every utility's own guard into every route that
+ * imports it. A name imported but never called is not a gate.
+ */
+export function importedGates(src, file) {
+  const out = []
+  for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
+    const spec = m[2]
+    if (!spec.startsWith('./') && !spec.startsWith('../') && !spec.startsWith('@/server/')) continue
+    const base = spec.startsWith('@/')
+      ? resolve(process.cwd(), 'apps/web/src', spec.slice(2))
+      : resolve(dirname(file), spec)
+    const target = moduleFile(base)
+    if (!target) continue
+    for (const raw of m[1].split(',')) {
+      const name = raw
+        .trim()
+        .split(/\s+as\s+/)
+        .pop()
+      if (!name || !new RegExp(`\\b${name}\\s*\\(`).test(src)) continue
+      out.push(...gatesOf(readFileSync(target, 'utf8')))
+    }
+  }
+  return out
+}
+
 export function checkFile(file) {
   const src = readFileSync(file, 'utf8')
   const decl = declarationOf(src)
@@ -57,15 +109,18 @@ export function checkFile(file) {
   const own = gatesOf(src)
   const target = shimTarget(src, file)
   const inherited = target ? gatesOf(readFileSync(target, 'utf8')) : []
-  const all = [...own, ...inherited]
-  const where = target ? `the file or its re-export target ${relative(process.cwd(), target)}` : 'the file'
+  const all = [...own, ...inherited, ...importedGates(src, file)]
+  const where = target
+    ? `the file or its re-export target ${relative(process.cwd(), target)}`
+    : 'the file'
 
   // `courseActor(req, capability)` takes the capability as its second argument, so a call to it is
   // a capability gate even when the argument is a variable and the id never appears as a literal.
   // Reading it as "no gate" would report three correct handlers as drift, which is the failure mode
   // that makes a new check get switched off.
   const capabilityGated =
-    all.some((g) => g.includes(`'${decl.capability}'`)) || all.some((g) => g.startsWith('courseActor('))
+    all.some((g) => g.includes(`'${decl.capability}'`)) ||
+    all.some((g) => g.startsWith('courseActor('))
   if (decl.capability && !capabilityGated) {
     return `${relative(process.cwd(), file)} declares capability '${decl.capability}' but no gate call in ${where} names it`
   }
