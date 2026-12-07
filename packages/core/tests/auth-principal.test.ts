@@ -204,12 +204,32 @@ describe('resolvePrincipal', () => {
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual([])
     })
+    it('an owner-issued key is never the owner', () => {
+      const l = lookup({
+        key: { ok: true, actorId: OWNER, workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k1' },
+      })
+      const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
+      expect(r.ok && r.principal.isOwner).toBe(false)
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
+    })
+    it('an owner session remains the owner', () => {
+      const token = generateSessionToken()
+      const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: OWNER }) } })
+      const r = resolvePrincipal({ sessionToken: token }, l, NOW)
+      expect(r.ok && r.principal.isOwner).toBe(true)
+    })
     it('a member key holds what its scopes grant inside its seat (#2861)', () => {
       // Before this, every non-owner key held nothing at all: the bound was owner-or-nothing, so a
       // key holding `page:read` was refused for `content.read` with a message naming `page:read`.
       const l = lookup({
         seat: ['capture.read', 'content.edit', 'content.read'],
-        key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k2' },
+        key: {
+          ok: true,
+          actorId: 'member',
+          workspaceId: 'ws1',
+          scopes: ['page:read'],
+          keyId: 'k2',
+        },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
@@ -220,7 +240,13 @@ describe('resolvePrincipal', () => {
     it('a member key cannot reach past its seat', () => {
       const l = lookup({
         seat: ['capture.read'],
-        key: { ok: true, actorId: 'member', workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k2' },
+        key: {
+          ok: true,
+          actorId: 'member',
+          workspaceId: 'ws1',
+          scopes: ['page:read'],
+          keyId: 'k2',
+        },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       expect(r.ok && r.principal.capabilities).toEqual(['capture.read'])
