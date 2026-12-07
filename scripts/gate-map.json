@@ -503,6 +503,13 @@
   ],
   "gateSources": [
     {
+      "path": "scripts/check-access-declarations.mjs",
+      "sha256": "78085a420f4adbaec99a505173ac39f65a05bceee74e3ec570817144cc46726b",
+      "directScriptReferences": [
+        "check:access-declarations"
+      ]
+    },
+    {
       "path": "scripts/check-api-flows.mjs",
       "sha256": "a64fba99d078e7ccb6a7127cd2166c24e63f156780fb350f48c6c34aeafb6ef8",
       "directScriptReferences": [
@@ -684,21 +691,21 @@
     },
     {
       "path": "scripts/check-i18n-key-families.mjs",
-      "sha256": "4e94acdcb7c55fa7dc234c41dca027edc24c46619c61c5cb2b358df2bd205de2",
+      "sha256": "cf21f22f51b63af9f2e200525a3a18b0acaed1892bef0a9b8164b8ccf4ed5ccb",
       "directScriptReferences": [
         "check:i18n-key-families"
       ]
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "a5d612887b51a98e79938ad861f13d6d6205df2a45493639bc20c28ff9baf87a",
+      "sha256": "7ce15b8a64e06aa51857e5f4146617378b26540f369e807fcca20d7f1c6b0f9b",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]
     },
     {
       "path": "scripts/check-i18n-keys.mjs",
-      "sha256": "ded893564d86affe3bc1945cf1a4ae1a82c5536a69620821a9649c7d56df1289",
+      "sha256": "7be9e4c266b8988b3f624137688dedfbc5b1df02d7004be681ffbaa71d5fd9f2",
       "directScriptReferences": []
     },
     {
@@ -710,7 +717,7 @@
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
-      "sha256": "47bfd9a2aa4a3ef427a515acab129b13fb4b9865f05081be7d35bac4ebd1f67a",
+      "sha256": "1a2a8e505fc99ade36ec016a92a768b017d53eed96edec8b8f4074d31ea1ad8a",
       "directScriptReferences": [
         "check:i18n-parity"
       ]
@@ -850,21 +857,21 @@
     },
     {
       "path": "scripts/check-plural-args.mjs",
-      "sha256": "dcfb18fc8b029a435237b2785c0df2733fef5e83c74daf6b1d0bf8784fc1a6c8",
+      "sha256": "b656546c06cba8a08aaca6facc2c3c52275305cbc663b69bd8f6dd238aef4dd2",
       "directScriptReferences": [
         "check:plural-args"
       ]
     },
     {
       "path": "scripts/check-plural-calls.mjs",
-      "sha256": "930f7dbfea00643bc00b1314d41645353d1e810b89a93b20da5050a6a116c951",
+      "sha256": "50f269e5cf5c13c592745fb923258285607b14a00b9b75d9f8001d09028f13ff",
       "directScriptReferences": [
         "check:plural-calls"
       ]
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "69f79872472de2a53be5bcfe3c39282ed2abbd31044d25f1fe9d063385f1c216",
+      "sha256": "ec154418d53ad7f7866a00afa1f07ec37c73a833a3a65231b7fda1a00124782f",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -968,7 +975,7 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "49ed7766a3d2ce879f81969cce656475ca7bb63958e8f66482938b1e94963730",
+      "sha256": "f9cbe8663e1aea6f49d4761d7ac3d556ff7b9e8a8b5ce73a01f26bfb407a4f5f",
       "directScriptReferences": [
         "check:surface-lanes"
       ]
@@ -1111,6 +1118,13 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:access-declarations",
+      "command": "node scripts/check-access-declarations.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:anonymous-refusal",
@@ -2307,7 +2321,7 @@
     },
     {
       "name": "check:tooling",
-      "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/lib/harness-death-reporter.mjs --test-reporter-destination=stdout scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/check-core-barrel-imports.test.mjs scripts/check-server-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/check-load-failure-adoption.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-percent-signs.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-close-proof.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/check-baseline-quantity.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/typescript-tool.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/check-test-runners.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/enforcement-wiring.test.mjs scripts/generated-paths.test.mjs scripts/check-pr-doors.test.mjs scripts/lib/regenerate-generated.test.mjs",
+      "command": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/lib/harness-death-reporter.mjs --test-reporter-destination=stdout scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/check-core-barrel-imports.test.mjs scripts/check-server-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/check-load-failure-adoption.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-percent-signs.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-close-proof.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/check-baseline-quantity.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/typescript-tool.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/check-test-runners.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs scripts/enforcement-wiring.test.mjs scripts/generated-paths.test.mjs scripts/check-pr-doors.test.mjs scripts/check-access-declarations.test.mjs scripts/lib/regenerate-generated.test.mjs",
       "groups": [
         "members"
       ],
