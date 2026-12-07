@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "focus.allowlist.addDomainLabel": "Add an allowed domain",
     "focus.allowlist.appExample": "e.g. Code.exe",
     "focus.allowlist.apps": "Allowed desktop apps",
-    "focus.allowlist.counts": "{domains} sites · {apps} apps",
+    "focus.allowlist.counts": "{domains, plural, one {# site} other {# sites}} · {apps, plural, one {# app} other {# apps}}",
     "focus.allowlist.create": "Create",
     "focus.allowlist.defaultBadge": "default",
     "focus.allowlist.defaultPreset": "Use as the default preset",

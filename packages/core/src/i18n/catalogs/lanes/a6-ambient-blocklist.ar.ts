@@ -52,7 +52,7 @@ export const ar: Record<string, string> = {
   'focus.allowlist.save': 'احفظ القالب',
   'focus.allowlist.done': 'تم',
   'focus.allowlist.defaultBadge': 'افتراضي',
-  'focus.allowlist.counts': '{domains} موقعا · {apps} تطبيقا',
+  'focus.allowlist.counts': '{domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}} · {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}}',
   'focus.allowlist.edit': 'تعديل',
   'focus.allowlist.editLabel': 'عدّل القالب {name}',
   'focus.allowlist.delete': 'احذف القالب {name}',

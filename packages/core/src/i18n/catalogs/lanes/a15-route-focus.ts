@@ -30,7 +30,7 @@ export const en: Record<string, string> = {
   'focus.max.task': 'Dedicated study task',
   'focus.max.taskPlaceholder': 'e.g. Master Neural Network Backprop & Math Exercises',
   'focus.max.preset': 'Allowlist preset',
-  'focus.max.presetOption': '{name} ({domains} sites, {apps} apps)',
+  'focus.max.presetOption': '{name} ({domains, plural, one {# site} other {# sites}}, {apps, plural, one {# app} other {# apps}})',
   'focus.max.presetDefault': ' (default)',
   'focus.max.extraSites': 'Extra allowed websites',
   'focus.max.extraSitesPlaceholder': 'e.g. github.com, stackoverflow.com',

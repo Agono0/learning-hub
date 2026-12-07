@@ -57,7 +57,7 @@ export const en: Record<string, string> = {
   'focus.allowlist.save': 'Save preset',
   'focus.allowlist.done': 'Done',
   'focus.allowlist.defaultBadge': 'default',
-  'focus.allowlist.counts': '{domains} sites · {apps} apps',
+  'focus.allowlist.counts': '{domains, plural, one {# site} other {# sites}} · {apps, plural, one {# app} other {# apps}}',
   'focus.allowlist.edit': 'Edit',
   'focus.allowlist.editLabel': 'Edit preset {name}',
   'focus.allowlist.delete': 'Delete preset {name}',

@@ -22,7 +22,7 @@ registerLaneCatalogs({
     "focus.max.minutes": "{minutes} min",
     "focus.max.preset": "Allowlist preset",
     "focus.max.presetDefault": " (default)",
-    "focus.max.presetOption": "{name} ({domains} sites, {apps} apps)",
+    "focus.max.presetOption": "{name} ({domains, plural, one {# site} other {# sites}}, {apps, plural, one {# app} other {# apps}})",
     "focus.max.task": "Dedicated study task",
     "focus.max.taskPlaceholder": "e.g. Master Neural Network Backprop & Math Exercises",
     "focusRoute.deviceOwner.body": "One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.",
