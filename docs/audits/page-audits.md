@@ -2582,6 +2582,16 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2793
 
+## /sites (issue #2794)
+
+- **What the page is for:** One site's settings inside a single sheet: who can see it, what is published, what it loads, and the delete at the bottom.
+- **Headline findings:**
+  - Every defect the audit named is fixed on main, and the code says so: delete, rotate and unpublish ask first through `askConfirm` and a `ConfirmDialog` that stays open until the request settles (`SitesWorkspace.tsx:84`, `:635`, `:799`, `:883`); the duplicated editors block is gone (`l7.sites.editors.label` appears once); the sticky banner is cleared on load (`setError(false)` at `:126`, and `setError(true)` is down from fourteen call sites to three); the copy button copies the absolute address and says it copied (`:305-315`); the asset file input has a label (`:897-903`).
+  - The sheet is still a settings page inside a sheet, and it grew from 622 to 932 lines while those fixes landed. Grouping it into who can see it, what is published and what it loads is the audit's live finding.
+- **Still open at the tip:** The shape, not a bug: the grouping in section 1. No defect the audit listed still reproduces at `79e1217a4`, and the issue stays open for the design item. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2794
+
 ## /decks (issue #2803)
 
 
