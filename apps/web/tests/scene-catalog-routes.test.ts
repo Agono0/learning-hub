@@ -27,8 +27,8 @@ beforeAll(async () => {
   presetOne = await import('@/server/handlers/ambient/presets/[id]/route')
   const { ownerHeaders } = await import('./helpers/principal')
   headers = ownerHeaders()
-  dbm.saveScene(createDefaultScene('scene-1', 'Deep work'))
-  dbm.saveScene(createDefaultScene('scene-2', 'Reading'))
+  dbm.saveScene(createDefaultScene('scene-1', 'Deep work'), { workspaceId: 'local' })
+  dbm.saveScene(createDefaultScene('scene-2', 'Reading'), { workspaceId: 'local' })
 })
 
 function req(path = '/', init: { method?: string; body?: unknown; auth?: boolean } = {}): Request {

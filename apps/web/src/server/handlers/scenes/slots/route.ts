@@ -16,6 +16,7 @@ import {
   type SlotBoundaries,
 } from '@learning-hub/core/ambient/scene-catalog'
 import {
+  sceneWorkspaceId,
   listSceneSlotBoundaries,
   listSceneSlots,
   listScenes,
@@ -42,9 +43,10 @@ const patchSchema = z.object({
 
 /** GET /api/scenes/slots — the bindings and the scene that would open right now. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
   const slots = listSceneSlots()
-  const installed = listScenes().map((row) => row.id)
+  const installed = listScenes(workspaceId).map((row) => row.id)
   const boundaries = listSceneSlotBoundaries()
   const now = new Date()
   const minute = now.getHours() * 60 + now.getMinutes()
@@ -67,9 +69,10 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PUT /api/scenes/slots — bind one scene to a slot, or clear it. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, putSchema)
-  if (body.sceneId && !listScenes().some((row) => row.id === body.sceneId)) {
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
+  if (body.sceneId && !listScenes(workspaceId).some((row) => row.id === body.sceneId)) {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 404 })
   }
   setSceneSlot(body.slot, body.sceneId)

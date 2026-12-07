@@ -6,7 +6,7 @@
  * apply no matter which surface saves (scene screen, import, share). Deletes
  * are soft: a tombstone (`deletedAt`) is what sync propagates.
  */
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, or } from 'drizzle-orm'
 import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
 import {
   SLOT_BOUNDARY_MINUTES,
@@ -25,14 +25,37 @@ const BUILTIN_SCENE_IDS: ReadonlySet<string> = new Set(BUILTIN_SCENES.map((scene
 
 export type SceneRow = typeof scenes.$inferSelect
 
-/** All installed (not deleted) scenes, oldest first so the picker is stable. */
-export function listScenes(database?: LearningHubDB): SceneRow[] {
+/**
+ * The workspace a scene write belongs to (#6955). A session pinned to a workspace writes there; an
+ * install with none, and the in-process hub, write to `'local'`, the id the migration and the repo
+ * layer already use for a single-device install.
+ */
+export const LOCAL_SCENE_WORKSPACE = 'local'
+
+export function sceneWorkspaceId(workspaceId: string | null | undefined): string {
+  return workspaceId ?? LOCAL_SCENE_WORKSPACE
+}
+
+/**
+ * All installed (not deleted) scenes, oldest first so the picker is stable.
+ *
+ * With a workspace, that workspace's own scenes plus the built-ins, which are the app's documents
+ * and not anyone's: one row per built-in id, visible everywhere. Without one, every row - the
+ * admin and test read, not a route's.
+ */
+export function listScenes(workspaceId?: string, database?: LearningHubDB): SceneRow[] {
   const conn = database ?? getDb()
+  const live = workspaceId
+    ? and(
+        isNull(scenes.deletedAt),
+        or(eq(scenes.workspaceId, workspaceId), eq(scenes.builtIn, true)),
+      )
+    : isNull(scenes.deletedAt)
   return (
     conn
       .select()
       .from(scenes)
-      .where(isNull(scenes.deletedAt))
+      .where(live)
       // Catalog order (AMB-1206): the explicit position first, then creation
       // time. Every row starts at 0, so an install that was never reordered
       // keeps exactly the old oldest-first list.
@@ -57,7 +80,7 @@ export function getScene(id: string, database?: LearningHubDB): SceneRow | undef
  * two shipped scenes. A built-in the user deleted stays deleted - the row's
  * tombstone is enough, and re-inserting would undo their choice.
  */
-export function ensureBuiltinScenes(database?: LearningHubDB): void {
+export function ensureBuiltinScenes(workspaceId: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
   const nowIso = new Date().toISOString()
   for (const scene of BUILTIN_SCENES) {
@@ -72,6 +95,7 @@ export function ensureBuiltinScenes(database?: LearningHubDB): void {
         builtIn: true,
         createdAt: nowIso,
         updatedAt: nowIso,
+        workspaceId,
       })
       .run()
   }
@@ -85,7 +109,7 @@ export function ensureBuiltinScenes(database?: LearningHubDB): void {
  */
 export function saveScene(
   input: unknown,
-  opts: { builtIn?: boolean } = {},
+  opts: { builtIn?: boolean; workspaceId: string },
   database?: LearningHubDB,
 ): { ok: true; scene: Scene } | { ok: false; errors: string[] } {
   const validation = validateScene(input)
@@ -114,6 +138,7 @@ export function saveScene(
       builtIn: opts.builtIn ?? false,
       createdAt: nowIso,
       updatedAt: nowIso,
+      workspaceId: opts.workspaceId,
     })
     .onConflictDoUpdate({
       target: scenes.id,
@@ -124,6 +149,9 @@ export function saveScene(
         document: scene,
         updatedAt: nowIso,
         deletedAt: null,
+        // A save in a workspace takes the row into it: the scene is that workspace's now, which is
+        // the one thing a NOT NULL owner column is for.
+        workspaceId: opts.workspaceId,
       },
     })
     .run()
@@ -170,7 +198,7 @@ export function setSceneOrder(ids: string[], database?: LearningHubDB): void {
  */
 export function moveSceneTo(id: string, toIndex: number, database?: LearningHubDB): string[] {
   const conn = database ?? getDb()
-  const current = listScenes(conn).map((row) => row.id)
+  const current = listScenes(undefined, conn).map((row) => row.id)
   const next = moveScene(current, id, toIndex)
   setSceneOrder(next, conn)
   return next

@@ -5,6 +5,7 @@ import {
   listHiddenSceneIds,
   listScenes,
   saveScene,
+  sceneWorkspaceId,
 } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
@@ -12,11 +13,13 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export const GET = withRoute(async (req: Request) => {
-  // The scenes table has no owner and no workspace column, so there is nothing a key could be
-  // scoped to: every row is the install's own. A session and nothing else.
-  requireSessionOnly(req)
-  ensureBuiltinScenes()
-  const rows = listScenes()
+  // A scene is a workspace's row now (`scenes.workspace_id`, #6955), so the list is the caller's
+  // workspace plus the built-ins, and the seed writes into that workspace. A session and nothing
+  // else: the row is read for a person, and a key has no workspace to read.
+  const principal = requireSessionOnly(req)
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
+  ensureBuiltinScenes(workspaceId)
+  const rows = listScenes(workspaceId)
   // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
   // ids to filter and to count, and one field keeps both from drifting.
   return Response.json({ scenes: rows, hidden: listHiddenSceneIds() })
@@ -28,9 +31,9 @@ export const GET = withRoute(async (req: Request) => {
  * list so import/share flows can show them (AMB-010 acceptance).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.unknown())
-  const result = saveScene(body)
+  const result = saveScene(body, { workspaceId: sceneWorkspaceId(principal.workspaceId) })
   if (!result.ok) return Response.json({ errors: result.errors }, { status: 422 })
   return Response.json({ scene: result.scene }, { status: 201 })
 })
