@@ -477,13 +477,13 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
       })
       if (!res.ok) {
         if (res.needsSetup) setShowPromptTransport(true)
-        setCoachError(res.error ?? 'Rubric coach unavailable')
+        setCoachError(t.t('ux.coachUnavailable'))
         return
       }
       applyCoachResult(res)
     } catch (e) {
       if (planLimitRefusal(e)) setCoachLimit(e)
-      else setCoachError(e instanceof Error ? e.message : 'Rubric coach request failed')
+      else setCoachError(t.t('ux.coachFailed'))
     } finally {
       setCoachBusy(false)
     }

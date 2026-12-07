@@ -6,6 +6,7 @@
 export const en: Record<string, string> = {
   'm1.operator.workspaceListUnreadable': 'The workspace list could not be read.',
   'm1.operator.workspaceUnreadable': 'The console could not read this workspace.',
+  'm1.operator.actionFailed': 'The action could not be run.',
   'm1.comments.threadNotRestored': 'That thread could not be put back. Nothing changed.',
   'm1.comments.threadNotDeleted': 'That thread could not be deleted. Nothing changed.',
   'm1.links.pageNotCreated':

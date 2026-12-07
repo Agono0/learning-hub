@@ -6,6 +6,7 @@
 export const ar: Record<string, string> = {
   'm1.operator.workspaceListUnreadable': 'تعذّرت قراءة قائمة مساحات العمل.',
   'm1.operator.workspaceUnreadable': 'تعذّر على لوحة التحكم قراءة مساحة العمل هذه.',
+  'm1.operator.actionFailed': 'تعذّر تشغيل الإجراء.',
   'm1.comments.threadNotRestored': 'تعذّرت إعادة هذا النقاش. لم يتغير شيء.',
   'm1.comments.threadNotDeleted': 'تعذّر حذف هذا النقاش. لم يتغير شيء.',
   'm1.links.pageNotCreated': 'تعذّر إنشاء تلك الصفحة. قد توجد صفحة بهذا العنوان بالفعل.',

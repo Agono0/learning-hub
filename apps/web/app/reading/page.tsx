@@ -14,6 +14,7 @@ import React from 'react'
  */
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -434,7 +435,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardFailed'),
+        text: `${tIdle('l6rs.fb.cardFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -485,7 +486,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.uploadFailed'),
+        text: `${tIdle('l6rs.fb.uploadFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -540,7 +541,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.importFailed'),
+        text: `${tIdle('l6rs.fb.importFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -588,7 +589,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.extractFailed'),
+        text: `${tIdle('l6rs.fb.extractFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -649,7 +650,7 @@ export default function ReadingPage() {
     onError: (e) =>
       setFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : tIdle('l6rs.fb.cardsFailed'),
+        text: `${tIdle('l6rs.fb.cardsFailed')} ${localizedRecovery(e, tIdle)}`,
       }),
   })
 
@@ -693,7 +694,7 @@ export default function ReadingPage() {
         setGhostResult(null)
       } else {
         setGhostLimit(null)
-        setGhostResult(`⚠ ${e.message}`)
+        setGhostResult(`⚠ ${tIdle('l6rs.ghost.failed')} ${localizedRecovery(e, tIdle)}`)
       }
     },
   })

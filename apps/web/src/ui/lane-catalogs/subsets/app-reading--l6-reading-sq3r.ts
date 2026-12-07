@@ -24,6 +24,7 @@ registerLaneCatalogs({
     "l6rs.fb.uploadFailed": "Upload failed",
     "l6rs.fb.wordPromoted": "Word promoted to FSRS flashcard!",
     "l6rs.ghost.define": "Manual mode — no AI configured. Write the definitions yourself in a note: list the key terms in {quote}, one definition per line, in your own words (the effort IS the encoding).",
+    "l6rs.ghost.failed": "The reading prompt could not be written.",
     "l6rs.ghost.flashcard": "Manual mode — no AI configured. Make the card by hand from {quote}: click \"→ cards\" on any highlight below or use SQ3R Review mode to convert your Q&As directly into cards.",
     "l6rs.ghost.manualTitle": "Manual mode — no AI configured; shows offline active-learning prompt",
     "l6rs.ghost.simplify": "Manual mode — no AI configured. Self-explain: rewrite {quote} for a smart 15-year-old, keeping every technical term but explaining it. Where you can't simplify is a gap — log it in the Journal.",
