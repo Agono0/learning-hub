@@ -17,7 +17,6 @@ import { useQuery } from '@tanstack/react-query'
 import { FileWarning, ListChecks, ShieldQuestion } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
-import { citationHref } from '@/lib/spec-honesty-ref'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -55,37 +54,26 @@ function isSpecHonesty(value: SpecHonesty | undefined): value is SpecHonesty {
 }
 
 /**
- * A citation is a place someone can go to, so every row is a link rather than a label. The link
- * names the commit the check measured, so a line number still points at the line it was taken from.
- * The folder it points into left main in `97ddee9` (`docs/spec-inventory.md` is its record), so the
- * href comes from `citationHref`: that link is built only for a measured sha, and a report with no
- * commit to pin names the record rather than the folder on main, which is a 404.
+ * A citation row is text, not a link. It used to open the file at the commit the check measured, and
+ * that worked while the spec folder was in the tree; the folder left main in `97ddee9`, so a report
+ * measured after it points into a tree that does not have it and every click was a 404. A link that
+ * cannot open is worse than a label: it invites a click and answers with nothing.
+ *
+ * The row still says everything a reader needs to find the line by hand - the id the report gave it,
+ * the path and the line - and the measured commit stays on the page header, once, so a line number
+ * still says which tree it was taken from. The ref helper in `lib` stays in the tree: its exports
+ * have no reader on this page now, and removing them is a separate call.
  */
-function CitationLink({
-  path,
-  line,
-  id,
-  commit,
-}: {
-  path: string
-  line: number
-  id: string
-  commit: string
-}) {
+function CitationRow({ path, line, id }: { path: string; line: number; id: string }) {
   return (
-    <a
-      className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={citationHref(commit, path, line)}
-      rel="noreferrer"
-      target="_blank"
-    >
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5">
       <span className="font-mono text-xs font-medium text-strong" dir="ltr">
         {id}
       </span>
       <span className="min-w-0 break-all text-xs text-tertiary" dir="ltr">
         {path}:{line}
       </span>
-    </a>
+    </div>
   )
 }
 
@@ -173,12 +161,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.dangling.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink
-                          path={row.path}
-                          line={row.line}
-                          id={row.id}
-                          commit={data.commit}
-                        />
+                        <CitationRow path={row.path} line={row.line} id={row.id} />
                       </li>
                     ))}
                   </ul>
@@ -209,12 +192,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.duplicates.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink
-                          path={row.path}
-                          line={row.line}
-                          id={row.id}
-                          commit={data.commit}
-                        />
+                        <CitationRow path={row.path} line={row.line} id={row.id} />
                       </li>
                     ))}
                   </ul>
