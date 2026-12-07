@@ -5,6 +5,9 @@
  * 7 days ending today) — per-day and per-task tracked-time rollups computed
  * from the append-only session log (S3-28's history view reads this; the
  * leaf-only/week-depth math upgrades in S3-88 without changing this shape).
+ *
+ * Each per-task row also carries the task's `projectId` and `parentId` (#6495), so a caller can sum
+ * by project and can tell a parent row from a leaf; the sums themselves are unchanged.
  */
 import { calendarDay } from '@/lib/query-params'
 import { getTaskItem, listTimeLogs } from '@learning-hub/db/repos/tasks'
@@ -38,7 +41,18 @@ export const GET = withRoute(async (req: Request) => {
   }
 
   const tasks = [...perTask.entries()]
-    .map(([taskId, ms]) => ({ taskId, title: getTaskItem(taskId)?.title ?? null, totalMs: ms }))
+    .map(([taskId, ms]) => {
+      const item = getTaskItem(taskId)
+      return {
+        taskId,
+        title: item?.title ?? null,
+        // The task's project and parent: a per-project rollup needs a bucket per row, and the
+        // leaf-only math needs to know which rows are parents. Neither was on the payload (#6495).
+        projectId: item?.projectId ?? null,
+        parentId: item?.parentId ?? null,
+        totalMs: ms,
+      }
+    })
     .sort((a, b) => b.totalMs - a.totalMs)
 
   return Response.json({

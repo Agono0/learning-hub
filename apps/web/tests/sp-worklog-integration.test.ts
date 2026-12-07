@@ -95,8 +95,8 @@ describe('worklog glue over the S3-18 handler shapes', () => {
     totalMs: 84 * 60_000,
     perDay: [{ day: DAY, totalMs: 84 * 60_000 }],
     perTask: [
-      { taskId: 7, title: 'FSRS paper notes', totalMs: 60 * 60_000 },
-      { taskId: 9, title: null, totalMs: 24 * 60_000 },
+      { taskId: 7, title: 'FSRS paper notes', projectId: 3, parentId: null, totalMs: 60 * 60_000 },
+      { taskId: 9, title: null, projectId: null, parentId: null, totalMs: 24 * 60_000 },
     ],
     logCount: 2,
   }
