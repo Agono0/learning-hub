@@ -562,6 +562,18 @@
       "measured": "2026-12-07",
       "compared": "per-entry",
       "note": "A pair not listed here fails the gate, so a new error cannot hide behind the known ones. Regenerate deliberately, never to make a run green."
+    },
+    "scripts/plural-unclassified-baseline.json": {
+      "quantity": "unclassified plural placeholders the plural gate still carries",
+      "unit": "values",
+      "shape": "number",
+      "path": "count",
+      "count": 2001,
+      "measuredBy": "scripts/check-plural-forms.mjs",
+      "command": "node scripts/check-plural-forms.mjs",
+      "measured": "2026-12-07",
+      "compared": "aggregate",
+      "note": "May only shrink, and only by classifying a value: the gate fails if the count rises, and the chain lowers it one tranche per landing. Never regenerate it with --update to make a run green."
     }
   },
   "unstated": {

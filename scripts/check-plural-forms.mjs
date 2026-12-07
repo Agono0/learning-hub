@@ -24,6 +24,18 @@
  *    rule would enforce English grammar on Arabic and bury the 7 real findings
  *    under 526 pieces of noise. The reference is the English value, always.
  *
+ * **What this check cannot see, and now reports.** The rule above reads four
+ * placeholder names as counts. A count that arrives in `{shown}`, `{asked}` or
+ * any other name is invisible to it however many nouns follow: "أكثر {shown}
+ * سؤالا" is a count and a counted noun, and the rule says nothing (#6849). So the
+ * run also prints `unclassified`: every Arabic value that carries a placeholder
+ * and no plural block, whatever the placeholder is called, minus the allowlist.
+ * That is a **list, not a verdict** - each entry is either a counted noun to fix
+ * or a placeholder that is not a count and belongs in the allowlist with a
+ * reason. It does not fail the run: the classification is the work, and a gate
+ * that fails on a list nobody has classified teaches the tree to ignore it.
+ * `--list-unclassified` prints every entry rather than the first ten.
+ *
  * A message that genuinely does not inflect ("عرض أول {count} من {total}") goes
  * in scripts/plural-allowlist.json with the reason. Anything else not yet
  * rewritten sits in scripts/plural-baseline.json, which only shrinks: a new or
@@ -68,6 +80,8 @@ const ALL_EN = englishCatalog
 
 const BASELINE = join(root, 'scripts', 'plural-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'plural-allowlist.json')
+// The unclassified count is a ratchet, not a fact: it may only fall (#6849).
+const UNCLASSIFIED_BASELINE = join(root, 'scripts', 'plural-unclassified-baseline.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const scanned = scannedCount(ALL_AR)
@@ -130,6 +144,42 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       })
     ) {
       process.exit(1)
+    }
+    // The name-based rule's blind spot, reported rather than enforced (#6849): any value with a
+    // placeholder and no plural block, whatever the placeholder is called.
+    const unclassified = Object.entries(ALL_AR)
+      .filter(
+        ([key, value]) =>
+          typeof value === 'string' &&
+          value.includes('{') &&
+          !value.includes('plural') &&
+          !(key in allowlist),
+      )
+      .map(([key]) => key)
+      .sort()
+    const recorded = existsSync(UNCLASSIFIED_BASELINE)
+      ? JSON.parse(readFileSync(UNCLASSIFIED_BASELINE, 'utf8')).count
+      : unclassified.length
+    if (process.argv.includes('--update-unclassified')) {
+      writeFileSync(
+        UNCLASSIFIED_BASELINE,
+        JSON.stringify({ count: unclassified.length }, null, 2) + '\n',
+      )
+      console.log(`plural: unclassified baseline written: ${unclassified.length}`)
+    } else if (unclassified.length > recorded) {
+      // The list may only fall. A rise means a new value arrived that the rule cannot see, and that is
+      // the failure - not the absolute number, which is a tranche to shrink family by family.
+      console.error(
+        `plural: unclassified rose from ${recorded} to ${unclassified.length} - ${unclassified.length - recorded} new value(s) carry a placeholder and no plural block`,
+      )
+      process.exit(1)
+    }
+    if (unclassified.length) {
+      const listed = process.argv.includes('--list-unclassified')
+      if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
+      console.log(
+        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
+      )
     }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
