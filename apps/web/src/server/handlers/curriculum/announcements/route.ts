@@ -55,7 +55,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const actor = await courseActor(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('courseId')
   const courseId = Number(raw)
@@ -79,7 +79,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const body = await readJson(req, bodySchema)
   const actor = await courseActor(req, 'content.read')
   const fail = (error: { code: string }) =>

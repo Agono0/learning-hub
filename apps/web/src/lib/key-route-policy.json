@@ -2859,7 +2859,7 @@
     },
     "/api/curriculum/announcements": {
       "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "POST": "capability:content.read"
     },
     "/api/curriculum/assignments": {
       "GET": "capability:content.read",
@@ -3048,7 +3048,7 @@
       "POST": "none"
     },
     "/api/curriculum/result": {
-      "GET": "capability:exam.read"
+      "GET": "capability:content.read"
     },
     "/api/curriculum": {
       "GET": "capability:content.read",
