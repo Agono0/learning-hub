@@ -2129,13 +2129,13 @@ function ReviewPageInner() {
                               <span className="flex items-baseline justify-center gap-1 text-sm font-semibold">
                                 {t(g.labelKey)}
                                 {!keyHintsDismissed && (
-                                  <span className="text-[10px] font-normal opacity-70">
+                                  <span className="text-10 font-normal opacity-70">
                                     {g.grade}
                                   </span>
                                 )}
                               </span>
                               {nextLabel && !current.blind && (
-                                <span className="text-[11px] font-normal opacity-90">
+                                <span className="text-11 font-normal opacity-90">
                                   {nextLabel}
                                 </span>
                               )}

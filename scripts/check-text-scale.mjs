@@ -93,8 +93,14 @@ function check({ css, sources, appearanceSource }) {
     })
   }
 
+  // A step class is only worth using if globals.css declares the token it names. Asking SCALE is not
+  // enough: SCALE is the list of steps this script knows the expected rem for, so a token that was
+  // dropped from the @theme block still passed, and the class painted nothing.
+  const declaredNames = new Set(
+    [...css.matchAll(/--text-(\d{1,2}):/g)].map((match) => match[1]),
+  )
   for (const name of [...used].sort((a, b) => Number(a) - Number(b))) {
-    if (!(name in SCALE))
+    if (!declaredNames.has(name))
       failures.push(`text-${name} has no --text-${name} token, so it paints nothing`)
   }
 
@@ -161,7 +167,10 @@ const PLANTED = [
   {
     name: 'a step class with no token',
     input: {
-      css: GOOD_CSS,
+      // The token has to be absent from the css for this fixture to break anything: built from
+      // GOOD_CSS it declared --text-12 itself, so the planted class had a token and the case could
+      // never fail, which is why the self-test reported it missed for as long as nobody ran it.
+      css: GOOD_CSS.replace('  --text-12: 0.75rem;\n', ''),
       sources: [{ path: 'planted.tsx', text: '<p className="text-12">label</p>' }],
       appearanceSource: 'xlarge: 130,',
     },

@@ -270,6 +270,13 @@ export const MEMBERS = [
   // plants an identity-only POST and proves the gate names it rather than passing.
   'check:key-routes',
   'check:key-routes:test',
+  // Ten px font sizes sat in four files and nothing failed, because this gate existed and nothing
+  // ran it: no npm script, no member, no CI step. It refuses a font size in apps/web that ignores
+  // the reader's text-size setting, which works by changing <html>'s font-size, so a `text-[11px]`
+  // is frozen against a setting the reader chose. The step class lives in globals.css's @theme
+  // block (text-7 ... text-13); its own self-test plants a px size and proves the gate names it.
+  'check:text-scale',
+  'check:text-scale:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
