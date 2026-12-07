@@ -99,8 +99,8 @@
  * helper. It does not merge main into the branch, run gates, or check commit identity: those need
  * the lane's worktree, and they stay there.
  */
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -333,6 +333,53 @@ function git(args, { cwd, env, allowFail = false } = {}) {
   }
 }
 
+/**
+ * The gate this landing runs on the tree it is about to push.
+ *
+ * `scripts/check-land-ready.mjs` reads files from a checkout, so the landing commit is checked out
+ * into a throwaway worktree first: what it reads is then the tree that goes to main, not the
+ * branch's working copy, which is a different thing the moment the merge resolved anything. It runs
+ * before the push, so a red stops the landing instead of reporting on one that already happened.
+ *
+ * Its exit 2 is "could not run" - a base git cannot resolve, a missing binary - and it is refused
+ * the same way as a failure. An unverified scan reading as clean is the defect this file exists to
+ * stop, so the landing does not get to decide that an absent answer is a good one.
+ */
+function assertLandReady(commit, base, log) {
+  const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
+  git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
+  try {
+    // The gate runs the repo's own generators and eslint; the worktree is a checkout of the same
+    // repository, so it borrows the one dependency tree rather than installing a second.
+    symlinkSync(join(repo, 'node_modules'), join(worktree, 'node_modules'), 'dir')
+    const gate = join(worktree, 'scripts', 'check-land-ready.mjs')
+    const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base], {
+      cwd: worktree,
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+    })
+    const output = `${result.stdout || ''}${result.stderr || ''}`.trim()
+    if (result.error) {
+      throw new Error(`land-ready could not run (${result.error.message}); refusing to push a tree nothing checked`)
+    }
+    if (result.status === 0) {
+      const ok = output.split('\n').filter((line) => line.includes('land-ready: ok'))[0]
+      log(`land-ready: ${(ok || 'ok').replace(/^land-ready: /, '')}`)
+      return
+    }
+    const lines = output.split('\n').map((line) => line.trim()).filter(Boolean)
+    const failures = lines.filter((line) => line.includes('land-ready: FAIL')).slice(0, 8)
+    const detail = failures.length ? failures.join('; ') : lines.slice(-3).join('; ')
+    if (result.status === 2) {
+      throw new Error(`land-ready could not run (exit 2): ${detail}; refusing to push a tree nothing checked`)
+    }
+    throw new Error(`land-ready refused this tree (exit ${result.status}): ${detail}`)
+  } finally {
+    rmSync(join(worktree, 'node_modules'), { force: true, recursive: false })
+    git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
+  }
+}
+
 function credentialArgs(tokenFile) {
   if (!tokenFile) return []
   const helper = `!f() { echo username=x-access-token; echo "password=$(cat ${tokenFile})"; }; f`
@@ -472,6 +519,10 @@ export async function land({
   // without touching main.
   const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
   assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
+
+  // And the last content gate before main moves: the tree that is about to be pushed, checked out
+  // and checked, so a red stops the landing rather than reporting on one that already happened.
+  assertLandReady(commit, mainSha, log)
 
   if (dryRun) {
     log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
