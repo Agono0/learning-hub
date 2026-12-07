@@ -9,7 +9,6 @@
  * and the route streams the archive, which is why `partial` exists: a failed
  * or limited export still writes a manifest that says what is missing.
  */
-import { z } from 'zod'
 import { contentFingerprint, fnv1a64 } from './hash'
 
 /** Marker that tells our reader this zip is a Learning HUB notes archive. */
@@ -132,27 +131,260 @@ export function buildExportManifest(input: BuildManifestInput): NotesExportManif
   return manifest
 }
 
-const manifestSchema = z.object({
-  format: z.literal(NOTES_ARCHIVE_FORMAT),
-  formatVersion: z.number().int().nonnegative(),
-  appVersion: z.string(),
-  exportedAt: z.string(),
-  scope: z.object({
-    kind: z.enum(['workspace', 'note']),
-    noteId: z.number().int().positive().optional(),
-    title: z.string().optional(),
-  }),
-  requestedBy: z.string(),
-  included: z.array(
-    z.object({ type: z.string(), count: z.number().int().nonnegative(), hash: z.string() }),
-  ),
-  excluded: z.array(z.object({ type: z.string(), reason: z.string() })),
-  attachments: z.array(
-    z.object({ path: z.string(), byteSize: z.number().int().nonnegative(), hash: z.string() }),
-  ),
-  partial: z.boolean(),
-  notes: z.string().optional(),
-})
+type ManifestPath = (string | number)[]
+
+/** One validation problem, shaped like a zod issue so the message keeps its shape. */
+export interface ManifestIssue {
+  path: ManifestPath
+  message: string
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string => {
+  if (v === null) return 'null'
+  if (Array.isArray(v)) return 'array'
+  if (typeof v === 'number' && !Number.isFinite(v)) return String(v)
+  return typeof v
+}
+
+const expected = (kind: string, v: unknown): string =>
+  `Invalid input: expected ${kind}, received ${describe(v)}`
+
+const FORMAT_MISMATCH = `Invalid input: expected "${NOTES_ARCHIVE_FORMAT}"`
+const SCOPE_KIND_OPTIONS = 'Invalid option: expected one of "workspace"|"note"'
+
+function readString(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): string | undefined {
+  if (typeof raw !== 'string') {
+    issues.push({ path, message: expected('string', raw) })
+    return undefined
+  }
+  return raw
+}
+
+function readBoolean(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): boolean | undefined {
+  if (typeof raw !== 'boolean') {
+    issues.push({ path, message: expected('boolean', raw) })
+    return undefined
+  }
+  return raw
+}
+
+interface NumberRules {
+  /** Whole number only. */
+  int?: boolean
+  /** Inclusive lower bound. */
+  min?: number
+  /** Exclusive lower bound. */
+  above?: number
+}
+
+function readNumber(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+  rules: NumberRules = {},
+): number | undefined {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    issues.push({ path, message: expected('number', raw) })
+    return undefined
+  }
+  if (rules.int && !Number.isInteger(raw)) {
+    issues.push({ path, message: 'Invalid input: expected int, received number' })
+    return undefined
+  }
+  if (rules.min !== undefined && raw < rules.min) {
+    issues.push({ path, message: `Too small: expected number to be >=${rules.min}` })
+    return undefined
+  }
+  if (rules.above !== undefined && raw <= rules.above) {
+    issues.push({ path, message: `Too small: expected number to be >${rules.above}` })
+    return undefined
+  }
+  return raw
+}
+
+function readArray(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): unknown[] | undefined {
+  if (!Array.isArray(raw)) {
+    issues.push({ path, message: expected('array', raw) })
+    return undefined
+  }
+  return raw
+}
+
+/** `scope` of a manifest. Unknown keys are dropped, as the object schema dropped them. */
+function readScope(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): ManifestScope | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const kind = raw.kind
+  const scopeKind: ManifestScope['kind'] | undefined =
+    kind === 'workspace' || kind === 'note' ? kind : undefined
+  if (!scopeKind) issues.push({ path: [...path, 'kind'], message: SCOPE_KIND_OPTIONS })
+  const noteId =
+    raw.noteId === undefined
+      ? undefined
+      : readNumber(raw.noteId, [...path, 'noteId'], issues, { int: true, above: 0 })
+  const title =
+    raw.title === undefined ? undefined : readString(raw.title, [...path, 'title'], issues)
+  if (issues.length !== before || !scopeKind) return undefined
+  const scope: ManifestScope = { kind: scopeKind }
+  if (noteId !== undefined) scope.noteId = noteId
+  if (title !== undefined) scope.title = title
+  return scope
+}
+
+function readTypeEntry(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): ManifestTypeEntry | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const type = readString(raw.type, [...path, 'type'], issues)
+  const count = readNumber(raw.count, [...path, 'count'], issues, { int: true, min: 0 })
+  const hash = readString(raw.hash, [...path, 'hash'], issues)
+  if (issues.length !== before || type === undefined || count === undefined || hash === undefined) {
+    return undefined
+  }
+  return { type, count, hash }
+}
+
+function readExcludedType(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): ManifestExcludedType | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const type = readString(raw.type, [...path, 'type'], issues)
+  const reason = readString(raw.reason, [...path, 'reason'], issues)
+  if (issues.length !== before || type === undefined || reason === undefined) return undefined
+  return { type, reason }
+}
+
+function readAttachment(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+): ManifestAttachment | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const attachmentPath = readString(raw.path, [...path, 'path'], issues)
+  const byteSize = readNumber(raw.byteSize, [...path, 'byteSize'], issues, { int: true, min: 0 })
+  const hash = readString(raw.hash, [...path, 'hash'], issues)
+  if (
+    issues.length !== before ||
+    attachmentPath === undefined ||
+    byteSize === undefined ||
+    hash === undefined
+  ) {
+    return undefined
+  }
+  return { path: attachmentPath, byteSize, hash }
+}
+
+function readList<T>(
+  raw: unknown,
+  path: ManifestPath,
+  issues: ManifestIssue[],
+  readItem: (item: unknown, itemPath: ManifestPath, issues: ManifestIssue[]) => T | undefined,
+): T[] | undefined {
+  const list = readArray(raw, path, issues)
+  if (!list) return undefined
+  const before = issues.length
+  const out: T[] = []
+  list.forEach((item, index) => {
+    const value = readItem(item, [...path, index], issues)
+    if (value !== undefined) out.push(value)
+  })
+  return issues.length === before ? out : undefined
+}
+
+/**
+ * Validate a parsed manifest. Was `manifestSchema`; the object was not
+ * `.strict()`, so unknown keys are still dropped rather than rejected.
+ */
+export function validateExportManifest(
+  value: unknown,
+): { data: NotesExportManifest } | { issues: ManifestIssue[] } {
+  if (!isPlainObject(value)) {
+    return { issues: [{ path: [], message: expected('object', value) }] }
+  }
+  const issues: ManifestIssue[] = []
+  const format = value.format === NOTES_ARCHIVE_FORMAT ? NOTES_ARCHIVE_FORMAT : undefined
+  if (!format) issues.push({ path: ['format'], message: FORMAT_MISMATCH })
+  const formatVersion = readNumber(value.formatVersion, ['formatVersion'], issues, {
+    int: true,
+    min: 0,
+  })
+  const appVersion = readString(value.appVersion, ['appVersion'], issues)
+  const exportedAt = readString(value.exportedAt, ['exportedAt'], issues)
+  const scope = readScope(value.scope, ['scope'], issues)
+  const requestedBy = readString(value.requestedBy, ['requestedBy'], issues)
+  const included = readList(value.included, ['included'], issues, readTypeEntry)
+  const excluded = readList(value.excluded, ['excluded'], issues, readExcludedType)
+  const attachments = readList(value.attachments, ['attachments'], issues, readAttachment)
+  const partial = readBoolean(value.partial, ['partial'], issues)
+  const notes = value.notes === undefined ? undefined : readString(value.notes, ['notes'], issues)
+  if (
+    issues.length > 0 ||
+    !format ||
+    formatVersion === undefined ||
+    appVersion === undefined ||
+    exportedAt === undefined ||
+    !scope ||
+    requestedBy === undefined ||
+    !included ||
+    !excluded ||
+    !attachments ||
+    partial === undefined
+  ) {
+    return { issues }
+  }
+  const manifest: NotesExportManifest = {
+    format,
+    formatVersion,
+    appVersion,
+    exportedAt,
+    scope,
+    requestedBy,
+    included,
+    excluded,
+    attachments,
+    partial,
+  }
+  if (notes !== undefined) manifest.notes = notes
+  return { data: manifest }
+}
 
 export type ManifestCheck =
   | { ok: true; manifest: NotesExportManifest }
@@ -165,17 +397,17 @@ export type ManifestCheck =
  * than half-read: the reader cannot know what a future format means.
  */
 export function checkExportManifest(value: unknown): ManifestCheck {
-  const parsed = manifestSchema.safeParse(value)
-  if (!parsed.success) {
+  const parsed = validateExportManifest(value)
+  if ('issues' in parsed) {
     return {
       ok: false,
       code: 'invalid',
-      message: `manifest is not a ${NOTES_ARCHIVE_FORMAT} document: ${parsed.error.issues
+      message: `manifest is not a ${NOTES_ARCHIVE_FORMAT} document: ${parsed.issues
         .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
         .join('; ')}`,
     }
   }
-  const manifest = parsed.data as NotesExportManifest
+  const manifest = parsed.data
   if (manifest.formatVersion > NOTES_ARCHIVE_FORMAT_VERSION) {
     return {
       ok: false,
