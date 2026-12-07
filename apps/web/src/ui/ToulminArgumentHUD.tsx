@@ -246,7 +246,7 @@ export function ToulminArgumentHUD({
                   'cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] relative overflow-hidden group',
                   meta.color,
                   isSelected
-                    ? 'ring-2 ring-white/40 shadow-lg'
+                    ? 'ring-2 ring-neutral-400 dark:ring-white/40 shadow-lg'
                     : 'hover:border-neutral-300 dark:hover:border-white/20 hover:bg-neutral-900/5 dark:hover:bg-white/5',
                 )}
               >

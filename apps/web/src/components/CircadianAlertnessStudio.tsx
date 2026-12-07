@@ -438,13 +438,13 @@ export function CircadianAlertnessStudio({
                         style={{ height: `${heightPct}%` }}
                         className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent
-                            ? 'ring-2 ring-white ring-offset-1 ring-offset-black'
+                            ? 'ring-2 ring-neutral-400 ring-offset-1 ring-offset-white dark:ring-white dark:ring-offset-black'
                             : 'opacity-85'
                         }`}
                       />
                       <span
                         className={`text-9 mt-1 font-mono ${
-                          isCurrent ? 'font-bold text-white' : 'text-tertiary'
+                          isCurrent ? 'font-bold text-strong' : 'text-tertiary'
                         }`}
                       >
                         {point.hour}
