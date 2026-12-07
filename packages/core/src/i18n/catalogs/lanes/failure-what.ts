@@ -57,6 +57,7 @@ export const en: Record<string, string> = {
   'failure.what.automationRule': 'that automation rule',
   'failure.what.workLog': 'your work log',
   'failure.what.weeklyReview': 'your weekly review',
+  'failure.what.reflectionAnswers': 'your saved reflection answers',
   'failure.what.streakPause': 'your streak pause',
   'failure.what.starterCourses': 'your starter courses',
   'failure.what.settings': 'your settings',
