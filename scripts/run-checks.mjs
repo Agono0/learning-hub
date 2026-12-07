@@ -223,6 +223,13 @@ export const MEMBERS = [
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
+  // The landing rung: generators' own --check, unbound registry symbols, duplicate bindings in the
+  // touched files, and the gates the PR template asks the author to tick. It needs a base
+  // (`origin/main`, which check-close-proof and check-commit-identity already require of the
+  // runner), never the network, and takes ~14s here; it exits 2 rather than passing when it cannot
+  // run. #6146 added the npm script and the gate-map entry and stopped there, so the guard in
+  // run-checks.test.mjs was red on main and named it.
+  'check:land-ready',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
