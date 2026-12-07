@@ -97,9 +97,6 @@ export function OperatorAreas() {
   const [readingGrantId, setReadingGrantId] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  // The failure can come from either read: the workspace list, or the areas and grants. This key
-  // re-runs the list, and `retry` below re-runs the areas, so the retry covers whichever failed.
-  const [reloadKey, setReloadKey] = useState(0)
 
   const load = useCallback(async (id: string) => {
     if (!id) return
@@ -116,19 +113,23 @@ export function OperatorAreas() {
     setError('')
   }, [])
 
-  useEffect(() => {
-    let live = true
-    apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
-      .then((body) => {
-        if (!live) return
-        setWorkspaces(body.workspaces ?? [])
-        setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
-      })
-      .catch(() => setError(t('s6ak.areas.loadError')))
-    return () => {
-      live = false
+  // The failure can come from either read: the workspace list, or the areas and grants. The retry
+  // calls both readers, so it covers whichever failed. Calling them beats a counter in the effect's
+  // dependencies, which is a dependency the effect never reads: the hooks gate reports that as more
+  // dependencies than necessary, and the counter bought nothing the call does not.
+  const loadWorkspaces = useCallback(async () => {
+    try {
+      const body = await apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
+      setWorkspaces(body.workspaces ?? [])
+      setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
+    } catch {
+      setError(t('s6ak.areas.loadError'))
     }
-  }, [t, reloadKey])
+  }, [t])
+
+  useEffect(() => {
+    void loadWorkspaces()
+  }, [loadWorkspaces])
 
   useEffect(() => {
     load(workspaceId).catch(() => setError(t('s6ak.areas.loadError')))
@@ -174,9 +175,9 @@ export function OperatorAreas() {
   // key and the areas through `load`, because a button that only ran one of them would do nothing
   // whenever the other was the read that failed.
   const retry = useCallback(() => {
-    setReloadKey((key) => key + 1)
+    void loadWorkspaces()
     load(workspaceId).catch(() => setError(t('s6ak.areas.loadError')))
-  }, [load, t, workspaceId])
+  }, [load, loadWorkspaces, t, workspaceId])
 
   if (!payload) {
     return (
