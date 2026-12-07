@@ -170,13 +170,19 @@ export function createTranslator(
     directionFor(tag as SupportedLocale) !== 'rtl'
   const numerals = options.numerals
   const numberOptions = options.grouping === false ? { useGrouping: false } : undefined
+  // The digits are decided once here and the same answer writes every number the message carries: a
+  // `{n}` hole, a `#` inside a plural case, a number slot. `auto` (no stored preference) is
+  // Arabic-Indic on an Arabic screen and Latin everywhere else, so a plain hole can no longer stay
+  // Latin in a sentence whose formatted numbers went Arabic-Indic beside it.
+  const numbering = resolveNumberingSystem(resolved, numerals)
   // A number goes through the app's own number formatter, so the digits and the grouping are
   // whatever the formatter resolves for this locale and preference and are never decided here. A
   // string is never touched, so a name that happens to hold a digit stays exactly as written. A
   // reader with no numerals preference still gets the grouping the options ask for: leaving the
   // preference out decides the digits, not whether a quantity is written as a quantity.
   const write = (value: string | number): string =>
-    typeof value !== 'number' || (numerals === undefined && options.grouping !== true)
+    typeof value !== 'number' ||
+    (numerals === undefined && numbering === 'latn' && options.grouping !== true)
       ? String(value)
       : formatNumber(value, resolved, numberOptions, numerals)
   return {
