@@ -20,7 +20,7 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -42,6 +42,7 @@ import { StorageFailureNotice } from './StorageFailureNotice'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { OnDemandDialogs } from './OnDemandDialogs'
+import { SettingsDrawer } from './settings/SettingsDrawer'
 import { openCommandPalette } from '@/lib/on-demand-dialogs'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
@@ -199,10 +200,13 @@ function useQuickCloudSync() {
 function Sidebar({
   pathname,
   sections = NAV,
+  onOpenSettings,
 }: {
   pathname: string | null
   /** Decided once, in {@link AppShell}: the whole list unless an entry needs the console. */
   sections?: NavGroup[]
+  /** Opens the settings drawer over the current page instead of navigating to `/settings`. */
+  onOpenSettings?: () => void
 }) {
   const t = useShellT()
   const sync = useQuickCloudSync()
@@ -334,6 +338,16 @@ function Sidebar({
           </span>
         </button>
 
+        {onOpenSettings && (
+          <IconButton
+            label={t('shell.settings')}
+            onClick={onOpenSettings}
+            size="sm"
+            className="shrink-0 rounded-lg"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </IconButton>
+        )}
         <Link
           href="/settings"
           title={t('shell.settings')}
@@ -609,9 +623,12 @@ function TabPill() {
 function PhoneChrome({
   pathname,
   sections = NAV,
+  onOpenSettings,
 }: {
   pathname: string | null
   sections?: NavGroup[]
+  /** Opens the settings drawer over the current page instead of navigating to `/settings`. */
+  onOpenSettings?: () => void
 }) {
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
@@ -655,6 +672,15 @@ function PhoneChrome({
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ms-auto flex items-center gap-1">
+          {onOpenSettings && (
+            <IconButton
+              label={t('shell.settings')}
+              onClick={onOpenSettings}
+              className="rounded-lg"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </IconButton>
+          )}
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}
@@ -812,6 +838,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // and a viewer it cannot serve never sees the entry that opens it.
   const sections = useVisibleNav()
 
+  // The settings drawer: one open flag for the whole shell, opened from either chrome (the phone
+  // header and the desktop sidebar footer). Navigation closes it, so a row inside it cannot leave
+  // it open over the screen it just opened, and a route change from anywhere else is handled the
+  // same way.
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  useEffect(() => setSettingsOpen(false), [pathname])
+
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
   const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
@@ -856,13 +889,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </a>
         <SkipToNavigation label={t('shell.skipNav')} />
         <RouteFocus />
-        <Sidebar pathname={pathname} sections={sections} />
+        <Sidebar
+          pathname={pathname}
+          sections={sections}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
         <Rail pathname={pathname} sections={sections} />
-        <PhoneChrome pathname={pathname} sections={sections} />
+        <PhoneChrome
+          pathname={pathname}
+          sections={sections}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
         <ShellChromeMetrics />
+        <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
         {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
             every change, so the choice survives a restart. Renders nothing. */}
         <GpuAccelerationApplier />
