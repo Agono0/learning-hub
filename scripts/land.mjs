@@ -560,24 +560,44 @@ export function verdictReuseBlockers({
   return blockers
 }
 
+/**
+ * The sets a verdict is judged against, derived from the three files that list them, and refused when
+ * they come back empty. An empty set is not a quiet no-op: `verdictReuseBlockers` would find nothing
+ * to block, so every verdict would become reusable and the landing door would stop gating without
+ * saying so. Throwing is the safe direction, because the caller's catch already rebuilds and re-gates.
+ */
+export function verdictInputsFrom({ generated = {}, quantities = {}, gateMap = {} } = {}) {
+  const generatedPaths = (generated.files || []).map((entry) => entry.path).filter(Boolean)
+  const generatorScripts = [
+    ...new Set((generated.files || []).map((entry) => entry.generator).filter(Boolean)),
+  ]
+  const baselines = Object.keys(quantities.baselines || {})
+  const measuredBy = Object.values(quantities.baselines || {})
+    .map((entry) => entry && entry.measuredBy)
+    .filter(Boolean)
+  const gateSources = [
+    ...new Set([
+      ...(gateMap.gateSources || []).map((entry) => entry.path).filter(Boolean),
+      ...measuredBy,
+    ]),
+  ]
+  if (generatedPaths.length === 0 || gateSources.length === 0) {
+    throw new Error(
+      'the verdict inputs came back empty (no generated paths or no gate sources), which would make every verdict reusable - rebuilding instead',
+    )
+  }
+  return { generatedPaths, generatorScripts, baselines, gateSources }
+}
+
 /** The verdict inputs as the tree that is about to be pushed states them, not as this copy of the
  * script remembers them. A file that cannot be read there is a full rebuild, not an empty set. */
 export function readVerdictInputs(repo, sha) {
   const read = (path) => JSON.parse(git(['show', `${sha}:${path}`], { cwd: repo }))
-  const generated = read('scripts/generated-paths.json')
-  const quantities = read('scripts/baseline-quantities.json')
-  const gateMap = read('scripts/gate-map.json')
-  const measuredBy = Object.values(quantities.baselines || {})
-    .map((entry) => entry && entry.measuredBy)
-    .filter(Boolean)
-  return {
-    generatedPaths: (generated.files || []).map((entry) => entry.path),
-    generatorScripts: [...new Set((generated.files || []).map((entry) => entry.generator))],
-    baselines: Object.keys(quantities.baselines || {}),
-    gateSources: [
-      ...new Set([...(gateMap.gateSources || []).map((entry) => entry.path), ...measuredBy]),
-    ],
-  }
+  return verdictInputsFrom({
+    generated: read('scripts/generated-paths.json'),
+    quantities: read('scripts/baseline-quantities.json'),
+    gateMap: read('scripts/gate-map.json'),
+  })
 }
 
 export async function land({

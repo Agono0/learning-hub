@@ -25,6 +25,7 @@ import {
   staleBaseCollisions,
   stripCoAuthors,
   generatedPathMatches,
+  verdictInputsFrom,
   verdictReuseBlockers,
 } from './land.mjs'
 
@@ -418,4 +419,40 @@ test('a moved product source file is not a reason by itself - the branch decides
     verdictReuseBlockers({ moved: ['apps/web/src/components/AppShell.tsx'], prFiles: ['apps/worker/x.ts'], ...INPUTS }),
     [],
   )
+})
+
+test('empty verdict inputs throw rather than making every verdict reusable', () => {
+  // The failure mode this guards: with no generated paths or no gate sources, verdictReuseBlockers
+  // finds nothing to block, so every verdict looks reusable and the door stops gating in silence.
+  assert.throws(
+    () =>
+      verdictInputsFrom({
+        generated: { files: [] },
+        quantities: { baselines: {} },
+        gateMap: { gateSources: [] },
+      }),
+    /verdict inputs came back empty/,
+  )
+  // One empty side is enough: a gate-source list with no generated paths would still license reuse.
+  assert.throws(
+    () =>
+      verdictInputsFrom({
+        generated: { files: [{ path: 'a/', generator: 'scripts/g.mjs' }] },
+        quantities: { baselines: {} },
+        gateMap: { gateSources: [] },
+      }),
+    /verdict inputs came back empty/,
+  )
+})
+
+test('the verdict inputs are read out of the three files, not written here', () => {
+  const inputs = verdictInputsFrom({
+    generated: { files: [{ path: 'a/', generator: 'scripts/g.mjs' }, { path: 'b.json' }] },
+    quantities: { baselines: { 'scripts/x-baseline.json': { measuredBy: 'scripts/check-x.mjs' } } },
+    gateMap: { gateSources: [{ path: 'scripts/check-y.mjs' }] },
+  })
+  assert.deepEqual(inputs.generatedPaths, ['a/', 'b.json'])
+  assert.deepEqual(inputs.generatorScripts, ['scripts/g.mjs'])
+  assert.deepEqual(inputs.baselines, ['scripts/x-baseline.json'])
+  assert.deepEqual(inputs.gateSources.sort(), ['scripts/check-x.mjs', 'scripts/check-y.mjs'])
 })
