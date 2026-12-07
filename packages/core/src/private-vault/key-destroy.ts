@@ -62,7 +62,11 @@ export interface AckState {
   unanswered: DeviceAck[]
 }
 
-/** The acknowledgement carries the device key id and no content. */
+/**
+ * The acknowledgement carries the device key id and no content. `requestedAt` is the request's
+ * own time and `now` is the clock: passing the same value in both slots means the window has
+ * not elapsed, so a `now` that precedes `requestedAt` (a clock disagreement) cannot pass it either.
+ */
 export function acknowledgementState(
   devices: readonly DeviceAck[],
   requestedAt: number,
@@ -76,7 +80,13 @@ export function acknowledgementState(
 
 export type DestroyRefusal =
   | { ok: false; reason: 'legal_hold' }
-  | { ok: false; reason: 'devices_pending'; line: { key: string; params: Record<string, number> } }
+  | {
+      ok: false
+      reason: 'devices_pending'
+      /** When the wait ends, so a caller that retries knows when the retry can proceed. */
+      waitUntil: number
+      line: { key: string; params: Record<string, number> }
+    }
   | { ok: false; reason: 'current_version' }
   | { ok: false; reason: 'not_allowed' }
 
@@ -98,6 +108,12 @@ export interface RequestInput {
   route: DestroyRoute
   actor: string
   at: number
+  /**
+   * When this destruction was first requested, on a call that retries a request already pending.
+   * Omit on the first request, where it is `at`. The seven days are measured from here: a retry
+   * that omits it restarts the wait, and a device that never answers then holds the key for good.
+   */
+  requestedAt?: number
   /** Set while a legal hold covers the item. */
   heldUntil?: number | null
   devices?: readonly DeviceAck[]
@@ -111,7 +127,8 @@ export interface RequestInput {
 /**
  * A destruction request is refused while a hold is active, while devices are still expected to
  * answer inside the window, and for the current version. A refusal is retried later, never
- * forced.
+ * forced: the refusal carries the time the wait ends, and the retry passes that request's own
+ * `requestedAt` so the window can elapse.
  */
 export function requestDestruction(
   input: RequestInput,
@@ -127,12 +144,17 @@ export function requestDestruction(
       return { ok: false, reason: 'current_version' }
     }
   }
-  const acks = acknowledgementState(input.devices ?? [], input.at, input.at)
-  const waitUntil = input.at + ACK_WAIT_DAYS * DAY_MS
+  // The window is measured from the request, not from this call. A request cannot have been made
+  // after now, so when the two clocks disagree the later one cannot be trusted and the wait
+  // restarts rather than being skipped: the conservative direction for an irreversible action.
+  const requestedAt = Math.min(input.requestedAt ?? input.at, input.at)
+  const acks = acknowledgementState(input.devices ?? [], requestedAt, input.at)
+  const waitUntil = requestedAt + ACK_WAIT_DAYS * DAY_MS
   if (!acks.ready) {
     return {
       ok: false,
       reason: 'devices_pending',
+      waitUntil,
       line: { key: 'vault.destroy.waitingForDevices', params: { devices: acks.waiting.length } },
     }
   }
