@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { Badge, Callout, EmptyState, TextField } from '@/ui'
 import type { DeckOptionView } from './types'
-import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import './share-lane-catalogs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -21,7 +21,10 @@ export function DeckPicker({
 }) {
   const { t } = useAppTranslator()
   const [decks, setDecks] = useState<DeckOptionView[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // The read's error, kept as it arrived: this surface only ever reads, and a failed read was
+  // being described with a write's sentence and no way to try again (#3953).
+  const [error, setError] = useState<unknown>(null)
+  const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('')
 
   useEffect(() => {
@@ -29,15 +32,19 @@ export function DeckPicker({
     void (async () => {
       try {
         const res = await apiGet<{ decks: DeckOptionView[] }>('/api/decks')
-        if (!cancelled) setDecks(res.decks ?? [])
+        if (!cancelled) {
+          setDecks(res.decks ?? [])
+          // A retry that succeeds has to take the notice down with it.
+          setError(null)
+        }
       } catch (err) {
-        if (!cancelled) setError(writeFailureText(err, 'failure.what.change'))
+        if (!cancelled) setError(err)
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reload])
 
   const visible = useMemo(() => {
     const query = filter.trim().toLowerCase()
@@ -45,7 +52,10 @@ export function DeckPicker({
     return query === '' ? rows : rows.filter((d) => d.name.toLowerCase().includes(query))
   }, [decks, filter])
 
-  if (error) return <Callout tone="warning">Could not load your decks: {error}</Callout>
+  if (error !== null)
+    return (
+      <LoadFailure error={error} what="failure.what.decks" onRetry={() => setReload((n) => n + 1)} />
+    )
   if (decks === null) return <p className="text-sm text-tertiary">Loading your decks…</p>
   if (decks.length === 0) {
     return (
