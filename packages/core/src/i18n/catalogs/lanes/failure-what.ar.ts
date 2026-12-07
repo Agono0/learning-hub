@@ -139,4 +139,7 @@ export const ar: Record<string, string> = {
   'failure.what.exemplarSets': 'مجموعات الأمثلة',
   'failure.what.digestStatus': 'حالة الملخص',
   'failure.what.taskRepeat': 'قاعدة التكرار',
+  'failure.what.projectTasks': 'مهام المشروع ده',
+  'failure.what.tagTasks': 'المهام اللي في الوسم ده',
+  'failure.what.dayEvaluation': 'تقييمك لليوم ده',
 }
