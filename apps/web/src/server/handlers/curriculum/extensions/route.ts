@@ -9,6 +9,7 @@ import {
   withdrawExtension,
 } from '@learning-hub/db/repos/extensions'
 import { withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -43,7 +44,7 @@ const STATUS: Record<string, number> = {
   not_later: 400,
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   // Every learner's due time and every extension on the assignment, which is staff work: a learner's
   // own extension is read on their own line, not here.
   await courseActor(req, 'courses.staff')
@@ -55,9 +56,9 @@ export const GET = withRoute(async (req: Request) => {
   const view = extensionView(assignmentId)
   if (!view) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, ...view })
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
@@ -77,4 +78,4 @@ export const POST = withRoute(async (req: Request) => {
   }
   const res = withdrawExtension(body.extensionId)
   return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
-})
+}))

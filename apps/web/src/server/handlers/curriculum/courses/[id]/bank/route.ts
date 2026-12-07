@@ -18,6 +18,7 @@ import {
   unpinCourseBank,
 } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 
@@ -48,14 +49,14 @@ function view(courseId: number) {
   }
 }
 
-export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+export const GET = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   await courseActor(req, 'content.read')
   if (!id) return notFound('course')
   return Response.json({ ok: true, pin: view(id) })
-})
+}))
 
-export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+export const POST = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const body = await readCourseJson(req, pinSchema, 'courses.staff')
   const actor = await courseActor(req, 'courses.staff')
@@ -71,9 +72,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   })
   if (!res.ok) throw new ApiError(404, 'Not found', undefined, res.error.code)
   return Response.json({ ok: true, pin: view(id) })
-})
+}))
 
-export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+export const DELETE = withRoute(withAccess(access, async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   const actor = await courseActor(req, 'courses.staff')
   if (!id) return notFound('course')
@@ -82,4 +83,4 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   }
   unpinCourseBank(id)
   return Response.json({ ok: true, pin: view(id) })
-})
+}))

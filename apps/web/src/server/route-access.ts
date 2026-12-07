@@ -1,0 +1,43 @@
+/**
+ * The access declaration, read at request time (#2817).
+ *
+ * Twenty-odd handler modules export `access`, and until now nothing in the application read it: the
+ * object was documentation that looked like a gate, the suite asserted its values, and a reader
+ * could believe a capability was required when only a principal was. `withAccess` is the reader.
+ *
+ * It wraps the handler BODY, inside `withRoute`: `withRoute(withAccess(access, async (req) => ...))`.
+ * The order matters - `withRoute` is what turns a thrown `ApiError` into a JSON 401/403, so a guard
+ * outside it would surface as an unhandled rejection instead of a refusal.
+ *
+ * It sits here rather than in `lib/api.ts` because `lib/auth.ts` imports `ApiError` from there, so
+ * the wrapper cannot live in the same module without a cycle.
+ *
+ * It only adds a check: the body still makes its own `requirePrincipal` call, and the wrapper
+ * refuses first. An owner session holds `*` and passes; a key passes only on a scope that carries
+ * the capability; a member is refused unless the body itself asks for a seat.
+ */
+import { requirePrincipal } from '@/lib/auth'
+
+/** The shape a handler module exports as `access` (PRM-080). */
+export interface RouteAccess {
+  visibility: string
+  capability?: string
+}
+
+/** A handler body, as `withRoute` takes it. */
+export type RouteBody<C> = (req: Request, context: C) => Promise<Response>
+
+/**
+ * The body, guarded by the capability its module declares.
+ *
+ * A declaration with no capability is returned untouched: it says who may see the route, not what
+ * they may do, and inventing a capability for it would be a guess.
+ */
+export function withAccess<C>(access: RouteAccess, body: RouteBody<C>): RouteBody<C> {
+  const capability = access.capability
+  if (!capability) return body
+  return async (req: Request, context: C) => {
+    requirePrincipal(req, { capability })
+    return body(req, context)
+  }
+}

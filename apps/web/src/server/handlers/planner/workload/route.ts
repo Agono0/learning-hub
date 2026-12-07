@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -32,7 +33,9 @@ const querySchema = z.object({
 })
 
 /** GET /api/planner/workload */
-export const GET = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const blocks = listPlannedBlocks({ from: q.day, to: q.day })
@@ -111,7 +114,7 @@ export const GET = withRoute(async (req: Request) => {
     overcommit,
     slippage: { unit: 'minutes', ...pace.slippage(last7) },
   })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

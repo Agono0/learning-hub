@@ -14,6 +14,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const querySchema = z.object({
   day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'day must be a day key (YYYY-MM-DD)'),
@@ -23,7 +24,9 @@ const querySchema = z.object({
 })
 
 /** GET /api/planner/week-suggestions */
-export const GET = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const start = planWeekStart(q.day, q.weekStart)
@@ -46,7 +49,7 @@ export const GET = withRoute(async (req: Request) => {
     days,
     suggestions: weekSuggestions(start, days, dismissed),
   })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

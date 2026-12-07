@@ -11,6 +11,7 @@ import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 
 const querySchema = z.object({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'month must be YYYY-MM'),
@@ -18,7 +19,9 @@ const querySchema = z.object({
 })
 
 /** GET /api/planner/month */
-export const GET = withRoute(async (req: Request) => {
+export const access = { public: false, scope: 'workspace-member' } as const
+
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
@@ -37,7 +40,7 @@ export const GET = withRoute(async (req: Request) => {
     d.sessions += 1
   }
   return Response.json({ ok: true, ...rollupMonth(q.month, q.weekStart, [...byDay.values()]) })
-})
+}))
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+

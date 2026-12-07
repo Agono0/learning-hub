@@ -22,6 +22,7 @@ import {
   withdrawAccommodation,
 } from '@learning-hub/db/repos/accommodations'
 import { withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -76,7 +77,7 @@ const STATUS: Record<string, number> = {
   note_too_long: 400,
 }
 
-export const GET = withRoute(async (req: Request) => {
+export const GET = withRoute(withAccess(access, async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const params = new URL(req.url).searchParams
   const courseId = Number(params.get('courseId'))
@@ -112,9 +113,9 @@ export const GET = withRoute(async (req: Request) => {
     count: role === 'owner' ? rows.filter((row) => row.withdrawnAt === null).length : null,
     reviews: role === 'owner' ? reviewList(courseId, termStart, termEnd) : [],
   })
-})
+}))
 
-export const POST = withRoute(async (req: Request) => {
+export const POST = withRoute(withAccess(access, async (req: Request) => {
   // Who is acting, resolved from the request's credentials before any of the body is read. The
   // role comes from the capability the principal holds, never from a field (curriculum-identity).
   const actor = await courseActor(req, 'content.read')
@@ -173,4 +174,4 @@ export const POST = withRoute(async (req: Request) => {
         : Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     }
   }
-})
+}))

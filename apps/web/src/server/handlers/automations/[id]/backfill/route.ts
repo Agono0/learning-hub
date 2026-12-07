@@ -18,6 +18,7 @@ import { createStoredExecutor } from '@learning-hub/db/automation-executors'
 import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
 import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { withAccess } from '@/server/route-access'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { requireRuleWorkspace } from '../../rule-guard'
@@ -35,7 +36,7 @@ function loadRule(principal: Principal, id: string, workspaceId: string) {
   return cur
 }
 
-export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute(withAccess(access, async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'automation.read')
   const { id } = await ctx.params
@@ -52,9 +53,9 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
     remaining: plan.remaining,
     sample: plan.sample ?? null,
   })
-})
+}))
 
-export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const POST = withRoute(withAccess(access, async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'automation.write')
   const { id } = await ctx.params
@@ -68,4 +69,4 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     runQuota: workspaceRunQuota,
   })
   return Response.json(summary)
-})
+}))
