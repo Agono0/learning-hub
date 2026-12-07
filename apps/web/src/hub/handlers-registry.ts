@@ -331,6 +331,7 @@ import * as vaultCanvasesImport from '../server/handlers/vault/canvases/import/r
 import * as supportBundleRoute from '../server/handlers/support/bundle/route'
 import * as supportCrashReportRoute from '../server/handlers/support/crash-report/route'
 import * as supportLogExportRoute from '../server/handlers/support/log-export/route'
+import * as telemetryCrashRoute from '../server/handlers/telemetry/crash/route'
 import * as vaultCanvasesId from '../server/handlers/vault/canvases/[id]/route'
 import * as vaultCanvasesIdExport from '../server/handlers/vault/canvases/[id]/export/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
@@ -2294,6 +2295,7 @@ add('raids', raidsRoute)
 add('support/bundle', supportBundleRoute)
 add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
+add('v1/telemetry/crash', telemetryCrashRoute)
 
 // Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
 import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'

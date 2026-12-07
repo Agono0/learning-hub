@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/v1/telemetry/crash':
+    'PUBLIC_BY_DESIGN: a crash report is sent by the app that just crashed, before or without any session - the page may never have had one, and the report is the only thing that outlives it. The route reads no session, answers 204 to every request, forwards nothing but the payload the client already redacted, and is rate-limited per address. It answers no workspace or learner data.',
   'api/platform/manifest':
     'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
