@@ -7,4 +7,4 @@
  * `scripts/gen-surface-manifests.mjs`, and `npm run check:surface-lanes` fails a call site whose key
  * is in a lane this list does not name.
  */
-export const APP_LEAGUES_LANES = ['failure-what', 'l9-leagues-actions'] as const
+export const APP_LEAGUES_LANES = ['failure-what', 'l9-leagues-actions', 'l9-leagues-page'] as const

@@ -365,6 +365,7 @@ type ActFn = (
 ) => Promise<boolean>
 
 function DigestPanel({ slug }: { slug: string }) {
+  const { t } = useAppTranslator()
   const [digest, setDigest] = useState<LeagueDigest | null>(null)
   const [schedule, setSchedule] = useState<LeagueSchedule | null>(null)
   useEffect(() => {
@@ -399,7 +400,7 @@ function DigestPanel({ slug }: { slug: string }) {
     <Panel>
       <div data-testid="league-digest">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-base font-semibold">Weekly digest</h2>
+          <h2 className="text-base font-semibold">{t('leagues.page.digest.title')}</h2>
           <span className="text-xs text-neutral-500">
             {digest.playerCount} players · {digest.roundsClosed} rounds · {digest.duels.open} open
             duels
@@ -477,6 +478,7 @@ function OverviewTab({
   onSelect: (slug: string) => void
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [slug, setSlug] = useState('')
   const [title, setTitle] = useState('')
   const [roundDays, setRoundDays] = useState('7')
@@ -486,7 +488,7 @@ function OverviewTab({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel>
-        <h2 className="mb-2 text-base font-semibold">Your leagues</h2>
+        <h2 className="mb-2 text-base font-semibold">{t('leagues.page.overview.yourLeagues')}</h2>
         {leagues.length === 0 ? (
           <EmptyState title="No leagues yet">
             Create a season and invite study partners — everyone starts in bronze.
@@ -529,7 +531,7 @@ function OverviewTab({
       {selected && <DigestPanel slug={selected} />}
       <div className="space-y-4">
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">Create a league</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.overview.create')}</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -576,7 +578,7 @@ function OverviewTab({
           </form>
         </Panel>
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">Join a league</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.overview.join')}</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -623,6 +625,7 @@ function TransferPanel({
   selected: string | null
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [exportSlug, setExportSlug] = useState('')
   const [exportJson, setExportJson] = useState('')
   const [importText, setImportText] = useState('')
@@ -645,7 +648,7 @@ function TransferPanel({
 
   return (
     <Panel>
-      <h2 className="mb-2 text-base font-semibold">Export / import</h2>
+      <h2 className="mb-2 text-base font-semibold">{t('leagues.page.transfer.title')}</h2>
       <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
         Move a league between devices as a portable, tamper-checked file — players, rounds, duels,
         tournaments, seasons and Elo history travel together. Import always creates a new league; it
@@ -832,7 +835,7 @@ function StandingsTab({
           <HeadToHeadPanel detail={detail} selected={selected} />
           <div className="grid gap-4 lg:grid-cols-2">
             <Panel>
-              <h2 className="mb-2 text-base font-semibold">Friendly points (self-reported)</h2>
+              <h2 className="mb-2 text-base font-semibold">{t('leagues.page.standings.friendlyPoints')}</h2>
               <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
                 Claims are entered as-is and not verified — friendly play only. To score real study
                 activity on this device, use the sync below instead.
@@ -937,7 +940,7 @@ function StandingsTab({
               </div>
             </Panel>
             <Panel>
-              <h2 className="mb-2 text-base font-semibold">Round control</h2>
+              <h2 className="mb-2 text-base font-semibold">{t('leagues.page.standings.roundControl')}</h2>
               <p className="mb-3 text-sm text-neutral-500">
                 Closing a round promotes the top {detail.league.promotionSlots} scorers in each
                 division (you must score to advance) and relegates the bottom{' '}
@@ -984,6 +987,7 @@ function PlayerProfilePanel({
   handle: string
   mode: string
 }) {
+  const { t } = useAppTranslator()
   const practice = mode === 'practice'
   const [profile, setProfile] = useState<PlayerProfile | null>(null)
   const [achievements, setAchievements] = useState<
@@ -1046,7 +1050,7 @@ function PlayerProfilePanel({
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">This round</p>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.profile.thisRound')}</p>
             <p className="text-lg font-semibold" data-testid="profile-points">
               {player.points}
             </p>
@@ -1055,7 +1059,7 @@ function PlayerProfilePanel({
             </p>
           </div>
           <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">Duels</p>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.profile.duels')}</p>
             <p className="text-lg font-semibold" data-testid="profile-record">
               {record.wins}W · {record.draws}D · {record.losses}L
             </p>
@@ -1065,7 +1069,7 @@ function PlayerProfilePanel({
           </div>
           {!practice && (
             <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">Elo trajectory</p>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.profile.eloTrajectory')}</p>
               {trajectory.length === 0 ? (
                 <p className="text-sm text-neutral-500 dark:text-neutral-400">
                   No league duels yet.
@@ -1160,6 +1164,7 @@ type DivisionDetail = {
 }
 
 function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode: string }) {
+  const { t } = useAppTranslator()
   const practice = mode === 'practice'
   const [division, setDivision] = useState<DivisionDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -1192,9 +1197,9 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">Standings</p>
+            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.division.standings')}</p>
             {division.standings.length === 0 ? (
-              <p className="text-sm text-neutral-500 dark:text-neutral-400">Empty division.</p>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{t('leagues.page.division.empty')}</p>
             ) : (
               <ol className="space-y-1" data-testid="division-standings">
                 {division.standings.map((p, i) => (
@@ -1211,7 +1216,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
             )}
           </div>
           <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
-            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">Round winners</p>
+            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.division.roundWinners')}</p>
             {division.roundHistory.length === 0 ? (
               <p className="text-sm text-neutral-500 dark:text-neutral-400">
                 No closed rounds named a {tier} winner yet.
@@ -1230,7 +1235,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
         </div>
         {division.movements.length > 0 && (
           <div>
-            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">Movement</p>
+            <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">{t('leagues.page.division.movement')}</p>
             <div className="flex flex-wrap gap-1.5" data-testid="division-movements">
               {division.movements.map((m, i) => (
                 <Badge
@@ -1264,6 +1269,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
 }
 
 function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: string }) {
+  const { t } = useAppTranslator()
   const practice = detail.league.mode !== 'competitive'
   const [a, setA] = useState('')
   const [b, setB] = useState('')
@@ -1287,7 +1293,7 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
 
   return (
     <Panel>
-      <h2 className="mb-2 text-base font-semibold">Head-to-head</h2>
+      <h2 className="mb-2 text-base font-semibold">{t('leagues.page.headToHead.title')}</h2>
       <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
         {practice
           ? 'The full friendly rivalry record between two players: every duel they played, accuracy, speed and streaks.'
@@ -1394,6 +1400,7 @@ function DuelsTab({
   selected: string | null
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [duelSlug, setDuelSlug] = useState('')
   const [playerA, setPlayerA] = useState('')
   const [playerB, setPlayerB] = useState('')
@@ -1440,7 +1447,11 @@ function DuelsTab({
   }, [])
 
   if (!selected) {
-    return <EmptyState title="Pick a league">Duels live inside a league season.</EmptyState>
+    return (
+      <EmptyState title={t('leagues.page.duels.pickLeague')}>
+        {t('leagues.page.duels.pickLeagueBody')}
+      </EmptyState>
+    )
   }
 
   return (
@@ -1527,7 +1538,7 @@ function DuelsTab({
       </Panel>
       <div className="space-y-4">
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">New duel</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.duels.newDuel')}</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -1650,7 +1661,7 @@ function DuelsTab({
           </form>
         </Panel>
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">Play a duel</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.duels.playDuel')}</h2>
           {playSlug ? (
             <GuidedDuelPlayer duelSlug={playSlug} act={act} onClose={() => setPlaySlug(null)} />
           ) : openDuels.length > 0 ? (
@@ -1766,6 +1777,7 @@ function GuidedDuelPlayer({
   act: ActFn
   onClose: () => void
 }) {
+  const { t } = useAppTranslator()
   const [duel, setDuel] = useState<GuidedDuel | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [side, setSide] = useState<'A' | 'B'>('A')
@@ -1813,7 +1825,7 @@ function GuidedDuelPlayer({
       </Callout>
     )
   }
-  if (!duel) return <p className="text-sm text-neutral-500">Loading duel…</p>
+  if (!duel) return <p className="text-sm text-neutral-500">{t('leagues.page.duels.loading')}</p>
 
   const prompts = duel.promptsJson
   const prompt = prompts[index]
@@ -1914,7 +1926,7 @@ function GuidedDuelPlayer({
           </p>
         </form>
       ) : (
-        <p className="text-sm text-neutral-500">This duel has no prompts.</p>
+        <p className="text-sm text-neutral-500">{t('leagues.page.duels.noPrompts')}</p>
       )}
     </div>
   )
@@ -1931,6 +1943,7 @@ function TournamentsTab({
   selected: string | null
   act: ActFn
 }) {
+  const { t } = useAppTranslator()
   const [tSlug, setTSlug] = useState('')
   const [tTitle, setTTitle] = useState('')
   const [seeds, setSeeds] = useState('')
@@ -1940,7 +1953,11 @@ function TournamentsTab({
   const [rWinner, setRWinner] = useState('')
 
   if (!selected) {
-    return <EmptyState title="Pick a league">Tournaments are seeded from league rivals.</EmptyState>
+    return (
+      <EmptyState title={t('leagues.page.tournaments.pickLeague')}>
+        {t('leagues.page.tournaments.pickLeagueBody')}
+      </EmptyState>
+    )
   }
 
   return (
@@ -2010,7 +2027,7 @@ function TournamentsTab({
       </Panel>
       <div className="space-y-4">
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">New tournament</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.tournaments.new')}</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -2090,7 +2107,7 @@ function TournamentsTab({
           </form>
         </Panel>
         <Panel>
-          <h2 className="mb-2 text-base font-semibold">Record a match result</h2>
+          <h2 className="mb-2 text-base font-semibold">{t('leagues.page.tournaments.recordResult')}</h2>
           <form
             className="space-y-3"
             onSubmit={(e) => {
