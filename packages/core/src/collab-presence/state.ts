@@ -6,7 +6,6 @@
  * per person for the avatar stack. A person who chose to be invisible is absent from the result, not
  * shown as a hidden state.
  */
-import { z } from 'zod'
 
 export const PRESENCE_STATES = [
   'active',
@@ -41,28 +40,222 @@ export const EDITING_WINDOW_MS = 5_000
 export const REVOKE_WITHIN_MS = 30_000
 export const AVATAR_CAP = 8
 
-export const presenceStateSchema = z.enum(PRESENCE_STATES)
+/** One validation problem: where it is, and what is wrong. */
+export interface PresenceIssue {
+  path: (string | number)[]
+  message: string
+}
 
-const idSchema = z.string().min(1).max(128)
+export type PresenceParse<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: PresenceIssue[] } }
+
+export interface PresenceValidator<T> {
+  safeParse(raw: unknown): PresenceParse<T>
+  parse(raw: unknown): T
+}
+
+type Path = (string | number)[]
+
+type Answer<T> = { ok: true; value: T } | { ok: false; issues: PresenceIssue[] }
+
+const ok = <T>(value: T): Answer<T> => ({ ok: true, value })
+const no = <T>(issues: PresenceIssue[]): Answer<T> => ({ ok: false, issues })
+
+const at = (path: Path, key: string | number): Path => [...path, key]
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function received(raw: unknown): string {
+  if (raw === null) return 'null'
+  if (Array.isArray(raw)) return 'array'
+  if (typeof raw === 'number' && Number.isNaN(raw)) return 'NaN'
+  return typeof raw
+}
+
+const wrongType = (path: Path, expected: string, raw: unknown): PresenceIssue => ({
+  path,
+  message: `Invalid input: expected ${expected}, received ${received(raw)}`,
+})
+
+const wrongOption = (path: Path, allowed: readonly string[]): PresenceIssue => ({
+  path,
+  message: `Invalid option: expected one of ${allowed.map((v) => `"${v}"`).join('|')}`,
+})
+
+function validator<T>(parseShape: (raw: unknown, path: Path) => Answer<T>): PresenceValidator<T> {
+  return {
+    safeParse(raw: unknown): PresenceParse<T> {
+      const answer = parseShape(raw, [])
+      return answer.ok
+        ? { success: true, data: answer.value }
+        : { success: false, error: { issues: answer.issues } }
+    },
+    parse(raw: unknown): T {
+      const answer = parseShape(raw, [])
+      if (answer.ok) return answer.value
+      throw Object.assign(
+        new Error(`Invalid presence document: ${JSON.stringify(answer.issues)}`),
+        { issues: answer.issues },
+      )
+    },
+  }
+}
+
+function stringField(
+  raw: unknown,
+  path: Path,
+  opts: { min?: number; max?: number } = {},
+): Answer<string> {
+  if (typeof raw !== 'string') return no([wrongType(path, 'string', raw)])
+  if (opts.min !== undefined && raw.length < opts.min) {
+    return no([{ path, message: `Too small: expected string to have >=${opts.min} characters` }])
+  }
+  if (opts.max !== undefined && raw.length > opts.max) {
+    return no([{ path, message: `Too big: expected string to have <=${opts.max} characters` }])
+  }
+  return ok(raw)
+}
+
+function intField(
+  raw: unknown,
+  path: Path,
+  opts: { min?: number; max?: number } = {},
+): Answer<number> {
+  if (typeof raw !== 'number' || Number.isNaN(raw)) return no([wrongType(path, 'number', raw)])
+  if (!Number.isInteger(raw)) {
+    return no([{ path, message: 'Invalid input: expected int, received number' }])
+  }
+  if (opts.min !== undefined && raw < opts.min) {
+    return no([{ path, message: `Too small: expected number to be >=${opts.min}` }])
+  }
+  if (opts.max !== undefined && raw > opts.max) {
+    return no([{ path, message: `Too big: expected number to be <=${opts.max}` }])
+  }
+  return ok(raw)
+}
+
+function enumField<T extends string>(raw: unknown, path: Path, allowed: readonly T[]): Answer<T> {
+  if (typeof raw === 'string' && (allowed as readonly string[]).includes(raw)) return ok(raw as T)
+  return no([wrongOption(path, allowed)])
+}
+
+/** What a `.strict()` object says about keys it does not declare. */
+function unrecognizedKeys(path: Path, extra: string[]): PresenceIssue[] {
+  if (extra.length === 0) return []
+  const quoted = extra.map((k) => `"${k}"`).join(', ')
+  return [
+    {
+      path,
+      message: extra.length === 1 ? `Unrecognized key: ${quoted}` : `Unrecognized keys: ${quoted}`,
+    },
+  ]
+}
+
+function strictObject<T>(
+  raw: unknown,
+  path: Path,
+  keys: readonly string[],
+  shape: (fields: Record<string, unknown>, path: Path) => Answer<T>,
+): Answer<T> {
+  if (!isPlainObject(raw)) return no([wrongType(path, 'object', raw)])
+  const answer = shape(raw, path)
+  const extraIssues = unrecognizedKeys(
+    path,
+    Object.keys(raw).filter((key) => !keys.includes(key)),
+  )
+  if (extraIssues.length === 0) return answer
+  return answer.ok ? no(extraIssues) : no([...answer.issues, ...extraIssues])
+}
+
+function objectField<T>(
+  raw: unknown,
+  path: Path,
+  shape: (fields: Record<string, unknown>, path: Path) => Answer<T>,
+): Answer<T> {
+  if (!isPlainObject(raw)) return no([wrongType(path, 'object', raw)])
+  return shape(raw, path)
+}
+
+export const presenceStateSchema: PresenceValidator<PresenceState> = validator((raw, path) =>
+  enumField(raw, path, PRESENCE_STATES),
+)
+
+/** States a client may report, as a validator of its own. */
+export const reportableStateSchema: PresenceValidator<(typeof REPORTABLE_STATES)[number]> =
+  validator((raw, path) => enumField(raw, path, REPORTABLE_STATES))
+
+const idSchema = { min: 1, max: 128 } as const
+
+export interface HeartbeatCursor {
+  blockId: string
+  anchor: number
+  head: number
+}
+
+export interface Heartbeat {
+  pageId: string
+  deviceId: string
+  tabId: string
+  state: (typeof REPORTABLE_STATES)[number]
+  cursor?: HeartbeatCursor | null
+}
+
+const HEARTBEAT_KEYS = ['pageId', 'deviceId', 'tabId', 'state', 'cursor'] as const
+
+function parseCursor(raw: unknown, path: Path): Answer<HeartbeatCursor> {
+  // The cursor was a plain `z.object`, not `.strict()`: unknown keys are dropped here.
+  return objectField(raw, path, (f, p) => {
+    const blockId = stringField(f.blockId, at(p, 'blockId'), idSchema)
+    const anchor = intField(f.anchor, at(p, 'anchor'), { min: 0, max: 1_000_000 })
+    const head = intField(f.head, at(p, 'head'), { min: 0, max: 1_000_000 })
+    const issues = [
+      ...(blockId.ok ? [] : blockId.issues),
+      ...(anchor.ok ? [] : anchor.issues),
+      ...(head.ok ? [] : head.issues),
+    ]
+    if (issues.length > 0) return no<HeartbeatCursor>(issues)
+    return ok<HeartbeatCursor>({
+      blockId: (blockId as { value: string }).value,
+      anchor: (anchor as { value: number }).value,
+      head: (head as { value: number }).value,
+    })
+  })
+}
 
 /** The heartbeat body. The caller identity never comes from here, only the device and tab. */
-export const heartbeatSchema = z
-  .object({
-    pageId: idSchema,
-    deviceId: idSchema,
-    tabId: idSchema,
-    state: z.enum(REPORTABLE_STATES),
-    cursor: z
-      .object({
-        blockId: idSchema,
-        anchor: z.number().int().min(0).max(1_000_000),
-        head: z.number().int().min(0).max(1_000_000),
-      })
-      .nullable()
-      .optional(),
-  })
-  .strict()
-export type Heartbeat = z.infer<typeof heartbeatSchema>
+export const heartbeatSchema: PresenceValidator<Heartbeat> = validator((raw, path) =>
+  strictObject(raw, path, HEARTBEAT_KEYS, (f, p) => {
+    const pageId = stringField(f.pageId, at(p, 'pageId'), idSchema)
+    const deviceId = stringField(f.deviceId, at(p, 'deviceId'), idSchema)
+    const tabId = stringField(f.tabId, at(p, 'tabId'), idSchema)
+    const state = enumField(f.state, at(p, 'state'), REPORTABLE_STATES)
+    const cursor =
+      f.cursor === undefined || f.cursor === null
+        ? ok(undefined)
+        : parseCursor(f.cursor, at(p, 'cursor'))
+    const issues = [
+      ...(pageId.ok ? [] : pageId.issues),
+      ...(deviceId.ok ? [] : deviceId.issues),
+      ...(tabId.ok ? [] : tabId.issues),
+      ...(state.ok ? [] : state.issues),
+      ...(cursor.ok ? [] : cursor.issues),
+    ]
+    if (issues.length > 0) return no<Heartbeat>(issues)
+    const heartbeat: Heartbeat = {
+      pageId: (pageId as { value: string }).value,
+      deviceId: (deviceId as { value: string }).value,
+      tabId: (tabId as { value: string }).value,
+      state: (state as { value: (typeof REPORTABLE_STATES)[number] }).value,
+    }
+    // `null` is a value the schema kept: only an absent key is left out.
+    if (f.cursor === null) heartbeat.cursor = null
+    else if (f.cursor !== undefined) heartbeat.cursor = (cursor as { value: HeartbeatCursor }).value
+    return ok(heartbeat)
+  }),
+)
 
 export interface TabSignals {
   /** The tab is visible (document.visibilityState). */
