@@ -112,14 +112,17 @@ export function buildRimMapDataUrl({
 }
 
 /**
- * The filter that consumes the map, with chromatic dispersion.
+ * The filter that consumes the map, with chromatic dispersion at the cost of one displacement pass.
  *
  * Displacement bends the backdrop; dispersion splits it, and the split is what makes a rim read as
- * glass rather than as a soft edge. Three passes over the same map at slightly different scales, one
- * per channel, recombined with screen blends - the construction the library's own filter uses, and
- * the reason the capsule's ends show a rainbow rather than a grey bend. It matters more here than
- * there: over a frosted body a pure bend has almost nothing to show, while a colour split survives,
- * because it does not depend on hard edges behind the pane.
+ * glass rather than as a soft edge. Three displacement passes would do it the way the library's own
+ * filter does, but a displacement pass resamples the whole backdrop and three of them cost three
+ * times as much; on a narrow band the eye cannot tell a per-channel offset from a per-channel
+ * displacement, so this displaces once and offsets the red and blue channels along the edge normal.
+ *
+ * `preserveAspectRatio="none"` is load-bearing: the map is generated at device pixel ratio and drawn
+ * into a CSS-pixel box, and without it the band edge is resampled into the notches that read as a
+ * dashed line.
  */
 export function buildRimFilterSvg({
   id,
@@ -128,7 +131,7 @@ export function buildRimFilterSvg({
   height,
   gain,
   frost,
-  aberration = 14,
+  aberration = 4,
 }: {
   id: string
   mapUrl: string
@@ -139,23 +142,38 @@ export function buildRimFilterSvg({
   aberration?: number
 }) {
   const pad = Math.ceil(gain * 2 + aberration * 2 + 8)
-  const ab = Math.max(0, Math.min(aberration, gain - 1))
+  const ab = Math.max(0, aberration)
+  if (ab === 0) {
+    // No dispersion: one displacement pass and the blur, nothing else. The colour split survives the
+    // band's geometry as periodic notches along a straight edge rather than as a continuous falloff,
+    // so it is dropped and the specular carries the edge (see docs/glass-material.md).
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="${id}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
+          x="${-pad}" y="${-pad}" width="${width + pad * 2}" height="${height + pad * 2}"
+          color-interpolation-filters="sRGB">
+    <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}"
+             preserveAspectRatio="none" result="map" />
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="${gain * 2}"
+      xChannelSelector="R" yChannelSelector="G" result="bent" />
+    <feGaussianBlur in="bent" stdDeviation="${frost}" />
+  </filter>
+</svg>`
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="${id}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
           x="${-pad}" y="${-pad}" width="${width + pad * 2}" height="${height + pad * 2}"
           color-interpolation-filters="sRGB">
-    <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}" result="map" />
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${(gain + ab) * 2}"
-      xChannelSelector="R" yChannelSelector="G" result="dR" />
+    <feImage href="${mapUrl}" x="0" y="0" width="${width}" height="${height}"
+             preserveAspectRatio="none" result="map" />
     <feDisplacementMap in="SourceGraphic" in2="map" scale="${gain * 2}"
-      xChannelSelector="R" yChannelSelector="G" result="dG" />
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="${Math.max(0, gain - ab) * 2}"
-      xChannelSelector="R" yChannelSelector="G" result="dB" />
-    <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
-    <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
-    <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
-    <feBlend in="cR" in2="cG" mode="screen" result="rg" />
-    <feBlend in="rg" in2="cB" mode="screen" result="rgb" />
+      xChannelSelector="R" yChannelSelector="G" result="bent" />
+    <feColorMatrix in="bent" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cR" />
+    <feOffset in="cR" dx="${ab}" dy="0" result="oR" />
+    <feColorMatrix in="bent" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cG" />
+    <feColorMatrix in="bent" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cB" />
+    <feOffset in="cB" dx="${-ab}" dy="0" result="oB" />
+    <feBlend in="oR" in2="cG" mode="screen" result="rg" />
+    <feBlend in="rg" in2="oB" mode="screen" result="rgb" />
     <feGaussianBlur in="rgb" stdDeviation="${frost}" />
   </filter>
 </svg>`
@@ -187,15 +205,20 @@ export function buildRimMaskDataUrl({
   if (!ctx) return ''
   const img = ctx.createImageData(W, H)
   const data = img.data
+  const feather = Math.max(1, 1.5 * dpr)
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) << 2
       const sd = sdRoundedBox(x - halfW + 0.5, y - halfH + 0.5, halfW, halfH, r)
-      const inside = sd <= 0
-      const inBand = inside && -sd < bandPx
-      const on = invert ? inside && !inBand : inBand
+      let alpha = 0
+      if (sd <= 0) {
+        // Feather the band's inner edge: a hard step in the mask is what reads as periodic notches
+        // along a straight edge once the renderer samples it.
+        const ramp = Math.max(0, Math.min(1, (bandPx + sd) / feather))
+        alpha = invert ? (1 - ramp) * 255 : ramp * 255
+      }
       data[i] = data[i + 1] = data[i + 2] = 255
-      data[i + 3] = on ? 255 : 0
+      data[i + 3] = alpha
     }
   }
   ctx.putImageData(img, 0, 0)

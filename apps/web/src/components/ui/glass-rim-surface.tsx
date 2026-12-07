@@ -47,7 +47,7 @@ export function GlassRimSurface({
   band = 14,
   gain = 28,
   frost = 8,
-  aberration = 4,
+  aberration = 0,
   className,
 }: GlassRimSurfaceProps) {
   const rawId = useId().replace(/:/g, '')
