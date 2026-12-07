@@ -29,7 +29,7 @@
  *   npx tsx scripts/check-i18n-key-families.mjs [--list] [--write-baseline]
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { invisibleFamilyTemplates } from './lib/i18n-key-families.mjs'
@@ -39,7 +39,9 @@ const WEB = join(root, 'apps/web')
 const OUT = join(WEB, 'src/ui/lane-catalogs/subsets')
 const ROOTS = [join(WEB, 'app'), join(WEB, 'src')]
 const MANIFEST = /-lanes\.ts$/
-const BASELINE = join(root, 'scripts/i18n-key-families-baseline.json')
+const BASELINE = process.env.KEY_FAMILIES_BASELINE
+  ? resolve(process.env.KEY_FAMILIES_BASELINE)
+  : join(root, 'scripts/i18n-key-families-baseline.json')
 const SKIP = new Set([
   'node_modules',
   '.next',
@@ -220,9 +222,16 @@ for (const f of fresh) {
   console.error(`NEW  ${f.kind} ${f.file}:${f.line} ${f.stem} - ${f.detail}`)
 }
 if (gone.length > 0) {
-  console.log(
-    `key families: ${gone.length} baselined entr(ies) are gone - lower the ratchet with --write-baseline`,
+  // A baselined entry the tree no longer produces is allowance a real finding can spend without this
+  // gate noticing, which is the one thing a ratchet baseline must not be. It fails here, the same
+  // way every other baseline in this repo fails on its own slack (scripts/lib/baseline-slack.mjs),
+  // rather than printing a line that a green board hides.
+  console.error(
+    `key families: ${gone.length} baselined entr(ies) are gone - lower the ratchet with: ` +
+      'npx tsx scripts/check-i18n-key-families.mjs --write-baseline',
   )
+  for (const entry of gone) console.error(`  GONE  ${entry}`)
+  process.exit(1)
 }
 if (fresh.length > 0) {
   console.error(
