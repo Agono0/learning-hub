@@ -82,16 +82,6 @@
       "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
     },
     {
-      "file": "decks/[id]/reset-settings/route.ts",
-      "method": "GET",
-      "removedBy": "#6658 guards GET too; delete this entry when that PR lands"
-    },
-    {
-      "file": "decks/[id]/reset-settings/route.ts",
-      "method": "POST",
-      "removedBy": "#6658"
-    },
-    {
       "file": "decks/[id]/route.ts",
       "method": "DELETE",
       "removedBy": "no PR yet - path-id/pin-only family, requireDeckInWorkspace is a pin comparison not a seat"
