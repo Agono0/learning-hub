@@ -13,7 +13,8 @@
  * routes share the same five modules (blocks/specs, practice/grade, practice/schema,
  * blocks/text-schema.schema, permissions.schema). Those five validate at runtime on the
  * paths that import them, so closing them is an API change, not a codemod - which is why
- * the tail of this report goes flat.
+ * the tail of this report goes flat. One of the five, blocks/text-schema.schema, was deleted
+ * afterwards (it had no production reader); the measurement above is left as it was taken.
  *
  * It is a diagnostic, not a budget. It never fails a build and is not wired into CI; the
  * ratchet stays `check-route-bytes.mjs --strict`.

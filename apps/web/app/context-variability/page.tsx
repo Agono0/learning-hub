@@ -131,7 +131,7 @@ export default function ContextVariabilityPage() {
           <p className="mt-1 text-sm">
             {t('contextVariability.studying.at')} <strong>{data.open.place}</strong>{' '}
             {t('contextVariability.studying.since', {
-              time: data.open.startedAt.slice(11, 16),
+              time: (data.open.startedAt ?? '').slice(11, 16),
             })}{' '}
             <button
               type="button"
@@ -170,22 +170,22 @@ export default function ContextVariabilityPage() {
       {data ? (
         <div aria-live="polite" className="space-y-4">
           <Panel>
-            <p className="text-sm font-medium">{data.report.headline}</p>
+            <p className="text-sm font-medium">{data.report?.headline}</p>
             <p className="text-xs text-neutral-500">
               {t('contextVariability.audit.summary', {
-                reviews: data.audit.reviews,
-                days: data.audit.windowDays,
-                inside: Math.round(data.audit.attributedShare * 100),
-                spread: Math.round(data.audit.diversity * 100),
+                reviews: data.audit?.reviews ?? 0,
+                days: data.audit?.windowDays ?? 0,
+                inside: Math.round((data.audit?.attributedShare ?? 0) * 100),
+                spread: Math.round((data.audit?.diversity ?? 0) * 100),
               })}
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
-              {data.report.advice.map((a) => (
+              {(data.report?.advice ?? []).map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
             <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
-              {data.report.caveats.map((c) => (
+              {(data.report?.caveats ?? []).map((c) => (
                 <li key={c}>{c}</li>
               ))}
             </ul>
@@ -193,41 +193,41 @@ export default function ContextVariabilityPage() {
 
           <Panel>
             <h2 className="text-sm font-semibold">{t('contextVariability.transfer.heading')}</h2>
-            {data.audit.transfer.verdict === 'insufficient' ? (
+            {data.audit?.transfer?.verdict === 'insufficient' ? (
               <p className="mt-1 text-sm text-neutral-500">
                 {t('contextVariability.transfer.insufficient')}
               </p>
             ) : (
               <p className="mt-1 text-sm">
                 {t('contextVariability.transfer.result', {
-                  home: shown(data.audit.transfer.homeRate),
-                  away: shown(data.audit.transfer.awayRate),
-                  gap: shown(data.audit.transfer.gap),
-                  low: shown(data.audit.transfer.gapLow),
-                  high: shown(data.audit.transfer.gapHigh),
-                  cards: data.audit.transfer.cardsCompared,
+                  home: shown(data.audit?.transfer?.homeRate ?? null),
+                  away: shown(data.audit?.transfer?.awayRate ?? null),
+                  gap: shown(data.audit?.transfer?.gap ?? null),
+                  low: shown(data.audit?.transfer?.gapLow ?? null),
+                  high: shown(data.audit?.transfer?.gapHigh ?? null),
+                  cards: data.audit?.transfer?.cardsCompared ?? 0,
                 })}{' '}
-                {data.audit.transfer.verdict === 'inconclusive'
+                {data.audit?.transfer?.verdict === 'inconclusive'
                   ? t('contextVariability.transfer.inconclusive')
                   : null}
               </p>
             )}
             <p className="mt-1 text-xs text-neutral-500">{t('contextVariability.transfer.note')}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <RateTable t={t} title={t('contextVariability.byPlace')} rows={data.audit.byPlace} />
-              <RateTable t={t} title={t('contextVariability.byTime')} rows={data.audit.byBucket} />
+              <RateTable t={t} title={t('contextVariability.byPlace')} rows={data.audit?.byPlace ?? []} />
+              <RateTable t={t} title={t('contextVariability.byTime')} rows={data.audit?.byBucket ?? []} />
               <RateTable
                 t={t}
                 title={t('contextVariability.byDayType')}
-                rows={data.audit.byDayType}
+                rows={data.audit?.byDayType ?? []}
               />
-              <RateTable t={t} title={t('contextVariability.byNoise')} rows={data.audit.byNoise} />
+              <RateTable t={t} title={t('contextVariability.byNoise')} rows={data.audit?.byNoise ?? []} />
             </div>
           </Panel>
 
           <Panel>
             <h2 className="text-sm font-semibold">{t('contextVariability.bound.heading')}</h2>
-            {data.audit.boundCards.length === 0 ? (
+            {(data.audit?.boundCards?.length ?? 0) === 0 ? (
               <EmptyState
                 icon={<MapPin aria-hidden />}
                 title={t('contextVariability.bound.emptyTitle')}
@@ -236,7 +236,7 @@ export default function ContextVariabilityPage() {
               </EmptyState>
             ) : (
               <ul className="mt-2 space-y-1 text-sm">
-                {data.audit.boundCards.map((c) => (
+                {(data.audit?.boundCards ?? []).map((c) => (
                   <li key={c.cardId}>
                     {t('contextVariability.bound.line', {
                       id: c.cardId,
@@ -259,7 +259,7 @@ export default function ContextVariabilityPage() {
               </p>
             ) : (
               <ul className="mt-2 space-y-3">
-                {data.audit.goals.map((g) => (
+                {(data.audit?.goals ?? []).map((g) => (
                   <li key={g.goalId} className="text-sm">
                     <p className="font-medium">
                       {t('contextVariability.goals.line', {

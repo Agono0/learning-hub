@@ -55,4 +55,5 @@ export const ar: Record<string, string> = {
   's6l.snapshot.deleteNow': 'احذفها الآن',
   's6l.snapshot.deleteFailed': 'تعذّر حذف النسخة النظيفة.',
   's6l.snapshot.totalBytes': 'المحفوظ على هذا الجهاز: {size}',
+  'notifications.channel.billing_renewal.title': 'مواعيد الاشتراك',
 }

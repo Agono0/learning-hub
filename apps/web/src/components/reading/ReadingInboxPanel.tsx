@@ -235,7 +235,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                   }`}
                 >
                   {label}
-                  <span className="rounded-md bg-neutral-200/60 px-1 text-[10px] dark:bg-white/10">
+                  <span className="rounded-md bg-neutral-200/60 px-1 text-10 dark:bg-white/10">
                     {count}
                   </span>
                 </button>
@@ -268,7 +268,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
                       item.title
                     )}
                   </p>
-                  <p className="truncate text-[11px] text-tertiary">
+                  <p className="truncate text-11 text-tertiary">
                     {t(reasonLabelKey(item.reason))}
                     {item.folder ? ` · ${t('l18.inbox.folder', { folder: item.folder })}` : ''}
                   </p>
@@ -331,7 +331,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
           {note}
         </p>
       ) : null}
-      <p className="mt-2 text-[11px] text-tertiary">{t('l18.inbox.import.hint')}</p>
+      <p className="mt-2 text-11 text-tertiary">{t('l18.inbox.import.hint')}</p>
     </section>
   )
 }

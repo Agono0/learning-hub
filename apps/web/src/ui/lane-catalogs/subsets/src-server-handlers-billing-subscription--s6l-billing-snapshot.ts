@@ -10,6 +10,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s6l-billing-snapshot": {
+    "s6l.billing.endedOn": "Ended on {date}",
+    "s6l.billing.endsOn": "Ends on {date}, and does not renew",
+    "s6l.billing.noticeEnded": "Your subscription ended on {date}.",
+    "s6l.billing.noticeRenewal": "Your subscription renews on {date}.",
+    "s6l.billing.noticeResume": "Your paused workspace resumes on {date}.",
     "s6l.billing.noticeTitle": "Subscription dates",
+    "s6l.billing.pausedUntil": "Paused until {date}",
+    "s6l.billing.renewsOn": "Renews on {date}",
+    "s6l.billing.trialEndsOn": "Trial ends on {date}",
   },
 })

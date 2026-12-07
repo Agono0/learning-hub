@@ -1,13 +1,13 @@
 /**
  * Reading a stored `text` column into `Runs`, without zod.
  *
- * `text-schema.schema.ts` declares the same shape with zod, and tree.ts used it to read every
- * stored row. That put zod in the eager graph of every route that reaches `parseBlock` (the blocks
- * barrel), which is why `blocks/text-schema.schema.ts` was one of the two doors `check-zod-doors`
- * counted on 147 routes (#2089). The schema stays where it is for the callers that want a schema;
- * the read path narrows by hand, and this file is the one place that decides what a stored run is.
+ * tree.ts used a zod schema to read every stored row. That put zod in the eager graph of every
+ * route that reaches `parseBlock` (the blocks barrel), which is why `blocks/text-schema.schema.ts`
+ * was one of the two doors `check-zod-doors` counted on 147 routes (#2089). The read path narrows
+ * by hand, and this file is the one place that decides what a stored run is: the zod half had no
+ * production reader and was deleted, so these rules no longer have a second copy to drift from.
  *
- * The rules are the schema's, exactly:
+ * The rules the schema had, exactly:
  * - a run is an object whose `t` is a string; `m` and `ref` are optional;
  * - `m` is strict: an unknown mark key rejects the run rather than being dropped, `b`/`i`/`u`/`s`/
  *   `code`/`sup`/`sub` must be literally `true`, and `color`/`bg`/`href`/`lang` are strings with the

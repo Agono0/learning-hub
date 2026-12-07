@@ -55,6 +55,8 @@ registerLaneCatalogs({
     "l7.wmg.empty": "No subscriptions yet. Create one to start receiving events.",
     "l7.wmg.enable": "Enable",
     "l7.wmg.error": "Something went wrong. Try again.",
+    "l7.wmg.health.failing": "Failing",
+    "l7.wmg.health.healthy": "Healthy",
     "l7.wmg.lastDelivery": "Last delivery",
     "l7.wmg.loading": "Loading subscriptions…",
     "l7.wmg.never": "Never delivered",

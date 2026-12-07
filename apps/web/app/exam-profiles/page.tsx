@@ -98,7 +98,8 @@ export default function ExamProfilesPage() {
       // The route answers 400 with the violations; the transport lifts `detail`
       // and the message, so a report arrives under `detail.violations`.
       const detail = (err as { detail?: { violations?: ImportViolation[] } }).detail
-      setReport(detail?.violations ?? [])
+      const violations = detail?.violations
+      setReport(Array.isArray(violations) ? violations : [])
       setMessage(writeFailureText(err, 'failure.what.change'))
     },
   })
@@ -133,7 +134,7 @@ export default function ExamProfilesPage() {
         {list.isError ? (
           <Callout tone="danger">{t('s4.el.examProfiles.loadFailed')}</Callout>
         ) : null}
-        {list.data && list.data.profiles.length === 0 ? (
+        {list.data && (list.data.profiles?.length ?? 0) === 0 ? (
           <p className="mt-2 text-sm opacity-70">{t('s4.el.examProfiles.empty')}</p>
         ) : null}
         <ul className="mt-3 flex flex-col gap-3">

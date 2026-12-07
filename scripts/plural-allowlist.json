@@ -259,5 +259,20 @@
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
   "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
   "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many",
-  "a16.offline.drain.progress": "a fraction or position (\"x of y\"); no noun agrees with the number"
+  "a16.offline.drain.progress": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "l11b.reset.row": "a before-and-after value (\"{current} becomes {next}\") with no noun agreeing with the number",
+  "l9.catalogue.band.under20": "a range (\"{min} to {max} hours\"); no single noun agrees with one number",
+  "capture.i18n.share.slowOpen": "a duration in a fixed unit (\"{limit} مللي ثانية\"); the unit does not agree with the number",
+  "capture.scan.qr.description": "a module size pair (\"{size} في {size} وحدة\") - dimensions, not a count",
+  "capture.scan.qr.tooLong": "a byte size (\"{max} بايت\"); the unit does not agree with the number",
+  "capture.settings.attemptLine": "a byte size (\"{size} بايت\") in a status line; the unit does not agree with the number",
+  "l6.deckOptions.holdHint": "a setting value (\"القيمة {off} تعطّل الميزة\"); the number is an option, not a count",
+  "l7.review.announce.graded": "Egyptian dialect by the register decision of 78be51fea2; the six-category ratchet cannot judge a dialect count, so this waits on a dialect-aware rule rather than a rewrite",
+  "l7.review.options.summary": "Egyptian dialect by the register decision of 78be51fea2; the six-category ratchet cannot judge a dialect count, so this waits on a dialect-aware rule rather than a rewrite",
+  "l7.review.summary.speedSprint": "Egyptian dialect by the register decision of 78be51fea2; the six-category ratchet cannot judge a dialect count, so this waits on a dialect-aware rule rather than a rewrite",
+  "l7.study.upTo": "Egyptian dialect by the register decision of 78be51fea2; the six-category ratchet cannot judge a dialect count, so this waits on a dialect-aware rule rather than a rewrite",
+  "l7.review.alternate": "a position in a list (\"{index}/{total}\"), not a count",
+  "exam.error.band_gap": "a score threshold (\"درجة قريبة من {from}\"), not a count",
+  "exam.error.retake_hours_invalid": "a range (\"من {min} إلى {max} ساعة\"); no single noun agrees with one number",
+  "exam.error.timing_total_invalid": "a range (\"بين {min} و{max} دقيقة\"); no single noun agrees with one number"
 }

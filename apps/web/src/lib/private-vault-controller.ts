@@ -47,6 +47,11 @@ import {
   recordWrong,
 } from '@learning-hub/core/private-vault/unlock-attempts'
 import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import {
+  lockReasonFor,
+  sharedSettings,
+  type SharedSettings,
+} from '@learning-hub/core/private-vault/shared-device'
 import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
 import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
 import {
@@ -210,6 +215,9 @@ export interface ControllerDeps {
   epoch?: WorkspaceEpochReporter
 }
 
+/** The shared-device rules, resolved once: every field of them is fixed for a shared session. */
+const SHARED_SESSION: SharedSettings = sharedSettings({ chosen: true })
+
 export class PrivateVaultController {
   private key: CryptoKey | null = null
   private lastInputMono = 0
@@ -218,6 +226,8 @@ export class PrivateVaultController {
   private listeners = new Set<() => void>()
   /** The key's vault id and the notice are kept for the screen. */
   lastLockReason: LockReason | null = null
+  /** True while the tab is a guest or kiosk session, which is a shared device (spec 27.14). */
+  private sharedSession = false
 
   constructor(private deps: ControllerDeps) {}
 
@@ -254,6 +264,15 @@ export class PrivateVaultController {
   status(): VaultStatus {
     if (this.key) return 'unlocked'
     return this.read() ? 'locked' : 'none'
+  }
+
+  /**
+   * The stored envelope, byte for byte, so the person can keep a copy of it (#2383). Nothing is
+   * decrypted: this is the same sealed value that sits on the device, and the file is useless
+   * without the passphrase. Null when there is no vault here.
+   */
+  exportEnvelope(): string | null {
+    return this.deps.storage.getItem(VAULT_STORAGE_KEY)
   }
 
   /** True when a stored value exists but cannot be read (corrupt), so the screen can say so. */
@@ -492,9 +511,20 @@ export class PrivateVaultController {
     this.pickerOpenSinceMono = open ? this.deps.mono() : null
   }
 
+  /**
+   * The tab's session kind (`sessionKind()` in `capture-session.ts`). A guest or kiosk tab is a
+   * shared device, and the shared rules replace the stored relock settings rather than adding to
+   * them: a hidden tab locks in 30 s and an idle one in five minutes (ENC-880 rule 2, ENC-882
+   * rule 2), whatever this device's account settings say.
+   */
+  setSharedSession(shared: boolean) {
+    this.sharedSession = shared
+  }
+
   /** Call on a timer; locks when the policy says so and reports the reason. */
   tick(): LockReason | null {
     if (!this.key) return null
+    if (this.sharedSession) return this.tickShared()
     const v = this.read()
     const reason = relockReason({
       settings: v?.relock ?? DEFAULT_RELOCK,
@@ -505,6 +535,30 @@ export class PrivateVaultController {
     })
     if (reason) this.lock(reason)
     return reason
+  }
+
+  /**
+   * The shared-device lock times. A picker does not hold the vault open here: on a shared device the
+   * person who walked away is the case these rules are written for.
+   */
+  private tickShared(): LockReason | null {
+    const nowMono = this.deps.mono()
+    const reason = lockReasonFor(
+      {
+        idleMs: nowMono - this.lastInputMono,
+        hiddenMs: this.backgroundSinceMono === null ? null : nowMono - this.backgroundSinceMono,
+      },
+      SHARED_SESSION,
+    )
+    if (reason === 'hidden') {
+      this.lock('background')
+      return 'background'
+    }
+    if (reason === 'idle') {
+      this.lock('idle')
+      return 'idle'
+    }
+    return null
   }
 
   /**

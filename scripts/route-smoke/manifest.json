@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 293,
-    "api": 1089,
-    "total": 1382,
+    "page": 294,
+    "api": 1090,
+    "total": 1384,
     "dynamicPages": 6
   },
   "routes": [
@@ -3850,6 +3850,11 @@
       "kind": "api"
     },
     {
+      "path": "/api/physio/priming",
+      "file": "apps/web/app/api/physio/priming/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/planner/blocks",
       "file": "apps/web/app/api/planner/blocks/route.ts",
       "kind": "api"
@@ -6969,6 +6974,11 @@
     {
       "path": "/settings/telemetry",
       "file": "apps/web/app/settings/telemetry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/text-display",
+      "file": "apps/web/app/settings/text-display/page.tsx",
       "kind": "page"
     },
     {

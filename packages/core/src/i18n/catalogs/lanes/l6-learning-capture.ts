@@ -236,9 +236,10 @@ export const en: Record<string, string> = {
   'l6.rules.errLimit': 'You have reached the {limit}-rule limit.',
   'l6.rules.errGeneric': 'Could not save this. Try again in a moment.',
   'l6.idle.sessionTitle': 'this reading session',
-  'l6.idle.summary': 'Counted {counted} min, removed {removed} min',
-  'l6.idle.summaryNoRemoved': 'Counted {counted} min',
-  'l6.idle.autoEnded': 'This session ended itself after {minutes} minutes without an answer.',
+  'l6.idle.summary': 'Counted {counted, number} min, removed {removed, number} min',
+  'l6.idle.summaryNoRemoved': 'Counted {counted, number} min',
+  'l6.idle.autoEnded':
+    '{minutes, plural, one {This session ended itself after # minute without an answer.} other {This session ended itself after # minutes without an answer.}}',
   'l6.ink.subtitleSynced':
     'Write or sketch with a pen. Strokes stay editable and are saved to your database, so every device you sync sees them.',
   'l6.ink.presets': 'Pen presets',
@@ -734,7 +735,8 @@ export const en: Record<string, string> = {
   'l6.reader.keepAwake.off': 'Off',
   'l6.reader.keepAwake.held': 'Screen stays on while you read',
   'l6.reader.keepAwake.released-low-power': 'Paused by low power mode',
-  'l6.reader.keepAwake.released-idle': 'Paused after {minutes} idle minutes',
+  'l6.reader.keepAwake.released-idle':
+    '{minutes, plural, one {Paused after # idle minute} other {Paused after # idle minutes}}',
   'l6.reader.keepAwake.released-away': 'Paused while you are elsewhere',
   'l6.reader.keepAwake.battery': 'Keeping the screen on uses more battery.',
   'l6.reader.cockpit.toolbar': 'Reading controls',

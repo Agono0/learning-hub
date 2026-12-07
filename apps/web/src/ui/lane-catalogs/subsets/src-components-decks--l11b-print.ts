@@ -10,7 +10,13 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-print": {
+    "l11b.print.count": "{count, plural, =0 {no cards} one {# card} other {# cards}}",
+    "l11b.print.date": "printed {date}",
+    "l11b.print.deck": "{name}",
+    "l11b.print.filter": "filtered: {filter}",
     "l11b.print.image": "image",
+    "l11b.print.page": "page {page} of {total}",
+    "l11b.print.partial": "the first {shown} of {total} cards; the rest of the deck is not on this sheet",
     "l11b.print.print": "Print or save as PDF",
     "l11b.print.range.empty-document": "This document has no sheets, so there is nothing to print.",
     "l11b.print.range.from": "from sheet",
