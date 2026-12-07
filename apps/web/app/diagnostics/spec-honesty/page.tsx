@@ -5,8 +5,10 @@
  *
  * The numbers come from an artifact the check writes when it is asked to, so this page reads one
  * file and shows what that check saw: when it measured and at which commit. Three lists follow,
- * each a link to the file and line it names, because a count a maintainer cannot click through is a
- * number they have to go and find by hand.
+ * each naming the file and line it was taken from. The rows are text and not links: the folder
+ * those paths are relative to left main in `97ddee9` (`docs/spec-inventory.md` is its record), so a
+ * link built at the measured commit points into a tree that no longer holds the file, which was a
+ * 404 on every row.
  *
  * The pin count is shown apart from the other two and marked as a wording check: a file whose pin is
  * written differently counts as unpinned even when its claims are current, so it is not the same
@@ -17,7 +19,6 @@ import { useQuery } from '@tanstack/react-query'
 import { FileWarning, ListChecks, ShieldQuestion } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
-import { citationHref } from '@/lib/spec-honesty-ref'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -55,37 +56,20 @@ function isSpecHonesty(value: SpecHonesty | undefined): value is SpecHonesty {
 }
 
 /**
- * A citation is a place someone can go to, so every row is a link rather than a label. The link
- * names the commit the check measured, so a line number still points at the line it was taken from.
- * The folder it points into left main in `97ddee9` (`docs/spec-inventory.md` is its record), so the
- * href comes from `citationHref`: that link is built only for a measured sha, and a report with no
- * commit to pin names the record rather than the folder on main, which is a 404.
+ * One citation, named rather than clickable: the id the report gave it, the path it names and the
+ * line. The measured commit is on the page header once, not repeated on a row, because a row that
+ * named it per row would still have nothing to open.
  */
-function CitationLink({
-  path,
-  line,
-  id,
-  commit,
-}: {
-  path: string
-  line: number
-  id: string
-  commit: string
-}) {
+function CitationRow({ path, line, id }: { path: string; line: number; id: string }) {
   return (
-    <a
-      className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={citationHref(commit, path, line)}
-      rel="noreferrer"
-      target="_blank"
-    >
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5">
       <span className="font-mono text-xs font-medium text-strong" dir="ltr">
         {id}
       </span>
       <span className="min-w-0 break-all text-xs text-tertiary" dir="ltr">
         {path}:{line}
       </span>
-    </a>
+    </div>
   )
 }
 
@@ -173,12 +157,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.dangling.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink
-                          path={row.path}
-                          line={row.line}
-                          id={row.id}
-                          commit={data.commit}
-                        />
+                        <CitationRow path={row.path} line={row.line} id={row.id} />
                       </li>
                     ))}
                   </ul>
@@ -209,12 +188,7 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.duplicates.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink
-                          path={row.path}
-                          line={row.line}
-                          id={row.id}
-                          commit={data.commit}
-                        />
+                        <CitationRow path={row.path} line={row.line} id={row.id} />
                       </li>
                     ))}
                   </ul>
