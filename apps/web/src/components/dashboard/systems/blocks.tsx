@@ -350,7 +350,7 @@ export function EditButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11"
+      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden />
       {systemControlLabel(c, system)}

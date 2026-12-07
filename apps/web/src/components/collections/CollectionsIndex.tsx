@@ -159,7 +159,7 @@ export function CollectionsIndex() {
               <button
                 type="button"
                 onClick={() => void create()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900 [@media(pointer:coarse)]:min-h-11"
               >
                 <Plus className="h-4 w-4" />
                 {t('collections.new.button')}

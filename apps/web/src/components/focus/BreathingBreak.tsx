@@ -253,7 +253,7 @@ export function BreathingBreak({
         <button
           type="button"
           onClick={stop}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Square className="h-4 w-4" aria-hidden="true" />
           {t('breathing.stop')}
@@ -393,7 +393,7 @@ export function BreathingBreak({
         <button
           type="button"
           onClick={start}
-          className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {t('breathing.start')}
@@ -404,7 +404,7 @@ export function BreathingBreak({
             setGroundingStep(0)
             setMode('grounding')
           }}
-          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700"
+          className="inline-flex items-center gap-2 rounded-lg border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Footprints className="h-4 w-4" aria-hidden="true" />
           {t('breathing.grounding.title')}
