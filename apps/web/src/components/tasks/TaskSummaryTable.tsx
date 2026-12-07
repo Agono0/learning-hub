@@ -10,8 +10,12 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatDurationMs } from '@/lib/interval-label'
 import './tasks-lane-catalogs'
 import React from 'react'
-import { rollupByTask, totalTracked, type WorklogTaskTotal } from '@learning-hub/core/tasks/worklog'
-import { type TimeLog } from '@learning-hub/core/tasks/time-tracking'
+import {
+  rollupByTask,
+  totalTracked,
+  type WorklogLogRow,
+  type WorklogTaskTotal,
+} from '@learning-hub/core/tasks/worklog'
 
 /** Minimal task shape the table needs (id → title / project mapping). */
 export interface SummaryTask {
@@ -49,8 +53,8 @@ export function parentIdsOf(tasks: Pick<SummaryTask, 'id' | 'parentId'>[]): Set<
 
 export interface TaskSummaryTableProps {
   tasks: SummaryTask[]
-  /** The window's time-log rows (core `TimeLog` shape = task_time_logs). */
-  logs: TimeLog[]
+  /** The window's session rows; a rollup reads task, day and length only. */
+  logs: readonly WorklogLogRow[]
   /** Project id → display name (page-resolved; null bucket labeled). */
   projectNames: Map<number, string>
 }

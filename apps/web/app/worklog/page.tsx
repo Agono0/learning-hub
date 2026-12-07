@@ -28,6 +28,7 @@ import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zon
 import { readerZone } from '@/lib/reader-day'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { TaskSummaryTable, type SummaryTask } from '@/components/tasks/TaskSummaryTable'
 import { useWorklogTranslator } from './worklog-locale'
 import './worklog-lane-catalogs'
 
@@ -132,6 +133,14 @@ export default function WorklogPage() {
     enabled: from !== '' && to !== '',
   })
 
+  /** Project names for the summary's per-project rollup (the rollup rows carry ids only). */
+  const projects = useQuery<{ projects: Array<{ id: number; title: string }> }>({
+    queryKey: ['tasks-projects'],
+    queryFn: () =>
+      apiGet<{ projects: Array<{ id: number; title: string }> }>('/api/tasks-projects'),
+    enabled: from !== '' && to !== '',
+  })
+
   /** Task titles for the session rows (the /api/tasks-time rows carry ids). */
   const titleByTask = useMemo(() => {
     const map = new Map<number, string>()
@@ -140,6 +149,24 @@ export default function WorklogPage() {
     }
     return map
   }, [rollup.data])
+
+  /** The summary's task rows: each rollup row carries its project and parent (#6495). */
+  const summaryTasks = useMemo<SummaryTask[]>(
+    () =>
+      (rollup.data?.perTask ?? []).map((row) => ({
+        id: row.taskId,
+        title: row.title ?? t('worklog.taskFallback', { id: row.taskId }),
+        projectId: row.projectId,
+        parentId: row.parentId,
+      })),
+    [rollup.data, t],
+  )
+
+  const projectNames = useMemo(() => {
+    const names = new Map<number, string>()
+    for (const project of projects.data?.projects ?? []) names.set(project.id, project.title)
+    return names
+  }, [projects.data])
 
   const deleteSession = useMutation({
     onError: (err, id) => {
@@ -275,21 +302,13 @@ export default function WorklogPage() {
             {(data?.perTask.length ?? 0) > 0 ? (
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-secondary">{t('worklog.perTask')}</h3>
-                <ul className="space-y-1">
-                  {(data?.perTask ?? []).map((row) => (
-                    <li
-                      key={row.taskId}
-                      className="flex items-center justify-between gap-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate text-secondary">
-                        {row.title ?? t('worklog.taskFallback', { id: row.taskId })}
-                      </span>
-                      <span className="shrink-0 text-xs text-tertiary">
-                        {durationText(row.totalMs, t)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                {/* S3-46: the per-task table and the per-project rollup over the same window. The
+                    compact list it replaces could show neither a session count nor a project. */}
+                <TaskSummaryTable
+                  tasks={summaryTasks}
+                  logs={sessions.data?.logs ?? []}
+                  projectNames={projectNames}
+                />
               </div>
             ) : null}
           </Panel>
