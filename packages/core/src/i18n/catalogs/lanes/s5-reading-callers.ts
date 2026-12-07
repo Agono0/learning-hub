@@ -21,8 +21,8 @@ export const en: Record<string, string> = {
   's5.reading-callers.error.status.413': 'That file is too big to upload.',
   's5.reading-callers.error.status.422': 'The server could not read that content.',
   's5.reading-callers.error.status.502': 'The site could not be reached.',
-  's5.reading-callers.error.code.invalid_snooze': 'Pick 7, 30 or 90 days.',
-  's5.reading-callers.error.code.file_too_large': 'That file is over the 50 MB limit.',
+  's5.reading-callers.error.code.invalid_snooze': 'Pick {days} days.',
+  's5.reading-callers.error.code.file_too_large': 'That file is over the {mb} MB limit.',
   's5.reading-callers.error.code.chapter_too_large':
     'A chapter in this book is too large to import. Split the book or paste the text instead.',
 }
