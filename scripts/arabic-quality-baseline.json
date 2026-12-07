@@ -22,6 +22,7 @@
   "packages/core/src/i18n/catalogs/lanes/l8-platform-a11y.ts:exam.error.weights_not_normalized": "hardcoded-quantity: \"1\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts:l9.presence.codeNote": "hardcoded-quantity: \"0\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/onboarding-tips-S6-G.ts:tips.boss.detailed": "hardcoded-quantity: \"15\" written into the sentence",
+  "packages/core/src/i18n/catalogs/lanes/onboarding-tips-S6-G.ts:tips.boss.short": "hardcoded-quantity: \"15\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts:s4l.audio-commute.beat.alpha_10hz": "hardcoded-quantity: \"10\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts:s4l.audio-commute.beat.gamma_40hz": "hardcoded-quantity: \"40\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/s4-english-leftovers.ts:s4.el.analytics.heatmap.label": "hardcoded-quantity: \"30\" written into the sentence",
