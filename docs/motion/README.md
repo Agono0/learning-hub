@@ -99,8 +99,10 @@ costs one property, and cannot move the layout.
 4. Register the surface in `surfaces.ts` and `surface-notes.ts`.
 5. Make it rest under `off`, then check it in light and dark, at 390 and 1280, in English and Arabic.
 6. Write the row into `docs/motion/vendored/<lane>.json` - component name, library, path, source URL,
-   and the sha256 of the file you put in the tree. Only that file, and only your own lane's. Then
-   `npm run gen:vendored` and commit `index.json`.
+   the sha256 of the file you put in the tree, and `upstreamSha256`, the hash of the file at that
+   source URL. Only that file, and only your own lane's. Then `npm run gen:vendored` and commit
+   `index.json`. If the file you put in the tree is not upstream's byte for byte, the row says so with
+   `adapted: true` and one line of `adaptedWhy`.
 
 ## The vendored manifest
 
@@ -108,8 +110,24 @@ Fifty lanes vendoring at once will vendor the same component twice, and each PR 
 `docs/motion/vendored/<lane>.json` is one fragment per lane, a list of rows; `index.json` is generated
 from every fragment by `scripts/gen-vendored-index.mjs` and is never edited by hand.
 
-`npm run check:vendored` fails on three things and nothing else: the same component name in two
-fragments, the same tree path in two fragments, or a row whose sha256 is not the file at that path.
-`npm run gen:vendored` writes the index. The row's hash is the file in this tree, so it proves the path
-still holds what was reviewed; a byte-identical vendoring also equals the upstream hash, a reformatted
-copy does not, and `source` is what settles which it is.
+`npm run check:vendored` fails on the same component name in two fragments, the same tree path in two
+fragments, a row whose `sha256` is not the file at that path, a row that claims byte identity without
+an `upstreamSha256` equal to its `sha256`, and `adapted: true` with no `adaptedWhy`.
+`npm run gen:vendored` writes the index.
+
+Byte identity is the default and it is demonstrated, not assumed: a row with no `adapted` must carry
+`upstreamSha256` equal to the tree hash, so the claim is checkable in review. A row with
+`adapted: true` says out loud that the tree file is not upstream's, and its one line says what
+changed - that is how the four components vendored before this manifest were recorded.
+
+### Two components that look like they should be here and are not
+
+- **React Bits `Animated List`** imports `@hugeicons/react` and `@hugeicons/core-free-icons`. Neither
+  is a dependency of this repo, and two icon packages for one list arrival is a dependency decision.
+- **Magic UI `Animated List`** has no such problem - `motion` and `cn` only - but it is a demo widget:
+  it holds its own index, advances it on a one-second timer, and renders `children.slice(0, i + 1)`,
+  so it shows a growing prefix of its children and never the whole list.
+
+Both were checked against their own source, not a page render. The gap they would fill - rows that
+arrive while a reader is watching - is still open, and the shape of the fix is a row-level entrance
+keyed to the row's arrival, not a list container that owns a timer.

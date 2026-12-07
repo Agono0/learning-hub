@@ -20,19 +20,33 @@
  *     "library": "React Bits",
  *     "path": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
  *     "source": "https://raw.githubusercontent.com/.../StatusMark.tsx",
- *     "sha256": "6e14849c...c4bb7d" }        the file AT THAT PATH, not the upstream copy
+ *     "sha256": "6e14849c...c4bb7d",         the file AT THAT PATH
+ *     "upstreamSha256": "6e14849c...c4bb7d" } the file at `source`
  *
- * `sha256` is the file in this tree. That is the check that matters here: it proves the path still
- * holds the bytes somebody reviewed. Whether those bytes are upstream's is a second question, and
- * the answer for a byte-identical vendoring is that the two hashes are equal; a reformatted copy
- * (prettier, quote style) keeps the tree hash and differs upstream, and the row cannot tell you
- * which it is. Compare against `source` when that distinction matters.
+ * `sha256` is the file in this tree: it proves the path still holds the bytes somebody reviewed.
+ * Byte identity with upstream is a separate claim, and the row states it rather than leaving it to
+ * be inferred:
+ *
+ *   - a row WITHOUT `adapted` claims byte identity, and must carry `upstreamSha256` equal to
+ *     `sha256`. The generator enforces the equality, so the claim is demonstrated at review time
+ *     instead of asserted in a comment. It cannot fetch `source` (a gate has no network), so the
+ *     upstream hash is recorded when the file is vendored and the reviewer checks it against the
+ *     URL - which is the moment somebody is actually looking.
+ *   - a row WITH `adapted: true` says the file is not upstream's, and must carry `adaptedWhy`, one
+ *     line naming what changed. Those rows are held to the tree hash only, because a rewritten
+ *     component is a deliberate act and the manifest's job there is duplicate detection.
  *
  * The generator is the gate. It exits non-zero on any of three findings, and on nothing else:
  *
  *   1. the same component name in two fragments (two lanes vendoring one component)
  *   2. the same tree path in two fragments (one file claimed twice)
  *   3. a row whose sha256 does not match the file at that path (a stale or invented row)
+ *
+ * and, on the byte-identity field, on two more:
+ *
+ *   4. a row without `adapted` whose `upstreamSha256` is missing or differs from `sha256` (it claims
+ *      byte identity and does not demonstrate it)
+ *   5. a row with `adapted: true` and no `adaptedWhy` (it says it is not upstream's and not why)
  *
  * Usage:
  *
@@ -53,6 +67,7 @@ const root = process.env.LH_GATE_ROOT ? process.env.LH_GATE_ROOT : here
 const VENDORED_DIR = join(root, 'docs', 'motion', 'vendored')
 const INDEX = join(VENDORED_DIR, 'index.json')
 const FIELDS = ['component', 'library', 'path', 'source', 'sha256']
+const OPTIONAL = ['upstreamSha256', 'adapted', 'adaptedWhy']
 const SHA = /^[0-9a-f]{64}$/
 
 /** Every fragment, by lane name (the file's basename). index.json is output, not input. */
@@ -83,6 +98,25 @@ export function readFragments(dir = VENDORED_DIR) {
       if (!SHA.test(row.sha256)) {
         problems.push(`${lane}.json[${i}] (${row.component}): sha256 is not 64 lowercase hex characters`)
       }
+      const adapted = row.adapted === true
+      if (row.adapted !== undefined && typeof row.adapted !== 'boolean') {
+        problems.push(`${lane}.json[${i}] (${row.component}): adapted is true or absent, not ${JSON.stringify(row.adapted)}`)
+      }
+      if (adapted) {
+        if (typeof row.adaptedWhy !== 'string' || row.adaptedWhy.trim() === '') {
+          problems.push(`${lane}.json[${i}] (${row.component}): adapted: true needs adaptedWhy, one line saying what changed`)
+        }
+      } else if (row.upstreamSha256 === undefined) {
+        problems.push(
+          `${lane}.json[${i}] (${row.component}): no upstreamSha256, so the row claims byte identity without demonstrating it. Add the hash of the file at \`source\`, or set adapted: true with adaptedWhy.`,
+        )
+      } else if (row.upstreamSha256 !== row.sha256) {
+        problems.push(
+          `${lane}.json[${i}] (${row.component}): upstreamSha256 ${row.upstreamSha256} differs from sha256 ${row.sha256}, so this file is not byte-identical to ${row.source}. Set adapted: true with adaptedWhy, or restore the upstream file.`,
+        )
+      }
+      const extra = Object.keys(row).filter((k) => !FIELDS.includes(k) && !OPTIONAL.includes(k))
+      if (extra.length) problems.push(`${lane}.json[${i}] (${row.component}): unknown field(s) ${extra.join(', ')}`)
     })
     lanes[lane] = rows
   }
@@ -148,6 +182,9 @@ export function buildIndex(lanes) {
         path: row.path,
         source: row.source,
         sha256: row.sha256,
+        ...(row.adapted === true
+          ? { adapted: true, adaptedWhy: row.adaptedWhy }
+          : { upstreamSha256: row.upstreamSha256 }),
       })
     }
   }
