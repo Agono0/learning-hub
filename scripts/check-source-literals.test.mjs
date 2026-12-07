@@ -22,7 +22,9 @@ import { fileURLToPath } from 'node:url'
 import {
   changedSourceLines,
   findingsFor,
+  isCallExpression,
   isHardcodedCopy,
+  isIdentifierList,
   isSourcePath,
   literalsOnLine,
 } from './check-source-literals.mjs'
@@ -182,6 +184,40 @@ test('a bare line of JSX text is read, a line of code is not', () => {
     ['Save your changes before you leave.'],
   )
   assert.deepEqual(literalsOnLine('  const value = compute(input)'), [])
+})
+
+test('a call expression and a dependency array are code, not copy', () => {
+  // The four lines scripts/source-literals-allow.json carried until these two shapes were read as
+  // constructs. Each was allowed with a written reason; none of them needs one now.
+  assert.deepEqual(literalsOnLine('            void findPairRef.current(pair.from, pair.to)'), [])
+  assert.deepEqual(literalsOnLine('    [mode, arc]'), [])
+  assert.deepEqual(literalsOnLine("      mode.on('change', redraw),"), [])
+  assert.deepEqual(literalsOnLine("      arc.on('change', redraw),"), [])
+  assert.equal(isCallExpression('void findPairRef.current(pair.from, pair.to)'), true)
+  assert.equal(isCallExpression("mode.on('change', redraw),"), true)
+  assert.equal(isCallExpression('router.push(`/a/${id}`)'), true)
+  assert.equal(isIdentifierList('[mode, arc]'), true)
+  assert.equal(isIdentifierList('[a, b.c, d]'), true)
+})
+
+test('the call and list shapes are shapes, not holes: copy in them is still copy', () => {
+  // A sentence in an argument list is the case this gate exists for.
+  assert.equal(isCallExpression("setMessage('Your card is due')"), false)
+  assert.deepEqual(
+    literalsOnLine("  setMessage('Your card is due')").map((f) => f.text),
+    ["setMessage('Your card is due')"],
+  )
+  // Prose with a parenthesis is not a call: the callee would carry a space.
+  assert.equal(isCallExpression('Save your work (optional)'), false)
+  assert.equal(isCallExpression('Call us (24/7)'), false)
+  assert.deepEqual(
+    literalsOnLine('  Save your work (optional)').map((f) => f.text),
+    ['Save your work (optional)'],
+  )
+  // A bracket holds copy when it holds quoted strings, or a sentence.
+  assert.equal(isIdentifierList("['Save', 'Cancel']"), false)
+  assert.equal(isIdentifierList('[Save your work]'), false)
+  assert.equal(isIdentifierList('[mode]'), false)
 })
 
 test('only the given lines are read, which is what the diff scope does', () => {
