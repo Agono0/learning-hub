@@ -234,6 +234,40 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     keywords: { en: ['high contrast', 'low vision'], ar: ['تباين عالٍ', 'ضعف البصر'] },
   },
   {
+    // #5906: the a11y spec's caption toggle, which had no live home. Account scope because a
+    // reader who wants captions wants them on every device; `system` carries a reason because no
+    // browser exposes a caption preference, so that option cannot read anything.
+    id: 'appearance.captions',
+    section: 'appearance',
+    labelKey: 'settings.appearance.captions.label',
+    descriptionKey: 'settings.appearance.captions.description',
+    type: 'enum',
+    options: ['system', 'on', 'off'],
+    default: 'system',
+    scope: 'account',
+    apply: 'live',
+    optionLabelKeys: {
+      system: 'settings.appearance.captions.option.system',
+      on: 'settings.appearance.captions.option.on',
+      off: 'settings.appearance.captions.option.off',
+    },
+    optionReasons: { system: 'settings.appearance.captions.systemUnavailable' },
+    keywords: { en: ['captions', 'subtitles', 'deaf'], ar: ['ترجمة', 'نص', 'صمم'] },
+  },
+  {
+    // #5906: screen-reader hints, also without a live home until now. Device scope: what a reader
+    // needs on their own device, not on every device they sign in on.
+    id: 'appearance.sr-hints',
+    section: 'appearance',
+    labelKey: 'settings.appearance.srHints.label',
+    descriptionKey: 'settings.appearance.srHints.description',
+    type: 'boolean',
+    default: true,
+    scope: 'device',
+    apply: 'live',
+    keywords: { en: ['screen reader', 'hints', 'voiceover'], ar: ['قارئ الشاشة', 'تلميحات'] },
+  },
+  {
     // The Android WebView's rendering path (Settings → Appearance). Device scope
     // because the two levers are per-view on one device, and `apply: 'live'`
     // because both setters take effect on the next frame with no reload.

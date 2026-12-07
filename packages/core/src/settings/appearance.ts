@@ -160,6 +160,20 @@ export function resolveIncreasedContrast(choice: unknown, os: OsPreferences): bo
   return c === 'on' ? true : c === 'off' ? false : os.prefersMoreContrast
 }
 
+/**
+ * Captions. There is no caption preference media query on any browser this app runs in, so the
+ * `system` state has nothing to read and lands on the product default; `on` and `off` are the
+ * user's own word. That is why the settings row disables `system` and says so (#5906).
+ */
+export function resolveCaptions(choice: unknown): boolean {
+  return normalizeToggleChoice(choice) === 'on'
+}
+
+/** Screen-reader hints are a stored preference with no OS signal: on unless the reader turns it off. */
+export function resolveSrHints(value: unknown): boolean {
+  return value === undefined || value === null ? true : value === true || value === 'true' || value === 'on'
+}
+
 /** The raw stored values, any of which may be missing or wrong. */
 export interface AppearanceInput {
   fontScale?: unknown
@@ -169,6 +183,10 @@ export interface AppearanceInput {
   reducedMotion?: unknown
   reducedTransparency?: unknown
   increasedContrast?: unknown
+  /** Captions default for media that carries speech (#5906). */
+  captions?: unknown
+  /** Whether extra screen-reader hint wording is shown (#5906). */
+  srHints?: unknown
   /** Reading typography and the text floor (`settings/typography.ts`). */
   readingLeading?: unknown
   readingMeasure?: unknown
@@ -195,6 +213,8 @@ export const ROOT_ATTRIBUTES = [
   'data-lh-motion',
   'data-lh-transparency',
   'data-lh-contrast',
+  'data-lh-captions',
+  'data-lh-sr-hints',
 ] as const
 
 /** Every custom property the applier owns. */
@@ -232,6 +252,8 @@ export function resolveRootState(input: AppearanceInput, os: OsPreferences): Roo
       'data-lh-motion': motion.reduce ? 'reduce' : 'full',
       'data-lh-transparency': transparent ? 'solid' : 'glass',
       'data-lh-contrast': contrast ? 'more' : 'normal',
+      'data-lh-captions': resolveCaptions(input.captions) ? 'on' : 'off',
+      'data-lh-sr-hints': resolveSrHints(input.srHints) ? 'on' : 'off',
     },
     properties: {
       '--lh-font-scale': String(FONT_SCALE_PERCENT[scale] / 100),
