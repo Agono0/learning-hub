@@ -1,23 +1,37 @@
 /**
- * Clear all on /ink is one press that used to be unrecoverable: the page emptied its own list,
- * remounted the pad and flushed the removals, so the pad's editor history - the only undo the page
- * has - was thrown away with the strokes.
+ * Clear all on /ink is one press, and taking it back is one more. The page keeps what the press
+ * removed and offers Undo beside the notice; the pad is remounted so its canvas is empty.
  *
- * The fix routes the press through the pad's own editor, where `clear` is already one history step.
- * The first test drives that through the public handle: clear, then the pad's Undo button (the same
- * reducer action Ctrl/Cmd+Z dispatches) puts the stroke back. The second reads the page, because the
- * defect was in how the page cleared, not in what the pad could do.
+ * These cases drive the page the way a person does: press Clear all, read what the page shows,
+ * press Undo. They replace two assertions that grepped `app/ink/page.tsx` for `pad.current?.clear()`
+ * and for the absence of `setPadKey`. Those assertions failed on main when 8bb7a176 (#5330) gave the
+ * page its own undo - a landing that improved the page - and told nobody whether clearing still
+ * worked, because grepping a page file is a test that nobody edited a line, not a test of the ink
+ * region. The labels come from the lane catalog, never typed here.
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-
 import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/legacy-en'
-import type { InkStroke } from '@learning-hub/core/ink/index'
+import { en as inkEn } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
 import { VectorInkPad, type VectorInkPadHandle } from '../../src/ui/VectorInkPad'
+
+const stub = vi.hoisted(() => ({ get: vi.fn(), send: vi.fn() }))
+
+vi.mock('@/lib/transport', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/transport')>()
+  return { ...original, apiGet: stub.get, apiSend: stub.send }
+})
+
+import InkPage from '../../app/ink/page'
+
+const STROKES_URL = '/api/ink/page/ink-main/strokes'
+const PAGE = inkEn['l6.ink.page'] ?? 'l6.ink.page'
+const EMPTY = inkEn['l6.ink.emptyPage'] ?? 'l6.ink.emptyPage'
+const CLEAR = inkEn['l6.ink.clear'] ?? 'l6.ink.clear'
+const CLEARED = inkEn['l6.ink.cleared'] ?? 'l6.ink.cleared'
+const UNDO_CLEAR = inkEn['l6.ink.undoClear'] ?? 'l6.ink.undoClear'
 
 const STROKE: InkStroke = {
   id: 's-1',
@@ -31,19 +45,41 @@ const STROKE: InkStroke = {
   ],
 }
 
-function mountPad() {
-  const api: React.RefObject<VectorInkPadHandle | null> = { current: null }
-  const onChange = vi.fn()
-  render(<VectorInkPad initialStrokes={[STROKE]} apiRef={api} onChange={onChange} />)
-  return { api, onChange }
+/** The reads the page and its panels make, with the one stroke the pad should be drawing. */
+function answerReads() {
+  stub.get.mockImplementation((url: string) => {
+    const u = String(url)
+    if (u.includes('/regions')) return Promise.resolve({ regions: [] })
+    if (u.includes('/presets')) return Promise.resolve({ presets: [], stored: false })
+    if (u.includes('/strokes')) {
+      return Promise.resolve({ strokes: [{ id: STROKE.id, payload: encodeStroke(STROKE) }] })
+    }
+    return Promise.resolve({})
+  })
 }
 
-const undoButton = () => screen.getByLabelText(LEGACY_EN['vault.history.undo']) as HTMLButtonElement
+/** The canvas names itself with the number of strokes it is drawing. */
+const canvasWithOneStroke = () => screen.findByRole('img', { name: `${PAGE}: 1` })
+const emptyCanvas = () => screen.findByRole('img', { name: EMPTY })
 
-describe('clearing the ink page is one undoable step', () => {
-  beforeEach(() => {
-    cleanup()
-  })
+beforeEach(() => {
+  stub.get.mockReset()
+  stub.send.mockReset()
+  stub.send.mockResolvedValue({ ok: true })
+  answerReads()
+})
+
+afterEach(() => cleanup())
+
+describe('the pad itself clears as one history step', () => {
+  const undoButton = () => screen.getByLabelText(LEGACY_EN['vault.history.undo']) as HTMLButtonElement
+
+  function mountPad() {
+    const api: React.RefObject<VectorInkPadHandle | null> = { current: null }
+    const onChange = vi.fn()
+    render(<VectorInkPad initialStrokes={[STROKE]} apiRef={api} onChange={onChange} />)
+    return { api, onChange }
+  }
 
   it('removes every stroke and leaves the pad its way back', () => {
     const { api, onChange } = mountPad()
@@ -68,17 +104,45 @@ describe('clearing the ink page is one undoable step', () => {
   })
 })
 
-describe('the page clears through the pad rather than around it', () => {
-  // happy-dom installs its own URL class, which node:fs does not accept; resolve the path as a string.
-  const source = readFileSync(resolve(process.cwd(), 'app/ink/page.tsx'), 'utf8')
-
-  it('asks the mounted pad to clear', () => {
-    expect(source).toContain('pad.current?.clear()')
-    expect(source).toContain('apiRef={pad}')
+describe('clearing the ink page is one press and one undo', () => {
+  it('draws the stroke it read before anything is pressed', async () => {
+    render(<InkPage />)
+    expect(await canvasWithOneStroke()).toBeTruthy()
   })
 
-  it('never remounts the pad to clear it', () => {
-    expect(source).not.toContain('setPadKey')
-    expect(source).not.toContain('key={padKey}')
+  it('empties the canvas and says the page was cleared', async () => {
+    render(<InkPage />)
+    await canvasWithOneStroke()
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(CLEAR) }))
+
+    expect(await emptyCanvas()).toBeTruthy()
+    expect(screen.getByText(CLEARED)).toBeTruthy()
+  })
+
+  it('sends the removal to the server rather than only emptying the screen', async () => {
+    render(<InkPage />)
+    await canvasWithOneStroke()
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(CLEAR) }))
+
+    await screen.findByText(CLEARED)
+    const calls = stub.send.mock.calls.map((c) => String(c[0]))
+    expect(calls).toContain(STROKES_URL)
+  })
+
+  it('puts the stroke back and takes the notice away when Undo is pressed', async () => {
+    render(<InkPage />)
+    await canvasWithOneStroke()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(CLEAR) }))
+    await emptyCanvas()
+
+    // The pad's own Undo button carries the same label as the page's Undo, so this takes the one
+    // inside the notice rather than whichever comes first in the document.
+    const notice = screen.getByText(CLEARED).closest('[role="status"]') as HTMLElement
+    fireEvent.click(within(notice).getByRole('button', { name: UNDO_CLEAR }))
+
+    expect(await canvasWithOneStroke()).toBeTruthy()
+    expect(screen.queryByText(CLEARED)).toBeNull()
   })
 })
