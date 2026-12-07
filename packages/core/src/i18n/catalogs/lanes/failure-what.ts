@@ -122,4 +122,5 @@ export const en: Record<string, string> = {
   'failure.what.installNumbers': 'your install numbers',
   'failure.what.reminders': 'your reminders',
   'failure.what.pinnedQuotes': 'your pinned quotes',
+  'failure.what.reminderSettings': 'your reminder settings',
 }
