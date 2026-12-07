@@ -58,6 +58,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 type StudioTab = 'clues' | 'crucible' | 'audit' | 'deck'
 
@@ -318,10 +320,9 @@ export function InformationGapStudio() {
 
   const handleCopyDeck = async () => {
     hapticLight()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
       return
     }
     triggerToast('Copied FSRS Epistemic Curiosity cards to clipboard!')

@@ -21,6 +21,9 @@ import {
 import { ElementInteractivityHUD } from '@/ui/ElementInteractivityHUD'
 import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   Activity,
@@ -241,10 +244,9 @@ export function ElementInteractivityStudio() {
 
   // Copy FSRS cards to clipboard
   const handleCopyDeck = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(exportedCards, null, 2))
+    if (!ok) {
+      triggerToast(t('common.copy.failed'))
       return
     }
     triggerToast('Copied decomposed FSRS deck JSON to clipboard!')
