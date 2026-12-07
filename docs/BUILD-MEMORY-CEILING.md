@@ -19,6 +19,24 @@ free, so any other process on the machine kills it. The build itself was killed 
 **A 4 GB box (or a build run somewhere else and the output copied in) is the practical requirement.**
 This is not a flag that can be tuned down.
 
+## A served dev server is not a way around it
+
+Measured on 2026-12-07 on the same 1993 MB box, while trying to photograph four routes for
+`docs/render-shots.json`:
+
+- `next-server` on its own sits at **1.5-1.7 GB** resident. That is the ceiling already, with
+  nothing else running.
+- Starting Chrome to shoot a page pushes the box over it and the server is killed mid-shot, so the
+  frame is never written.
+- `next build` dies at **1.8 GB**, so there is no production build to serve instead. `next start`
+  is not a lighter path: it needs a build this box cannot produce.
+- Four attempts, including a single lighter route against a server that had answered `200` seconds
+  earlier, ended the same way.
+
+Consequence for a render lane: on a box this size a route shot is **did-not-fit**, not a failure of
+the route. Write the row `unrun` with that reason and leave it. A missing frame is not a page that
+does not render, and a row must never be marked from a frame that does not exist.
+
 ## What one file actually costs
 
 A single `apps/web` route file run through `scripts/project-partition-tsc.sh` reports `files=1` and
