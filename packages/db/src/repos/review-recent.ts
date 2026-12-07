@@ -8,6 +8,7 @@
  * scan on `revlog_card_idx`.
  */
 import { sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import type { Confidence } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
 
@@ -48,7 +49,7 @@ export function latestActiveRevlogByCard(
         SELECT max(id) AS id
         FROM revlog
         WHERE card_id IN (${ids})
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
+          AND ${notUndoneReview(sql`revlog.id`)}
         GROUP BY card_id
       ) latest ON latest.id = r.id
     `)
