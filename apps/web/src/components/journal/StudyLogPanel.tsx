@@ -20,6 +20,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { ReadGate } from '@/components/ReadGate'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface SessionRow {
   id: string
@@ -54,6 +55,7 @@ const RATING_LABELS = ['', 'rough', 'ok', 'good', 'great', 'flow'] as const
 
 export function StudyLogPanel() {
   const { t } = useAppTranslator()
+  const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
   const tz = new Date().getTimezoneOffset()
   const [adding, setAdding] = useState(false)
@@ -277,7 +279,16 @@ export function StudyLogPanel() {
                         className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                         lang="en"
                         aria-label="delete session"
-                        onClick={() => remove.mutate(s.id)}
+                        onClick={() => {
+                          void ask({
+                            title: t('destructive.journal.session.title'),
+                            confirmLabel: t('destructive.confirm.delete'),
+                            cancelLabel: t('destructive.confirm.cancel'),
+                            destructive: true,
+                          }).then((ok) => {
+                            if (ok) remove.mutate(s.id)
+                          })
+                        }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -289,6 +300,7 @@ export function StudyLogPanel() {
           </div>
         )}
       </ReadGate>
+      {confirmDialog}
     </div>
   )
 }

@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_INBOX_LANES = [
+  'a16-destructive',
   'cap-capture-organize',
   'failure-what',
   'l6-learning-capture',

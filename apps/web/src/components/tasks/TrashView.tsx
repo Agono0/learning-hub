@@ -23,6 +23,7 @@ import {
 } from '@/lib/task-trash'
 import { Badge, Button, EmptyState, IconButton } from '@/ui'
 import { useTasksText } from './use-tasks-text'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 /** Days-left badge tone: ≤3 days warns, 0 days is the purge edge. */
 export function expiryTone(daysLeft: number): 'warning' | 'danger' | 'neutral' {
@@ -46,6 +47,7 @@ const VIA_KEYS: Record<TrashEntry['deletedVia'], string> = {
 }
 
 export function TrashView({ today, onRestored }: TrashViewProps) {
+  const { ask, confirmDialog } = useConfirm()
   const { t, locale, numerals } = useTasksText()
   const [entries, setEntries] = useState<TrashEntry[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -101,7 +103,16 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
             variant="ghost"
             className="px-2 py-1 text-xs"
             disabled={purge.isPending}
-            onClick={() => purge.mutate()}
+            onClick={() => {
+              void ask({
+                title: t('destructive.tasks.trash.title'),
+                confirmLabel: t('destructive.confirm.delete'),
+                cancelLabel: t('destructive.confirm.cancel'),
+                destructive: true,
+              }).then((ok) => {
+                if (ok) purge.mutate()
+              })
+            }}
           >
             <Trash2 className="size-3.5" aria-hidden />{' '}
             {t('taskspanels.trash-purge', { count: expired.length })}
@@ -171,6 +182,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
           })}
         </ul>
       )}
+      {confirmDialog}
     </div>
   )
 }
