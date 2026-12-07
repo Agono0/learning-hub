@@ -37,13 +37,26 @@ export interface RevealProps {
   offset?: number
   /** Reveal when scrolled into view instead of on mount. Use below the first screenful. */
   inView?: boolean
+  /**
+   * `false` renders the children as they are, with no motion element: for a row that was already on
+   * screen when the list first painted. Pair it with `useArrivals` so only the row that arrived while
+   * somebody was looking moves. Defaults to `true`.
+   */
+  animate?: boolean
   className?: string
 }
 
-export function Reveal({ children, index = 0, offset = 8, inView = false, className }: RevealProps) {
+export function Reveal({
+  children,
+  index = 0,
+  offset = 8,
+  inView = false,
+  animate = true,
+  className,
+}: RevealProps) {
   const still = useStillness()
 
-  if (still) {
+  if (still || !animate) {
     return <div className={className}>{children}</div>
   }
 

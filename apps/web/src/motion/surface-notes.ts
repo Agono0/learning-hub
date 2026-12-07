@@ -1419,4 +1419,10 @@ export const SURFACE_NOTES = {
     note: 'React Bits Status Mark beside the unsaved-changes sentence: the ring carries saved/pending state so the sentence is not the only signal. Static surface; the glyph morphs in place and rests on its final frame under reduced motion.',
     implementedIn: 'apps/web/src/components/settings/UnsavedChanges.tsx',
   },
+  'notifications.arriving-row': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'A row in the notification history that arrived while the panel was open: Magic UI BlurFade through Reveal, once, on that row only. Rows already on screen when the panel first painted render plain (useArrivals), so a refetch never re-animates the list; instant under reduced motion.',
+    implementedIn: 'apps/web/src/components/NotificationCenter.tsx',
+  },
 } as const satisfies Record<MotionSurfaceId, MotionSurfaceNote>
