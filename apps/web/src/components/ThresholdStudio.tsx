@@ -160,8 +160,7 @@ export function ThresholdStudio() {
             {t('s4m.threshold.01')}
           </span>
           <p className="mt-1 text-secondary">
-            Mean drift of the confidence-to-performance gap across {evaluations.length} attempts.
-            0.00 is settled, 1.00 is turbulent.
+            {t('s4m.threshold.26')} {evaluations.length} {t('s4m.threshold.27')}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -203,7 +202,7 @@ export function ThresholdStudio() {
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                   <KeyRound className="h-4 w-4 text-status-warning-text" />
-                  Disciplinal Threshold Gateways &amp; Troublesome Knowledge
+                  {t('s4m.threshold.36')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
                   Meyer &amp; Land (2003, 2005): Transformative portals that reorganize a learner’s
@@ -321,8 +320,7 @@ export function ThresholdStudio() {
                 </div>
 
                 <p className="text-xs text-secondary">
-                  Mastering this single portal unblocks comprehension across the following advanced
-                  curriculum domains:
+                  {t('s4m.threshold.28')}
                 </p>
 
                 <div className="space-y-2">
@@ -360,15 +358,13 @@ export function ThresholdStudio() {
                 {t('s4m.threshold.10')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
-                Novices survive standard exams by mimicking textbook formulas. Altering the boundary
-                conditions exposes whether their understanding is ritualized or truly transformed.
+                {t('s4m.threshold.29')}
               </p>
             </div>
 
             {currentProbes.length === 0 ? (
               <div className="p-6 text-center text-xs text-secondary">
-                No active probes for this concept yet. Select Memory Indirection or Opportunity
-                Cost.
+                {t('s4m.threshold.30')}
               </div>
             ) : (
               <div className="space-y-6">
@@ -456,11 +452,10 @@ export function ThresholdStudio() {
             <div className="mb-4 pb-3 border-b border-neutral-100 dark:border-(--hub-border)">
               <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                 <Compass className="h-4 w-4 text-blue-500" />
-                Liminal Space Trajectory &amp; Cognitive Oscillation Tracker
+                {t('s4m.threshold.31')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
-                The suspended state of being stuck in the doorway between intuitive common sense and
-                discipline mastery.
+                {t('s4m.threshold.32')}
               </p>
             </div>
 
@@ -482,8 +477,7 @@ export function ThresholdStudio() {
                   </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
-                  Everyday naive intuition. Unaware of the portal. Relies on common-sense metaphors
-                  that will soon break under formal stress.
+                  {t('s4m.threshold.33')}
                 </p>
               </div>
 
@@ -502,8 +496,7 @@ export function ThresholdStudio() {
                   </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
-                  Stuck in the portal. High cognitive oscillation between old intuitions and formal
-                  rules. Vulnerable to ritualized mimicry.
+                  {t('s4m.threshold.34')}
                 </p>
               </div>
 
@@ -524,8 +517,7 @@ export function ThresholdStudio() {
                   </Badge>
                 </div>
                 <p className="text-secondary leading-relaxed">
-                  Portal crossed. The concept becomes an instinctive lens for perceiving the entire
-                  discipline. Shift is permanent and irreversible.
+                  {t('s4m.threshold.35')}
                 </p>
               </div>
             </div>
