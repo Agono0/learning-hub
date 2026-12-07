@@ -55,6 +55,24 @@ import { fileURLToPath } from 'node:url'
 import { unresolvedWorkspaceImports } from './lib/tsc-diagnostics.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
+
+/**
+ * Files whose own import closure does not fit a lane box, and the peak each one reached.
+ *
+ * A memory kill on one of these is not news, and it is not a pass either: the file's types are
+ * unverified until its closure comes down. Listing them here prints the gap as a gap, instead of
+ * scrolling past as a generic memory hint, and keeps the size of the problem visible: a route handler
+ * whose type closure needs 1.7 GB is importing far more than it uses. Remove an entry the moment its
+ * program fits - the script says so when that happens.
+ */
+const KNOWN_CLOSURE_GAPS = {
+  'apps/web/src/server/handlers/ai/feynman/grade/route.ts': {
+    peakMb: 1756,
+    boxMb: 1993,
+    issue: '#6455',
+  },
+}
+
 const argv = process.argv.slice(2)
 let group = false
 let changed = false
@@ -372,14 +390,38 @@ for (const { project, files: groupFiles } of programs) {
   // and not about the code (#5928), and then printed unchanged.
   const output = `${run.stdout ?? ''}${run.stderr ?? ''}`
   process.stdout.write(output)
-  if (run.status === 137 || run.signal === 'SIGKILL') {
-    console.error(
-      'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
-        'handler or anything importing @learning-hub/db is its own program.',
-    )
+  const knownGapFile = groupFiles
+    .map((file) => relative(root, file))
+    .find((file) => KNOWN_CLOSURE_GAPS[file])
+  const knownGap = knownGapFile ? KNOWN_CLOSURE_GAPS[knownGapFile] : null
+  // tsc-native.mjs reports a signal kill itself and exits non-zero without the signal on this
+  // process, so the exit status alone cannot tell a memory kill from a type error. Its own sentence
+  // is the reliable signal, and misreading a kill as a type error is how a gap gets called a failure
+  // of the code.
+  const killedForMemory =
+    run.status === 137 ||
+    run.signal === 'SIGKILL' ||
+    /was killed by (SIGKILL|a signal) while checking/.test(output)
+  if (killedForMemory) {
+    if (knownGapFile && knownGap) {
+      console.error(
+        `closure: KNOWN GAP - ${knownGapFile} is NOT verified. Its program reached ${knownGap.peakMb} MB\n` +
+          `on a ${knownGap.boxMb} MB box and the compiler was killed for memory. The work item to bring\n` +
+          `its closure down is ${knownGap.issue}. Unverified is not passing.`,
+      )
+    } else {
+      console.error(
+        'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
+          'handler or anything importing @learning-hub/db is its own program.',
+      )
+    }
     // 2 is this repo's "could not run": the compiler died, so nothing was verified. The runner
     // reports it as COULD-NOT-RUN, which is neither a pass nor a finding.
     killed = true
+  } else if (run.status === 0 && knownGapFile) {
+    console.log(
+      `closure: the known gap closed - ${knownGapFile} typechecks now; remove it from KNOWN_CLOSURE_GAPS.`,
+    )
   }
   if (run.status !== 0) {
     const unresolved = unresolvedWorkspaceImports(output)
