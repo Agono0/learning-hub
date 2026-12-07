@@ -130,11 +130,6 @@
     "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
   },
   {
-    "file": "apps/web/src/components/BreathingCoherenceStudio.tsx",
-    "text": "loopConfig.inhaleMs + loopConfig.holdMs + loopConfig.exhaleMs + loopConfig.pauseMs",
-    "reason": "An arithmetic sum of four numeric fields, not copy: the heuristic reads the spaced plus signs and the length as a sentence. Nothing on this line is rendered; it computes a duration in milliseconds."
-  },
-  {
     "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
     "text": "sessions?: readonly PrimingSessionView[]",
     "reason": "A prop's type annotation, not copy: this is a field inside an interface, and the heuristic reads the colon and the capital letters as prose. Nothing on this line is rendered."

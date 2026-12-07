@@ -442,12 +442,13 @@
     },
     {
       "path": ".github/workflows/route-smoke.yml",
-      "sha256": "6034abec984f14e411f825a703176e2e7ca06fc6c16776baa17716c3acd2e293",
+      "sha256": "dcba760e284f9cf8df55847817b1cbc251354d8961cb97db1c92bf0fc3068cc5",
       "directScripts": [
         "build"
       ],
       "directScriptPaths": [
         "scripts/route-smoke/manifest.mjs",
+        "scripts/route-smoke/priming-live.mjs",
         "scripts/route-smoke/run.mjs",
         "scripts/route-smoke/summary.mjs"
       ],
