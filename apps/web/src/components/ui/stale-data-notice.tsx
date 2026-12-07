@@ -83,7 +83,7 @@ function StaleNoticeLine({
 }: {
   ageMs: number
   expired?: boolean
-  t: Translator
+  t: Translator['t']
   className: string
 }) {
   if (expired) return null
