@@ -102,7 +102,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
           <select
             className="input min-w-0 flex-1"
             lang="en"
-            aria-label="Quote to pin"
+            aria-label={t('l6x.excerpts.pinPickerLabel')}
             value={choice}
             onChange={(e) => setChoice(e.target.value)}
           >
