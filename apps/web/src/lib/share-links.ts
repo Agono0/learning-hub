@@ -31,10 +31,6 @@ export function shareLinkFor(parts: {
   }
 }
 
-export function parsePastedShareTarget(text: string): ParsedShareTarget {
-  return parseShareTarget(text)
-}
-
 /**
  * Plain-text copy (spec 25/12 PLAT-173): the async clipboard API first, then a
  * hidden-textarea fallback for pages where it is denied or missing. Returns

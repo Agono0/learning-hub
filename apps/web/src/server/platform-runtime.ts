@@ -106,15 +106,3 @@ async function fetchJson<T>(base: string, path: string): Promise<FetchResult<T>>
   }
 }
 
-export async function loadPlatformRuntime(): Promise<{
-  base: string
-  runtime: FetchResult<RuntimeResponse>
-  manifest: FetchResult<ManifestResponse>
-}> {
-  const base = platformServerUrl()
-  const [runtime, manifest] = await Promise.all([
-    fetchJson<RuntimeResponse>(base, '/platform/runtime'),
-    fetchJson<ManifestResponse>(base, '/platform/manifest'),
-  ])
-  return { base, runtime, manifest }
-}

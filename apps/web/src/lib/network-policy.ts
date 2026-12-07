@@ -14,8 +14,6 @@ import { setNetworkGuard } from '@learning-hub/ai-adapters/src/network'
 import { NETWORK_CATEGORIES, isBlocked } from '@learning-hub/core/permissions/network-inventory'
 import { type NetworkCategory } from '@learning-hub/core/permissions/network-inventory'
 
-export const BLOCKED_CATEGORIES_KEY = 'privacy.network.blocked'
-
 /** Reads the stored setting, which is a comma joined list of category ids. */
 export function parseBlocked(raw: string | null): NetworkCategory[] {
   if (!raw) return []
@@ -37,6 +35,3 @@ export function installNetworkGuard(blocked: NetworkCategory[]): void {
 }
 
 /** For a feature that is off: the sentence it shows, with a link back to the setting. */
-export function blockedNoticeKey(category: NetworkCategory): string {
-  return `privacy.network.blocked.${category}`
-}
