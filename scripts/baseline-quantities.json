@@ -56,7 +56,7 @@
       "shape": "missing",
       "count": 0,
       "measuredBy": "scripts/check-i18n-parity.mjs",
-      "recordedAt": "4d3a99155fa6cc3efcd60f23ce9ca81347331f2d"
+      "recordedAt": "b874a5be571be5b7a15b8c069b240bee7b22ba52"
     },
     "scripts/i18n-keys-used-baseline.json": {
       "quantity": "catalog keys nothing calls, accepted as standing",
@@ -176,7 +176,7 @@
       "shape": "map",
       "count": 0,
       "measuredBy": "apps/web/tests/settings-wiring-ratchet.test.ts",
-      "recordedAt": "4d3a99155fa6cc3efcd60f23ce9ca81347331f2d"
+      "recordedAt": "2036dd2368be8adaf432d2923748f3dbb04aaab0"
     },
     "scripts/settings-wiring-baseline.json": {
       "quantity": "settings keys that no screen reads",
