@@ -357,7 +357,16 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     },
     strokesUrl,
   )
-  const inkStrokes: InkStroke[] = ink.state.status === 'ready' ? ink.state.data : []
+  const inkState = ink.state
+  const inkStrokes: InkStroke[] = inkState.status === 'ready' ? inkState.data : []
+  // The pad is a controlled component, but the strokes it edits come from a read that only ever
+  // reads: there is no setter behind `inkStrokes`, so the draw handler below called a name that
+  // never existed and the first stroke threw. This holds what the person has drawn until the next
+  // read result replaces it, and the save queue stays the only writer.
+  const [sessionStrokes, setSessionStrokes] = useState<InkStroke[]>(inkStrokes)
+  useEffect(() => {
+    if (inkState.status === 'ready') setSessionStrokes(inkState.data)
+  }, [inkState])
 
   // The pinned hiding this device remembers, read once when the reader opens (LYR-005 rule 5).
   useEffect(() => {
@@ -807,7 +816,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                     </>
                   ) : (
                     <VectorInkPad
-                      initialStrokes={strokesForDirection(pageDirection, inkStrokes)}
+                      initialStrokes={strokesForDirection(pageDirection, sessionStrokes)}
                       pageWidth={1000}
                       pageHeight={640}
                       presets={inkPresets}
@@ -820,7 +829,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                         }
                       }}
                       onChange={(next) => {
-                        setInkStrokes(next)
+                        setSessionStrokes(next)
                         const payload = next.map((s) => ({ id: s.id, payload: encodeStroke(s) }))
                         // The newest full list replaces the queued one: the route treats a repeated
                         // stroke id as a no-op, so nothing is lost by sending only the last list.
