@@ -122,6 +122,16 @@ export function validateMessage(locale: string, template: string): string[] {
     const { name, cases, block } = piece
     if (!cases.has('other')) problems.push(`${block} ${name} has no other case`)
     for (const selector of cases.keys()) {
+      if (block === 'select') {
+        // A `select` is not a count. ICU's select takes any case name the caller can pass, and
+        // `formatMessage` resolves it by string with `other` as the fallback (see `render`), so the
+        // CLDR categories say nothing about it: `none` is a case, not a missing plural category.
+        // What a catalog may write is a bare word, which is the shape the caller's value has.
+        if (!/^[A-Za-z_][\w-]*$/.test(selector)) {
+          problems.push(`select ${name} has unknown case ${selector}`)
+        }
+        continue
+      }
       if (!ALL_CATEGORIES.includes(selector as PluralCategory) && !/^=\d+$/.test(selector)) {
         problems.push(`${block} ${name} has unknown case ${selector}`)
       }
@@ -315,7 +325,9 @@ function render(
       const numberSign = UNIT_AFTER.exec(afterNumberText)
       if (numberSign) {
         const signText = numberSign[1] ?? ''
-        out += iso(`${formatted}${signText}`) + textOut(afterNumberText.slice(signText.length), pieces[index + 2])
+        out +=
+          iso(`${formatted}${signText}`) +
+          textOut(afterNumberText.slice(signText.length), pieces[index + 2])
         index += 1
       } else {
         out += iso(formatted)
@@ -362,7 +374,8 @@ function render(
           : (piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other'))
       // Without a count there is no figure for `#` to stand in for, and printing a bare hash would
       // be worse than printing nothing. `#{tag}` keeps its hash: that one is a literal.
-      const chosen = n === undefined && chosenRaw !== undefined ? chosenRaw.replace(/#(?!\{)/g, '') : chosenRaw
+      const chosen =
+        n === undefined && chosenRaw !== undefined ? chosenRaw.replace(/#(?!\{)/g, '') : chosenRaw
       out +=
         chosen === undefined
           ? ''

@@ -57,6 +57,25 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     expect(validateMessage('en', 'oops }')).toEqual(['unbalanced braces'])
   })
 
+  it('accepts a bare word as a select case, because a select is not a count', () => {
+    // ICU's select resolves the case by string, and `formatMessage` falls back to `other`, so a
+    // case name like `none` is legitimate and the CLDR categories do not apply to it (#7016).
+    expect(validateMessage('en', '{pass, select, none {no mark} other {a mark}}')).toEqual([])
+    expect(validateMessage('ar', '{pass, select, none {بلا علامة} other {علامة}}')).toEqual([])
+    expect(validateMessage('en', '{pass, select, other {a mark}}')).toEqual([])
+    // The rest of the rule still holds: `other` is required, and a case has to be a bare word.
+    expect(validateMessage('en', '{pass, select, none {x}}')).toEqual([
+      'select pass has no other case',
+    ])
+    expect(validateMessage('en', '{pass, select, no.way {x} other {y}}')).toEqual([
+      'select pass has unknown case no.way',
+    ])
+    // A plural is unchanged: a word that is not a category is still refused.
+    expect(validateMessage('en', '{n, plural, none {a} other {b}}')).toEqual([
+      'plural n has unknown case none',
+    ])
+  })
+
   it('the translator renders plural templates and keeps plain ones as before', () => {
     const catalogs = {
       en: { a: '{n, plural, one {# item} other {# items}}', b: 'Hello {name}', c: '{x}' },
