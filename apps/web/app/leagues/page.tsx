@@ -885,19 +885,19 @@ function StandingsTab({
                 }}
               >
                 <TextField
-                  label="Handle"
+                  label={t('leagues.page.standings.handle')}
                   value={handle}
                   onChange={(e) => setHandle(e.target.value)}
                   data-testid="points-handle"
                 />
                 <TextField
-                  label="Reviews done"
+                  label={t('leagues.page.standings.reviews')}
                   value={reviews}
                   onChange={(e) => setReviews(e.target.value)}
                   data-testid="points-reviews"
                 />
                 <TextField
-                  label="Focus minutes"
+                  label={t('leagues.page.standings.focusMinutes')}
                   value={focusMinutes}
                   onChange={(e) => setFocusMinutes(e.target.value)}
                   data-testid="points-focus"
@@ -1023,7 +1023,7 @@ function PlayerProfilePanel({
 
   if (error) {
     return (
-      <Callout tone="danger" title="Profile failed to load">
+      <Callout tone="danger" title={t('leagues.page.standings.profileFailed')}>
         <Bidi>{error}</Bidi>
       </Callout>
     )
@@ -1177,7 +1177,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
 
   if (error) {
     return (
-      <Callout tone="danger" title="Division failed to load">
+      <Callout tone="danger" title={t('leagues.page.standings.divisionFailed')}>
         <Bidi>{error}</Bidi>
       </Callout>
     )
@@ -1291,19 +1291,21 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
     <Panel>
       <h2 className="mb-2 text-base font-semibold">{t('leagues.page.headToHead.title')}</h2>
       <p className="mb-3 text-xs text-neutral-500 dark:text-neutral-400">
-        {practice
-          ? 'The full friendly rivalry record between two players: every duel they played, accuracy, speed and streaks.'
-          : 'The full rivalry record between two players: every duel they played, accuracy, speed, streaks and the Elo gap.'}
+        {t(
+          practice
+            ? 'leagues.page.headToHead.bodyFriendly'
+            : 'leagues.page.headToHead.bodyCompetitive',
+        )}
       </p>
       {h2hError && (
-        <Callout tone="danger" title="Head-to-head failed">
+        <Callout tone="danger" title={t('leagues.page.headToHead.failed')}>
           <Bidi>{h2hError}</Bidi>
         </Callout>
       )}
       <div className="flex flex-wrap items-end gap-2">
         <div className="w-40">
           <TextField
-            label="Player A"
+            label={t('leagues.page.headToHead.playerA')}
             value={a}
             onChange={(e) => setA(e.target.value)}
             data-testid="h2h-a"
@@ -1312,7 +1314,7 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
         </div>
         <div className="w-40">
           <TextField
-            label="Player B"
+            label={t('leagues.page.headToHead.playerB')}
             value={b}
             onChange={(e) => setB(e.target.value)}
             data-testid="h2h-b"
@@ -1959,10 +1961,12 @@ function TournamentsTab({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel>
-        <h2 className="mb-2 text-base font-semibold">Tournaments in {selected}</h2>
+        <h2 className="mb-2 text-base font-semibold">
+          {t('leagues.page.tournaments.heading', { league: selected })}
+        </h2>
         {detail && detail.tournaments.length === 0 ? (
-          <EmptyState title="No tournaments yet">
-            Seed a single-elimination bracket — byes advance automatically.
+          <EmptyState title={t('leagues.page.tournaments.empty')}>
+            {t('leagues.page.tournaments.emptyBody')}
           </EmptyState>
         ) : (
           <ul className="space-y-3" data-testid="tournament-list">
@@ -2049,19 +2053,19 @@ function TournamentsTab({
             }}
           >
             <TextField
-              label="Tournament id"
+              label={t('leagues.page.tournaments.id')}
               value={tSlug}
               onChange={(e) => setTSlug(e.target.value)}
               data-testid="tournament-slug"
             />
             <TextField
-              label="Title"
+              label={t('leagues.page.tournaments.title')}
               value={tTitle}
               onChange={(e) => setTTitle(e.target.value)}
               data-testid="tournament-title"
             />
             <TextField
-              label="Seeds (comma-separated handles)"
+              label={t('leagues.page.tournaments.seeds')}
               value={seeds}
               onChange={(e) => setSeeds(e.target.value)}
               data-testid="tournament-seeds"
@@ -2116,30 +2120,30 @@ function TournamentsTab({
                   position: Number(rPosition),
                   winner: rWinner.trim(),
                 },
-                `Result recorded in ${rSlug.trim()}.`,
+                t('leagues.page.tournaments.resultRecorded', { slug: rSlug.trim() }),
               )
             }}
           >
             <TextField
-              label="Tournament id"
+              label={t('leagues.page.tournaments.id')}
               value={rSlug}
               onChange={(e) => setRSlug(e.target.value)}
               data-testid="result-slug"
             />
             <TextField
-              label="Round"
+              label={t('leagues.page.tournaments.round')}
               value={rRound}
               onChange={(e) => setRRound(e.target.value)}
               data-testid="result-round"
             />
             <TextField
-              label="Position"
+              label={t('leagues.page.tournaments.position')}
               value={rPosition}
               onChange={(e) => setRPosition(e.target.value)}
               data-testid="result-position"
             />
             <TextField
-              label="Winner handle"
+              label={t('leagues.page.tournaments.winner')}
               value={rWinner}
               onChange={(e) => setRWinner(e.target.value)}
               data-testid="result-winner"
