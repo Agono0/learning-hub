@@ -41,7 +41,8 @@ export const ar: Record<string, string> = {
   'focWeek.pvd.planned': 'المخطَّط',
   'focWeek.pvd.focused': 'التركيز',
   'focWeek.pvd.blocks': 'فترات منجزة',
-  'focWeek.pvd.minutes': '{minutes} دقيقة',
+  'focWeek.pvd.minutes':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'focWeek.pvd.unplanned': 'تشمل {minutes} دقيقة لم تكن ضمن أي فترة في الخطة.',
   'focWeek.pvd.loadFailed': 'أسبوع المخطَّط والمنجَز',
 }

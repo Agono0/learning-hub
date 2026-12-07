@@ -40,11 +40,49 @@ describe('database.workspace.rowRange', () => {
   })
 })
 
-describe('a14.hand.plan.blockMinutes', () => {
-  it('reads as the short English unit and as the Arabic word', () => {
-    expect(createTranslator('en').t('a14.hand.plan.blockMinutes', { minutes: 45 })).toBe('45 min')
-    const ar = createTranslator('ar').t('a14.hand.plan.blockMinutes', { minutes: 45 })
-    expect(ar).toBe(`${iso(45)} دقيقة`)
-    expect(ar).not.toMatch(/min/)
+/**
+ * The nine keys that render a bare duration beside a label - a study timer's set minutes, a day's
+ * total, a path step's estimate. They all held the same fixed Arabic value ("{minutes} دقيقة"),
+ * which is right for 11 to 99 and wrong for every other count, including 1, 2 and 3. Each now
+ * selects on the count, and these cases pin all six categories for all nine, so a value that quietly
+ * reverts to the fixed form fails here rather than shipping.
+ *
+ * `two` is «دقيقتان» because every one of the nine stands as a bare count next to a label. The dual
+ * loses its ن only when something governs it - `exam.resume.timeLeft` follows «متبقي» and keeps
+ * «دقيقتين» - so a block copied between the two shapes is wrong in exactly one number.
+ */
+const MINUTE_KEYS = [
+  'a14.hand.plan.blockMinutes',
+  'c4.scene.dayTotals.row',
+  'focWeek.pvd.minutes',
+  'template.widget.studyTimer.minutes',
+  'planner.day.blocksMinutes',
+  'path.effort',
+  'exam.profiles.minutes',
+  's54.flowstate.minutes.value',
+  'widgets.preview.minutes',
+]
+
+describe.each(MINUTE_KEYS)('%s', (key) => {
+  const minutes = (locale: string, n: number) => createTranslator(locale).t(key, { minutes: n })
+
+  it.each([
+    [0, 'صفر دقيقة'],
+    [1, 'دقيقة واحدة'],
+    [2, 'دقيقتان'],
+    [3, `${iso(3)} دقائق`],
+    [11, `${iso(11)} دقيقة`],
+    [45, `${iso(45)} دقيقة`],
+  ])('takes the Arabic form for %i', (n, expected) => {
+    expect(minutes('ar', n)).toBe(expected)
+  })
+
+  it('keeps the short English unit, which does not inflect', () => {
+    expect(minutes('en', 45)).toBe('45 min')
+    expect(minutes('en', 1)).toBe('1 min')
+  })
+
+  it('has no English left in the Arabic value', () => {
+    expect(minutes('ar', 45)).not.toMatch(/min|minutes/)
   })
 })

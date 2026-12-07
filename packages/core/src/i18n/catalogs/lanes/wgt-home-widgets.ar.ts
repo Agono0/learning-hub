@@ -42,7 +42,8 @@ export const ar: Record<string, string> = {
   'widgets.preview.xp': '{xp} نقطة خبرة اليوم',
   'widgets.preview.next': 'التالي',
   'widgets.preview.focus': 'تركيز اليوم',
-  'widgets.preview.minutes': '{minutes} دقيقة',
+  'widgets.preview.minutes':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'widgets.preview.unavailable': 'تعذّر التحميل',
   'widgets.preview.notSynced': 'افتح Learning HUB للمزامنة',
   'widgets.preview.empty': 'لم تختر شيئًا بعد. سيقول الودجت ذلك بالكلمات بدل أن يعرض بطاقة فارغة.',

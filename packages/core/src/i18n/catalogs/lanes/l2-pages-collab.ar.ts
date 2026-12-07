@@ -189,7 +189,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا صفحات متقنة سابقًا} one {صفحة واحدة متقنة سابقًا، مستبعدة} two {صفحتان متقنتان سابقًا، مستبعدتان} few {# صفحات متقنة سابقًا، مستبعدة} many {# صفحة متقنة سابقًا، مستبعدة} other {# صفحة متقنة سابقًا، مستبعدة}}',
   'path.prereq-unsatisfied': 'ما زال متطلب مفتوحًا',
   'path.effort-unknown': 'الجهد غير معروف',
-  'path.effort': '{minutes} دقيقة',
+  'path.effort':
+    '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'path.cycle': 'هذه الصفحات تتطلب بعضها: {titles}',
   'path.forbidden': 'هذه الصفحة ليست في مساحة العمل.',
   'path.failed': 'تعذر قراءة مسار التعلّم.',
