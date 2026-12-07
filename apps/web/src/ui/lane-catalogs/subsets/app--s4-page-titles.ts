@@ -40,6 +40,8 @@ registerLaneCatalogs({
     "s4.page.metrics.title": "Metrics",
     "s4.page.model-inquiry.subtitle": "Clement (2008), Nersessian (2002) & Johnson-Laird (1983) mental simulation, extreme cases, and bridging analogies.",
     "s4.page.model-inquiry.title": "Model-Based Inquiry & Gedankenexperiment",
+    "s4.page.palace-3d.subtitle": "Walk the loci of your memory palaces in three dimensions. Each pedestal is one of your palace's places.",
+    "s4.page.palace-3d.title": "3D Memory Palace",
     "s4.page.pretest.subtitle": "Guess before you study: failed retrieval attempts are encoding events, not wasted time (Kornell, Hays & Bjork 2009).",
     "s4.page.pretest.title": "Pretest Lab",
     "s4.page.prototype-exemplar.subtitle": "Graded category structure, family resemblance, prototype abstraction and exemplar-based classification — Rosch (1975), Nosofsky (1986) and the models fit to your own responses.",

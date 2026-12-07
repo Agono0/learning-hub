@@ -97,4 +97,8 @@ export const en: Record<string, string> = {
   's4.page.world.title': 'Forest of Focus & 3D Timers',
   's4.page.world.subtitle':
     'Immersive low-poly study sanctuary. Grow trees with verified focus, customize your scholar, and spend study coins in the marketplace.',
+  's4.page.palace-3d.title':
+    '3D Memory Palace',
+  's4.page.palace-3d.subtitle':
+    'Walk the loci of your memory palaces in three dimensions. Each pedestal is one of your palace\'s places.',
 }

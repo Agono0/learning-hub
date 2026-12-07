@@ -267,6 +267,7 @@ import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
 import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
 import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
 import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_page_chrome } from './s4-page-chrome.ar'
 import { ar as ar_s4_s50 } from './s4-s50.ar'
 import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
@@ -587,6 +588,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s4_ar_studios,
   ar_s4_english_leftovers,
   ar_s4_page_titles,
+  ar_s4_page_chrome,
   ar_s4_s50,
   ar_s4_studio_labels,
   ar_s4_system_leftovers,
