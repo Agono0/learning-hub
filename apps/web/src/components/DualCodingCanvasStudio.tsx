@@ -520,7 +520,7 @@ export function DualCodingCanvasStudio({
   if (!isOpen) return null
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6">
+    <div className="rounded-2xl bg-(--glass-bg) dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6">
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">

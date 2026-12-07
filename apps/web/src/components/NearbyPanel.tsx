@@ -261,7 +261,7 @@ export function RecentSyncsList({
           return (
             <li
               key={record.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-sm"
             >
               <span className="text-(--ac-text)">{record.peerLabel}</span>
               <span className="text-xs text-secondary">
@@ -339,7 +339,7 @@ export function SyncHealthSection({ t }: { t: Translate }) {
             .map((row) => (
               <li
                 key={`${row.day}|${row.device}`}
-                className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
+                className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs text-secondary"
               >
                 <p>
                   {t('nearby.health.row', {
@@ -638,7 +638,7 @@ export function ConflictsSection({
         {unsettled.slice(0, 5).map((conflict) => (
           <li
             key={conflict.id}
-            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
+            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs text-secondary"
           >
             <p>
               {t('nearby.conflicts.line', {
@@ -688,7 +688,7 @@ export function ConflictsSection({
           return (
             <li
               key={conflict.id}
-              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
+              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 text-xs text-secondary"
             >
               <p>{conflict.recordKey}</p>
               <p className="mt-1">
@@ -773,7 +773,7 @@ export function TrustedDevicesList({
         return (
           <li
             key={peer.pairId}
-            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 backdrop-blur"
+            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-4 backdrop-blur"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
@@ -936,7 +936,7 @@ export function SyncSessionCard({
 
   return (
     <div
-      className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 backdrop-blur"
+      className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-4 backdrop-blur"
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1677,7 +1677,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           <div className="flex flex-col gap-4">
             <p className="text-sm text-secondary">{t('nearby.pair.show.title')}</p>
             <p
-              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-(--ac-text)"
+              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-(--ac-text)"
               aria-live="polite"
               dir="ltr"
             >

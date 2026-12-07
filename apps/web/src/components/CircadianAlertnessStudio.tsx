@@ -646,7 +646,7 @@ export function CircadianAlertnessStudio({
                     key={p.label}
                     type="button"
                     onClick={() => addDose(p.mg, currentHour ?? new Date().getHours())}
-                    className="flex items-center justify-between rounded-lg border border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5 p-2 text-start hover:bg-neutral-50 dark:hover:bg-white/10 transition text-xs"
+                    className="flex items-center justify-between rounded-lg border border-neutral-200 bg-(--glass-bg) dark:border-white/10 dark:bg-white/5 p-2 text-start hover:bg-neutral-50 dark:hover:bg-white/10 transition text-xs"
                   >
                     <span>
                       {p.icon} {p.label}

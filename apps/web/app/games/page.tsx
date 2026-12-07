@@ -1007,7 +1007,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-(--glass-bg) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>

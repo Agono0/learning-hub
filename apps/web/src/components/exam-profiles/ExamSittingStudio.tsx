@@ -1455,7 +1455,7 @@ export function IntegrityConsentSheet({
   const { t } = useAppTranslator(locale)
   return (
     <div
-      className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      className="space-y-4 rounded-2xl border border-neutral-200 bg-(--glass-bg) p-5 dark:border-(--hub-border)"
       data-testid="exam-integrity-sheet"
     >
       <div>

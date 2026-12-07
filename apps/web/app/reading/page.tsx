@@ -1396,7 +1396,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
+                      <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4 space-y-2">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             {tIdle('l6.rpage.lexicalCoverage')}

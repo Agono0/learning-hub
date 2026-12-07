@@ -40,7 +40,7 @@ export function CachedReadsSection() {
   }, [refresh])
 
   return (
-    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white p-4 dark:bg-(--hub-panel)">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-4">
       <SectionHeader title={t('settings.cache.title')} />
       <p className="mt-1 text-sm text-[var(--text-tertiary)]">{t('settings.cache.body')}</p>
       {rows.length === 0 ? (

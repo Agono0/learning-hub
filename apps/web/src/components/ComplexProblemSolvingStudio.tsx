@@ -247,7 +247,7 @@ export function ComplexProblemSolvingStudio() {
                       !isSafe
                         ? 'border-rose-500/50 bg-rose-500/5'
                         : isInspected
-                          ? 'border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)]'
+                          ? 'border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg)'
                           : 'border-dashed border-neutral-200 dark:border-[var(--hub-border)] bg-neutral-100/40 dark:bg-[var(--hub-sunken)]/40'
                     }`}
                   >
@@ -355,7 +355,7 @@ export function ComplexProblemSolvingStudio() {
                     className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                       isSelected
                         ? 'border-cyan-500 bg-cyan-500/10 shadow-sm'
-                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] hover:bg-neutral-100/50 dark:hover:bg-[var(--hub-sunken)]/50'
+                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) hover:bg-neutral-100/50 dark:hover:bg-[var(--hub-sunken)]/50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -499,7 +499,7 @@ export function ComplexProblemSolvingStudio() {
                   {deck.map((card) => (
                     <div
                       key={card.id}
-                      className="p-2.5 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1"
+                      className="p-2.5 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1"
                     >
                       <div className="text-xs font-semibold text-strong">{card.front}</div>
                       <div className="text-11 text-secondary leading-normal">{card.back}</div>

@@ -646,7 +646,7 @@ export function ReflectiveEquilibriumStudio({
                       <Markdown>{card.conflictPrompt}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.equilibriumResolution}</Markdown>
                     </div>
 

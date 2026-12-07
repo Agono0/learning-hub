@@ -417,7 +417,7 @@ export function CognitiveFlexibilityStudio({
               {suite.comparisonCases.map((comp) => (
                 <div
                   key={comp.id}
-                  className="flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-4"
+                  className="flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-status-info-text">{comp.title}</span>
@@ -474,7 +474,7 @@ export function CognitiveFlexibilityStudio({
                     </div>
 
                     {/* Expert Key Observations */}
-                    <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 p-3">
+                    <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 dark:border-slate-800 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
                       <span className="text-11 font-bold uppercase tracking-wider text-faint">
                         {t('s4m.cognitiveflexibility.13')}
                       </span>
@@ -672,7 +672,7 @@ export function CognitiveFlexibilityStudio({
                       <Markdown>{card.promptFront}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.solutionBack}</Markdown>
                     </div>
 

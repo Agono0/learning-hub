@@ -361,7 +361,7 @@ export function KnowledgeSpaceStudio() {
                           className={`min-h-[44px] w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             selectedOption === idx
                               ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-teal-900 dark:text-teal-100'
-                              : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
+                              : 'border-neutral-200 dark:border-neutral-700 bg-(--glass-bg) dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
                           }`}
                         >
                           <span className="inline-block w-6 font-mono text-neutral-400">

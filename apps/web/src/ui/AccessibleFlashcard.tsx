@@ -128,7 +128,7 @@ export function AccessibleFlashcard({
         <div
           aria-hidden={isFlipped}
           className={cx(
-            'w-full min-h-64 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-(--hub-border) dark:bg-(--hub-panel)',
+            'w-full min-h-64 rounded-2xl border border-neutral-200 bg-(--glass-bg) p-6 shadow-sm dark:border-(--hub-border)',
             !reducedMotion && 'backface-hidden',
             reducedMotion && (isFlipped ? 'hidden' : 'block'),
           )}
@@ -161,7 +161,7 @@ export function AccessibleFlashcard({
         <div
           aria-hidden={!isFlipped}
           className={cx(
-            'w-full min-h-64 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-(--hub-border) dark:bg-(--hub-panel)',
+            'w-full min-h-64 rounded-2xl border border-neutral-200 bg-(--glass-bg) p-6 shadow-sm dark:border-(--hub-border)',
             !reducedMotion && 'backface-hidden rotate-y-180 absolute inset-0',
             reducedMotion && (!isFlipped ? 'hidden' : 'block'),
           )}

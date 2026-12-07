@@ -228,7 +228,7 @@ export function MetacognitiveCalibrationCard({
   return (
     <div
       className={cx(
-        'rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
+        'rounded-2xl bg-(--glass-bg) dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
         className,
       )}
     >

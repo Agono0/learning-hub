@@ -176,7 +176,7 @@ export default function ReaderToolsPage() {
       </p>
 
       {/* Ink regions */}
-      <section className="mt-8 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
+      <section className="mt-8 rounded-xl border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <Highlighter className="size-5" aria-hidden /> {t('l6.rtools.inkTitle')}
         </h2>
@@ -217,7 +217,7 @@ export default function ReaderToolsPage() {
 
       {/* Footnotes and quotes */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
           </h2>
@@ -236,7 +236,7 @@ export default function ReaderToolsPage() {
           </ul>
         </div>
 
-        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
           </h2>
@@ -261,7 +261,7 @@ export default function ReaderToolsPage() {
       </section>
 
       {/* Fragment library */}
-      <section className="mt-6 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
+      <section className="mt-6 rounded-xl border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <BookOpen className="size-5" aria-hidden /> Fragment library
         </h2>

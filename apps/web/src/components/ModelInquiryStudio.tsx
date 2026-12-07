@@ -414,7 +414,7 @@ export function ModelInquiryStudio() {
                     className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10 shadow-sm'
-                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] hover:border-indigo-500/50'
+                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) hover:border-indigo-500/50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -554,7 +554,7 @@ export function ModelInquiryStudio() {
               {activeScenario.simulativeSteps.map((step, idx) => (
                 <div
                   key={step.id}
-                  className="p-3.5 rounded-xl border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-2"
+                  className="p-3.5 rounded-xl border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ac-text flex items-center gap-1.5">
@@ -660,7 +660,7 @@ export function ModelInquiryStudio() {
                     className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-3 ${
                       isSelected
                         ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] hover:border-purple-500/40'
+                        : 'border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) hover:border-purple-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -693,7 +693,7 @@ export function ModelInquiryStudio() {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-white dark:bg-[var(--hub-panel)] border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary">
+                    <div className="p-2.5 rounded-lg bg-(--glass-bg) border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary">
                       <span className="font-semibold text-strong">
                         Resolving Structural Insight:{' '}
                       </span>
@@ -793,7 +793,7 @@ export function ModelInquiryStudio() {
                 {generatedDeck.map((card) => (
                   <div
                     key={card.id}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-2.5"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-2.5"
                   >
                     <div className="flex items-center justify-between text-11 text-tertiary">
                       <span className="font-mono">{card.id}</span>

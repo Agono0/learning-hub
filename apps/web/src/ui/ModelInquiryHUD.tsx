@@ -131,7 +131,7 @@ export function ModelInquiryHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Extreme Case Diagnostic */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Maximize2 className="h-3.5 w-3.5 text-amber-500" />
@@ -144,7 +144,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 2. Simulative Animation Fidelity */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <PlayCircle className="h-3.5 w-3.5 text-sky-500" />
@@ -157,7 +157,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 3. Bridging Analogy */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitBranch className="h-3.5 w-3.5 text-purple-500" />
@@ -170,7 +170,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 4. Model Modification */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />

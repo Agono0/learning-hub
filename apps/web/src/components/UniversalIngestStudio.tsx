@@ -478,7 +478,7 @@ export function UniversalIngestStudio() {
                     key={card.id}
                     className={`rounded-xl border p-4 transition text-xs space-y-2.5 ${
                       card.selected
-                        ? 'border-indigo-300 dark:border-indigo-800/80 bg-white dark:bg-neutral-900 shadow-xs'
+                        ? 'border-indigo-300 dark:border-indigo-800/80 bg-(--glass-bg) dark:bg-neutral-900 shadow-xs'
                         : 'border-neutral-200 dark:border-neutral-800 opacity-60 bg-neutral-50 dark:bg-neutral-900/40'
                     }`}
                   >

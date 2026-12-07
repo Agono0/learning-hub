@@ -23,14 +23,14 @@ export default function DeveloperSettingsPage() {
       */}
       <Link
         href="/settings/performance"
-        className="block rounded-xl border border-neutral-200 bg-white p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:bg-hub-panel dark:hover:bg-hub-panel-2"
+        className="block rounded-xl border border-neutral-200 bg-(--glass-bg) p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:hover:bg-hub-panel-2"
       >
         <span className="font-medium">{t('s39.dev.perf.title')}</span>
         <span className="ms-2 text-tertiary">{t('s39.dev.perf.body')}</span>
       </Link>
       <Link
         href="/settings/platform-intake"
-        className="block rounded-xl border border-neutral-200 bg-white p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:bg-hub-panel dark:hover:bg-hub-panel-2"
+        className="block rounded-xl border border-neutral-200 bg-(--glass-bg) p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:hover:bg-hub-panel-2"
       >
         <span className="font-medium">{t('route.title.settings.platform-intake')}</span>
       </Link>

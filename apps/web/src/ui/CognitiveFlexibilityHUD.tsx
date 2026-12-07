@@ -140,7 +140,7 @@ export function CognitiveFlexibilityHUD({
       {/* Top Telemetry Metric Ribbons */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Perspective Dispersion Index (Shannon Entropy) */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
@@ -155,7 +155,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 2: Landscape Criss-Cross Density */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
@@ -170,7 +170,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 3: Reductive Bias Immunity */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
@@ -185,7 +185,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 4: Composite Flexibility Score */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />

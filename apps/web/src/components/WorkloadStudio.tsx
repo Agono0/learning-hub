@@ -190,7 +190,7 @@ export function WorkloadStudio() {
           className={`rounded-xl border p-4 space-y-1 transition ${
             overdueCount > 0
               ? 'border-rose-500/30 bg-rose-500/10'
-              : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5'
+              : 'border-neutral-200 bg-(--glass-bg) dark:border-white/10 dark:bg-white/5'
           }`}
         >
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
