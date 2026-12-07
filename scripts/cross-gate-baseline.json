@@ -1,0 +1,30 @@
+{
+  "why": "The seed for the ratchet in scripts/check-cross-gate-contradictions.mjs: the contradictions that exist in the tree today, recorded with the issue that owns each one. The count may only fall. A new file in a collision fails, and so does a seeded entry that no longer reproduces - fixing one without lowering the count is how a baseline stops describing the tree.",
+  "seeds": [
+    {
+      "pair": "a11y-english-name-needs-lang",
+      "issue": "#6778",
+      "count": 18,
+      "files": [
+        "app/elaborative-interrogation/page.tsx",
+        "app/graph/page.tsx",
+        "app/palace-3d/page.tsx",
+        "src/components/CalendarSubscriptions.tsx",
+        "src/components/DualCodingAnalyzer.tsx",
+        "src/components/EmergencyDialerTile.tsx",
+        "src/components/MaxFocusReportCard.tsx",
+        "src/components/PlatformCapabilitiesPanel.tsx",
+        "src/components/PlatformLinksPanel.tsx",
+        "src/components/PretestingLab.tsx",
+        "src/components/TonightConsolidationPanel.tsx",
+        "src/components/VaultSearch.tsx",
+        "src/components/journal/StudyLogPanel.tsx",
+        "src/components/pages/ShareDialog.tsx",
+        "src/components/share/AdvancedPanel.tsx",
+        "src/ui/FeedbackStudioHUD.tsx",
+        "src/ui/LeitnerBox.tsx",
+        "src/ui/MetacognitiveCalibrationLivePanel.tsx"
+      ]
+    }
+  ]
+}
