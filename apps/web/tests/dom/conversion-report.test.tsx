@@ -4,8 +4,8 @@
  * shows nothing, and dismissing hides the report for that item alone.
  */
 import React from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ConversionBadge, ConversionReport } from '../../src/components/capture/ConversionReport'
@@ -102,5 +102,27 @@ describe('the inbox row reads it', () => {
     expect(page).toContain("from '@/components/capture/ConversionReport'")
     expect(page).toContain('<ConversionBadge conversion={item.conversion} />')
     expect(page).toContain('<ConversionReport id={item.id} conversion={item.conversion} />')
+  })
+
+  it('says the kept source did not load instead of claiming nothing is kept', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('nope', { status: 500 })),
+    )
+    const { container } = render(<ConversionReport id={902} conversion={LOSSY} />)
+    const details = container.querySelector('details')
+    expect(details).toBeTruthy()
+    // jsdom does not fire the toggle itself; setting `open` and dispatching it is what opening the
+    // report does in a browser, and the snapshot read only runs then.
+    details!.open = true
+    fireEvent(details!, new Event('toggle'))
+
+    // The read has to settle before anything is asserted: a test that times out on a missing
+    // element proves nothing, so wait for the empty claim to go, then read the sentence.
+    await waitFor(() => expect(screen.queryByTestId('snapshot-line')).toBeNull())
+    const failure = screen.getByTestId('localized-load-failure')
+    expect(failure.textContent).toMatch(/couldn't load the kept source/i)
+
+    vi.unstubAllGlobals()
   })
 })

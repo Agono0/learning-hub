@@ -8,6 +8,7 @@
  * copies survive unsharing (rule 6). Sharing is logged server-side.
  */
 import React, { useState } from 'react'
+import { writeClipboardText } from '@/lib/clipboard'
 import './graph-lane-catalogs'
 
 export interface SharePresetProps {
@@ -31,6 +32,9 @@ export function SharePreset(props: SharePresetProps) {
   const { t } = props
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  // A copy that wrote nothing used to leave the button reading "Copy link", which is what an
+  // untouched button looks like (#5661).
+  const [copyFailed, setCopyFailed] = useState(false)
   const shared = props.scope === 'workspace'
 
   const toggle = async () => {
@@ -44,12 +48,9 @@ export function SharePreset(props: SharePresetProps) {
 
   const copyLink = async () => {
     const link = presetLink(props.presetId)
-    try {
-      await navigator.clipboard.writeText(new URL(link, window.location.origin).toString())
-      setCopied(true)
-    } catch {
-      setCopied(false)
-    }
+    const written = await writeClipboardText(new URL(link, window.location.origin).toString())
+    setCopied(written)
+    setCopyFailed(!written)
   }
 
   return (
@@ -79,6 +80,11 @@ export function SharePreset(props: SharePresetProps) {
           >
             {copied ? t('graph.share.link-copied') : t('graph.share.copy-link')}
           </button>
+        )}
+        {copyFailed && (
+          <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+            {t('graph.share.copy-failed')}
+          </span>
         )}
         {shared && !props.isOwner && (
           <button

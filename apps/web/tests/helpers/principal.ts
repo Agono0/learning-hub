@@ -42,11 +42,24 @@ export async function makeTestOwner(
         )
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
-  const origin = opts.origin ?? 'http://localhost:3000'
+  return sessionOwner(r.actorId, r.token, opts.origin)
+}
+
+/**
+ * A person's credentials, from a session token already issued for them.
+ *
+ * `makeTestOwner` pairs and then builds this; `helpers/member-session` mints a member's session
+ * and builds the same thing, so a suite that swaps one for the other keeps the same calls.
+ */
+export function sessionOwner(
+  actorId: string,
+  token: string,
+  origin = 'http://localhost:3000',
+): TestOwner {
   const host = new URL(origin).host
-  const cookie = `lh_session=${encodeURIComponent(r.token)}`
+  const cookie = `lh_session=${encodeURIComponent(token)}`
   return {
-    actorId: r.actorId,
+    actorId,
     cookie,
     request(path, init = {}) {
       const { json, ...rest } = init

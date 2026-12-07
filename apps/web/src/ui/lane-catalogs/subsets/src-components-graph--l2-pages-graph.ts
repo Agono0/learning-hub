@@ -106,6 +106,7 @@ registerLaneCatalogs({
     "graph.presets.title": "Presets",
     "graph.presets.unset-default": "Unset default",
     "graph.presets.update": "Update preset",
+    "graph.share.copy-failed": "Could not copy the link. Allow clipboard access and try again.",
     "graph.share.copy-link": "Copy link",
     "graph.share.copy-to-mine": "Copy to my presets",
     "graph.share.link-copied": "Link copied",

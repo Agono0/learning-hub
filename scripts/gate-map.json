@@ -720,7 +720,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "640eab3773148bb04ce08b1546753e01c184153cb89932545453b059b054d0b7",
+      "sha256": "cb29b05d29385dcdb2419970c4cd1259a437877f7b7b6229cb86a02d5bf9c9e3",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1665,7 +1665,7 @@
       "name": "check:land-ready",
       "command": "node scripts/check-land-ready.mjs",
       "groups": [],
-      "exclusionReason": null,
+      "exclusionReason": "runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself",
       "workflowReferences": []
     },
     {

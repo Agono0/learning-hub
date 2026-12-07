@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   'l6c.scan.w.non_default_port': 'The link uses an unusual port.',
   'l6c.scan.copy': 'Copy',
   'l6c.scan.copied': 'Copied',
+  'l6c.scan.copyFailed': 'Could not copy. Allow clipboard access and try again.',
   'l6c.scan.open': 'Open link',
   'l6c.scan.wifiNote': 'Only the network name is kept. The password is never saved.',
   'l6c.scan.title.label': 'Title (optional)',

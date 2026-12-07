@@ -672,6 +672,7 @@ export const en: Record<string, string> = {
     'The stored payload was trimmed after {days} days; only metadata is kept, so it cannot be replayed.',
   'l7.wmg.delivery.test': 'test',
   'l7.wmg.error': 'Something went wrong. Try again.',
+  'l7.wmg.retry': 'Try again',
   'l7.forms.publish.action': 'Publish form',
   'l7.forms.publish.close.action': 'Close form',
   'l7.forms.publish.reopen.action': 'Reopen form',
