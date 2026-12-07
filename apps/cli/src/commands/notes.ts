@@ -104,11 +104,14 @@ function notesCreateCommand(args: string[]): void {
     process.exitCode = 1
     return
   }
-  const res = createNote({
-    title,
-    content: parseFlag(args, '--content') ?? '',
-    ...(supertag !== undefined ? { supertag: supertag as (typeof SUPERTAGS)[number] } : {}),
-  })
+  const res = createNote(
+    { workspaceId: null },
+    {
+      title,
+      content: parseFlag(args, '--content') ?? '',
+      ...(supertag !== undefined ? { supertag: supertag as (typeof SUPERTAGS)[number] } : {}),
+    },
+  )
   const resolved = res.links.map((l) => `#${l.noteId} (${l.target})`).join(', ')
   console.log(
     `✔ Created note #${res.note.id}: ${res.note.title}` +
@@ -132,7 +135,7 @@ function notesUpdateCommand(args: string[]): void {
     return
   }
   const supertag = parseFlag(args, '--supertag')
-  const res = updateNote(id, {
+  const res = updateNote({ workspaceId: null }, id, {
     title: parseFlag(args, '--title'),
     content: parseFlag(args, '--content'),
     status: status as (typeof NOTE_STATUSES)[number] | undefined,
