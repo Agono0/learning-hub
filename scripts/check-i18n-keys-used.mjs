@@ -24,6 +24,7 @@
  *
  * Usage: node scripts/check-i18n-keys-used.mjs [--list] [--max=50]
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
@@ -34,6 +35,29 @@ import {
 } from './lib/i18n-inline-catalog.mjs'
 
 const ROOTS = ['apps', 'packages']
+/**
+ * The files git tracks, or null when git cannot answer.
+ *
+ * The walk used to read the working tree, so any build artifact left in it was scanned as source: a
+ * `render-preview/*-bundle.js` from a preview build contributed a "key"
+ * (`ort.webgpu.bundle.min.mjs`) that no catalog defines, and the gate reported the catalog as
+ * wrong. Tracked-ness is the question the walk is really asking - a file nobody committed cannot
+ * be a key the app asks for - and it holds for every artifact at once instead of one pattern per
+ * artifact. An empty answer is treated as no answer: a walk that scans nothing passes every key
+ * and would hide a real finding.
+ */
+const tracked = (() => {
+  try {
+    const out = execFileSync('git', ['ls-files', '-z'], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+    const files = new Set(out.split('\0').filter(Boolean))
+    return files.size > 0 ? files : null
+  } catch {
+    return null
+  }
+})()
 const SKIP = new Set([
   'node_modules',
   '.next',
@@ -85,8 +109,14 @@ function* walk(dir) {
     if (path.endsWith(join('render-preview', 'sweep', 'gen'))) continue
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
+    const repoPath = path.split(sep).join('/')
     if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name) && !FIXTURE_FILES.has(path.split(sep).join('/'))) yield path
+    else if (
+      EXT.test(name) &&
+      (tracked === null || tracked.has(repoPath)) &&
+      !FIXTURE_FILES.has(repoPath)
+    )
+      yield path
   }
 }
 
