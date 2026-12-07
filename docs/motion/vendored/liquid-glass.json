@@ -1,0 +1,9 @@
+[
+  {
+    "component": "Status Mark",
+    "library": "React Bits",
+    "path": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
+    "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Micro/StatusMark/StatusMark.tsx",
+    "sha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d"
+  }
+]

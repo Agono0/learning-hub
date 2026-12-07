@@ -121,6 +121,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -316,6 +318,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -775,7 +779,7 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "e54f36de75ff351585b9518cd2c6dc212ffdde5cd42bf5876907d35f9da3de17",
+      "sha256": "624129b91e5d40b2d1b512a8e61ef9fb4ddb5239e4c41933bfb2d12183db3933",
       "directScriptReferences": [
         "check:surface-lanes"
       ]
@@ -1963,6 +1967,30 @@
     {
       "name": "check:upsert-scope:test",
       "command": "node --test scripts/check-upsert-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored",
+      "command": "node scripts/gen-vendored-index.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored:test",
+      "command": "node --test scripts/gen-vendored-index.test.mjs",
       "groups": [
         "members"
       ],
