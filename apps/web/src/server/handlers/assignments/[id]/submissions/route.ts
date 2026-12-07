@@ -11,6 +11,9 @@
  *   split        { submissionId, weights }                         a teacher splits the credit
  *   share-example { submissionId, memberConsent }                  share it, only with the member's yes
  *
+ * Members may call these routes (`allowMember`): the workspace seat, the page-level access check in
+ * turn-in, the teacher list on the row and the member list on the row decide what each one may do.
+ *
  * The teachers and the deadline belong to the assignment row a workspace admin creates, and a turn in
  * reads them from it. The request that hands work in cannot name its own teachers or move its own
  * deadline: the body schema does not accept those fields. The server sets the time; a client-sent
@@ -45,7 +48,14 @@ import {
 } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../../pages/_collab'
+import {
+  pageAction,
+  pageScope,
+  requirePageAccess,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../../pages/_collab'
 
 const querySchema = z
   .object({ workspaceId: z.string().optional(), asTeacher: z.string().optional() })
@@ -126,7 +136,7 @@ const turnInId = (assignmentId: string, pageId: string, nowMs: number) =>
   `turn-in-${assignmentId}-${pageId}-${nowMs}`
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const assignmentId = await routeId(ctx)
   const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
@@ -157,7 +167,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const assignmentId = await routeId(ctx)
   const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, bodySchema)
@@ -188,6 +198,10 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         const assignment = getPageAssignment({ workspaceId, id: assignmentId })
         if (!assignment)
           throw new ApiError(404, ASSIGNMENT_NOT_FOUND, undefined, ASSIGNMENT_NOT_FOUND)
+        // A seat in the workspace is not access to this page: the caller's effective role on it
+        // (grants, tree grants, deny rows, then the seat) must let them read it before it is frozen
+        // into a copy they can read back. A refusal is the same 404 a missing page answers with.
+        requirePageAccess(principal, workspaceId, input.pageId, 'content.read', 'read')
         const detail = scopedPage(input.pageId, workspaceId)
         const page = detail.page
         const now = Date.now()

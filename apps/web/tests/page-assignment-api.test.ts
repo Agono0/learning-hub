@@ -2,8 +2,8 @@
  * The teachers and the deadline belong to the assignment, not to the request that hands work in
  * (issues #5695 and #5696).
  *
- * The submissions routes admit the install owner only today (`requirePrincipal` without
- * `allowMember`), and these route tests have one principal. A turn in made by someone else is
+ * These tests use one principal, the install owner (the member cases are in
+ * page-turn-in-member-access.test.ts). A turn in made by someone else is
  * therefore seeded through the repo, with the members and teachers a real student turn in would
  * carry, and the owner plays the caller who must be refused. What this proves: the teachers and the
  * deadline come from the assignment row and the body cannot express them, a caller who is not a
