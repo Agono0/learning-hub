@@ -473,6 +473,12 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   /**
    * Attach a session the server created (Max Focus) to the one timer, so the timer shows it and
    * settles it instead of a second countdown running beside the lock.
+   *
+   * A block it replaces owes the server its minutes, so it is settled here the way a cancel
+   * settles it - but only when the adopted session is a different row. A re-adopt hands the timer
+   * the session it is already holding, and settling that row would end the block that is about to
+   * run (#5688). A paused block is replaced as well: `startFocus` accepts a paused state, so
+   * leaving it in place would overwrite its row and its minutes silently.
    */
   const adopt = useCallback(
     (input: {
@@ -482,11 +488,19 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       startedAt: string
       type?: 'pomodoro' | 'deep' | 'custom'
     }) => {
-      setState((prev) => {
-        const base =
-          prev.phase === 'focusing' || prev.phase === 'breaking' ? cancelTimer(prev) : prev
+      const prev = stateRef.current
+      const open =
+        prev.phase === 'focusing' || prev.phase === 'breaking' || prev.phase === 'paused'
+      const sameSession = prev.serverSessionId !== null && prev.serverSessionId === input.sessionId
+      // Read before `setState`: settling is a side effect, and React may run an updater twice.
+      if (open && !sameSession) settleStopped(prev)
+      setState((base) => {
+        const cleared =
+          base.phase === 'focusing' || base.phase === 'breaking' || base.phase === 'paused'
+            ? cancelTimer(base)
+            : base
         return startFocus(
-          base,
+          cleared,
           {
             plannedMinutes: Math.min(180, Math.max(1, Math.round(input.plannedMinutes))),
             type: input.type ?? 'custom',
@@ -497,7 +511,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
         )
       })
     },
-    [],
+    [settleStopped],
   )
 
   // A block the server says is still open (started on another screen, tab or device before this
