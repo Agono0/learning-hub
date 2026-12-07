@@ -910,6 +910,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.plan.cap': '{count, plural, one {Showing one block} other {Showing up to # blocks}}',
   'focus.plan.now': 'Now',
   'focus.plan.length': '{minutes} min',
+  'focus.max.allowlistSites': 'Presets and blocked sites',
   'focus.plan.start': 'Start this',
   'focus.plan.more': '{count, plural, one {One more in your plan} other {# more in your plan}}',
   'focus.plan.changed': 'Your plan changed during this session.',
