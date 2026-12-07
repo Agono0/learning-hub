@@ -105,6 +105,8 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
+  'privatevault.limits.6':
+    'The vault is not part of the backup download, and there is no export for its notes.',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',

@@ -197,6 +197,15 @@ const legacyRouteRedirects = [
     destination: '/community/raid/detail?id=:id',
     permanent: false,
   },
+  {
+    // #2349: `/pages` had no root page, so the family's own index was a 404 with no way in.
+    // The page workspace at `/p` is the surface that owns page documents. Only the bare path
+    // moves: `/pages/canvas`, `/pages/designer`, `/pages/print`, `/pages/aliases` and
+    // `/pages/trash` keep their own routes.
+    source: '/pages',
+    destination: '/p',
+    permanent: false,
+  },
 ]
 
 const nextConfig: NextConfig = {
