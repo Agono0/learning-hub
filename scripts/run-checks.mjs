@@ -436,14 +436,15 @@ export const NOT_IN_RUNNER = {
   'test:update-manifest': 'native build tooling test, not a repo guard',
   // Built, tested, and a ratchet rather than a red gate: the collisions that exist in the tree are
   // seeded in scripts/cross-gate-baseline.json with the issue that owns them (18 files under #6778),
-  // a new one fails, and a seeded entry that stops reproducing fails so the count can only fall. One
-  // thing is between it and a runner step, and it is a run: scripts/gate-map.json is generated, so
-  // node scripts/gate-map.mjs --write has to refresh it first. When that has happened, delete these
-  // two entries and add both steps to MEMBERS; the gate's own test asserts the two states cannot
-  // both be true.
+  // a new one fails, and a seeded entry that stops reproducing fails so the count can only fall. It
+  // is not a runner step yet because scripts/gate-map.json is generated and no lane runs a generator:
+  // the owner refreshes the map in the follow-up that lands this, and that follow-up is also where
+  // these two entries move into MEMBERS. The gate's own test asserts the two states cannot both be
+  // true, so a half-done move fails rather than passing quietly.
   'check:cross-gate-pairs':
-    'built and tested, seeded as a ratchet at 18 files under #6778; the one thing between it and a runner step is node scripts/gate-map.mjs --write, which refreshes the generated gate map',
+    'built and tested, seeded as a ratchet at 18 files under #6778; the generated gate map is refreshed by the owner in the follow-up that lands this, which is when it becomes a runner step',
   'check:cross-gate-pairs:test':
+    'the gate it tests is not a runner member yet (see check:cross-gate-pairs); it runs by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
     'the gate it tests is not a runner member yet (see check:cross-gate-pairs); run it by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
 }
 
