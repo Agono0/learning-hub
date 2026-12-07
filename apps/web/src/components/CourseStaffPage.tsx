@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
@@ -40,7 +41,7 @@ export function CourseStaffPage({
   const courseId = useIdParam('courseId')
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.courses(),
     queryFn: () => curriculumApi.courses(),
   })
@@ -86,9 +87,11 @@ export function CourseStaffPage({
               </p>
             </div>
           ) : error ? (
-            <p role="alert" className="text-sm text-faint">
-              {t.t('l9.staff.error')}
-            </p>
+            <LocalizedLoadFailure
+              error={error}
+              what={t.t('failure.what.courseStaff')}
+              onRetry={() => void refetch()}
+            />
           ) : courses.length === 0 ? (
             <p className="text-sm text-faint">{t.t('l9.staff.noCourses')}</p>
           ) : (
