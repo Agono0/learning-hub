@@ -108,7 +108,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
   return (
     <section
       aria-label={t('ambient.tasks.title')}
-      className={`w-72 rounded-2xl bg-black/45 p-3 text-white backdrop-blur-sm ${className}`}
+      className={`dark w-72 rounded-2xl bg-black/45 p-3 text-white backdrop-blur-sm ${className}`}
     >
       <header className="mb-2 flex items-center justify-between gap-2">
         <h2 className="text-xs font-medium uppercase tracking-widest text-white/70">

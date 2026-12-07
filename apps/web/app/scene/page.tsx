@@ -239,7 +239,7 @@ export default function ScenePage() {
       {/* One pinned row for the four controls: it wraps onto a second line at 360 rather than scrolling a label out of view. */}
       <div
         hidden={small}
-        className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2"
+        className="dark fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2"
       >
         {/* The switch control; the list itself shows installed scenes only. */}
         <button

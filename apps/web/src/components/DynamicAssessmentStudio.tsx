@@ -324,7 +324,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>{t('s4m.dynamicassessment.03')}</span>
@@ -344,7 +344,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>{t('s4m.dynamicassessment.04')}</span>
@@ -364,7 +364,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>{t('s4m.dynamicassessment.05')}</span>

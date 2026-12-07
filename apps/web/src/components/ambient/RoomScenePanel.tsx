@@ -189,7 +189,7 @@ export function RoomScenePanel({
     <div className="fixed bottom-40 start-4 z-[60] max-w-sm sm:bottom-4">
       <Button
         variant="ghost"
-        className="bg-black/50 text-white/90 hover:bg-black/70 hover:text-white"
+        className="dark bg-black/50 text-white/90 hover:bg-black/70 hover:text-white"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
