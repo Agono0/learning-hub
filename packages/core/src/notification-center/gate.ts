@@ -56,7 +56,11 @@ export interface ChannelPolicy {
    * product decision (NTF-005 rule 4), so every shipped channel is false.
    */
   timeSensitive: boolean
-  /** Catalog key: what this channel sends. */
+  /**
+   * Catalog key: what this channel sends. The same sentence the channel's own registry entry
+   * carries (`notif.channel.<id>.description`), so the panel and the toggle row cannot describe one
+   * channel two ways and a translator has one string to keep true.
+   */
   descriptionKey: string
   /** Catalog key: the most it can send, matching the enforced cadence. */
   maxFrequencyKey: string
@@ -66,7 +70,7 @@ export interface ChannelPolicy {
 
 const policy = (id: NotificationChannelId): ChannelPolicy => ({
   timeSensitive: false,
-  descriptionKey: `notifications.channel.${id}.description`,
+  descriptionKey: `notif.channel.${id}.description`,
   maxFrequencyKey: `notifications.channel.${id}.maxFrequency`,
   offConsequenceKey: `notifications.channel.${id}.offConsequence`,
 })
