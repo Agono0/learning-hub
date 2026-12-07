@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-card-reports": {
+    "l11b.report.action": "Report",
     "l11b.report.cancel": "Cancel",
     "l11b.report.failed": "We could not send the report. Try again.",
     "l11b.report.notMonitored": "This publisher has said they do not read reports, so nothing here is likely to be seen.",
