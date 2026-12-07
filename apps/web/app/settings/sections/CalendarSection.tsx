@@ -28,6 +28,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const DISMISS_KEY = 'lh-zone-dismissed'
@@ -114,7 +115,12 @@ export function CalendarSection() {
   }
 
   return (
-    <section id="settings-calendar" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-calendar"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.calendar')} />
 
       {prompt ? (
@@ -242,6 +248,6 @@ export function CalendarSection() {
       ) : null}
       <PausesPanel t={t} zone={prefs.zone} dayStartHour={prefs.dayStartHour} />
       <FeedsPanel t={t} />
-    </section>
+    </GlassPanel>
   )
 }

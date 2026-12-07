@@ -19,6 +19,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function PracticeSection() {
   const locale = useStoredSetting<string>('language.locale')
@@ -78,7 +79,12 @@ export function PracticeSection() {
   }
 
   return (
-    <section id="settings-practice" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-practice"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.practice')} />
       <Toggle
         checked={enabled}
@@ -163,6 +169,6 @@ export function PracticeSection() {
           )}
         </div>
       )}
-    </section>
+    </GlassPanel>
   )
 }

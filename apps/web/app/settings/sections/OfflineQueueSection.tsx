@@ -9,6 +9,7 @@ import { scrubPath } from '@/lib/request-timing'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /**
  * Settings section for work that has not reached the server yet.
@@ -113,7 +114,12 @@ export function OfflineQueueSection() {
         : t('s39.offq.dropped.reason.expired')
 
   return (
-    <section id="settings-offline-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-offline-queue"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('s39.offq.title')} />
       <p className="text-xs text-tertiary">{t('s39.offq.intro')}</p>
 
@@ -209,6 +215,6 @@ export function OfflineQueueSection() {
       ) : null}
 
       <p className="text-xs text-tertiary">{t('s39.offq.footer')}</p>
-    </section>
+    </GlassPanel>
   )
 }
