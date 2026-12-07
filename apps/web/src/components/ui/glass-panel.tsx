@@ -28,6 +28,7 @@ import { useEffect, useRef } from 'react'
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { LiquidGlass } from './liquid-glass'
+import { GlassRimSurface } from './glass-rim-surface'
 
 export interface GlassPanelOwnProps {
   /** The element to render. Defaults to `div`; the glass itself is always a layer behind it. */
@@ -92,18 +93,37 @@ export function GlassLayer({
   scale = 48,
   aberration = 14,
   frost = 8,
-}: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'>) {
+  band = 14,
+  gain = 28,
+  optics = 'rim',
+}: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'> & {
+  band?: number
+  gain?: number
+  optics?: 'rim' | 'capsule'
+}) {
+  if (optics === 'capsule') {
+    return (
+      <LiquidGlass
+        aria-hidden
+        radius={radius}
+        tint={tint}
+        bevelDepth={bevelDepth}
+        scale={scale}
+        aberration={aberration}
+        frost={frost}
+        className="glass-surface"
+        style={{ position: 'absolute', inset: 0, zIndex: 0 }}
+      />
+    )
+  }
   return (
-    <LiquidGlass
-      aria-hidden
+    <GlassRimSurface
       radius={radius}
       tint={tint}
-      bevelDepth={bevelDepth}
-      scale={scale}
-      aberration={aberration}
+      band={band}
+      gain={gain}
       frost={frost}
       className="glass-surface"
-      style={{ position: 'absolute', inset: 0, zIndex: 0 }}
     />
   )
 }
