@@ -292,7 +292,8 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
-  const principal = requirePrincipal(request)
+  // Creating a design is content creation, so a key needs the scope for it (#5718).
+  const principal = requirePrincipal(request, { capability: 'content.create' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

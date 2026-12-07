@@ -13,6 +13,11 @@ import { CardiacCoherenceHUD } from '@/ui/CardiacCoherenceHUD'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import {
+  PrimingHistoryPanel,
+  type PrimingSessionView,
+  type PrimingSummaryView,
+} from '@/components/PrimingHistoryPanel'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -21,6 +26,7 @@ import { writeFailureText } from '@/lib/write-failure'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { formatAppDate } from '@/lib/format'
 import { motionOK } from '@/lib/motion'
+import { usePrimingRecord } from '@/lib/use-priming-record'
 
 interface PhysioLog {
   id: number
@@ -55,6 +61,11 @@ interface PhysioResponse {
 /** History rows shown at first, and how many each "Show older" adds. */
 const PAGE_ROWS = 14
 
+interface PrimingResponse {
+  sessions: PrimingSessionView[]
+  summary: PrimingSummaryView
+}
+
 const numOrEmpty = (v: string): number | null => (v.trim() === '' ? null : Number(v))
 
 /** The person's own calendar day, from the device clock (not the UTC day). */
@@ -85,6 +96,19 @@ export default function PhysiologyPage() {
   // Whether the pacer is actually running. The studio reports it, and the HUD's "pacer active"
   // state and its "adjust pacer" action follow the session rather than the tab being open.
   const [breathingActive, setBreathingActive] = useState(false)
+
+  // The studio's completion handler writes a finished session through this hook, and the banner
+  // inside the studio says whether the write landed.
+  const primingRecord = usePrimingRecord('physiology')
+  // The sessions it wrote, read back. This panel is what makes a priming session visible after it is
+  // over: without it the studio could record and nobody would ever see the result.
+  const priming = useQuery({
+    queryKey: ['priming'],
+    queryFn: () =>
+      apiGet<PrimingResponse>(
+        `/api/physio/priming?limit=20&tzOffset=${new Date().getTimezoneOffset()}`,
+      ),
+  })
 
   /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
   const focusStudio = useCallback(() => {
@@ -166,7 +190,7 @@ export default function PhysiologyPage() {
   const waiting = failed
     ? localizedFailureText('load', data.error, t('s4.failure.what.physio'), t)
     : 'Loading…'
-  const lastCutoff = data.data?.history.find(
+  const lastCutoff = data.data?.history?.find(
     (h) => h.caffeineCutoffHour != null,
   )?.caffeineCutoffHour
 
@@ -250,8 +274,17 @@ export default function PhysiologyPage() {
             <BreathingCoherenceStudio
               onNavigateToReview={() => router.push('/review')}
               onRunningChange={setBreathingActive}
+              onSessionComplete={primingRecord.record}
+              recordState={primingRecord.state}
             />
           </div>
+
+          <PrimingHistoryPanel
+            className="panel"
+            state={priming.isError ? 'failed' : priming.data ? 'ready' : 'loading'}
+            sessions={priming.data?.sessions}
+            summary={priming.data?.summary}
+          />
         </div>
       ) : (
         <>
@@ -376,26 +409,26 @@ export default function PhysiologyPage() {
                   stop at the end of the sentence instead of flipping it to the other side in an
                   Arabic page. */}
               <p className="text-sm text-body">
-                <bdi dir="auto">{i?.sleep.insight ?? waiting}</bdi>
+                <bdi dir="auto">{i?.sleep?.insight ?? waiting}</bdi>
               </p>
               <KeyMetricRow
                 columns={3}
                 metrics={[
                   {
                     label: t('physiology.log.metric.shortDays', { hours: SHORT_SLEEP_MAX_H }),
-                    value: String(i?.sleep.nShort ?? 0),
+                    value: String(i?.sleep?.nShort ?? 0),
                   },
                   {
                     label: t('physiology.log.metric.restedDays'),
-                    value: String(i?.sleep.nRest ?? 0),
+                    value: String(i?.sleep?.nRest ?? 0),
                   },
                   {
                     label: t('physiology.log.metric.gap'),
                     // "18.0 pp" is a number and its unit: in an RTL card bidi puts the unit first
                     // ("pp 18.0") unless the pair is isolated LTR.
                     value:
-                      i?.sleep.deltaPct != null ? (
-                        <bdi dir="ltr">{`${Math.abs(i.sleep.deltaPct).toFixed(1)} pp`}</bdi>
+                      i?.sleep?.deltaPct != null ? (
+                        <bdi dir="ltr">{`${Math.abs(i?.sleep?.deltaPct ?? 0).toFixed(1)} pp`}</bdi>
                       ) : (
                         '—'
                       ),
@@ -406,11 +439,11 @@ export default function PhysiologyPage() {
             <div className="panel space-y-2">
               <p className="label">{t('physiology.log.card.exercise')}</p>
               <p className="text-sm text-body">
-                <bdi dir="auto">{i?.exercise.nudge ?? waiting}</bdi>
+                <bdi dir="auto">{i?.exercise?.nudge ?? waiting}</bdi>
               </p>
               <p className="text-xs text-tertiary">
-                {i?.exercise.hoursAfterLearning != null
-                  ? t('physiology.log.lastLogged', { h: i.exercise.hoursAfterLearning })
+                {i?.exercise?.hoursAfterLearning != null
+                  ? t('physiology.log.lastLogged', { h: i?.exercise?.hoursAfterLearning ?? 0 })
                   : failed
                     ? '—'
                     : t('physiology.log.noExercise')}
@@ -435,17 +468,17 @@ export default function PhysiologyPage() {
                 {/* A zone the catalog does not name yet keeps the value the API sent rather than
                     printing a key: a new zone should read as its own name, not as
                     "physiology.zone.x". */}
-                {i?.arousal.zone && i.arousal.zone !== 'unrated'
-                  ? has(`physiology.zone.${i.arousal.zone}`)
-                    ? t(`physiology.zone.${i.arousal.zone}`)
-                    : i.arousal.zone
+                {i?.arousal?.zone && i?.arousal?.zone !== 'unrated'
+                  ? has(`physiology.zone.${i?.arousal?.zone}`)
+                    ? t(`physiology.zone.${i?.arousal?.zone}`)
+                    : i?.arousal?.zone
                   : '—'}
-                {i?.arousal.value != null
-                  ? ` ${t('physiology.log.arousalValue', { value: i.arousal.value })}`
+                {i?.arousal?.value != null
+                  ? ` ${t('physiology.log.arousalValue', { value: i?.arousal?.value ?? 0 })}`
                   : ''}
               </p>
               <p className="text-xs text-tertiary">
-                <bdi dir="auto">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</bdi>
+                <bdi dir="auto">{i?.arousal?.advice ?? AROUSAL_UNRATED_ADVICE}</bdi>
               </p>
             </div>
           </div>
@@ -457,7 +490,7 @@ export default function PhysiologyPage() {
               <p className="text-sm text-tertiary">{waiting}</p>
             ) : data.isPending ? (
               <p className="text-sm text-tertiary">{t('physiology.log.loading')}</p>
-            ) : (data.data?.history.length ?? 0) === 0 ? (
+            ) : (data.data?.history?.length ?? 0) === 0 ? (
               <p className="text-sm text-tertiary">{t('physiology.log.empty')}</p>
             ) : (
               <div className="overflow-x-auto">
@@ -477,7 +510,7 @@ export default function PhysiologyPage() {
                     </tr>
                   </thead>
                   <tbody className="text-secondary">
-                    {data.data?.history.slice(0, shown).map((h) => (
+                    {(data.data?.history ?? []).slice(0, shown).map((h) => (
                       <tr
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
@@ -518,7 +551,7 @@ export default function PhysiologyPage() {
                     ))}
                   </tbody>
                 </table>
-                {(data.data?.history.length ?? 0) > shown && (
+                {(data.data?.history?.length ?? 0) > shown && (
                   <button
                     type="button"
                     className="btn-secondary mt-2 text-xs"

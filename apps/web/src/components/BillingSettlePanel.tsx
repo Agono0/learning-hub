@@ -100,7 +100,7 @@ export function BillingSettlePanel({
         setBusy(false)
       }
     },
-    [workspaceId, onChanged, t],
+    [workspaceId, onChanged],
   )
 
   const dateInFuture = settledOn > today()

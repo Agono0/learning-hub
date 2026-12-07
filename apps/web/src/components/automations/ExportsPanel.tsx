@@ -134,9 +134,9 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 /** Plain-language message for a failed export, from the server's stable code. */
 function failure(t: Translator['t'], err: unknown): string {
   if (err instanceof L7Error && err.code) {
-    const key = `l7.export.err.${err.code}`
-    const text = t(key)
-    if (text !== key) return text
+    // Written inside the call so the surface subset generator sees the family.
+    const text = t(`l7.export.err.${err.code}`)
+    if (!text.startsWith('l7.export.err.')) return text
   }
   return t('l7.common.error')
 }

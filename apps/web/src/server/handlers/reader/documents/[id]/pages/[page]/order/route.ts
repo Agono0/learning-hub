@@ -42,7 +42,7 @@ function scope(id: string, page: string): { documentId: string; page: number } {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   const { id, page } = await ctx.params
   const { documentId, page: pageNumber } = scope(id, page)
   sourceFor(principal, Number(documentId), 'content.read')
@@ -52,7 +52,7 @@ export const GET = withRoute(async (req: Request, ctx: Params) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Params) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const { id, page } = await ctx.params
   const { documentId, page: pageNumber } = scope(id, page)
   sourceFor(principal, Number(documentId), 'content.edit')

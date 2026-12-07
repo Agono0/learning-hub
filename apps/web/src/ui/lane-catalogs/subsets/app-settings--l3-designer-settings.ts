@@ -217,7 +217,7 @@ registerLaneCatalogs({
     "settings.reminders.heading": "Reminders & Push Notifications",
     "settings.reminders.intro": "Calm, respectful desktop & push reminders (Tauri & Web Notifications). Strict quiet hours, daily cap, and anti-nag spacing.",
     "settings.reminders.kind.break_reminder": "Focus break (after {minutes}m work)",
-    "settings.reminders.kind.curriculum_nudge": "Curriculum nudge (2+ days dormant)",
+    "settings.reminders.kind.curriculum_nudge": "Curriculum nudge ({days, number}+ days dormant)",
     "settings.reminders.kind.daily_review": "Spaced repetition reviews due",
     "settings.reminders.kind.streak_saver": "Streak saver (evening warning)",
     "settings.reminders.openCenter": "Open Notification Center for per-channel control",

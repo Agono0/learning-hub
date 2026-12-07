@@ -128,6 +128,8 @@ const START_PROBLEM_KEYS: Record<StartProblem, string> = {
 }
 
 interface Props {
+  /** The page's own task state follows the summary's task field (#2256). */
+  onTask?(task: string): void
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
   task: string
@@ -259,6 +261,7 @@ async function endNotesFor(facts: {
 export function FocusLifecycle({
   minutes,
   task,
+  onTask,
   habitId,
   locale,
   legacyRunning,
@@ -1436,6 +1439,7 @@ export function FocusLifecycle({
       <SessionStartSummary
         draft={draft}
         onChange={setDraft}
+        onTask={onTask}
         onStart={begin}
         starting={starting}
         locale={locale}

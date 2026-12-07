@@ -10,6 +10,21 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4c-collab": {
+    "notif.cat.collab": "Collaboration",
+    "notif.channel.collab_access_granted.description": "You are given access to a page or workspace.",
+    "notif.channel.collab_access_granted.title": "Access granted",
+    "notif.channel.collab_access_removed.description": "Your access to a page or workspace is removed.",
+    "notif.channel.collab_access_removed.title": "Access removed",
+    "notif.channel.collab_assignment.description": "A comment assigns you something to do.",
+    "notif.channel.collab_assignment.title": "Assignments",
+    "notif.channel.collab_mention.description": "Someone mentions you in a comment on a page you can read.",
+    "notif.channel.collab_mention.title": "Mentions",
+    "notif.channel.collab_reply.description": "Someone replies in a comment thread you are part of.",
+    "notif.channel.collab_reply.title": "Comment replies",
+    "notif.channel.collab_resolution.description": "A comment thread you are part of is resolved or reopened.",
+    "notif.channel.collab_resolution.title": "Thread resolutions",
+    "notif.channel.collab_review_request.description": "Someone asks you to review a page.",
+    "notif.channel.collab_review_request.title": "Review requests",
     "notif.digest.daily": "Once a day",
     "notif.digest.description": "One summary of mentions, replies and resolutions on your pages, instead of a ping for each.",
     "notif.digest.empty": "Nothing is waiting for the next digest.",

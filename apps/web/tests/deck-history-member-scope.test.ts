@@ -68,7 +68,7 @@ beforeAll(async () => {
       state: 'active',
     })
     .run()
-  deckId = db.findOrCreateDeck('Shared Deck').id
+  deckId = db.findOrCreateDeck({ workspaceId: null }, 'Shared Deck').id
   db.recordDeckChange({
     deckId,
     kind: 'import',

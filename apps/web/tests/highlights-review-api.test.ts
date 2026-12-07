@@ -85,7 +85,7 @@ it('creates cards from highlight drafts through the cards route', async () => {
   const db = await import('@learning-hub/db')
   const src = db.createSource({ title: 'Cards', content: 'c' })
   const [h] = db.createHighlightCandidates(src.id, ['A quote to learn'], {})
-  const deck = db.findOrCreateDeck('Route deck')
+  const deck = db.findOrCreateDeck({ workspaceId: null }, 'Route deck')
   const bad = await cardsRoute.POST(post('highlights/cards', { deckId: deck.id, items: [] }))
   expect(bad.status).toBe(400)
   const noDeck = await cardsRoute.POST(

@@ -33,7 +33,7 @@ export interface PublishState {
   revokedReason: string | null
 }
 
-export interface PublishPageInfo {
+interface PublishPageInfo {
   id: string
   title: string
   locked: boolean

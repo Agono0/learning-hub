@@ -49,6 +49,9 @@ export function NotesExportPanel({ className }: { className?: string }) {
   const [notice, setNotice] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    // A retry has to be able to change the answer, and the export stays disabled until one does:
+    // rows stay null through the retry, so "Markdown" cannot run on a read that has not answered.
+    setError(null)
     try {
       const body = await sharedRead('/api/highlights?', () =>
         apiGet<{ highlights?: AnnotationRow[] }>('/api/highlights'),
@@ -125,9 +128,14 @@ export function NotesExportPanel({ className }: { className?: string }) {
         </div>
       </div>
       {error ? (
-        <p className="mt-1 text-xs text-danger-text" role="alert">
-          {t(error)}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <p className="text-xs text-danger-text" role="alert">
+            {t(error)}
+          </p>
+          <Button variant="ghost" className="text-xs" onClick={() => void load()}>
+            {t('l6b.notes.retry')}
+          </Button>
+        </div>
       ) : null}
       {notice ? (
         <p className="mt-1 text-xs text-tertiary" role="status">

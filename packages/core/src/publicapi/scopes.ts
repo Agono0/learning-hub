@@ -88,14 +88,17 @@ export const ADMIN_ONLY_SCOPES = ['billing:write'] as const
  * `packages/core/tests/publicapi-scopes.test.ts` enumerates that in both directions.
  *
  * Unmapped capabilities, on purpose: `study.state`, `exam.sit`, `content.delete`, `journal.privacy`,
- * `settings.workspace` and `audit.read` are asked by routes across the personal-learning core and the
- * admin surface, and nothing in this table stands for any of them, so a key cannot hold one however
- * it was minted. `journal.privacy` stays fail-closed because a key must not change who may read the
- * owner's journal. Webhook handlers use four independent webhook capabilities instead of
- * `settings.workspace`; endpoint DELETE remains session-only because it destroys delivery/call history.
- * `study.state` is a learner's own state, `exam.sit` records an attempt against a person,
- * `content.delete` is irreversible content deletion, and `audit.read` exposes the record of every
- * credential's actions. Adding any of these to a scope is a product decision, not cleanup.
+ * `settings.workspace`, `audit.read` and `content.export` are asked by routes across the
+ * personal-learning core and the admin surface, and nothing in this table stands for any of them, so a
+ * key cannot hold one however it was minted. `journal.privacy` stays fail-closed because a key must not
+ * change who may read the owner's journal. Webhook handlers use four independent webhook capabilities
+ * instead of `settings.workspace`; endpoint DELETE remains session-only because it destroys
+ * delivery/call history. `study.state` is a learner's own state, `exam.sit` records an attempt against
+ * a person, `content.delete` is irreversible content deletion, and `audit.read` exposes the record of
+ * every credential's actions. `content.export` is refused for the reason `ADMIN_ONLY_RESOURCES` names
+ * `export` among the resources no key may hold at all, and the route that hands content out as a file
+ * asks it by name so the refusal is reachable. Adding any of these to a scope is a product decision,
+ * not cleanup.
  */
 export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
   // A capture rule reads and rewrites the owner's own captured items, which is content: the rule's

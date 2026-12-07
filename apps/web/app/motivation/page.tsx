@@ -215,13 +215,13 @@ export default function MotivationPage() {
   })
 
   const fresh = isFreshStartMoment(new Date())
-  const unlockedCount = achievements.data?.catalog.filter((a) => a.unlocked).length ?? 0
+  const unlockedCount = (achievements.data?.catalog ?? []).filter((a) => a.unlocked).length
 
   // GSAP count-ups (per-page motion mandate): the level and streak headlines.
   // The hook rewrites textContent in a client effect — SSR/tests keep the
   // static final number; motionOK-gated.
-  const levelCountRef = useGsapCountUp(status.data?.xp.level ?? 1)
-  const streakCountRef = useGsapCountUp(status.data?.streak.current ?? 0)
+  const levelCountRef = useGsapCountUp(status.data?.xp?.level ?? 1)
+  const streakCountRef = useGsapCountUp(status.data?.streak?.current ?? 0)
 
   return (
     <MotionSurface id="motivation.page" as="div" className="space-y-5">
@@ -367,7 +367,7 @@ export default function MotivationPage() {
           />
         )}
         <ul className="space-y-2">
-          {goals.data?.goals.map((g) => (
+          {(goals.data?.goals ?? []).map((g) => (
             <li
               key={g.id}
               className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
@@ -520,7 +520,7 @@ export default function MotivationPage() {
           />
         )}
         <ul className="space-y-2">
-          {commitments.data?.report.map((r) => (
+          {(commitments.data?.report ?? []).map((r) => (
             <li
               key={r.commitment.id}
               className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
@@ -561,19 +561,19 @@ export default function MotivationPage() {
             <p className="label">Level</p>
             <div className="flex items-end justify-between">
               <p className="text-4xl font-bold tracking-tight">
-                <span ref={levelCountRef}>{status.data?.xp.level ?? 1}</span>
+                <span ref={levelCountRef}>{status.data?.xp?.level ?? 1}</span>
               </p>
-              <p className="text-sm text-tertiary">{status.data?.xp.total ?? 0} XP total</p>
+              <p className="text-sm text-tertiary">{status.data?.xp?.total ?? 0} XP total</p>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
-                style={{ width: `${Math.round((status.data?.xp.progress ?? 0) * 100)}%` }}
+                style={{ width: `${Math.round((status.data?.xp?.progress ?? 0) * 100)}%` }}
               />
             </div>
             <p className="text-xs text-tertiary">
-              {Math.round((status.data?.xp.progress ?? 0) * 100)}% to level{' '}
-              {(status.data?.xp.level ?? 1) + 1} ({status.data?.xp.xpForNextLevel ?? 0} XP)
+              {Math.round((status.data?.xp?.progress ?? 0) * 100)}% to level{' '}
+              {(status.data?.xp?.level ?? 1) + 1} ({status.data?.xp?.xpForNextLevel ?? 0} XP)
             </p>
           </div>
 
@@ -582,13 +582,13 @@ export default function MotivationPage() {
             <p className="label">Streak</p>
             <div className="flex items-end gap-4">
               <p className="text-4xl font-bold tracking-tight text-status-warning-text">
-                <span ref={streakCountRef}>{status.data?.streak.current ?? 0}</span>
+                <span ref={streakCountRef}>{status.data?.streak?.current ?? 0}</span>
               </p>
-              <p className="text-sm text-tertiary">best {status.data?.streak.best ?? 0}</p>
+              <p className="text-sm text-tertiary">best {status.data?.streak?.best ?? 0}</p>
             </div>
             <p className="text-xs text-tertiary">
-              freezes: {status.data?.streak.freezes ?? 0} · weekend amulet:{' '}
-              {status.data?.streak.weekendAmulet ? 'active' : '—'}
+              freezes: {status.data?.streak?.freezes ?? 0} · weekend amulet:{' '}
+              {status.data?.streak?.weekendAmulet ? 'active' : '—'}
             </p>
             <button
               className="btn"
@@ -616,7 +616,7 @@ export default function MotivationPage() {
             onRetry={() => void quests.refetch()}
           />
         )}
-        {quests.data?.items.map((q, i) => {
+        {(quests.data?.items ?? []).map((q, i) => {
           const pct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100))
           return (
             <div key={i} className="flex items-center gap-3">
@@ -659,7 +659,7 @@ export default function MotivationPage() {
           count={unlockedCount}
           action={
             <span className="text-xs normal-case text-faint">
-              of {achievements.data?.catalog.length ?? 15}
+              of {achievements.data?.catalog?.length ?? 15}
             </span>
           }
         />
@@ -672,7 +672,7 @@ export default function MotivationPage() {
           />
         )}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {achievements.data?.catalog.map((a) => (
+          {(achievements.data?.catalog ?? []).map((a) => (
             <div
               key={a.key}
               className={`rounded-lg border p-3 ${a.unlocked ? 'border-amber-500/50 bg-amber-500/5' : 'border-neutral-200 opacity-60 dark:border-(--hub-border)'}`}
@@ -781,10 +781,10 @@ function SeasonalStudyPassSection() {
 
   const data = seasonQuery.data
   const seasonFailed = seasonQuery.isError
-  const currentTier = data?.progress.currentTier ?? 0
-  const seasonXp = data?.progress.seasonXp ?? 0
-  const percentToNext = data?.progress.percentToNext ?? 0
-  const claimed = data?.progress.claimedRewards ?? []
+  const currentTier = data?.progress?.currentTier ?? 0
+  const seasonXp = data?.progress?.seasonXp ?? 0
+  const percentToNext = data?.progress?.percentToNext ?? 0
+  const claimed = data?.progress?.claimedRewards ?? []
   const tiers = data?.tiers ?? []
   // The server sends a reward type as an enum; the screen names it rather than swapping its
   // underscores for spaces (#3480).

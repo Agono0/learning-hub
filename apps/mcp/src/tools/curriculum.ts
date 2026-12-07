@@ -53,7 +53,7 @@ export const curriculumTools: RegisteredTool[] = [
         fixes: parsed.fixes.length,
       }
       if (dryRun) return json({ ok: true, dryRun: true, ...summary })
-      return json({ ok: true, ...summary, report: importCurriculum(parsed.course) })
+      return json({ ok: true, ...summary, report: importCurriculum({ workspaceId: null }, parsed.course) })
     },
   ),
   tool(

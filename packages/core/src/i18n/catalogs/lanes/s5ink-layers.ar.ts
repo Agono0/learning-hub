@@ -23,6 +23,7 @@ export const ar: Record<string, string> = {
   's5ink.scan.noTextYet': 'هذا المستند بلا نص حتى الآن، فلا شيء يمكن البحث فيه.',
   's5ink.scan.pageMark': 'بلا نص',
   's5ink.scan.dismiss': 'حسنًا',
+  's5ink.ink.strokes': 'حبر الصفحة',
   's5ink.ink.heavy':
     'تحتوي الصفحة على {count, plural, zero {لا خطوط} one {خط واحد} two {خطان} few {# خطوط} many {# خطًا} other {# خط}}. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.',
 }

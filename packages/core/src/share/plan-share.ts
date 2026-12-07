@@ -221,7 +221,14 @@ export function withdrawForPlan(shares: readonly PlanShare[], planId: string, no
   return revokeWhere(shares, (s) => s.planId === planId, now, 'plan_deleted')
 }
 
-/** Group deleted: its plan shares are withdrawn (PLN-233 rule 8). */
+/**
+ * Group deleted: its plan shares are withdrawn (PLN-233 rule 8).
+ *
+ * NO CALL SITE YET, and deliberately so: the tree has no group-deletion path. A group closes
+ * (`guilds.closed_at`) and is never deleted, and closing is not deletion, so nothing may call this
+ * until that is decided (#3791). Leaving the group is not the trigger either: PLN-233 rule 3 keeps
+ * the share live and has the owner offered a withdrawal instead, which `leaveGuildChecked` returns.
+ */
 export function withdrawForGroup(shares: readonly PlanShare[], groupId: string, now: number) {
   return revokeWhere(shares, (s) => s.groupId === groupId, now, 'group_deleted')
 }

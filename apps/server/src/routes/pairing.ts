@@ -71,7 +71,7 @@ export interface PairingMediatorOptions {
   newCode?: () => string
 }
 
-export function createPairingMediator(options: PairingMediatorOptions = {}) {
+function createPairingMediator(options: PairingMediatorOptions = {}) {
   const now = options.now ?? (() => Date.now())
   const newSessionId = options.newSessionId ?? (() => randomBytes(16).toString('base64url'))
   const newCode = options.newCode ?? (() => generatePairingCode())

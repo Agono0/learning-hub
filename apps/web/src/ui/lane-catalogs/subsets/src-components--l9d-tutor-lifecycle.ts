@@ -17,6 +17,8 @@ registerLaneCatalogs({
     "l9.lifecycle.blockHandle": "Handle",
     "l9.lifecycle.blockHint": "A blocked learner is not told. They see the same answer as a decline, and you can lift it any time.",
     "l9.lifecycle.blockTitle": "Learners you do not take",
+    "l9.lifecycle.err.noWindows": "Set at least one availability window before returning.",
+    "l9.lifecycle.err.notTutor": "This account has no tutor profile yet.",
     "l9.lifecycle.intro": "Stopping clears your windows and declines the requests waiting on you. Sessions already held stay as they are.",
     "l9.lifecycle.resume": "Return to tutoring",
     "l9.lifecycle.resumeHint": "Set at least one window first. Returning never restores the old ones.",

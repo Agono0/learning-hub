@@ -7,6 +7,7 @@
  * read-specific framing.
  */
 import { classifyError } from '@learning-hub/core/errors'
+import '../ui/lane-catalogs/subsets/src-lib--s4-english-leftovers'
 import { englishWhat, isCatalogKey, localizedFailureWords } from '@/lib/failure-words'
 import { localizedRecovery } from '@/lib/localized-failure'
 import type { Translator } from '@learning-hub/core/i18n'

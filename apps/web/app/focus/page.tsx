@@ -1060,6 +1060,7 @@ export default function FocusPage() {
                 habitId={habitId}
                 locale={locale}
                 legacyRunning={running}
+                onTask={setTask}
                 onRequestLegacyStart={(draft) =>
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
@@ -1153,12 +1154,6 @@ export default function FocusPage() {
                         task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
                       }
                       onApplyMinutes={setMinutes}
-                    />
-                    <input
-                      className="input"
-                      placeholder={tShared('focPhone.draft.taskPlaceholder')}
-                      value={task}
-                      onChange={(e) => setTask(e.target.value)}
                     />
 
                     <div className="flex items-center justify-between">

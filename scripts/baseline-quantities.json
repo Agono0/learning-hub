@@ -6,10 +6,10 @@
       "quantity": "catalog keys whose Arabic string breaks a quality rule",
       "unit": "keys",
       "shape": "map",
-      "count": 31,
+      "count": 19,
       "measuredBy": "scripts/check-arabic-quality.mjs",
       "command": "node scripts/check-arabic-quality.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/aria-label-baseline.json": {
       "quantity": "elements with no accessible name",
@@ -33,7 +33,7 @@
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1072,
+      "count": 1068,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
       "measured": "2026-12-07"
@@ -69,16 +69,16 @@
       "quantity": "catalog keys nothing calls, accepted as standing",
       "unit": "keys",
       "shape": "keys",
-      "count": 17,
+      "count": 19,
       "measuredBy": "scripts/check-i18n-keys-used.mjs",
       "command": "npx tsx scripts/check-i18n-keys-used.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/key-route-ratchet-baseline.json": {
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 8,
+      "count": 3,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
       "measured": "2026-12-07"
@@ -114,10 +114,10 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 471,
+      "count": 478,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/motion-baseline.json": {
       "quantity": "files still importing motion directly instead of the lazy loader",
@@ -150,10 +150,10 @@
       "quantity": "files formatting a number with a hand-rolled call instead of formatAppNumber",
       "unit": "files",
       "shape": "map",
-      "count": 18,
+      "count": 15,
       "measuredBy": "scripts/check-number-formatting.mjs",
       "command": "node scripts/check-number-formatting.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/perf-eager-baseline.json": {
       "quantity": "routes whose eager JavaScript exceeds its budget, accepted",
@@ -168,10 +168,10 @@
       "quantity": "plural calls that pass no count argument",
       "unit": "calls",
       "shape": "entries",
-      "count": 0,
+      "count": 762,
       "measuredBy": "scripts/check-plural-args.mjs",
       "command": "npx tsx scripts/check-plural-args.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/plural-baseline.json": {
       "quantity": "catalog keys whose plural forms break a CLDR rule",
@@ -186,7 +186,7 @@
       "quantity": "route payload size in KB per route, with the accepted tolerance",
       "unit": "routes",
       "shape": "routes",
-      "count": 294,
+      "count": 293,
       "measuredBy": "scripts/check-route-bytes.mjs",
       "command": "node scripts/check-route-bytes.mjs",
       "measured": "2026-12-07"
@@ -231,7 +231,7 @@
       "quantity": "files with a control under the 44px touch minimum",
       "unit": "files",
       "shape": "map",
-      "count": 37,
+      "count": 0,
       "measuredBy": "scripts/check-touch-targets.mjs",
       "command": "npx tsx scripts/check-touch-targets.mjs",
       "measured": "2026-12-07"
@@ -254,11 +254,20 @@
       "command": "node scripts/check-upsert-scope.mjs",
       "measured": "2026-12-06"
     },
+    "scripts/percent-sign-baseline.json": {
+      "quantity": "catalog templates that type their own percent sign instead of an ICU placeholder",
+      "unit": "templates",
+      "shape": "array",
+      "count": 242,
+      "measuredBy": "scripts/check-percent-signs.mjs",
+      "command": "node scripts/check-percent-signs.mjs",
+      "measured": "2026-12-07"
+    },
     "scripts/i18n-key-families-baseline.json": {
       "quantity": "key families a template names that the subset generator cannot see, so the surface paints the fallback",
       "unit": "families",
       "shape": "entries",
-      "count": 70,
+      "count": 60,
       "measuredBy": "scripts/check-i18n-key-families.mjs",
       "command": "npx tsx scripts/check-i18n-key-families.mjs --write-baseline",
       "measured": "2026-12-07"

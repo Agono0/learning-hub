@@ -89,6 +89,7 @@ export function PageSurgeryPanel({
       const result = await apiSend<{
         ok: boolean
         code?: string
+        params?: Record<string, string | number>
         created?: { title: string } | { title: string }[]
       }>(
         `/api/pages/${encodeURIComponent(pageId)}/surgery?workspaceId=${encodeURIComponent(workspaceId)}`,
@@ -96,7 +97,9 @@ export function PageSurgeryPanel({
         body,
       )
       if (!result.ok) {
-        setStatus(t(`s6d.${String(body.action)}.refused.${result.code ?? 'unknown'}`))
+        setStatus(
+          t(`s6d.${String(body.action)}.refused.${result.code ?? 'unknown'}`, result.params),
+        )
         return
       }
       const created = Array.isArray(result.created)

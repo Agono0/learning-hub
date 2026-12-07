@@ -88,11 +88,17 @@ export function previewImportUndo(deckId: number, opts: Opts = {}): ImportUndoPr
 
 /** Run the undo. `keep-reviewed` is a plain delete when no card has been reviewed. */
 export function undoImport(
+  scope: { readonly workspaceId: string | null },
   deckId: number,
   mode: ImportUndoMode,
   opts: Opts = {},
 ): ImportUndoResult {
   const db = opts.db ?? getDb()
+  if (scope === undefined || scope === null)
+    throw new Error(
+      "undoImport: a write needs a scope and the caller passed none (MIG-002, #2421). Pass { workspaceId } - null means the install's own content.",
+    )
+  const workspaceId = scope.workspaceId ?? null
   const preview = previewImportUndo(deckId, opts)
   if (!preview) return { ok: false, reason: 'not-found' }
   if (!preview.plan.allowed) return { ok: false, reason: preview.plan.reason }
@@ -110,6 +116,7 @@ export function undoImport(
         tx
           .insert(decks)
           .values({
+            workspaceId,
             name: KEPT_DECK_NAME,
             emoji: '📥',
             description: 'Reviewed cards kept from an undone import',

@@ -171,6 +171,37 @@ describe('scoring rules (ARE-004, ARE-005)', () => {
     ).toContain('pass_fraction_invalid')
   })
 
+  it('carries the bounds each refusal names instead of leaving them in the sentence', () => {
+    const base = config()
+    const paramsFor = (d: ExamProfileDraft) =>
+      Object.fromEntries(validateExamProfile(d).map((v) => [v.code, v.params]))
+    expect(
+      paramsFor(draft({ config: config({ scoring: { ...base.scoring, negativeFraction: 1 } }) }))
+        .negative_invalid,
+    ).toEqual({ min: 0, max: 1 })
+    expect(
+      paramsFor(draft({ config: config({ scoring: { ...base.scoring, passFraction: 1 } }) }))
+        .pass_fraction_invalid,
+    ).toEqual({ min: 0, max: 1 })
+    expect(
+      paramsFor(
+        draft({ config: config({ scoring: { ...base.scoring, sectionWeights: { mcq: 0.5 } } }) }),
+      ).weights_not_normalized,
+    ).toEqual({ sum: 0.5, target: 1 })
+    expect(
+      paramsFor(
+        draft({
+          config: config({
+            scoring: {
+              ...base.scoring,
+              bands: [{ ...base.scoring.bands[0], from: 0.6, to: 0.4 }],
+            },
+          }),
+        }),
+      ).band_bounds_invalid,
+    ).toEqual({ min: 0, max: 1 })
+  })
+
   it('requires section weights that name real sections and sum to 1', () => {
     const base = config()
     expect(

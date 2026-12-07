@@ -723,7 +723,9 @@ export function executeSkillSimulation(
   skillId: string,
   input: SkillExecutionInput,
 ): SkillExecutionResult {
-  const skill = CANONICAL_SKILLS[skillId]
+  // A bare index also admits Object.prototype's keys: `CANONICAL_SKILLS['constructor']` is truthy and
+  // is not a skill (#5851). hasOwn is the guard the REST route already uses.
+  const skill = Object.hasOwn(CANONICAL_SKILLS, skillId) ? CANONICAL_SKILLS[skillId] : undefined
   // An unknown name used to run grill-me, so a typo quietly produced a
   // different skill's output. Refuse it and name the skills that exist.
   if (!skill) {

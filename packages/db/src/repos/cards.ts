@@ -9,6 +9,7 @@
  * selects, and the confusion-pair revlog query.
  */
 import { rowLimit } from '../limits'
+import { requireContentScope, type ContentScope } from './content-scope'
 import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
@@ -29,15 +30,17 @@ export interface ParsedBasicCard {
  * `card_generate` tool previously carried this same logic inline.
  */
 export function findOrCreateDeck(
+  scope: ContentScope | undefined,
   name: string,
   opts: { emoji?: string; db?: LearningHubDB } = {},
 ): DeckRow {
+  const workspaceId = requireContentScope(scope, 'findOrCreateDeck')
   const db = opts.db ?? getDb()
   const [existing] = db.select().from(decks).where(eq(decks.name, name)).limit(1).all()
   if (existing) return existing
   const [created] = db
     .insert(decks)
-    .values({ name, ...(opts.emoji !== undefined ? { emoji: opts.emoji } : {}) })
+    .values({ workspaceId, name, ...(opts.emoji !== undefined ? { emoji: opts.emoji } : {}) })
     .returning()
     .all()
   return created!
@@ -108,12 +111,18 @@ export function createBasicCards(
   const due = (opts.now ?? new Date()).toISOString()
 
   const cardIds = withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     const ids: number[] = []
     for (const c of withBack) {
       const [card] = tx
         .insert(cards)
         .values({
           deckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: 'basic',
           content: { basic: c },
           due,
@@ -152,6 +161,7 @@ export function addBasicCard(
       content: { basic: { front, back } },
       due: (opts.now ?? new Date()).toISOString(),
       source: opts.source ?? 'automation',
+      workspaceId: deck.workspaceId,
     })
     .returning()
     .all()
