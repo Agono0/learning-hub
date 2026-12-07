@@ -200,6 +200,11 @@ export const CAPABILITIES = [
   { id: 'cognitive.metacognition', area: 'content' },
   { id: 'devices.pair', area: 'settings' },
   { id: 'platform.intake', area: 'settings' },
+  // No scope in `SCOPE_CAPABILITIES` maps to `tutor.practice`, so a key is refused it whatever it
+  // was minted for, and the tutor routes are session-only in practice. That is a defensible shape -
+  // a voice session is interactive - but it was a design nobody wrote down, so it is written here.
+  // Those routes also ask for `ai:invoke`, which is the gate the day a scope maps to this
+  // capability; it is not dead weight, it is the second refusal standing behind the first.
   { id: 'tutor.practice', area: 'content' },
   // None of those six carries a label, and that is the point: no person is asked to grant
   // `anki.sync` or `devices.pair`, so no row for them belongs on a screen that exists to let an
