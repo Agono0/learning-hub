@@ -10,6 +10,8 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { ReadGate, type ReadGateQuery } from '@/components/ReadGate'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as s4S50En } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 
 const EMPTY = 'fixture empty state'
 const NO_MATCH = 'Nothing matched this filter.'
@@ -51,6 +53,34 @@ describe('ReadGate', () => {
     expect(screen.queryByText(EMPTY)).toBeNull()
     fireEvent.click(within(notice).getByRole('button'))
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('names the noun, adds the recovery clause, and offers one retry control', () => {
+    render(
+      <ReadGate
+        query={q<{ rows: string[] }>({
+          isError: true,
+          // A 500 classifies as `server`, the code whose recovery sentence this test is about.
+          error: { status: 500, message: 'request failed: 500' },
+          refetch: vi.fn(),
+        })}
+        what="your rows"
+      >
+        {() => <p>{ROW}</p>}
+      </ReadGate>,
+    )
+
+    const notice = screen.getByTestId('localized-load-failure')
+    const sentence = notice.querySelector('span')!.textContent ?? ''
+    const title = s4En['s4.el.failure.loadTitle']!.replace('{what}', 'your rows')
+    expect(sentence.startsWith(title)).toBe(true)
+    // The control is the only place the action is named, so the sentence never repeats it.
+    const retry = s4S50En['s4.failure.retry']!.toLowerCase()
+    expect(sentence.toLowerCase().split(retry)).toHaveLength(1)
+
+    const controls = within(notice).getAllByRole('button')
+    expect(controls).toHaveLength(1)
+    expect(controls[0]!.textContent).toBe(s4S50En['s4.failure.retry'])
   })
 
   it('draws the empty state only for a resolved empty answer', () => {
