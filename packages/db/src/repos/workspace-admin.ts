@@ -57,6 +57,12 @@ import {
 import { planReassignment, reassignmentSummary } from '@learning-hub/core/access/index'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { limitsForPlan } from '@learning-hub/core/workspace'
+import {
+  canStartDeletion,
+  type LegalHold,
+  type Suspension,
+  type SuspensionReason,
+} from '@learning-hub/core/workspace/suspension'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../client'
@@ -69,16 +75,22 @@ import {
 import { ValidationError, refusalCodeFor } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
+  inviteMailEvents,
+  limitWarningLedger,
   pageShareGrants,
   workspaceAuditLog,
   workspaceDeletions,
   workspaceDomains,
   workspaceInvites,
+  workspaceLegalHolds,
   workspaceMembers,
   workspacePages,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
+  workspaceSuspensions,
+  workspaceTerms,
+  workspaceTermsAcceptances,
   workspaces,
   accessGrants,
 } from '../schema'
@@ -1342,7 +1354,22 @@ export function workspaceEmptinessCounts(workspaceId: string, opts: { db?: Learn
   }
 }
 
-/** The one-step empty delete (WCR-004): typed name, no grace period, slug frees immediately. */
+/**
+ * The one-step empty delete (WCR-004): typed name, no grace period, slug frees immediately.
+ *
+ * Every table whose foreign key points at `workspaces.id` and declares no ON DELETE is cleared here,
+ * in this transaction, before the workspace row goes. A child left behind does not half-delete
+ * anything - the transaction rolls back - it makes the workspace undeletable and the owner reads
+ * `FOREIGN KEY constraint failed` and nothing they can act on. The reachable shape is an invite that
+ * was sent and never accepted: `workspaceEmptinessCounts` counts members beyond the owner, not
+ * pending invites, so that workspace reads as empty and takes this path.
+ *
+ * Two children are deliberately not cleared, and refuse the delete instead:
+ * `workspace_suspensions` (SUS-001 rule 7: the delete path waits for reactivation) and
+ * `workspace_legal_holds` (SUS-002: a hold freezes deletion). Each is the state that froze the
+ * delete, so clearing it to let the delete through would erase the reason it existed. The decision
+ * is `canStartDeletion` in `core/workspace/suspension`; this function reads the two rows and asks it.
+ */
 export function deleteEmptyWorkspace(
   input: { workspaceId: string; actorId: string; typedName: string },
   opts: { db?: LearningHubDB; now?: string } = {},
@@ -1353,6 +1380,40 @@ export function deleteEmptyWorkspace(
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const suspensionRow = tx
+      .select()
+      .from(workspaceSuspensions)
+      .where(eq(workspaceSuspensions.workspaceId, input.workspaceId))
+      .get()
+    const holdRow = tx
+      .select()
+      .from(workspaceLegalHolds)
+      .where(eq(workspaceLegalHolds.workspaceId, input.workspaceId))
+      .get()
+    const suspension: Suspension | null = suspensionRow
+      ? {
+          reason: suspensionRow.reason as SuspensionReason,
+          sinceMs: suspensionRow.sinceMs,
+          endsAtMs: suspensionRow.endsAtMs,
+        }
+      : null
+    const hold: LegalHold | null = holdRow
+      ? {
+          authorityRef: holdRow.authorityRef,
+          endsAtMs: holdRow.endsAtMs,
+          openEnded: holdRow.openEnded,
+          sinceMs: holdRow.sinceMs,
+        }
+      : null
+    // SUS-001 rule 7 and SUS-002. SUS-002 rule 5 keeps the authority reference out of this message:
+    // the operator's view carries it, the owner's does not.
+    if (!canStartDeletion(suspension, hold)) {
+      throw new ValidationError(
+        hold
+          ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
+          : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
+      )
+    }
     const counts = workspaceEmptinessCounts(input.workspaceId, {
       db: tx as unknown as LearningHubDB,
     })
@@ -1369,6 +1430,19 @@ export function deleteEmptyWorkspace(
     tx.delete(workspaceSlugRedirects)
       .where(eq(workspaceSlugRedirects.workspaceId, input.workspaceId))
       .run()
+    tx.delete(workspaceRoles).where(eq(workspaceRoles.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceInvites).where(eq(workspaceInvites.workspaceId, input.workspaceId)).run()
+    tx.delete(inviteMailEvents).where(eq(inviteMailEvents.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceDomains).where(eq(workspaceDomains.workspaceId, input.workspaceId)).run()
+    // The canceled or completed schedule, not the record of this delete: that record is the
+    // append-only `workspace_audit_log` below, which carries no foreign key and outlives the
+    // workspace by design (ADX-001 rule 10, ADX-006 rule 9).
+    tx.delete(workspaceDeletions).where(eq(workspaceDeletions.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceTermsAcceptances)
+      .where(eq(workspaceTermsAcceptances.workspaceId, input.workspaceId))
+      .run()
+    tx.delete(workspaceTerms).where(eq(workspaceTerms.workspaceId, input.workspaceId)).run()
+    tx.delete(limitWarningLedger).where(eq(limitWarningLedger.workspaceId, input.workspaceId)).run()
     tx.delete(workspaces).where(eq(workspaces.id, input.workspaceId)).run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
