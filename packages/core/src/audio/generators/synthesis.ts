@@ -127,15 +127,30 @@ export function addImpulseEvents(
   eventsPerSecond: number,
   decayMs: number,
   intensity: number,
+  options: { window?: boolean } = {},
 ): void {
   const decaySamples = Math.max(8, Math.floor((sampleRate * decayMs) / 1000))
   const rate = eventsPerSecond * Math.max(0.05, intensity)
+  // A windowed event is exactly zero at its first and last sample (AMB-101). An impulse that
+  // jumps from 0 to full amplitude, and stops a few percent above zero, is a click at both edges;
+  // a thunder burst is long enough that both edges are audible. The exponential keeps its shape in
+  // the middle - only the edges are ramped - so rain drops, which are meant to tick, keep the
+  // unwindowed default.
+  const attack = Math.max(1, Math.floor(sampleRate * 0.002))
+  const release = Math.max(1, Math.floor(decaySamples * 0.25))
+  const shape = (d: number): number => {
+    if (!options.window) return 1
+    if (d < attack) return 0.5 - 0.5 * Math.cos((Math.PI * d) / attack)
+    const fromEnd = decaySamples - 1 - d
+    if (fromEnd < release) return 0.5 - 0.5 * Math.cos((Math.PI * fromEnd) / release)
+    return 1
+  }
   for (let i = 0; i < out.length - decaySamples; i++) {
     if (rand() < rate / sampleRate) {
       const amp = range(rand, 0.1, 0.5) * (rand() > 0.5 ? 1 : -1)
       const wobble = range(rand, 0.5, 1.5)
       for (let d = 0; d < decaySamples; d++) {
-        out[i + d] = out[i + d]! + amp * Math.exp((-d / decaySamples) * 4 * wobble)
+        out[i + d] = out[i + d]! + amp * Math.exp((-d / decaySamples) * 4 * wobble) * shape(d)
       }
       i += Math.floor(decaySamples * 0.25)
     }
