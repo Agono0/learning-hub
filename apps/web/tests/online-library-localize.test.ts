@@ -11,11 +11,14 @@ import { join } from 'node:path'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-l10n-')), 'l.db')
 
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
-vi.mock('@/server/net', async (orig) => ({
+// No worker in a test: the send has to fail so the handler takes its offline path. The library route
+// reaches the network through the address-pinned transport (#2752), so the mock is there now - a
+// registered sender that throws, which is what an unreachable worker looks like.
+vi.mock('@/server/pinned-sender', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
-  remoteFetch: vi.fn(async () => {
+  getPinnedSender: () => async () => {
     throw new Error('offline')
-  }),
+  },
 }))
 
 let R: { POST: (r: Request) => Promise<Response> }
