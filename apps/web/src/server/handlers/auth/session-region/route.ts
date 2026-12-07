@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const { sessionId } = readQuery(req, querySchema)
   requireSessionOwner(principal, sessionId)
   return Response.json({
@@ -50,7 +50,7 @@ export const POST = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const body = await readJson(req, bodySchema)
   // The region history is what the unfamiliar-location challenge is decided on, so a caller writes
   // it only for a session it holds.
