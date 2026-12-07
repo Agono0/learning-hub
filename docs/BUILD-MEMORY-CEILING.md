@@ -160,3 +160,45 @@ barrel, 39 files, remains and is not the problem). The accumulator is
 `apps/web/src/hub/handlers-registry.ts` — 1,093 eager handler imports that make the worker bundle
 self-contained — reached from the route under test, adding 1,114 files at depth 2. That is a
 worker-bundling decision, not an import-specifier one.
+
+## The schema aggregate, measured twice on one route (2026-12-07)
+
+`packages/db/src/schema.ts` is the aggregate of 69 table modules. Every repo that queries a table
+imports it as `../schema`, and on main `862de9882` that is **378 runtime imports** (2 more are
+type-only, which a bundler elides, so the count is not inflated by types). The route boundary is
+already flat - the db index, the repos index and the core index are in **0 of 1,395 route closures** -
+so the aggregate is the next barrel-shaped candidate, and this is what it costs.
+
+The route is `apps/web/app/api/habits/[id]/plan/route.ts`, chosen because its static closure is 773
+modules, exactly the median of the 1,395 entries (p90 872, max 1,360, mean 744). Same box, same
+instrument (`scripts/typecheck-closure.mjs`), nothing else running.
+
+| program rooted at that route                           | files | wall  | peak RSS | verdict               |
+| ------------------------------------------------------ | ----- | ----- | -------- | --------------------- |
+| as it is on main                                       | 1,553 | 9.7 s | 1,571 MB | exit 0, 0 errors      |
+| with `schema.ts` stubbed: same names, no table modules | -     | 1.9 s | 451 MB   | exit 1 on type errors |
+
+**Delta: 1,120 MB, 71% of the baseline.** That is a ceiling, not an estimate, for three reasons, and
+all three push it down: the stub replaces 624 value names and 332 type names with `any`, so it removes
+the type work as well as the modules; the run ends on diagnostics rather than completing clean; and a
+real per-repo narrowing keeps the declarations for the tables each repo uses.
+
+**A single repo's narrowing recovers nothing.** `packages/db/src/repos/online.ts` was repointed from
+`../schema` to `../schema/13-online-engagement-cloudflare-worker-m10` (the one module that declares
+its four tables): the same program stays green at 9.3 s and **1,650 MB** against the 1,571 MB
+baseline - no drop, and the 5% is noise. The cost is not "a repo imports the aggregate"; it is "the
+aggregate is in the program", and it stays there as long as any repo in the route's closure imports
+it. This is the all-or-nothing shape #5099 described for the core barrel: the bytes only move when
+the last importer goes. So the work is 378 files or none, and the number to weigh against that work
+is the 1,120 MB ceiling above, not an increment.
+
+### Two instrument notes from taking these numbers
+
+- The first census pass reported 17 route closures reaching the db index, a maximum closure of 2,640
+  and a seam file to fix. All three were the parser reading a comment: `packages/core/src/node/ai-settings.ts`
+  explains in prose why it no longer imports the bare barrel, and the prose quotes the specifier.
+  Nothing in the tree changed between the two passes; only the reading of it did. Strip comments
+  before parsing source, and treat a surprising result as a reason to check the instrument first.
+- `scripts/typecheck-closure.mjs` printed `closure: 1 file(s)` where 1 was the number of inputs
+  asked about, not the size of the program they pull. It now prints `inputs:` and `program:` as two
+  lines: for the route above, `inputs: 1` and `program: 1553`.
