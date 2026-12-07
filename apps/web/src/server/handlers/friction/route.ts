@@ -7,7 +7,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/friction — recent gate outcomes (for the honesty log). */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = db
     .select()
     .from(frictionEvents)
@@ -32,7 +32,7 @@ const frictionSchema = z.object({
  * — persist the outcome of a full friction-gate run. Append-only.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, frictionSchema)
   const proceeded = body.proceeded === true
   const reflection = body.reflection?.trim() || null

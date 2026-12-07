@@ -236,6 +236,7 @@ import { en as en_l8_platform_a11y } from './l8-platform-a11y'
 import { en as en_l8d_platform } from './l8d-platform'
 import { en as en_l8e_perf } from './l8e-perf'
 import { en as en_l9_courses_social } from './l9-courses-social'
+import { en as en_l9_duels_local } from './l9-duels-local'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
@@ -554,6 +555,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l8d_platform,
   en_l8e_perf,
   en_l9_courses_social,
+  en_l9_duels_local,
   en_l9b_tutor_attendance,
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,

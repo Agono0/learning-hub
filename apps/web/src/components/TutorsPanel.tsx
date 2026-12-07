@@ -11,7 +11,8 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
 
 export interface TutorWindowView {
   id: string

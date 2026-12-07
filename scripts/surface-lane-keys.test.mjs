@@ -45,10 +45,27 @@ test('a lane the manifest already names stays when only a literal mentions it', 
   )
 })
 
-test('a called key without the gate key shape names no lane', () => {
+test('a hyphenated or underscored namespace names its lane', () => {
+  // A lane tag is written with hyphens (`bil-integrity`, `s5-rv5x-importer`) and a key namespace
+  // follows its tag, so the first segment has to allow one. While it did not, these keys named no
+  // lane: a surface could paint a lane's keys and never be asked to carry it, and no subset module
+  // could be generated for that lane.
   const hyphenated = 'bil-integrity.seller.error'
-  const map = new Map([[hyphenated, ['bil-integrity']]])
-  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set([hyphenated]), map, []), [])
+  const underscored = 'multi_select.contains_all'
+  const map = new Map([
+    [hyphenated, ['bil-integrity']],
+    [underscored, ['l13-a2-databases']],
+  ])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set([hyphenated, underscored]), map, []), [
+    'bil-integrity',
+    'l13-a2-databases',
+  ])
+})
+
+test('a called key without the gate key shape names no lane', () => {
+  const map = new Map([['Billing.integrity', ['bil-integrity']]])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set(['Billing.integrity']), map, []), [])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set(['noNamespace']), map, []), [])
 })
 
 test('both quote styles, camelCase, and member calls use the gate call syntax', () => {

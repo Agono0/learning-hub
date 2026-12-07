@@ -236,7 +236,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.edit' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

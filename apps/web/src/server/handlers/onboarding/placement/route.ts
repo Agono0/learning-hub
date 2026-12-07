@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { placementOffer, recordPlacement } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES, placementCompletedEvent } from '@learning-hub/core/courses'
 
@@ -37,6 +37,7 @@ const REFUSALS = {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const { courseId } = readQuery(req, querySchema)
   const offer = placementOffer(principal.actorId, courseId)
   if (!offer.ok) {
@@ -48,6 +49,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
   if ('skip' in body && body.skip === true) {
     const offer = placementOffer(principal.actorId, body.courseId)

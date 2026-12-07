@@ -17,7 +17,6 @@ import { type HabitSchedule, type HabitTarget } from '@learning-hub/core/habits/
 import { type WeekStart } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface PlanDto {

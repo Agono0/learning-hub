@@ -329,7 +329,7 @@ export default function DecksPage() {
   const pauseUntilPickerRef = useRef<HTMLInputElement>(null)
   const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
-  const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
+  const optionsDeck = decks.data?.decks?.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: (payload: {
@@ -371,7 +371,7 @@ export default function DecksPage() {
   })
   const [deckFsrsNote, setDeckFsrsNote] = useState<string | null>(null)
   const selectedDeckObj = useMemo(
-    () => decks.data?.decks.find((d) => d.id === activeDeck) ?? null,
+    () => decks.data?.decks?.find((d) => d.id === activeDeck) ?? null,
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
@@ -409,7 +409,7 @@ export default function DecksPage() {
     onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
-  const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
+  const deckName = (id: number) => decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['cards'] })
     void qc.invalidateQueries({ queryKey: queryKeys.decks })

@@ -189,7 +189,6 @@ registerLaneCatalogs({
     "exam.result.passed": "Passed",
     "exam.result.perSection": "Per section",
     "exam.result.score": "{points} of {max}",
-    "exam.result.title": "Result",
     "exam.resume.discard": "Discard",
     "exam.resume.discardConfirm": "Discard this sitting? The answers saved so far are deleted and cannot be restored.",
     "exam.resume.discardFailed": "That sitting could not be discarded. It may already be closed.",

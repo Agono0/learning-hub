@@ -39,7 +39,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l2-pages-graph'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface BookmarkRow {

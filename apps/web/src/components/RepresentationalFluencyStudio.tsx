@@ -30,7 +30,7 @@ import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 

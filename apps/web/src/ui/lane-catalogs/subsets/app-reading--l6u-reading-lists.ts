@@ -12,6 +12,5 @@ registerLaneCatalogs({
   "l6u-reading-lists": {
     "l6u.lists.back": "Back to reading",
     "l6u.lists.pageSubtitle": "Group what you read, in the order you chose, and see what is next.",
-    "l6u.lists.pageTitle": "Reading lists",
   },
 })

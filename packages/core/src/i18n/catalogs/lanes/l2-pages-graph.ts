@@ -491,7 +491,6 @@ export const en: Record<string, string> = {
   'collections.share.role.view': 'Can view the list',
   'collections.share.title': 'Share this list',
   'collections.subtitle': 'Hand-picked, ordered lists of notes. A list never changes a note.',
-  'collections.title': 'Collections',
   'collections.trashed': 'In the trash',
   'collections.trashed.hint': 'Restore the note and it comes back to the list.',
   'related.collapse': 'Collapse {section}',

@@ -115,18 +115,7 @@ export default function MindmapPage() {
       } catch {
         /* corrupt map: open it empty rather than crash the page */
       }
-      // Reconstruct simple markdown from nodes
-      if (nodes.length > 0) {
-        let md = `# ${first.title}\n`
-        for (const n of nodes) {
-          if (n.parentId === 'root') {
-            md += `- ${n.text}\n`
-          } else if (n.parentId) {
-            md += `  - ${n.text}\n`
-          }
-        }
-        setMarkdown(md)
-      }
+      setMarkdown(outlineFromNodes(first.title, nodes))
     }
   }, [mindmapsData, selectedId])
 

@@ -17,7 +17,7 @@ const createSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const selections = listSavedSelections().map((row) => ({
     ...row,
     description: describeSelection(row.query),
@@ -26,7 +26,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   const created = createSavedSelection({ name: body.name, query: body.query })
   if (!created.ok) {

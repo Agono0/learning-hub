@@ -29,7 +29,7 @@ import {
   policyLockedStatement,
 } from '@learning-hub/core/courses'
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
@@ -130,7 +130,7 @@ export const GET = withRoute(async (req: Request) => {
     // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
     // the course-staff capability is refused here (#2816).
     if (actor.role !== 'publisher') {
-      return Response.json({ ok: false, error: 'not_staff' }, { status: 403 })
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
     }
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
