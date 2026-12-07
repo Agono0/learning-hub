@@ -25,6 +25,7 @@ import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { createAppTranslator } from '@/lib/app-translator'
 
 const patchDeckSchema = z.object({
@@ -57,9 +58,10 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
+  requireDeckInWorkspace(deckId, principal.workspaceId)
   const body = await readJson(req, patchDeckSchema)
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
@@ -160,9 +162,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deckId = parseId(id)
+  requireDeckInWorkspace(deckId, principal.workspaceId)
 
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
