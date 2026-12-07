@@ -40,7 +40,7 @@ export const ar: Record<string, string> = {
   'focPhone.block.endsAt': 'ينتهي {time}',
   'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
   'focPhone.page.tabStandard': 'التركيز العادي',
-  'focPhone.page.tabMax': 'التركيز الأقصى',
+  'focPhone.page.tabMax': 'جلسة مقفلة',
   'focPhone.page.hintStandard':
     'بلوك واحد بوقت محدد. بعد أن يبدأ تتحول هذه الصفحة إلى ساعة.',
   'focPhone.page.hintMax':
