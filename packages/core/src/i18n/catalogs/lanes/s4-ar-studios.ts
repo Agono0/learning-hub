@@ -1244,6 +1244,15 @@ export const en: Record<string, string> = {
   's4m.dualprocess.46': 'Retrieval Prompt:',
   's4m.dualprocess.47': 'Antidote & Resolution:',
   's4m.dualprocess.48': 'Croskerry Rule:',
+  's4m.dualprocess.49': 'Kahneman · Stanovich · Croskerry',
+  's4m.dualprocess.50': 'Mandatory metacognitive gates designed to interrupt automatic System 1 closure, audit search satisficing, and force cognitive decoupling.',
+  's4m.dualprocess.51': 'Halt all execution. Interrogate: “What else could this presentation be?”',
+  's4m.dualprocess.52': 'Default System 1 ignores anomalies that contradict the favored theory. Click to investigate and audit each critical diagnostic anomaly:',
+  's4m.dualprocess.53': 'Having applied Cognitive Forcing and investigated contradictory anomalies, commit your final calibrated System 2 diagnosis.',
+  's4m.dualprocess.54': 'Retain Croskerry forcing functions and Popperian falsification rules in long-term memory using FSRS-6 spaced retrieval.',
+  's4m.dualprocess.55': 'Spaced Repetition Cognitive Forcing Cards',
+  's4m.dualprocess.56': 'generated',
+  's4m.dualprocess.57': 's remaining',
   's4m.metacognitivejournal.01':
     'This reflection was not saved. Your answers are still here, so you can save again.',
 }
