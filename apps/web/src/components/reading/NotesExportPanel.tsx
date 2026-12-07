@@ -105,7 +105,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-1 text-xs">
+          <label className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={keptOnly}

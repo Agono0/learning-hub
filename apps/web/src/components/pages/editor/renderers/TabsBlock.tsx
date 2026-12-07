@@ -19,9 +19,10 @@ import {
   nextTabIndex,
   removeTab,
   renameTab,
+  setTabBody,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
-import { splitSegments } from '@learning-hub/core/blocks/live-preview'
+import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
 import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -212,7 +213,15 @@ export function TabsBlock({
                     placeholder=""
                     taskLabel={t('editor.core.task.toggle')}
                     activate={activate}
-                    setText={() => {}}
+                    // The tab body is drawn inactive, so nothing in it edits in place, but a task
+                    // checkbox writes: it rewrites that one segment of the tab body and that tab's
+                    // lines in the block source, and leaves every other byte alone.
+                    taskCheckboxEditable={!readOnly && setSource !== undefined}
+                    setText={(next) =>
+                      setSource?.(
+                        setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
+                      )
+                    }
                   />
                   ))
                 )}

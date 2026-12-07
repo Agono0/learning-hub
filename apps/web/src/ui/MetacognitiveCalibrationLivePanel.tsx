@@ -73,7 +73,7 @@ export function MetacognitiveCalibrationLivePanel({
 }: MetacognitiveCalibrationLivePanelProps) {
   return (
     <section
-      aria-label="Calibration from your review log"
+      lang="en" aria-label="Calibration from your review log"
       className="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 p-4 backdrop-blur-md"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

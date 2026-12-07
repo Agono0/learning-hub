@@ -92,7 +92,7 @@ function neutralDiagnosis(scenario: ConceptualMisconceptionScenario): Ontologica
  * catalog (static content).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -107,7 +107,7 @@ export const GET = withRoute(async (req: Request) => {
  * (FSRS-6 conceptual-shift flashcards for a scenario).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postConceptualChangeBodySchema)
 
   if (body.action === 'diagnose') {

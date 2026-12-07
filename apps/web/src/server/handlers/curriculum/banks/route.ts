@@ -14,7 +14,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { visibility: 'workspace' as const, capability: 'courses.bank.manage' }
+export const access = { visibility: 'workspace' as const, capability: 'courses.staff' }
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -22,13 +22,13 @@ const createSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   return Response.json({ ok: true, banks: listBanks(actor.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, createSchema)
-  const actor = await courseActor(req)
+  const body = await readCourseJson(req, createSchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }

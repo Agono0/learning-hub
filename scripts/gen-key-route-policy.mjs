@@ -4,10 +4,10 @@
  *
  * A key is admitted by `requirePrincipal` on identity alone: the call reads the caller and, when no
  * capability is named, asks nothing about the key's scopes. Routes that name a capability, or that
- * call a helper which reads the key's scopes or refuses it (`pageScope`, `requireKeyHolds`,
- * `requireSessionPrincipal`, `requireWorkspaceMember`, `requireLearner`, ...), bound the key
- * themselves. Every other route answers a key on identity alone, and the key's owner's seat decides
- * the rest.
+ * call a helper which reads the key's capabilities or scopes or refuses it (`pageScope`,
+ * `requireKeyHolds`, `requireSessionPrincipal`, `requireWorkspaceMember`, `requireLearner`, ...),
+ * bound the key themselves. Every other route answers a key on identity alone, and the key's owner's
+ * seat decides the rest.
  *
  * This file derives that split from the code rather than from a list someone keeps by hand: for
  * every app route it reads the handler the route re-exports, and classifies each method by what the
@@ -17,10 +17,34 @@
  * regenerates it and compares, so a route added without a policy fails the gate instead of shipping.
  *
  * Policies, per route and method:
- *   'capability' - the method calls `requirePrincipal` with a capability, so the key's scopes are read
- *   'bounded'    - the method calls a helper that reads the key's scopes or refuses the key
- *   'refuse'     - the method resolves an identity and nothing reads the key's scopes
- *   'none'       - the method resolves no identity at all (public, or its own credential)
+ *   'capability:<name>' - the method, or a helper it calls, asks for the capability `<name>`: the
+ *                         key's own capabilities are read, so a key that lacks it is refused
+ *   'capability'        - it asks for a capability whose name is a constant or a variable, so the
+ *                         generator can say a capability is read but not which one
+ *   'scopes:<helper>'   - a helper bounds the key without naming one capability: a page need plus an
+ *                         operation floor, or a refusal of every key
+ *   'seat:<helper>'     - a helper checks a seat or the workspace pin, and never the key's scopes
+ *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
+ *   'none'              - the method resolves no identity at all (public, or its own credential)
+ *
+ * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
+ * than its policy string can say: which capabilities a key is judged on. The bound is the page need
+ * the call site names and a floor the operation adds, and the two names it is built from are read
+ * from `pages/route.ts` - `LEGACY_KEY_NEED_FLOOR` (a key is judged on those needs as
+ * `content.read`) and `KEY_WRITE_CAPABILITY` (added for a write) - never repeated here. `bounds`
+ * carries that pair per method as `{ need, write, keyNeeds }`, so a `scopes:pageScope` line says
+ * what the key must hold instead of only that something reads it, and a call site whose need is a
+ * variable or a ternary says `need: null` rather than a name this file cannot read.
+ *
+ * A route whose method body cannot be read at all - no handler re-export, and no local body for the
+ * method - is not given a policy: the build fails. `refuse` is an answer about a route the file
+ * could read, and a route it cannot read is a question.
+ *
+ * The classification is read from the check itself, never from what a helper is called. That is the
+ * whole difference between `requireKeyHolds` reading as a scope check and being a capability check:
+ * its body refuses a session untouched and asks `hasCapability(principal, capability)` for a key
+ * (`apps/web/src/lib/auth.ts:175`), so a route that gates through it names a capability, and the key
+ * is bounded by the one it names.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -30,18 +54,6 @@ const here = dirname(fileURLToPath(import.meta.url))
 const defaultRoot = resolve(here, '..')
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
-
-/** Helpers that bound a key themselves, or refuse it outright, wherever they are imported from. */
-const KEY_AWARE_HELPERS = [
-  'pageScope(',
-  'requireKeyHolds(',
-  'requireKeyCapability(',
-  'requirePageAccess(',
-  'requireWorkspaceWriteSeat(',
-  'requireWorkspaceMember(',
-  'requireSessionPrincipal(',
-  'principalRefusal(',
-]
 
 /**
  * Helpers that take the capability the caller must hold as a string argument, so a method that calls
@@ -125,37 +137,360 @@ function methodBlocks(source) {
   return blocks
 }
 
-/** Helpers that read the key's own scopes, or refuse a key outright. */
-const SCOPE_BOUND_HELPERS = [
-  'pageScope(',
-  'requireKeyHolds(',
-  'requireKeyCapability(',
-  'requirePageAccess(',
-  'requireWorkspaceWriteSeat(',
-  'requireSessionPrincipal(',
-  'requireSessionOnly(',
+/**
+ * Every helper that bounds a key, and what the check inside it actually asks.
+ *
+ * The list is keyed by name because that is how a call site is found, but the answer comes from the
+ * helper's body and from the argument the call site hands it, never from what the name sounds like.
+ * `requireKeyHolds` is the case that proved the point: it reads as a scope check, and was classified
+ * as one, while its body (`apps/web/src/lib/auth.ts:175`) returns for a session and calls
+ * `hasCapability(principal, capability)` for a key. Every route that gates through it is a named
+ * capability check, and the table said `scopes:requireKeyHolds` for all of them.
+ *
+ * `capability` says where the name is: a zero-based argument position at the call site, or the
+ * literal the helper asks for whatever it is handed. A helper that bounds a key without naming one
+ * capability gives its `kind` instead, and the reason is in the comment above it.
+ */
+const KEY_CHECKS = [
+  // `requireKeyHolds(principal, capability)` - auth.ts:175, `hasCapability` for a key.
+  { name: 'requireKeyHolds', capability: 1 },
+  // `requireKeyCapability(principal, need, operation)` - pages/route.ts:234. Private to that module,
+  // so it is only ever reached inside a helper's body; kept so the body read stays honest.
+  { name: 'requireKeyCapability', capability: 1 },
+  // `requireWorkspaceWriteSeat(principal, workspaceId)` - pages/route.ts:272 asks
+  // `requireKeyCapability(principal, 'content.edit', 'write')` before it reads the seat, so for a key
+  // the bound is that one capability, and the seat is what a session is judged by.
+  { name: 'requireWorkspaceWriteSeat', capability: 'content.edit' },
+  // `resolveBillingWorkspace(principal, namedWorkspaceId, capability = 'billing.view')` -
+  // handlers/billing/workspace.ts:34 hands its third argument to `requireKeyHolds`.
+  { name: 'resolveBillingWorkspace', capability: 2 },
+  // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
+  // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
+  // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that
+  // may write whatever the page asked for. One `capability:<name>` cannot say both, and naming only
+  // the need would understate every write route, so it stays a scope read and `bounds` records the
+  // pair.
+  { name: 'pageScope', kind: 'scopes' },
+  // `requirePageAccess(principal, workspaceId, pageId, need, operation)` - pages/route.ts:170, the
+  // same pair of a named need and an operation floor as `pageScope`, and the same `bounds` entry.
+  { name: 'requirePageAccess', kind: 'scopes' },
+  // `requireSessionPrincipal` (api-keys/_session.ts:18) and `requireSessionOnly`
+  // (admin/audit/retention/route.ts:40) refuse every key outright. No capability is read because no
+  // key gets that far: that is a bound, and it is not a capability the table can name.
+  { name: 'requireSessionPrincipal', kind: 'scopes' },
+  { name: 'requireSessionOnly', kind: 'scopes' },
+  // Seat and pin checks answer for the key's OWNER or for its workspace pin, and read nothing about
+  // its scopes. A seat-only route is not a bound at all, and the table says so instead of counting it
+  // as safe.
+  { name: 'requireWorkspaceMember', kind: 'seat' },
 ]
 
-/** Helpers that check the caller's seat or the key's workspace pin, and never the key's scopes. */
-const SEAT_BOUND_HELPERS = ['requireWorkspaceMember(', 'requireWorkspaceWriteSeat(']
+/** How strong a bound is when a body has more than one: a named capability beats a named helper. */
+const BOUND_RANK = { capability: 3, scopes: 2, seat: 1 }
+
+function preferBound(best, next) {
+  if (!next) return best
+  if (!best) return next
+  return (BOUND_RANK[next.kind] ?? 0) > (BOUND_RANK[best.kind] ?? 0) ? next : best
+}
+
+/** True when a body calls `name` as a function, not as a method or a constructor. */
+function callsHelper(body, name) {
+  return new RegExp(`(?:^|[^.\\w])${name}\\(`).test(body)
+}
+
+/** Split an argument list at the commas that are not inside a nested call, string or object. */
+function splitArguments(text) {
+  const args = []
+  let depth = 0
+  let quote = null
+  let start = 0
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i]
+    if (quote) {
+      if (ch === '\\') i += 1
+      else if (ch === quote) quote = null
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') quote = ch
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+    else if (ch === ')' || ch === ']' || ch === '}') depth -= 1
+    else if (ch === ',' && depth === 0) {
+      args.push(text.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  const last = text.slice(start).trim()
+  if (last !== '') args.push(last)
+  return args
+}
+
+/** The arguments of every call to `name` in `body`, in source order. */
+function allCallArguments(body, name) {
+  const calls = []
+  const re = new RegExp(`(?:^|[^.\\w])${name}\\(`, 'g')
+  let at
+  while ((at = re.exec(body))) {
+    const open = at.index + at[0].length
+    let depth = 1
+    let quote = null
+    let close = body.length
+    for (let i = open; i < body.length; i += 1) {
+      const ch = body[i]
+      if (quote) {
+        if (ch === '\\') i += 1
+        else if (ch === quote) quote = null
+        continue
+      }
+      if (ch === "'" || ch === '"' || ch === '`') quote = ch
+      else if (ch === '(' || ch === '[' || ch === '{') depth += 1
+      else if (ch === ')' || ch === ']' || ch === '}') {
+        depth -= 1
+        if (depth === 0) {
+          close = i
+          break
+        }
+      }
+    }
+    calls.push(splitArguments(body.slice(open, close)))
+    re.lastIndex = close + 1
+  }
+  return calls
+}
+
+/** The arguments of the first call to `name` in `body`, or an empty list when it is not called. */
+function callArguments(body, name) {
+  return allCallArguments(body, name)[0] ?? []
+}
+
+/** The capability a quoted argument names, or null when the argument is not a quoted capability. */
+function quotedCapability(argument) {
+  const literal = /^'([a-z][\w]*(?:\.[\w-]+)+)'$/.exec(argument ?? '')
+  return literal ? literal[1] : null
+}
+
+/** The methods that cannot write, as `pageOperation` reads them (`pages/route.ts:108`). */
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 /**
- * What a body does with a key: 'scopes' when it reads the key's own scopes or refuses a key,
- * 'seat' when it only checks a seat or the workspace pin, null when it does neither.
+ * The two capabilities a page bound is built from, read from the module that judges them.
  *
- * The difference is the whole finding: a seat check answers for the key's OWNER, so a key inherits
- * everything its owner may do and its scopes bound nothing. A seat-only route is therefore not a
- * bound at all, and the generated table says so instead of counting it as safe.
+ * `requireKeyCapability` (`pages/route.ts:234`) does not ask a key for the page need as written: a
+ * `LEGACY_KEY_NEED_FLOOR` need is judged as `content.read`, and a write operation adds
+ * `KEY_WRITE_CAPABILITY` on top. Both names are read from the source so the table follows the code
+ * if either changes, and a name that cannot be read leaves the bounds entry unnamed rather than
+ * guessing `content.edit`.
  */
-function keyBoundReason(body) {
-  const scopeHelper = SCOPE_BOUND_HELPERS.find((name) => body.includes(name))
-  if (scopeHelper) return { kind: 'scopes', reason: scopeHelper.slice(0, -1) }
-  if (body.includes("via === 'api_key'") && body.includes('hasCapability('))
-    return { kind: 'scopes', reason: 'key-scope-check' }
-  const seatHelper = SEAT_BOUND_HELPERS.find((name) => body.includes(name))
-  if (seatHelper) return { kind: 'seat', reason: seatHelper.slice(0, -1) }
+function pageBoundFloor(root) {
+  const file = join(root, 'apps/web/src/server/handlers/pages/route.ts')
+  const source = readFileSync(file, 'utf8')
+  const write = /const\s+KEY_WRITE_CAPABILITY[^=]*=\s*'([a-z][\w]*(?:\.[\w-]+)+)'/.exec(source)
+  const legacy = /const\s+LEGACY_KEY_NEED_FLOOR[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/.exec(
+    source,
+  )
+  return {
+    write: write ? write[1] : null,
+    legacy: new Set(
+      [...(legacy ? legacy[1] : '').matchAll(/'([a-z][\w]*(?:\.[\w-]+)+)'/g)].map((m) => m[1]),
+    ),
+  }
+}
+
+/** The capabilities a key must hold for one page need on one operation, in the order the code asks. */
+function pageKeyNeeds(need, operation, floor) {
+  if (!need) return null
+  if (operation === 'write' && !floor.write) return null
+  const asked = [floor.legacy.has(need) ? 'content.read' : need]
+  if (operation === 'write') asked.push(floor.write)
+  return [...new Set(asked)]
+}
+
+/**
+ * What a method's page bound asks a key for, or null when the method calls no page bound.
+ *
+ * The need is the second argument of the call, and only a quoted literal counts: `/api/vault/runs/
+ * [id]` picks between `settings.workspace` and `content.delete` with a ternary, so that method
+ * records `need: null` and no `keyNeeds` rather than a name this file cannot read. A method whose
+ * calls name two different needs is the same case.
+ */
+function pageBoundOf(body, method, floor) {
+  const calls = allCallArguments(body, 'pageScope')
+  if (calls.length === 0) return null
+  const needs = new Set()
+  let readable = true
+  for (const args of calls) {
+    const need = quotedCapability(args[1])
+    if (!need) readable = false
+    else needs.add(need)
+  }
+  const need = readable && needs.size === 1 ? [...needs][0] : null
+  const operation = SAFE_METHODS.has(method) ? 'read' : 'write'
+  return { need, write: operation === 'write', keyNeeds: pageKeyNeeds(need, operation, floor) }
+}
+
+/** The quoted default a helper's own signature gives the argument at `index`, if it has one. */
+function defaultArgument(helperBody, index) {
+  const signature = /^[\s\S]*?\(([^)]*)\)/.exec(helperBody)
+  if (!signature) return null
+  const parameter = splitArguments(signature[1])[index]
+  if (!parameter) return null
+  const eq = parameter.indexOf('=')
+  return eq === -1 ? null : quotedCapability(parameter.slice(eq + 1).trim())
+}
+
+/** The file a module specifier names, resolved the way the app resolves it. */
+function moduleFileFor(root, from, specifier) {
+  let base = null
+  if (specifier.startsWith('@/')) base = join(root, 'apps/web/src', specifier.slice(2))
+  else if (specifier.startsWith('@learning-hub/')) {
+    const parts = specifier.slice('@learning-hub/'.length).split('/')
+    base = join(root, 'packages', parts[0], 'src', ...parts.slice(1))
+  } else if (specifier.startsWith('.')) base = resolve(dirname(from), specifier)
+  if (!base) return null
+  for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {
+      // try the next shape
+    }
+  }
+  return null
+}
+
+/** The module a name is imported from in the file `where.from`, or null. */
+function importedModule(where, name) {
+  if (!where.from) return null
+  const re = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g
+  let m
+  while ((m = re.exec(readFileSync(where.from, 'utf8')))) {
+    const names = m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())
+    if (!names.includes(name)) continue
+    return moduleFileFor(where.root, where.from, m[2])
+  }
+  return null
+}
+
+/**
+ * The capability a constant argument names, when the call site hands one over instead of writing it.
+ *
+ * `requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)` is a capability check with a name, and
+ * the name is one `const` and one table row away: `COURSE_STAFF_CAPABILITY` is
+ * `ROUTE_CAPABILITIES.coursesStaff` (`server/curriculum-identity.ts:21`), which is `'courses.staff'`
+ * (`packages/core/src/workspace/capabilities.ts:162`). An import hop, one `const NAME = ...`, and one
+ * `OBJ.prop` into the module that defines `OBJ` cover every capability constant the app passes today;
+ * anything longer than that reads as `capability` with no name rather than as a guess.
+ */
+function constantCapability(where, expression, depth = 0) {
+  const text = (expression ?? '').trim()
+  const literal = quotedCapability(text)
+  if (literal) return literal
+  if (depth > 3 || !where.from) return null
+  const plain = /^([A-Za-z_$][\w$]*)$/.exec(text)
+  if (plain) {
+    // Declared here (`const COURSE_STAFF_CAPABILITY = ROUTE_CAPABILITIES.coursesStaff`) or imported
+    // from the module that declares it: `classroom.ts` imports the name and never restates it.
+    const declared = new RegExp(
+      `(?:^|\\n)[ \\t]*(?:export\\s+)?const\\s+${plain[1]}\\s*=\\s*([^\\n;]+)`,
+    ).exec(readFileSync(where.from, 'utf8'))
+    if (declared) return constantCapability(where, declared[1], depth + 1)
+    const module = importedModule(where, plain[1])
+    return module ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1) : null
+  }
+  const member = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/.exec(text)
+  if (!member) return null
+  const module = importedModule(where, member[1])
+  if (!module) return null
+  const row = new RegExp(
+    `(?:^|\\n)[ \\t]*${member[2]}\\s*:\\s*'([a-z][\\w]*(?:\\.[\\w-]+)+)'`,
+  ).exec(readFileSync(module, 'utf8'))
+  return row ? row[1] : null
+}
+
+/**
+ * What one key-check helper does to a key when it is called with `args`, or null when this call site
+ * does not settle it. `where` carries where the call is written and where the helper is defined,
+ * because a capability can be a literal, a constant, or the helper's own default.
+ */
+function checkVerdict(check, args, where = {}) {
+  if (check.kind) return { kind: check.kind, reason: check.name }
+  if (typeof check.capability !== 'number') return { kind: 'capability', capability: check.capability }
+  const argument = args[check.capability]
+  const named = quotedCapability(argument) ?? constantCapability(where, argument)
+  if (named) return { kind: 'capability', capability: named }
+  // The call site left the argument out, so the helper's own signature decides:
+  // `resolveBillingWorkspace` defaults it to `billing.view`. Only a caller holding the helper's body
+  // can read that.
+  if (args.length <= check.capability) {
+    const fallback = where.helperBody ? defaultArgument(where.helperBody, check.capability) : null
+    return fallback ? { kind: 'capability', capability: fallback } : null
+  }
+  // An argument is passed, but as something this file cannot read: a variable, or a call. It says
+  // `capability` and no name, rather than falling back to the helper's name.
+  return { kind: 'capability', capability: null }
+}
+
+/**
+ * What a body does with a key: a capability it names, 'scopes' when a helper bounds the key without
+ * naming one, 'seat' when it only checks a seat or the workspace pin, null when it does neither.
+ *
+ * The difference between scopes and seat is the whole finding: a seat check answers for the key's
+ * OWNER, so a key inherits everything its owner may do and its scopes bound nothing. A seat-only
+ * route is therefore not a bound at all, and the generated table says so instead of counting it as
+ * safe.
+ */
+function keyBoundReason(body, where = {}) {
+  // A capability the body names itself is the strongest statement the table can make, so it is read
+  // before any helper that bounds the key without naming what it asks for.
+  for (const check of KEY_CHECKS) {
+    if (!check.capability) continue
+    if (!callsHelper(body, check.name)) continue
+    const verdict = checkVerdict(check, callArguments(body, check.name), where)
+    if (verdict) return verdict
+  }
+  // The same check written inline instead of behind a helper: `principal.via === 'api_key' &&
+  // !hasCapability(principal, X)`. It reads the key's capability X like any other, so it is a
+  // capability check and not the scope read this rule used to report.
+  if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
+    const argument = callArguments(body, 'hasCapability')[1]
+    return {
+      kind: 'capability',
+      capability: quotedCapability(argument) ?? constantCapability(where, argument),
+    }
+  }
+  for (const kind of ['scopes', 'seat']) {
+    for (const check of KEY_CHECKS) {
+      if (check.kind !== kind) continue
+      if (callsHelper(body, check.name)) return { kind, reason: check.name }
+    }
+  }
   if (body.includes("via === 'api_key'")) return { kind: 'seat', reason: 'key-pin-check' }
   return null
+}
+
+/** The policy string for one bound. */
+function verdictOf(bound) {
+  if (bound.kind !== 'capability') return `${bound.kind}:${bound.reason}`
+  return bound.capability ? `capability:${bound.capability}` : 'capability'
+}
+
+/**
+ * What calling `name` from `body` does to a key, given the module that defines it. A helper the table
+ * knows is read at the call site, because that is where the capability name is written
+ * (`resolveBillingWorkspace(principal, id, 'billing.manage')`); one it does not know is read from its
+ * own body, one level deep, because that is where the bound is
+ * (`requireWorkspaceOwner` -> `requireKeyHolds(principal, 'audit.read')`).
+ */
+function boundOf(body, name, helperBody, where = {}) {
+  const check = KEY_CHECKS.find((entry) => entry.name === name)
+  if (check) {
+    const from = where.callFrom
+    return checkVerdict(check, callArguments(body, name), { root: where.root, from, helperBody })
+  }
+  const inner = keyBoundReason(helperBody, { root: where.root, from: where.defineIn })
+  if (!inner) return null
+  // A wrapper that reaches a capability check is a capability line. One that reaches a scope read or
+  // a seat check keeps the wrapper's own name, because that is the call the route itself makes.
+  return inner.kind === 'capability' ? inner : { kind: inner.kind, reason: name }
 }
 
 /** The local module a handler imports `name` from, resolved to a file, or null. */
@@ -195,14 +530,9 @@ const IDENTITY_NAMES = new Set([
   'isInProcess',
 ])
 
-/** True when the method calls `name` as a function, not as a constructor. */
-function callsHelper(body, name) {
-  return new RegExp(`(?:^|[^.\\w])${name}\\(`).test(body)
-}
-
-/** The name of a helper the method calls that bounds the key, looking one import deep. */
+/** The helper the method calls that bounds the key, looking one import deep. */
 function helperBounds(root, handlerFile, body) {
-  let seat = null
+  let best = null
   const source = readFileSync(handlerFile, 'utf8')
   const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
     .flatMap((m) =>
@@ -222,27 +552,25 @@ function helperBounds(root, handlerFile, body) {
     const helperBody = exportedBodies(readFileSync(module, 'utf8')).get(name)
     // Only a helper whose OWN body bounds the key counts. A module that merely contains a bound
     // somewhere (lib/api.ts holds `ApiError` next to other helpers) is not a bound on this call.
-    if (helperBody) {
-      const bound = keyBoundReason(helperBody)
-      if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
-      if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
-    }
+    if (!helperBody) continue
+    best = preferBound(best, boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }))
   }
-  return seat
+  return best
 }
 
 /** True when a helper defined in the same file as the handler bounds the key. */
-function sameFileBounds(handlerFile, body) {
-  let seat = null
+function sameFileBounds(handlerFile, body, root) {
+  let best = null
   const bodies = exportedBodies(readFileSync(handlerFile, 'utf8'))
   for (const [name, helperBody] of bodies) {
     if (METHODS.includes(name) || IDENTITY_NAMES.has(name)) continue
     if (!callsHelper(body, name)) continue
-    const bound = keyBoundReason(helperBody)
-    if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
-    if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+    best = preferBound(
+      best,
+      boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: handlerFile }),
+    )
   }
-  return seat
+  return best
 }
 
 /** The policy one method's body declares. */
@@ -254,11 +582,11 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   if (calls.some((call) => call.includes('capability:'))) return 'capability'
   const named = capabilityNamedByCall(body)
   if (named) return `capability:${named}`
-  const direct = keyBoundReason(body)
-  if (direct) return `${direct.kind}:${direct.reason}`
+  const direct = keyBoundReason(body, { root, from: handlerFile })
+  if (direct) return verdictOf(direct)
   if (handlerFile) {
-    const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body)
-    if (helper) return `${helper.kind}:${helper.reason}`
+    const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body, root)
+    if (helper) return verdictOf(helper)
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
   return 'none'
@@ -268,8 +596,13 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
 function handlerFileFor(root, appRoute) {
   const source = readFileSync(appRoute, 'utf8')
   const m = /from\s+'@\/server\/handlers\/([^']+)'/.exec(source)
-  if (!m) return null
-  const base = join(root, 'apps/web/src/server/handlers', m[1])
+  const rel = /export\s*\{[^}]*\}\s*from\s+'(\.{1,2}\/[^']+)'/.exec(source)
+  const base = m
+    ? join(root, 'apps/web/src/server/handlers', m[1])
+    : rel
+      ? resolve(dirname(appRoute), rel[1])
+      : null
+  if (!base) return null
   for (const candidate of [`${base}.ts`, join(base, 'route.ts'), `${base}/route.ts`]) {
     try {
       if (statSync(candidate).isFile()) return candidate
@@ -294,47 +627,132 @@ function pathFor(root, appRoute) {
  */
 export function buildKeyRoutePolicy(root = defaultRoot) {
   const appRoutes = walk(join(root, 'apps/web/app')).sort()
+  const pageFloor = pageBoundFloor(root)
   const routes = {}
+  const bounds = {}
   const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
   const unresolved = []
+  const unreadable = []
   for (const appRoute of appRoutes) {
     const path = pathFor(root, appRoute)
     const shim = readFileSync(appRoute, 'utf8')
     const exported = METHODS.filter((method) =>
       new RegExp(`\\b${method}\\b`).test(shim.split('export const runtime')[0]),
     )
-    const handler = handlerFileFor(root, appRoute)
+    // A route with no `@/server/handlers` re-export is read from its own body: several routes are
+    // their own handler (`app/offline`, `app/capture/share-target`), and classifying them `refuse`
+    // said a key could reach them when nothing in them reads a key at all.
+    //
+    // A re-export chain is followed to the module that defines the method: `app/api/courses/[id]`
+    // re-exports `handlers/courses/[id]`, which re-exports `handlers/curriculum/courses/[id]`, and
+    // the capability is named in the last one. What cannot be read at the end of the chain is
+    // collected and fails the build, rather than being written as an answer.
+    const needed = exported.length > 0 ? exported : METHODS
+    let file = appRoute
+    let blocks = methodBlocks(readFileSync(file, 'utf8'))
+    let hops = 0
+    while (needed.every((method) => !blocks.has(method)) && hops < 5) {
+      const next = handlerFileFor(root, file)
+      if (!next || next === file) break
+      file = next
+      blocks = methodBlocks(readFileSync(file, 'utf8'))
+      hops += 1
+    }
+    const handler = file === appRoute ? null : file
     if (!handler) unresolved.push(path)
-    const blocks = handler ? methodBlocks(readFileSync(handler, 'utf8')) : new Map()
     const policy = {}
-    for (const method of exported.length > 0 ? exported : METHODS) {
-      const verdict = handler ? policyOfBody(blocks.get(method), root, handler) : 'refuse'
+    for (const method of needed) {
+      const body = blocks.get(method)
+      if (body === undefined) {
+        unreadable.push(`${path} ${method}`)
+        continue
+      }
+      const verdict = policyOfBody(body, root, handler)
       policy[method] = verdict
       counts[verdict.split(':')[0]] += 1
       counts.methods += 1
+      const bound = handler ? pageBoundOf(blocks.get(method), method, pageFloor) : null
+      if (bound) bounds[`${method} ${path}`] = bound
     }
     routes[path] = policy
     counts.routes += 1
   }
-  return { routes, counts, unresolved }
+  return { routes, counts, bounds, unresolved, unreadable }
+}
+
+/** Order-insensitive stringify, so a comparison is about the content and not about key order. */
+function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable(value[k])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const write = process.argv.includes('--write')
-  const { routes, counts, unresolved } = buildKeyRoutePolicy()
+  const args = process.argv.slice(2)
+  const known = new Set(['--write', '--check'])
+  const unknown = args.filter((arg) => !known.has(arg))
+  if (unknown.length > 0) {
+    console.error(
+      `gen-key-route-policy: unknown flag ${unknown.join(' ')}. This script knows --write and --check, and nothing else: it used to ignore the rest and exit 0, so a "policy check rc=0" line could be a report about a flag nobody implemented.`,
+    )
+    process.exit(2)
+  }
+  const write = args.includes('--write')
+  const check = args.includes('--check')
+  if (write && check) {
+    console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
+    process.exit(2)
+  }
+  const { routes, counts, bounds, unresolved, unreadable } = buildKeyRoutePolicy()
+  if (unreadable.length > 0) {
+    console.error(
+      `gen-key-route-policy: ${unreadable.length} route-methods have no body this file can read, so it will not guess a policy for them:\n  ${unreadable.join('\n  ')}`,
+    )
+    process.exit(1)
+  }
   const body = {
     $comment:
       'Generated by scripts/gen-key-route-policy.mjs. Do not edit by hand: run the script with --write.',
     counts,
+    bounds,
     routes,
   }
+  const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
   if (write) {
-    const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
     writeFileSync(out, `${JSON.stringify(body, null, 2)}\n`)
     console.log(`wrote ${out}`)
   }
+  if (check) {
+    let current
+    try {
+      current = JSON.parse(readFileSync(out, 'utf8'))
+    } catch {
+      console.error(`gen-key-route-policy: ${out} is missing or not JSON. Run: --write`)
+      process.exit(1)
+    }
+    const same =
+      stable(current.counts) === stable(counts) &&
+      stable(current.bounds ?? {}) === stable(bounds) &&
+      stable(current.routes) === stable(routes)
+    if (!same) {
+      console.error(
+        `gen-key-route-policy: ${out} is not what the handlers say. Run: node scripts/gen-key-route-policy.mjs --write`,
+      )
+      process.exit(1)
+    }
+    console.log('gen-key-route-policy: the table matches the handlers')
+  }
   console.log(JSON.stringify(counts))
+  console.log(`page bounds: ${Object.keys(bounds).length} methods`)
   console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)
+  for (const key of ['GET /api/pages', 'POST /api/pages']) {
+    console.log(key, JSON.stringify(bounds[key]))
+  }
   for (const path of [
     '/api/pages',
     '/api/decks',

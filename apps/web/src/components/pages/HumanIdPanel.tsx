@@ -83,7 +83,7 @@ export function HumanIdView({
                 onSave(kind === 'prefix' ? { kind: 'prefix', prefix } : { kind: 'timestamp' })
               }}
             >
-              <label className="flex items-center gap-1">
+              <label className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="radio"
                   name="human-id-kind"
@@ -92,7 +92,7 @@ export function HumanIdView({
                 />
                 {t('s6aj.humanId.prefix')}
               </label>
-              <label className="flex items-center gap-1">
+              <label className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="radio"
                   name="human-id-kind"

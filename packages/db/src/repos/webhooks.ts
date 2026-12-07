@@ -484,7 +484,16 @@ export function backlogPreview(
   return { count: rows.length, from: rows[0]?.t ?? null, to: rows[rows.length - 1]?.t ?? null }
 }
 
-/** Delete events past retention. Returns how many went. */
+/**
+ * Delete events past retention. Returns how many went.
+ *
+ * Install-wide by design: retention is a time rule over `hub_events`, and every workspace's events
+ * age out the same way. That is right for a maintenance sweep and dangerous behind a route - a
+ * session-facing caller would delete other workspaces' events - so anything but the sweep needs a
+ * workspaceId filter before it may call this.
+ *
+ * NO CALL SITE YET. The maintenance sweep is not on main.
+ */
 export function pruneEvents(now: number, db: LearningHubDB = getDb()): number {
   return db
     .delete(hubEvents)

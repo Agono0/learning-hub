@@ -306,7 +306,7 @@ export function TableBlock({
         >
           <ArrowDown size={12} aria-hidden />
         </button>
-        <label className="inline-flex items-center gap-1 text-xs">
+        <label className="inline-flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={table.headerRow}
@@ -314,7 +314,7 @@ export function TableBlock({
           />
           {t('editor.block.table.headerRow')}
         </label>
-        <label className="inline-flex items-center gap-1 text-xs">
+        <label className="inline-flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={table.headerCol}

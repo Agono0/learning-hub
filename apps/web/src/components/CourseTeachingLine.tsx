@@ -16,7 +16,7 @@ import { Badge, Button, Panel } from '@/ui'
 import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface TeachingResponse {
   ok: boolean

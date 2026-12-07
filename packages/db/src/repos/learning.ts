@@ -8,6 +8,7 @@
  */
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
+  PASS_SCORE_DEFAULT,
   certificateCode,
   certificateEligibility,
   courseProgress,
@@ -349,7 +350,8 @@ export function getCourseOverview(
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
     bestExamScore: bestExamScore(db, courseId, learner),
-    examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
+    examPassScore:
+      effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? PASS_SCORE_DEFAULT,
     stagesTotal,
     stagesCompleted,
   })

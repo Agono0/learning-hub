@@ -23,7 +23,7 @@ const importBodySchema = z.strictObject({ file: z.unknown() })
 
 /** POST /api/task-templates/import — 201 with the stored template, or 400 naming the field. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.unknown())
   const file =
     typeof body === 'object' && body !== null && 'file' in body

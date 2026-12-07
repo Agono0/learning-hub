@@ -65,6 +65,8 @@ What follows is the storage and the rules for the queue, and the three surfaces 
 `OfflineQueueSection` in settings, the count in `ReachabilityBanner`, and `PlatformOutboxSection`.
 They are real. What they show is what a write path queued, and only those two paths queue.
 
+The queue is not a promise that nothing is lost either. The caps below drop the oldest entry when the count or the bytes pass their limit, and the 7 day limit discards entries that waited too long. `enqueueWrite` returns what it dropped; the page save does not read that value, so a dropped write is not announced.
+
 `src/lib/offline-queue.ts` owns the storage and the rules:
 
 - 50 entries maximum, oldest dropped first; 512 KB of stored bodies maximum, oldest dropped

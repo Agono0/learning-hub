@@ -12,7 +12,7 @@ import { taskErrorResponse } from '../tasks/_shared'
 
 /** GET /api/tasks-counters. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, z.object({ all: z.enum(['0', '1']).default('0') }))
   return Response.json({ counters: listCounters({ includeArchived: q.all === '1' }) })
 })
@@ -24,7 +24,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-counters — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const counter = createCounterRow(body)

@@ -11,7 +11,7 @@ import { Clipboard } from 'lucide-react'
 import { formatRunShareText, type ShareRunInput } from '@learning-hub/core/arena/share'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10a-arena-economy'
 
 export function CopyRunSummary({ run }: { run: ShareRunInput }): React.ReactElement {
   const { t, dir } = useAppTranslator()

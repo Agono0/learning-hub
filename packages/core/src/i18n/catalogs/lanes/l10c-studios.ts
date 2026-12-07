@@ -367,6 +367,8 @@ export const en: Record<string, string> = {
   'studios.clt.intervalNote':
     'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
   'studios.clt.simTitle': 'Simulated FSRS Flashcard Review with Cognitive Modulation',
+  'studios.clt.scheduleProjection':
+    'The intervals this scenario would schedule, not a grading control.',
   // ---- Prototype & exemplar categorization studio ----
   'studios.proto.empty':
     'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',

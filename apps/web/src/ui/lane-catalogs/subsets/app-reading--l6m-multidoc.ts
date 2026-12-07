@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l6m-multidoc": {
     "l6m.split.pageSubtitle": "Two documents at once, each scrolling on its own, with a link when you want one.",
-    "l6m.split.pageTitle": "Side by side",
   },
 })

@@ -114,7 +114,7 @@ export function DatabaseChart({
           ? t('database.chart.all')
           : group.label
   const update = (patch: Partial<ChartSettings>) => configure({ ...settings, ...patch })
-  const values = result?.groups.map((group) => group.value ?? 0) ?? [],
+  const values = result?.groups?.map((group) => group.value ?? 0) ?? [],
     min = Math.min(0, ...values),
     max = Math.max(0, ...values),
     span = max - min || 1

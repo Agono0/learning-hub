@@ -1,4 +1,9 @@
 export const ar: Record<string, string> = {
+  'worklog.history.worry': 'نص القلق المحفوظ',
+  'worklog.history.gratitude': 'الامتنان المحفوظ',
+  'worklog.history.wins': 'الانتصارات الصغيرة المحفوظة',
+  'worklog.history.days': 'الأيام المسجّلة',
+  'worklog.history.title': 'سجل اليوميات',
   'worklog.title': 'سجل العمل',
   'worklog.subtitle': 'إلى أين ذهب وقتك المتتبع فعلًا، يومًا بيوم ومهمة بمهمة',
   'worklog.range.label': 'نطاق سجل العمل',

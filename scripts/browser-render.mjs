@@ -41,6 +41,11 @@
  * `check(condition, message)` records a failure and keeps going, so one run reports every broken
  * assertion instead of the first. Screenshots land in <out>/<spec>/<step>.png (default out:
  * .artifacts/browser-render) whether the step passed or failed.
+ *
+ * `waitFor(page, { read, ok, expected })` waits for a state and, when the page never reaches it,
+ * throws with the value it did reach. A bare `page.waitForFunction` throws `Timeout 15000ms
+ * exceeded`, which names nothing, and the `check` calls that carry the real wording sit after the
+ * wait, so a red from one of those reads as a hang rather than as the behaviour it lost (#5165).
  */
 import { createServer } from 'node:http'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
@@ -51,6 +56,27 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { BROWSER_BUNDLE } from '../apps/web/render-preview/bundle-contract.mjs'
 import { chromium } from '@playwright/test'
+
+/**
+ * Wait for the page to reach a state, and on timeout say what it reached instead.
+ *
+ * `read` runs in the page and returns the observed value; `ok` says whether that value is the state
+ * the step waits for. `read` is serialised into the page, so it may not close over a variable
+ * here; `ok` runs in this process.
+ */
+async function waitFor(page, { read, ok, expected, timeout = 15_000 }) {
+  const deadline = Date.now() + timeout
+  let observed
+  for (;;) {
+    observed = await page.evaluate(read)
+    if (ok(observed)) return observed
+    if (Date.now() >= deadline) break
+    await page.waitForTimeout(100)
+  }
+  throw new Error(
+    `waited ${timeout}ms for ${expected}; the page reports ${JSON.stringify(observed)}`,
+  )
+}
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
@@ -123,9 +149,17 @@ async function serve(entry, options = {}) {
       return `<link rel="stylesheet" href="/${name}">`
     })
     .join('')
+  // `process` is not defined in a browser, and Next's client modules read `process.env.__NEXT_*`
+  // and call `process.emit` at module scope. Without this shim the bundle throws
+  // `ReferenceError: process is not defined` during evaluation, before React mounts, so every spec
+  // fails with an empty #root whatever it tests. Measured: the control spec failed the same way as
+  // the real one until this existed.
+  const shim =
+    '<script>window.process={env:{},emit(){},on(){},off(){},removeListener(){},browser:true,version:""}</script>'
   const html =
     `<!doctype html><html class="dark" data-theme="${shellPalette}" style="color-scheme:dark">` +
     '<head><meta charset="utf-8"><title>browser-render</title>' +
+    shim +
     links +
     '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
@@ -250,7 +284,7 @@ try {
         if (!condition) problems.push(message)
       }
       try {
-        await step.run({ page: stepPage, check, outDir })
+        await step.run({ page: stepPage, check, outDir, waitFor })
       } catch (error) {
         problems.push(`threw: ${error instanceof Error ? error.message : String(error)}`)
       }

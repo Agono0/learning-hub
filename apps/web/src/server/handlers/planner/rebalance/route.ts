@@ -50,7 +50,7 @@ const bodySchema = z.object({
 
 /** POST /api/planner/rebalance */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
   // PLN-184: the ceiling is the learner's own and is never raised above the model cap.

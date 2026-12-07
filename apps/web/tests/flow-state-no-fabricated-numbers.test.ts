@@ -1,15 +1,17 @@
 /**
- * #2258: the Flow readiness card printed numbers nobody measured.
+ * #2258, #5083: the flow readiness card and its endpoint must not print or send numbers nobody
+ * measured.
  *
- * `FlowStatePanel` defaulted `accuracy` to 0.85 and `elapsedMinutes` to 0, queried the endpoint
- * with them, and posted `averageLatencyMs: 2500` and `cardsAnswered: minutes * 2` as if they were
- * telemetry. `/focus` passed no props, so every figure on the card was invented.
+ * 7848cb30b took the card off /focus because its only caller passed no props, so it printed a
+ * default accuracy of 85 percent and one flow minute with nothing measured, and POSTed a fixed
+ * latency with a card count derived from the minutes slider. The card is back on the page now, with
+ * the timer's own minutes, one line saying the values come from the sliders, and no invented fields.
+ * Both handlers stopped building telemetry the caller did not send, and the GET refuses a request
+ * that does not state an accuracy instead of defaulting one.
  *
- * The card is off the page until something real can feed it: a real accuracy source and the
- * timer's own elapsed minutes. The component is kept rather than deleted, and nothing mounts it.
- * This test keeps it unmounted in the meantime.
+ * Source-driven, not a render: the numbers that must not exist are written into these sources.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -17,23 +19,28 @@ const WEB = join(__dirname, '..')
 const read = (rel: string) => readFileSync(join(WEB, rel), 'utf8')
 const PANEL = 'src/components/FlowStatePanel.tsx'
 
-describe('#2258 no flow-readiness card prints unmeasured numbers', () => {
-  it('no page mounts the panel', () => {
-    for (const rel of ['app/focus/page.tsx', 'src/components/focus/FocusLifecycle.tsx']) {
-      expect(read(rel)).not.toContain('FlowStatePanel')
-    }
+describe('#5083 the flow card and its endpoints use only what was stated', () => {
+  it('the focus page mounts the card with the timer minutes', () => {
+    const page = read('app/focus/page.tsx')
+    expect(page).toContain("import { FlowStatePanel } from '@/components/FlowStatePanel'")
+    expect(page).toContain('<FlowStatePanel elapsedMinutes={')
   })
 
-  it('the panel is kept on disk, unmounted, for whoever wires a real source into it', () => {
-    expect(existsSync(join(WEB, PANEL))).toBe(true)
-    expect(read(PANEL)).toContain('export function FlowStatePanel')
+  it('the card sends no latency and no card count, says the values are hand set, and hides the ratio when latency is unknown', () => {
+    const src = read(PANEL)
+    expect(src).not.toContain('averageLatencyMs')
+    expect(src).not.toContain('cardsAnswered')
+    expect(src).toContain('latencyKnown')
+    expect(src).toContain('not on measured review data')
   })
 
-  it('the invented latency and card counts are not written into the focus page or lifecycle', () => {
-    for (const rel of ['app/focus/page.tsx', 'src/components/focus/FocusLifecycle.tsx']) {
-      const src = read(rel)
+  it('neither handler builds telemetry the caller did not send', () => {
+    const web = read('src/server/handlers/cognitive/flow-state/route.ts')
+    const server = readFileSync(join(WEB, '..', 'server', 'src', 'routes', 'cognitive.ts'), 'utf8')
+    for (const src of [web, server]) {
       expect(src).not.toContain('averageLatencyMs: 2500')
-      expect(src).not.toContain('accuracy = 0.85')
+      expect(src).not.toContain('cardsAnswered: Math.round(elapsedMinutes * 2)')
+      expect(src).not.toContain('.max(1).default(0.85)')
     }
   })
 })

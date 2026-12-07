@@ -13,6 +13,11 @@
  * service stores them, never parses them, and cannot open them. `pending` is false because a device
  * that unlocked has just proved it holds the key.
  *
+ * What those bytes are: the device's private vault key, wrapped with its own passphrase
+ * (`vault-epoch-reporter.ts`). They are not a workspace key, because no workspace key is ever
+ * created; nothing encrypts workspace content with them, and a removal's protection is the session
+ * revocation and grant deletion that happen in the same transaction, not this row.
+ *
  * Who may read: a role that holds `members.remove`. This screen is the removal screen, and the person
  * who can remove a member is the person who needs to see whether the revocation reached the other
  * devices. A member is refused with its own code rather than shown an empty list, because an empty
@@ -37,7 +42,7 @@ import {
   type EpochDeviceView,
 } from '@learning-hub/core/private-vault/vault-epoch'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
 const querySchema = z
@@ -99,6 +104,7 @@ function thisDeviceView(
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'vault.read')
   const query = readQuery(req, querySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, query.workspaceId ?? null)
   try {
@@ -140,6 +146,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'vault.write')
   const body = await readJson(req, bodySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, body.workspaceId ?? null)
   const { epoch, created } = workspaceVaultRepo.recordUnlockWrap({

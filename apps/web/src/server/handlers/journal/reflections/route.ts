@@ -31,7 +31,7 @@ function mondayOf(date: Date, tzOffsetMinutes = 0): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const raw = url.searchParams.get('weekStart')
@@ -55,7 +55,7 @@ const putSchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, putSchema)
   const answer = body.answer ?? ''
   const promptText = body.promptText ?? weeklyPrompts(body.weekStart)[body.promptIndex] ?? ''

@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 import { renderMessage } from '@learning-hub/core/i18n/message'
 import { weaknessRadar, type WeaknessRadar } from '@learning-hub/core/weakness'
+import { formatPercent } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '@/lib/app-translator'
 import { WeaknessRadarPanel } from '../app/curriculum/weakness-radar-panel'
 
@@ -32,7 +33,13 @@ function translator(locale: string, numerals: 'auto' | 'latn' | 'arab' = 'auto')
 /** The panel as /curriculum renders it, as markup. */
 function panel(radar: WeaknessRadar, locale: string, numerals: 'auto' | 'latn' | 'arab' = 'auto') {
   return plain(
-    renderToStaticMarkup(<WeaknessRadarPanel radar={radar} t={translator(locale, numerals)} />),
+    renderToStaticMarkup(
+      <WeaknessRadarPanel
+        radar={radar}
+        t={translator(locale, numerals)}
+        formatPercent={(fraction) => formatPercent(fraction, locale, undefined, numerals)}
+      />,
+    ),
   )
 }
 
@@ -117,6 +124,12 @@ describe('the radar panel reads in Arabic, with no English left in it', () => {
     // The skill name and the card front are the learner's own content: they stay as written.
     expect(html).toContain('Derivatives')
     expect(html).toContain('Raft leader commit')
+    expect(panel(SKILL_LEECH, 'ar', 'arab')).toContain('٢٠٪')
+  })
+
+  it('formats the mastery-row percentage with the reader’s numeral preference', () => {
+    expect(panel(SKILL_ONLY, 'ar', 'arab')).toContain('٧٣٪')
+    expect(panel(SKILL_ONLY, 'ar', 'latn')).toContain('73%')
   })
 
   it('writes the lapse count in the category Arabic gives it', () => {

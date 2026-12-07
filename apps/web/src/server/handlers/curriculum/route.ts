@@ -109,7 +109,10 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
-    const src = getSource(body.pdfId, { workspaceId })
+    // The workspace is the caller's own, resolved the way the rest of the reading family resolves
+    // it. `workspaceId` used to be referenced here without ever being declared, so this path threw
+    // a ReferenceError and answered 500 instead of the source or a 404 (#5220, #5056).
+    const src = getSource(body.pdfId, { workspaceId: sourcesWorkspace(principal) })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
   }

@@ -17,7 +17,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const result = applyTemplateUpdate(body.installId, body.version)
   if (!result.ok) {

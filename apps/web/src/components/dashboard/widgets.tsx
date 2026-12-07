@@ -61,6 +61,7 @@ import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -156,7 +157,7 @@ function StatsWidget({ data: d }: WidgetProps) {
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <StatCard
         label={c('dash.loop.dueNow', 'Due now')}
-        value={d.dueCount}
+        value={formatAppNumber(d.dueCount)}
         icon={<Repeat2 className="h-4 w-4" />}
         accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
         variant="elevated"
@@ -181,7 +182,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stat.streak', 'Streak')}
         value={
           <span className="flex items-baseline gap-1.5">
-            {d.streak.current}
+            {formatAppNumber(d.streak.current)}
             <span className="text-sm font-normal text-tertiary">
               {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
             </span>
@@ -277,7 +278,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
   const cp = useDashCopy()
   const { c } = cp
   return (
-    <section className="panel">
+    <GlassPanel as="section" radius={18} className="p-4">
       <SectionHeader
         title={c('dash.openLoops.title', 'Pick up where you left off')}
         count={d.openLoops.length}
@@ -335,7 +336,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
           </ul>
         </MotionSurface>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 
@@ -706,7 +707,7 @@ const UNTESTED_MAX_ROWS = 5
 function UntestedMaterialWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
-  const { data, isLoading } = useQuery<{ items: UntestedItem[] }>({
+  const { data, isLoading } = useQuery<{ items: UntestedItem[]; notesExcluded?: boolean }>({
     queryKey: ['insights-untested'],
     queryFn: () => apiGet('/api/insights/untested'),
     staleTime: 60_000,
@@ -788,6 +789,14 @@ function UntestedMaterialWidget(_props: WidgetProps) {
           )}
         </>
       )}
+      {data?.notesExcluded && (
+        <p className="mt-2 text-xs text-tertiary">
+          {c(
+            'dash.untested.notesExcluded',
+            'Sources only: notes are not part of a workspace view yet.',
+          )}
+        </p>
+      )}
       <CardMinerSheet
         open={mineText !== null}
         initialText={mineText ?? ''}
@@ -832,7 +841,7 @@ function AccuracyCountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="text-3xl font-semibold tabular-nums">
-      {value}
+      {formatAppNumber(value)}
     </span>
   )
 }
@@ -998,10 +1007,10 @@ function PluginWidget({ def }: { def: PluginWidgetDef }) {
   )
 
   const inner = (
-    <section className="panel h-full">
+    <GlassPanel as="section" radius={18} className="p-4 h-full">
       <SectionHeader title={def.title} />
       {body}
-    </section>
+    </GlassPanel>
   )
   return def.href ? (
     <Link href={def.href} className="block">

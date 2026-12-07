@@ -516,7 +516,7 @@ function Course() {
                       {s.checklist.length > 0 && (
                         <div className="mt-2 space-y-1">
                           {s.checklist.map((item, i) => (
-                            <label key={i} className="flex items-start gap-2 text-sm">
+                            <label key={i} className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                               <input
                                 type="checkbox"
                                 className="mt-1 h-4 w-4"

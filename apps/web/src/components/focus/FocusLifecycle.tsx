@@ -48,7 +48,7 @@ import {
   type CueSettings,
 } from '@learning-hub/core/focus/app-sounds'
 import { dayKey } from '@learning-hub/core/streaks'
-import { decideRestore } from '@learning-hub/core'
+import { decideRestore } from '@learning-hub/core/focus/interruption'
 import { minuteOfDay } from '@/lib/notice-policy'
 import {
   noticeOnReturn,

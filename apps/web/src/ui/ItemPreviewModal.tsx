@@ -117,7 +117,7 @@ export function ItemPreviewModal({
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+      className="dark fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
