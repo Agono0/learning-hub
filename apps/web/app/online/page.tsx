@@ -16,6 +16,7 @@ import React from 'react'
  */
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   Bell,
   BookOpen,
@@ -1301,6 +1302,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
     enabled: selectedGuildId !== null,
   })
 
+  // The role the management panels are given is read from this roster. A failed read leaves it
+  // empty, which every panel renders as "no rights": a leader loses every control and cannot tell
+  // that anything is wrong. Say the read failed instead of drawing a permission state from nothing.
+  const guildRoleFailed = guildDetailQuery.isError
+
   const createMutation = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.onlineAction'),
     mutationFn: () =>
@@ -1475,50 +1481,66 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       </Panel>
 
-      <GuildInvitesPanel
-        guildId={selectedGuildId}
-        locale={locale}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {guildRoleFailed && (
+        <LocalizedLoadFailure
+          error={guildDetailQuery.error}
+          what={t('failure.what.guildMembers')}
+          onRetry={() => void guildDetailQuery.refetch()}
+        />
+      )}
+
+      {!guildRoleFailed && (
+        <GuildInvitesPanel
+          guildId={selectedGuildId}
+          locale={locale}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
       <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
-      <SharedDecksPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canModerate={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <SharedDecksPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canModerate={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
-      <GuildWaitlistPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <GuildWaitlistPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
-      <GuildJoinRequestsPanel
-        guildId={selectedGuildId}
-        alias={identity?.alias || 'Learner'}
-        canManage={(guildDetailQuery.data?.members ?? []).some(
-          (m) =>
-            m.alias === (identity?.alias || 'Learner') &&
-            (m.role === 'leader' || m.role === 'officer'),
-        )}
-      />
+      {!guildRoleFailed && (
+        <GuildJoinRequestsPanel
+          guildId={selectedGuildId}
+          alias={identity?.alias || 'Learner'}
+          canManage={(guildDetailQuery.data?.members ?? []).some(
+            (m) =>
+              m.alias === (identity?.alias || 'Learner') &&
+              (m.role === 'leader' || m.role === 'officer'),
+          )}
+        />
+      )}
 
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />

@@ -508,6 +508,7 @@ export const en: Record<string, string> = {
   'shell.sync.cloud': 'Cloud sync',
   'shell.sync.titleOn': 'Sync ({provider})',
   'shell.sync.failed': 'Cloud sync failed',
+  'shell.sync.unknown': 'Sync status unknown',
   'shell.sync.complete': 'Cloud sync complete',
   'shell.sync.merged': 'Merged cleanly with {provider}.',
   'shell.settings': 'Settings',

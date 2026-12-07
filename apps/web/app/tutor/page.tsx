@@ -30,6 +30,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
 
@@ -201,7 +202,12 @@ export default function TutorPage() {
     queryFn: () => apiGet<{ decks: DeckRow[] }>('/api/decks'),
   })
 
-  const { data: sessionsData } = useQuery<{ sessions: SessionRow[] }>({
+  const {
+    data: sessionsData,
+    isError: sessionsFailed,
+    error: sessionsError,
+    refetch: refetchSessions,
+  } = useQuery<{ sessions: SessionRow[] }>({
     queryKey: ['tutor-sessions'],
     queryFn: () => apiGet<{ sessions: SessionRow[] }>('/api/ai/chat/sessions'),
     enabled: sessionsOpen,
@@ -670,6 +676,8 @@ export default function TutorPage() {
               )}
               <span className="ms-auto">{sessionsOpen ? '−' : '+'}</span>
             </button>
+            {/* The list is this read. A failed read fell through to the empty state below, so a
+                reader with a year of past sessions was told they had none. */}
             {sessionsOpen && (
               <ul className="mt-2 space-y-1">
                 {(sessionsData?.sessions ?? []).map((s2) => (
@@ -688,8 +696,17 @@ export default function TutorPage() {
                     </button>
                   </li>
                 ))}
-                {(sessionsData?.sessions ?? []).length === 0 && (
+                {!sessionsFailed && (sessionsData?.sessions ?? []).length === 0 && (
                   <li className="px-2 py-1 text-xs text-faint">{t('tutorChat.sessions.none')}</li>
+                )}
+                {sessionsFailed && (
+                  <li className="pt-1">
+                    <LocalizedLoadFailure
+                      error={sessionsError}
+                      what={t('failure.what.history')}
+                      onRetry={() => void refetchSessions()}
+                    />
+                  </li>
                 )}
               </ul>
             )}

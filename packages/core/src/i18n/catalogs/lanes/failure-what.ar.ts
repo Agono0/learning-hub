@@ -33,6 +33,8 @@ export const ar: Record<string, string> = {
   'failure.what.databases': 'قواعد بياناتك',
   'failure.what.databaseRows': 'هذه الصفوف',
   'failure.what.onlineAction': 'إجراءك عبر الإنترنت',
+  'failure.what.rating': 'هذا التقييم',
+  'failure.what.guildMembers': 'أعضاء الكلان',
   'failure.what.deck': 'مجموعتك',
   'failure.what.motivationEntry': 'إدخالك في التحفيز',
   'failure.what.gameResult': 'نتيجة لعبتك',

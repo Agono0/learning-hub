@@ -21,6 +21,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './online-lane-catalogs'
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
@@ -240,6 +241,19 @@ export function LibraryRating({
       setRefusal(localizedFailureText('write', error, t('s4.el.failure.what.change'), t))
     },
   })
+
+  // The summary and the stars are this read. Without it the panel said "no ratings yet", which is a
+  // statement about other readers rather than about the read, and it offered the rating buttons
+  // against a state nobody had loaded.
+  if (ratingQuery.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={ratingQuery.error}
+        what={t('failure.what.rating')}
+        onRetry={() => void ratingQuery.refetch()}
+      />
+    )
+  }
 
   const data = ratingQuery.data
   // The average, drawn: a reader believes the picture over the number, so the stars must agree

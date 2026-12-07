@@ -75,6 +75,7 @@ import {
   type LeitnerBoxData,
 } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -863,16 +864,27 @@ export default function DecksPage() {
             <option value="text-asc">{t('l7.decks.sort.textAsc')}</option>
             <option value="text-desc">{t('l7.decks.sort.textDesc')}</option>
           </SelectField>
-          <span className="ms-auto text-xs text-tertiary">
-            {selectedBox
-              ? t('l7.decks.count.box', {
-                  shown: displayedCards.length,
-                  total: cards.data?.cards?.length ?? 0,
-                  box: selectedBox,
-                })
-              : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
-          </span>
+          {/* The count is this read. A failed read leaves it at zero, which reads as "your deck is
+              empty" rather than "we could not read your cards", so it is not drawn at all. */}
+          {cards.isError ? null : (
+            <span className="ms-auto text-xs text-tertiary">
+              {selectedBox
+                ? t('l7.decks.count.box', {
+                    shown: displayedCards.length,
+                    total: cards.data?.cards?.length ?? 0,
+                    box: selectedBox,
+                  })
+                : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
+            </span>
+          )}
         </div>
+        {cards.isError && (
+          <LocalizedLoadFailure
+            error={cards.error}
+            what={t('failure.what.cards')}
+            onRetry={() => void cards.refetch()}
+          />
+        )}
         {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
