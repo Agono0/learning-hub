@@ -428,6 +428,31 @@ for (const file of catalogsFiles) {
   registrations.set(surface, registered)
 }
 
+/**
+ * A generated subset a component imports is that surface's registration too (#5365).
+ *
+ * The per-component shape #2260 split out - one module per lane under `lane-catalogs/` - was
+ * superseded by the generated subsets: the component that paints a lane imports
+ * `./lane-catalogs/subsets/<surface>--<lane>`, and the whole-lane module beside it was imported by
+ * nothing. Counting only `*-lane-catalogs.ts` files read those lanes as unregistered, and ten dead
+ * modules were kept alive to satisfy this suite. The subset is the narrower, current registration,
+ * so it counts wherever it is imported from.
+ */
+for (const file of scanned) {
+  const surface = owner(file)
+  if (!surface) continue
+  const text = readFileSync(file, 'utf8')
+  const registered = registrations.get(surface) ?? []
+  for (const imp of text.matchAll(/^import '[^']*lane-catalogs\/subsets\/([^']+)'/gm)) {
+    const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
+    if (!existsSync(subset)) continue
+    for (const lane of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) {
+      registered.push(lane[1])
+    }
+  }
+  registrations.set(surface, registered)
+}
+
 it('every lane catalogs file belongs to a surface with a manifest', () => {
   const orphans = catalogsFiles.filter((file) => !owner(file))
   expect(orphans.map((file) => relative(WEB, file))).toEqual([])
