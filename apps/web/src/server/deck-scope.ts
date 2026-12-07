@@ -11,7 +11,8 @@ import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
-import { requireSeat, type Principal } from '@/lib/auth'
+import { requireSeat } from '@/lib/auth'
+import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -30,7 +31,12 @@ export function requireDeckInWorkspace(deckId: number, workspaceId: string | nul
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
 }
 
 /**
@@ -60,6 +66,11 @@ export function requireDeckRowInCallerWorkspace(
   // contract `tests/deck-scope-api.test.ts` pins for the whole deck family. Answering `wrong_workspace`
   // here would make reset-settings the one deck route with a different refusal for the same fact.
   if (workspaceId !== principal.workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
   requireSeat(principal, workspaceId)
 }
