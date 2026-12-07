@@ -28,6 +28,7 @@ import {
   isIdentifierList,
   isSourcePath,
   isTypeExpression,
+  isProseLine,
   isVoidStatement,
   literalsOnLine,
 } from './check-source-literals.mjs'
@@ -224,6 +225,29 @@ test('the call and list shapes are shapes, not holes: copy in them is still copy
   assert.equal(isIdentifierList("['Save', 'Cancel']"), false)
   assert.equal(isIdentifierList('[Save your work]'), false)
   assert.equal(isIdentifierList('[mode]'), false)
+})
+
+test('a bare ternary head is a construct, not a sentence (#6628)', () => {
+  // `weekly.isError ? (` was reported as hardcoded copy: the dot splits the subject into two words
+  // and the `?` supplies the sentence punctuation, so the prose fallback read a guard as a
+  // sentence. There is no string on that line.
+  assert.deepEqual(literalsOnLine('        weekly.isError ? ('), [])
+  assert.equal(isProseLine('weekly.isError ? ('), false)
+  // The neighbours measured in the issue, pinned so a narrower fix cannot regress them.
+  assert.deepEqual(literalsOnLine('        failed ? ('), [])
+  assert.deepEqual(literalsOnLine('        isError ? ('), [])
+  assert.deepEqual(literalsOnLine('        data ? ('), [])
+  assert.deepEqual(literalsOnLine("        viewMode === 'metacognitive' ? ("), [])
+  // Copy that opens a parenthesis is still copy, and a ternary arm that holds copy is still a
+  // finding: this rejects the head, not the shape.
+  assert.deepEqual(
+    literalsOnLine('  Save your work (optional)').map((f) => f.text),
+    ['Save your work (optional)'],
+  )
+  assert.deepEqual(
+    literalsOnLine("        weekly.isError ? 'Could not load the review.' : (").map((f) => f.text),
+    ["weekly.isError ? 'Could not load the review.' : ("],
+  )
 })
 
 test('only the given lines are read, which is what the diff scope does', () => {
