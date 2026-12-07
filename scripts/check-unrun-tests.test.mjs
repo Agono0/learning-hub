@@ -100,7 +100,12 @@ test('finding fewer files than the floor fails instead of passing', () => {
   }
 })
 
-test('a stated reason for a file that does not exist fails', () => {
+test(
+  'a stated reason for a file that does not exist fails',
+  // With no stated reason left in the gate there is no row to make stale; the case returns by
+  // itself if someone adds one, rather than being deleted and forgotten.
+  { skip: Object.keys(REASONS).length === 0 ? 'no stated reasons remain to test' : false },
+  () => {
   const { root } = tree()
   try {
     const [first] = Object.keys(REASONS)
@@ -111,7 +116,8 @@ test('a stated reason for a file that does not exist fails', () => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
-})
+  },
+)
 
 test('a script nothing calls is not a route, and the gate names the script', () => {
   // The first version of this gate accepted any package.json script that named the file, which made

@@ -63,9 +63,12 @@ const TEST_FILE = /\.test\.(?:mjs|cjs|js|ts)$/
  * the gate fails if an entry names a file that no longer exists.
  */
 export const REASONS = {
-  'scripts/check-hub-registry.test.mjs':
-    'a vitest file (describe/it/expect from vitest) in a directory no vitest project includes, so ' +
-    'no runner can collect it; it needs converting to node:test or a vitest project over scripts/',
+  // Empty, and that is the point: the last entry exempted `scripts/check-hub-registry.test.mjs` with
+  // a reason that said nothing could run it - a vitest file in a directory no vitest project
+  // includes. A gate that exists to find test files nothing runs was keeping quiet about one by
+  // writing the defect down as its reason (issue #6958). It is `node:test` now and `check:tooling`
+  // runs it, so the entry is gone. An entry here has to name something no runner can reach; a file
+  // that is merely not wired yet belongs in the runner.
 }
 
 function walk(dir, out = []) {
