@@ -224,7 +224,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </Button>
               ) : (
                 <>
-                  <Button onClick={() => navigator.clipboard?.writeText(`/s/${open.publicId}`)}>
+                  <Button
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${window.location.origin}/s/${open.publicId}`)
+                    }}
+                  >
                     {t('l7.sites.link.copy')}
                   </Button>
                   <Button
