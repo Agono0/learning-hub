@@ -830,9 +830,8 @@ html.theme-e-ink .panel-solid {
    accent ring, come through the glass under the header, the field and the rows. So everything that
    carries text sits on one surface; the padding ring stays bare glass.
 
-   The alpha is the trade. It is the lightest surface that still clears 4.5:1 on the worst row label
-   with headroom in both themes, and it covers the header and the field, where the accent line
-   crosses. Measured over /access: 8% gives 5.52:1 light and 5.20:1 dark. */
+   The alpha is the trade: the lightest surface that still clears 4.5:1 on the worst row label and
+   mutes the accent ring behind the header. Measured over /access, see the commit. */
 .palette-surface {
   background-color: color-mix(in oklab, var(--bg-subtle) var(--palette-surface-alpha, 8%), transparent);
 }
@@ -860,8 +859,9 @@ html.theme-e-ink .panel-solid {
 .palette-search:focus-visible {
   outline: none;
   box-shadow:
+    inset 0 0 0 1px var(--text-strong),
+    inset 0 2px 7px -2px color-mix(in oklab, var(--text-strong) 42%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 0 2px var(--text-strong),
     inset 0 0 18px -2px rgb(255 255 255 / 0.30);
 }
 
