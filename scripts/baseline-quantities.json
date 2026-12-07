@@ -42,10 +42,11 @@
       "quantity": "React hook dependency findings accepted as standing",
       "unit": "findings",
       "shape": "map",
-      "count": 268,
+      "count": 267,
       "measuredBy": "scripts/check-hooks.mjs",
       "command": "node scripts/check-hooks.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "note": "267, not 268: be58b5545 (#6337) removed one stale entry from the file and the registry kept the pre-change count. The file is the truth; nothing was lost."
     },
     "scripts/i18n-dynamic-keys-baseline.json": {
       "quantity": "catalog keys reached only through a dynamic expression",
@@ -114,10 +115,11 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 473,
+      "count": 472,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "note": "472, not 473: 8f82876ba (#6204) deleted the annotations barrel that had no reader, so its row left the file with it. The file is the truth; nothing was lost."
     },
     "scripts/motion-baseline.json": {
       "quantity": "files still importing motion directly instead of the lazy loader",
