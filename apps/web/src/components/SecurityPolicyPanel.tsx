@@ -315,8 +315,25 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     if (!decision.ok) {
       setSaved(false)
       // The refusal is translated here, in the panel's own language (#4229); `reason` stays the
-      // sentence the CLI and the headless server print.
-      setRefusal(t(decision.reasonKey, decision.params ?? {}))
+      // sentence the CLI and the headless server print. The keys are written out one by one on
+      // purpose: scripts/gen-surface-catalogs.mjs reads literal `t('...')` calls in this tree, so a
+      // key passed through `t(decision.reasonKey, ...)` would paint the right words and stay
+      // invisible to it, and this panel's generated subset would not carry the key at all.
+      switch (decision.reasonKey) {
+        case 's39.pw.refusal.ownerOnly':
+          setRefusal(t('s39.pw.refusal.ownerOnly'))
+          break
+        case 's39.pw.refusal.minLength':
+          setRefusal(t('s39.pw.refusal.minLength', decision.params ?? {}))
+          break
+        case 's39.pw.refusal.reuseHorizon':
+          setRefusal(t('s39.pw.refusal.reuseHorizon', decision.params ?? {}))
+          break
+        default:
+          // A refusal added without a case here has no translated words yet: the sentence the
+          // server built is worse than the key, and better than saying nothing.
+          setRefusal(decision.reason)
+      }
       return
     }
     write('security.passwordPolicy', decision.policy)
