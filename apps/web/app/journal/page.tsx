@@ -386,63 +386,65 @@ function JournalPageInner() {
       ) : viewMode === 'history' ? (
         <JournalHistoryPanel />
       ) : viewMode === 'metacognitive' ? (
-        weekly.isError ? (
-          <LocalizedLoadFailure
-            error={weekly.error}
-            what={t('failure.what.weeklyReview')}
-            onRetry={() => void weekly.refetch()}
-          />
-        ) : (
-          <MetacognitiveJournalStudio
-            weeklyStats={{
-              totalReviews: weekly.data?.totals?.reviews ?? 0,
-              totalFocusMinutes: weekly.data?.totals?.focusMinutes ?? 0,
-              habitsDone: weekly.data?.totals?.habitsDone ?? 0,
-              moodAvg: weekly.data?.moodAvg ?? null,
-            }}
-            onSaveToJournal={async (text) => {
-              const updated = smallWins ? `${smallWins}\n\n${text}` : text
-              const previous = smallWins
-              setSmallWins(updated)
-              try {
-                await apiSend('/api/journal', 'POST', {
-                  date: formDate,
-                  mood,
-                  smallWins: updated,
-                  gratitude,
-                  worryDump,
-                  tzOffset: tz,
-                })
-                void qc.invalidateQueries({ queryKey: ['journal'] })
-              } catch (err) {
-                // The composer showed the merged text before the write landed, so put it back and say why.
-                setSmallWins(previous)
-                setSaveFailed(true)
-                setSavedMsg(writeFailureText(err, 'failure.what.entry'))
-                setTimeout(() => setSavedMsg(null), 5000)
-                // The composer says "saved" as soon as this resolves, so the failure has to reach it.
-                throw err
-              }
-            }}
-            onCreateActionCard={async (card) => {
-              try {
-                const decksRes = await apiGet<{ decks: Array<{ id: number }> }>('/api/decks')
-                const targetDeckId = decksRes.decks[0]?.id ?? 1
-                await apiSend('/api/cards', 'POST', {
-                  deckId: targetDeckId,
-                  type: 'basic',
-                  content: { front: card.front, back: card.back },
-                  tags: ['metacognition'],
-                })
-              } catch (err) {
-                setSaveFailed(true)
-                setSavedMsg(writeFailureText(err, 'failure.what.card'))
-                setTimeout(() => setSavedMsg(null), 5000)
-                throw err
-              }
-            }}
-          />
-        )
+        <>
+          {weekly.isError ? (
+            <LocalizedLoadFailure
+              error={weekly.error}
+              what={t('failure.what.weeklyReview')}
+              onRetry={() => void weekly.refetch()}
+            />
+          ) : (
+            <MetacognitiveJournalStudio
+              weeklyStats={{
+                totalReviews: weekly.data?.totals?.reviews ?? 0,
+                totalFocusMinutes: weekly.data?.totals?.focusMinutes ?? 0,
+                habitsDone: weekly.data?.totals?.habitsDone ?? 0,
+                moodAvg: weekly.data?.moodAvg ?? null,
+              }}
+              onSaveToJournal={async (text) => {
+                const updated = smallWins ? `${smallWins}\n\n${text}` : text
+                const previous = smallWins
+                setSmallWins(updated)
+                try {
+                  await apiSend('/api/journal', 'POST', {
+                    date: formDate,
+                    mood,
+                    smallWins: updated,
+                    gratitude,
+                    worryDump,
+                    tzOffset: tz,
+                  })
+                  void qc.invalidateQueries({ queryKey: ['journal'] })
+                } catch (err) {
+                  // The composer showed the merged text before the write landed, so put it back and say why.
+                  setSmallWins(previous)
+                  setSaveFailed(true)
+                  setSavedMsg(writeFailureText(err, 'failure.what.entry'))
+                  setTimeout(() => setSavedMsg(null), 5000)
+                  // The composer says "saved" as soon as this resolves, so the failure has to reach it.
+                  throw err
+                }
+              }}
+              onCreateActionCard={async (card) => {
+                try {
+                  const decksRes = await apiGet<{ decks: Array<{ id: number }> }>('/api/decks')
+                  const targetDeckId = decksRes.decks[0]?.id ?? 1
+                  await apiSend('/api/cards', 'POST', {
+                    deckId: targetDeckId,
+                    type: 'basic',
+                    content: { front: card.front, back: card.back },
+                    tags: ['metacognition'],
+                  })
+                } catch (err) {
+                  setSaveFailed(true)
+                  setSavedMsg(writeFailureText(err, 'failure.what.card'))
+                  setTimeout(() => setSavedMsg(null), 5000)
+                  throw err
+                }
+              }}
+            />
+          )}
+        </>
       ) : viewMode === 'daily' ? (
         /* the day's entry */
         <div className="panel space-y-3">
