@@ -508,11 +508,11 @@ export const ar: Record<string, string> = {
   'studios.ingest.input.youtube': 'تفريغ الفيديو (VTT أو SRT أو مقاطع موقوتة)',
   'studios.ingest.input.pdf': 'نص الورقة (تعريفات ومبرهنات ومعادلات LaTeX)',
   'studios.ingest.input.code': 'الشيفرة المصدرية (دوال وواجهات وأصناف)',
-  'studios.ingest.input.notes': 'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات)',
+  'studios.ingest.input.notes': 'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات إخفاء)',
   'studios.ingest.save':
     '{count, plural, zero {احفظ البطاقات في المجموعة} one {احفظ بطاقة واحدة في المجموعة} two {احفظ بطاقتين في المجموعة} few {احفظ # بطاقات في المجموعة} many {احفظ # بطاقة في المجموعة} other {احفظ # بطاقة في المجموعة}}',
   'studios.ingest.savedTo':
-    'حُفظت {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في {deck}.',
+    '{count, plural, zero {لم تُحفظ أي بطاقة في {deck}.} one {حُفظت بطاقة واحدة في {deck}.} two {حُفظت بطاقتان في {deck}.} few {حُفظت # بطاقات في {deck}.} many {حُفظت # بطاقة في {deck}.} other {حُفظت # بطاقة في {deck}.}}',
   'studios.ingest.selectedDeck': 'المجموعة المختارة',
   'studios.share.intro':
     'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',

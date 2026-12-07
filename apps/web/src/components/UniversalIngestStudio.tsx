@@ -39,6 +39,11 @@ import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 /** The extract button waits for this many characters, and the panel now says so (#2813). */
+/**
+ * Minimum paste length the extract button accepts. The panel says the number in words
+ * ("at least ten characters"), so `studios.ingest.minLength` carries it in both locales:
+ * change the constant and the two catalog values together.
+ */
 const MIN_EXTRACT_CHARS = 10
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
@@ -468,7 +473,7 @@ export function UniversalIngestStudio() {
                 label={t('studios.ingest.tagsFieldLabel')}
                 className="flex-1"
                 value={customTags}
-                placeholder={t('studios.ingest.deckPlaceholder')}
+                placeholder={t('studios.ingest.tagsPlaceholder')}
                 onChange={(e) => setCustomTags(e.target.value)}
               />
 

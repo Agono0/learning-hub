@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios.ar'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 /**
  * #2813: the /ingest studio was English from the first control down - the format tabs, the panel
@@ -77,5 +78,46 @@ describe('/ingest studio copy (#2813)', () => {
     expect(studio).toContain('rawText.trim().length < MIN_EXTRACT_CHARS')
     expect(studio).toContain('role="status"')
     expect(studio).toContain("t('studios.ingest.minLength')")
+  })
+})
+
+/**
+ * The two counted sentences, rendered rather than read. `savedTo` puts the sentence inside the
+ * plural block so its zero branch can negate: with the verb outside the block, the zero branch
+ * printed «لا بطاقات» under a positive «حُفظت», a wrong sentence waiting for a reader to trust it.
+ * These assertions render the catalog value through the formatter the app uses, so a branch that
+ * loses its argument, keeps a `#`, or stops negating at zero fails here.
+ */
+describe('the ingest counted sentences render', () => {
+  const render = (
+    key: 'studios.ingest.save' | 'studios.ingest.savedTo',
+    params: Record<string, string | number>,
+    locale: 'ar' | 'en',
+  ): string => formatMessage((locale === 'ar' ? ar : en)[key], params, locale)
+
+  it('negates at zero in Arabic and still names the deck', () => {
+    const zero = render('studios.ingest.savedTo', { count: 0, deck: 'تشريح' }, 'ar')
+    expect(zero).toContain('لم تُحفظ')
+    expect(zero).toContain('تشريح')
+  })
+
+  it('names the deck in every category and leaves no placeholder or hash behind', () => {
+    for (const count of [0, 1, 2, 3, 11, 100]) {
+      for (const locale of ['ar', 'en'] as const) {
+        const out = render('studios.ingest.savedTo', { count, deck: 'Anatomy' }, locale)
+        expect(out, `${locale} at ${count}`).toContain('Anatomy')
+        expect(out, `${locale} at ${count} kept a placeholder`).not.toMatch(/[{}#]/)
+      }
+    }
+  })
+
+  it('reads differently in each Arabic category without a hash', () => {
+    const seen = new Set<string>()
+    for (const count of [0, 1, 2, 3, 11, 100]) {
+      const out = render('studios.ingest.save', { count }, 'ar')
+      expect(out, `ar at ${count} kept a placeholder`).not.toMatch(/[{}]/)
+      seen.add(out)
+    }
+    expect(seen.size).toBe(6)
   })
 })

@@ -539,7 +539,7 @@ export const en: Record<string, string> = {
   'studios.ingest.save':
     '{count, plural, one {Save # card to the deck} other {Save # cards to the deck}}',
   'studios.ingest.savedTo':
-    'Saved {count, plural, one {# card} other {# cards}} to {deck}.',
+    '{count, plural, one {Saved # card to {deck}.} other {Saved # cards to {deck}.}}',
   'studios.ingest.selectedDeck': 'the selected deck',
   'studios.share.intro':
     'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
