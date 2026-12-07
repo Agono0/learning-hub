@@ -255,7 +255,7 @@ export function runRecertificationBatch(
     )
     if (finished) summaryLog(db, updated, actor, 'recertification.run', now)
     return updated
-  })()
+  }).immediate()
   return { ok: true, value: next }
 }
 
@@ -283,6 +283,6 @@ export function stopRecertification(
     )
     summaryLog(db, updated, actor, 'recertification.stopped', now)
     return updated
-  })()
+  }).immediate()
   return { ok: true, value: next }
 }

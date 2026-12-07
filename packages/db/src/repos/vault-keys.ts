@@ -17,6 +17,7 @@ import {
   type VaultSecuritySettingsRow,
   type VaultShredLogRow,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB }
 
@@ -109,10 +110,10 @@ export function saveKeyRing(ring: StoredKeyRing, opts: Opts = {}): void {
   if (ring.passphrase.method !== 'passphrase' || ring.recovery.method !== 'recovery') {
     throw new Error('key ring slots are in the wrong places')
   }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     upsertSlot(tx as unknown as LearningHubDB, ring.passphrase)
     upsertSlot(tx as unknown as LearningHubDB, ring.recovery)
-  })
+  }, db)
 }
 
 const SETTINGS_ID = 1

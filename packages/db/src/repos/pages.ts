@@ -283,7 +283,7 @@ export function purgeStoredPageOperations(
       deletePageIdColumns(db.$client, chunk)
       deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
     }
-  })()
+  }).immediate()
   return ids
 }
 

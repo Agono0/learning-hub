@@ -20,6 +20,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { vaultAtRestLog, vaultSecuritySettings, type VaultAtRestLogRow } from '../schema'
 import { getSecuritySettings, updateSecuritySettings } from './vault-keys'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB }
 
@@ -94,7 +95,7 @@ export function startAtRestJob(
   const db = opts.db ?? getDb()
   const view = getAtRestView({ db })
   const job = nextJobState(view.job, { type: 'start', kind, total })
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     if (kind === 'enable') {
       if (!params) throw new Error('enable needs the derived KDF parameters')
       updateSecuritySettings({ atRestParams: JSON.stringify(params) }, now, {
@@ -103,7 +104,7 @@ export function startAtRestJob(
     }
     persistJob(job, now, { db: tx as unknown as LearningHubDB })
     tx.insert(vaultAtRestLog).values({ kind, startedAt: now, total, result: 'running' }).run()
-  })
+  }, db)
   return job
 }
 
@@ -161,7 +162,7 @@ export function finishAtRestJob(
   const db = opts.db ?? getDb()
   const view = getAtRestView({ db })
   const job = nextJobState(view.job, { type: 'finish' })
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const as = tx as unknown as LearningHubDB
     persistJob(job, now, { db: as })
     if (job.kind === 'enable') {
@@ -170,7 +171,7 @@ export function finishAtRestJob(
       updateSecuritySettings({ atRest: 'off', atRestParams: null }, now, { db: as })
     }
     closeLogRow('done', now, { db: as })
-  })
+  }, db)
   return getAtRestView({ db })
 }
 
