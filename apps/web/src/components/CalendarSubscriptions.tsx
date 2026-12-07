@@ -32,6 +32,7 @@ import {
   type CalendarSubscription,
 } from '@/lib/calendar-feeds'
 import type { CalendarFeedEvent, CalendarFeedTodo } from '@learning-hub/core/ics'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One import result as /api/calendar/import replies. */
 interface ImportResult {
@@ -59,6 +60,7 @@ const PREVIEW_LIMIT = 5
  * `<section id="calendar-subscriptions">` so the planner page only mounts it.
  */
 export function CalendarSubscriptions(): React.ReactElement {
+  const t = useAppTranslator()
   const [subs, setSubs] = useState<CalendarSubscription[]>([])
   const [cache, setCache] = useState<CalendarFeedCache[]>([])
   const [name, setName] = useState('')
@@ -202,7 +204,7 @@ export function CalendarSubscriptions(): React.ReactElement {
         />
         <div className="flex items-center gap-2">
           <select
-            lang="en" aria-label="Feed type"
+            aria-label={t('l11b.calendar.feedType.aria')}
             value={kind}
             onChange={(e) => setKind(e.target.value as 'ical' | 'caldav')}
             className="panel-inset h-11 px-2 text-sm"

@@ -17,6 +17,7 @@ import { Gauge, RefreshCw } from 'lucide-react'
 import { Badge, Button, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CapabilityItem {
   id: string
@@ -108,6 +109,7 @@ function Field({
 }
 
 export function PlatformCapabilitiesPanel() {
+  const t = useAppTranslator()
   const [data, setData] = useState<CapabilityEnvelope | null>(null)
   const [error, setError] = useState<{ cause: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -277,7 +279,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={secretText}
                   onChange={(event) => setSecretText(event.target.value)}
-                  lang="en" aria-label="Text to check"
+                  aria-label={t('c6.platform.capabilities.text.aria')}
                 />
               </Bench>
               <Bench

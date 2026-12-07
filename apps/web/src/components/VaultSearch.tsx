@@ -11,6 +11,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   VAULT_LOCKED_MESSAGE,
   buildVaultIndex,
@@ -35,6 +36,7 @@ export function VaultSearch({
   initialSearchInside = false,
   onOpen,
 }: VaultSearchProps) {
+  const t = useAppTranslator()
   const [query, setQuery] = useState(initialQuery)
   const [searchInside, setSearchInside] = useState(initialSearchInside)
   const index = useMemo(
@@ -60,7 +62,7 @@ export function VaultSearch({
           placeholder="Search the vault"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          lang="en" aria-label="Search the vault"
+          aria-label={t('vaultkeys.search.aria')}
         />
       </div>
       <label className="flex items-center gap-2 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">

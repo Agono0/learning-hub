@@ -44,4 +44,6 @@ export const ar: Record<string, string> = {
   'focPhone.page.hintMax':
     'الأقصى: وقت محدد لا تبقى مفتوحة فيه إلا المواقع والتطبيقات التي تسمح بها. الخروج المبكر يحتاج دقيقة انتظار وسببا مكتوبا ورمز PIN.',
   'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
+  'focPhone.dialer.open.aria': 'افتح لوحة الاتصال بالطوارئ',
 }
+

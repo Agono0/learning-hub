@@ -35,4 +35,6 @@ export const ar: Record<string, string> = {
     'استخدم {n, plural, zero {لا أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   'vaultkeys.atrest.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'vaultkeys.atrest.error.typed': 'اكتب كلمة التأكيد كما هي تمامًا.',
+  'vaultkeys.search.aria': 'ابحث في الخزنة',
 }
+

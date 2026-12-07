@@ -593,4 +593,6 @@ export const en: Record<string, string> = {
   'studios.hosting.noteHint':
     'Up to 140 characters, no links. It shows in their update log above the counts.',
   'studios.hosting.notePlaceholder': 'Fixed twelve typos in the Spanish deck',
+  'studios.dualCoding.text.aria': 'Text to analyze for dual-coding viability',
 }
+

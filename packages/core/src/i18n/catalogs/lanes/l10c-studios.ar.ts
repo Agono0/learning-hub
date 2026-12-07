@@ -563,4 +563,6 @@ export const ar: Record<string, string> = {
   'studios.hosting.noteLabel': 'ملاحظة للمشتركين (اختياري، سطر واحد)',
   'studios.hosting.noteHint': 'حتى ١٤٠ حرفًا، بلا روابط. تظهر في سجل تحديثاتهم فوق الأعداد.',
   'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في المجموعة الإسبانية',
+  'studios.dualCoding.text.aria': 'النص المراد تحليله لجدوى الترميز المزدوج',
 }
+

@@ -17,6 +17,7 @@ import { Button, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface LinkAction {
   action: string
@@ -43,6 +44,7 @@ interface ShareInspection {
 }
 
 export function PlatformLinksPanel() {
+  const t = useAppTranslator()
   const router = useRouter()
   const [actions, setActions] = useState<LinkAction[] | null>(null)
   const [actionsError, setActionsError] = useState<{ cause: unknown } | null>(null)
@@ -185,7 +187,7 @@ export function PlatformLinksPanel() {
             className="w-80 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 font-mono text-sm"
             value={link}
             onChange={(event) => setLink(event.target.value)}
-            lang="en" aria-label="Link to check"
+            aria-label={t('c6.platform.links.link.aria')}
           />
           <Button size="sm" variant="secondary" onClick={() => void checkLink()}>
             Check
