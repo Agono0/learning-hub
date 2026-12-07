@@ -47,6 +47,7 @@ import { Markdown } from '@/ui/Markdown'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },
@@ -57,6 +58,7 @@ const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
 ]
 
 export function SkillsStudio() {
+  const { t } = useAppTranslator()
   const [activeSkillId, setActiveSkillId] = useState<string>('grill-me')
   const [selectedCategory, setSelectedCategory] = useState<'all' | SkillCategory>('all')
   const [topic, setTopic] = useState<string>('Distributed Spaced Repetition Workload Balancer')
@@ -281,7 +283,7 @@ export function SkillsStudio() {
               <div className="flex items-center justify-between w-full">
                 <span className="flex items-center gap-2">
                   <Terminal className="h-4 w-4 text-indigo-400" />
-                  <span>Skill Execution Input</span>
+                  <span>{t('s4m.skills.01')}</span>
                 </span>
                 <span className="font-mono text-xs text-tertiary">/{activeSkill.meta.name}</span>
               </div>
@@ -300,7 +302,7 @@ export function SkillsStudio() {
                   htmlFor={topicInputId}
                   className="text-xs font-semibold text-secondary block"
                 >
-                  Target Topic / Feature / Skill Name:
+                  {t('s4m.skills.02')}
                 </label>
                 <input
                   id={topicInputId}
@@ -320,7 +322,7 @@ export function SkillsStudio() {
                     htmlFor={filepathInputId}
                     className="text-xs font-semibold text-secondary block"
                   >
-                    Target Filepath:
+                    {t('s4m.skills.03')}
                   </label>
                   <input
                     id={filepathInputId}
@@ -350,7 +352,7 @@ export function SkillsStudio() {
                   rows={6}
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
-                  placeholder="Provide context, constraints, or code snippets..."
+                  placeholder={t('s4m.skills.04')}
                   className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 p-3 text-xs text-strong font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
               </div>
@@ -366,7 +368,7 @@ export function SkillsStudio() {
                   }}
                 >
                   <RotateCcw className="h-3.5 w-3.5 me-1 text-tertiary" />
-                  Clear
+                  {t('s4m.skills.05')}
                 </Button>
 
                 <Button
@@ -388,14 +390,12 @@ export function SkillsStudio() {
             title={
               <span className="flex items-center gap-2">
                 <Code2 className="h-4 w-4 text-status-success-text" />
-                <span>System Prompt Blueprint</span>
+                <span>{t('s4m.skills.06')}</span>
               </span>
             }
           >
             <div className="space-y-2 text-xs text-secondary">
-              <p className="text-11 text-tertiary leading-relaxed">
-                Instructions provided to autonomous agents executing this skill:
-              </p>
+              <p className="text-11 text-tertiary leading-relaxed">{t('s4m.skills.07')}</p>
               <pre className="max-h-48 overflow-y-auto rounded-lg bg-neutral-100 dark:bg-black/40 p-3 font-mono text-10 text-status-success-text/90 whitespace-pre-wrap leading-relaxed border border-neutral-200 dark:border-white/5">
                 {activeSkill.systemPrompt}
               </pre>
@@ -406,7 +406,7 @@ export function SkillsStudio() {
                   className="flex items-center gap-1.5 text-11 font-semibold text-indigo-400 hover:text-strong"
                 >
                   <Download className="h-3 w-3" />
-                  Download SKILL.md
+                  {t('s4m.skills.08')}
                 </button>
               </div>
             </div>
@@ -420,7 +420,7 @@ export function SkillsStudio() {
               <div className="flex flex-wrap items-center justify-between gap-2 w-full">
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-status-warning-text" />
-                  <span>Skill Output Artifacts</span>
+                  <span>{t('s4m.skills.09')}</span>
                 </div>
 
                 {/* Artifact View Tabs */}
@@ -434,7 +434,7 @@ export function SkillsStudio() {
                         : 'text-tertiary hover:text-strong'
                     }`}
                   >
-                    Report
+                    {t('s4m.skills.10')}
                   </button>
                   {currentResult.tickets && currentResult.tickets.length > 0 && (
                     <button
@@ -459,7 +459,7 @@ export function SkillsStudio() {
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
-                      Audit
+                      {t('s4m.skills.11')}
                     </button>
                   )}
                   {currentResult.generatedCards && currentResult.generatedCards.length > 0 && (
@@ -484,7 +484,7 @@ export function SkillsStudio() {
                         : 'text-tertiary hover:text-strong'
                     }`}
                   >
-                    SKILL.md
+                    {t('s4m.skills.12')}
                   </button>
                 </div>
               </div>
@@ -514,7 +514,10 @@ export function SkillsStudio() {
                         ? `Generated at ${formatMoment(new Date(currentResult.timestamp), currentAppLocale(), 'time') ?? ''}`
                         : 'Live preview (run the skill to generate)'}
                     </span>
-                    <Button variant="ghost" onClick={() => void handleCopy(currentResult.rawOutput)}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void handleCopy(currentResult.rawOutput)}
+                    >
                       {copied ? (
                         <Check className="h-3.5 w-3.5 text-status-success-text me-1" />
                       ) : (
@@ -549,7 +552,7 @@ export function SkillsStudio() {
                       <p className="text-xs text-secondary leading-relaxed">{ticket.description}</p>
 
                       <div className="space-y-1 text-11 text-tertiary">
-                        <div className="font-semibold text-secondary">Files Affected:</div>
+                        <div className="font-semibold text-secondary">{t('s4m.skills.13')}</div>
                         <ul className="list-disc ps-4 space-y-0.5 font-mono text-10 text-status-info-text">
                           {ticket.filesAffected.map((f) => (
                             <li key={f}>{f}</li>
@@ -560,7 +563,7 @@ export function SkillsStudio() {
                       <div className="rounded-lg bg-neutral-100 dark:bg-black/40 p-2 text-10 font-mono text-status-success-text border border-neutral-200 dark:border-white/5 flex items-center justify-between">
                         <span>Test: {ticket.testRecipe}</span>
                         <IconButton
-                          label="Copy test recipe"
+                          label={t('s4m.skills.14')}
                           size="sm"
                           variant="bare"
                           onClick={() => void handleCopy(ticket.testRecipe)}
@@ -583,9 +586,7 @@ export function SkillsStudio() {
                     return violations.length === 0 ? (
                       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-2">
                         <ShieldCheck className="h-8 w-8 text-status-success-text mx-auto" />
-                        <h4 className="text-sm font-bold text-strong">
-                          Clean Architectural Compliance
-                        </h4>
+                        <h4 className="text-sm font-bold text-strong">{t('s4m.skills.15')}</h4>
                         <p className="text-xs text-secondary max-w-md mx-auto">
                           Zero violations detected. Code satisfies all 18 hard engineering rules of
                           AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants,
@@ -611,7 +612,7 @@ export function SkillsStudio() {
                             </div>
                             <p className="text-secondary">{v.message}</p>
                             <div className="rounded bg-neutral-100 dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-neutral-200 dark:border-white/5">
-                              <strong>Remedy:</strong> {v.remedy}
+                              <strong>{t('s4m.skills.16')}</strong> {v.remedy}
                             </div>
                           </div>
                         ))}
@@ -646,13 +647,13 @@ export function SkillsStudio() {
                     >
                       <div className="text-xs font-semibold text-secondary">
                         <span className="text-10 text-indigo-400 font-mono uppercase block">
-                          Question (Front):
+                          {t('s4m.skills.17')}
                         </span>
                         <MathText text={card.front} />
                       </div>
                       <div className="text-xs text-secondary border-t border-neutral-200 dark:border-white/5 pt-2">
                         <span className="text-10 text-status-success-text font-mono uppercase block">
-                          Answer (Back):
+                          {t('s4m.skills.18')}
                         </span>
                         <MathText text={card.back} />
                       </div>
@@ -681,7 +682,7 @@ export function SkillsStudio() {
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
                       <Download className="h-3.5 w-3.5 me-1" />
-                      Download
+                      {t('s4m.skills.19')}
                     </Button>
                   </div>
                 </div>
