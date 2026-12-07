@@ -99,7 +99,6 @@
   "l8e.perf.scan.taken": "count-not-plural: {pages} reads as a fixed form",
   "l8e.perf.scan.unknownCommit": "count-not-plural: {pages} reads as a fixed form",
   "l9.bank.reach.line": "count-not-plural: {attempts} reads as a fixed form",
-  "l9.catalogue.empty.language": "count-not-plural: {language} reads as a fixed form",
   "l9.rec.window.readable": "count-not-plural: {days} reads as a fixed form",
   "l9.tutor.err.too_many": "count-not-plural: {max} reads as a fixed form",
   "l9.waitlist.count": "count-not-plural: {limit} reads as a fixed form",
