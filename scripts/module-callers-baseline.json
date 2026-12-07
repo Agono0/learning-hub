@@ -406,7 +406,6 @@
     "packages/core/src/private-vault/security-mail.ts",
     "packages/core/src/private-vault/share-link.ts",
     "packages/core/src/private-vault/shared-device-setting.ts",
-    "packages/core/src/private-vault/shared-device.ts",
     "packages/core/src/private-vault/storage-floor.ts",
     "packages/core/src/private-vault/store.ts",
     "packages/core/src/private-vault/support-access.ts",
@@ -580,8 +579,7 @@
         "packages/core/src/collaborative/session.ts",
         "packages/core/src/history-rules/index.ts",
         "packages/core/src/integrity/repair.ts",
-        "packages/core/src/links/integrity.ts",
-        "packages/core/src/private-vault/shared-device.ts"
+        "packages/core/src/links/integrity.ts"
       ],
       "why": "check:callers was red on plain origin/main before this: measured at cb6cb8339 with six of these and at 427dbf14d with all seven, against a baseline last written at 7ae4602cc with 467 lines. Six are modules other files import but that no name-level path reaches a route or a page from. For two of them the root barrel deliberately does not carry the names - packages/core/src/index.ts says at line 175 and again at 240 that the private-vault lane's colliding names stay reachable only as '@learning-hub/core/private-vault', and the same note at line 186 keeps collaborative's seven colliding names on '@learning-hub/core/collaborative' - so a reader has to import the subpath and none does. The other four are re-exported through the barrel, and the caller list the report prints for them is identical to each other's, which is the shared-name limitation this script's header describes rather than six modules with the same seventy readers. The seventh is a different shape and not dead code: blocks/text-schema.schema.ts is the zod half of blocks/text-schema.ts, split out in #4254 (b35f5dac6) so a route reaching the logic does not pull zod in, and its only importer is packages/core/tests/obsidian-link-syntax.test.ts, which this gate does not count as a production caller. Wiring it means a route validating with it; nothing here is superseded. Each of the seven still needs its own decision - wire it to a reader or delete it - which is a pass of its own, not this one."
     },
