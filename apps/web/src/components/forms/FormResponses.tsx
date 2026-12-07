@@ -24,10 +24,10 @@ import {
 } from '@/lib/form-editor'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface Row {
   id: string
@@ -64,7 +64,10 @@ export function FormResponses({
   const [counts, setCounts] = useState<Counts | null>(null)
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const [error, setError] = useState('')
+  // A read that failed and a save that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the change did not save.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState('')
@@ -97,9 +100,9 @@ export function FormResponses({
       setRows(r.rows)
       setCursor(r.nextCursor)
       setCounts(r.counts)
-      setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     } finally {
       setLoaded(true)
     }
@@ -120,7 +123,7 @@ export function FormResponses({
       // no longer exists (FRS-001 rule 9 answers 404 for a deleted row); anything else is a load
       // that did not happen, and this panel already has a line for that.
       if (e instanceof HubApiError && e.status === 404) setLinkedMissing(true)
-      else setError(loadFailureText(e, 'failure.what.this'))
+      else setLoadError(e)
     }
   }, [formId])
 
@@ -134,7 +137,7 @@ export function FormResponses({
       setCopied(id)
     } catch {
       setCopied('')
-      setError(tr.t('l7.forms.responses.copyFailed'))
+      setActionError(tr.t('l7.forms.responses.copyFailed'))
     }
   }
 
@@ -146,7 +149,7 @@ export function FormResponses({
       setRows((cur) => [...cur, ...r.rows])
       setCursor(r.nextCursor)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     } finally {
       setBusy(false)
     }
@@ -157,7 +160,7 @@ export function FormResponses({
       await apiSend(`/api/forms/${formId}/responses/${id}`, 'PATCH', { status })
       await reload()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -167,7 +170,7 @@ export function FormResponses({
       setDeleting(null)
       await reload()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -214,7 +217,10 @@ export function FormResponses({
           {filter === 'all' ? '' : ` (${tr.t(`l7.forms.responses.filter.${filter}`)})`}
         </a>
       </div>
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {loadError ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void reload()} />
+      ) : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
       {ratingFields.length > 0 ? (
         <section aria-labelledby="fr-ratings" className="panel space-y-3">
           <h3 id="fr-ratings" className="font-semibold">

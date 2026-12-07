@@ -12,10 +12,10 @@ import { diffVersions, type FormField, type VersionDefinition } from '@learning-
 import { apiGet, apiSend } from '@/lib/transport'
 import { describeDiff } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface VersionRow {
   id: string
@@ -39,7 +39,10 @@ export function FormVersions({
   const [compare, setCompare] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
   const [result, setResult] = useState<{ broken: string[]; state: string } | null>(null)
-  const [error, setError] = useState('')
+  // A read that failed and a save that failed are two different sentences: the first names what
+  // did not load and offers the retry, the second says the change did not save.
+  const [loadError, setLoadError] = useState<unknown>(null)
+  const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
   const { t, dir } = useAppTranslator()
 
@@ -51,9 +54,9 @@ export function FormVersions({
       ])
       setVersions(v.versions)
       setCurrent(f.fields)
-      setError('')
+      setLoadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setLoadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -79,7 +82,7 @@ export function FormVersions({
 
   async function restore(versionId: string) {
     setBusy(true)
-    setError('')
+    setActionError('')
     try {
       const r = await apiSend<{ brokenFieldIds: string[]; state: string }>(
         `/api/forms/${formId}/versions/${versionId}/restore`,
@@ -92,7 +95,7 @@ export function FormVersions({
       await load()
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'failure.what.change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -103,7 +106,10 @@ export function FormVersions({
       <h2 id="fv-title" className="text-lg font-semibold">
         {t('l7.forms.versions.title')}
       </h2>
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {loadError ? (
+        <LoadFailure error={loadError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
       {result ? (
         <Callout tone={result.broken.length ? 'warning' : 'success'}>
           {result.broken.length
