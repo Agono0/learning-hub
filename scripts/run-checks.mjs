@@ -79,6 +79,13 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // Existence, which the steps above do not cover: parity proves en and ar agree with each other,
+  // not that the key a component renders exists in either. This guard had no step and no npm
+  // script, and its shebang said `node` while plain node dies on the catalog's extensionless TS
+  // import, so the only way to run it was to type `npx tsx` by hand - a green gate that nobody ran
+  // (#6292). It is a ratchet over literals handed straight to a translate call, and --strict is the
+  // mode that fails.
+  'check:i18n-keys',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
   // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
   // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs

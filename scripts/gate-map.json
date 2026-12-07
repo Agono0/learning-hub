@@ -86,6 +86,7 @@
         "check:i18n-key-domain:test",
         "check:i18n-key-families",
         "check:i18n-key-families:test",
+        "check:i18n-keys",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
@@ -330,6 +331,7 @@
         "check:i18n-key-domain:test",
         "check:i18n-key-families",
         "check:i18n-key-families:test",
+        "check:i18n-keys",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
@@ -680,8 +682,10 @@
     },
     {
       "path": "scripts/check-i18n-keys.mjs",
-      "sha256": "ded893564d86affe3bc1945cf1a4ae1a82c5536a69620821a9649c7d56df1289",
-      "directScriptReferences": []
+      "sha256": "8df731a9c628dc131f375408da2b0bd6f6a8a33b4a0c985bb6d7b3d038b4f5f8",
+      "directScriptReferences": [
+        "check:i18n-keys"
+      ]
     },
     {
       "path": "scripts/check-i18n-namespaces.mjs",
@@ -720,7 +724,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "cb29b05d29385dcdb2419970c4cd1259a437877f7b7b6229cb86a02d5bf9c9e3",
+      "sha256": "762255b3e39aef901e33f9138b09215b09068e0eb7a608d75447c4265f697c81",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1478,7 +1482,7 @@
     },
     {
       "name": "check:i18n",
-      "command": "npm run check:i18n-parity && npm run check:i18n-coverage && npm run check:i18n-keys-used && npm run check:surface-lanes",
+      "command": "npm run check:i18n-parity && npm run check:i18n-coverage && npm run check:i18n-keys-used && npm run check:i18n-keys && npm run check:surface-lanes",
       "groups": [],
       "exclusionReason": "human-facing chain of the three i18n steps the runner runs separately",
       "workflowReferences": []
@@ -1546,6 +1550,18 @@
     {
       "name": "check:i18n-key-families:test",
       "command": "node --test scripts/check-i18n-key-families.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-keys",
+      "command": "tsx scripts/check-i18n-keys.mjs --strict",
       "groups": [
         "members"
       ],

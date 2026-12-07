@@ -1,6 +1,10 @@
-#!/usr/bin/env node
 /**
  * Translation-key existence guard.
+ *
+ * Run it under `tsx`, never plain `node`: it imports the TypeScript catalogs directly, so
+ * `node scripts/check-i18n-keys.mjs` dies on an extensionless import before it reads anything. The
+ * `#!/usr/bin/env node` shebang that used to sit above this block invited exactly that, which is
+ * how a working guard ended up as a library nobody ran (#6292).
  *
  * `check:i18n` proves en and ar agree with each other. It never asks whether a key exists at all,
  * so a component can render `diagnostics.avg-rows` to a user while every gate stays green.
@@ -28,7 +32,16 @@ const writeBaseline = process.argv.includes('--write-baseline')
 
 const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9-]*)+$/
 const EXT = /\.(ts|tsx|js|mjs|json|css|md|png|svg|webp|woff2?)$/
-const SKIP_DIR = new Set(['node_modules', 'dist', '.next', 'coverage', '.turbo', 'out', 'build', '.git'])
+const SKIP_DIR = new Set([
+  'node_modules',
+  'dist',
+  '.next',
+  'coverage',
+  '.turbo',
+  'out',
+  'build',
+  '.git',
+])
 
 const catalog = new Set(Object.keys(wholeEnglish))
 const arCatalog = new Set(Object.keys(wholeArabic))
@@ -55,8 +68,8 @@ const KEYISH_NAME = /(?:^|_)(?:KEY|KEYS)$/
 const STORAGE_USE = /(?:localStorage|sessionStorage|indexedDB|document\.cookie)/
 const TEMPLATE_KEY = /`[a-z][a-z0-9]*(\.[a-z0-9-]*)*\.\$\{/
 
-const missing = []        // {file, line, key, emission:boolean}
-const dynamic = []        // {file, line, sample}
+const missing = [] // {file, line, key, emission:boolean}
+const dynamic = [] // {file, line, sample}
 let literalCount = 0
 let keyShaped = 0
 
@@ -69,14 +82,16 @@ for (const file of files) {
   let keyArray = false
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
-    const arrDecl = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\[\s*$/.exec(line)
+    const arrDecl =
+      /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*KEY[A-Za-z_$]*)\s*(?::[^=]*)?=\s*\[\s*$/.exec(line)
     if (arrDecl || /^\s*(?:keys|key|labelKeys|valueKeys)\s*:\s*\[\s*$/.test(line)) keyArray = true
     if (keyArray && /^\s*\]/.test(line)) keyArray = false
     // import and export-from specifiers are module paths, never keys
     if (/^\s*(import|export)\b/.test(line) && /\bfrom\b/.test(line)) continue
     if (/^\s*\/\//.test(line)) continue
 
-    if (TEMPLATE_KEY.test(line)) dynamic.push({ file: rel, line: i + 1, sample: line.trim().slice(0, 120) })
+    if (TEMPLATE_KEY.test(line))
+      dynamic.push({ file: rel, line: i + 1, sample: line.trim().slice(0, 120) })
 
     const re = /(['"])((?:[^'"\\]|\\.)*)\1/g
     let m
@@ -92,9 +107,14 @@ for (const file of files) {
       else if (keyArray && /^\s*['"]/.test(line)) emission = 'list'
       else {
         const lm = EMIT_LIST.exec(before)
-        if (lm && KEYISH_NAME.test(lm[1] ?? '') && !/STORAGE|DEVICE|CACHE|COOKIE/.test(lm[1] ?? '')) {
+        if (
+          lm &&
+          KEYISH_NAME.test(lm[1] ?? '') &&
+          !/STORAGE|DEVICE|CACHE|COOKIE/.test(lm[1] ?? '')
+        ) {
           const name = lm[1]
-          const storageUse = new RegExp(`\\.(?:get|set|remove)Item\\(\\s*${name}\\b`).test(src) ||
+          const storageUse =
+            new RegExp(`\\.(?:get|set|remove)Item\\(\\s*${name}\\b`).test(src) ||
             /STORAGE|DEVICE|CACHE|COOKIE/.test(name)
           emission = storageUse ? false : 'list'
         }
@@ -127,7 +147,9 @@ const topFiles = [...byFile.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15)
 console.log(`catalog keys: ${catalog.size}`)
 console.log(`files scanned: ${files.length}`)
 console.log(`string literals: ${literalCount}   key-shaped: ${keyShaped}`)
-console.log(`ratcheted (literal passed to a translate call): ${emitted.length} occurrences, ${byKey.size} distinct keys`)
+console.log(
+  `ratcheted (literal passed to a translate call): ${emitted.length} occurrences, ${byKey.size} distinct keys`,
+)
 console.log(`reported, not ratcheted (literal in a *_KEY list): ${listSourced.length}`)
 console.log(`excluded: defined in a local map in the same file, renders today: ${localOnly.length}`)
 console.log(`reported but not counted (not at an emission site): ${other.length}`)
@@ -146,13 +168,24 @@ const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8'
 if (writeBaseline) {
   writeFileSync(
     BASELINE,
-    JSON.stringify({ generatedAt: new Date().toISOString().slice(0, 10), occurrences: emitted.length, distinct: byKey.size, keys: [...byKey.keys()].sort() }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString().slice(0, 10),
+        occurrences: emitted.length,
+        distinct: byKey.size,
+        keys: [...byKey.keys()].sort(),
+      },
+      null,
+      2,
+    ) + '\n',
   )
   console.log(`\nbaseline written: ${emitted.length} occurrences, ${byKey.size} distinct`)
 } else if (baseline) {
   console.log(`\nbaseline: ${baseline.occurrences} occurrences, ${baseline.distinct} distinct`)
   if (emitted.length > baseline.occurrences) {
-    console.log(`ratchet: ${emitted.length - baseline.occurrences} new occurrence(s) above the baseline`)
+    console.log(
+      `ratchet: ${emitted.length - baseline.occurrences} new occurrence(s) above the baseline`,
+    )
     if (strict) process.exit(1)
   }
 } else if (strict) {
