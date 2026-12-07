@@ -523,7 +523,10 @@ function Course() {
                       {s.checklist.length > 0 && (
                         <div className="mt-2 space-y-1">
                           {s.checklist.map((item, i) => (
-                            <label key={i} className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+                            <label
+                              key={i}
+                              className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+                            >
                               <input
                                 type="checkbox"
                                 className="mt-1 h-4 w-4"
@@ -551,6 +554,18 @@ function Course() {
           </section>
         </MotionSurface>
       )}
+
+      {/*
+       * Your work: the work set in the courses this person is enrolled in, and the composer that
+       * hands it in. The route and the composer both existed, but no screen in the app linked to
+       * them, so a learner reached the flow only by typing the address.
+       */}
+      <Panel className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-secondary">{t.t('l9.work.intro')}</p>
+        <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/assignments">
+          {t.t('l9.work.title')}
+        </Link>
+      </Panel>
 
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />

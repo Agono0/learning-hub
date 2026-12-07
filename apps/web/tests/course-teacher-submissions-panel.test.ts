@@ -7,6 +7,7 @@ import {
   CourseTeacherSubmissionsPanel,
   LatePolicyLine,
   TeacherSubmissionList,
+  deskHref,
   teacherErrorKey,
 } from '../src/components/CourseTeacherSubmissionsPanel'
 
@@ -83,5 +84,40 @@ describe('CourseTeacherSubmissionsPanel', () => {
     )
     expect(ar).toContain('dir="rtl"')
     expect(ar).toContain(createTranslator('ar').t('l9.tch.loading'))
+  })
+})
+
+describe('the way in to the desks that read one version', () => {
+  it('builds the desk address from the ids the page carries', () => {
+    expect(deskHref('moderation', { courseId: 4, assignmentId: 9, submissionId: 12 })).toBe(
+      '/courses/moderation?courseId=4&submissionId=12&assignmentId=9',
+    )
+    expect(deskHref('gradebook', { courseId: 4, submissionId: 12 })).toBe(
+      '/courses/gradebook?courseId=4&submissionId=12',
+    )
+  })
+
+  it('links each version to its result and its second mark', () => {
+    const list = html(
+      React.createElement(TeacherSubmissionList, {
+        rows: [row],
+        gradedId: null,
+        t,
+        courseId: 4,
+        assignmentId: 9,
+      }),
+    )
+    expect(list).toContain('/courses/gradebook?courseId=4&amp;submissionId=2&amp;assignmentId=9')
+    expect(list).toContain('/courses/moderation?courseId=4&amp;submissionId=2&amp;assignmentId=9')
+    expect(list).toContain(t.t('l9.tch.result'))
+    expect(list).toContain(t.t('l9.tch.secondMark'))
+  })
+
+  it('links nothing when the desk is open on no course', () => {
+    const list = html(
+      React.createElement(TeacherSubmissionList, { rows: [row], gradedId: null, t }),
+    )
+    expect(list).not.toContain('/courses/gradebook?')
+    expect(list).not.toContain('/courses/moderation?')
   })
 })
