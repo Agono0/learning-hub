@@ -18,7 +18,7 @@
  *   npx tsx scripts/gen-surface-manifests.mjs          # write
  *   npx tsx scripts/gen-surface-manifests.mjs --check  # exit 1 when stale
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
@@ -30,6 +30,7 @@ import {
   deriveSurfaceLanes,
 } from './lib/surface-lane-keys.mjs'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
+import { resolveSurfaceRegistrations } from './lib/surface-lane-registrations.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps', 'web')
@@ -87,6 +88,24 @@ const legacy = new Set(Object.keys(LEGACY_EN))
 const literalOnlyLanes = JSON.parse(
   readFileSync(join(root, 'scripts', 'surface-lane-baseline.json'), 'utf8'),
 ).literalOnlyLanes
+const registrationRoots = new Map(
+  [...manifestDirs].map((dir) => [
+    dir,
+    files.filter((file) => owner(file) === dir && !MANIFEST.test(file)),
+  ]),
+)
+const registrationCoverage = resolveSurfaceRegistrations({
+  surfaces: registrationRoots,
+  readFile: (file) => readFileSync(file, 'utf8'),
+  isFile: existsSync,
+  aliases: [join(WEB, 'src')],
+})
+for (const [dir, result] of registrationCoverage) {
+  console.log(
+    `registration coverage ${relative(WEB, dir)}: ${result.lanes.size} reachable lane(s)`,
+  )
+  for (const fallback of result.fallbacks) console.log(`FALLBACK ${relative(WEB, dir)}: ${fallback}`)
+}
 
 const calledBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))
 const mentionedBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))
