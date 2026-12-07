@@ -313,3 +313,41 @@ test('the landing comment names the regenerated file and the lanes that moved', 
 test('a landing that regenerated nothing says nothing about regenerating', () => {
   assert.deepEqual(regeneratedNote([]), [])
 })
+
+test('a file main moved is not a collision when the branch already carries main\'s copy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'land-guard-'))
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'T',
+    GIT_AUTHOR_EMAIL: 't@e',
+    GIT_COMMITTER_NAME: 'T',
+    GIT_COMMITTER_EMAIL: 't@e',
+  }
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env }).trim()
+  const commit = (message) => {
+    git('add', '-A')
+    git('commit', '-q', '-m', message)
+    return git('rev-parse', 'HEAD')
+  }
+  try {
+    git('init', '-q', '-b', 'mainline')
+    writeFileSync(join(dir, 'shared.txt'), 'one\n')
+    writeFileSync(join(dir, 'branch.txt'), 'b\n')
+    const base = commit('base')
+    // the branch changes its own file and happens to carry the same new shared.txt main writes
+    git('checkout', '-q', '-b', 'feature', base)
+    writeFileSync(join(dir, 'branch.txt'), 'b2\n')
+    writeFileSync(join(dir, 'shared.txt'), 'two\n')
+    const headSha = commit('feature: own change, and main\'s shared.txt')
+    // main moves shared.txt from the same base: the merge base stays `base`, so main did move it
+    git('checkout', '-q', 'mainline')
+    writeFileSync(join(dir, 'shared.txt'), 'two\n')
+    const mainSha = commit('mainline moves shared.txt')
+    const { mergeBase, collisions } = staleBaseCollisions({ repo: dir, mainSha, headSha })
+    assert.equal(mergeBase, base)
+    // main moved the file, but the branch's copy is main's copy: landing it would not revert anything
+    assert.deepEqual(collisions.map((c) => c.file), [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
