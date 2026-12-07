@@ -291,7 +291,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  lang="en" aria-label="Link to check"
+                  aria-label={t('c6.platform.links.link.aria')}
                 />
               </Bench>
             </>
