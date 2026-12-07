@@ -855,6 +855,8 @@ export const en: Record<string, string> = {
   's4.el.selfExplanation.foundations.renkl.body':
     'Asking "What if this condition did not hold? What would break?" converts passive acceptance into active structural verification, cementing the necessary and sufficient preconditions of knowledge.',
   's4.el.world.loading': 'Loading world…',
+  's4.el.world.canvas.label':
+    'Interactive study island. Use the Discover the island panel for keyboard navigation.',
   's4.el.world.category.all': 'All',
   's4.el.world.category.character': 'Scholars',
   's4.el.world.category.companion': 'Companions',

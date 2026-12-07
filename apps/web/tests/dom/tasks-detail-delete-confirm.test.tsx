@@ -11,7 +11,7 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { en as s4Text } from '../../../packages/core/src/i18n/catalogs/lanes/s4-ar-studios'
+import { en as s4Text } from '../../../../packages/core/src/i18n/catalogs/lanes/s4-ar-studios'
 
 const h = vi.hoisted(() => ({
   push: vi.fn(),

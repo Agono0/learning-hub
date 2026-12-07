@@ -22,7 +22,7 @@ import { LayoutPanel } from './LayoutPanel'
 import { WordsPanel } from './WordsPanel'
 import { ReaderDisplayPanel } from './ReaderDisplayPanel'
 import { ReadAloudPanel } from './ReadAloudPanel'
-import { useStudioSources } from './use-studio-sources'
+import { StudioSourcesProvider, useStudioSources } from './use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -41,6 +41,15 @@ function deviceId(): string {
 }
 
 export function ReadingStudio({ className }: { className?: string }) {
+  // One library read for the whole screen: every panel below reads the same shelf (#2378).
+  return (
+    <StudioSourcesProvider>
+      <ReadingStudioBody className={className} />
+    </StudioSourcesProvider>
+  )
+}
+
+function ReadingStudioBody({ className }: { className?: string }) {
   const { t, dir } = useReadingTranslator()
   const { sources } = useStudioSources()
   const [width, setWidth] = useState(1280)

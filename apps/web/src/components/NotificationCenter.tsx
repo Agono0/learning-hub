@@ -36,7 +36,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   channelDescription as catalogChannelDescription,
   channelTitle as catalogChannelTitle,
-} from '@/lib/notification-channel-copy'
+} from '@/components/notification-channel-copy'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
@@ -458,7 +458,10 @@ export function NotificationCenter() {
                     is a bare block and the flex row is the Reveal. A row that was already there when
                     the panel first painted renders plain; only a row that arrived while it was open
                     gets the entrance. */}
-                <Reveal animate={arrived(key)} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+                <Reveal
+                  animate={arrived(key)}
+                  className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                >
                   <Badge tone={entry.decision === 'deliver' ? 'success' : 'neutral'}>
                     {formatDecision(entry.decision)}
                   </Badge>

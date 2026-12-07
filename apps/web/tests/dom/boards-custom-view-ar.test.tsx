@@ -92,3 +92,28 @@ it('leaves no English chip label in the builder', async () => {
     expect(text).not.toContain(en[key])
   }
 })
+
+it('keys the builder itself, not only its chips', async () => {
+  await openCustomTab()
+
+  expect(screen.getByText(ar['boards.custom.builderTitle'])).toBeTruthy()
+  expect(screen.getByText(ar['boards.custom.builderHint'])).toBeTruthy()
+  // The section carried lang="en", which told the browser the opposite of what the page says.
+  const section = screen.getByLabelText(ar['boards.custom.builderAria'])
+  expect(section.hasAttribute('lang')).toBe(false)
+
+  // One chip makes the columns row and its undo appear.
+  fireEvent.click(screen.getByText(ar['boards.preset.high']))
+  expect(screen.getByText(new RegExp(`^${ar['boards.custom.columns'].replace('{columns}', '')}`))).toBeTruthy()
+  expect(screen.getByText(ar['boards.custom.undo'])).toBeTruthy()
+
+  const text = document.body.textContent ?? ''
+  for (const literal of [
+    'Build a custom view',
+    'Tap chips to add them as columns',
+    'undo last',
+    'Build one below',
+  ]) {
+    expect(text).not.toContain(literal)
+  }
+})

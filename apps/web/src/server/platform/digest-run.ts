@@ -342,6 +342,3 @@ export function recentDigestNotifications(limit = 10) {
 }
 
 /** True when this event type is the one the digest carries, for a caller building a filter. */
-export function isDigestEvent(type: string): boolean {
-  return type === DIGEST_EVENT_TYPE
-}

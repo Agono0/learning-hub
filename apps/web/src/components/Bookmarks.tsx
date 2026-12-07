@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -70,7 +71,7 @@ const WORKSPACE_KEY = 'pages-active-workspace'
 
 /** Resolve the workspace the /p page last used, else the first one (QuickSwitcher rule). */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null
@@ -81,12 +82,17 @@ function tagSearchHref(name: string): string {
 }
 
 /**
- * The list area's reserved height, in both states. The loading state is not a placeholder the size
- * of three blocks: it stands in for the shelf, so it keeps the height a shelf of a few rows takes
- * and the swap fills it instead of pushing everything below it down. A longer shelf still grows
- * the page, and that growth is the row count, not the loading state.
+ * The list area's height, in both states, and the same height for every shelf (#5871).
+ *
+ * The loading state is not a placeholder the size of three blocks: it stands in for the shelf, so it
+ * takes the height the shelf takes and the swap fills it instead of pushing everything below it
+ * down. A minimum alone only covered a short shelf: past 20rem the shelf grew the page as the rows
+ * arrived, and everything below moved by the difference, which is the layout shift the reservation
+ * was for. So the region is a fixed height that scrolls, not a minimum that grows. A shelf longer
+ * than the region keeps the page still and scrolls inside it, which is the one thing a reader
+ * arriving at this screen must not have to re-find.
  */
-const LIST_AREA = 'min-h-[20rem] space-y-5'
+const LIST_AREA = 'h-[20rem] space-y-5 overflow-y-auto'
 
 export function Bookmarks() {
   const locale = useStoredSetting<string>('language.locale')
@@ -557,7 +563,9 @@ export function Bookmarks() {
 
       {addPanel(false)}
 
-      <div className={LIST_AREA}>
+      {/* A scroll region is reachable by keyboard, or a reader who does not use a pointer cannot
+          reach the rows past the fold. */}
+      <div className={LIST_AREA} tabIndex={0} aria-label={t('bookmarks.title')}>
         {empty ? (
           <EmptyState
           title={t('bookmarks.empty')}

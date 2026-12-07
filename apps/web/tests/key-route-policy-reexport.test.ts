@@ -42,4 +42,16 @@ describe('the generated policy', () => {
     const { unreadable } = buildKeyRoutePolicy(root)
     expect(unreadable).toContain('/api/opaque GET')
   })
+
+  it('builds a tree that has no pages handler instead of throwing on it', () => {
+    // The page floor is read from `pages/route.ts`, and a fixture tree has no such file. The build
+    // used to throw ENOENT there, before it could report anything about the routes it was given, so
+    // the one test above could never run.
+    const root = mkdtempSync(join(tmpdir(), 'lh-policy-empty-'))
+    mkdirSync(join(root, 'apps/web/app'), { recursive: true })
+    const built = buildKeyRoutePolicy(root)
+    expect(built.routes).toEqual({})
+    expect(built.unreadable).toEqual([])
+    expect(built.bounds).toEqual({})
+  })
 })

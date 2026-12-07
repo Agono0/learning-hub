@@ -387,7 +387,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('clues')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'clues'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -416,7 +416,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('audit')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'audit'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'
@@ -429,7 +429,7 @@ export function InformationGapStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeTab === 'deck'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-semibold'
               : 'border-transparent text-secondary hover:text-strong'

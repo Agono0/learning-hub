@@ -15,6 +15,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatAppNumber } from '@/lib/format'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { Button, Panel, SelectField, TextArea } from '@/ui'
 import {
   SPEECH_CONTROLS,
@@ -100,7 +101,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
         ),
       )
     }
-    const stored = speechRate(window.localStorage.getItem(RATE_KEY))
+    const stored = speechRate(readDeviceStorage(RATE_KEY))
     setRate(stored)
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setSupported(false)
@@ -169,7 +170,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
   const changeRate = (value: number) => {
     const clamped = clampSpeed(value)
     setRate(clamped)
-    window.localStorage.setItem(RATE_KEY, String(clamped))
+    writeDeviceStorage(RATE_KEY, String(clamped))
     setTts((current) => (current === null ? current : setSpeed(current, clamped)))
     if (tts !== null && tts.status === 'playing') {
       window.speechSynthesis.cancel()

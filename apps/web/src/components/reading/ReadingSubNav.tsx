@@ -25,7 +25,6 @@ const ITEMS = [
   { href: '/reading/studio', key: 'l6.nav.studio' },
   { href: '/reading/lists', key: 'l6u.lists.pageTitle' },
   { href: '/reading/split', key: 'l6m.split.pageTitle' },
-  { href: '/reading/tools', key: 'l6.nav.tools' },
   // Highlights had one way in: a card at the foot of the shelf. Pen settings had none at all, so
   // `/reading/pen` was a screen only a typed URL could open.
   { href: '/reading/highlights', key: 's5rv5y.hl.title' },

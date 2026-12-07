@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { loadInstalls, serializeInstalls, type StoredInstall } from '@learning-hub/core/template-package'
 import { loadDrafts, type StoredDraft, type StoredRelease } from '@learning-hub/core/template-editor'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { TemplateUpdatesSection } from '@/components/template-updates/TemplateUpdatesSection'
 import { ReleaseControls } from '@/components/template-updates/ReleaseControls'
@@ -27,9 +28,9 @@ export default function TemplateUpdatesPage() {
   const [creatorFor, setCreatorFor] = useState<string | null>(null)
 
   useEffect(() => {
-    const i = loadInstalls(window.localStorage.getItem(INSTALLS_KEY))
+    const i = loadInstalls(readDeviceStorage(INSTALLS_KEY))
     setInstalls(i.installs)
-    const d = loadDrafts(window.localStorage.getItem(DRAFTS_KEY))
+    const d = loadDrafts(readDeviceStorage(DRAFTS_KEY))
     setDrafts(d.drafts)
     setCreatorFor(d.drafts[0]?.id ?? null)
   }, [])
@@ -62,7 +63,7 @@ export default function TemplateUpdatesPage() {
         installs={installs}
         releases={releases}
         onChange={(next) => {
-          window.localStorage.setItem(INSTALLS_KEY, serializeInstalls(next))
+          writeDeviceStorage(INSTALLS_KEY, serializeInstalls(next))
           setInstalls(next)
         }}
         t={t}

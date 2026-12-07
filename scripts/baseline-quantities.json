@@ -78,7 +78,7 @@
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 468,
+      "count": 8,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
       "measured": "2026-12-07"
@@ -195,10 +195,10 @@
       "quantity": "device-scoped settings keys read without a device fallback",
       "unit": "keys",
       "shape": "map",
-      "count": 28,
+      "count": 29,
       "measuredBy": "apps/web/tests/settings-device-keys-read.test.ts",
       "command": "npx vitest run apps/web/tests/settings-device-keys-read.test.ts",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/settings-mount-baseline.json": {
       "quantity": "settings panels a test mounts without asserting what they render",
@@ -231,7 +231,7 @@
       "quantity": "files with a control under the 44px touch minimum",
       "unit": "files",
       "shape": "map",
-      "count": 64,
+      "count": 37,
       "measuredBy": "scripts/check-touch-targets.mjs",
       "command": "npx tsx scripts/check-touch-targets.mjs",
       "measured": "2026-12-07"

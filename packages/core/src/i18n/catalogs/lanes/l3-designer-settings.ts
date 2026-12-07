@@ -2074,6 +2074,18 @@ export const en: Record<string, string> = {
   'boards.caption.noDue': 'Shows open tasks with no due date.',
   'boards.caption.custom': 'Shows the tasks that match this column.',
   'boards.custom.empty': 'No custom views yet',
+  'boards.column.overdue': 'Overdue',
+  'boards.column.dueSoon': 'Due soon',
+  'boards.column.someday': 'Someday',
+  'boards.custom.builderAria': 'Build a custom board view',
+  'boards.custom.builderTitle': 'Build a custom view',
+  'boards.custom.builderHint':
+    'Tap chips to add them as columns (in order) — dropping a task onto a column applies its rule.',
+  'boards.custom.columns': 'Columns: {columns}',
+  'boards.custom.undo': 'undo last',
+  'boards.custom.emptyBody':
+    'Build one below: pick rule chips as columns, name it, save. Dragging applies the chips.',
+  'boards.move.failed': 'That move did not stick — try again.',
   'boards.preset.low': 'Low priority',
   'boards.column.none': 'Backlog',
   'boards.column.low': 'Low',

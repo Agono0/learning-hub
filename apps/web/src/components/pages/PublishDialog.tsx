@@ -162,7 +162,7 @@ export function PublishControl({
         {badge ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
             <span aria-hidden>●</span>
-            {t(badge)}
+            {badge === 'publish.badge.live' ? t('publish.badge.live') : t('publish.badge.gone')}
           </span>
         ) : null}
       </button>

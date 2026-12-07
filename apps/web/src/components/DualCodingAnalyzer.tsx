@@ -93,7 +93,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           type="button"
           disabled={text.trim().length < 8 || deep.isPending}
           onClick={() => deep.mutate()}
-          className={cx(
+          className={cx('[@media(pointer:coarse)]:min-h-11',
             'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
             text.trim().length >= 8 && !deep.isPending
               ? 'bg-indigo-600 text-white hover:bg-indigo-500'

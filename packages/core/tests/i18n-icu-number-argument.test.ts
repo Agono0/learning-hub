@@ -72,14 +72,14 @@ describe('an ICU number argument renders as a number, not as the placeholder', (
     expect(t.t('rate', { n: 7.25 })).toBe(`${iso('٧٫٣')} في الدقيقة`)
   })
 
-  it('fails loudly when the call site hands it something that is not a number', () => {
-    // A pre-formatted string ("3.5") cannot be written by the formatter, and printing the
-    // placeholder instead would hide the call site's mistake behind a message that looks
-    // translated (FMT-004 rule 3). The key names where to look.
+  it('leaves the figure out when the call site hands it something that is not a number', () => {
+    // A pre-formatted string ("3.5") cannot be written by the formatter. It used to throw, and a
+    // throw during render blanked the Arabic page while English rendered the same payload (#5891),
+    // so the figure is dropped and the rest of the sentence stands.
     const t = createTranslator('en', STORAGE, { numerals: 'latn' })
-    expect(() => t.t('k.plain', { used: '3.5' as unknown as number, total: 64 })).toThrow(
-      /in key k\.plain/,
-    )
+    const out = t.t('k.plain', { used: '3.5' as unknown as number, total: 64 })
+    expect(out).not.toMatch(/3\.5|NaN|\{used\}/)
+    expect(out.trim().length).toBeGreaterThan(0)
   })
 })
 
@@ -121,10 +121,12 @@ describe('a lane quantity follows the stored numerals preference', () => {
     expect(kb).not.toContain('1.5')
   })
 
-  it('refuses a pre-formatted string instead of printing a Latin number', () => {
-    expect(() =>
-      arabic.t('settings.appearance.accent.passes', { ratio: '4.51' as unknown as number }),
-    ).toThrow(/settings\.appearance\.accent\.passes/)
+  it('renders the sentence without the figure instead of a Latin number', () => {
+    // The throw this used to assert is gone (#5891): the Arabic page must not blank because one
+    // figure could not be written.
+    const out = arabic.t('settings.appearance.accent.passes', { ratio: '4.51' as unknown as number })
+    expect(out).not.toMatch(/4\.51|NaN|\{ratio\}/)
+    expect(out.trim().length).toBeGreaterThan(0)
   })
 })
 

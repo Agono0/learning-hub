@@ -15,19 +15,52 @@ import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
 import { CONTENT_RESTORE_WINDOW_DAYS } from '@learning-hub/core/deletion/restore-window'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useConfirm } from '@/components/ui/use-confirm'
 import './pages-lane-catalogs'
 
-type Notice = { tone: 'success' | 'danger'; key: string }
+type Notice = {
+  tone: 'success' | 'danger'
+  kind:
+    | 'restoreTopLevel'
+    | 'restoreDone'
+    | 'restoreFailed'
+    | 'deleteFailed'
+    | 'emptyAllFailed'
+    | 'emptyAllMismatch'
+}
+
+/**
+ * The notice's line from the catalog, one literal call per kind.
+ *
+ * The key used to travel in state and reach `t(notice.key)`, which the subset generator cannot see:
+ * the line was dropped from the surface it built and the notice painted a dotted key.
+ */
+function noticeTitle(notice: Notice, t: (key: string) => string): string {
+  switch (notice.kind) {
+    case 'restoreTopLevel':
+      return t('ptrash.restore.topLevel')
+    case 'restoreDone':
+      return t('ptrash.restore.done')
+    case 'restoreFailed':
+      return t('ptrash.restore.failed')
+    case 'deleteFailed':
+      return t('ptrash.delete.failed')
+    case 'emptyAllFailed':
+      return t('ptrash.emptyAll.failed')
+    case 'emptyAllMismatch':
+      return t('ptrash.emptyAll.mismatch')
+  }
+}
 
 function activeWorkspace(): string {
   if (typeof window === 'undefined') return ''
   return (
     new URLSearchParams(window.location.search).get('workspaceId') ||
-    window.localStorage.getItem('pages-active-workspace') ||
+    readDeviceStorage('pages-active-workspace') ||
     ''
   )
 }
@@ -69,11 +102,11 @@ export function PageTrash() {
     onSuccess: (_r, e) => {
       setNotice({
         tone: 'success',
-        key: e.restoreTo === 'parent-missing' ? 'ptrash.restore.topLevel' : 'ptrash.restore.done',
+        kind: e.restoreTo === 'parent-missing' ? 'restoreTopLevel' : 'restoreDone',
       })
       void refresh()
     },
-    onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),
+    onError: () => setNotice({ tone: 'danger', kind: 'restoreFailed' }),
   })
   const remove = useMutation({
     mutationFn: (e: PageTrashEntry) =>
@@ -82,7 +115,7 @@ export function PageTrash() {
       setNotice(null)
       void refresh()
     },
-    onError: () => setNotice({ tone: 'danger', key: 'ptrash.delete.failed' }),
+    onError: () => setNotice({ tone: 'danger', kind: 'deleteFailed' }),
   })
   // The policy restore (#3811): every page this workspace deleted in the last 30 days, which is a
   // different question from the per-row restore above. The server decides what is eligible; this
@@ -100,10 +133,10 @@ export function PageTrash() {
       // Nothing came back: no green banner. The panel below says "0 pages restored" and names why
       // each page stayed gone; a success notice on top of that congratulates someone for a restore
       // that did not happen, and they read the banner and stop before the reasons (#3811).
-      setNotice(result.restored.length > 0 ? { tone: 'success', key: 'ptrash.restore.done' } : null)
+      setNotice(result.restored.length > 0 ? { tone: 'success', kind: 'restoreDone' } : null)
       void refresh()
     },
-    onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),
+    onError: () => setNotice({ tone: 'danger', kind: 'restoreFailed' }),
   })
   /**
    * The reason a page stayed gone, in the reader's language (#3811). A reason the catalogs do not
@@ -127,10 +160,8 @@ export function PageTrash() {
     onError: () =>
       setNotice({
         tone: 'danger',
-        key:
-          typed.trim() === String(entries.length)
-            ? 'ptrash.emptyAll.failed'
-            : 'ptrash.emptyAll.mismatch',
+        kind:
+          typed.trim() === String(entries.length) ? 'emptyAllFailed' : 'emptyAllMismatch',
       }),
   })
 
@@ -260,7 +291,7 @@ export function PageTrash() {
             ) : null}
 
             {notice ? (
-              <Callout tone={notice.tone} title={t(notice.key)}>
+              <Callout tone={notice.tone} title={noticeTitle(notice, t)}>
                 {null}
               </Callout>
             ) : null}

@@ -57,6 +57,7 @@ import {
 } from '@learning-hub/core/capture/permissions'
 import { isSameCaptureUrl, normalizeCaptureUrl } from '@learning-hub/core/capture/url-normalize'
 import { HubApiError, apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
@@ -181,7 +182,10 @@ export function CaptureClipStudio() {
     // A bookmark is the lossy mode that never fetches: with the preview off it saves straight away.
     if (mode === 'bookmark' && cleaned !== null) {
       const savedNow = [...readSavedUrls(), cleaned].slice(-100)
-      window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedNow))
+      if (!writeDeviceStorage(SAVED_KEY, JSON.stringify(savedNow))) {
+        setMessage(t('storage.writeFailed'))
+        return
+      }
       setSavedUrls(savedNow)
       setOutcome('saved-to-reader')
       setMessage(t('capture.settings.clip.bookmarkSaved'))
@@ -216,8 +220,10 @@ export function CaptureClipStudio() {
       if (typeof reply.html === 'string') setFragment(reply.html)
       // Record it where the queue already looks, so a second clip of the same page is caught in
       // both tabs rather than only in the one that made it.
+      // The server already saved the clip. A device that refuses this note must not reach the catch
+      // below, which would call the clip failed and invite a second save of the same page.
       const savedNow = [...readSavedUrls(), target].slice(-100)
-      window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedNow))
+      writeDeviceStorage(SAVED_KEY, JSON.stringify(savedNow))
       setSavedUrls(savedNow)
       setForceDuplicate(false)
       setMessage(decided.offerBookmark ? k('offerBookmark') : k('savedReader'))

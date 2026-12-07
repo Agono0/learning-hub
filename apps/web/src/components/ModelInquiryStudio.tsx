@@ -268,7 +268,7 @@ export function ModelInquiryStudio() {
       <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-[var(--hub-border)] pb-2 overflow-x-auto">
         <button
           onClick={() => setActivePhase('initial_model')}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap [@media(pointer:coarse)]:min-h-11 ${
             activePhase === 'initial_model'
               ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
@@ -280,7 +280,7 @@ export function ModelInquiryStudio() {
 
         <button
           onClick={() => setActivePhase('extreme_perturbation')}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap [@media(pointer:coarse)]:min-h-11 ${
             activePhase === 'extreme_perturbation'
               ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
@@ -292,7 +292,7 @@ export function ModelInquiryStudio() {
 
         <button
           onClick={() => setActivePhase('simulative_animation')}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap [@media(pointer:coarse)]:min-h-11 ${
             activePhase === 'simulative_animation'
               ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'
@@ -304,7 +304,7 @@ export function ModelInquiryStudio() {
 
         <button
           onClick={() => setActivePhase('bridging_synthesis')}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap [@media(pointer:coarse)]:min-h-11 ${
             activePhase === 'bridging_synthesis'
               ? 'bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/30'
               : 'text-secondary hover:text-strong'

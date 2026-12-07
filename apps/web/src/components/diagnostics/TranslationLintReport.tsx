@@ -11,6 +11,7 @@ import { Languages } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader } from '@/ui'
 import { counted } from './counted'
 import { useStoredSetting } from '@/lib/settings-store'
+import type { UncheckedCopySource } from './unchecked-copy'
 
 export interface LaneCoverage {
   lane: string
@@ -93,6 +94,7 @@ export function TranslationLintReport({
   findings,
   lanes,
   laneCount,
+  unchecked,
 }: {
   lanes: readonly LaneCoverage[]
   laneCount: number
@@ -100,6 +102,7 @@ export function TranslationLintReport({
   errorCount: number
   warningCount: number
   findings: readonly LintFinding[]
+  unchecked: readonly UncheckedCopySource[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const lang = locale === 'ar' ? 'ar' : 'en'
@@ -151,6 +154,28 @@ export function TranslationLintReport({
             ))}
           </ul>
         )}
+      </section>
+      <section className="space-y-2" data-testid="unchecked-copy">
+        {/*
+          English only, on purpose. The Arabic for this section is the other side's to write, in one
+          batch with the rest of the copy (#2587), so it states the fact in English rather than
+          claiming a translation it does not have. The keys it needs are
+          diagnostics.translations.unchecked.title, .intro and .shape for the two shapes below.
+        */}
+        <h2 className="text-sm font-medium">Not checked on this page</h2>
+        <p className="text-sm text-secondary">
+          The counts above cover the lane catalogs only. The {unchecked.length} sources below carry
+          interface copy in a mechanism this page does not read, so their words are neither linted
+          nor counted as missing.
+        </p>
+        <ul dir="ltr" className="space-y-1 text-xs font-mono [overflow-wrap:anywhere]">
+          {unchecked.map((source) => (
+            <li key={source.path}>
+              {source.path}
+              <span className="font-sans text-secondary"> ({source.shape})</span>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )

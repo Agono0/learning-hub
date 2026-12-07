@@ -16,6 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, FileText, Inbox, MessageSquare, Plus, RotateCcw } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { FeedbackInsightPanel, type InsightResponse } from '@/components/FeedbackInsightPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -216,9 +217,9 @@ export function ChangelogFeedbackStudio() {
   const [closeReason, setCloseReason] = useState<Record<string, string>>({})
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
-    setCourseId(window.localStorage.getItem(COURSE_KEY) ?? '')
-    setEdition(window.localStorage.getItem(EDITION_KEY) ?? '')
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
+    setCourseId(readDeviceStorage(COURSE_KEY) ?? '')
+    setEdition(readDeviceStorage(EDITION_KEY) ?? '')
   }, [])
 
   const load = useCallback(async () => {
@@ -296,7 +297,7 @@ export function ChangelogFeedbackStudio() {
               value={courseId}
               onChange={(event) => {
                 setCourseId(event.target.value.trim())
-                window.localStorage.setItem(COURSE_KEY, event.target.value.trim())
+                writeDeviceStorage(COURSE_KEY, event.target.value.trim())
               }}
             />
           </div>
@@ -306,7 +307,7 @@ export function ChangelogFeedbackStudio() {
               value={edition}
               onChange={(event) => {
                 setEdition(event.target.value.trim())
-                window.localStorage.setItem(EDITION_KEY, event.target.value.trim())
+                writeDeviceStorage(EDITION_KEY, event.target.value.trim())
               }}
             />
           </div>

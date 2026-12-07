@@ -1534,6 +1534,7 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا شهادات مستثناة.} one {تُستثنى شهادة واحدة ملغاة أو منتهية.} two {تُستثنى شهادتان ملغاتان أو منتهيتان.} few {تُستثنى # شهادات ملغاة أو منتهية.} many {تُستثنى # شهادة ملغاة أو منتهية.} other {تُستثنى # شهادة ملغاة أو منتهية.}}',
   'l9.recert.batches':
     '{total, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}، {batches, plural, zero {بلا دفعات} one {بحد أقصى دفعة واحدة} two {بحد أقصى دفعتان} few {بحد أقصى # دفعات} many {بحد أقصى # دفعة} other {بحد أقصى # دفعة}}.',
+  'l9.recert.batches.unknown': 'هذه الدفعة لا تسجّل عدد الشهادات ولا عدد الدفعات.',
   'l9.recert.why.audit_missing': 'لا يوجد تدقيق إكمال بعد',
   'l9.recert.why.audit_stale': 'التدقيق قديم',
   'l9.recert.why.audit_incomplete': 'التدقيق يقول إنها غير مكتملة',

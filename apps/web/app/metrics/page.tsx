@@ -23,6 +23,7 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { readerDayKeyOffset } from '@/lib/reader-day'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, EmptyState, PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
@@ -59,13 +60,6 @@ const HEAT_FILL = [
   'var(--ac-strong)',
 ] as const
 
-/** Local `YYYY-MM-DD` offset by days (client-only). */
-function localDayKey(offsetDays = 0): string {
-  const d = new Date(Date.now() + offsetDays * 86_400_000)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
-}
 
 /** A catalog lookup: the translator's `t`, without depending on the React hook's type. */
 type Translate = (key: string, params?: Record<string, string | number>) => string
@@ -138,8 +132,8 @@ export default function MetricsPage() {
   const [tzOffset, setTzOffset] = useState(0)
 
   useEffect(() => {
-    setToday(localDayKey(0))
-    setRangeStart(localDayKey(-HEATMAP_WEEKS * 7))
+    setToday(readerDayKeyOffset(0))
+    setRangeStart(readerDayKeyOffset(-HEATMAP_WEEKS * 7))
     setTzOffset(new Date().getTimezoneOffset())
   }, [])
 
@@ -188,7 +182,7 @@ export default function MetricsPage() {
   }, [reviews.data, rangeStart, today])
 
   const lineWindow = useMemo(() => {
-    const start = localDayKey(-(LINE_DAYS - 1))
+    const start = readerDayKeyOffset(-(LINE_DAYS - 1))
     return {
       start,
       tracked: trackedDays.filter((d) => d.day >= start),

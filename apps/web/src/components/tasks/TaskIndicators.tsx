@@ -18,7 +18,6 @@ import { createAppTranslator } from '@/lib/app-translator'
 import { formatDurationMs } from '@/lib/interval-label'
 import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
 import { useTasksText } from './use-tasks-text'
-import { useTasksText } from './use-tasks-text'
 import { formatCalendarDay } from '@/lib/app-locale'
 
 /** Total tracked ms across a task's per-day map. */

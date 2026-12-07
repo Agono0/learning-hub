@@ -32,6 +32,7 @@ import {
   type FeedbackQueuedNote,
 } from '@learning-hub/core/courses/feedback-queue'
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
@@ -78,8 +79,8 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
   const sending = useRef(false)
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
-    const restored = restoreQueue(window.localStorage.getItem(QUEUE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
+    const restored = restoreQueue(readDeviceStorage(QUEUE_KEY))
     setQueue(restored.queue)
     setDamaged(restored.skipped)
     try {
@@ -101,7 +102,7 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
 
   const persist = useCallback((next: FeedbackQueuedNote[]) => {
     setQueue(next)
-    window.localStorage.setItem(QUEUE_KEY, serializeQueue(next))
+    return writeDeviceStorage(QUEUE_KEY, serializeQueue(next))
   }, [])
 
   const refresh = useCallback(async () => {
@@ -175,8 +176,8 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
     // by every save, so depending on it would re-run this effect after each edit and flush again;
     // storage holds the same list and is what the reconnect path already reads. `flush` is the
     // dependency that matters, and it changes only with the workspace.
-    void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
-    const onOnline = () => void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
+    void flush(restoreQueue(readDeviceStorage(QUEUE_KEY)).queue)
+    const onOnline = () => void flush(restoreQueue(readDeviceStorage(QUEUE_KEY)).queue)
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)
   }, [workspaceId, flush])
@@ -223,10 +224,15 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
       setError(refusalText(made.refused))
       return
     }
-    window.localStorage.setItem(
+    writeDeviceStorage(
       FORM_KEY,
       JSON.stringify({ courseId: form.courseId, unitId: form.unitId, edition: form.edition }),
     )
+    // Clear the text and say "saved" only once the device took the queue.
+    if (!writeDeviceStorage(QUEUE_KEY, serializeQueue(made.queue))) {
+      setError(t('storage.writeFailed'))
+      return
+    }
     setForm((f) => ({ ...f, body: '' }))
     persist(made.queue)
     setNotice(t('lmsfb.saved'))

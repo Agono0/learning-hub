@@ -337,7 +337,7 @@ export function AccessOverviewView({
       {data && !forMember && (
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <a
-            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm [@media(pointer:coarse)]:min-h-11"
             href="/api/access/overview?format=csv"
             download
           >

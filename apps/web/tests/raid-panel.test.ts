@@ -137,7 +137,8 @@ describe('raid panel', () => {
       bonusScope: 'guild_score' as const,
       computedAt: '2026-12-02T05:00:00.000Z',
     }
-    // The count reaches the plural block as a number, so Arabic picks the dual: "انضم عضوان".
+    // The count reaches the plural block as a number, so Arabic picks the dual: "انضم عضوين", the
+    // Egyptian form the lane speaks.
     const out = stripIsolates(
       render({
         raid: raid({ status: 'victory', joined: 2, placesLeft: 6, open: false }),
@@ -145,7 +146,25 @@ describe('raid panel', () => {
         t: arabic,
       }),
     )
-    expect(out).toContain('انضم عضوان')
+    expect(out).toContain('انضم عضوين')
+  })
+
+  it("writes every number on the panel in the reader's numerals", () => {
+    // The places line used to be assembled from strings, so the numerals preference moved the
+    // target and left the places behind. One formatter moves all of them together.
+    const arabicNumerals = createTranslator('ar', undefined, { numerals: 'arab' })
+    const out = stripIsolates(
+      render({
+        raid: raid({ joined: 4, placesLeft: 4, total: 65, remaining: 35 }),
+        t: arabicNumerals,
+      }),
+    )
+    expect(out).toContain('٤ من ٨')
+    expect(out).toContain('٦٥ من ١٠٠')
+    expect(out).toContain('فاضل ٣٥')
+    // The markup itself carries Latin digits in class names and a style attribute; the words do not.
+    const words = out.replace(/<[^>]*>/g, ' ')
+    expect(words).not.toMatch(/[0-9]/)
   })
 
   it('does not offer leave to a visitor who is not in a party others have joined', () => {

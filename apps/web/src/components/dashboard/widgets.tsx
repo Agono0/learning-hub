@@ -205,7 +205,10 @@ function StatsWidget({ data: d }: WidgetProps) {
           <span className="flex flex-wrap items-center gap-1">
             <Snowflake className="h-3.5 w-3.5" aria-hidden />
             <span>
-              {c('dash.stats.freezeCount', `${d.streak.freezes} freezes`, {
+              {/* The fallback carries the plural too, not just the catalog: a number glued to
+                  an English noun has no six-category Arabic form, and the fallback is what renders
+                  before the lane catalog arrives. */}
+              {c('dash.stats.freezeCount', '{count, plural, one {# freeze} other {# freezes}}', {
                 count: d.streak.freezes,
               })}
             </span>

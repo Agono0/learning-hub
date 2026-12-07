@@ -63,6 +63,21 @@ At main `a576c0cbf`:
 the workspace the request names, which reads the key's _pin_ and not its _scopes_, so a pin check is
 not a scope bound. `databaseScope` no longer belongs to that class: it names a capability now.
 
+### `public`, added after the table above
+
+`public` is the sixth answer: the method resolves an identity it does not need, because the
+credential is in the request itself. `GET /api/share/plan/view` is the one method it covers, and it
+reads `refuse` in the table above; the token in the address is that route's whole credential, and a
+signed-out reader and a key read the same payload (#3478).
+
+The seed is not a second list of public routes. Each seeded pair must also appear in `PUBLIC_ROUTES`
+(`packages/core/src/permissions/guard.ts`), and the build fails when a seed names a route core does
+not call public, or when the code starts bounding a seeded method - so a `public` that outlived its
+reason cannot sit here saying a route refuses nobody. Any route core calls public that still reads
+`refuse` is printed on every generator run rather than folded into this change, because those are
+usually mutating methods and moving one moves the ratchet's set. At the sha this was read, that list
+was empty.
+
 ## The page bound, as a pair
 
 A `scopes:pageScope` line says a key's capabilities are read, and stops there. The bound it stands

@@ -17,6 +17,7 @@ export const UI_SURFACE_LANES = [
   'a11-metacognition',
   'a18-install-affordance',
   'a18b-sw-update',
+  'failure-what',
   'l10c-studios',
   'l3-designer-settings',
   'l6-learning-capture',
