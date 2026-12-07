@@ -381,6 +381,54 @@ function testCaseDelta() {
   return warnings
 }
 
+/**
+ * 1b. Does the tree build?
+ *
+ * Every other step here reads the tree as text: manifests, registries, duplicate bindings, eslint,
+ * generated artefacts. None of them compiles anything, and on 2026-12-07 main was unbuildable from
+ * 15:48 to 16:31 while three landings went into the broken tree - a registry entry whose symbol was
+ * missing, which no amount of reading finds and a bundler finds immediately.
+ *
+ * `scripts/build-hub-worker.mjs --check` is the cheapest thing in the repo that compiles: one esbuild
+ * call over the worker's whole import graph (every handler, the i18n registry, the route table), in
+ * memory, writing nothing, 8.4 s measured at 8773c3963. It is the same bundle the Tauri target and CI
+ * ship, so it cannot drift from what a broken landing breaks, and it already prints the importing
+ * file and line for a missing export or an unaliased built-in.
+ *
+ * The lander ran that bundle by hand in front of every `land.mjs` call before this existed; a habit
+ * dies with the lane, so it is here now.
+ */
+function checkBuild() {
+  const build = join(root, 'scripts', 'build-hub-worker.mjs')
+  if (!existsSync(build)) {
+    couldNotRun.push('build: scripts/build-hub-worker.mjs is missing, so nothing was compiled')
+    lines.push('build: COULD-NOT-RUN (the script that compiles the tree is missing)')
+    return
+  }
+  const result = run(process.execPath, [build, '--check'])
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  if (result.status === 0) {
+    lines.push('build: ok (the hub worker bundles: every import resolves)')
+    return
+  }
+  const all = output
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (result.status === 2 || result.signal) {
+    couldNotRun.push(
+      `build: the compile check could not run (${result.signal ?? `exit ${result.status}`}): ${all[0] ?? 'no output'}`,
+    )
+    lines.push('build: COULD-NOT-RUN (the compile check did not fit)')
+    return
+  }
+  const diagnostics = all.filter((line) => /^\[hub-worker\]|^- /.test(line))
+  for (const line of (diagnostics.length ? diagnostics : all.slice(-3)).slice(0, 6)) {
+    failures.push(`build: ${line}`)
+  }
+  lines.push('build: FAIL (the tree does not build: the hub worker bundle does not compile)')
+}
+
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
   const before = failures.length
@@ -683,6 +731,7 @@ if (args.includes('--deletions-only')) {
 }
 
 checkGenerators()
+checkBuild()
 checkTemplateGates()
 await checkTouchedFiles()
 checkLint(touchedFiles())
