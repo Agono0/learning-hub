@@ -17,11 +17,22 @@
  *   3. `count` equals the number of units actually in the file, so an edited baseline that did not
  *      update its registry entry fails here rather than quietly moving a gate
  *   4. `measuredBy` is a path that exists
- *   5. `recordedAt` is the commit that last changed the baseline file, so the distance from HEAD is
- *      the age of the number. A baseline recorded 2,000 commits ago is not wrong, it is unverified,
- *      and that is a different and much faster diagnosis than "this baseline is wrong" (#5213).
- *      When the clone is shallow and the commit is not present, the age is printed as unknown and
- *      this rule does not fire: a shallow clone cannot tell staleness from absent history.
+ *   5. `recordedAt` holds the file's content as it is now: the file's blob at that commit must be
+ *      the blob at HEAD. History is not the invariant - a squash, a rebase or a re-land moves the
+ *      commit that "last changed" a file without changing a byte of it, and a rule that compared
+ *      shas called 24 baselines stale in one landing (`b03315ae1`, which rewrote the commit history
+ *      under unchanged files) while every one of them still described the tree exactly. Content is
+ *      what a baseline claims to have measured, so content is what this compares. The distance from
+ *      HEAD is still printed, as information: a baseline recorded 2,000 commits ago is not wrong,
+ *      it is unverified, and that is a different and faster diagnosis than "this baseline is
+ *      wrong" (#5213).
+ *
+ *      A commit the clone does not have - or has but no other clone can reach, because it was
+ *      amended, rebased or rewritten away - is COULD-NOT-RUN, not a pass: the file is named as a
+ *      finding with the reason and the gate exits non-zero, because a rule that stays quiet when it
+ *      cannot look is the same defect as a suite that collects no tests and reports green. A
+ *      shallow clone is told to fetch the commit or record one it can see; it is never allowed to
+ *      approve a baseline nobody compared.
  *
  * It is deliberately not a style check: it cannot judge whether a quantity is the right one. It can
  * only refuse a baseline that will not say.
@@ -83,6 +94,7 @@ const units = (data, shape) => {
     case 'files':
     case 'keys':
     case 'missing':
+    case 'mutating':
       if (Array.isArray(data)) return data.length
       if (!data || typeof data[shape] !== 'object' || data[shape] === null) return null
       return Array.isArray(data[shape])
@@ -105,6 +117,34 @@ const lastCommit = (file) => {
   })
   return r.status === 0 ? r.stdout.trim() || null : null
 }
+/**
+ * The blob a file holds at a commit, or null when that commit or that file is not here.
+ *
+ * This is the comparison rule 5 makes: a commit describes a baseline's current content when the
+ * blob at that commit is the blob at HEAD, whatever has happened to the history around it.
+ */
+const blobAt = (sha, file) => {
+  // --verify so an absent commit or file answers null: plain rev-parse echoes the expression it
+  // could not resolve and exits 0, which would read as a hash that matches nothing.
+  const r = spawnSync('git', ['rev-parse', '--verify', '-q', `${sha}:${file}`], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  return r.status === 0 ? r.stdout.trim() || null : null
+}
+/** Whether a commit is in this clone, so absent history is not read as a stale baseline. */
+const hasCommit = (sha) =>
+  spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: root }).status === 0
+/**
+ * Whether a commit is on this branch's history.
+ *
+ * A commit can be present locally and hold exactly the right bytes while no other clone can ever
+ * see it - an amended, rebased or rewritten commit that a working copy still has. Recording one is
+ * the same failure as recording nothing: the content looks verified here and is unverifiable
+ * everywhere else, so it counts as could-not-run.
+ */
+const onThisHistory = (sha) =>
+  spawnSync('git', ['merge-base', '--is-ancestor', sha, 'HEAD'], { cwd: root }).status === 0
 /** How many commits HEAD is ahead of a commit, or null when it is not in this clone. */
 const distance = (sha) => {
   const r = spawnSync('git', ['rev-list', '--count', `${sha}..HEAD`], {
@@ -124,6 +164,8 @@ const onDisk = readdirSync(join(root, 'scripts'))
   .map((name) => `scripts/${name}`)
 
 const findings = []
+/** Rules that could not look: named, counted, and never a pass. */
+const unrunnable = []
 for (const file of onDisk) {
   if (!registry[file])
     findings.push(
@@ -142,11 +184,28 @@ for (const [file, entry] of Object.entries(registry)) {
     findings.push(
       `${file}: recordedAt must be the full 40-character commit the count was recorded at`,
     )
-  else {
-    const last = lastCommit(file)
-    if (last && last !== entry.recordedAt)
+  else if (!hasCommit(entry.recordedAt)) {
+    unrunnable.push(
+      `${file}: COULD-NOT-RUN - recordedAt ${entry.recordedAt.slice(0, 9)} is not in this clone, so the content could not be compared (git fetch origin ${entry.recordedAt}, or record a sha this clone can see); a rule that cannot look does not pass`,
+    )
+  } else if (!onThisHistory(entry.recordedAt)) {
+    unrunnable.push(
+      `${file}: COULD-NOT-RUN - recordedAt ${entry.recordedAt.slice(0, 9)} is not on this branch's history, so no other clone can check the content it holds (record a commit HEAD descends from)`,
+    )
+  } else {
+    const recorded = blobAt(entry.recordedAt, file)
+    const now = blobAt('HEAD', file)
+    if (recorded === null)
       findings.push(
-        `${file}: recordedAt says ${entry.recordedAt.slice(0, 9)}, the file was last changed at ${last.slice(0, 9)} - record the sha you measured at`,
+        `${file}: recordedAt ${entry.recordedAt.slice(0, 9)} does not contain this file - record the sha whose content you measured`,
+      )
+    else if (now === null)
+      unrunnable.push(
+        `${file}: COULD-NOT-RUN - HEAD holds no version of this file, so there was nothing to compare recordedAt against`,
+      )
+    else if (recorded !== now)
+      findings.push(
+        `${file}: recordedAt ${entry.recordedAt.slice(0, 9)} holds a different version of this file than HEAD - record a commit whose content matches, or re-measure`,
       )
   }
   if (!entry.measuredBy) findings.push(`${file}: no measuredBy`)
@@ -185,6 +244,7 @@ if (process.argv.includes('--write')) {
     process.exit(1)
   }
   const changed = []
+  const couldNotRunBeforeWrite = unrunnable.length
   for (const [file, entry] of Object.entries(registry)) {
     const path = join(root, file)
     if (!existsSync(path)) continue
@@ -202,16 +262,36 @@ if (process.argv.includes('--write')) {
       continue
     }
     if (!last) {
-      console.log(`${file}: this clone cannot see the commit that last changed it, left alone`)
+      unrunnable.push(
+        `${file}: COULD-NOT-RUN - this clone cannot see the commit that last changed this file, so no sha here describes its content`,
+      )
       continue
     }
-    if (actual !== entry.count || last !== entry.recordedAt) {
+    if (!hasCommit(entry.recordedAt ?? '')) {
+      unrunnable.push(
+        `${file}: COULD-NOT-RUN - recordedAt ${(entry.recordedAt ?? 'none').slice(0, 9)} is not in this clone (git fetch origin ${entry.recordedAt}); refreshing it here would record a sha nobody compared`,
+      )
+      continue
+    }
+    const staleContent =
+      !hasCommit(entry.recordedAt ?? '') ||
+      !onThisHistory(entry.recordedAt ?? '') ||
+      blobAt(entry.recordedAt, file) !== blobAt('HEAD', file)
+    if (actual !== entry.count || staleContent) {
       changed.push(
         `${file}: ${entry.count} -> ${actual} ${entry.unit}, recordedAt ${(entry.recordedAt ?? 'none').slice(0, 9)} -> ${last.slice(0, 9)}`,
       )
       entry.count = actual
       entry.recordedAt = last
     }
+  }
+  // The check pass above already named every entry it could not compare; the write pass adds its
+  // own reason for the ones it refused to refresh, so only those are printed here.
+  const refused = unrunnable.slice(couldNotRunBeforeWrite)
+  if (refused.length) {
+    for (const u of refused) console.log(u)
+    console.log(`baseline quantities: ${refused.length} entry(ies) could not be refreshed, nothing written`)
+    process.exit(1)
   }
   if (!changed.length) {
     console.log('baseline quantities: every entry already matches the tree')
@@ -238,6 +318,7 @@ if (process.argv.includes('--list')) {
   }
 }
 for (const f of findings) console.log(f)
+for (const u of unrunnable) console.log(u)
 if (ages.length) {
   const oldest = ages[0]
   console.log(
@@ -245,6 +326,6 @@ if (ages.length) {
   )
 }
 console.log(
-  `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s)`,
+  `baseline quantities: ${onDisk.length} baseline file(s), ${Object.keys(registry).length} registered, ${findings.length} finding(s), ${unrunnable.length} could-not-run`,
 )
-process.exit(findings.length ? 1 : 0)
+process.exit(findings.length || unrunnable.length ? 1 : 0)
