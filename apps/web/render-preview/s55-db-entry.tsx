@@ -31,11 +31,11 @@ import {
   databaseFor,
   queryResult,
   timelineResult,
-  type Layout,
+  type Layout as LayoutId,
 } from './s55-db-fixtures'
 
 const params = new URLSearchParams(window.location.search)
-const layout = (params.get('layout') ?? 'calendar') as Layout
+const layout = (params.get('layout') ?? 'calendar') as LayoutId
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
 
 window.localStorage.setItem('language.locale', JSON.stringify(lang))
