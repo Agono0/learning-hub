@@ -109,6 +109,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
+    const workspaceId = sourcesWorkspace(principal)
     const src = getSource(body.pdfId, { workspaceId })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
