@@ -2155,6 +2155,11 @@ export const ar: Record<string, string> = {
   'settings.permissions.unavailable':
     'حالة الأذونات غير متاحة على هذا الجهاز. افتح مركز الأذونات للتفاصيل.',
 
+  'permission.notifications.summary':
+    'يسمح لـ Learning HUB بإظهار تذكيرات المراجعة، وتنبيهات انتهاء مؤقت التركيز والسلاسل خارج التطبيق.',
+  'permission.notifications.denied.0':
+    'لن تظهر تذكيرات المراجعة أثناء غيابك عن التطبيق',
+
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
   'permission.notifications.title':

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { PERMISSION_CATALOG, PERMISSION_IDS } from '@learning-hub/core/permissions/index'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 import { fileURLToPath } from 'node:url'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -21,6 +22,20 @@ const COPY_HELPER = 'apps/web/src/lib/permission-copy.ts'
 const read = (path: string) => readFileSync(join(WEB, '..', '..', path), 'utf8')
 
 describe('permission copy', () => {
+  it('translates the notification nudge summary and first denied impact in Arabic', () => {
+    expect(ar['permission.notifications.summary']).toBeDefined()
+    expect(ar['permission.notifications.summary']).not.toBe(
+      PERMISSION_CATALOG.notifications.summary,
+    )
+    expect(ar['permission.notifications.summary']).toMatch(/[\u0600-\u06FF]/)
+
+    expect(ar['permission.notifications.denied.0']).toBeDefined()
+    expect(ar['permission.notifications.denied.0']).not.toBe(
+      PERMISSION_CATALOG.notifications.deniedImpact[0],
+    )
+    expect(ar['permission.notifications.denied.0']).toMatch(/[\u0600-\u06FF]/)
+  })
+
   it('is read from the catalog, not written into a component', () => {
     expect(read(COPY_HELPER), 'the helper falls back to the catalog').toContain(
       'PERMISSION_CATALOG',

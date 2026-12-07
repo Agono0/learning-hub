@@ -2174,6 +2174,11 @@ export const en: Record<string, string> = {
   'settings.permissions.unavailable':
     'Permission status unavailable on this device. Open the Permission Center for details.',
 
+  'permission.notifications.summary':
+    'Lets Learning HUB show review reminders, focus-timer completion and streak alerts outside the app.',
+  'permission.notifications.denied.0':
+    'Review reminders never appear while you are away from the app',
+
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
   'permission.notifications.title':
