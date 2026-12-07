@@ -14,6 +14,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { RegistryRow } from '@/components/settings/RegistryRow'
 import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -45,6 +46,9 @@ const ROWS = [
   'appearance.reduced-transparency',
   'appearance.increased-contrast',
   'appearance.landing-page',
+  // Which keypad the settings number fields ask for. The row was declared and read
+  // (settings/sections/rows.tsx) but never shown, so the value could only be changed by hand.
+  'appearance.numeric-keypad-type',
 ] as const
 
 function EnumRow({ id }: { id: (typeof ROWS)[number] }) {
@@ -141,6 +145,10 @@ export function AppearanceSection() {
       <ContrastLevelRow />
       {/* How the Android WebView draws: the GPU preference, applied by the shell applier. */}
       <GpuAccelerationRow />
+      {/* The screen staying on while reading. The reading surface has held the wake lock from
+          this value since it was declared (components/reading/use-keep-screen-on.ts); the row that
+          sets it was missing, so the lock could only ever be released. */}
+      <RegistryRow id="appearance.keep-screen-on-while-reading" />
       {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
       <DarkScheduleRows />
       {/* The accessibility screen has no navigation row of its own; this is its entry point

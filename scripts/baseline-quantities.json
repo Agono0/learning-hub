@@ -195,10 +195,10 @@
       "quantity": "device-scoped settings keys read without a device fallback",
       "unit": "keys",
       "shape": "map",
-      "count": 28,
+      "count": 29,
       "measuredBy": "apps/web/tests/settings-device-keys-read.test.ts",
       "command": "npx vitest run apps/web/tests/settings-device-keys-read.test.ts",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07"
     },
     "scripts/settings-mount-baseline.json": {
       "quantity": "settings panels a test mounts without asserting what they render",
