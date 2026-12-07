@@ -4732,7 +4732,7 @@
       "PATCH": "capability:content.edit"
     },
     "/api/reading/[id]/literature-note": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/reading/[id]/page/[ordinal]": {
