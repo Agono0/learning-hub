@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 /**
  * @file apps/web/app/anchored/page.tsx
  * @description Anchored Instruction & Situated Macrocontext Studio Page.
