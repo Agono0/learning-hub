@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import type {
@@ -45,6 +46,7 @@ function load(): Saved {
 }
 
 export default function ElaborativeInterrogationPage() {
+  const { t } = useAppTranslator()
   const [saved, setSaved] = useState<Saved>({ facts: [], states: [] })
   const [ready, setReady] = useState(false)
   const [text, setText] = useState('')
@@ -137,8 +139,7 @@ export default function ElaborativeInterrogationPage() {
     setError(null)
     try {
       const r = await apiSend<{ facts: EiFact[] }>(API, 'POST', { action: 'extract', text })
-      if (r.facts.length === 0)
-        setError('No sentence-length facts found. Use full sentences of 8 to 40 words.')
+      if (r.facts.length === 0) setError(t('s4.el.interrogation.noFacts'))
       else
         setSaved((s) => ({
           facts: [
@@ -151,7 +152,7 @@ export default function ElaborativeInterrogationPage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      setError('Extraction failed. Try again.')
+      setError(t('s4.el.interrogation.extractionFailed'))
     } finally {
       setBusy(false)
     }
@@ -181,7 +182,7 @@ export default function ElaborativeInterrogationPage() {
       }))
     } catch (e) {
       // Fixed copy, never e.message: see the note at the extract catch above.
-      setError('Grading failed. Try again.')
+      setError(t('s4.el.interrogation.gradingFailed'))
     } finally {
       setBusy(false)
     }
@@ -379,7 +380,7 @@ export default function ElaborativeInterrogationPage() {
               })
                 .then((r) => setMarkdown(r.markdown))
                 // Fixed copy, never e.message: see the note at the extract catch above.
-                .catch(() => setError('Export failed. Try again.'))
+                .catch(() => setError(t('s4.el.interrogation.exportFailed')))
             }}
           >
             Export bank as Markdown

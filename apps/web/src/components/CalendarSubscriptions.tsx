@@ -18,6 +18,7 @@
 import React, { useEffect, useState } from 'react'
 import { CalendarClock, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, EmptyState, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { SectionHeader } from '@/components/ui/section-header'
 import { apiSend } from '@/lib/transport'
 import { describeImportReport, type FeedImportReport } from '@learning-hub/core/time-prefs/feeds'
@@ -59,6 +60,7 @@ const PREVIEW_LIMIT = 5
  * `<section id="calendar-subscriptions">` so the planner page only mounts it.
  */
 export function CalendarSubscriptions(): React.ReactElement {
+  const { t } = useAppTranslator()
   const [subs, setSubs] = useState<CalendarSubscription[]>([])
   const [cache, setCache] = useState<CalendarFeedCache[]>([])
   const [name, setName] = useState('')
@@ -79,7 +81,7 @@ export function CalendarSubscriptions(): React.ReactElement {
   const add = () => {
     setError(null)
     if (name.trim().length === 0 || url.trim().length === 0) {
-      setError('Give the calendar a name and its https feed URL.')
+      setError(t('m1.calendar.nameAndUrlRequired'))
       return
     }
     setSubs(addSubscription({ name, url, kind }))

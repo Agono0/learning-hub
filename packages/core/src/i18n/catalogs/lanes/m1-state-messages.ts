@@ -17,4 +17,9 @@ export const en: Record<string, string> = {
   'common.copy.failed': 'Could not copy. Select the text and copy it by hand.',
   'm1.share.channelNotFound': 'That channel was not found on its host.',
   'm1.study.listNotChecked': 'Could not check the list. Preview again and try once more.',
+
+  // ---- the calendar feed panel's validation refusal and the share dialog's two failures ----
+  'm1.calendar.nameAndUrlRequired': 'Give the calendar a name and its https feed URL.',
+  'm1.share.settingsNotLoaded': 'The share settings could not be loaded.',
+  'm1.share.changeNotSaved': 'That change did not save. Nothing was changed.',
 }
