@@ -5,7 +5,11 @@
  * `positionWord` is the exact character offset the reader stopped at. It is saved with the
  * rounded `position` percent and wins on the next read, so "continue reading" lands on the word
  * the reader left, not on the start of the paragraph that percent rounds to (spec 18.75).
- * Every handler calls `requirePrincipal(req, { allowMember: true })` first: a member session is a
+ * Every handler calls `requirePrincipal` with `allowMember` and its capability - `content.read` on GET,
+ * `content.edit` on POST, `content.delete` on DELETE. The capability has to be named at the identity
+ * call as well as at the guard: a bare `requirePrincipal` refuses every key with `key_route_ungated`
+ * before `sourceFor` reads the row, which told a key with no seat here that the row exists - the one
+ * thing this route's 404 is there to hide. A member session is a
  * principal, and whether it may act on THIS row is `sourceFor`'s question, because the workspace is
  * the row's rather than the request's. Each method then names the capability it needs, and
  * `sourceFor` reads it from the caller's seat and role in the row's workspace (a key's scopes are
@@ -34,7 +38,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   // One row, so the row's own workspace is the scope: `sourceFor` has already decided that this
@@ -49,7 +53,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const source = sourceFor(principal, sourceId, 'content.edit')
@@ -61,7 +65,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.delete' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const source = sourceFor(principal, sourceId, 'content.delete')
