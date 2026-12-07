@@ -119,6 +119,26 @@ export function listPageTrash(
   })
 }
 
+/**
+ * PGS-004 rule 7: an admin sees every entry in the trash, a member sees the ones they deleted.
+ *
+ * `deletedBy` maps a deletion's root page id to the actor the page audit log recorded for its trash
+ * row. An entry with no recorded actor stays visible to everyone: it names nobody else, so hiding it
+ * would take a deletion away from the only person who could have made it, and every deletion made
+ * before the log row existed would vanish from a member's trash.
+ */
+export function pageTrashVisibleTo(
+  entries: readonly PageTrashEntry[],
+  who: { actorId: string; isAdmin: boolean },
+  deletedBy: ReadonlyMap<string, string | null> = new Map(),
+): PageTrashEntry[] {
+  if (who.isAdmin) return [...entries]
+  return entries.filter((entry) => {
+    const by = deletedBy.get(entry.rootId) ?? null
+    return by === null || by === who.actorId
+  })
+}
+
 /** The deletions the daily purge would take: past the window, or with a corrupt stamp. */
 export function expiredPageTrash(entries: readonly PageTrashEntry[]): PageTrashEntry[] {
   return entries.filter((e) => e.expired)
