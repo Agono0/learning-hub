@@ -11,6 +11,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l6z-lookup": {
     "l6z.lookup.save": "Save to glossary",
+    "l6z.privacy.offline": "Lookups stay offline until you turn online lookup on.",
+    "l6z.privacy.page": "Online lookup is a single call with the word you asked for. Your history stays on this device.",
     "l6z.speak.noVoice": "No voice for {lang} on this device.",
+    "l6z.translate.unsupported": "Translation is not available for {from} to {to} on this device.",
   },
 })
