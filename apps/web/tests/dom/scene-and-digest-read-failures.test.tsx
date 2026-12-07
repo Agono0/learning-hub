@@ -18,6 +18,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as focusSceneEn } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene'
+import { en as retryLaneEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 
 const h = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(async () => ({ ok: true })) }))
 
@@ -47,7 +48,7 @@ describe('a failed scene or digest read', () => {
     })
     mount(<SceneHandoff />)
 
-    const retry = await screen.findByRole('button', { name: 'Try again' })
+    const retry = await screen.findByRole('button', { name: retryLaneEn['s4.failure.retry']! })
     expect(screen.getByText(focusSceneEn['focScene.handoff.failed']!)).toBeTruthy()
     expect(screen.queryByText(focusSceneEn['focScene.handoff.none']!)).toBeNull()
     expect(document.querySelector('[data-scene-handoff="unknown"]')).not.toBeNull()
@@ -66,7 +67,7 @@ describe('a failed scene or digest read', () => {
     })
     mount(<ImmersiveFocusScene />)
 
-    const retry = await screen.findByRole('button', { name: 'Try again' })
+    const retry = await screen.findByRole('button', { name: retryLaneEn['s4.failure.retry']! })
     expect(screen.getByText(focusSceneEn['c4.immersive.loadFailed']!)).toBeTruthy()
     expect(screen.queryByText(focusSceneEn['c4.immersive.noScene']!)).toBeNull()
     fireEvent.click(retry)
