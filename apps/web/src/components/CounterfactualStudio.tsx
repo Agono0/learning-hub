@@ -147,10 +147,10 @@ export function CounterfactualStudio() {
       <Tabs
         label={t('s4m.counterfactual.01')}
         items={[
-          { key: 'counterfactual', label: 'Level 3: Counterfactual What-If' },
-          { key: 'dag', label: 'Level 2: Graph Surgery do(X)' },
-          { key: 'dsep', label: 'd-Separation & Backdoor Paths' },
-          { key: 'diagnostics', label: 'Causal Reasoning Diagnostics' },
+          { key: 'counterfactual', label: t('s4m.counterfactual.35') },
+          { key: 'dag', label: t('s4m.counterfactual.36') },
+          { key: 'dsep', label: t('s4m.counterfactual.37') },
+          { key: 'diagnostics', label: t('s4m.counterfactual.38') },
         ]}
         value={activeTab}
         onChange={(key) => setActiveTab(key)}
@@ -269,13 +269,14 @@ export function CounterfactualStudio() {
                 <div className="panel-inset p-3 text-xs text-secondary space-y-1">
                   <div className="font-semibold text-strong">{t('s4m.counterfactual.09')}</div>
                   <div>
-                    • U_Aptitude:{' '}
-                    {counterfactualResult?.exogenousStates?.Aptitude?.toFixed(1) ?? '—'}
+                    {t('s4m.counterfactual.39', {
+                      value: counterfactualResult?.exogenousStates?.Aptitude?.toFixed(1) ?? '—',
+                    })}
                   </div>
                   <div>
-                    • U_ExamShock:{' '}
-                    {counterfactualResult?.exogenousStates?.ExamScore?.toFixed(1) ?? '—'} (latent
-                    exam variance)
+                    {t('s4m.counterfactual.40', {
+                      value: counterfactualResult?.exogenousStates?.ExamScore?.toFixed(1) ?? '—',
+                    })}
                   </div>
                 </div>
               </div>
@@ -284,7 +285,7 @@ export function CounterfactualStudio() {
               <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    Steps 2 &amp; 3: Hypothetical Action do(X=x*)
+                    {t('s4m.counterfactual.41')}
                   </span>
                   <Badge tone="accent">{t('s4m.counterfactual.10')}</Badge>
                 </div>
@@ -396,7 +397,7 @@ export function CounterfactualStudio() {
               {/* Variable Controls */}
               <div className="space-y-4">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Active Interventions do(X = x)
+                  {t('s4m.counterfactual.42')}
                 </h4>
 
                 <div className="space-y-3">
@@ -473,7 +474,7 @@ export function CounterfactualStudio() {
                     <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                     <div>
                       <div className="text-xs font-medium text-secondary">
-                        Interventional Score P(Y|do(X))
+                        {t('s4m.counterfactual.43')}
                       </div>
                       <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
                         {`${interventionalValues.ExamScore} pts`}
@@ -564,8 +565,8 @@ export function CounterfactualStudio() {
                   )}
                   <span>
                     {backdoorAnalysis.isAdmissible
-                      ? 'Backdoor Admissible (Unconfounded)'
-                      : 'Backdoor Violated (Confounded)'}
+                      ? t('s4m.counterfactual.44')
+                      : t('s4m.counterfactual.45')}
                   </span>
                 </div>
               </div>
@@ -684,8 +685,10 @@ export function CounterfactualStudio() {
               <div className="mt-6 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-bold text-strong">
-                    Diagnostic Score: {`${assessment.overallMasteryScore}%`} — Ladder Status:{' '}
-                    {assessment.ladderLevelAchieved}
+                    {t('s4m.counterfactual.46', {
+                      score: `${assessment.overallMasteryScore}%`,
+                      status: assessment.ladderLevelAchieved,
+                    })}
                   </div>
                   <Badge tone="success">{t('s4m.counterfactual.26')}</Badge>
                 </div>
