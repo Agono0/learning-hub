@@ -420,7 +420,7 @@ export function DatabaseWorkspace() {
       writeDeviceStorage('pages-active-workspace', scope)
   }
 
-  const openRow = database?.rows.find((row) => row.id === openRowId)
+  const openRow = database?.rows?.find((row) => row.id === openRowId)
   return (
     <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
