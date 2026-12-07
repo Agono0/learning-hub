@@ -29,7 +29,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import type { VaultHistoryMirror, MirroredItemHistory } from '@/lib/private-vault-controller'
 
 /** One row of the list: the four fields a version list may show (ENC-384 rule 1). */
-export interface VaultHistoryEntry {
+interface VaultHistoryEntry {
   version: number
   author: string | null
   savedAt: number
@@ -55,7 +55,7 @@ export interface VaultHistoryView {
 }
 
 /** What one sync wrote, kept and refused. */
-export interface VaultHistorySyncResult {
+interface VaultHistorySyncResult {
   itemId: string
   imported: number[]
   skipped: number[]
@@ -89,7 +89,7 @@ export interface VaultHistoryLimitResult {
 }
 
 /** One version as a device hands it over: sealed, with the metadata the list may show. */
-export interface SealedVersionUpload {
+interface SealedVersionUpload {
   version: number
   savedAt: number
   author: string | null
