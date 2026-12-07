@@ -179,7 +179,16 @@ export function getCoinBalance(userId = 'default'): number {
 export const REVIEW_CLAIM_WINDOW_MS = 10 * 60_000
 
 export type PayableReview =
-  { ok: true; rating: number; timeMs: number; referenceId: string } | { ok: false; reason: string }
+  | {
+      ok: true
+      rating: number
+      timeMs: number
+      referenceId: string
+      workspaceId: string
+      cardId: number
+      reviewedAt: string
+    }
+  | { ok: false; reason: string }
 
 /**
  * Ties a review coin to a real review row (spec 07/MKT-39201): the row must
@@ -211,7 +220,15 @@ export function resolvePayableReview(
     )
     .get()
   if (paid) return { ok: false, reason: 'That review already paid' }
-  return { ok: true, rating: row.rating, timeMs: row.timeMs, referenceId }
+  return {
+    ok: true,
+    rating: row.rating,
+    timeMs: row.timeMs,
+    referenceId,
+    workspaceId: row.workspaceId ?? '',
+    cardId: row.cardId,
+    reviewedAt: row.reviewedAt,
+  }
 }
 
 export function getRecentCoinEarnings5m(userId = 'default'): number {
