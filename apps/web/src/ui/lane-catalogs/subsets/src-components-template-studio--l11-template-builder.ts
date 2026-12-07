@@ -188,7 +188,7 @@ registerLaneCatalogs({
     "template.studio.loading": "Loading your drafts",
     "template.studio.new": "New template",
     "template.studio.saveFailed": "Could not save on this device. Free some space and try again.",
-    "template.studio.subtitle": "Design a study page once, then reuse it. Drafts and installs save to your workspace and are kept on this device too.",
+    "template.studio.subtitle": "Design a study page once, then reuse it. Drafts stay on this device and are mirrored; a template you install follows you on every device you sign in on.",
     "template.studio.title": "Template builder",
     "template.studio.unreadable": "Your saved drafts could not be read, so they were left untouched. New drafts will not be saved until this is fixed.",
     "template.studio.updated": "Edited {when}",
