@@ -650,4 +650,7 @@ export const ar: Record<string, string> = {
   'discussion.sending': 'يُرسل',
   'discussion.failed': 'تعذّر تحميل النقاش.',
   'discussion.sendFailed': 'لم يُرسل هذا التعليق. نصّك ما زال هنا.',
+  'submission.not_found': 'تعذّر العثور على هذا التسليم في هذا الواجب.',
+  'submission.teacher_only': 'هذا الإجراء للمعلّم المسؤول عن هذا الواجب فقط.',
+  'submission.share_forbidden': 'يمكن لأعضاء هذا العمل أو لمعلّمه فقط مشاركته.',
 }

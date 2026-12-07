@@ -644,4 +644,7 @@ export const en: Record<string, string> = {
   'discussion.sending': 'Sending',
   'discussion.failed': 'The discussion could not be loaded.',
   'discussion.sendFailed': 'That comment did not send. Your text is still here.',
+  'submission.not_found': 'We could not find that submission in this assignment.',
+  'submission.teacher_only': 'Only a teacher of this assignment can do that.',
+  'submission.share_forbidden': 'Only a member of this work or its teacher can share it.',
 }
