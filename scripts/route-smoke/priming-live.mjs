@@ -235,6 +235,14 @@ async function main() {
     await page.screenshot({ path: path.join(out, 'priming-2-saved.png'), fullPage: true })
     report.screenshots.push('priming-2-saved.png')
 
+    // The panel refetches after the write, so wait for its summary line rather than reading
+    // whatever was on screen when the banner appeared. Generous on purpose: this job's first
+    // landing is on main, and a flaky new job there costs more than a slow one.
+    await page
+      .getByText(/Sessions: \d+/)
+      .first()
+      .waitFor({ timeout: 60000 })
+      .catch(() => {})
     const panel = panelFromTexts(await page.evaluate(PANEL_TEXTS))
     report.panel = panel
 
@@ -255,6 +263,11 @@ async function main() {
       // The reload is the half no seam test can reach: the row has to survive a fresh page, which is
       // a new query against the same database rather than React state left over from the session.
       await page.reload({ waitUntil: 'load', timeout: 120000 })
+      await page
+        .getByText(/\d+ min · \d+ cycles$/)
+        .first()
+        .waitFor({ timeout: 60000 })
+        .catch(() => {})
       const afterReload = panelFromTexts(await page.evaluate(PANEL_TEXTS))
       report.afterReload = afterReload
       if (afterReload.rows.length === 0) report.findings.push('the row is gone after a reload')
