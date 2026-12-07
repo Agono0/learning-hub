@@ -14,6 +14,15 @@
  * `scripts/load-failure-adoption-baseline.json`: a new one exits 1, and a listed one that has been
  * migrated exits 1 until its entry is deleted, so the list only shrinks.
  *
+ * **A baseline is set from the pre-fix count, never the post-fix count.** A baseline written after
+ * the fix it is meant to measure can only ever see new adoptions, never the ones that prompted it,
+ * and the ratchet then reads red on the very branch that was supposed to make it green. That
+ * happened here: this gate landed on main at `83dbbc70` with a one-file baseline while #6283, the
+ * slice that migrates the eight files it names, was still open, so the gate's first act on main was
+ * to report those eight. The fix is to land the slice, not to raise the baseline - a baseline
+ * raised to today's findings is a recorded debt with an expiry measured in hours, and the entries
+ * have to name the pull request that removes each one.
+ *
  *   node scripts/check-load-failure-adoption.mjs            # report, exit 1 on findings
  *   node scripts/check-load-failure-adoption.mjs --advisory # report only, exit 0
  *   node scripts/check-load-failure-adoption.mjs --write-baseline
