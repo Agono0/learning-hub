@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 /**
  * Document titles per route (spec 16.82 PGT-001, WCAG 2.4.2). Most pages are client components and
  * cannot export Next.js `metadata`, so one client leaf (`RouteTitle`) reads this table. Titles are
@@ -356,13 +355,8 @@ export function shouldWriteTitle(current: string, lastWritten: string | null): b
 }
 
 /**
- * The metadata a page keeps when its title comes from the table.
- *
- * A page's own `title` is written before hydration, and `RouteTitle` only overwrites a title it
- * wrote, the app title or an empty one, so a literal `title` shadowed the translated one for good.
- * The description is the part that belongs to the page - the studios' read as their own copy - so
- * it stays and the title moves to {@link ROUTE_TITLE_KEYS}.
+ * The metadata a page keeps when its title comes from the registry, kept re-exported here so a
+ * caller that already reads the table needs no second import. The implementation carries no table,
+ * so a page that only wants a description imports `./page-metadata` instead (#4873).
  */
-export function pageMetadata(description?: string): Metadata {
-  return description === undefined ? {} : { description }
-}
+export { pageMetadata } from './page-metadata'

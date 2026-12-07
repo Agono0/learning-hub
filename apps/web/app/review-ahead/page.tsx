@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 import { ReviewAheadOffer } from '@/components/review/ReviewAheadOffer'
 
 export const metadata = pageMetadata()

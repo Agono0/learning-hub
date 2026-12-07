@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 import React from 'react'
 import { DependencyPanels } from './dependency-params'
 import { DependencyHeader } from './DependencyHeader'
