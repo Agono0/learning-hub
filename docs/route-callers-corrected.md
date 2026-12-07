@@ -10,22 +10,40 @@ The second pass scanned every non-test, non-handler source file under apps, pack
 
 | Class | Routes | Meaning |
 |---|---|---|
-| A | 26 | Called from the browser through a client we resolved |
+| A | 30 | Called from the browser through a client we resolved |
 | B | 21 | External caller by design (not this app's browser) |
 | C | 3 | Job or scheduler route |
 | D | 7 | Called by the CLI, no browser caller |
-| E | 54 | Possible builder call: a string match exists, not confirmed |
-| F | 109 | No caller found by any method |
+| E | 52 | Possible builder call: a string match exists, not confirmed |
+| F | 107 | No caller found by any method |
 
-Range for "genuinely uncalled by the browser": at least 109 (class F, nothing found), at most 163 if every class E match turns out to be a false match. Classes B, C and D are not dead: their callers are not a browser. Class A is wired.
+Range for "genuinely uncalled by the browser": at least 107 (class F, nothing found), at most 159 if every class E match turns out to be a false match. Classes B, C and D are not dead: their callers are not a browser. Class A is wired.
 
 Not in scope for this file: the 51 unresolved dynamic call sites `route-callers.mjs` reports. Any of them could be the caller of a class E or F route.
+
+## Known blind spot, found by checking a header claim
+
+Several handler headers say a panel calls them. The thread routes were the test. `components/pages/ThreadPanel.tsx` exists and does call resolve and reopen, but through `pagesRequest(`threads/${id}/${path}`)` where `path` is a variable set to `'resolve'` or `'reopen'`. A pass that matches quoted literal paths cannot see a path that ends in a variable. `SuggestionPanel.tsx` does the same with `${action}` for accept and reject. A second pass for a path whose last segment is a variable, with the segment's name quoted elsewhere in the same file, found 4 real callers (now in class A, so F fell from 109 to 107 and E from 54 to 52) and 1 false match (`/api/cards/occlusion`).
+
+What this means for the rest: class F is an upper bound only for routes whose last segment is fixed text. Any route called as `${base}/${verb}` with `verb` set elsewhere is still invisible if the file does not name the verb next to the family path. Read a class F route's neighbours before trusting its row.
+
+Second finding from the same check: the panel calls `/api/threads/[id]/resolve`. The header of `/api/pages/[id]/threads/[threadId]/resolve` also says "the panel's resolve bar calls these", and no client calls that path. Both `app/api/...` files re-export a handler, and the two handlers differ only in the id segment name. So that route is a second path to the same action, with no client, not a panel that was never written. `/api/pages/[id]/threads/[threadId]/reopen` has the same shape.
+
+## Five routes with no handler tests, no docs mention and no caller found
+
+Named as candidates, not recommended for deletion. A route that looks quiet is not shown to be dead.
+
+- `/api/templates/releases/[version]`
+- `/api/share/plan/group`
+- `/api/database-templates`
+- `/api/database-templates/[templateId]`
+- `/api/databases/[id]/row-templates/[templateId]`
 
 ## How to read the verdict columns
 
 The decision to wire or delete is the maintainer's. The "Keep signal" column only reports what a person might be halfway through: handler tests (T), a mention in a docs file (D), a handler longer than 40 lines. A route with T=0, D=0 and a short handler is the cheapest to delete. "To wire" says what has to be true for it to be called.
 
-## Class F: No caller found by any method (109)
+## Class F: No caller found by any method (107)
 
 Nothing found by `route-callers.mjs`, the full-path grep, the tail match or the suffix match. These are the candidates.
 
@@ -101,7 +119,6 @@ Nothing found by `route-callers.mjs`, the full-path grep, the tail match or the 
 | `/api/pages/[id]/mentions/scan` | POST | scan one page for plain text that names another page without linking it (spec 05 KNW-310) | none | T=0 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/peer-reviews` | GET/POST | Peer review of a shared page (spec 09 COL-1070 to COL-1075) | none | T=0 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/reviews/[reviewId]` | DELETE/POST | POST { action: 'approve' / 'changes', comment? } -> the reviewer votes | none | T=1 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
-| `/api/pages/[id]/suggestions/[suggestionId]/reject` | POST | nothing is applied and the block keeps its text; the mark goes away (PGS-315). | none | T=0 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/threads` | POST | Inline comment threads (spec 04 PGS-310, PGS-311) | none | T=2 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/threads/[threadId]/resolve` | POST | Resolve or reopen one inline thread (spec 09 COL-020/COL-024): the panel's resolve bar calls these, and a thread outside the caller's workspace answer | none | T=0 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/unread` | GET | Unread markers on a page (spec 09 COL-1150 to COL-1155) | none | T=0 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
@@ -127,7 +144,6 @@ Nothing found by `route-callers.mjs`, the full-path grep, the tail match or the 
 | `/api/tasks-time/stop` | POST | Tasks handlers batch C (S3-18) — time tracking stop | none | T=1 D=2 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/tasks-time/tick` | POST | Tasks handlers batch C (S3-18) — time tracking tick | none | T=2 D=2 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/templates/releases/[version]` | GET/PATCH | what a published release says about itself (spec 49.05, VTB-500, VTB-520, VTB-540) | none | T=0 D=0 long | Cheap: a component dir for this area exists, add a control that calls it. |
-| `/api/threads/[id]/resolve` | POST | resolve a thread and hide its marker (PGS-313). | none | T=1 D=1 | Not cheap: no component area for this feature; needs a UI surface first. |
 | `/api/webhooks/[id]/disable` | POST | deliveries stop at once; the endpoint and its log are kept and the action writes an audit row (WMG-003 rules 4, 5 and 8). | none | T=1 D=1 | Not cheap: no component area for this feature; needs a UI surface first. |
 | `/api/webhooks/events` | GET | the pull side (WHK-005) | none | T=1 D=1 | Not cheap: no component area for this feature; needs a UI surface first. |
 | `/api/widget-presets` | GET/POST | | none | T=1 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
@@ -141,7 +157,7 @@ Nothing found by `route-callers.mjs`, the full-path grep, the tail match or the 
 | `/api/workspaces/usage-members` | GET | (spec 15.38, USG-001 to USG-003) | none | T=1 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/world/market/refund` | POST | undo a marketplace purchase (spec 30/ECO-509) | none | T=1 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 
-## Class E: Possible builder call: a string match exists, not confirmed (54)
+## Class E: Possible builder call: a string match exists, not confirmed (52)
 
 Read the files named in "Evidence" to decide. If the match is a real call, the route is class A.
 
@@ -177,7 +193,6 @@ Read the files named in "Evidence" to decide. If the match is a real call, the r
 | `/api/pages/[id]/renew` | POST | renew a page (spec 04.35 PGS-463 rules 3 and 4): the last reviewed day becomes now and an outdated status clears | suffix: PageWorkflow.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/reviews` | POST | { reviewers[1..10], dueDate?, note? }  request a review (spec 04.35 PGS-461) | suffix: PageWorkflow.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/status` | PUT | { status }  set the page status by key (spec 04.35 PGS-460) | suffix: next.config.ts, PageWorkflow.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
-| `/api/pages/[id]/suggestions/[suggestionId]/accept` | POST | { blockText } Accepting applies the change to the block and writes the page | suffix: page.tsx | T=0 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/threads/[threadId]/reopen` | POST | Reopen one inline thread (spec 09 COL-020/COL-024): clears the resolver and puts the marker back | suffix: page.tsx | T=0 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/verify` | DELETE/POST | POST { days: 30 / 90 / 180 / 365 } -> { ok, until }: the principal verifies the page until then | suffix: nav.ts, PageWorkflow.tsx, route-titles.ts | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/pages/[id]/workflow` | GET | a page's status, review, freshness and verification in one read (spec 04.35 PGS-460 to PGS-464), for the signed-in person | suffix: PageWorkflow.tsx, fixtures.ts | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
@@ -193,7 +208,6 @@ Read the files named in "Evidence" to decide. If the match is a real call, the r
 | `/api/search/shared` | GET | shared search over the index (spec 09 COL-120) | suffix: nav.ts, JoinFlow.tsx, route-titles.ts | T=2 D=1 long | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/sites/[id]/search` | GET | the site's own search (spec 14.11 NAV-002) | suffix: Bookmarks.tsx, CommandPalette.tsx, ScrollToFirstMatch.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/templates/installs/[id]/rollback` | POST | go back to the copy as it was before an update (spec 49.05, VTB-530) | suffix: NotesTransferPanel.tsx | T=0 D=0 long | Cheap: a component dir for this area exists, add a control that calls it. |
-| `/api/threads/[id]/reopen` | POST | put a resolved thread back on the page (PGS-313). | suffix: page.tsx | T=0 D=1 | Not cheap: no component area for this feature; needs a UI surface first. |
 | `/api/webhooks/[id]/enable` | POST | reverses a disable; the failure counters clear and nothing is replayed (WMG-003 rule 4, WHK-004 rule 4) | suffix: l7-api.ts | T=1 D=1 | Not cheap: no component area for this feature; needs a UI surface first. |
 | `/api/widget-presets/archive` | POST | | suffix: PageWorkspace.tsx, page.tsx, page.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
 | `/api/workspace/principals/merge` | POST | merge two principals into one (spec 11 PRM-101 rules 4 and 5) | suffix: DatabaseWorkspace.tsx | T=1 D=1 | Cheap: a component dir for this area exists, add a control that calls it. |
@@ -248,7 +262,7 @@ Read the files named in "Evidence" to decide. If the match is a real call, the r
 | `/api/webhooks/inbound/[id]/rotate` | POST | a new path token (and secret, under `signature`), returned ONCE | none | T=1 D=1 | Nothing in this app. Wired when the outside caller (public page, embed script, mail provider, webhook sender) is confirmed. |
 | `/api/webhooks/inbound/[id]/test` | POST | the owner's "does my rule hear it" button (WHK-007 UI) | none | T=1 D=1 long | Nothing in this app. Wired when the outside caller (public page, embed script, mail provider, webhook sender) is confirmed. |
 
-## Class A: Called from the browser through a client we resolved (26)
+## Class A: Called from the browser through a client we resolved (30)
 
 | Route | Methods | What it does | Evidence | Keep signal | To wire (heuristic: "cheap" only means a components dir with a similar name exists) |
 |---|---|---|---|---|---|
@@ -278,6 +292,10 @@ Read the files named in "Evidence" to decide. If the match is a real call, the r
 | `/api/pages/[id]/link-access/revoke` | POST | revoke the link by giving it a new address, so the old URL stops opening the page (PGS-322) | web: ShareDialog.tsx | T=0 D=1 | Already wired. |
 | `/api/webhooks/catalog` | GET | the events a webhook or automation may subscribe to (WHK-006). | web: l7-api.ts | T=1 D=1 | Already wired. |
 | `/api/workspaces/invites` | GET/POST | create and list invites (INV-001, spec 15.14; PRM-012, 022, 025, 029) | web: InviteMailPanel.tsx | T=11 D=1 long | Already wired. |
+| `/api/pages/[id]/suggestions/[suggestionId]/reject` | POST | nothing is applied and the block keeps its text; the mark goes away (PGS-315). | web: ThreadPanel.tsx / SuggestionPanel.tsx (path ends in a variable) | T=0 D=1 long | Already wired. |
+| `/api/threads/[id]/resolve` | POST | resolve a thread and hide its marker (PGS-313). | web: ThreadPanel.tsx / SuggestionPanel.tsx (path ends in a variable) | T=1 D=1 | Already wired. |
+| `/api/pages/[id]/suggestions/[suggestionId]/accept` | POST | { blockText } Accepting applies the change to the block and writes the page | web: path ends in a variable, see blind spot | T=0 D=1 long | Already wired. |
+| `/api/threads/[id]/reopen` | POST | put a resolved thread back on the page (PGS-313). | web: path ends in a variable, see blind spot | T=0 D=1 | Already wired. |
 
 
 Note: several handlers in class F say in their header that a panel calls them (for example the thread resolve and reopen routes). Either the panel was never written or it calls through a builder this pass did not resolve. That is the first thing to read before deleting anything marked T>0 or D>0.
