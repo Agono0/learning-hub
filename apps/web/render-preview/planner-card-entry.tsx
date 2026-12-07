@@ -39,7 +39,7 @@ const BLOCKS = [
 
 // The stub is a small server, not a fixed reply: the reschedule call applies the change to the
 // blocks it hands back, so a drag that writes really does move the block in the list.
-let liveBlocks = BLOCKS.map((b) => ({ ...b }))
+const liveBlocks = BLOCKS.map((b) => ({ ...b }))
 const answers: Record<string, unknown> = {
   get '/api/planner/blocks'() {
     return { blocks: liveBlocks, unassigned: [] }
