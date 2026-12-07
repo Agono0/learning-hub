@@ -6,7 +6,7 @@
       "quantity": "catalog keys whose Arabic string breaks a quality rule",
       "unit": "keys",
       "shape": "map",
-      "count": 21,
+      "count": 20,
       "measuredBy": "scripts/check-arabic-quality.mjs",
       "command": "node scripts/check-arabic-quality.mjs",
       "measured": "2026-12-07"
