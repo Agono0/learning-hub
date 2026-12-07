@@ -225,4 +225,9 @@ export const ar: Record<string, string> = {
   'billing.records.archive.preset.all': 'كل الفترات',
   'stepup.unavailable':
     'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
+  'billing.records.archive.presets': 'إعدادات الأرشيف: {presets}',
+  'billing.records.delivery.bounce.address-not-found': 'العنوان غير موجود',
+  'billing.records.delivery.bounce.blocked': 'خادم الاستقبال حجب الرسالة',
+  'billing.records.delivery.bounce.mailbox-full': 'صندوق البريد ممتلئ',
+  'billing.records.delivery.bounce.unknown': 'ارتدّت الرسالة لسبب غير معروف',
 }
