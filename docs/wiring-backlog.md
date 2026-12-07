@@ -1469,7 +1469,7 @@ Bug fixed alongside: before this, `drainClipQueue` stopped at the first clip tha
 
 Two reading modules in this file are gone rather than wired, because what they implement is not a reading behaviour the app is missing:
 
-- `core/reading/evidence.ts` - it parsed this spec tree into an evidence table. That parse now lives in `scripts/check-spec-honesty.mjs` (`placementRows`, plus a report of done entries whose named placement is not in the tree: 1,702 entries name one, 515 of those files are not here), so there is no second copy in `packages/core` to drift from it.
+- `core/reading/evidence.ts` - it parsed the spec tree into an evidence table. The spec folder was removed before the 0.1 alpha and its parse went with it: `docs/spec-inventory.md` is the record now, so there is no second copy in `packages/core` to drift from it.
 - `core/reading/reading-order.ts` - the page-order correction logic for extracted PDF blocks. The reader's page model (`PageRecord`: page, text, state, confidence) carries no block geometry, so there is nothing for it to order, and `packages/db/src/repos/pdf-reading-order` has no consumer either. An editor over data the reader does not have would be a surface with nothing behind it.
 
 ## Focus cluster, first pass (2026-12-04)
