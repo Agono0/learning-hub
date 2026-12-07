@@ -81,3 +81,27 @@ Baseline arithmetic:
 What makes 598 go back up: a new Arabic message with a count-style placeholder that reads as one fixed form fails the check as "not in the baseline"; it must be written with a plural block, or allowlisted with a reason. It must not be added to the baseline. Adding to the baseline is only for known pre-existing messages the ratchet newly sees, for example after widening `COUNT_ARGS`, and that is a decision, not a convenience. The allowlist grows too (37 entries at the end of this run), but each entry carries its reason.
 
 The same pattern showed up three times in one night: a guard that passed because it checked nothing (an unparseable release workflow that ran zero jobs, a double-full-stop walk that skipped the catalogs it was meant to scan, and this ratchet). When you change a check, prove it fails on a known-bad input before trusting that it passes.
+
+## 7. What later batches added
+
+**A row that is not a count is allowlisted, not blocked.** `l11b.reset.row` reads
+"{field}: {current} becomes {next}" - a before-and-after value with no noun agreeing with the
+number, so no category could change the wording. The allowlist entry carries that reason. Same
+test as everywhere else: name the noun that would have to agree. If there is none, it is not a
+count and a block would be decoration.
+
+**`other` is written explicitly, and it is the genitive singular without tanwin.** This is the
+trap in section 2, and it is worth repeating because the `many` form is the tempting one to copy:
+"11 إصدارًا" but "100 إصدار", "11 حرفًا" but "100 حرف", "11 صفًا" but "100 صف". Read every swept
+string at 100 and not only at 11.
+
+**A false positive in the shape rule.** `graph.common.bridges.row` reads "{title} links to {side}
+and already reaches {shared} pages of the other side." The rule's `besidePluralNoun` check sees the
+verb "links" as a plural noun and flags `{title}`, which is a page title. The Arabic is correct and
+the row stays in the baseline until the rule learns that a word after the placeholder can be a
+verb. Do not rewrite the English to dodge it, and do not allowlist it: an allowlist entry says "not
+a count", which is not what this is.
+
+**Batching.** Six rows a branch is too much overhead for a lane. Take 20 to 30 rows per branch
+where they sit in one or two lanes, and read the rendered Arabic at 0, 1, 2, 3, 10, 11 and 100
+before committing - the gate going green is not the check, it is the floor.
