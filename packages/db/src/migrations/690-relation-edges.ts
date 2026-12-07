@@ -24,6 +24,11 @@ export const relationEdgesMigration: Migration = {
       );
       CREATE INDEX IF NOT EXISTS page_relation_edges_target_idx
         ON page_relation_edges(workspace_id, target_id);
+    `)
+    // The pins this backfills live in a table this step does not create. Absent means there is
+    // nothing to copy, not that the run should abort (#6684).
+    if (!ctx.hasTable('page_relations')) return
+    ctx.raw.exec(`
       INSERT OR IGNORE INTO page_relation_edges
         (workspace_id, source_id, target_id, kind, property_name, created_at)
         SELECT workspace_id, page_id, other_id, 'relation',
