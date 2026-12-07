@@ -648,6 +648,7 @@ import * as deletionRequestsRoute from '../server/handlers/deletion-requests/rou
 import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/[id]/cancel/route'
 import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
 import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
+import * as deletionRestoreRoute from '../server/handlers/deletion-restore/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as selfExplanationCards from '../server/handlers/self-explanation/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
@@ -1383,6 +1384,7 @@ add('deletion-requests', deletionRequestsRoute)
 add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
 add('deletion-requests/record', deletionRequestsRecord)
 add('deletion-requests/run', deletionRequestsRun)
+add('deletion-restore', deletionRestoreRoute)
 add('dual-coding/cards', dualCodingCards)
 add('self-explanation/cards', selfExplanationCards)
 add('dialectic/arena', dialecticArena)
