@@ -94,6 +94,10 @@ export const POST = withRoute(async (req: Request) => {
     CALIBRATED_COGNITIVE_LOAD_SCENARIOS[body.scenarioId] ??
     CALIBRATED_COGNITIVE_LOAD_SCENARIOS['distributed_paxos_consensus']!
 
+  // Whatever this handler stands in for is named in `defaultsApplied` on the response, so a
+  // consumer can tell a measurement from a stand-in (the shape `causal/route.ts` uses).
+  const defaultsApplied: string[] = []
+  const assumedTelemetry = body.telemetry === undefined
   const telemetry = body.telemetry ?? {
     responseLatencyMs: 3800,
     baselineLatencyMs: 4000,
@@ -102,6 +106,26 @@ export const POST = withRoute(async (req: Request) => {
     taskElementCount: scenario.elementInteractivityScore,
     learnerDomainMastery: 0.7,
     targetTaskDifficulty: 0.75,
+  }
+  if (assumedTelemetry) {
+    defaultsApplied.push(
+      `telemetry.responseLatencyMs=${telemetry.responseLatencyMs}`,
+      `telemetry.baselineLatencyMs=${telemetry.baselineLatencyMs}`,
+      `telemetry.backspaceCount=${telemetry.backspaceCount}`,
+      `telemetry.recentErrorsInLast5Cards=${telemetry.recentErrorsInLast5Cards}`,
+      `telemetry.taskElementCount=${telemetry.taskElementCount}`,
+      `telemetry.learnerDomainMastery=${telemetry.learnerDomainMastery}`,
+      `telemetry.targetTaskDifficulty=${telemetry.targetTaskDifficulty}`,
+    )
+  }
+  if (telemetry.taskElementCount === undefined) {
+    defaultsApplied.push(`telemetry.taskElementCount=${scenario.elementInteractivityScore}`)
+  }
+  if (telemetry.learnerDomainMastery === undefined) {
+    defaultsApplied.push('telemetry.learnerDomainMastery=0.7')
+  }
+  if (telemetry.targetTaskDifficulty === undefined) {
+    defaultsApplied.push('telemetry.targetTaskDifficulty=0.75')
   }
 
   // Sort keystrokes if present to ensure proper interval calculations
@@ -133,5 +157,6 @@ export const POST = withRoute(async (req: Request) => {
     scenarioId: scenario.id,
     evaluation,
     activeScaffoldStage,
+    defaultsApplied,
   })
 })
