@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { UnitFeedbackAction } from '../../src/components/UnitFeedbackAction'
 import { clearDeviceStorageFailures } from '../../src/lib/device-storage'
+import { en as settingsCopy } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 const realLocalStorage = window.localStorage
 
@@ -66,7 +67,7 @@ describe('saving a unit feedback note on a device that is full', () => {
     expect(field.value).toBe('the second example skips a step')
     const text = view.container.textContent ?? ''
     expect(text).toContain('could not store that')
-    expect(text).not.toContain('Saved on this device')
+    expect(text).not.toContain(settingsCopy['updates.saved'])
   })
 
   it('clears the field and says saved when the device took the note', async () => {
@@ -76,7 +77,7 @@ describe('saving a unit feedback note on a device that is full', () => {
     fireEvent.click(save)
     await new Promise((r) => setTimeout(r, 0))
     expect(field.value).toBe('')
-    expect(view.container.textContent ?? '').toContain('Saved on this device')
+    expect(view.container.textContent ?? '').toContain(settingsCopy['updates.saved'])
     expect(store.get('course-feedback-queue')).toContain('the second example skips a step')
   })
 })
