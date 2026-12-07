@@ -78,6 +78,15 @@ function writtenValues(ctx: MigrationContext): Map<string, string> {
   return new Map(rows.map((row) => [ROW_ID(row), row.value]))
 }
 
+/**
+ * The two tables the copy reads. A migration only brings existing tables up to `schema.ts`, so a
+ * database can reach this step without either of them; reading one that is absent throws and takes
+ * the whole migration run down with it, which is what #6684 caught here.
+ */
+const COPY_SOURCES = ['owner_identity', 'user_settings'] as const
+
+const canCopy = (ctx: MigrationContext) => COPY_SOURCES.every((table) => ctx.hasTable(table))
+
 export const actorPreferencesMigration: Migration = {
   id: 749,
   name: 'actor-preferences',
@@ -91,7 +100,10 @@ export const actorPreferencesMigration: Migration = {
         updated_at INTEGER NOT NULL,
         PRIMARY KEY (actor_id, key)
       );
-
+    `)
+    // No settings to carry: leave the new table empty rather than reading a table that is not there.
+    if (!canCopy(ctx)) return
+    ctx.raw.exec(`
       INSERT INTO actor_preferences (actor_id, key, value, updated_at)
       SELECT o.actor_id, 'theme', s.theme, CAST(strftime('%s', 'now') AS INTEGER) * 1000
         FROM owner_identity o, user_settings s
@@ -127,9 +139,11 @@ export const actorPreferencesMigration: Migration = {
     if (!before) throw new Error('749: missing pre-copy capture')
     existingBefore.delete(ctx)
 
-    const expected = (ctx.raw.prepare(EXPECTED).all() as Expected[]).filter(
-      (row) => !before.has(ROW_ID(row)),
-    )
+    // Absent source tables mean `up` copied nothing, so nothing is expected; comparing against a
+    // query that cannot run would report a false mismatch instead.
+    const expected = canCopy(ctx)
+      ? (ctx.raw.prepare(EXPECTED).all() as Expected[]).filter((row) => !before.has(ROW_ID(row)))
+      : []
     const actual = writtenValues(ctx)
     const mismatched = expected.filter((row) => {
       const key = ROW_ID(row)

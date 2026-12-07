@@ -30,15 +30,20 @@ export const intakeOwnerMigration: Migration = {
   up(ctx) {
     ctx.addColumn('platform_intake_log', 'owner_id', 'TEXT')
     ctx.addColumn('import_manifests', 'owner_id', 'TEXT')
-    ctx.raw.exec(`
-      UPDATE platform_intake_log
-         SET owner_id = (SELECT actor_id FROM owner_identity LIMIT 1)
-       WHERE owner_id IS NULL;
-
-      UPDATE import_manifests
-         SET owner_id = (SELECT actor_id FROM owner_identity LIMIT 1)
-       WHERE owner_id IS NULL;
-    `)
+    // The owner comes from `owner_identity`, and a migration only brings existing tables up to
+    // `schema.ts`: without that table there is no owner to stamp, and reading it throws and takes
+    // the whole migration run down (#6684).
+    if (!ctx.hasTable('owner_identity')) return
+    for (const { table } of COPIED) {
+      if (!ctx.hasTable(table)) continue
+      ctx.raw
+        .prepare(
+          `UPDATE "${table}"
+              SET owner_id = (SELECT actor_id FROM owner_identity LIMIT 1)
+            WHERE owner_id IS NULL`,
+        )
+        .run()
+    }
   },
   /**
    * REL-1005: the copy gave every row without an owner the install owner, so after it every row
@@ -49,11 +54,14 @@ export const intakeOwnerMigration: Migration = {
    * exist before this step, so no row can carry a value the copy did not write.
    */
   verify(ctx): BackfillRun {
-    const owner =
-      (
-        ctx.raw.prepare('SELECT actor_id FROM owner_identity LIMIT 1').get() as
-          { actor_id?: string } | undefined
-      )?.actor_id ?? null
+    // No owner table means `up` stamped nothing, so the value every row is compared against is the
+    // NULL the copy left, not a lookup that cannot run.
+    const owner = ctx.hasTable('owner_identity')
+      ? ((
+          ctx.raw.prepare('SELECT actor_id FROM owner_identity LIMIT 1').get() as
+            { actor_id?: string } | undefined
+        )?.actor_id ?? null)
+      : null
     let compared = 0
     let mismatched = 0
     const sampleIds: string[] = []
