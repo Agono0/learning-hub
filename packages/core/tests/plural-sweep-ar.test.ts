@@ -566,29 +566,29 @@ describe('swept Arabic count messages', () => {
   })
 
   it('uses the singular without tanwin from 100 up and the accusative for 11 to 99', () => {
-    expect(say('l9.shared.lessons', 11)).toBe('11 درسًا')
-    expect(say('l9.shared.lessons', 99)).toBe('99 درسًا')
-    expect(say('l9.shared.lessons', 100)).toBe('100 درس')
-    expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
-    expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
+    expect(say('l9.shared.lessons', 11)).toBe('١١ درسًا')
+    expect(say('l9.shared.lessons', 99)).toBe('٩٩ درسًا')
+    expect(say('l9.shared.lessons', 100)).toBe('١٠٠ درس')
+    expect(say('l7.forms.paste.added', 11)).toBe('أُضيف ١١ حقلًا.')
+    expect(say('l7.forms.paste.added', 100)).toBe('أُضيف ١٠٠ حقل.')
   })
 
   it('agrees the noun in the twelve messages that had reached main unbaselined', () => {
     expect(say('online.hub.library.downloads', 2)).toBe('تنزيلان')
-    expect(say('online.hub.library.downloads', 11)).toBe('11 تنزيلًا')
-    expect(say('online.hub.library.downloads', 100)).toBe('100 تنزيل')
+    expect(say('online.hub.library.downloads', 11)).toBe('١١ تنزيلًا')
+    expect(say('online.hub.library.downloads', 100)).toBe('١٠٠ تنزيل')
     expect(say('l7.forms.responses.count.other', 1)).toBe('رد مكتمل واحد')
     expect(say('l7.forms.responses.count.one', 1)).toBe('رد مكتمل واحد')
     expect(say('l7.forms.responses.count.other', 2)).toBe('ردان مكتملان')
-    expect(say('l7.forms.responses.count.other', 11)).toBe('11 ردًّا مكتملًا')
-    expect(say('l7.forms.responses.count.other', 100)).toBe('100 رد مكتمل')
+    expect(say('l7.forms.responses.count.other', 11)).toBe('١١ ردًّا مكتملًا')
+    expect(say('l7.forms.responses.count.other', 100)).toBe('١٠٠ رد مكتمل')
     expect(say('l6.studyTimer.openFor.hours', 2)).toBe('ساعتان')
-    expect(say('l6.studyTimer.openFor.days', 11)).toBe('11 يومًا')
-    expect(say('l6.studyTimer.openFor.days', 100)).toBe('100 يوم')
+    expect(say('l6.studyTimer.openFor.days', 11)).toBe('١١ يومًا')
+    expect(say('l6.studyTimer.openFor.days', 100)).toBe('١٠٠ يوم')
     expect(say('search.results.see-all', 2, { scope: 'س' })).toBe('عرض النتيجتين في س')
-    expect(say('search.results.see-all', 11, { scope: 'س' })).toBe('عرض كل 11 نتيجة في س')
+    expect(say('search.results.see-all', 11, { scope: 'س' })).toBe('عرض كل ١١ نتيجة في س')
     expect(say('diagnostics.integrity.confirm.one', 11, { check: 'ف' })).toBe(
-      'يصلح هذا 11 صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
+      'يصلح هذا ١١ صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
     )
     expect(say('l7.review.setup.criterion.many', 2)).toBe('استدعاءان صحيحان متباعدان')
     expect(say('designerPanels.widgets', 3)).toBe('3 عناصر')
@@ -597,26 +597,26 @@ describe('swept Arabic count messages', () => {
   it('agrees the noun in the nine batch-5 lanes at 1, 2, 3, 11 and 100', () => {
     expect(say('designerPanels.lint.errors', 1)).toBe('خطأ واحد')
     expect(say('designerPanels.lint.errors', 2)).toBe('خطآن')
-    expect(say('designerPanels.lint.errors', 3)).toBe('3 أخطاء')
-    expect(say('designerPanels.lint.errors', 11)).toBe('11 خطأً')
-    expect(say('designerPanels.lint.errors', 100)).toBe('100 خطأ')
+    expect(say('designerPanels.lint.errors', 3)).toBe('٣ أخطاء')
+    expect(say('designerPanels.lint.errors', 11)).toBe('١١ خطأً')
+    expect(say('designerPanels.lint.errors', 100)).toBe('١٠٠ خطأ')
     expect(say('planner.day.windowDeferred', 2, { date: 'غدًا' })).toBe('عنصران انتقلا إلى غدًا')
-    expect(say('planner.day.windowDeferred', 11, { date: 'غدًا' })).toBe('11 عنصرًا انتقلت إلى غدًا')
-    expect(say('planner.day.windowDeferred', 100, { date: 'غدًا' })).toBe('100 عنصر انتقلت إلى غدًا')
-    expect(say('planner.day.blocksCount', 2, { minutes: 30 })).toBe('كتلتان، 30 دقيقة مخططة')
-    expect(say('planner.day.blocksCountOne', 1, { minutes: 30 })).toBe('كتلة واحدة، 30 دقيقة مخططة')
+    expect(say('planner.day.windowDeferred', 11, { date: 'غدًا' })).toBe('١١ عنصرًا انتقلت إلى غدًا')
+    expect(say('planner.day.windowDeferred', 100, { date: 'غدًا' })).toBe('١٠٠ عنصر انتقلت إلى غدًا')
+    expect(say('planner.day.blocksCount', 2, { minutes: 30 })).toBe('كتلتان، ٣٠ دقيقة مخططة')
+    expect(say('planner.day.blocksCountOne', 1, { minutes: 30 })).toBe('كتلة واحدة، ٣٠ دقيقة مخططة')
     expect(say('l6b.selection.characters', 2)).toBe('حرفان')
-    expect(say('l6b.selection.characters', 11)).toBe('11 حرفًا')
-    expect(say('l6b.selection.characters', 100)).toBe('100 حرف')
-    expect(say('focus.history.week', 2, { minutes: 50 })).toBe('هذا الأسبوع: 50 دقيقة في جلستين')
+    expect(say('l6b.selection.characters', 11)).toBe('١١ حرفًا')
+    expect(say('l6b.selection.characters', 100)).toBe('١٠٠ حرف')
+    expect(say('focus.history.week', 2, { minutes: 50 })).toBe('هذا الأسبوع: ٥٠ دقيقة في جلستين')
     expect(say('focus.countdown.aria', 2)).toBe('يبدأ بعد ثانيتين')
-    expect(say('focus.countdown.aria', 5)).toBe('يبدأ بعد 5 ثوانٍ')
+    expect(say('focus.countdown.aria', 5)).toBe('يبدأ بعد ٥ ثوانٍ')
     expect(say('template.pack.summary', 2, { name: 'أ', size: '1MB' })).toBe('أ، قالبان، 1MB')
-    expect(say('template.pack.summary', 11, { name: 'أ', size: '1MB' })).toBe('أ، 11 قالبًا، 1MB')
+    expect(say('template.pack.summary', 11, { name: 'أ', size: '1MB' })).toBe('أ، ١١ قالبًا، 1MB')
     expect(say('vault.files.orphansButton', 2)).toBe('حذف ملفين غير مستخدمين')
-    expect(say('vault.files.orphansButton', 11)).toBe('حذف 11 ملفًا غير مستخدم')
+    expect(say('vault.files.orphansButton', 11)).toBe('حذف ١١ ملفًا غير مستخدم')
     expect(say('l11b.print.partial', 100, { shown: 12 })).toBe(
-      'أول 12 من 100 بطاقة؛ بقية المجموعة ليست على هذه الورقة',
+      'أول 12 من ١٠٠ بطاقة؛ بقية المجموعة ليست على هذه الورقة',
     )
     expect(say('l11b.replace.ran', 2)).toBe('تم الاستبدال في بطاقتين')
     expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
@@ -625,9 +625,9 @@ describe('swept Arabic count messages', () => {
 
   it('agrees the noun in the l6 lanes', () => {
     expect(say('l6.pace.inDays', 2)).toBe('الامتحان بعد يومين')
-    expect(say('l6.pace.inDays', 11)).toBe('الامتحان بعد 11 يومًا')
+    expect(say('l6.pace.inDays', 11)).toBe('الامتحان بعد ١١ يومًا')
     expect(say('l6.studyTimer.total', 1)).toBe('درست دقيقة واحدة اليوم.')
-    expect(say('l6.outline.notes', 100)).toBe('100 ملاحظة')
+    expect(say('l6.outline.notes', 100)).toBe('١٠٠ ملاحظة')
   })
 
   it('agrees the noun on the l6 capture quantities at the values the app passes', () => {
@@ -676,46 +676,46 @@ describe('swept Arabic count messages', () => {
 
   it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {
     expect(say('l9.catalogue.count', 2)).toBe('دورتان')
-    expect(say('l9.catalogue.count', 11)).toBe('11 دورة')
+    expect(say('l9.catalogue.count', 11)).toBe('١١ دورة')
     expect(say('l9.counter.minutesValue', 2)).toBe('دقيقتان')
-    expect(say('l9.counter.minutesValue', 5)).toBe('5 دقائق')
+    expect(say('l9.counter.minutesValue', 5)).toBe('٥ دقائق')
     expect(say('l9.messages.thread', 1)).toBe('السلسلة · رد واحد')
   })
 
   it('agrees the noun with the number at the edges a reader notices', () => {
     expect(say('capdg.total', 1)).toBe('لقطة واحدة')
     expect(say('capdg.total', 2)).toBe('لقطتان')
-    expect(say('capdg.total', 3)).toBe('3 لقطات')
-    expect(say('capdg.total', 10)).toBe('10 لقطات')
-    expect(say('capdg.total', 11)).toBe('11 لقطة')
+    expect(say('capdg.total', 3)).toBe('٣ لقطات')
+    expect(say('capdg.total', 10)).toBe('١٠ لقطات')
+    expect(say('capdg.total', 11)).toBe('١١ لقطة')
     expect(say('caporg.archiveDone', 2)).toBe('تمت أرشفة لقطتين. لم يُحذف شيء.')
     expect(say('capture.mail.held', 2)).toBe('رسالتان محتجزتان.')
-    expect(say('capture.files.skipped', 11)).toBe('تم تخطي 11 ملفًا.')
+    expect(say('capture.files.skipped', 11)).toBe('تم تخطي ١١ ملفًا.')
   })
   it('agrees the noun in the s4n, s4q, s54 and vault import lanes', () => {
     expect(say('s4n.tasks.count', 2)).toBe('مهمتان')
-    expect(say('s4n.tasks.count', 11)).toBe('11 مهمة')
+    expect(say('s4n.tasks.count', 11)).toBe('١١ مهمة')
     expect(say('s4n.workload.forecastTitle', 2)).toBe('توقعات يومين')
-    expect(say('s4n.workload.forecastTitle', 100)).toBe('توقعات 100 يوم')
-    expect(say('s4q.chars', 3)).toBe('3 أحرف')
-    expect(say('s4q.chars', 11)).toBe('11 حرفًا')
+    expect(say('s4n.workload.forecastTitle', 100)).toBe('توقعات ١٠٠ يوم')
+    expect(say('s4q.chars', 3)).toBe('٣ أحرف')
+    expect(say('s4q.chars', 11)).toBe('١١ حرفًا')
     expect(say('s4q.exportCards', 2)).toBe('تصدير بطاقتين إلى نظام المراجعة')
     expect(say('s54.loadflow.headroom', 2)).toBe('متسع كتلتين')
     expect(say('vaultitems.csv.done', 1)).toBe('تم استيراد عنصر واحد.')
-    expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
+    expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد ١٠٠ عنصر.')
   })
   it('agrees the noun in the exam and diagnostics lanes', () => {
     // Arabic dual is the noun alone: a number in front ("2 سؤالان") says the count twice.
     expect(say('exam.profiles.questions', 2)).toBe('سؤالان')
     expect(say('exam.profiles.questions', 1)).toBe('سؤال واحد')
-    expect(say('exam.profiles.questions', 5)).toBe('5 أسئلة')
-    expect(say('exam.profiles.questions', 11)).toBe('11 سؤالًا')
+    expect(say('exam.profiles.questions', 5)).toBe('٥ أسئلة')
+    expect(say('exam.profiles.questions', 11)).toBe('١١ سؤالًا')
     // A range keeps its numbers: the plural follows the high end.
     expect(say('exam.dates.daysLeft', 2)).toBe('تبقى يومان')
     expect(say('exam.dates.passed', 2)).toBe('منذ يومين')
     expect(say('exam.result.late', 2)).toBe('وصلت إجابتان بعد النهاية ولم تُحتسبا.')
-    expect(say('diagnostics.pruned', 3)).toBe('أزيلت 3 صفوف')
-    expect(say('diagnostics.pruned', 11)).toBe('أزيل 11 صفًا')
+    expect(say('diagnostics.pruned', 3)).toBe('أزيلت ٣ صفوف')
+    expect(say('diagnostics.pruned', 11)).toBe('أزيل ١١ صفًا')
     expect(say('diagnostics.corruption-foreign-key', 2)).toBe('صفان يفشلان في مفتاح خارجي')
     expect(say('diagnostics.estimate.rebuild', 2)).toBe('يبني صفحتين')
   })
@@ -723,17 +723,17 @@ describe('swept Arabic count messages', () => {
     expect(say('arena.bestiary.runs', 2)).toBe('جولتان')
     expect(say('arena.progress.heatmapAria', 2)).toBe('نشاط الساحة خلال آخر يومين')
     expect(say('history.cleanup-done', 2)).toBe('حُذف إصداران قديمان.')
-    expect(say('history.cleanup-done', 11)).toBe('حُذف 11 إصدارًا قديمًا.')
-    expect(say('history.retention.days', 100)).toBe('احتفظ لمدة 100 يوم')
+    expect(say('history.cleanup-done', 11)).toBe('حُذف ١١ إصدارًا قديمًا.')
+    expect(say('history.retention.days', 100)).toBe('احتفظ لمدة ١٠٠ يوم')
     expect(say('capture.mail.abuse', 2)).toBe('رُفضت رسالتان في آخر يوم.')
-    expect(say('capture.ext.options.clips', 3)).toBe('3 مقتطفات')
+    expect(say('capture.ext.options.clips', 3)).toBe('٣ مقتطفات')
     expect(say('marketplace.queue.reports', 2)).toBe('إبلاغان')
     expect(say('marketplace.queue.takedown.noteHint', 2)).toBe('الإنزال يحتاج حرفين على الأقل.')
   })
   it('agrees the noun in the s57, s4, cards and collab lanes', () => {
     expect(say('s57.toulminhud.30', 2)).toBe('ثغرتان جدليتان مكتشفتان')
     expect(say('cards.browser.applied', 2)).toBe('تم تغيير بطاقتين.')
-    expect(say('cards.browser.undone', 11)).toBe('أُعيدت 11 بطاقة.')
+    expect(say('cards.browser.undone', 11)).toBe('أُعيدت ١١ بطاقة.')
     expect(say('cards.browser.preview.coverage', 2)).toBe(
       'سيتغيّر 7 من بطاقتين تشملهما هذه العملية.',
     )
@@ -742,19 +742,19 @@ describe('swept Arabic count messages', () => {
   })
   it('agrees the noun in the vault and security lane', () => {
     expect(say('privatevault.settings.minutes', 2)).toBe('دقيقتان')
-    expect(say('privatevault.settings.minutes', 11)).toBe('11 دقيقة')
-    expect(say('privatevault.settings.minutes', 100)).toBe('100 دقيقة')
-    expect(say('privatevault.settings.seconds', 3)).toBe('3 ثوانٍ')
+    expect(say('privatevault.settings.minutes', 11)).toBe('١١ دقيقة')
+    expect(say('privatevault.settings.minutes', 100)).toBe('١٠٠ دقيقة')
+    expect(say('privatevault.settings.seconds', 3)).toBe('٣ ثوانٍ')
     expect(say('privatevault.error.short', 2)).toBe('استخدم حرفين على الأقل.')
-    expect(say('privatevault.error.short', 11)).toBe('استخدم 11 حرفًا على الأقل.')
+    expect(say('privatevault.error.short', 11)).toBe('استخدم ١١ حرفًا على الأقل.')
     expect(say('audit.count', 2)).toBe('حدثان')
-    expect(say('audit.count', 11)).toBe('11 حدثًا')
-    expect(say('audit.count', 100)).toBe('100 حدث')
-    expect(say('roles.role.capCount', 3)).toBe('3 قدرات')
+    expect(say('audit.count', 11)).toBe('١١ حدثًا')
+    expect(say('audit.count', 100)).toBe('١٠٠ حدث')
+    expect(say('roles.role.capCount', 3)).toBe('٣ قدرات')
     expect(say('sessions.endAll.done', 2)).toBe('أُنهيت جلستان.')
-    expect(say('sessions.capped', 11)).toBe('تُعرض أحدث 11 جلسة، ولا تُعرض الأقدم.')
+    expect(say('sessions.capped', 11)).toBe('تُعرض أحدث ١١ جلسة، ولا تُعرض الأقدم.')
     expect(say('quarantine.stuck', 11)).toBe(
-      '11 ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.',
+      '١١ ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.',
     )
     expect(say('stepup.attempts', 2)).toBe('بقيت محاولتان قبل أن يُقفل هذا الإجراء.')
     expect(say('health.count.reused', 3)).toBe('3 مكرّرة')
@@ -766,51 +766,51 @@ describe('swept Arabic count messages', () => {
 
   it('agrees the noun in the pages, graph and collections lane', () => {
     expect(say('comments.bulk.confirm', 2)).toBe('هل تريد حل سلسلتين؟')
-    expect(say('comments.bulk.confirm', 11)).toBe('هل تريد حل 11 سلسلة؟')
+    expect(say('comments.bulk.confirm', 11)).toBe('هل تريد حل ١١ سلسلة؟')
     expect(say('share.inheritance.restore.confirm', 3)).toBe(
-      'هل تريد استعادة الوراثة وتغيير 3 صفوف؟',
+      'هل تريد استعادة الوراثة وتغيير ٣ صفوف؟',
     )
-    expect(say('guest.badge', 3)).toBe('ضيف، 3 صفحات')
+    expect(say('guest.badge', 3)).toBe('ضيف، ٣ صفحات')
     expect(say('canvas.minimap.summary', 2)).toBe('عنصران عند 7٪')
     expect(say('tags.count', 2)).toBe('استخدامان')
-    expect(say('tags.count', 100)).toBe('100 استخدام')
-    expect(say('workflow.review.overdue', 2)).toBe('كان الاستحقاق 7، متأخرة بيومين.')
-    expect(say('workflow.freshness.days', 11)).toBe('11 يومًا')
-    expect(say('workflow.freshness.outdated', 3)).toBe('تجاوزت موعد مراجعتها بـ 3 أيام.')
+    expect(say('tags.count', 100)).toBe('١٠٠ استخدام')
+    expect(say('workflow.review.overdue', 2)).toBe('كان الاستحقاق ٧، متأخرة بيومين.')
+    expect(say('workflow.freshness.days', 11)).toBe('١١ يومًا')
+    expect(say('workflow.freshness.outdated', 3)).toBe('تجاوزت موعد مراجعتها بـ ٣ أيام.')
     expect(say('collections.count', 2)).toBe('ملاحظتان')
-    expect(say('collections.hidden', 11)).toBe('11 ملاحظة لا يمكنك قراءتها')
+    expect(say('collections.hidden', 11)).toBe('١١ ملاحظة لا يمكنك قراءتها')
     expect(say('collections.removed', 0)).toBe('لا ملاحظات محذوفة')
     expect(say('duplicate.done', 2)).toBe('تم تكرار صفحتين.')
   })
 
   it('agrees the noun in the collaboration, metrics and path lane', () => {
     expect(say('path.steps', 2)).toBe('خطوتان')
-    expect(say('path.steps', 11)).toBe('11 خطوة')
-    expect(say('metrics.pairs', 3)).toBe('3 أزواج')
-    expect(say('metrics.pairs', 11)).toBe('11 زوجًا')
+    expect(say('path.steps', 11)).toBe('١١ خطوة')
+    expect(say('metrics.pairs', 3)).toBe('٣ أزواج')
+    expect(say('metrics.pairs', 11)).toBe('١١ زوجًا')
     expect(say('metrics.components', 2)).toBe('مجموعتان منفصلتان')
     expect(say('metrics.singletons', 2)).toBe('صفحتان وحدهما')
-    expect(say('report.pair', 2)).toBe('7 و7 يشتركان في جارين')
+    expect(say('report.pair', 2)).toBe('٧ و٧ يشتركان في جارين')
     expect(say('a11y.panel.total', 2)).toBe('ملاحظتان')
     expect(say('backup.workspace.restored', 0)).toBe('لم تُستعد أي صفحة.')
-    expect(say('index.build.progress', 2)).toBe('7 من صفحتين')
-    expect(say('sync.clear-warning', 11)).toBe('مسح بيانات الموقع الآن يفقد 11 تعديلًا لم يُرسل.')
+    expect(say('index.build.progress', 2)).toBe('٧ من صفحتين')
+    expect(say('sync.clear-warning', 11)).toBe('مسح بيانات الموقع الآن يفقد ١١ تعديلًا لم يُرسل.')
     expect(say('synthesis.count', 2)).toBe('زوجان يشتركان في جيران دون رابط')
   })
 
   it('agrees the noun in the s4l audio-commute studio', () => {
     expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
     expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
-    expect(say('s4l.audio-commute.graded', 11)).toBe('قُيّمت 11 بطاقةً دون استخدام يديك.')
-    expect(say('s4l.audio-commute.graded', 100)).toBe('قُيّمت 100 بطاقة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 11)).toBe('قُيّمت ١١ بطاقةً دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 100)).toBe('قُيّمت ١٠٠ بطاقة دون استخدام يديك.')
     expect(say('s4l.audio-commute.scheduled', 2)).toBe('جُدولت بطاقتان وفق FSRS')
-    expect(say('s4l.audio-commute.scheduled', 11)).toBe('جُدولت 11 بطاقةً وفق FSRS')
-    expect(say('s4l.audio-commute.scheduled', 100)).toBe('جُدولت 100 بطاقة وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 11)).toBe('جُدولت ١١ بطاقةً وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 100)).toBe('جُدولت ١٠٠ بطاقة وفق FSRS')
     expect(say('s4l.audio-commute.gradeFailed', 2)).toBe(
       'تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)',
     )
     expect(say('s4l.audio-commute.gradeFailed', 11)).toBe(
-      'تعذّرت جدولة 11 بطاقةً (ربما حُذفت البطاقة؟)',
+      'تعذّرت جدولة ١١ بطاقةً (ربما حُذفت البطاقة؟)',
     )
     expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
       'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
@@ -822,17 +822,17 @@ describe('swept Arabic count messages', () => {
     it('agrees the card noun through the review session', () => {
       expect(say('l7.decks.count.all', 1)).toBe('كارت واحد')
       expect(say('l7.decks.count.all', 2)).toBe('كارتين')
-      expect(say('l7.decks.count.all', 3)).toBe('3 كروت')
-      expect(say('l7.decks.count.all', 11)).toBe('11 كارت')
-      expect(say('l7.decks.count.all', 100)).toBe('100 كارت')
+      expect(say('l7.decks.count.all', 3)).toBe('٣ كروت')
+      expect(say('l7.decks.count.all', 11)).toBe('١١ كارت')
+      expect(say('l7.decks.count.all', 100)).toBe('١٠٠ كارت')
       expect(say('l7.review.announce.done', 0)).toBe('انتهت الجلسة. لم تُراجَع أي بطاقة.')
       expect(say('l7.review.announce.done', 1)).toBe('انتهت الجلسة. تمت مراجعة بطاقة واحدة.')
       expect(say('l7.review.announce.done', 2)).toBe('انتهت الجلسة. تمت مراجعة بطاقتين.')
-      expect(say('l7.review.announce.done', 3)).toBe('انتهت الجلسة. تمت مراجعة 3 بطاقات.')
-      expect(say('l7.review.announce.done', 11)).toBe('انتهت الجلسة. تمت مراجعة 11 بطاقة.')
+      expect(say('l7.review.announce.done', 3)).toBe('انتهت الجلسة. تمت مراجعة ٣ بطاقات.')
+      expect(say('l7.review.announce.done', 11)).toBe('انتهت الجلسة. تمت مراجعة ١١ بطاقة.')
       expect(say('l7.study.start', 1)).toBe('ابدأ كارت واحد')
       expect(say('l7.study.start', 2)).toBe('ابدأ كارتين')
-      expect(say('l7.study.start', 11)).toBe('ابدأ 11 كارت')
+      expect(say('l7.study.start', 11)).toBe('ابدأ ١١ كارت')
       expect(say('l7.study.start', 0)).toBe('مفيش كروت تبدأ')
     })
 
@@ -852,7 +852,7 @@ describe('swept Arabic count messages', () => {
 
     it('agrees the noun inside a parenthetical or a fragment', () => {
       expect(say('l7.decks.count.box', 2)).toBe('7 من كارتين (صندوق 7)')
-      expect(say('l7.decks.count.box', 11)).toBe('7 من 11 كارت (صندوق 7)')
+      expect(say('l7.decks.count.box', 11)).toBe('7 من ١١ كارت (صندوق 7)')
       expect(say('l7.decks.variants.count', 2)).toBe('صياغتين بديلتين — بتتبدّل كل مراجعة')
       expect(say('l7.decks.cloze.detected', 0)).toBe('ما اتلقاش إجابات')
       expect(say('l7.decks.bulk.detected', 1)).toBe('اتلقى كارت واحد')
@@ -875,12 +875,12 @@ describe('swept Arabic count messages', () => {
     it('agrees the counted unit in a short label', () => {
       expect(say('rooms.option.minutes', 1)).toBe('دقيقة واحدة')
       expect(say('rooms.option.minutes', 2)).toBe('دقيقتان')
-      expect(say('rooms.option.minutes', 3)).toBe('3 دقائق')
-      expect(say('rooms.option.minutes', 15)).toBe('15 دقيقة')
-      expect(say('rooms.option.minutesStandard', 25)).toBe('25 دقيقة (بومودورو قياسي)')
+      expect(say('rooms.option.minutes', 3)).toBe('٣ دقائق')
+      expect(say('rooms.option.minutes', 15)).toBe('١٥ دقيقة')
+      expect(say('rooms.option.minutesStandard', 25)).toBe('٢٥ دقيقة (بومودورو قياسي)')
       expect(say('rooms.option.minutesIntensive', 2)).toBe('دقيقتان (مكثّفة)')
       expect(say('settings.scheduler.format.reviews', 2)).toBe('مراجعتان')
-      expect(say('settings.scheduler.format.reviews', 3)).toBe('3 مراجعات')
+      expect(say('settings.scheduler.format.reviews', 3)).toBe('٣ مراجعات')
       expect(say('settings.scheduler.format.min', 1)).toBe('دقيقة واحدة')
       expect(say('rooms.participants.cards', 2)).toBe('بطاقتان')
       expect(say('rooms.participants.cards', 0)).toBe('لا بطاقات')
@@ -888,22 +888,22 @@ describe('swept Arabic count messages', () => {
 
     it('agrees the noun in a part of a total, a parenthetical and a dashboard line', () => {
       expect(say('permission.center.readiness.progress', 2)).toBe('مُنحت 7 من إذنين')
-      expect(say('permission.center.readiness.progress', 11)).toBe('مُنحت 7 من 11 إذنًا')
-      expect(say('detox.progress', 11)).toBe('اكتملت 7 من 11 خطوة')
+      expect(say('permission.center.readiness.progress', 11)).toBe('مُنحت 7 من ١١ إذنًا')
+      expect(say('detox.progress', 11)).toBe('اكتملت 7 من ١١ خطوة')
       expect(say('settings.appearance.contrastMarks.summaryMixed', 1)).toBe(
         'بعض المظاهر لا تلبي 7 في فحص واحد. التفاصيل أدناه.',
       )
       expect(say('settings.fsrs.msg.rescheduled', 2)).toBe(' (أُعيدت جدولة بطاقتين)')
       expect(say('settings.fsrs.msg.personalizedRescheduled', 1)).toBe(' وأُعيدت جدولة بطاقة واحدة')
       expect(say('dash.loop.pastTarget', 2)).toBe('مراجعتان اليوم، تجاوزت الهدف وهو 7')
-      expect(say('dash.loop.pastTarget', 3)).toBe('3 مراجعات اليوم، تجاوزت الهدف وهو 7')
+      expect(say('dash.loop.pastTarget', 3)).toBe('٣ مراجعات اليوم، تجاوزت الهدف وهو 7')
     })
   })
   describe('batch 6: the base catalog', () => {
     it('agrees the noun in the base catalog messages', () => {
       expect(say('breathing.minutesValue', 1)).toBe('دقيقة واحدة')
       expect(say('breathing.minutesValue', 2)).toBe('دقيقتان')
-      expect(say('breathing.minutesValue', 15)).toBe('15 دقيقة')
+      expect(say('breathing.minutesValue', 15)).toBe('١٥ دقيقة')
       expect(say('database.xlsx.warn.error_cell', 2)).toBe('تُركت خليتان فيهما أخطاء Excel فارغة.')
       expect(say('database.xlsx.warn.error_cell', 0)).toBe('لم تُترك أي خلية فيها أخطاء Excel.')
       expect(say('database.xlsx.warn.merged', 1)).toBe(
@@ -917,7 +917,7 @@ describe('swept Arabic count messages', () => {
         'خليتان تحملان 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردتا كرقمين.',
       )
       expect(say('habits.insights.repair', 2)).toBe('إصلاح يومين فائتين')
-      expect(say('habits.insights.repair', 11)).toBe('إصلاح 11 يومًا فائتًا')
+      expect(say('habits.insights.repair', 11)).toBe('إصلاح ١١ يومًا فائتًا')
       expect(say('habits.practice.removed', 1)).toBe(
         'أُزيلت مراسي الصلاة من عادة واحدة. العادات وسجلها باقية.',
       )
@@ -1006,53 +1006,53 @@ describe('swept Arabic count messages', () => {
     })
 
     it('agrees both numbers when one sentence carries two counts', () => {
-      expect(say('dash.loop.ofTarget', 2)).toBe('مراجعتان من أصل 7 مراجعات اليوم')
-      expect(say('dash.loop.ofTarget', 11)).toBe('11 مراجعةً من أصل 7 مراجعات اليوم')
-      expect(say('dash.loop.ofTarget', 100)).toBe('100 مراجعة من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 2)).toBe('مراجعتان من أصل ٧ مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 11)).toBe('١١ مراجعةً من أصل ٧ مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 100)).toBe('١٠٠ مراجعة من أصل ٧ مراجعات اليوم')
       expect(say('dash.loop.ofTarget', 3, { target: 100 })).toBe(
-        '3 مراجعات من أصل 100 مراجعة اليوم',
+        '٣ مراجعات من أصل ١٠٠ مراجعة اليوم',
       )
       expect(say('settings.calendar.feeds.refreshed', 2, { events: 2, todos: 3 })).toBe(
-        'تمت قراءة حدثين و3 مهام.',
+        'تمت قراءة حدثين و٣ مهام.',
       )
       expect(say('settings.calendar.feeds.refreshed', 11, { events: 11, todos: 2 })).toBe(
-        'تمت قراءة 11 حدثًا ومهمتين.',
+        'تمت قراءة ١١ حدثًا ومهمتين.',
       )
       expect(say('settings.calendar.pauses.problem.too-many', 2, { max: 2 })).toBe(
         'وصلت إلى حد فترتي إيقاف.',
       )
       expect(say('settings.calendar.pauses.problem.too-many', 3, { max: 3 })).toBe(
-        'وصلت إلى حد 3 فترات إيقاف.',
+        'وصلت إلى حد ٣ فترات إيقاف.',
       )
     })
   })
   describe('batch 9: the keys that reached main unbaselined', () => {
     it('agrees the noun in a count of quotes, learners, days and cards', () => {
       expect(say('l18.inbox.note.inserted', 2)).toBe('أُدرج اقتباسان.')
-      expect(say('l18.inbox.note.inserted', 11)).toBe('أُدرج 11 اقتباسًا.')
+      expect(say('l18.inbox.note.inserted', 11)).toBe('أُدرج ١١ اقتباسًا.')
       expect(say('l9.ann.recipientsAtPost', 2)).toBe(
         'وصل إلى متعلمين عند النشر. العدد مأخوذ قبل أي سحب.',
       )
       expect(say('iiStudio.projection.streak', 2, { days: 2 })).toBe('السلسلة الحالية: يومان')
       expect(say('iiStudio.projection.referenceMedian', 100, { days: 100 })).toBe(
-        'الوسيط المرجعي: 100 يوم (لالي 2009)',
+        'الوسيط المرجعي: ١٠٠ يوم (لالي 2009)',
       )
       expect(say('s4n.workload.bar.over', 2, { day: 'D1', weekday: 'D2' })).toBe(
         'D1 (D2): بطاقتان، فوق الهدف اليومي',
       )
       expect(say('s4n.workload.bar.under', 11, { day: 'D1', weekday: 'D2' })).toBe(
-        'D1 (D2): 11 بطاقةً، دون الهدف اليومي',
+        'D1 (D2): ١١ بطاقةً، دون الهدف اليومي',
       )
       expect(say('vaultitems.history.limit', 2)).toBe('الاحتفاظ بآخر نسختين')
     })
 
     it('agrees a fraction of a total and a three-part change log', () => {
       expect(say('l18.inbox.counts', 11, { unread: 4, total: 11 })).toBe(
-        '4 في الانتظار من 11 محفوظةً',
+        '4 في الانتظار من ١١ محفوظةً',
       )
       expect(say('l18.inbox.counts', 2, { unread: 4, total: 2 })).toBe('4 في الانتظار من محفوظتين')
       expect(say('template.changelog.generated', 3, { pages: 2, widgets: 3, strings: 11 })).toBe(
-        '3 تغييرات: صفحتان، 3 عناصر، 11 نصًا',
+        '٣ تغييرات: صفحتان، ٣ عناصر، ١١ نصًا',
       )
       expect(say('s4l.tasks-detail.tagDeleteBody', 2)).toBe(
         'سيُزال الوسم من مهامه البالغ عددها مهمتان. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
@@ -1064,13 +1064,13 @@ describe('swept Arabic count messages', () => {
       'إزالة #x من لقطتين؟ لن تُحذف أي لقطة.',
     )
     expect(say('caporg.tagConfirmRemove', 11, { tag: 'x' })).toBe(
-      'إزالة #x من 11 لقطة؟ لن تُحذف أي لقطة.',
+      'إزالة #x من ١١ لقطة؟ لن تُحذف أي لقطة.',
     )
     expect(say('caporg.tagConfirmRename', 2, { from: 'a', to: 'b' })).toBe(
       'إعادة تسمية #a إلى #b في لقطتين؟',
     )
     expect(say('caporg.tagConfirmRename', 100, { from: 'a', to: 'b' })).toBe(
-      'إعادة تسمية #a إلى #b في 100 لقطة؟',
+      'إعادة تسمية #a إلى #b في ١٠٠ لقطة؟',
     )
   })
 
@@ -1094,5 +1094,4 @@ describe('swept Arabic count messages', () => {
       'وسيطك في آخر 3 أيام هو 20 في اليوم. والرقم رقمك تختاره.',
     )
   })
-
 })
