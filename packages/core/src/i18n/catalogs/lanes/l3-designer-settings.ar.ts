@@ -227,7 +227,7 @@ export const ar: Record<string, string> = {
   'diagnostics.verify.tests.title': 'الاختبارات',
   'diagnostics.verify.tests.notRun': 'لم يُشغّل في {workspace}: {why}',
   'diagnostics.verify.union':
-    'غُطّي {covered} من {project} ملفًا في المشروع، وبقي {missing} خارج هذا الفحص بحكم التصميم. أعلى ذروة {peak} ميغابايت على جهاز بسعة {box}.',
+    'غُطّي {covered, plural, zero {صفر ملف} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}} من {project, plural, zero {صفر ملف} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} في المشروع، وبقي {missing} خارج هذا الفحص بحكم التصميم. أعلى ذروة {peak} ميغابايت على جهاز بسعة {box}.',
   'diagnostics.verify.limits.title': 'ما لا يعنيه النجاح هنا',
   'diagnostics.verify.skipped.title': 'مستبعد',
   'diagnostics.verify.skipped.row': '{file} - {why}',
@@ -348,8 +348,11 @@ export const ar: Record<string, string> = {
   'diagnostics.links.why':
     'مسح الرابط لا يحذف بطاقة ولا ملاحظة. يزيل المؤشر فقط، فيتوقف الصف عن ادعاء شيء غير موجود. حذف ملاحظة أو بطاقة أو مجموعة صار يمسح الجهة الأخرى بنفسه؛ هذه الشاشة للصفوف التي بقيت من قبل ذلك.',
   'diagnostics.links.confirm.title': 'هل تمسح الروابط الميتة؟',
+  // The counted noun is the head here, not a «من مؤشرات» tail: both counts are called with `?? 0`,
+  // so the zero branch has to be a real sentence rather than «0 من مؤشرات». The dialog only opens
+  // when there are rows to clear, so zero is defensive; «صفر» stays grammatical after the verb.
   'diagnostics.links.confirm.body':
-    'يمسح هذا {cards} من مؤشرات البطاقات و{bullets} من مؤشرات النقاط. تبقى الملاحظات والبطاقات، ويذهب المؤشر وحده، ولا يمكن التراجع.',
+    'يمسح هذا {cards, plural, zero {صفر مؤشر بطاقة} one {مؤشر بطاقة واحد} two {مؤشرَي بطاقة} few {# مؤشرات بطاقة} many {# مؤشر بطاقة} other {# مؤشر بطاقة}} و{bullets, plural, zero {صفر مؤشر نقطة} one {مؤشر نقطة واحد} two {مؤشرَي نقطة} few {# مؤشرات نقطة} many {# مؤشر نقطة} other {# مؤشر نقطة}}. تبقى الملاحظات والبطاقات، ويذهب المؤشر وحده، ولا يمكن التراجع.',
   'diagnostics.links.confirm.action': 'امسح المؤشرات',
   'diagnostics.links.fix': 'امسح الروابط الميتة',
   'diagnostics.links.fixing': 'جار المسح',
@@ -523,11 +526,17 @@ export const ar: Record<string, string> = {
   'notif.master.title': 'الإشعارات',
   'notif.master.description':
     'المفتاح الرئيسي. إيقافه يعني ألا يتواصل Learning HUB مع نظام إشعارات جهازك أبدًا. تبقى اللافتات داخل التطبيق تعمل.',
-  'notif.usedToday': 'استُخدم {used} من {cap} إشعارًا للنظام اليوم.',
+  'notif.usedToday':
+    'استُخدم {used, plural, zero {صفر إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} من أصل {cap, plural, zero {صفر إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} للنظام اليوم.',
   'notif.dnd.title': 'عدم الإزعاج',
   'notif.dnd.active': 'نشط · {left}',
   'notif.dnd.off': 'أوقف عدم الإزعاج',
-  'notif.dnd.1h': '{hours, number} ساعة',
+  // Standalone labels take the nominative dual «ساعتان». The lane's older hour blocks («قيس قبل …»,
+  // «كل …», «بعد …») sit after a governor and keep «ساعتين», which is why the forms differ by position
+  // rather than by noun. notif.dnd.3h predates this and still writes «ساعتين» for a bare label; its
+  // dual never renders, so it is left alone rather than reworded in this pass.
+  'notif.dnd.1h':
+    '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.3h':
     '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
@@ -752,7 +761,8 @@ export const ar: Record<string, string> = {
   'updates.status.idle':
     'تعمل الفحوصات التلقائية أيضًا عند بدء التطبيق وفق الفترة وسياسة الواي فاي أعلاه.',
   'dashboard.header.title': 'اليوم',
-  'dashboard.header.subtitle': '{date} · المستوى {level} · {xp} نقطة خبرة اليوم',
+  'dashboard.header.subtitle':
+    '{date} · المستوى {level} · {xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}} اليوم',
   'maxfocus.history.title': 'سجل التركيز الأقصى',
   'maxfocus.history.loadError': 'تعذّر تحميل سجل التركيز الأقصى',
   'maxfocus.history.retry': 'حاول مرة أخرى بعد قليل.',
@@ -803,8 +813,10 @@ export const ar: Record<string, string> = {
   'settings.calendar.dateFormat.description': 'ترتيب اليوم والشهر والسنة في التواريخ الرقمية.',
   'settings.calendar.timeFormat.label': 'تنسيق الساعة',
   'settings.calendar.timeFormat.description': 'نظام {first} أو {second} ساعة أينما ظهر وقت اليوم.',
-  'settings.calendar.timeFormat.option.12h': '{hours} ساعة',
-  'settings.calendar.timeFormat.option.24h': '{hours} ساعة',
+  'settings.calendar.timeFormat.option.12h':
+    '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'settings.calendar.timeFormat.option.24h':
+    '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'settings.section.calendar': 'التقويم والمنطقة',
   'settings.calendar.preview': 'معاينة: {date}، {time}',
   'settings.calendar.pauses.title': 'إيقاف السلسلة مؤقتًا',
@@ -1274,7 +1286,8 @@ export const ar: Record<string, string> = {
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
   'notifications.snooze.action': 'ذكّرني لاحقًا',
-  'notifications.snooze.1h': 'بعد {hours, number} ساعة',
+  'notifications.snooze.1h':
+    'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.3h':
     'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.until_tomorrow_morning': 'صباح الغد',
@@ -1345,7 +1358,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
-  'rooms.guild.memberXp': '{xp} نقطة خبرة',
+  'rooms.guild.memberXp': '{xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}}',
   'rooms.guild.viewRoster': 'عرض القائمة \u2190',
   'rooms.chat.empty': 'لا رسائل بعد. ألقِ تحية أو شارك ما تدرسه.',
   'rooms.chat.placeholder': 'أرسل رسالة تشجيع أو سؤالًا عن الحال...',
@@ -1525,7 +1538,11 @@ export const ar: Record<string, string> = {
   'settings.fsrs.metric.defaultLogLoss': 'Log-Loss الافتراضي',
   'settings.fsrs.metric.activeLogLoss': 'Log-Loss النشط',
   'settings.fsrs.metric.calibrationRmse': 'RMSE المعايرة',
-  'settings.fsrs.weights.label': '{weights} وزنًا لنظام FSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
+  // The parenthetical is feminine plural and correct only for three weights or more. This label
+  // always describes a full FSRS-6 vector (21 at its call site), never one or two. If that changes,
+  // the parenthetical has to move inside the block.
+  'settings.fsrs.weights.label':
+    '{weights, plural, zero {صفر وزن} one {وزن واحد} two {وزنان} few {# أوزان} many {# وزنًا} other {# وزن}} لنظام FSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
   'settings.fsrs.reschedule':
     'أعد جدولة البطاقات المراجعة الحالية بإعادة تشغيل سجل المراجعات النشط',
   'settings.fsrs.optimize.idle': 'حسّن الأوزان',
@@ -1541,12 +1558,18 @@ export const ar: Record<string, string> = {
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
   'settings.fsrs.msg.rescheduled':
     ' (أُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  'settings.fsrs.msg.saved': 'حُفظت {weights} وزنًا مخصصًا{suffix}.',
+  // The verb is invariant here on purpose: with a numeral subject Arabic changes the verb's gender
+  // with the count (masculine singular at 1 and 2, feminine from 3 up), so a block cannot carry it.
+  // The neighbouring fsrs strings are MSA passive («أُعيد الضبط», «حُفظت»), so this stays MSA.
+  'settings.fsrs.msg.saved':
+    'تم حفظ {weights, plural, zero {صفر وزن مخصص} one {وزن واحد مخصص} two {وزنين مخصصين} few {# أوزان مخصصة} many {# وزنًا مخصصًا} other {# وزن مخصص}}{suffix}.',
   'settings.fsrs.msg.need':
-    'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
+    'يلزم {min, plural, zero {صفر انتقال متباعد} one {انتقال واحد متباعد} two {انتقالين متباعدين} few {# انتقالات متباعدة} many {# انتقالًا متباعدًا} other {# انتقال متباعد}} على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
-  'settings.fsrs.msg.personalized': 'خُصّصت {weights} وزنًا لنظام FSRS-6{suffix}.',
+  // Same reason as msg.saved: the verb cannot agree with a count that lives inside the block.
+  'settings.fsrs.msg.personalized':
+    'تم تخصيص {weights, plural, zero {صفر وزن} one {وزن واحد} two {وزنين} few {# أوزان} many {# وزنًا} other {# وزن}} لنظام FSRS-6{suffix}.',
   'settings.fsrs.msg.personalizedRescheduled':
     ' وأُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.reminders.heading': 'التذكيرات والإشعارات الفورية',
@@ -1564,7 +1587,8 @@ export const ar: Record<string, string> = {
   'settings.reminders.kind.streak_saver': 'حماية السلسلة (تحذير مسائي)',
   'settings.reminders.kind.break_reminder':
     'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
-  'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ {days, number} أيام أو أكثر)',
+  'settings.reminders.kind.curriculum_nudge':
+    'تنبيه المنهج (خامل منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو أكثر)',
   'settings.reminders.format.perDay':
     '{count, plural, zero {لا شيء} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
@@ -1814,7 +1838,8 @@ export const ar: Record<string, string> = {
   'dash.stat.streak': 'التتابع',
   'dash.stat.day': 'يوم',
   'dash.stat.days': 'أيام',
-  'dash.stat.best': 'الأفضل {days} يوم',
+  'dash.stat.best':
+    'الأفضل {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'dash.stat.freezesSaved':
     '{count, plural, zero {# تجميد محفوظ} one {تجميد واحد محفوظ} two {تجميدان محفوظان} few {# تجميدات محفوظة} many {# تجميدًا محفوظًا} other {# تجميد محفوظ}}',
   'dash.stat.level': 'المستوى {level}',
@@ -1826,7 +1851,8 @@ export const ar: Record<string, string> = {
   'dash.stat.focusToday': 'التركيز اليوم',
   'dash.stat.focusGoal': 'هدف التركيز',
   'dash.stat.min': 'د',
-  'dash.stat.ofGoal': 'من هدف {goal} دقيقة',
+  'dash.stat.ofGoal':
+    'من هدف {goal, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'dash.stat.startFocus': 'ابدأ جلسة تركيز',
   'dash.loop.title': 'دورة المراجعة',
   'dash.loop.dueNow': 'مستحقة الآن',
@@ -1842,7 +1868,7 @@ export const ar: Record<string, string> = {
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
   'dash.focusBadge.left': 'التركيز جارٍ · متبقي {minutes} د',
-  'dash.stats.bestOf': '/ {days} يوم',
+  'dash.stats.bestOf': '/ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'dash.stats.ready': 'جاهزة',
   'dash.stats.clean': 'منجز',
   'dash.stats.hintDue': 'بطاقات مجدولة للمراجعة',
@@ -1963,7 +1989,8 @@ export const ar: Record<string, string> = {
   'dash.glimpse.today': 'اليوم',
   'dash.glimpse.plus7':
     '+{days, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
-  'dash.quick.title': 'مراجعة في {seconds} ثانية',
+  'dash.quick.title':
+    'مراجعة في {seconds, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'dash.quick.graded':
     'تم تقييم {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
@@ -2126,8 +2153,10 @@ export const ar: Record<string, string> = {
   'dash.week.best':
     'أفضل {n, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يوما} other {# يوم}}',
   'dash.action.focus.title': 'ابدأ بلوك تركيز',
-  'dash.action.focus.meta': '{done} من {goal} دقيقة النهارده',
-  'dash.action.focus.met': 'الهدف اتحقق. {done} دقيقة النهارده',
+  'dash.action.focus.meta':
+    '{done} من {goal, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} النهارده',
+  'dash.action.focus.met':
+    'الهدف اتحقق. {done, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} النهارده',
   'dash.action.focus.detail': 'تايمر واحد، مهمة واحدة، من غير إشعارات.',
   'dash.action.focus.cta': 'ابدأ التركيز',
   'dash.action.review.title': 'ابدأ مراجعة',
