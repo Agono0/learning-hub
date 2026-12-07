@@ -308,7 +308,9 @@ export function DatabaseTimeline({
                                 {label(event.startDay)}
                                 {event.milestone
                                   ? ` ◇ ${t('database.timeline.milestone')}`
-                                  : ` / ${label(event.endDay)}`}
+                                  : event.endDay !== event.startDay
+                                    ? ` / ${label(event.endDay)}`
+                                    : ''}
                               </p>
                             </li>
                           ))}
@@ -401,7 +403,7 @@ export function DatabaseTimeline({
                                       <div
                                         className="absolute top-2 max-w-56 rounded bg-neutral-50/90 dark:bg-neutral-950/90"
                                         style={{ left: `${Math.min(position.start * 100, 72)}%` }}
-                                        title={`${event.row.title}: ${event.startDay} / ${event.endDay}`}
+                                        title={`${event.row.title}: ${event.startDay}${event.endDay !== event.startDay ? ` / ${event.endDay}` : ''}`}
                                       >
                                         {eventLink(event)}
                                       </div>
