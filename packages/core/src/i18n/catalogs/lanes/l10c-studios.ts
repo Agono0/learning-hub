@@ -524,6 +524,23 @@ export const en: Record<string, string> = {
   'studios.ingest.editCard': 'Edit Card',
   'studios.ingest.removeCard': 'Remove Card',
   'studios.ingest.noDecks': 'No decks found',
+  'studios.ingest.extract': 'Extract cards',
+  'studios.ingest.minLength': 'Extraction needs at least ten characters.',
+  'studios.ingest.sourceHeading': 'Source details and raw input',
+  'studios.ingest.loadSample': 'Load sample material',
+  'studios.ingest.format.youtube': 'Video transcript',
+  'studios.ingest.format.pdf': 'Paper / LaTeX',
+  'studios.ingest.format.code': 'Source code',
+  'studios.ingest.format.notes': 'Markdown notes',
+  'studios.ingest.input.youtube': 'Video transcript (VTT, SRT or timestamped cues)',
+  'studios.ingest.input.pdf': 'Paper text (definitions, theorems, LaTeX equations)',
+  'studios.ingest.input.code': 'Source code (functions, interfaces, classes)',
+  'studios.ingest.input.notes': 'Markdown notes (headings, Q&A blocks, bold definitions, clozes)',
+  'studios.ingest.save':
+    '{count, plural, one {Save # card to the deck} other {Save # cards to the deck}}',
+  'studios.ingest.savedTo':
+    'Saved {count, plural, one {# card} other {# cards}} to {deck}.',
+  'studios.ingest.selectedDeck': 'the selected deck',
   'studios.share.intro':
     'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
   'studios.share.whoCanJoin': 'Who can join',

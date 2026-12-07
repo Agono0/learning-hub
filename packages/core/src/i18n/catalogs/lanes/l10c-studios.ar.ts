@@ -497,6 +497,23 @@ export const ar: Record<string, string> = {
   'studios.ingest.editCard': 'حرّر البطاقة',
   'studios.ingest.removeCard': 'احذف البطاقة',
   'studios.ingest.noDecks': 'لا توجد مجموعات',
+  'studios.ingest.extract': 'استخرج البطاقات',
+  'studios.ingest.minLength': 'تحتاج عملية الاستخراج إلى عشرة أحرف على الأقل.',
+  'studios.ingest.sourceHeading': 'تفاصيل المصدر والنص الخام',
+  'studios.ingest.loadSample': 'حمّل نصًا تجريبيًا',
+  'studios.ingest.format.youtube': 'تفريغ فيديو',
+  'studios.ingest.format.pdf': 'ورقة بحثية / LaTeX',
+  'studios.ingest.format.code': 'شيفرة برمجية',
+  'studios.ingest.format.notes': 'ملاحظات ماركداون',
+  'studios.ingest.input.youtube': 'تفريغ الفيديو (VTT أو SRT أو مقاطع موقوتة)',
+  'studios.ingest.input.pdf': 'نص الورقة (تعريفات ومبرهنات ومعادلات LaTeX)',
+  'studios.ingest.input.code': 'الشيفرة المصدرية (دوال وواجهات وأصناف)',
+  'studios.ingest.input.notes': 'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات)',
+  'studios.ingest.save':
+    '{count, plural, zero {احفظ البطاقات في المجموعة} one {احفظ بطاقة واحدة في المجموعة} two {احفظ بطاقتين في المجموعة} few {احفظ # بطاقات في المجموعة} many {احفظ # بطاقة في المجموعة} other {احفظ # بطاقة في المجموعة}}',
+  'studios.ingest.savedTo':
+    'حُفظت {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في {deck}.',
+  'studios.ingest.selectedDeck': 'المجموعة المختارة',
   'studios.share.intro':
     'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
   'studios.share.whoCanJoin': 'من يستطيع الانضمام',
