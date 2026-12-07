@@ -14,7 +14,7 @@
  * - settling a due row writes `delivered` or `suppressed` once, guarded in
  *   the statement, so a milestone cannot fire twice (ARE-158 acceptance).
  */
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 import {
   DEFAULT_REMINDER_SETTINGS,
   planReminderReconcile,
@@ -27,14 +27,24 @@ import {
 } from '@learning-hub/core/exam-dates'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
-import { examDateReminderSettings, examDateReminders } from '../schema'
+import { examDateReminderSettings, examDateReminders, examDates } from '../schema'
 
 export interface ExamReminderOptions {
   db?: LearningHubDB
   now?: Date
 }
 
+export interface ExamReminderWorkspaceOptions extends ExamReminderOptions {
+  workspaceId: string
+}
+
 const nowIso = (opts: ExamReminderOptions) => (opts.now ?? new Date()).toISOString()
+
+function examWorkspacePredicate(workspaceId: string) {
+  return workspaceId === 'local'
+    ? or(eq(examDates.workspaceId, workspaceId), isNull(examDates.workspaceId))
+    : eq(examDates.workspaceId, workspaceId)
+}
 
 export type StoredExamReminder = typeof examDateReminders.$inferSelect
 
@@ -43,13 +53,21 @@ export type StoredExamReminder = typeof examDateReminders.$inferSelect
 /** The cadence of one exam date: the stored row, or the default when there is none. */
 export function getExamReminderSettings(
   examDateId: number,
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): ExamReminderSettings {
   const db = opts.db ?? getDb()
   const row = db
     .select()
     .from(examDateReminderSettings)
-    .where(eq(examDateReminderSettings.examDateId, examDateId))
+    .where(
+      and(
+        eq(examDateReminderSettings.examDateId, examDateId),
+        inArray(
+          examDateReminderSettings.examDateId,
+          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+        ),
+      ),
+    )
     .get()
   if (!row)
     return { ...DEFAULT_REMINDER_SETTINGS, milestones: [...DEFAULT_REMINDER_SETTINGS.milestones] }
@@ -64,7 +82,7 @@ export function getExamReminderSettings(
 export function saveExamReminderSettings(
   examDateId: number,
   settings: ExamReminderSettings,
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): void {
   const violations = validateReminderSettings(settings)
   if (violations.length > 0) {
@@ -79,6 +97,9 @@ export function saveExamReminderSettings(
     morningTime: settings.morningTime,
     updatedAt: nowIso(opts),
   }
+  if (!db.select({ id: examDates.id }).from(examDates).where(and(
+    eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId),
+  )).get()) return
   db.insert(examDateReminderSettings)
     .values({ examDateId, ...values })
     .onConflictDoUpdate({ target: examDateReminderSettings.examDateId, set: values })
@@ -90,13 +111,21 @@ export function saveExamReminderSettings(
 /** Every reminder row of one exam date, pending and settled, soonest first. */
 export function listExamReminders(
   examDateId: number,
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): StoredExamReminder[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(examDateReminders)
-    .where(eq(examDateReminders.examDateId, examDateId))
+    .where(
+      and(
+        eq(examDateReminders.examDateId, examDateId),
+        inArray(
+          examDateReminders.examDateId,
+          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+        ),
+      ),
+    )
     .orderBy(asc(examDateReminders.dueAt), asc(examDateReminders.id))
     .all()
 }
@@ -110,9 +139,12 @@ export function listExamReminders(
 export function reconcileExamReminders(
   target: ExamReminderTarget,
   desired: readonly PlannedReminder[],
-  opts: ExamReminderOptions = {},
+  opts: ExamReminderWorkspaceOptions,
 ): { created: number; moved: number; cancelled: number } {
   const db = opts.db ?? getDb()
+  if (!db.select({ id: examDates.id }).from(examDates).where(
+    and(eq(examDates.id, target.id), examWorkspacePredicate(opts.workspaceId)),
+  ).get()) return { created: 0, moved: 0, cancelled: 0 }
   const stored: StoredReminder[] = listExamReminders(target.id, opts).map((row) => ({
     id: row.id,
     reminderKey: row.reminderKey,
@@ -121,6 +153,10 @@ export function reconcileExamReminders(
   }))
   const plan = planReminderReconcile(desired, stored)
   const at = nowIso(opts)
+  const workspaceDateIds = db
+    .select({ id: examDates.id })
+    .from(examDates)
+    .where(examWorkspacePredicate(opts.workspaceId))
   for (const row of plan.create) {
     db.insert(examDateReminders)
       .values({
@@ -141,12 +177,26 @@ export function reconcileExamReminders(
   for (const row of plan.move) {
     db.update(examDateReminders)
       .set({ dueAt: row.dueAt, daysLeft: row.daysLeft, examTime: row.examTime, updatedAt: at })
-      .where(and(eq(examDateReminders.id, row.id), eq(examDateReminders.state, 'pending')))
+      .where(
+        and(
+          eq(examDateReminders.id, row.id),
+          eq(examDateReminders.examDateId, target.id),
+          eq(examDateReminders.state, 'pending'),
+          inArray(examDateReminders.examDateId, workspaceDateIds),
+        ),
+      )
       .run()
   }
   for (const id of plan.cancelIds) {
     db.delete(examDateReminders)
-      .where(and(eq(examDateReminders.id, id), eq(examDateReminders.state, 'pending')))
+      .where(
+        and(
+          eq(examDateReminders.id, id),
+          eq(examDateReminders.examDateId, target.id),
+          eq(examDateReminders.state, 'pending'),
+          inArray(examDateReminders.examDateId, workspaceDateIds),
+        ),
+      )
       .run()
   }
   return { created: plan.create.length, moved: plan.move.length, cancelled: plan.cancelIds.length }
@@ -164,6 +214,28 @@ export function cancelExamRemindersFor(examDateId: number, opts: ExamReminderOpt
     .where(
       and(eq(examDateReminders.examDateId, examDateId), eq(examDateReminders.state, 'pending')),
     )
+    .returning({ id: examDateReminders.id })
+    .all().length
+}
+
+/** Remove pending reminders only when their exam date belongs to the caller workspace. */
+export function cancelExamRemindersForWorkspace(
+  examDateId: number,
+  opts: ExamReminderWorkspaceOptions,
+): number {
+  const db = opts.db ?? getDb()
+  return db
+    .delete(examDateReminders)
+    .where(and(
+      eq(examDateReminders.examDateId, examDateId),
+      eq(examDateReminders.state, 'pending'),
+      inArray(
+        examDateReminders.examDateId,
+        db.select({ id: examDates.id }).from(examDates).where(
+          and(eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId)),
+        ),
+      ),
+    ))
     .returning({ id: examDateReminders.id })
     .all().length
 }

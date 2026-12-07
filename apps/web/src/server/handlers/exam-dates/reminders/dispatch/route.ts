@@ -29,7 +29,7 @@ import { requirePrincipal } from '@/lib/auth'
 function dueRows(nowMs: number) {
   return examRemindersRepo.listDueExamReminders(nowMs).map((row) => ({
     row,
-    date: examDatesRepo.getExamDate(row.examDateId),
+    date: examDatesRepo.getExamDateForReminderDispatch(row.examDateId),
   }))
 }
 
