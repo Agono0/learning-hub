@@ -77,6 +77,19 @@ partial run, not a failure), **4** a cell was killed (did-not-fit, not a verdict
 Two numbers, never one: `files=` is what the partition listed, `program=` is what the compiler
 read once imports were followed. Say which one you mean.
 
+The run ends with one line worth quoting, and it answers both questions at once:
+
+    verdict: partitions=12 completed=12/12 files_checked=6141/6141 uncovered=0 type_errors=0 killed=0 exit=0
+
+The partition lines carry `tsc_exit=`, the compiler's own code for that one partition, which is not
+the run's verdict: every partition can print `tsc_exit=0` and the run still exit 3.
+
+A killed bucket with `program=0` is one file's type graph before it is the box. Read the other
+partitions' peaks: when eleven of twelve sit near 1 GB on a 2 GB box and one dies at 1.8 GB, the
+cause is in that bucket's imports, not in the partition count. `src/node/ai-settings.ts` importing
+`@learning-hub/db` cost one bucket 1.8 GB until it named `db/client` and `db/schema` (#6348); the
+same twelve buckets then peaked at 1196 MB with all twelve completed.
+
 The heap flag is inert on the native compiler: `--max-old-space-size` is only read by the
 JavaScript compiler (`node node_modules/typescript/lib/tsc.js -p <project> --noEmit`). Treat it as
 a way to move where a run aborts, not as a way to get a verdict.
