@@ -15,7 +15,7 @@
  * SERVER-only (imports @learning-hub/db), like ./workspace.
  */
 import { stepUpDecision, type StepUpDecision } from '@learning-hub/core/auth/index'
-import { getDb } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { checkStepUp } from '@learning-hub/db/repos/step-up'
 import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError } from '@/lib/api'
@@ -96,14 +96,20 @@ export function moneyProofState(principal: Principal, action: MoneyStepUpAction)
  * The proof that let a write through, on the record. The write's own audit row says who changed
  * what; this one says which step-up action authorized it and how long that proof stood, so "was
  * this proved" is answerable from the audit trail alone.
+ *
+ * The first argument is the handle the write itself runs on: pass the transaction that makes the
+ * change, not the plain database. The change and its proof row then commit or roll back together
+ * (PRM-040 rule 5), so a failure while writing the proof cannot leave a change with no proof row,
+ * and a change that is refused cannot leave a proof row saying it happened.
  */
 export function auditMoneyProof(
+  db: LearningHubDB,
   principal: Principal,
   workspaceId: string,
   proof: MoneyProof,
   target: string,
 ): void {
-  appendAuditEvent(getDb(), {
+  appendAuditEvent(db, {
     workspaceId,
     actor: principal.actorId,
     action: 'billing.money.step_up_proved',
