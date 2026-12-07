@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1089,
     "methods": 1740,
-    "refuse": 14,
+    "refuse": 7,
     "scopes": 294,
     "seat": 88,
-    "capability": 1213,
+    "capability": 1220,
     "none": 131
   },
   "bounds": {
@@ -5018,12 +5018,12 @@
       "DELETE": "capability:session.manage"
     },
     "/api/settings/at-rest": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.read",
+      "POST": "capability:settings.write"
     },
     "/api/settings/capacity": {
-      "GET": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:settings.read",
+      "PUT": "capability:settings.write"
     },
     "/api/settings/history": {
       "GET": "scopes:pageScope",
@@ -5035,11 +5035,11 @@
       "PUT": "capability:settings.write"
     },
     "/api/settings/storage-size": {
-      "GET": "refuse"
+      "GET": "capability:settings.read"
     },
     "/api/settings/sync": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.read",
+      "POST": "capability:settings.write"
     },
     "/api/share-channels": {
       "POST": "refuse"

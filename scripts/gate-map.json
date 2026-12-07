@@ -495,7 +495,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "070890c06361d7bd689cb41e79104538b938c454a4edc82d56bcba47924f83d8",
+      "sha256": "4f9a17be69aace2f2838918866dfff0ebad8bc7cf5a301ad0f1061db6df1556a",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -572,7 +572,7 @@
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "ee8f4d60e22aaf6350900635092c5f1025a0d317766e6ae8c4a4bdb2c6d949f9",
+      "sha256": "a5d612887b51a98e79938ad861f13d6d6205df2a45493639bc20c28ff9baf87a",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]
@@ -744,7 +744,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "08f6838cfe12f277ebe83ba6777d2b89ea597d978519c4c63b7c1eaa35401e0f",
+      "sha256": "272b56c2b6f010175af82e4c81dbce824be888ee77a2946e52e40ca6b072bbf7",
       "directScriptReferences": [
         "check:route-bytes"
       ]
