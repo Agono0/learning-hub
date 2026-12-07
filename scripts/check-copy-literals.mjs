@@ -18,6 +18,13 @@
  * test no longer types that literal is allowance the next one spends, so it fails the run and
  * `--prune` drops it.
  *
+ * Two kinds of finding look alike and take different fixes. A test that asserts the app's own
+ * sentence imports it, so a copy change reaches the test. A fixture label that merely equals a
+ * catalog string (`'Live'` or `'Revoked'` used as a name, a group title, a row id) is not that
+ * assertion: renaming the fixture is an accepted fix. Importing a catalog key that has nothing to do
+ * with what the fixture means, only to make this check quiet, is not an accepted fix, because it
+ * ties the fixture to copy it does not describe.
+ *
  * Three limits, because the next person will assume it covers more:
  * - Inline component copy is invisible. This only sees strings that match a catalog entry.
  * - A single lowercase word is exempt as a status value (`'failed'`, `'failing'`), so a one-word
@@ -451,7 +458,9 @@ async function main(argv) {
     ),
   )
   for (const f of findings) {
-    console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)
+    console.log(
+      `${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it if this asserts the app's sentence, rename it if it is a fixture label`,
+    )
   }
   const motion = await motionCopyFindings(catalogs)
   for (const line of motion) console.log(line)
@@ -545,7 +554,7 @@ async function main(argv) {
   if (findings.length > 0 || motion.length > 0) {
     if (findings.length > 0)
       console.log(
-        `\n${findings.length} new copy literal(s). Import the string from the catalog instead.`,
+        `\n${findings.length} new copy literal(s). If the test asserts the app's sentence, import the string from the catalog. If it is a fixture label that happens to equal a catalog string ('Live', 'Revoked' used as a name), renaming the fixture is an accepted fix; importing an unrelated key just to satisfy this check is not.`,
       )
     return 1
   }

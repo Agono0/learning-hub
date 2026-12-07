@@ -8,7 +8,11 @@
  */
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { inlineCatalogKeys, inlineDefinesKeyForEverySite } from './lib/i18n-inline-catalog.mjs'
+import {
+  inlineCatalogKeys,
+  inlineDefinesKeyForEverySite,
+  surfaceCoversEverySite,
+} from './lib/i18n-inline-catalog.mjs'
 
 describe('inlineCatalogKeys', () => {
   it('reads a catalog written on one line, keys and all', () => {
@@ -65,6 +69,32 @@ describe('inlineDefinesKeyForEverySite', () => {
   it('does not answer for a sibling that asks for the key without declaring it', () => {
     assert.equal(
       inlineDefinesKeyForEverySite('k.count', ['a.test.ts', 'c.test.ts'], inlineKeys),
+      false,
+    )
+  })
+})
+
+describe('surfaceCoversEverySite', () => {
+  const surfaceKeys = new Map([['ui/studio', new Set(['studio.title'])]])
+  const fileDirs = new Map([
+    ['ui/studio/View.tsx', new Set(['ui/studio'])],
+    ['tests/studio.test.ts', new Set(['tests', 'ui/studio'])],
+    ['tests/other.test.ts', new Set(['tests'])],
+  ])
+
+  it('covers a file beside the catalog and a file that imports it', () => {
+    const sites = ['ui/studio/View.tsx', 'tests/studio.test.ts']
+    assert.equal(surfaceCoversEverySite('studio.title', sites, fileDirs, surfaceKeys), true)
+  })
+
+  it('does not cover a site that neither sits beside nor imports the catalog', () => {
+    const sites = ['ui/studio/View.tsx', 'tests/other.test.ts']
+    assert.equal(surfaceCoversEverySite('studio.title', sites, fileDirs, surfaceKeys), false)
+  })
+
+  it('does not cover a key the catalog does not declare', () => {
+    assert.equal(
+      surfaceCoversEverySite('studio.nope', ['ui/studio/View.tsx'], fileDirs, surfaceKeys),
       false,
     )
   })

@@ -96,14 +96,6 @@ export interface AccessOverviewViewProps {
   onRetry?: () => void
 }
 
-const ROLE_KEYS: Record<string, string> = {
-  owner: 'access.overview.role.owner',
-  admin: 'access.overview.role.admin',
-  editor: 'access.overview.role.editor',
-  commenter: 'access.overview.role.commenter',
-  viewer: 'access.overview.role.viewer',
-}
-
 export function AccessOverviewView({
   locale,
   data,
@@ -206,7 +198,7 @@ export function AccessOverviewView({
         <section className="mt-8 space-y-4" aria-label={t('access.overview.rows.label')}>
           <MotionSurface id="access.overview" blur={6} durationMs={duration.reveal}>
           {rows.map((row, index) => {
-            const roleKey = row.role ? ROLE_KEYS[row.role] : null
+            const roleKey = row.role
             const active = row.workspaceId === shownWorkspaceId
             return (
               <MotionItem key={row.workspaceId} index={index}>
@@ -227,7 +219,7 @@ export function AccessOverviewView({
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    {roleKey && <Badge>{t(roleKey)}</Badge>}
+                    {roleKey && <Badge>{t(`access.overview.role.${roleKey}`)}</Badge>}
                     {row.guest && <Badge>{t('access.overview.badge.guest')}</Badge>}
                     {row.suspended && <Badge>{t('access.overview.badge.suspended')}</Badge>}
                     {row.archived && <Badge>{t('access.overview.badge.archived')}</Badge>}
@@ -318,7 +310,7 @@ export function AccessOverviewView({
                         <li key={item.pageId} className="flex flex-wrap items-center gap-2">
                           <span className="min-w-0 truncate">{item.title}</span>
                           {item.role && (
-                            <Badge>{t(ROLE_KEYS[item.role] ?? 'access.overview.role.viewer')}</Badge>
+                            <Badge>{t(`access.overview.role.${item.role}`)}</Badge>
                           )}
                           {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
                           {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}

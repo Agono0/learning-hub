@@ -12,7 +12,7 @@
  */
 
 /** A dotted identifier, which is what a catalog key looks like. Segments may be camelCase. */
-export const INLINE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
+const INLINE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 /** A translator built in this file, whose catalog may be the argument list right there. */
 const TRANSLATOR_CALL = /\b(?:createTranslator|makeTranslator|createI18n)\s*\(/g
 /**
@@ -56,4 +56,16 @@ export function inlineCatalogKeys(text, isKey = (key) => INLINE_KEY.test(key)) {
  */
 export function inlineDefinesKeyForEverySite(key, files, inlineKeys) {
   return [...files].every((file) => inlineKeys.get(file)?.has(key) === true)
+}
+
+/**
+ * Whether a surface catalog answers for every call site of `key`. A catalog answers for the files in
+ * its own directory and for a file that imports it (`fileDirs` holds both per file), so a test that
+ * asks a catalog for its own key is covered. Every, not some: a site that reaches for a key from a
+ * catalog it neither sits beside nor imports is a finding, even when another site is covered.
+ */
+export function surfaceCoversEverySite(key, files, fileDirs, surfaceKeys) {
+  return [...files].every((file) =>
+    [...(fileDirs.get(file) ?? [])].some((dir) => surfaceKeys.get(dir)?.has(key) === true),
+  )
 }

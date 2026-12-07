@@ -42,7 +42,7 @@ export const OFFLINE_QUEUE_KEY = 'lh.offline-queue.v1'
  * is the failure a local-first app cannot have: the work is gone and nothing said so (#5036). The
  * record holds what was dropped, never the body, because the body is what is gone.
  */
-export const OFFLINE_DROPPED_KEY = 'lh.offline-queue.dropped.v1'
+const OFFLINE_DROPPED_KEY = 'lh.offline-queue.dropped.v1'
 /** The list is a report, not a history: the newest twenty are enough to say what went. */
 export const MAX_DROPPED_KEPT = 20
 /** Enough to cover a commute; small enough that a full queue is still a usable list. */

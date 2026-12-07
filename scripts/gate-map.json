@@ -66,6 +66,7 @@
         "check:i18n-coverage",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
+        "check:i18n-key-domain:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -265,6 +266,7 @@
         "check:i18n-coverage",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
+        "check:i18n-key-domain:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -419,7 +421,7 @@
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "e5c43416541e5686471ce656d111194bf930af42d1a538c124798b9d025def1c",
+      "sha256": "2575fe97cd5d0f6f2491760bc726b6386a89d53de43f82ce9326da8c1a1a04d2",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -440,7 +442,7 @@
     },
     {
       "path": "scripts/check-barrel-imports.mjs",
-      "sha256": "17c73a46e332d8d11789ce3faab4cfc13f66a277791d5753495e4b4da6644d85",
+      "sha256": "8c0824088510f5cf1185a4d62bf591214ec7e0f4a3e50c956e965e77c81ca5e6",
       "directScriptReferences": [
         "check:barrel-imports"
       ]
@@ -480,14 +482,14 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "6daf63a1161325f92e0faa98837cb39efdf5578161e88e58e2f824d2573fba97",
+      "sha256": "9b5fdec23ac3e92af70d33c99c64dc9bb433a710e7d8712fa59ec00043d8dbd9",
       "directScriptReferences": [
         "check:copy-literals"
       ]
     },
     {
       "path": "scripts/check-duplicate-bindings.mjs",
-      "sha256": "444bd7df83087f3df01f19af1304e0e0e926d42714fbc9c7eee9dd7eb8061348",
+      "sha256": "91ccd2cdf2d78d48d9634ec510333f03638a2be5f9c52478eba0c936799e7d31",
       "directScriptReferences": [
         "check:dupbind"
       ]
@@ -501,7 +503,7 @@
     },
     {
       "path": "scripts/check-duplicate-keys.mjs",
-      "sha256": "bc8f9ebc755f7305b52c5870f32c0f39eb48e55d0233c60b69ea5af02ccb672c",
+      "sha256": "2d9f4091877b7d214fd84de5f1236ade32a4caaa7d3eb331f4d5b8e13ee51688",
       "directScriptReferences": [
         "check:dupe-keys"
       ]
@@ -515,7 +517,7 @@
     },
     {
       "path": "scripts/check-export-ambiguity.mjs",
-      "sha256": "b28acfadb465b7164291d5f837c072780b56c75f9a5cac1a18496ffec16df228",
+      "sha256": "e3c1a4c95ed57b8582f21bd29a3370a9aa919f3e8f458089947522b8657eea33",
       "directScriptReferences": [
         "check:export-ambiguity"
       ]
@@ -557,7 +559,7 @@
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "01486fb00142c7320aee0ec860bff7181e13c2b1975a922ba7bf985852804aae",
+      "sha256": "ee8f4d60e22aaf6350900635092c5f1025a0d317766e6ae8c4a4bdb2c6d949f9",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]
@@ -569,19 +571,19 @@
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
-      "sha256": "fee255bda12254dd4851d96d216d11e80aa1f49f445c5c545e0c61feda52d866",
+      "sha256": "44ef05f303afc2a58aa9fc1e2b9040237ad8124960c6cc2326a231ca7e02c112",
       "directScriptReferences": [
         "check:i18n-parity"
       ]
     },
     {
       "path": "scripts/check-jsx-entities.mjs",
-      "sha256": "af360c9428991ea2c0ce94477b7e0412a5f8c03d0c3dd141eec8a141b79646c8",
+      "sha256": "3fc21a27b47592a6f94a7f751c077ee72c75b2bbd44a682be6974b37328e9fac",
       "directScriptReferences": []
     },
     {
       "path": "scripts/check-jsx-scope.mjs",
-      "sha256": "22a538266f121e574fba90462fc512775124dabc39e70419afcaf5e3bb61320e",
+      "sha256": "20de83aecf1b00f7991cbb78573639bdabad30d283b4d3b08bbadd2cb2ce2b13",
       "directScriptReferences": [
         "check:jsx-scope"
       ]
@@ -672,7 +674,7 @@
     },
     {
       "path": "scripts/check-platform-mobile.mjs",
-      "sha256": "df2be680f310d6d6f30f4f5f1f345bea664576700ac9dbce48fba7b4ea6c0e46",
+      "sha256": "1b85d67450b942359defeb8e6632aba85b0dbc67072422bf3b8321742dc55ba3",
       "directScriptReferences": [
         "check:platform-mobile"
       ]
@@ -710,7 +712,7 @@
     },
     {
       "path": "scripts/check-prop-names.mjs",
-      "sha256": "c8b692d1a4a0266f91531f56ef4c1e6518bef302b2944285202092dc7ac4e74d",
+      "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
       "directScriptReferences": []
     },
     {
@@ -790,7 +792,7 @@
     },
     {
       "path": "scripts/check-surface-lanes.mjs",
-      "sha256": "624129b91e5d40b2d1b512a8e61ef9fb4ddb5239e4c41933bfb2d12183db3933",
+      "sha256": "c083f8c1fe206884b573194facf8ce65a5f21a1d280c020829a171b876cdaec6",
       "directScriptReferences": [
         "check:surface-lanes"
       ]
@@ -823,7 +825,7 @@
     },
     {
       "path": "scripts/check-translator-construction.mjs",
-      "sha256": "27e8655eedc62fefacf87a1ca34a8b5b799c17997422b59ff681f13c7ec3e61a",
+      "sha256": "7a95919f4c054605a6b19420b5c9a1898381923825fb9b03df81f29a8e35a34b",
       "directScriptReferences": [
         "check:translators"
       ]
@@ -858,7 +860,7 @@
     },
     {
       "path": "scripts/check-wiring.mjs",
-      "sha256": "d3419627a4d76460fcaf21c702f02747e83034b808cf8e7d9a4c4b2450428935",
+      "sha256": "f64b0537b03857be33b060898fd23948327a66dc8b4db6e8a55f3a7e53d77c73",
       "directScriptReferences": [
         "check:wiring"
       ]
@@ -1313,6 +1315,18 @@
     {
       "name": "check:i18n-dynamic-keys:test",
       "command": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-key-domain:test",
+      "command": "node --test scripts/check-i18n-key-domain.test.mjs",
       "groups": [
         "members"
       ],

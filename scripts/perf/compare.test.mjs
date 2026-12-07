@@ -4,48 +4,52 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import {
-  FLAKY_PCT,
-  compareRows,
-  confidenceNote,
-  formatComparison,
-  isFlaky,
-  median,
-  spreadPct,
-  summarise,
-} from './compare.mjs'
+import { compareRows, formatComparison, summarise } from './compare.mjs'
+
+// The helpers behind a summary row (median, spread, flaky) are not exported: a smaller surface is the
+// point of the unused-exports gate, so they are read through `summarise`, which is how the harness uses
+// them. `row(values)` summarises one name over `values`, one run per value.
+const row = (values) => summarise(values.map((value) => ({ x: value })))[0]
 
 // PRF-011 rule 3: the comparison uses the median of the runs, so the median itself has to be right for
 // an even count as well as an odd one. Averages of the two middle values, no interpolation.
 test('median takes the middle reading, and the mean of the two middle readings when the count is even', () => {
-  assert.equal(median([3, 1, 2]), 2)
-  assert.equal(median([4, 1, 3, 2]), 2.5)
-  assert.equal(median([7]), 7)
-  assert.equal(median([]), null)
-  assert.equal(median(undefined), null)
+  assert.equal(row([3, 1, 2]).median, 2)
+  assert.equal(row([4, 1, 3, 2]).median, 2.5)
+  assert.equal(row([7]).median, 7)
+  assert.equal(
+    summarise([{ x: 'not a number' }])[0].median,
+    null,
+    'no numeric reading has no median',
+  )
 })
 
 test('spread is the range as a share of the median, and a single reading has none', () => {
   // Two readings: the median is their mean, so 10 out of a 105 median is 9.52 percent.
-  assert.equal(spreadPct([100, 110]), (10 / 105) * 100)
-  assert.equal(spreadPct([90, 110]), 20)
-  assert.equal(spreadPct([100]), 0)
-  assert.equal(spreadPct([]), 0)
+  assert.equal(row([100, 110]).spreadPct, 9.52)
+  assert.equal(row([90, 110]).spreadPct, 20)
+  assert.equal(row([100]).spreadPct, 0)
 })
 
 // PRF-011 rule 4: flaky is "variance above 15 percent". The boundary matters - a row sitting exactly on
 // 15 percent is the noisiest row that is still allowed to fail the build, and above it is not.
 test('a row is flaky only when its runs spread by more than 15 percent', () => {
-  assert.equal(FLAKY_PCT, 15)
-  assert.equal(isFlaky([100, 100]), false)
-  assert.equal(isFlaky([92.5, 107.5]), false, 'exactly 15 percent is not flaky')
-  assert.equal(isFlaky([92, 108]), true, '16 percent is flaky')
-  assert.equal(isFlaky([100]), false)
+  assert.equal(row([100, 100]).flaky, false)
+  assert.equal(row([92.5, 107.5]).flaky, false, 'exactly 15 percent is not flaky')
+  assert.equal(row([92, 108]).flaky, true, '16 percent is flaky')
+  assert.equal(row([100]).flaky, false)
+})
+
+test('the default allowance for a steady row is the flaky threshold, 15 percent', () => {
+  const base = [{ name: 'x', runs: 5, median: 100, spreadPct: 1, flaky: false }]
+  const at = (median) => compareRows(base, [{ ...base[0], median }])[0].verdict
+  assert.equal(at(115), 'ok')
+  assert.equal(at(116), 'regressed')
 })
 
 test('a row whose median is zero is not called flaky forever', () => {
-  assert.equal(spreadPct([0, 0]), 0)
-  assert.equal(isFlaky([0, 0]), false)
+  assert.equal(row([0, 0]).spreadPct, 0)
+  assert.equal(row([0, 0]).flaky, false)
 })
 
 test('summarise reduces runs to one row per name, skipping a run that did not report the row', () => {
@@ -144,7 +148,7 @@ test('the confidence note says what it counted and which row wobbled most', () =
       { name: 'wobbly', runs: 5, median: 10, spreadPct: 30, flaky: true },
     ],
   )
-  const note = confidenceNote(rows)
+  const note = formatComparison(rows)
   assert.match(note, /median of the runs/)
   assert.match(note, /widest spread 30% on wobbly/)
   assert.match(note, /1 flaky row not failed/)

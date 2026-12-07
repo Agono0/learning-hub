@@ -108,5 +108,3 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
     </section>
   )
 }
-
-export default SavedViewsList

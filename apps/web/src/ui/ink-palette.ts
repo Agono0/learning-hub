@@ -47,9 +47,6 @@ export const INK_PALETTE: readonly InkColour[] = [
  * a key this build no longer has, and that has to resolve to the default pen, not crash a pad. */
 export type InkKey = string
 
-/** The pen a pad opens with. */
-export const DEFAULT_INK_KEY = 'default'
-
 /** One pen's value for a surface of that theme. An unknown key falls back to the default pen. */
 export function inkValue(key: InkKey, theme: PageTheme): string {
   const entry = INK_PALETTE.find((c) => c.key === key) ?? INK_PALETTE[0]!
