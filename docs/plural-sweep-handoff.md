@@ -111,3 +111,20 @@ and `l9.catalogue.empty.language` flags `{language}`: both are names, and the En
 the placeholder ("attempts", "matches") reads as a plural noun to the shape rule. They stay in the
 baseline. The rule fix is the same one `graph.common.bridges.row` needs: a word after a placeholder
 can be a verb, and a placeholder can be a name rather than a number.
+
+## 8. The register is decided: Egyptian
+
+`78be51fea2` (Dec 7) records the decision as Egyptian dialect for the whole catalog and converts
+the l9 lanes a group at a time. That changes section 5: the `l7-review-flow` dialect counts are not
+stragglers waiting on a verdict, they are the register already arrived. They are allowlisted with
+a reason that names that commit, and the exemption is **temporary pending a dialect-aware rule** -
+Egyptian counts split at ten (plural below, singular from eleven up), not six ways, so
+`check-plural-forms` cannot judge them. Do not rewrite those strings into standard Arabic to make
+the ratchet happy.
+
+The nine `l7-forms-export` rows in the same lane are standard Arabic, not dialect, and were swept
+normally.
+
+Two of the l9 keys swept here - `l9.preview.facts` and `l9.raid.places` - sit in groups that
+commit converted, but their text on main was still standard Arabic when they were swept. If the
+dialect pass rewrites them, the blocks go with them.
