@@ -413,11 +413,11 @@
       "quantity": "handler route-methods that read a workspace seat without taking one, one entry per handler and method",
       "unit": "entries",
       "shape": "entries",
-      "count": 54,
+      "count": 52,
       "compared": "per-entry",
       "measuredBy": "apps/web/tests/workspace-seat-ratchet.test.ts",
       "command": "bun run --filter @learning-hub/web test:dom",
-      "measured": "2026-12-06",
+      "measured": "2026-12-07",
       "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a new violation and on an entry whose handler is gone, so the list only shrinks."
     },
     "apps/web/tests/rtl/physical-direction-baseline.json": {

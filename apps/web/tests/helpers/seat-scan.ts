@@ -53,6 +53,11 @@ export const SEAT_CHECKS = [
   // empty list. Proved by tests/vault-history-routes.test.ts, which drives the family with a caller
   // who holds no seat there.
   'requireVaultHistoryScope(',
+  // The path-id shape: a deck addressed by its own id has no workspace in the request, so the route
+  // asks the row's own workspace for the seat. Proved by
+  // tests/decks-reset-settings-workspace-scope.test.ts, which resets another workspace's deck with a
+  // key pinned to this one and reads the refusal.
+  'requireDeckRowInCallerWorkspace(',
   // The domain join: the address in the body has to be one of the caller's own, proved by
   // tests/domains-join-own-address.test.ts, which posts someone else's address and reads the refusal.
   'requireOwnAddress(',

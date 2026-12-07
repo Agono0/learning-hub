@@ -11,6 +11,7 @@ import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
+import { requireSeat, type Principal } from '@/lib/auth'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -30,4 +31,35 @@ export function requireDeckInWorkspace(deckId: number, workspaceId: string | nul
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== workspaceId)
     throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+}
+
+/**
+ * A deck addressed by its own id: the path carries the deck and nothing in the request names a
+ * workspace, so `holdKeyToItsWorkspace` has no pin to compare and the route has to check the seat
+ * on the deck's own workspace (#3305).
+ *
+ * A deck written before decks carried a workspace belongs to the install rather than to any one
+ * workspace, so only a session may act on it: a key always carries a pin, and a pin that names no
+ * workspace cannot be shown to hold that deck.
+ */
+export function requireDeckRowInCallerWorkspace(
+  principal: Principal,
+  workspaceId: string | null,
+): void {
+  if (workspaceId === null) {
+    if (principal.workspaceId !== null)
+      throw new ApiError(
+        403,
+        'That deck is not in this workspace',
+        undefined,
+        'deck_not_in_workspace',
+      )
+    return
+  }
+  // The route answers `deck_not_in_workspace` for a deck in another workspace, which is the
+  // contract `tests/deck-scope-api.test.ts` pins for the whole deck family. Answering `wrong_workspace`
+  // here would make reset-settings the one deck route with a different refusal for the same fact.
+  if (workspaceId !== principal.workspaceId)
+    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+  requireSeat(principal, workspaceId)
 }
