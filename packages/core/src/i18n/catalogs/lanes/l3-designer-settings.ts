@@ -948,6 +948,17 @@ export const en: Record<string, string> = {
   'settings.appearance.increasedContrast.label': 'Contrast',
   'settings.appearance.increasedContrast.description':
     'Stronger text and borders, heavier body text and thicker focus rings.',
+  'settings.appearance.captions.label': 'Captions',
+  'settings.appearance.captions.description':
+    'Shows captions on video and audio that carries speech, wherever the app can.',
+  'settings.appearance.captions.option.system': 'Follow your device',
+  'settings.appearance.captions.option.on': 'Always on',
+  'settings.appearance.captions.option.off': 'Off',
+  'settings.appearance.captions.systemUnavailable':
+    'No browser tells the app what your device is set to for captions, so this choice has nothing to read. On and off work everywhere.',
+  'settings.appearance.srHints.label': 'Screen-reader hints',
+  'settings.appearance.srHints.description':
+    'Extra wording that says what a control does when a screen reader reaches it.',
   'settings.appearance.gpuAcceleration.label': 'GPU acceleration (pre-rendered scrolling)',
   'settings.appearance.gpuAcceleration.description':
     'Android app only. Keeps the WebView on the GPU and pre-renders tiles off screen, so a long page starts scrolling without a redraw stall. Off switches to software drawing, which is slower. Applies immediately.',

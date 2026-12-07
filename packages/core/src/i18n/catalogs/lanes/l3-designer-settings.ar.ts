@@ -930,6 +930,17 @@ export const ar: Record<string, string> = {
   'settings.appearance.increasedContrast.label': 'التباين',
   'settings.appearance.increasedContrast.description':
     'نص وحدود أوضح، ونص أساسي أثقل، وحلقات تركيز أسمك.',
+  'settings.appearance.captions.label': 'الترجمة النصية',
+  'settings.appearance.captions.description':
+    'بتطلّع ترجمة على الفيديو والصوت اللي فيه كلام، في أي حتة التطبيق يقدر.',
+  'settings.appearance.captions.option.system': 'زي ما جهازك مضبوط',
+  'settings.appearance.captions.option.on': 'شغّالة دايمًا',
+  'settings.appearance.captions.option.off': 'مقفولة',
+  'settings.appearance.captions.systemUnavailable':
+    'مفيش متصفح بيقول للتطبيق جهازك مضبوط على إيه في الترجمة، فالاختيار ده مش هيلاقي حاجة يقراها. شغّالة ومقفولة بيشتغلوا في كل حتة.',
+  'settings.appearance.srHints.label': 'تلميحات قارئ الشاشة',
+  'settings.appearance.srHints.description':
+    'كلام زيادة بيقول الزرار بيعمل إيه لما قارئ الشاشة يوصل له.',
   'settings.appearance.gpuAcceleration.label': 'تسريع وحدة الرسوميات (تمرير أكثر سلاسة)',
   'settings.appearance.gpuAcceleration.description':
     'في تطبيق أندرويد فقط. يُبقي عرض الويب على وحدة الرسوميات ويجسّد البلاطات مسبقًا وهو خارج الشاشة، فتبدأ الصفحة الطويلة بالتمرير دون توقف لإعادة الرسم. إيقافه ينقله إلى الرسم بالبرمجيات، وهو أبطأ. يسري فورًا.',
