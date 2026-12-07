@@ -20,6 +20,7 @@ import { SettingsStateShell } from '@/components/settings/SettingsStateShell'
 import { Button } from '@/ui'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export default function AccessibilitySettingsPage() {
   const { t } = useAppTranslator()
@@ -66,11 +67,11 @@ export default function AccessibilitySettingsPage() {
       {sections.map((section) => {
         const active = status && status.group === section.group ? status : null
         return (
-          <section
-            key={section.group}
-            id={`a11y-${section.group}`}
-            aria-labelledby={`a11y-${section.group}-title`}
-            className="panel scroll-mt-24 space-y-4"
+          <GlassPanel
+            as="section"
+            key={section.group} id={`a11y-${section.group}`} aria-labelledby={`a11y-${section.group}-title`}
+            radius={18}
+            className="p-4 scroll-mt-24 space-y-4"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 id={`a11y-${section.group}-title`} className="text-base font-semibold">
@@ -98,7 +99,7 @@ export default function AccessibilitySettingsPage() {
             >
               {active ? <span key={active.generation}>{active.text}</span> : null}
             </p>
-          </section>
+          </GlassPanel>
         )
       })}
     </div>

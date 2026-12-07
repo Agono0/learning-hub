@@ -14,11 +14,13 @@
 import React from 'react'
 import { Brain, Sparkles, Target, Zap } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SelfExplanationStudio } from '@/components/SelfExplanationStudio'
 import { MotionSurface } from '@/motion'
 
 export default function SelfExplanationPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -31,18 +33,18 @@ export default function SelfExplanationPage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Self-Explanation & Schema Inversion Studio"
-        subtitle="Harness Chi's Self-Explanation Effect (1989) and Aleven's Rule-Naming Strategy (2002): actively articulate the governing invariant behind every derivation step and invert boundary constraints to expose failure points."
+        title={t('s4.page.self-explanation.title')}
+        subtitle={t('s4.page.self-explanation.subtitle')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="cyan" icon={<Brain className="h-3.5 w-3.5" />}>
-              Chi et al. (1989)
+              {t('s4.el.selfExplanation.badge.chi')}
             </Badge>
             <Badge tone="success" icon={<Target className="h-3.5 w-3.5" />}>
-              Aleven (2002)
+              {t('s4.el.selfExplanation.badge.aleven')}
             </Badge>
             <Badge tone="warning" icon={<Zap className="h-3.5 w-3.5" />}>
-              Renkl Inversion
+              {t('s4.el.selfExplanation.badge.renkl')}
             </Badge>
           </div>
         }
@@ -59,39 +61,27 @@ export default function SelfExplanationPage() {
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-ac-text" />
           <h3 className="text-sm font-bold text-strong">
-            Learning Science Foundations: Generative Schema Construction
+            {t('s4.el.selfExplanation.foundations.title')}
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-tertiary leading-relaxed">
           <div className="space-y-1">
             <span className="font-semibold text-strong">
-              The Self-Explanation Effect (Chi et al. 1989)
+              {t('s4.el.selfExplanation.foundations.chi.title')}
             </span>
-            <p>
-              Learners who actively generate justifications linking problem-solving actions to
-              domain principles develop significantly deeper conceptual models and achieve superior
-              transfer compared to those who merely reread worked solutions.
-            </p>
+            <p>{t('s4.el.selfExplanation.foundations.chi.body')}</p>
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong">
-              Rule Naming &amp; Cognitive Tutoring (Aleven &amp; Koedinger 2002)
+              {t('s4.el.selfExplanation.foundations.aleven.title')}
             </span>
-            <p>
-              Requiring students to explicitly state the mathematical theorem, axiom, or invariant
-              governing each derivation step forces deliberate retrieval and suppresses shallow,
-              heuristic guessing.
-            </p>
+            <p>{t('s4.el.selfExplanation.foundations.aleven.body')}</p>
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong">
-              Schema Inversion &amp; Boundary Testing (Renkl 2002)
+              {t('s4.el.selfExplanation.foundations.renkl.title')}
             </span>
-            <p>
-              Asking &quot;What if this condition did not hold? What would break?&quot; converts
-              passive acceptance into active structural verification, cementing the necessary and
-              sufficient preconditions of knowledge.
-            </p>
+            <p>{t('s4.el.selfExplanation.foundations.renkl.body')}</p>
           </div>
         </div>
       </div>

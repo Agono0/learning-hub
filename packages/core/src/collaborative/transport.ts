@@ -3,8 +3,8 @@
  * the socket and the storage; this file owns the arithmetic of batching, acknowledgement, duplicate
  * suppression, resume and backpressure.
  *
- * Every number below is the spec's own proposal (docs/product-spec/09-collab-sync-ai/01-collaboration-core.md,
- * COL-005). They are exported so a host can read them and a test can pin them, not because they are
+ * Every number below is the spec's own proposal (COL-005, from 09-collab-sync-ai/01-collaboration-core.md,
+ * recorded in docs/spec-inventory.md). They are exported so a host can read them and a test can pin them, not because they are
  * settled. Change them here, in one place.
  *
  * Delivery model: at-least-once. The sender keeps an operation until a cumulative acknowledgement

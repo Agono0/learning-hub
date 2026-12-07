@@ -10,7 +10,7 @@ import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
 import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
@@ -38,8 +38,7 @@ const send: Sender = async (req) => {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  requireKeyHolds(principal, 'settings.workspace')
+  const principal = requirePrincipal(req, { capability: 'webhooks.deliver' })
   const body = await readJson(req, schema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedBy": "scripts/gen-vendored-index.mjs",
-  "note": "Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid.",
+  "note": "Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid. Each library licence notice is in docs/motion/vendored/NOTICES.md.",
   "lanes": [
     "liquid-glass",
     "motion-foundation"

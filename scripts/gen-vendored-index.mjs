@@ -36,17 +36,26 @@
  *     line naming what changed. Those rows are held to the tree hash only, because a rewritten
  *     component is a deliberate act and the manifest's job there is duplicate detection.
  *
- * The generator is the gate. It exits non-zero on any of three findings, and on nothing else:
+ * The generator is the gate. It exits non-zero on these findings, and on nothing else:
  *
  *   1. the same component name in two fragments (two lanes vendoring one component)
  *   2. the same tree path in two fragments (one file claimed twice)
  *   3. a row whose sha256 does not match the file at that path (a stale or invented row)
  *
- * and, on the byte-identity field, on two more:
+ * on the byte-identity field, on two more:
  *
  *   4. a row without `adapted` whose `upstreamSha256` is missing or differs from `sha256` (it claims
  *      byte identity and does not demonstrate it)
  *   5. a row with `adapted: true` and no `adaptedWhy` (it says it is not upstream's and not why)
+ *
+ * and on the licence, on one more:
+ *
+ *   6. a library with rows in a fragment and no `## <library>` section in
+ *      `docs/motion/vendored/NOTICES.md`. Every library here is copy-paste source whose licence
+ *      conditions a notice: MIT wants the notice in all copies, and React Bits and Aceternity both
+ *      name redistribution. A vendored copy without its notice is the one thing a lane can forget
+ *      and no reviewer can see, because the notice lives in the library's repo and the copy lives
+ *      in ours.
  *
  * Usage:
  *
@@ -167,6 +176,39 @@ export function findProblems(lanes, base = root) {
       }
     }
   }
+  problems.push(...findNoticeProblems(lanes, base))
+  return problems
+}
+
+/** Every library in the fragments must have its own section in the notices file. */
+export function findNoticeProblems(lanes, base = root) {
+  const problems = []
+  const libraries = new Map()
+  for (const [lane, rows] of Object.entries(lanes)) {
+    for (const row of rows) {
+      if (typeof row?.library !== 'string' || row.library.trim() === '') continue
+      const library = row.library.trim()
+      if (!libraries.has(library)) libraries.set(library, new Set())
+      libraries.get(library).add(lane)
+    }
+  }
+  if (libraries.size === 0) return problems
+  const file = join(base, 'docs', 'motion', 'vendored', 'NOTICES.md')
+  if (!existsSync(file)) {
+    problems.push(
+      'no docs/motion/vendored/NOTICES.md: every vendored library\'s licence text has to travel with the copies',
+    )
+    return problems
+  }
+  const notices = readFileSync(file, 'utf8')
+  for (const [library, lanesWithIt] of libraries) {
+    const heading = new RegExp(`^##\\s+${library.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm')
+    if (!heading.test(notices)) {
+      problems.push(
+        `library "${library}" (${[...lanesWithIt].sort().join(', ')}) has rows in the manifest but no "## ${library}" section in docs/motion/vendored/NOTICES.md`,
+      )
+    }
+  }
   return problems
 }
 
@@ -192,7 +234,7 @@ export function buildIndex(lanes) {
   return {
     schemaVersion: 1,
     generatedBy: 'scripts/gen-vendored-index.mjs',
-    note: 'Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid.',
+    note: 'Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid. Each library licence notice is in docs/motion/vendored/NOTICES.md.',
     lanes: Object.keys(lanes).sort(),
     count: components.length,
     components,

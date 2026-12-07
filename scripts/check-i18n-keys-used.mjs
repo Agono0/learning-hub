@@ -15,11 +15,23 @@
  * read too, and each one answers only for the directory it sits in: a key it declares is defined for
  * the files beside it, and a key no catalog anywhere declares still fails.
  *
+ * A file may also build a translator over a catalog written inline, in the argument list of its own
+ * `createTranslator(...)` - a test that needs a control case usually does, because the sentence it
+ * wants to assert on has no place in a shipped catalog. The keys declared there are defined for the
+ * file that declares them and for no other file, which is the narrowest reading that still matches
+ * what the code says. A key a test asks for and does NOT declare stays a finding unless it is in the
+ * baseline: `missing.key` is the point of that kind of test, and it is baselined, not defined.
+ *
  * Usage: node scripts/check-i18n-keys-used.mjs [--list] [--max=50]
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
+import {
+  inlineCatalogKeys,
+  inlineDefinesKeyForEverySite,
+  surfaceCoversEverySite,
+} from './lib/i18n-inline-catalog.mjs'
 
 const ROOTS = ['apps', 'packages']
 const SKIP = new Set([
@@ -50,6 +62,10 @@ const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
 /** A surface's own catalog: a `*-copy.ts`, a `*-strings.ts`, a `strings.ts`, or a layered view. */
 const SURFACE_CATALOG =
   /(?:^|[-.])copy\.(?:ts|tsx)$|(?:^|[-.])strings\.(?:ts|tsx)$|^strings\.(?:ts|tsx)$/
+/** A module specifier in an import: relative, or the web app's `@/` alias for `apps/web/src`. */
+const IMPORT_FROM = /\bfrom\s+'((?:\.{1,2}\/|@\/)[^']+)'/g
+/** An import of a surface catalog: the module is named `copy` / `strings`, alone or as a suffix. */
+const SURFACE_IMPORT = /(?:^|[/-])(?:copy|strings)$/
 const PROPERTY = /^\s*(?:'([^'\\]+)'|"([^"\\]+)"|([A-Za-z_$][\w$]*))\s*:/gm
 
 const args = new Set(process.argv.slice(2))
@@ -78,6 +94,10 @@ const defined = new Set(Object.keys(wholeEnglish))
 /** Keys each directory's surface catalog declares, so a call site there is not a raw key. */
 const surfaceKeys = new Map()
 const surfaceModules = new Set()
+/** Keys each file declares in its own inline catalog, which answer for that file only. */
+const inlineKeys = new Map()
+/** Directories whose surface catalog answers for a file: its own, and those it imports one from. */
+const fileDirs = new Map()
 const used = new Map()
 for (const root of ROOTS) {
   for (const file of walk(root)) {
@@ -95,6 +115,18 @@ for (const root of ROOTS) {
       surfaceKeys.set(dir, keys)
       if (keys.size > 0) surfaceModules.add(file)
     }
+    const dirs = new Set([dir])
+    for (const m of text.matchAll(IMPORT_FROM)) {
+      const spec = m[1]
+      if (!SURFACE_IMPORT.test(spec)) continue
+      const base = spec.startsWith('@/')
+        ? join('apps', 'web', 'src', spec.slice(2))
+        : join(dir, spec)
+      dirs.add(dirname(base))
+    }
+    fileDirs.set(relative('.', file), dirs)
+    const inline = inlineCatalogKeys(text, (key) => KEY.test(key))
+    if (inline.size > 0) inlineKeys.set(relative('.', file), inline)
     if (!text.includes('t(')) continue
     for (const re of [CALL, CALL_DQ]) {
       re.lastIndex = 0
@@ -115,13 +147,19 @@ const baseline = new Set(
 )
 /** A key is defined by the shared catalog or by the surface catalog in the call site's directory. */
 const definesKey = (key, files) =>
-  defined.has(key) || [...files].some((file) => surfaceKeys.get(dirname(file))?.has(key))
+  defined.has(key) ||
+  surfaceCoversEverySite(key, files, fileDirs, surfaceKeys) ||
+  // An inline catalog answers for the file that declares it and for nothing else, so every call
+  // site has to declare the key. `k.count` is the case: one test declares it inline and a second
+  // asks for it without declaring it, so it stays a baseline entry rather than becoming defined.
+  inlineDefinesKeyForEverySite(key, files, inlineKeys)
 const allMissing = [...used.entries()].filter(([key, files]) => !definesKey(key, files)).sort()
 const missing = allMissing.filter(([key]) => !baseline.has(key))
 const fixed = [...baseline].filter((key) => defined.has(key) || !used.has(key)).sort()
 const surfaceKeyCount = [...surfaceKeys.values()].reduce((n, keys) => n + keys.size, 0)
+const inlineKeyCount = [...inlineKeys.values()].reduce((n, keys) => n + keys.size, 0)
 console.log(
-  `i18n keys used: ${used.size} distinct, defined in the catalogs: ${defined.size} (plus ${surfaceKeyCount} in ${surfaceModules.size} surface catalogs)`,
+  `i18n keys used: ${used.size} distinct, defined in the catalogs: ${defined.size} (plus ${surfaceKeyCount} in ${surfaceModules.size} surface catalogs, ${inlineKeyCount} in ${inlineKeys.size} inline ones)`,
 )
 console.log(
   `keys used but not defined: ${allMissing.length} (${missing.length} not in the baseline)`,

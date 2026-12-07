@@ -34,6 +34,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { BUILT_IN_WIDGETS } from '../widgets'
 import { systemControlLabel, systemRule } from './copy'
 import type { BlockId, DashboardSystem } from './types'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -208,7 +209,7 @@ export function ActionSurface({
 
   if (shape === 'card') {
     return (
-      <div className="panel p-4">
+      <GlassPanel radius={18} className="p-4">
         {body}
         {!lit && (
           <div className="mt-3 flex items-center gap-2">
@@ -218,7 +219,7 @@ export function ActionSurface({
             </Link>
           </div>
         )}
-      </div>
+      </GlassPanel>
     )
   }
 
@@ -289,7 +290,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
       <h2 className="px-1 text-13 font-medium text-secondary">
         {c('dash.week.title', 'Your week')}
       </h2>
-      <div className="panel mt-2 flex items-stretch gap-0.5 p-1">
+      <GlassPanel radius={18} className="mt-2 flex items-stretch gap-0.5 p-1">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -306,7 +307,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
             <span className="mt-1 text-10 text-tertiary">{s.sub}</span>
           </Link>
         ))}
-      </div>
+      </GlassPanel>
     </section>
   )
 }

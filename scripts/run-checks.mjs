@@ -81,6 +81,14 @@ export const MEMBERS = [
   // The ratchet's own cases: what a template names, and that a call in a comment or a string is not
   // a call.
   'check:i18n-dynamic-keys:test',
+  // The key sweep's own cases: a catalog written inline in a translator call defines its keys for
+  // the file that declares it, a one-line catalog counts, an object literal outside the call does
+  // not, and a key one test declares does not cover a sibling test that asks for it.
+  'check:i18n-keys-used:test',
+  // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
+  // union of literals or an array of ids the file states, with every member a key, and never through
+  // a prefix.
+  'check:i18n-key-domain:test',
   // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
   // language, so English in an aria-label on an Arabic screen is the same defect as an English
   // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a

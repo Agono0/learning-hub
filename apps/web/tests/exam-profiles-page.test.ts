@@ -28,10 +28,10 @@ describe('/exam-profiles page', () => {
       vi.fn(() => new Promise<Response>(() => {})),
     )
     const html = render()
-    expect(html).toContain('Exam profiles')
-    expect(html).toContain('Your profiles')
-    expect(html).toContain('Start from a bundled shape')
-    expect(html).toContain('Import a profile file')
+    expect(html).toContain('s4.page.exam-profiles.title')
+    expect(html).toContain('s4.el.examProfiles.yourProfiles')
+    expect(html).toContain('s4.el.examProfiles.bundledTitle')
+    expect(html).toContain('s4.el.examProfiles.importTitle')
   })
 
   it('offers a file input for the import, with an accessible label', () => {
@@ -41,7 +41,7 @@ describe('/exam-profiles page', () => {
     )
     const html = render()
     expect(html).toContain('type="file"')
-    expect(html).toContain('aria-label="Import a profile file"')
+    expect(html).toContain('s4.el.examProfiles.importAria')
     expect(html).toContain('accept=".json,application/json"')
   })
 

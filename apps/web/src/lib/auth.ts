@@ -3,7 +3,8 @@
  *
  * A handler never reads who is asking from its payload. It calls `requirePrincipal(req)` and gets
  * `{ actorId, workspaceId, capabilities }` built from, in order: the hub worker's in-process mark,
- * the session cookie, an `Authorization: Bearer` key. The pure decisions live in
+ * the session cookie, an `Authorization: Bearer` key. A key is never the owner: its own scopes
+ * intersected with its holder's seat are its authority. The pure decisions live in
  * `@learning-hub/core/auth`; this file collects the evidence from the Request and turns a refusal
  * into a tagged HTTP error.
  *
@@ -144,17 +145,22 @@ export function requirePrincipal(
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
   const p = r.principal
-  // A member may hold a session, but only a route that checks a seat for itself may act on one.
-  // Every other route was safe because nobody but the owner could hold a session at all, and it
-  // stays that way until it grows a check of its own.
-  if (!p.isOwner && opts.allowMember !== true) {
+  // A member session may use a route that checks a seat for itself. API keys are never the owner,
+  // but reach a route only through their named capability, so identity alone does not admit them.
+  if (p.via === 'session' && !p.isOwner && opts.allowMember !== true) {
     const s = STATUS.actor_not_owner
     throw new ApiError(s.status, s.text, undefined, s.code)
+  }
+  // A key must name a capability to reach a route at all. Its scopes are its authority, while
+  // `isOwner` is reserved for the verified owner session (and the trusted in-process caller).
+  // Otherwise an owner-issued key would inherit the install owner's identity and every scope
+  // would be decorative on routes that only test `isOwner` or omit a capability.
+  if (p.via === 'api_key' && !opts.capability) {
+    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
   }
   if (opts.capability && !hasCapability(p, opts.capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
-  // A key is pinned to its workspace: it may not act on another one.
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }

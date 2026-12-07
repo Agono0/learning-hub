@@ -262,5 +262,7 @@ Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
 
 This repository is proprietary: no copying, modification, redistribution, derivative works, commercial
 use or use to train models. The full terms are in `LICENSE`, and third-party components keep their own
-licences in `THIRD-PARTY-NOTICES.md`. GitHub lets anyone fork a public repository regardless of its
+licences in `THIRD-PARTY-NOTICES.md`. Components copied in from component libraries - the motion
+primitives under `apps/web/src/components/` - carry their own notices and full licence texts in
+[`docs/motion/vendored/NOTICES.md`](./docs/motion/vendored/NOTICES.md). GitHub lets anyone fork a public repository regardless of its
 licence; that fork is what the licence governs, not a right it grants.

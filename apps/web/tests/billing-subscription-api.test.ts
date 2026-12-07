@@ -168,6 +168,31 @@ describe('changing the row', () => {
     expect(resumeBody.subscription.pauseUntil).toBeNull()
   })
 
+  it('records each money write on the trail, with the proof that let it through', async () => {
+    const { getDb, workspaceAuditLog, workspaceSubscriptions } = await import('@learning-hub/db')
+    const { eq } = await import('drizzle-orm')
+    const row = getDb()
+      .select()
+      .from(workspaceSubscriptions)
+      .where(eq(workspaceSubscriptions.workspaceId, workspaceId))
+      .get()
+    expect(row).toBeTruthy()
+
+    const proofs = getDb()
+      .select()
+      .from(workspaceAuditLog)
+      .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+      .all()
+      .filter((e) => e.action === 'billing.money.step_up_proved')
+    // cancel, uncancel, pause and resume each left one, and each names the subscription row it
+    // changed rather than the workspace or an invoice.
+    expect(proofs.length).toBeGreaterThanOrEqual(4)
+    expect(proofs.every((e) => e.target === String(row?.id))).toBe(true)
+    expect(proofs.map((e) => (e.newValue as { action?: string } | null)?.action)).toContain(
+      'billing.subscription',
+    )
+  })
+
   it('refuses a pause that is not one, two or three periods', async () => {
     const res = await send({ action: 'pause', periods: 5 })
     expect(res.status).toBe(400)

@@ -24,9 +24,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 import { analyze } from './check-export-ambiguity.mjs'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 /** A file that mentions a workspace package is the only one worth parsing for its imports. */
 const WORKSPACE_MENTION = /@learning-hub\/[a-z0-9-]+/
 
