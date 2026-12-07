@@ -86,11 +86,11 @@ describe('who may ask', () => {
     // A well-formed id that is not a workspace this caller belongs to is a 403, not a 404: the
     // page-scope guard refuses the seat before anything looks for the workspace.
     const absent = await route.POST(
-      authed('http://localhost/api/ai/ask?workspaceId=01JZZZZZZZZZZZZZZZZZZZZZZZ', {
+      authed('http://localhost/api/ai/ask?workspaceId=1a2b3c4d5e6f708192a3b4c5d6e7f809', {
         method: 'POST',
         headers: json,
         body: JSON.stringify({
-          workspaceId: '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+          workspaceId: '1a2b3c4d5e6f708192a3b4c5d6e7f809',
           question: 'x',
           pages: [],
         }),

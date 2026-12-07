@@ -50,7 +50,7 @@ beforeEach(() => {
   apiGet.mockReset()
   apiSend.mockReset()
   window.localStorage.clear()
-  window.localStorage.setItem('pages-active-workspace', '01JKMNPQRSTVWXYZ0123456789')
+  window.localStorage.setItem('pages-active-workspace', '2b3c4d5e6f708192a3b4c5d6e7f8091a')
 })
 
 it('says what the gate needs instead of showing a dead button', () => {
@@ -77,7 +77,7 @@ it('restores the last edition the author read and reads it on arrival', async ()
   await waitFor(() => expect(apiGet).toHaveBeenCalled())
   expect(apiGet.mock.calls[0][0]).toBe('/api/course-authoring')
   expect(apiGet.mock.calls[0][1]).toMatchObject({
-    workspaceId: '01JKMNPQRSTVWXYZ0123456789',
+    workspaceId: '2b3c4d5e6f708192a3b4c5d6e7f8091a',
     courseId: 'course-1',
     edition: '2026-autumn',
     view: 'author',
@@ -112,7 +112,7 @@ it('publishes the release note only after a second, explicit click', async () =>
   const sent = apiSend.mock.calls.find(
     (call) => (call[2] as { action: string }).action === 'releaseNote.save',
   )
-  expect(sent?.[0]).toBe('/api/course-authoring?workspaceId=01JKMNPQRSTVWXYZ0123456789')
+  expect(sent?.[0]).toBe('/api/course-authoring?workspaceId=2b3c4d5e6f708192a3b4c5d6e7f8091a')
   expect(sent?.[2]).toMatchObject({
     action: 'releaseNote.save',
     courseId: 'course-1',

@@ -10,7 +10,7 @@ import { makeTestOwner, seatOwnerIn, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-resurface-notes-')), 'api.db')
 
-const WORKSPACE = '01JZZZZZZZZZZZZZZZZZZZZZZZ'
+const WORKSPACE = '1a2b3c4d5e6f708192a3b4c5d6e7f809'
 
 let handler: typeof import('@/server/handlers/resurface/notes/route')
 let owner: TestOwner

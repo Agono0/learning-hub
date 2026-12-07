@@ -59,7 +59,7 @@ const author = {
 beforeEach(() => {
   apiGet.mockReset()
   apiSend.mockReset()
-  window.localStorage.setItem('pages-active-workspace', '01JKMNPQRSTVWXYZ0123456789')
+  window.localStorage.setItem('pages-active-workspace', '2b3c4d5e6f708192a3b4c5d6e7f8091a')
 })
 
 it('reads the changelog, the note and the inbox from the route', async () => {
@@ -85,7 +85,7 @@ it('reads the changelog, the note and the inbox from the route', async () => {
   await user.click(screen.getByRole('button', { name: 'Mark read' }))
   await waitFor(() => expect(apiSend).toHaveBeenCalled())
   expect(apiSend.mock.calls[0][0]).toBe(
-    '/api/course-authoring?workspaceId=01JKMNPQRSTVWXYZ0123456789',
+    '/api/course-authoring?workspaceId=2b3c4d5e6f708192a3b4c5d6e7f8091a',
   )
   expect(apiSend.mock.calls[0][2]).toMatchObject({ action: 'feedback.read', id: 'note-1' })
 })

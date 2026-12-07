@@ -23,7 +23,7 @@ beforeEach(() => {
   apiSend.mockReset()
   apiGet.mockResolvedValue({ outcomes: [] })
   window.localStorage.clear()
-  window.localStorage.setItem('pages-active-workspace', '01JKMNPQRSTVWXYZ0123456789')
+  window.localStorage.setItem('pages-active-workspace', '2b3c4d5e6f708192a3b4c5d6e7f8091a')
 })
 
 it('says a report cannot be withdrawn once sent', async () => {

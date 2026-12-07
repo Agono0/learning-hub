@@ -13,8 +13,8 @@ import { expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'wsscope-')), 'db.sqlite')
 
-const WS_MINE = '01JPRB3WSK0000000000000000'
-const WS_OTHER = '01JPRB3WSK0000000000000001'
+const WS_MINE = '7f3a1c2e9b4d4f6a8c0e1d2b3a4f5c6d'
+const WS_OTHER = '8a4b2d3f0c5e4a7b9d1f2e3c4b5a6f70'
 const MEMBER = 'member_probe_actor'
 
 /** A workspace row so `pageScope` and the core page checks find it. */

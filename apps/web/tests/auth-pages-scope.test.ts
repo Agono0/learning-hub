@@ -14,7 +14,7 @@ import { expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pagescope-')), 'db.sqlite')
 
-const WS = '01JPRB3WSK0000000000000000'
+const WS = '7f3a1c2e9b4d4f6a8c0e1d2b3a4f5c6d'
 const PG = '01JPRB3PG0000000000000000A'
 
 const LOADERS: Record<string, () => Promise<Record<string, unknown>>> = {
@@ -175,7 +175,7 @@ it('a principal with no seat in the workspace gets 403 wrong_workspace', async (
   const { makeTestOwner } = await import('./helpers/principal')
   const owner = await makeTestOwner()
   // Well-formed, but no workspace with this id exists, so nobody holds a seat in it.
-  const res = await listPages({ cookie: owner.cookie }, '01JPRB3WSK0000000000000099')
+  const res = await listPages({ cookie: owner.cookie }, '9c5d3e4a1b6f4b8c0e2a3f4d5c6b7a81')
   expect(res.status).toBe(403)
   expect(((await res.json()) as { code?: string }).code).toBe('wrong_workspace')
 })
