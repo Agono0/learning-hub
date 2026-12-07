@@ -53,7 +53,17 @@ Tests: `reachability.test.ts`.
 
 ## The offline write queue
 
-A page save made while the server is unreachable is queued, not refused, and the button says so. That is the one ordinary edit that survives a dead connection: `PageWorkspace` sends a page's whole-value PATCH through `sendOrQueue` (`src/lib/offline-writes.ts`), which keeps the write when the server does not answer and rethrows when the server answers with a refusal. `focus-session-settle` uses the same bridge for the end-of-session write. Everything else - a create, a delete, a settings change, every other `apiSend` caller - fails at the call site, and whether the person sees an error depends on whether that call site catches the throw.
+**Two write paths queue, and nothing else does.** `sendOrQueue` (`src/lib/offline-writes.ts:53`) is
+called from two places: a page save (`src/components/pages/PageWorkspace.tsx:1440`) and the focus
+session settle (`src/lib/focus-session-settle.ts:59`). Every other write goes through `apiSend`
+(`src/lib/transport.ts:685`), which sends and throws and persists nothing: a save attempted while the
+server is down fails at the call site, and whether the person sees an error depends on whether that
+component catches the throw. At `d5b0caa7c` that is 761 `apiSend` call sites in 348 files (364
+`apiSend(` and 397 `apiSend<` in `apps/web/src`, excluding `transport.ts` itself).
+
+What follows is the storage and the rules for the queue, and the three surfaces that read it:
+`OfflineQueueSection` in settings, the count in `ReachabilityBanner`, and `PlatformOutboxSection`.
+They are real. What they show is what a write path queued, and only those two paths queue.
 
 The queue is not a promise that nothing is lost either. The caps below drop the oldest entry when the count or the bytes pass their limit, and the 7 day limit discards entries that waited too long. `enqueueWrite` returns what it dropped; the page save does not read that value, so a dropped write is not announced.
 
@@ -77,7 +87,9 @@ The queue is not a promise that nothing is lost either. The caps below drop the 
 
 `src/lib/offline-writes.ts` wraps this as `sendOrQueue`, `flushQueuedWrites` and
 `usePendingWrites`. The settings section `OfflineQueueSection` lists what is waiting, lets the
-user send it now or discard it, and shows the path with ids scrubbed.
+user send it now or discard it, and shows the path with ids scrubbed. `ReachabilityBanner` reads the
+same queue for its count (`src/components/ReachabilityBanner.tsx:46`), and `PlatformOutboxSection`
+shows it on the platform surface (`src/components/PlatformOutboxSection.tsx:55`).
 
 Tests: `offline-queue.test.ts`.
 
