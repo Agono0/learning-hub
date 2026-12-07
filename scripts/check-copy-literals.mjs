@@ -597,6 +597,14 @@ async function main(argv) {
       `copy-literals: ${catalogs.size} catalog strings, ${Object.keys(baseline).length} baselined, ${files.length} changed test files against ${base}`,
     )
     console.log(`copy-literals: range ${describeRange(range)}`)
+    // A run over no changed files is not a verdict about the tree: nothing was read. Saying which
+    // it is keeps "I looked and it is clean" apart from "I was not asked to look" (#6089). The
+    // stale check below still covers the whole tree, so a drifted baseline is still reported here.
+    if (files.length === 0) {
+      console.log(
+        'copy-literals: 0 changed test files, so this run says nothing about the tree; the baseline check below still covers it',
+      )
+    }
   }
 
   const findings = files.flatMap((f) =>
@@ -720,7 +728,11 @@ async function main(argv) {
   ) {
     return 1
   }
-  if (!quiet) console.log('copy-literals: no new literals')
+  if (!quiet) {
+    console.log(
+      `copy-literals: no new literals in ${files.length} changed test file${files.length === 1 ? '' : 's'}`,
+    )
+  }
   return 0
 }
 
