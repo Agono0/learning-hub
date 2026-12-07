@@ -18,6 +18,11 @@ import { describe, expect, it } from 'vitest'
 const WEB = join(__dirname, '..')
 const read = (rel: string) => readFileSync(join(WEB, rel), 'utf8')
 const PANEL = 'src/components/FlowStatePanel.tsx'
+const readLane = (name: string) =>
+  readFileSync(
+    join(WEB, '..', '..', 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes', `${name}.ts`),
+    'utf8',
+  )
 
 describe('#5083 the flow card and its endpoints use only what was stated', () => {
   it('the focus page mounts the card with the timer minutes', () => {
@@ -31,7 +36,11 @@ describe('#5083 the flow card and its endpoints use only what was stated', () =>
     expect(src).not.toContain('averageLatencyMs')
     expect(src).not.toContain('cardsAnswered')
     expect(src).toContain('latencyKnown')
-    expect(src).toContain('not on measured review data')
+    // #5812 moved every sentence into the `foc-flow-readiness` lane, so the line that says the
+    // numbers are hand set is now a key. Both halves stay asserted: the card paints that key, and
+    // the English value still says the values were not measured.
+    expect(src).toContain("t.t('flow.handSet')")
+    expect(readLane('foc-flow-readiness')).toContain('not on measured review data')
   })
 
   it('neither handler builds telemetry the caller did not send', () => {

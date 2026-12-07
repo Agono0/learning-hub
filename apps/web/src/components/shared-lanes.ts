@@ -33,6 +33,7 @@ export const SHARED_COMPONENT_LANES = [
   'cognitive-prefs-S6-U',
   'editor-prefs-S6-C',
   'failure-what',
+  'foc-flow-readiness',
   'insights-method',
   'l10a-arena-economy',
   'l10b-inbox-insights',
