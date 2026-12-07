@@ -1779,26 +1779,9 @@ describe('max focus mode (milestone 6)', () => {
     expect(reviewBody.valid).toBe(true)
     expect(reviewBody.coinsAwarded).toBe(2)
 
-    // 3. Verified Focus Block study coin minting
-    const focusRes = await M.worldVerifyFocus.POST(
-      post('/api/world/verify/focus', {
-        sessionId: 'smoke-focus-session',
-        plannedMinutes: 25,
-        actualSeconds: 1500,
-        heartbeatsCount: 20,
-        completedWithoutExit: true,
-      }),
-    )
-    expect(focusRes.status).toBe(200)
-    const focusBody = (await focusRes.json()) as {
-      ok: boolean
-      valid: boolean
-      coinsAwarded: number
-      balance: number
-    }
-    expect(focusBody.ok).toBe(true)
-    expect(focusBody.valid).toBe(true)
-    expect(focusBody.coinsAwarded).toBe(30)
+    // 3. The verified focus mint moved to apps/web/tests/world-focus-mint.test.ts: it now pays only for
+    //    a block the server recorded, so it needs a started-and-closed session row rather than a
+    //    request that names its own numbers, and this file is a smoke sweep of the routes themselves.
 
     // 4. Plant a tree plot
     const plotRes = await M.worldPlots.POST(

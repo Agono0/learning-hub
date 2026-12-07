@@ -2,7 +2,6 @@
  * Route tests for the economy additions in commit 4:
  *   POST /api/world/market/refund   (ECO-509, append-only idempotent refund)
  *   POST /api/world/daily-goal      (ECO-302, the daily_study_goal writer)
- *   POST /api/world/verify/focus    (ECO-407, replaying a session id pays once)
  * Harness shape copied from apps/web/tests/world-ledger-export.test.ts.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -17,7 +16,6 @@ process.env.LEARNING_HUB_DB = tempDbFile
 type Modules = {
   refund: typeof import('../src/server/handlers/world/market/refund/route')
   dailyGoal: typeof import('../src/server/handlers/world/daily-goal/route')
-  focus: typeof import('../src/server/handlers/world/verify/focus/route')
   db: typeof import('@learning-hub/db')
 }
 let M: Modules
@@ -37,13 +35,6 @@ type DailyGoalBody = {
   met: boolean
   applied: boolean
   alreadyApplied: boolean
-  balance: number
-}
-type FocusBody = {
-  ok: boolean
-  valid: boolean
-  coinsAwarded: number
-  alreadyCredited: boolean
   balance: number
 }
 
@@ -80,7 +71,6 @@ beforeAll(async () => {
   M = {
     refund: await import('../src/server/handlers/world/market/refund/route'),
     dailyGoal: await import('../src/server/handlers/world/daily-goal/route'),
-    focus: await import('../src/server/handlers/world/verify/focus/route'),
     db: await import('@learning-hub/db'),
   }
   // The seeded default user starts on the 50-coin welcome bonus; the cheapest
@@ -200,42 +190,6 @@ describe('POST /api/world/daily-goal (ECO-302)', () => {
 
   it('rejects a day key that is not a calendar day', async () => {
     const res = await post('/api/world/daily-goal', { dateKey: 'yesterday' }, M.dailyGoal.POST)
-    expect(res.status).toBeGreaterThanOrEqual(400)
-    expect(res.status).toBeLessThan(500)
-  })
-})
-
-describe('POST /api/world/verify/focus (ECO-407)', () => {
-  const session = {
-    sessionId: 'focus-session-route-1',
-    plannedMinutes: 25,
-    actualSeconds: 1500,
-    heartbeatsCount: 25,
-    completedWithoutExit: true,
-  }
-
-  it('credits a session once and reports already credited when it is replayed', async () => {
-    const before = M.db.getCoinBalance()
-    const first = await post('/api/world/verify/focus', session, M.focus.POST)
-    const firstBody = first.body as unknown as FocusBody
-    expect(firstBody.valid).toBe(true)
-    expect(firstBody.coinsAwarded).toBeGreaterThan(0)
-    expect(firstBody.alreadyCredited).toBe(false)
-    expect(firstBody.balance).toBe(before + firstBody.coinsAwarded)
-
-    const replay = await post('/api/world/verify/focus', session, M.focus.POST)
-    const replayBody = replay.body as unknown as FocusBody
-    expect(replayBody.alreadyCredited).toBe(true)
-    expect(replayBody.coinsAwarded).toBe(0)
-    expect(replayBody.balance).toBe(firstBody.balance)
-  })
-
-  it('requires a session id so a session cannot be credited anonymously', async () => {
-    const res = await post(
-      '/api/world/verify/focus',
-      { plannedMinutes: 25, actualSeconds: 1500, heartbeatsCount: 25, completedWithoutExit: true },
-      M.focus.POST,
-    )
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(res.status).toBeLessThan(500)
   })

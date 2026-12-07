@@ -139,7 +139,17 @@ export function computeLedgerSignature(
  * Verifies an entire sequential chain of coin ledger entries.
  * Returns true if the chain is unbroken and valid; false if any entry was altered.
  */
-export function verifyLedgerChain(entries: Array<LedgerEntryPayload & { signature: string }>): {
+export function verifyLedgerChain(
+  entries: Array<LedgerEntryPayload & { signature: string }>,
+  /**
+   * How to check a link that was written as an HMAC (`v2:`) rather than the older bare hash. It
+   * returns `true`/`false` for a row it can judge, and `null` when it cannot judge it at all - a
+   * missing secret, or a row whose session record is gone. A ledger written before links existed
+   * carries no `v2:` row, so it verifies with this omitted, which is what keeps an older install's
+   * export from reporting a break.
+   */
+  opts: { verifyLink?: (entry: LedgerEntryPayload & { signature: string }, prev: string) => boolean | null } = {},
+): {
   valid: boolean
   brokenAtId?: number
   reason?: string
@@ -148,6 +158,21 @@ export function verifyLedgerChain(entries: Array<LedgerEntryPayload & { signatur
 
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i]
+    if (entry.signature.startsWith('v2:')) {
+      const verdict = opts.verifyLink ? opts.verifyLink(entry, prevHash) : null
+      if (verdict !== true) {
+        return {
+          valid: false,
+          brokenAtId: i,
+          reason:
+            verdict === null
+              ? `Link at entry index ${i} cannot be verified: no key or no session record for it`
+              : `Link mismatch at entry index ${i}`,
+        }
+      }
+      prevHash = entry.signature
+      continue
+    }
     const expected = computeLedgerSignature(prevHash, entry)
     if (entry.signature !== expected) {
       return {

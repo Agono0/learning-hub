@@ -20,6 +20,14 @@ export const focusSessions = table(
     startedAt: text('started_at').notNull(),
     endedAt: text('ended_at'),
     plannedMinutes: integer('planned_minutes').notNull(),
+    /**
+     * The actor the block belongs to, set from the session that started it. Nullable only for rows
+     * written before the column existed: a new row always carries it, and a mint refuses a null
+     * because nobody can prove who owns that block. `workspaceId` is here for the same reason - the
+     * mint's link binds it, and the session row is the only place the server records it.
+     */
+    actorId: text('actor_id'),
+    workspaceId: text('workspace_id'),
     actualMinutes: real('actual_minutes'),
     type: text('type').notNull().default('pomodoro'), // pomodoro|deep|custom
     task: text('task'),
@@ -147,3 +155,24 @@ export const routineSteps = table(
   },
   (t) => [index('routine_steps_routine_idx').on(t.routineId)],
 )
+
+/**
+ * A focus mint that was refused, and why (spec 30/ECO-407).
+ *
+ * A mint is the one place where a client's claim becomes money, so a refusal is a security event worth
+ * keeping: the session it named, the actor that asked, and the reason. It lives here rather than on the
+ * coin ledger because a zero-amount ledger row would be a lie in a money ledger and would surface in
+ * the user's own export.
+ */
+export const focusMintRefusals = table(
+  'focus_mint_refusals',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    actorId: text('actor_id').notNull(),
+    sessionId: text('session_id').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('focus_mint_refusals_session_idx').on(t.sessionId)],
+)
+export type FocusMintRefusalRow = typeof focusMintRefusals.$inferSelect

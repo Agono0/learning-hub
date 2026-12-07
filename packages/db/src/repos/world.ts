@@ -22,6 +22,7 @@ import {
   studyCoinLedger,
   userAvatars,
   userWorldSettings,
+  focusMintRefusals,
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 
@@ -258,6 +259,8 @@ export function recordCoinTransaction(data: {
   amount: number
   reason: string
   referenceId?: string | null
+  /** A link the caller computed over server-held fields; the row keeps the bare hash when omitted. */
+  link?: string
 }): CoinLedgerRow {
   return withTransaction((tx) => recordCoinTransactionInTx(tx, data))
 }
@@ -274,6 +277,8 @@ export function recordCoinTransactionInTx(
     amount: number
     reason: string
     referenceId?: string | null
+    /** A link the caller computed over server-held fields; the row keeps the bare hash when omitted. */
+    link?: string
   },
 ): CoinLedgerRow {
   if (!(COIN_REASONS as readonly string[]).includes(data.reason)) {
@@ -306,7 +311,7 @@ export function recordCoinTransactionInTx(
       referenceId: data.referenceId ?? null,
       createdAt: now,
     }
-    const signature = computeLedgerSignature(prevSig, payload)
+    const signature = data.link ?? computeLedgerSignature(prevSig, payload)
 
     const [tx] = db
       .insert(studyCoinLedger)
@@ -517,6 +522,8 @@ export function recordCoinTransactionOnce(data: {
   amount: number
   reason: string
   referenceId: string
+  /** A link the caller computed over server-held fields; the row keeps the bare hash when omitted. */
+  link?: string
 }): RecordCoinTransactionOnceResult {
   const userId = data.userId ?? 'default'
   const referenceId = (data.referenceId ?? '').trim()
@@ -551,9 +558,50 @@ export function recordCoinTransactionOnce(data: {
       amount: data.amount,
       reason: data.reason,
       referenceId,
+      ...(data.link === undefined ? {} : { link: data.link }),
     })
     return { applied: true, alreadyApplied: false, transaction, balance: transaction.balanceAfter }
   })
+}
+
+/**
+ * The signature of an actor's newest ledger row, or the genesis link when it has none.
+ *
+ * A mint binds the previous link into its own, so it reads this immediately before it writes; the
+ * transaction that appends the row reads it again, which is what makes a link unforgeable in place.
+ */
+export function getLatestLedgerLink(userId: string): string {
+  const latest = getDb()
+    .select()
+    .from(studyCoinLedger)
+    .where(eq(studyCoinLedger.userId, userId))
+    .orderBy(desc(studyCoinLedger.id))
+    .limit(1)
+    .get()
+  return latest ? latest.signature : GENESIS_LEDGER_HASH
+}
+
+/**
+ * Record a refused focus mint (spec 30/ECO-407).
+ *
+ * A refusal is a security event, not a ledger entry: it names the session, the actor that asked and the
+ * reason, and it changes no balance. "How many times was this session refused" is the first question
+ * anyone asks of this table, so the session id is indexed.
+ */
+export function recordFocusMintRefusal(data: {
+  actorId: string
+  sessionId: string
+  reason: string
+}): void {
+  getDb()
+    .insert(focusMintRefusals)
+    .values({
+      actorId: data.actorId,
+      sessionId: data.sessionId,
+      reason: data.reason,
+      createdAt: new Date().toISOString(),
+    })
+    .run()
 }
 
 /**

@@ -33,7 +33,7 @@ const startSessionSchema = z.object({
 
 /** POST /api/focus { plannedMinutes, type?, task? } — start a session. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, startSessionSchema)
   const task = body.task?.trim() || null
 
@@ -42,6 +42,11 @@ export const POST = withRoute(async (req: Request) => {
     .values({
       startedAt: new Date().toISOString(),
       plannedMinutes: body.plannedMinutes,
+      // Who the block belongs to, from the session that started it, never from the body. A mint pays
+      // only the actor a block is recorded against, and a block with no actor cannot be proved to be
+      // anyone's, so it is unmintable rather than claimable.
+      actorId: principal.actorId,
+      workspaceId: principal.workspaceId ?? '',
       type: body.type ?? 'pomodoro',
       task,
       protocol: body.protocol ?? null,
