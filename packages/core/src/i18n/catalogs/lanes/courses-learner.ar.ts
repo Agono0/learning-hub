@@ -9,12 +9,12 @@ export const ar: Record<string, string> = {
   'cls.exam.openCourse': 'افتح الدورة',
   'cls.exam.title': 'الاختبار النهائي',
   'cls.exam.subtitle':
-    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · النجاح من {pass}%',
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}{pass, select, none {} other { · النجاح من {pass}%}}',
   'cls.exam.best': ' · أفضل نتيجة لك حتى الآن: {best}%',
   'cls.exam.aboutMinutes':
     '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة تقريبًا} two {دقيقتان تقريبًا} few {نحو # دقائق} many {نحو # دقيقة} other {نحو # دقيقة}}',
   'cls.exam.passed': 'نجحت بنسبة {score}%',
-  'cls.exam.failed': '{score}% — المطلوب {need}%',
+  'cls.exam.failed': '{score}%{need, select, none {} other { — المطلوب {need}%}}',
   'cls.exam.claim': 'احصل على شهادتك',
   'cls.exam.certMissing': 'للحصول على الشهادة: {missing}',
   'cls.exam.retryAdvice':
