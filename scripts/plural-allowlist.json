@@ -297,6 +297,7 @@
   "exam.profiles.duplicate.done": "a name, a topic or a shortcut substituted as text; nothing agrees with it",
   "exam.profiles.fromAttempt.namePrefix": "an identifier, a row number, a version or a code; nothing agrees with it",
   "exam.profiles.fromAttempt.sourceNote": "an identifier, a row number, a version or a code; nothing agrees with it",
+  "exam.profiles.questionsRange": "a range is not a count, so the noun stays singular after it and no plural category can change the wording (owner's ruling, #3838)",
   "exam.reminders.fires.milestone": "a date, a time or a preformatted duration substituted as text; nothing agrees with it",
   "exam.reminders.fires.morningOf": "a date, a time or a preformatted duration substituted as text; nothing agrees with it",
   "exam.reminders.settled.delivered": "a date, a time or a preformatted duration substituted as text; nothing agrees with it",

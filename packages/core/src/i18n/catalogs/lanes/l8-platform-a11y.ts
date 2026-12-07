@@ -44,6 +44,7 @@ export const en: Record<string, string> = {
   'exam.profile.presetDisclaimer':
     'These are editable starting points, not official exam formats. Check your exam board’s current published rules before relying on the numbers.',
   'exam.profiles.questions': '{count, plural, one {# question} other {# questions}}',
+  'exam.profiles.questionsRange': '{min}-{max} questions',
   'exam.profiles.minutes': '{minutes} min',
   'exam.profiles.sections': '{count, plural, one {# section} other {# sections}}',
   'exam.profiles.edit': 'Edit',
