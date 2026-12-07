@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 /**
  * @file Neuro-Acoustic Sleep Consolidation & Slow-Wave Oscillation Coupling
  * @description Models slow-wave sleep (SWS) delta rhythm oscillations (0.5–2 Hz),
@@ -7,13 +5,7 @@ import { z } from 'zod'
  * to maximize hippocampal-to-neocortical memory consolidation (Ngo et al., 2013; Rasch & Born, 2013).
  */
 
-export const acousticNoiseTypeSchema = z.enum([
-  'pink_noise',
-  'brown_noise',
-  'delta_binaural',
-  'pure_harmonic',
-])
-export type AcousticNoiseType = z.infer<typeof acousticNoiseTypeSchema>
+export type AcousticNoiseType = 'pink_noise' | 'brown_noise' | 'delta_binaural' | 'pure_harmonic'
 
 export interface NeuroAcousticProfile {
   noiseType: AcousticNoiseType
