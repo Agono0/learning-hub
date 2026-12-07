@@ -69,6 +69,8 @@
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-key-domain:test",
+        "check:i18n-key-families",
+        "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -274,6 +276,8 @@
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-key-domain:test",
+        "check:i18n-key-families",
+        "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -576,9 +580,16 @@
     },
     {
       "path": "scripts/check-i18n-dynamic-keys.mjs",
-      "sha256": "b3d340854149df42442fd627661a45abdb4b1a8a8042d71eeb05dc21b0c56a5f",
+      "sha256": "61ab48231c874cddcfe967c82cd56b9f28dfe0731a37b935d9050d0acff0952a",
       "directScriptReferences": [
         "check:i18n-dynamic-keys"
+      ]
+    },
+    {
+      "path": "scripts/check-i18n-key-families.mjs",
+      "sha256": "f2b02c083521b440ccf80c95b07a4132c4b233f7406b4e35dde78b5c553b2011",
+      "directScriptReferences": [
+        "check:i18n-key-families"
       ]
     },
     {
@@ -1401,6 +1412,30 @@
     {
       "name": "check:i18n-key-domain:test",
       "command": "node --test scripts/check-i18n-key-domain.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-key-families",
+      "command": "tsx scripts/check-i18n-key-families.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-key-families:test",
+      "command": "node --test scripts/check-i18n-key-families.test.mjs",
       "groups": [
         "members"
       ],

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
+  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -172,7 +172,9 @@
     "check:merge-reverts:test": "node --test scripts/check-merge-reverts.test.mjs",
     "check:migration-ids": "tsx scripts/check-migration-registry-ids.ts",
     "check:extensionless-imports": "node scripts/check-extensionless-imports.mjs",
-    "check:extensionless-imports:test": "node --test scripts/check-extensionless-imports.test.mjs"
+    "check:extensionless-imports:test": "node --test scripts/check-extensionless-imports.test.mjs",
+    "check:i18n-key-families": "tsx scripts/check-i18n-key-families.mjs",
+    "check:i18n-key-families:test": "node --test scripts/check-i18n-key-families.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

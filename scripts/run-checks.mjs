@@ -107,6 +107,12 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // The family half of the subset question. gen-surface-catalogs reads a template written inside a
+  // t() call; a template built into a variable names the same family and reaches nothing, so the
+  // surface ships without it and paints the fallback. That is how the notification center showed
+  // English channel names on an Arabic screen while every other gate stayed green.
+  'check:i18n-key-families',
+  'check:i18n-key-families:test',
   // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
   // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
   // differs), but no script named that mode, so the only thing that ran the generator was a human
