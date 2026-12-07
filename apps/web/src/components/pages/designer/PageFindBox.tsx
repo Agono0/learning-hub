@@ -17,6 +17,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function PageFindBox({
   blocks,
@@ -38,10 +39,10 @@ export function PageFindBox({
     if (match) onJump?.(match, find)
   }
   return (
-    <div
+    <GlassPanel radius={16}
       dir={dir}
       role="search"
-      className="panel flex items-center gap-2 rounded-2xl px-3 py-2"
+      className="flex items-center gap-2 px-3 py-2"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation()
@@ -101,6 +102,6 @@ export function PageFindBox({
       >
         <X className="h-4 w-4" aria-hidden />
       </button>
-    </div>
+    </GlassPanel>
   )
 }
