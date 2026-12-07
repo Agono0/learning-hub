@@ -44,12 +44,20 @@ const createHabitSchema = z.object({
 /**
  * Check-in: idempotent per (habitId, date); `date` defaults to today in the
  * given tz offset. A repeat check-in never double-pays XP (repo-enforced).
+ * The date may only name today or yesterday in that offset (#5657): the repo
+ * enforces the window, and this schema keeps an impossible calendar day such
+ * as 2026-02-30 out before it can reach the log.
  */
 const checkinSchema = z.object({
   habitId: z.number().int().positive(),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be a YYYY-MM-DD day key')
+    // The regex alone lets 2026-02-30 through, the same hole routes/tasks.ts closes with `realDay`.
+    .refine((v) => {
+      const at = new Date(`${v}T00:00:00.000Z`)
+      return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === v
+    }, 'date must be a real calendar day')
     .optional(),
   note: z.string().max(500).optional(),
   tzOffset: tzOffsetValueSchema.optional(),
@@ -157,14 +165,33 @@ async function postHabit(req: IncomingMessage, res: ServerResponse): Promise<voi
  * check-in returns 200 with alreadyDone: true and does NOT pay XP again.
  * `habit.checked` is emitted only after the commit, so webhook listeners see
  * durable state (web POST /api/habits/checkin parity).
+ *
+ * The day is the server's, placed by the caller's offset: `today` is the
+ * local day now, and the repo refuses a date that is neither that day nor the
+ * one before it (#5657).
  */
 async function postHabitCheckin(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, checkinSchema)
-  const date = body.date ?? dayKey(new Date(), body.tzOffset ?? 0)
+  const today = dayKey(new Date(), body.tzOffset ?? 0)
+  const date = body.date ?? today
 
-  const result = checkinHabit({ habitId: body.habitId, date, note: body.note ?? null })
+  const result = checkinHabit({ habitId: body.habitId, date, today, note: body.note ?? null })
   if (result.notFound) {
     jsonError(res, 404, 'Habit not found')
+    return
+  }
+  if (result.outOfWindow) {
+    jsonError(
+      res,
+      400,
+      'A check-in can only name today or yesterday',
+      undefined,
+      'date_out_of_window',
+    )
+    return
+  }
+  if (result.archived) {
+    jsonError(res, 409, 'Habit is archived', undefined, 'habit_archived')
     return
   }
   if (result.alreadyDone) {
