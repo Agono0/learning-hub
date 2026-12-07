@@ -35,11 +35,12 @@ export interface GlassPanelOwnProps {
   /** Corner radius in px. 24 matches `rounded-3xl`, 16 matches `rounded-2xl`. */
   radius?: number
   /**
-   * White body tint 0–1, passed to LiquidGlass. Default 0.14 rather than the library's 0.12: the
-   * pane has to sit visibly lighter than the page behind it or the edge has nothing to separate.
-   * It does not go higher than this: the tint is white, so in dark mode every point of it lifts the
-   * backdrop under light text. At 0.18 the faint body text measured 4.18:1 over the warm wash, and
-   * the answer is to lower the tint, not the text.
+   * White body tint 0–1, passed to LiquidGlass. Our 0.14 against the library's 0.12 is the second
+   * deliberate departure, and it is a floor decision, not a taste one: at the palette's size over
+   * /access the light body's worst-case label contrast is 4.43:1 at 0.12 and 4.61:1 at 0.14, against
+   * the 4.5:1 floor. It goes no higher: the tint is white, so every point of it also lifts the
+   * backdrop under light text in dark mode, where the same pane measures 5.3:1 worst case and does
+   * not need the help. Numbers and the method are in docs/glass-material.md.
    */
   tint?: number
   /** Rim band that bends light, in px. */
@@ -48,7 +49,19 @@ export interface GlassPanelOwnProps {
   scale?: number
   /** Chromatic aberration spread in px. */
   aberration?: number
-  /** Blur after refraction, in px. */
+  /**
+   * Blur after refraction, in px. This is our one deliberate departure from the library's demo
+   * values: their 0.4, ours 8.
+   *
+   * The reason is the backdrop, not taste. The demo sits over imagery, where 0.4px is invisible; our
+   * panes sit over pages of text, and at 0.4 the page's own words stay legible through the pane and
+   * collide with the pane's words ("Research methods" over "Start a focus session" on the palette).
+   * Measured on the palette over /access, page text hidden so the backdrop could be sampled:
+   * high-frequency edge energy through the pane 0.0066 at 0.4, 0.0015 at 4, 0.0012 at 8, 0.0011 at
+   * 12, and the worst-case label contrast in light 3.58:1 at 0.4, 4.32:1 at 4, 4.61:1 at 8, 4.70:1
+   * at 12. Eight is the smallest value that both stops the two text layers colliding and clears the
+   * 4.5:1 floor; twelve buys 0.0001 of edge energy and 0.09:1 of contrast for another 50% of blur.
+   */
   frost?: number
   /**
    * Set when the panel is itself positioned (`fixed`, `absolute` or `sticky`). The wrapper then
@@ -74,11 +87,11 @@ export interface GlassPanelOwnProps {
  */
 export function GlassLayer({
   radius = 24,
-  tint = 0.12,
+  tint = 0.14,
   bevelDepth = 37,
   scale = 48,
   aberration = 14,
-  frost = 0.4,
+  frost = 8,
 }: Pick<GlassPanelOwnProps, 'radius' | 'tint' | 'bevelDepth' | 'scale' | 'aberration' | 'frost'>) {
   return (
     <LiquidGlass

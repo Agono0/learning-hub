@@ -17,6 +17,15 @@ bright on the lit arc, dark opposite, chromatic fringe on the lit arc only) and 
 
 ## Where the bend is visible
 
+- **On a capsule, and only on a capsule.** The bend lives in a band `bevelDepth` deep inside the
+  edge, and the library's demo pairs `bevelDepth 37` with `radius = height/2`. Measured on the bench
+  (`render-preview/glass-refract-entry.tsx`, their component over hard-edged bars, one input changed
+  per row): at radius 62 on a 342x124 pane the body bends hard and both ends form lens lobes; at
+  radius 16, `bevelDepth` 6, 10, 14, 20 and 28 all leave the body dead straight and only fringe the
+  two ends. **There is no bevel ratio that bends a 16px-radius card.** Ancestor `isolation: isolate`
+  and `contain: paint` change nothing; a real blur in front of the displacement removes the bend
+  entirely, while ours is 0.5px and sits after it. So the material is a pill-shape material - pills,
+  circles, capsules - and a rounded card at 16-24px reads as tint, fringe and shadow.
 - **Over content with an edge.** Text, a table row, a card boundary, an image edge passing under a
   card's rim. The command palette over `/access` is the canonical example: it is the one surface in
   the app that is always over content.
@@ -35,14 +44,27 @@ bright on the lit arc, dark opposite, chromatic fringe on the lit arc only) and 
 ## Legibility on a text-heavy overlay: frost, not opacity
 
 A pane carrying text needs the backdrop unreadable, and the parameter that does it is **frost**, not
-tint. Measured on the command palette over `/access`: at tint 0.28 with the default frost, the page
-text behind read straight through and collided with the palette's own results. At **tint 0.22 with a
-6px frost** the backdrop smears into a wash and the palette is legible, while the rim still bends
-what is behind it.
+tint. Their demo's 0.4 is right over imagery, where it is invisible; over a page of text the page's
+own words stay legible through the pane and collide with the pane's words.
 
-So the rule for any new overlay on the material: keep the tint low and raise `frost` until the text
-behind stops competing. Raising the tint instead makes the pane milky in dark mode and washes out
-light-mode text, and it buys nothing the blur does not buy more cheaply.
+Measured on the command palette over `/access`, the pane's glyphs hidden so the backdrop could be
+sampled, 358x491.5 at CSS 16,101, device scale 2:
+
+| frost | light worst-case label contrast | light edge energy through the pane | dark worst case |
+| --- | --- | --- | --- |
+| 0.4 (their demo) | 3.58:1 | 0.0066 | 5.32:1 |
+| 4 | 4.32:1 | 0.0015 | 6.01:1 |
+| **8 (ours)** | **4.61:1** | **0.0012** | **6.19:1** |
+| 12 | 4.70:1 | 0.0011 | 6.24:1 |
+
+Edge energy is the mean absolute horizontal luminance gradient across the pane: it is the page's text
+still being readable through it. Eight is the smallest frost that both stops the two text layers
+colliding and clears the 4.5:1 floor; twelve buys 0.0001 of edge energy and 0.09:1 of contrast.
+
+The tint then only has to hold the floor. At frost 8 the light body's worst case is 4.43:1 at the
+library's tint 0.12 and 4.61:1 at 0.14, so the tint is **0.14** - a floor decision, not a taste one,
+and it goes no higher: every point of white tint also lifts the backdrop under light text in dark
+mode, where the same pane measures 5.3:1 and does not need the help.
 
 The command palette was `bg-white` / `dark:bg-(--hub-panel)` before this - an opaque panel - so this
 is a real visual change on every route that opens with Cmd-K, not a new surface being added.
