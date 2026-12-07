@@ -25,7 +25,6 @@ registerLaneCatalogs({
     "publish.includeChildrenHint": "Each child page gets its own address. Turning this off takes them down with this page.",
     "publish.loading": "Loading the publish settings",
     "publish.noProperties": "This page has no properties to show.",
-    "publish.open": "Publish",
     "publish.openReader": "Open as a visitor",
     "publish.privateCount": "{count, plural, zero {No blocks are marked private} one {One block is marked private} two {Two blocks are marked private} few {{count} blocks are marked private} many {{count} blocks are marked private} other {{count} blocks are marked private}}",
     "publish.privateCountNone": "No blocks are marked private",

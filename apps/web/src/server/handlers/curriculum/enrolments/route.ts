@@ -72,7 +72,7 @@ export const GET = withRoute(async (req: Request) => {
   }
   const view = courseEnrolmentView(id, LEARNER, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+  return Response.json({ ok: true, view })
 })
 
 export const POST = withRoute(async (req: Request) => {
