@@ -28,7 +28,7 @@ beforeAll(async () => {
   gid = ((await c.json()) as { guild: { id: number } }).guild.id
   await G.POST(req({ action: 'join', guildId: gid, alias: 'ann' }))
   await G.POST(req({ action: 'join', guildId: gid, alias: 'bob' }))
-  deckId = db.findOrCreateDeck('Spanish').id
+  deckId = db.findOrCreateDeck({ workspaceId: null }, 'Spanish').id
   db.createBasicCards(deckId, 'Q: one\nA: uno\nQ: two\nA: dos')
 })
 

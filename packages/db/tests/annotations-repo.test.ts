@@ -70,7 +70,7 @@ it('refuses a bulk request over the ceiling and ignores an empty one', () => {
 it('creates linked cards from highlight drafts once and skips the rest', () => {
   const src = createSource({ title: 'Cards src', content: 'x' }, { db })
   const hs = createHighlightCandidates(src.id, ['alpha fact', 'beta fact'], { db })
-  const deck = findOrCreateDeck('Highlights deck', { db })
+  const deck = findOrCreateDeck({ workspaceId: null }, 'Highlights deck', { db })
   expect(
     createCardsFromHighlights(deck.id + 999, [{ highlightId: hs[0]!.id, front: 'Q' }], { db }),
   ).toBeNull()

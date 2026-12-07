@@ -119,18 +119,42 @@ export function getNoteDetail(id: number, opts: { db?: LearningHubDB } = {}): No
 }
 
 /**
+ * The workspace a write belongs to (MIG-002, #2421).
+ *
+ * Required, and explicitly nullable: `null` means the install's own content, which is what a
+ * single-device install has (it holds no workspace row at all). It is required so that a caller has
+ * to say which of those two it means, and it is checked at runtime because this box cannot run a
+ * typecheck: a caller that forgets it throws here, on its first call, instead of writing a row that
+ * silently belongs to nobody.
+ */
+export interface NoteScope {
+  readonly workspaceId: string | null
+}
+
+function requireScope(scope: NoteScope | undefined, fn: string): string | null {
+  if (scope === undefined || scope === null)
+    throw new Error(
+      `${fn}: a write needs a scope and the caller passed none (MIG-002, #2421). Pass { workspaceId } - null means the install's own content.`,
+    )
+  return scope.workspaceId ?? null
+}
+
+/**
  * Create a new note, parse internal [[wikilinks]] into note_links, and bullet outlines.
  */
 export function createNote(
+  scope: NoteScope,
   input: CreateNoteInput,
   opts: { db?: LearningHubDB } = {},
 ): { note: NoteRow; links: { target: string; noteId: number }[]; bulletsCount: number } {
   const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'createNote')
   const content = input.content ?? ''
 
   const [note] = db
     .insert(notes)
     .values({
+      workspaceId,
       title: input.title,
       content,
       supertag: input.supertag ?? null,
@@ -147,7 +171,9 @@ export function createNote(
   for (const target of targets) {
     const [hit] = db.select().from(notes).where(eq(notes.title, target)).limit(1).all()
     if (hit && hit.id !== note!.id) {
-      db.insert(noteLinks).values({ fromNoteId: note!.id, toNoteId: hit.id, type: 'related' }).run()
+      db.insert(noteLinks)
+        .values({ workspaceId, fromNoteId: note!.id, toNoteId: hit.id, type: 'related' })
+        .run()
       resolved.push({ target, noteId: hit.id })
     }
   }
@@ -156,7 +182,14 @@ export function createNote(
   const bullets = parseBullets(content)
   if (bullets.length > 0) {
     db.insert(noteBullets)
-      .values(bullets.map((b) => ({ noteId: note!.id, content: b.content, position: b.position })))
+      .values(
+        bullets.map((b) => ({
+          workspaceId,
+          noteId: note!.id,
+          content: b.content,
+          position: b.position,
+        })),
+      )
       .run()
   }
 
@@ -167,6 +200,7 @@ export function createNote(
  * Update an existing note, diffing bullet outlines and reconciling auto-links in a transaction.
  */
 export function updateNote(
+  scope: NoteScope,
   id: number,
   input: PatchNoteInput,
   opts: { db?: LearningHubDB; nowIso?: string } = {},
@@ -176,6 +210,7 @@ export function updateNote(
   linksCreated: number[]
 } {
   const db = opts.db ?? getDb()
+  const workspaceId = requireScope(scope, 'updateNote')
   const now = opts.nowIso ?? new Date().toISOString()
   const [existing] = db.select().from(notes).where(eq(notes.id, id)).limit(1).all()
   if (!existing) {
@@ -208,7 +243,9 @@ export function updateNote(
     const rows = tx.select().from(noteBullets).where(eq(noteBullets.noteId, id)).all()
     const syncPlan = bulletSyncPlan(rows, content)
     for (const b of syncPlan.create) {
-      tx.insert(noteBullets).values({ noteId: id, content: b.content, position: b.position }).run()
+      tx.insert(noteBullets)
+        .values({ workspaceId, noteId: id, content: b.content, position: b.position })
+        .run()
     }
     for (const b of syncPlan.update) {
       tx.update(noteBullets)
@@ -233,7 +270,9 @@ export function updateNote(
           .limit(1)
           .get()
         if (!existingLink) {
-          tx.insert(noteLinks).values({ fromNoteId: id, toNoteId: hit.id, type: 'related' }).run()
+          tx.insert(noteLinks)
+            .values({ workspaceId, fromNoteId: id, toNoteId: hit.id, type: 'related' })
+            .run()
           autoCreated.push(hit.id)
         }
       }

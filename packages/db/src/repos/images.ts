@@ -44,6 +44,8 @@ export function createImage(input: CreateImageInput, opts: { db?: LearningHubDB 
   const [row] = db
     .insert(images)
     .values({
+      // The image registry is install-level: an image is referenced by cards in any workspace.
+      workspaceId: null,
       filename: input.filename,
       mime: input.mime || 'application/octet-stream',
       data: input.data ?? null,

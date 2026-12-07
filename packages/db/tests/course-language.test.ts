@@ -102,7 +102,7 @@ describe('publishing needs a stated language', () => {
   it('carries the language into a copy so a same-language copy can publish', () => {
     const id = make('copy-source')
     life.setCourseLanguage(id, 'es')
-    const copy = life.copyCourse(id, { by: 'teacher' })
+    const copy = life.copyCourse({ workspaceId: null }, id, { by: 'teacher' })
     expect(copy).toMatchObject({ ok: true })
     const copyId = Number((copy as { courseId: number }).courseId)
     expect(life.courseLanguage(copyId)).toBe('es')

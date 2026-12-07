@@ -28,7 +28,7 @@ beforeAll(async () => {
 let deckSeq = 0
 /** Cards in a fresh deck, by id, so a test can name real rows and ids that never existed. */
 function deckWithCards(count: number): number[] {
-  const deck = db.findOrCreateDeck(`Delete deck ${++deckSeq}`)
+  const deck = db.findOrCreateDeck({ workspaceId: null }, `Delete deck ${++deckSeq}`)
   const ids: number[] = []
   db.db.transaction((tx) => {
     for (let i = 0; i < count; i++) {

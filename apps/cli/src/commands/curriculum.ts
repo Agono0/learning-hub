@@ -43,7 +43,7 @@ function importFile(path: string | undefined, dryRun: boolean): number {
   if (parsed.fixes.length)
     console.log(`  (${parsed.fixes.length} small issue(s) repaired automatically)`)
   if (dryRun) return 0
-  const r = importCurriculum(parsed.course)
+  const r = importCurriculum({ workspaceId: null }, parsed.course)
   console.log(
     `${r.created ? 'Imported' : 'Updated'} course #${r.courseId}: lessons +${r.lessons.added} ~${r.lessons.updated} -${r.lessons.removed}, ` +
       `exercises +${r.exercises.added} ~${r.exercises.updated} (suspended ${r.exercises.suspended})`,
