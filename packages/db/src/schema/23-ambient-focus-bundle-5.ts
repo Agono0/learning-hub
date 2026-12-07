@@ -28,6 +28,8 @@ export const scenes = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
+    /** The workspace that owns this scene; NULL means the install's own (#6955). */
+    workspaceId: text('workspace_id'),
     /** Catalog position (AMB-1206 rule 3); ties break by id. */
     sortOrder: integer('sort_order').notNull().default(0),
     /** Last time the user opened this scene, for the picker's recent row. */
