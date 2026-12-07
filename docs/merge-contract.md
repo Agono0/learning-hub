@@ -23,6 +23,12 @@ Commits are composed locally with all four identity variables set. Nothing is me
 
 A merge step handles one pull request at a time. A batch that keeps going after a failure lands the rest on a tree nobody checked.
 
+## Land and close are one step
+
+Landing and closing are one step, not two. A pull request left open after its commit is on `main` is a land that has not happened: the next reader sees an open pull request, assumes the work is outstanding, and either re-lands it or routes it to a lane that no longer exists. Both have happened here - #6280 sat open for hours after `cd40e159b` put all ten of its files on `main`, and it is the same mechanism that left 139 pull requests with no readable wrapper.
+
+So the close is part of the land, in the same action, against the sha that was pushed. If the close fails, the land is not finished.
+
 ## Branches belong to the lane that wrote them
 
 The merge step never rebases, re-cuts, or adds commits to another lane's branch. When a pull request cannot land as it stands, the refusal names the pull request, the branch, the lane, and the files that conflict, and the lane does the work.
