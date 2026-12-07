@@ -50,6 +50,21 @@ describe('pairing page controls', () => {
     })
   })
 
+  it('says why the submit is disabled while the code is too short', async () => {
+    const { container } = render(<PairPage />)
+    const [code] = screen.getAllByRole('textbox')
+    const hint = () => container.querySelector('[data-hint="code-length"]')
+    // Nothing to explain before a character is typed: the field is empty, not wrong.
+    expect(hint()).toBeNull()
+
+    fireEvent.change(code, { target: { value: 'ABC' } })
+    expect(hint()).not.toBeNull()
+    expect(hint()!.textContent ?? '').toMatch(/10/)
+
+    fireEvent.change(code, { target: { value: 'ABCD123456' } })
+    expect(hint()).toBeNull()
+  })
+
   it('shows the lockout message when the server refuses with 429', async () => {
     apiSend.mockRejectedValueOnce(new HubApiError(429, 'too many attempts'))
     render(<PairPage />)
