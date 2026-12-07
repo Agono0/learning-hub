@@ -123,7 +123,7 @@ export function DatabaseTimeline({
     try {
       await fn()
     } catch (err) {
-      setActionError(databaseRefusalText(err, 'failure.what.change'))
+      setActionError(databaseRefusalText(err, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }

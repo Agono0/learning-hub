@@ -168,4 +168,5 @@ export const ar: Record<string, string> = {
   'database.row.action.apply_template': 'تطبيق قالب',
   'database.row.action.copy_link': 'نسخ الرابط',
   'database.row.action.delete': 'حذف',
+  'database.refusal.dateRangeEndsBeforeStart': 'تاريخ النهاية قبل تاريخ البداية',
 }

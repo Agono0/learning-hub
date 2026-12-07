@@ -175,4 +175,6 @@ export const en: Record<string, string> = {
   'database.row.action.apply_template': 'Apply template',
   'database.row.action.copy_link': 'Copy link',
   'database.row.action.delete': 'Delete',
+  // Why a refused write was refused, when core names the sentence by key (databases/refusals.ts).
+  'database.refusal.dateRangeEndsBeforeStart': 'Date range ends before it starts',
 }

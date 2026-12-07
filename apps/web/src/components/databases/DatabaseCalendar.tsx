@@ -148,7 +148,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(databaseRefusalText(e, 'failure.what.change'))
+      setActionError(databaseRefusalText(e, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }

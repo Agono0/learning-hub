@@ -407,6 +407,12 @@ export class DatabaseError extends Error {
   constructor(
     readonly code: string,
     message: string,
+    /**
+     * The catalog key for the sentence, when the message is written for the person reading it and
+     * not only for whoever is debugging the call. A view translates this key before it shows the
+     * message (#3391); a log line and an API body keep the message, which stays English.
+     */
+    readonly messageKey?: string,
   ) {
     super(message)
     this.name = 'DatabaseError'
