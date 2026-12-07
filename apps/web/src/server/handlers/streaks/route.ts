@@ -6,7 +6,7 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import { isFreshStartMoment } from '@learning-hub/core/motivation'
 import { dayKey } from '@learning-hub/core/streaks'
 import { computeLevel } from '@learning-hub/core/motivation'
-import { withRoute } from '@/lib/api'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 function getStreakRow() {
@@ -53,16 +53,19 @@ export const GET = withRoute(async (req: Request) => {
  */
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
+  // The day this records is the caller's own (#5654): the server owns the clock, the query string
+  // says where the caller is. Missing or malformed reads as UTC, the same as every other route.
+  const tzOffset = tzOffsetFromQuery(req)
   const next = withTransaction((tx) => {
     const existing = tx.select().from(streaks).limit(1).get()
     if (!existing) {
       tx.insert(streaks).values({}).run()
     }
-    return updateStreakInTx(tx, new Date())
+    return updateStreakInTx(tx, new Date(), tzOffset)
   })
   return Response.json({
     ok: true,
     streak: next,
-    todayDone: next.lastActiveDate === dayKey(new Date()),
+    todayDone: next.lastActiveDate === dayKey(new Date(), tzOffset),
   })
 })

@@ -246,7 +246,9 @@ export function monthLabel(
   return formatDate(
     new Date(Date.UTC(year, month - 1, 1)),
     locale,
-    { timeZone: 'UTC', day: undefined },
+    // The month and its year, not a whole date: `formatDate` replaces its default when a caller
+    // names a calendar field, so the shape this label wants is spelled out.
+    { timeZone: 'UTC', year: 'numeric', month: 'long' },
     numerals,
   )
 }

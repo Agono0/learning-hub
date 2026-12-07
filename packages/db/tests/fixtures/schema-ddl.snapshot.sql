@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 620 CREATE TABLE, 635 CREATE INDEX
+-- schema-ddl snapshot: 621 CREATE TABLE, 635 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -3866,6 +3866,18 @@ CREATE TABLE IF NOT EXISTS `page_approval_requests` (
   `requested_at` integer NOT NULL,
   `closed_at` integer,
   `overdue_notified_at` integer
+);
+CREATE TABLE IF NOT EXISTS `page_assignments` (
+  `workspace_id` text NOT NULL,
+  `id` text NOT NULL,
+  `title` text NOT NULL DEFAULT '',
+  `teacher_ids` text NOT NULL DEFAULT '[]',
+  `due_at` integer,
+  `closes_at` integer,
+  `zone` text,
+  `created_by` text NOT NULL,
+  `created_at` integer NOT NULL,
+  PRIMARY KEY (`workspace_id`, `id`)
 );
 CREATE TABLE IF NOT EXISTS `page_audit_log` (
   `id` text PRIMARY KEY NOT NULL,

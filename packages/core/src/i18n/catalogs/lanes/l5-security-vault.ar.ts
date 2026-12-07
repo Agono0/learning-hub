@@ -22,6 +22,9 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا حد أدنى للأحرف.} one {استخدم حرفًا واحدًا على الأقل.} two {استخدم حرفين على الأقل.} few {استخدم # أحرف على الأقل.} many {استخدم # حرفًا على الأقل.} other {استخدم # حرف على الأقل.}}',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
+  'settings.vault.historyLimit.label': 'الإصدارات المحفوظة لكل ملاحظة',
+  'settings.vault.historyLimit.description':
+    'عدد الإصدارات السابقة التي يحفظها هذا الجهاز لكل ملاحظة في الخزنة. تحفظ الخزنة بين {min} و{max}، وتُحسب التثبيتات على حدة.',
   'privatevault.unlock.heading': 'الخزنة مقفلة',
   'privatevault.unlock.action': 'فتح',
   'privatevault.unlock.wrong': 'عبارة المرور هذه لم تفتح الخزنة.',

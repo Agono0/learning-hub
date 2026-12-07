@@ -469,6 +469,28 @@ test('baselineGuards fails an emptied baseline and a shrunk one, with the counts
   )
 })
 
+test('baselineGuards fails a baseline that has no entry for many measured routes, with no git (issue #5161)', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({ route: `/r${i}`, bytes: 1000 }))
+  // Half the routes unbudgeted: over the coverage floor, which is where the old guards were blind.
+  const half = Object.fromEntries(rows.slice(0, 15).map((r) => [r.route, 1000]))
+  const failures = baselineGuards(rows, { routes: half }, null)
+  assert.deepEqual(
+    failures.map((f) => [f.kind, f.before, f.after, f.count]),
+    [['baseline-unrecorded', 15, 30, 15]],
+  )
+  // Five unbudgeted routes is the tolerance the shrink guard already uses.
+  const five = Object.fromEntries(rows.slice(0, 25).map((r) => [r.route, 1000]))
+  assert.deepEqual(baselineGuards(rows, { routes: five }, null), [])
+  // An accepted entry is a budget: the route is not counted as unrecorded.
+  const accepted = { '/r25': { bytes: 1000 }, '/r26': { bytes: 1000 }, '/r27': { bytes: 1000 }, '/r28': { bytes: 1000 }, '/r29': { bytes: 1000 } }
+  assert.deepEqual(baselineGuards(rows, { routes: five, accepted }, null), [])
+  // One wipe, one failure: the coverage guard speaks first and the unrecorded guard stays quiet.
+  assert.deepEqual(
+    baselineGuards(rows, { routes: {} }, null).map((f) => f.kind),
+    ['baseline-empty'],
+  )
+})
+
 test('paidDownEntries names accepted routes that are back under their pre-#3544 bytes', () => {
   const rows = [
     { route: '/a', bytes: 100 },
