@@ -200,13 +200,10 @@ function useQuickCloudSync() {
 function Sidebar({
   pathname,
   sections = NAV,
-  onOpenSettings,
 }: {
   pathname: string | null
   /** Decided once, in {@link AppShell}: the whole list unless an entry needs the console. */
   sections?: NavGroup[]
-  /** Opens the settings drawer over the current page instead of navigating to `/settings`. */
-  onOpenSettings?: () => void
 }) {
   const t = useShellT()
   const sync = useQuickCloudSync()
@@ -338,16 +335,6 @@ function Sidebar({
           </span>
         </button>
 
-        {onOpenSettings && (
-          <IconButton
-            label={t('shell.settings')}
-            onClick={onOpenSettings}
-            size="sm"
-            className="shrink-0 rounded-lg"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-          </IconButton>
-        )}
         <Link
           href="/settings"
           title={t('shell.settings')}
@@ -889,11 +876,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </a>
         <SkipToNavigation label={t('shell.skipNav')} />
         <RouteFocus />
-        <Sidebar
-          pathname={pathname}
-          sections={sections}
-          onOpenSettings={() => setSettingsOpen(true)}
-        />
+        <Sidebar pathname={pathname} sections={sections} />
         <Rail pathname={pathname} sections={sections} />
         <PhoneChrome
           pathname={pathname}
