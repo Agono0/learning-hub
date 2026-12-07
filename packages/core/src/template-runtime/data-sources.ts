@@ -96,9 +96,10 @@ export function checkSourceCall(
   const def = DATA_SOURCES[id]
   if (!def) return `unknown data source "${id}"`
   const given = args ?? {}
-  for (const k of Object.keys(given)) if (!(k in def.args)) return `${id} has no argument "${k}"`
+  for (const k of Object.keys(given))
+    if (!Object.hasOwn(def.args, k)) return `${id} has no argument "${k}"`
   for (const [k, t] of Object.entries(def.args)) {
-    if (!(k in given)) return `${id} needs argument "${k}"`
+    if (!Object.hasOwn(given, k)) return `${id} needs argument "${k}"`
     const v = given[k]
     const ok =
       (t === 'text' && typeof v === 'string') ||

@@ -213,7 +213,7 @@ export function indexAdd(
 }
 
 export function indexRemoveSource(index: LocalLinkIndex, sourceId: string): LocalLinkIndex {
-  if (!(sourceId in index.bySource)) return index
+  if (!Object.hasOwn(index.bySource, sourceId)) return index
   const next: Record<string, readonly LinkEdge[]> = { ...index.bySource }
   delete next[sourceId]
   return { bySource: next }
