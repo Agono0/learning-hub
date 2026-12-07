@@ -8,11 +8,12 @@ import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { z } from 'zod'
 import { withRoute, readJson } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, notFound, siteIdParam } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -22,6 +23,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

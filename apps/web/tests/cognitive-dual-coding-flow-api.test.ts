@@ -58,6 +58,13 @@ describe('Cognitive Flow State API', () => {
     expect(data.flow.zone).toBe('flow')
     expect(data.flow.ultradianPhase).toBe('peak_focus')
     expect(data.flow.remainingFocusMinutes).toBe(60)
+    // Nothing measured a latency, so the answer says so rather than claiming a ratio it made up.
+    expect(data.flow.latencyKnown).toBe(false)
+  })
+
+  it('GET /api/cognitive/flow-state refuses a request that does not state accuracy', async () => {
+    const res = await flowStateHandler.GET(get('/api/cognitive/flow-state?elapsedMinutes=30'))
+    expect(res.status).toBe(400)
   })
 
   it('POST /api/cognitive/flow-state evaluates session telemetry', async () => {

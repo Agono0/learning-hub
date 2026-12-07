@@ -6,7 +6,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'designerPanels.title': 'Layout designer',
   'designerPanels.subtitle': 'Place widgets, change their settings, check the layout and print it.',
   'designerPanels.list.title': 'Layouts',
   'designerPanels.list.empty': 'No layout yet.',

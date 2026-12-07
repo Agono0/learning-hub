@@ -9,8 +9,11 @@ export const en: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'What this device may send when the app stops working. Saved here and not synced.',
 
+  'settings.privacy.analyticsMode.label': 'Usage analytics',
+  'settings.privacy.analyticsMode.description':
+    'Whether this device may send anonymous usage counts while the app is working. Off means nothing leaves this device. Saved here and not synced.',
+
   'shell.nav.settings-support': 'Help and support',
-  'support.title': 'Help and support',
   'support.intro':
     'Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.',
   'support.localOnly': 'Nothing on this page is sent anywhere. Files are saved where you choose.',

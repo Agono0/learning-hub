@@ -13,18 +13,20 @@ import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 import { validateReminderSettings, type ExamReminderSettings } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { examDatesWorkspace } from '../../_workspace'
 import { reconcileRemindersForDate, routeId, type IdContext } from '../../_shared'
 import { upsertReminderSettingsSchema } from '../../schema'
 
 /** GET /api/exam-dates/[id]/reminders. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const date = examDatesRepo.getExamDate(id)
+  const workspaceId = examDatesWorkspace(principal)
+  const date = examDatesRepo.getExamDate(id, { workspaceId })
   if (!date) return Response.json({ error: 'Exam date not found' }, { status: 404 })
-  const settings = examRemindersRepo.getExamReminderSettings(id)
-  const rows = examRemindersRepo.listExamReminders(id)
+  const settings = examRemindersRepo.getExamReminderSettings(id, { workspaceId })
+  const rows = examRemindersRepo.listExamReminders(id, { workspaceId })
   return Response.json({
     settings,
     pending: rows.filter((row) => row.state === 'pending'),
@@ -34,20 +36,23 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PUT /api/exam-dates/[id]/reminders { settings }. */
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const date = examDatesRepo.getExamDate(id)
+  const workspaceId = examDatesWorkspace(principal)
+  const date = examDatesRepo.getExamDate(id, { workspaceId })
   if (!date) return Response.json({ error: 'Exam date not found' }, { status: 404 })
   const { settings } = await readJson(req, upsertReminderSettingsSchema)
   const violations = validateReminderSettings(settings)
   if (violations.length > 0) {
     return Response.json({ error: 'Invalid reminder settings', violations }, { status: 400 })
   }
-  examRemindersRepo.saveExamReminderSettings(id, settings as ExamReminderSettings)
+  examRemindersRepo.saveExamReminderSettings(id, settings as ExamReminderSettings, {
+    workspaceId,
+  })
   const callerZone = new URL(req.url).searchParams.get('zone')
-  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC')
-  const rows = examRemindersRepo.listExamReminders(id)
+  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC', workspaceId)
+  const rows = examRemindersRepo.listExamReminders(id, { workspaceId })
   return Response.json({
     settings,
     pending: rows.filter((row) => row.state === 'pending'),

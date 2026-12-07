@@ -29,8 +29,14 @@ const BUILT_IN_ROLES = new Set([
   'assistant',
 ])
 
-/** A built-in role name in the reader's language; a custom role name is shown as stored. */
-function memberRoleLabel(t: Translator, role: string): string {
+/**
+ * A built-in role name in the reader's language; a custom role name is shown as stored.
+ *
+ * `Translator` is the object a surface receives (locale, dir, t, has); what this function needs is
+ * the one callable it uses, so it takes Translator['t']. Declaring it as Translator and then calling
+ * it is the error this fixes.
+ */
+function memberRoleLabel(t: Translator['t'], role: string): string {
   const name = role.trim().toLowerCase()
   return BUILT_IN_ROLES.has(name) ? t(`workspaceWelcome.memberRole.${name}`) : role
 }

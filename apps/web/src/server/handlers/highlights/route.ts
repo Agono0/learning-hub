@@ -10,7 +10,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from './query'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const filter = filterFromUrl(new URL(req.url))
   const all = listAnnotations()
   return Response.json({

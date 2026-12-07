@@ -1046,7 +1046,7 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
         )}
 
         <div className="space-y-2 border-t border-black/10 pt-3 dark:border-white/10">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={state.suggestionsOn}

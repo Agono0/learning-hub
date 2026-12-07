@@ -33,7 +33,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const who = await callerAlias(req)
   const params = new URL(req.url).searchParams
   // The caller's own pause on new requests, with its end and the count behind it (SOC-408 rule 5).
@@ -49,7 +49,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(await withSessionAlias(req), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()

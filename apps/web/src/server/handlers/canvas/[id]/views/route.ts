@@ -33,14 +33,14 @@ function problemStatus(problem: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = canvasId((await ctx.params).id)
   if (id === null) return Response.json({ error: 'Invalid canvas id' }, { status: 400 })
   return Response.json({ views: listCanvasViews(id) })
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = canvasId((await ctx.params).id)
   if (id === null) return Response.json({ error: 'Invalid canvas id' }, { status: 400 })
   const body = await readJson(req, createSchema)

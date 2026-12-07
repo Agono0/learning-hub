@@ -365,7 +365,7 @@ export function ComplexProblemSolvingStudio() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => {}} // handled by parent onClick
-                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-4 w-4"
+                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                           />
                           <span className="text-xs font-bold text-strong">{policy.name}</span>
                           <span className="text-10 px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">

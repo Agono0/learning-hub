@@ -38,7 +38,7 @@ describe('suggested highlights (18.68 HLX-003)', () => {
   it('counts what is on the checklist', () => {
     expect(countText(suggestions(candidates))).toEqual({
       key: 'l7d.resurface.suggestCount',
-      params: { n: '2' },
+      params: { n: 2 },
     })
   })
 

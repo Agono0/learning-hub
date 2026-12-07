@@ -33,7 +33,6 @@ registerLaneCatalogs({
     "exam.dispute.regradedTitle": "This score was changed",
     "exam.dispute.submit": "Open dispute",
     "exam.dispute.summary": "{open} waiting, {decided} decided",
-    "exam.dispute.title": "Disputes",
     "exam.dispute.windowClosed": "The dispute window has closed. These results are final.",
     "exam.dispute.windowNoLimit": "This result can be disputed at any time.",
     "exam.dispute.windowOpen": "You can dispute a question until {date}.",

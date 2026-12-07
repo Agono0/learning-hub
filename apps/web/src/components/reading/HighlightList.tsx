@@ -433,7 +433,7 @@ export function HighlightList() {
                       : undefined
                   }
                 >
-                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}

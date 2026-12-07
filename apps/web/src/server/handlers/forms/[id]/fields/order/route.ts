@@ -7,14 +7,14 @@ import { z } from 'zod'
 import { getForm, listFormFields, reorderFormFields } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../../guard'
+import { formParams, getOwnedForm, notFound } from '../../../guard'
 
 const bodySchema = z.object({ ids: z.array(z.string().trim().min(1).max(100)).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   const { ids } = await readJson(req, bodySchema)
   if (!reorderFormFields(id, ids))
     return Response.json(

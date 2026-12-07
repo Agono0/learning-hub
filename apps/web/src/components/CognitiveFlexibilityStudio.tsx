@@ -187,9 +187,14 @@ export function CognitiveFlexibilityStudio({
     setStudentNotes('')
   }
 
-  const handleCopyCard = (card: FSRSFlexibilityCard) => {
+  const handleCopyCard = async (card: FSRSFlexibilityCard) => {
     const text = `# ${card.caseTitle} (${card.domain})\n\n${card.promptFront}\n\n---\n\n${card.solutionBack}\n\n${card.reductiveTrapWarning}`
-    void navigator.clipboard.writeText(text)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // No copy was made, so the card is not marked as copied.
+      return
+    }
     setCopiedCardId(card.id)
     setTimeout(() => setCopiedCardId(null), 2000)
   }

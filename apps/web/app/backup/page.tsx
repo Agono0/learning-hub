@@ -737,7 +737,7 @@ export default function BackupPage() {
             </label>
 
             <div className="space-y-1 text-xs">
-              <label className="flex items-center gap-2 font-medium text-faint">
+              <label className="flex items-center gap-2 font-medium text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={encryptionEnabled}

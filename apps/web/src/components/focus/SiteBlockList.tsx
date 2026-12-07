@@ -206,7 +206,7 @@ export function SiteBlockList() {
                   onClick={() => setPendingRemoval({ id: row.id, pattern: row.pattern })}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('focus.block.remove')}

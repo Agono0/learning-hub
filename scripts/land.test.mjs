@@ -10,6 +10,7 @@ import {
   assertMainUnmoved,
   assertNoTrailer,
   assertNotDraft,
+  assertHeadIsFetched,
   assertSameTree,
   composeSquashMessage,
   OWNER_EMAIL,
@@ -155,4 +156,16 @@ test('a ready pull request is not refused', () => {
 
 test('a draft lands only when --allow-draft says so', () => {
   assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: true }, { allowDraft: true }))
+})
+
+test('a fetched head that is not the pull request head is refused', () => {
+  assert.throws(
+    () => assertHeadIsFetched('a'.repeat(40), 'b'.repeat(40)),
+    /the pull request head moved while landing/,
+  )
+})
+
+test('the same head passes, and so does a pull request with no head reported', () => {
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), 'a'.repeat(40)))
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), undefined))
 })

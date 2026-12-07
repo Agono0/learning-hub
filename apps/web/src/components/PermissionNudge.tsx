@@ -25,7 +25,7 @@ import {
   usePermissionSnapshot,
   useRequestPermission,
 } from '@/lib/use-permissions'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 export function PermissionNudge() {
   const snapshot = usePermissionSnapshot()

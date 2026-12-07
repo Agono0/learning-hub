@@ -81,6 +81,9 @@ describe('the All overview counts each group', () => {
     expect(body.counts.captures).toBe('2')
     expect(body.counts.reading).toBe('0')
     expect(body.counts.cards).toBe('0')
+    // #5074: the kinds no named scope covers are counted too, so the All overview's trailing
+    // section carries a number like every other section's. This fixture has none of them.
+    expect(body.counts.ungrouped).toBe('0')
   })
 
   it('carries no counts for a scope, where there is nothing to group', async () => {

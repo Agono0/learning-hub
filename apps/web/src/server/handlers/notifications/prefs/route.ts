@@ -27,7 +27,7 @@ import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
 import { digestStatus, runDigest } from '@/server/digest-run'
 import { pageScope } from '../../pages/_collab'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 /** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
 function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
@@ -43,6 +43,7 @@ export const GET = withRoute(async (req: Request) => {
   // LH-AUTH: the digest status is the caller's own. `LOCAL_ACTOR_ID` no longer exists, so the
   // reader is the principal instead of a constant that made every caller the same person.
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const prefs = getNotificationPrefs()
   // The daily-cap counter uses the CLIENT's calendar day (its tz offset), so
   // "8 notifications today" always matches what the user experiences.
@@ -64,7 +65,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, notificationPrefsSchema)
   const prefs = updateNotificationPrefs(body)
   return Response.json({ ok: true, prefs })
@@ -82,6 +83,7 @@ export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: the digest runs for the caller, so one member's send-now cannot deliver another
   // member's waiting comments.
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, digestActionSchema)
   const result = runDigest(pageScope(req, 'content.read'), principal.actorId, {
     force: body.action === 'send-now',

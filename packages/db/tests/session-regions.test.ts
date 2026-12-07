@@ -9,12 +9,14 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   dropOldRegions,
+  getSession,
   getSessionRegion,
   initDb,
   listRegionChallenges,
   noteSessionRegion,
   openRegionChallenge,
   resolveRegionChallenge,
+  startSession,
   type LearningHubDB,
 } from '../src/index'
 
@@ -117,6 +119,26 @@ describe('the answer', () => {
     )
     expect(result).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
     expect(result.challenge.state).toBe('failed')
+  })
+
+  it('ends the session row itself, not only the sentence in the reply', () => {
+    startSession(
+      { id: 's-revoke', actorId: 'actor-revoke', kind: 'browser', deviceLabel: 'probe' },
+      { db, now: at(-40 * MIN) },
+    )
+    noteSessionRegion({ sessionId: 's-revoke', ...cairo }, { db, now: at(-30 * MIN) })
+    const raised = noteSessionRegion({ sessionId: 's-revoke', ...london }, { db, now: at(-20 * MIN) })
+      .challenge!
+    const result = resolveRegionChallenge(
+      { challengeId: raised.id, outcome: 'failed' },
+      { db, now: at(-20 * MIN) },
+    )
+    expect(result).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
+    // The reply said the session ended. This is the row it said it about.
+    expect(getSession('s-revoke', { db })).toMatchObject({
+      revokedAt: at(-20 * MIN),
+      revokedReason: 'suspicious',
+    })
   })
 
   it('refuses a second answer', () => {

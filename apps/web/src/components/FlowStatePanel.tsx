@@ -1,11 +1,13 @@
 'use client'
 
 /**
- * Flow-readiness panel for /focus — wires the previously-orphaned
- * `/api/cognitive/flow-state` endpoint (ultradian phase + flow-zone
- * assessment) into the focus page. GET renders the current-phase readout;
- * POST grades a finished focus block's telemetry and prescribes the next
- * block's intensity.
+ * Flow-readiness panel for /focus: the `/api/cognitive/flow-state` endpoint (ultradian phase and
+ * flow-zone assessment) rendered on the page that runs the block.
+ *
+ * It has no measured review data of its own. The two sliders are the person's own statement of the
+ * block so far, the card says so in one line, and nothing it sends is invented: no latency, no card
+ * count, and no accuracy the person did not set. The ratio line appears only when the answer says
+ * the latency behind it was real (`latencyKnown`).
  */
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Activity, Battery, Waves, Zap } from 'lucide-react'
@@ -19,7 +21,8 @@ import { MotionSurface } from '@/motion'
 export interface FlowStatePanelProps {
   /** Minutes elapsed in the current focus block (from the page timer) */
   elapsedMinutes?: number
-  /** Accuracy of the last review stretch, when known (0–1) */
+  /** Accuracy of the last review stretch, when known (0–1). The slider starts here, and the card
+   * says the value came from the slider, not from a measurement. */
   accuracy?: number
   className?: string
 }
@@ -58,9 +61,6 @@ export function FlowStatePanel({
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
         accuracy: lastAccuracy / 100,
-        averageLatencyMs: 2500,
-        expectedLatencyMs: 2500,
-        cardsAnswered: minutes * 2,
         elapsedFocusMinutes: minutes,
         subjectiveStrain: input.strain,
       }),
@@ -99,7 +99,7 @@ export function FlowStatePanel({
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              aria-label="Focus minutes"
+              lang="en" aria-label="Focus minutes"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
               {minutes} min
@@ -115,13 +115,17 @@ export function FlowStatePanel({
               value={lastAccuracy}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              aria-label="Accuracy percent"
+              lang="en" aria-label="Accuracy percent"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
               {lastAccuracy}%
             </span>
           </label>
         </div>
+
+        <p className="text-11 text-tertiary dark:text-faint" data-testid="flow-state-hand-set-note">
+          Based on the values in these sliders, not on measured review data.
+        </p>
 
         {current.isLoading || gradeMutation.isPending ? (
           <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
@@ -149,8 +153,10 @@ export function FlowStatePanel({
             </div>
             <p className="text-11 text-tertiary dark:text-faint">
               Suggested:{' '}
-              <strong className="capitalize">{flow.suggestedAction.replace(/_/g, ' ')}</strong>{' '}
-              (challenge–skill ratio {flow.challengeSkillRatio.toFixed(2)})
+              <strong className="capitalize">{flow.suggestedAction.replace(/_/g, ' ')}</strong>
+              {flow.latencyKnown
+                ? ` (challenge–skill ratio ${flow.challengeSkillRatio.toFixed(2)})`
+                : null}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {[1, 3, 5].map((strain) => (

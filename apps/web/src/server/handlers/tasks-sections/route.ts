@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-sections. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ sections: listSections() })
 })
 
@@ -24,7 +24,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-sections — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const section = createSection(body.name, body.sortOrder)

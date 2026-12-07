@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l15b-admin-console": {
     "admin.intro": "What this workspace is doing right now: its health, where its content lives, the agreement it accepted, a member import, and the security policies that apply to everyone in it.",
-    "admin.title": "Admin console",
   },
 })

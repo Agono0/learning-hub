@@ -3,6 +3,7 @@
  * both locales, and nowhere else. Keys must be unique across the whole catalog (tests/i18n-lanes).
  */
 export const en: Record<string, string> = {
+  'links.mentions.picker': 'People you can mention',
   'links.mentions.heading': 'Unlinked mentions',
   'links.mentions.empty': 'No other page names this one without linking.',
   'links.mentions.linkIt': 'Link it',

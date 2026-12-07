@@ -51,7 +51,9 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   // A regrade retires what an already-shared code answered: revoked, with its reason class.
   const revoked =
     result.resultVersion !== null
-      ? examCertificatesRepo.revokeCertificatesForAttempt(result.dispute.attemptId, 'score_changed')
+      ? examCertificatesRepo.revokeCertificatesForAttempt(result.dispute.attemptId, 'score_changed', {
+          workspaceId,
+        })
       : 0
   return Response.json({
     dispute: result.dispute,

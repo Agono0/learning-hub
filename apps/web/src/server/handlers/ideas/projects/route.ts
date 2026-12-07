@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ limit: z.coerce.number().int().min(1).max(200).optional() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   return Response.json({ projects: listPromotedProjects({ limit: q.limit ?? 100 }) })
 })

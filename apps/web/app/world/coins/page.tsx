@@ -75,7 +75,10 @@ export default function WorldCoinsPage() {
           limit: COINS_PAGE_SIZE,
           offset,
         })
-        setRows((prev) => (append ? [...prev, ...res.transactions] : res.transactions))
+        // A page the server did not describe is not a page of history: `rows` below is read for
+        // its length and mapped, so an unshaped body reads as no more rows.
+        const transactions = Array.isArray(res.transactions) ? res.transactions : []
+        setRows((prev) => (append ? [...prev, ...transactions] : transactions))
         setHasMore(res.hasMore)
         setStatus('success')
       } catch {
@@ -109,7 +112,7 @@ export default function WorldCoinsPage() {
         actions={
           <Link
             href="/world"
-            className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
+            className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11 h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
             Back to world

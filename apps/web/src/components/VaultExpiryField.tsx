@@ -9,7 +9,7 @@
 import { expiryDialogLines, type Expiry } from '@learning-hub/core/vault-items/lifecycle'
 import { SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-items'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

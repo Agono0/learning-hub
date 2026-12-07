@@ -20,7 +20,6 @@ registerLaneCatalogs({
     "outbound.reason.missingHost": "missing host",
     "outbound.reason.scheme": "scheme {scheme} is not allowed",
     "outbound.rules": "Rules",
-    "outbound.title": "Outbound requests",
     "outbound.unavailable": "Not read: the outbound policy could not be loaded.",
     "outbound.urls": "URLs, classified",
   },

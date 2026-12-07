@@ -30,7 +30,7 @@ import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 
@@ -255,7 +255,7 @@ export function RepresentationalFluencyStudio() {
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 pr.id === selectedProblemId
                   ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text shadow-xs'
-                  : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+                  : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
               {pr.domain === 'information_theory' && 'Shannon Entropy'}
@@ -283,7 +283,7 @@ export function RepresentationalFluencyStudio() {
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'multimodal_explorer'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
@@ -306,7 +306,7 @@ export function RepresentationalFluencyStudio() {
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'translation_crucible'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
@@ -329,7 +329,7 @@ export function RepresentationalFluencyStudio() {
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'fsrs_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
@@ -401,7 +401,7 @@ export function RepresentationalFluencyStudio() {
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       primaryModality === m
                         ? 'bg-sky-600 text-white shadow-xs'
-                        : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
+                        : 'bg-(--glass-bg) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
                     }`}
                   >
                     {CANONICAL_MODALITY_CATALOG[m].leshEquivalent}
@@ -425,7 +425,7 @@ export function RepresentationalFluencyStudio() {
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           secondaryModality === m
                             ? 'bg-violet-600 text-white shadow-xs'
-                            : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
+                            : 'bg-(--glass-bg) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
                         }`}
                       >
                         {CANONICAL_MODALITY_CATALOG[m].leshEquivalent}
@@ -656,8 +656,8 @@ export function RepresentationalFluencyStudio() {
                                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
                                 : isThisSelected
                                   ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
-                                  : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-tertiary opacity-50'
-                              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-sky-500 hover:text-strong'
+                                  : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-tertiary opacity-50'
+                              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:border-sky-500 hover:text-strong'
                           }`}
                         >
                           <div className="flex items-center justify-between">

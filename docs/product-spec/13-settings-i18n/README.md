@@ -11,7 +11,7 @@
 | `00-standard-behaviors.md` | 1 | 4 | the stock behaviors the generator repeated in every file |
 | `manifest.json` | 1 | 1934 topics + 170 entries | the countable form of both parts |
 
-The collapse removed 5974 stock sub-entries and kept 3709 entries; the folder went from 235813 lines to 100505.
+The collapse removed 5974 stock sub-entries and kept 3709 entries; the folder went from 235813 lines to 100506.
 
 ## How it was generated
 

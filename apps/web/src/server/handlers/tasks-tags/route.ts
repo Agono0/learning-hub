@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-tags. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ tags: listTaskTags() })
 })
 
@@ -25,7 +25,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-tags — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const tag = createTaskTag(body)

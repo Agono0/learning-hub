@@ -133,7 +133,7 @@ async function uniqueDeckName(base: string): Promise<string> {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = await parsePayload(body.kind, body.payload)
 

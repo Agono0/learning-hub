@@ -278,3 +278,47 @@ test('--seed-rendered refuses to run on a baseline that has entries', async () =
   }
   assert.match(out, /taken once/)
 })
+
+// --migrate-keys reports how many baseline entries it had to drop, and used to exit 0 while doing
+// it, so a migration that lost 50 entries read as a clean one (#3941). The baseline is a path so
+// this runs the real CLI against a fixture instead of the tree's own file.
+const runMigrate = (baselinePath) => {
+  try {
+    return {
+      code: 0,
+      out: execFileSync(
+        'node',
+        ['scripts/check-copy-literals.mjs', '--migrate-keys', '--baseline', baselinePath],
+        { encoding: 'utf8', cwd: join(import.meta.dirname, '..') },
+      ),
+    }
+  } catch (error) {
+    return { code: error.status, out: String(error.stdout) }
+  }
+}
+
+test('--migrate-keys exits non-zero when an entry cannot be mapped', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-migrate-'))
+  const baseline = join(dir, 'baseline.json')
+  writeFileSync(
+    baseline,
+    JSON.stringify({ 'tests/a.test.ts:1|a literal no catalog carries': 'some.key' }),
+  )
+  const { code, out } = runMigrate(baseline)
+  assert.equal(code, 1)
+  assert.match(out, /1 could not be mapped/)
+  assert.match(out, /unmapped: tests\/a\.test\.ts:1\|a literal no catalog carries/)
+})
+
+test('--migrate-keys exits 0 when every entry maps to a catalog key', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-migrate-ok-'))
+  const baseline = join(dir, 'baseline.json')
+  const [text] = [...catalogs.keys()]
+  writeFileSync(
+    baseline,
+    JSON.stringify({ [`packages/core/tests/a.test.ts:1|${text}`]: 'some.key' }),
+  )
+  const { code, out } = runMigrate(baseline)
+  assert.equal(code, 0)
+  assert.match(out, /migrated 1 entries to catalog keys/)
+})

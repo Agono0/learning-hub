@@ -21,7 +21,7 @@ const seasonActionSchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const seasonId = url.searchParams.get('seasonId') || 'season-1'
 
@@ -41,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, seasonActionSchema)
 
   if (body.action === 'add_xp') {

@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'rfg.saved': 'حُفظ في السجل.',
   'rfg.actionError': 'تعذّر حفظ الإجراء. حاول مرة أخرى.',
   'rfg.summary':
-    '{scanned, plural, zero {لم تُفحص أي بطاقة} one {فُحصت بطاقة واحدة} two {فُحصت بطاقتان} few {فُحصت # بطاقات} many {فُحصت # بطاقة} other {فُحصت # بطاقة}}، {clustered, plural, zero {لا مجموعات متنافسة} one {مجموعة متنافسة واحدة} two {مجموعتان متنافستان} few {# مجموعات متنافسة} many {# مجموعة متنافسة} other {# مجموعة متنافسة}}، ومتوسط الخطر {risk}%.',
+    '{scanned, plural, zero {لم تُفحص أي بطاقة} one {فُحصت بطاقة واحدة} two {فُحصت بطاقتان} few {فُحصت # بطاقات} many {فُحصت # بطاقة} other {فُحصت # بطاقة}}، {clustered, plural, zero {لا مجموعات متنافسة} one {مجموعة متنافسة واحدة} two {مجموعتان متنافستان} few {# مجموعات متنافسة} many {# مجموعة متنافسة} other {# مجموعة متنافسة}}، ومتوسط الخطر {risk}.',
   'rfg.truncated':
     '{count, plural, zero {لم تُفحص أي بطاقة} one {فُحصت أول بطاقة} two {فُحصت أول بطاقتين} few {فُحصت أول # بطاقات} many {فُحصت أول # بطاقة} other {فُحصت أول # بطاقة}}. اختر طقماً لفحص الباقي.',
   'rfg.rescue.title': 'قائمة الإنقاذ',
@@ -30,9 +30,9 @@ export const ar: Record<string, string> = {
   'rfg.clusters.title': 'مجموعات متنافسة',
   'rfg.clusters.empty': 'لا توجد مجموعات بطاقات تشترك في إشارة وتختلف في الجواب.',
   'rfg.clusters.sharedCue': 'إشارة مشتركة',
-  'rfg.clusters.balance': 'التوازن {percent}%',
+  'rfg.clusters.balance': 'التوازن {percent}',
   'rfg.history.title': 'تدقيقات محفوظة',
-  'rfg.history.row': '{date}: {atRisk} مرتفعة، {watch} مراقبة، المتوسط {mean}%',
+  'rfg.history.row': '{date}: {atRisk} مرتفعة، {watch} مراقبة، المتوسط {mean}',
   'rfg.loading': 'جارٍ تشغيل التدقيق…',
   'rfg.card': 'بطاقة {id}',
 }

@@ -26,7 +26,7 @@ import { Button } from '@/ui'
 import { channelTitle } from '@/lib/notification-channel-copy'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 type Hours = { start: string; end: string }
 
