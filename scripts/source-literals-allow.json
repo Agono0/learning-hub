@@ -133,5 +133,10 @@
     "file": "apps/web/src/components/AuditIntegrityPanel.tsx",
     "text": ": !v.ok",
     "reason": "A code-shaped false positive, not copy: the heuristic reads the second arm of a nested ternary (`verdict = !v ? ... : !v.ok ? ... : ...`) as a quoted sentence. Every sentence in this function is rendered through t(); the fragment is the condition of the branch, not a string the app can paint. Delete this entry if the ternary is rewritten and the fragment stops matching."
+  },
+  {
+    "file": "scripts/check-source-literals.mjs",
+    "text": "source-literals: this is not a verdict on the tree, and not a failure: run with --all to read every source file.",
+    "reason": "Developer-facing: this is the gate's own CLI output, printed to a developer or a CI log and rendered by no screen. It says which of the gate's rules excluded each file in an empty range, which is the reason the run compared nothing (#6624)."
   }
 ]
