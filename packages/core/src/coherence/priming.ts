@@ -17,7 +17,7 @@
  * only arithmetic. The repository (`packages/db/src/repos/priming.ts`) persists what it returns.
  */
 import { z } from 'zod'
-import { breathingProtocolSchema, type BreathingProtocol } from './coherence.schema'
+import { BREATHING_PROTOCOLS, type BreathingProtocol } from './coherence.schema'
 
 /** Accepted range for each stored value. The handler and the repository both hold to these. */
 export const PRIMING_LIMITS = {
@@ -36,6 +36,15 @@ export const PRIMING_LIMITS = {
  */
 export const primingSourceSchema = z.enum(['physiology', 'review', 'focus'])
 export type PrimingSource = z.infer<typeof primingSourceSchema>
+
+/**
+ * The four protocols, derived from the record so the union and the validator cannot drift apart.
+ * `#6291` deleted this file's `breathingProtocolSchema` on the reading that no importer and no
+ * runtime parse existed; this module is both, as the request body's `protocol` field below.
+ */
+export const breathingProtocolSchema = z.enum(
+  Object.keys(BREATHING_PROTOCOLS) as [BreathingProtocol, ...BreathingProtocol[]],
+)
 
 /**
  * The body of `POST /api/physio/priming`.
