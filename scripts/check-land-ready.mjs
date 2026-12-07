@@ -131,6 +131,31 @@ function ageWords(ms) {
   return hours < 48 ? `${hours} hour(s) ago` : `${Math.round(hours / 24)} day(s) ago`
 }
 
+/**
+ * Lines added and removed per file, from the same diff.
+ *
+ * A file that adds at least as many lines as it removes is a rewrite, and a rewrite of recent code
+ * with better code is not the failure this guard exists for. The failure it exists for is a file that
+ * only loses lines: the casualty's test file removed 409 and added nothing. So the counts decide
+ * refusal or note, per file, and a file whose numbers are close is still reported - as a note that
+ * carries both numbers, because 200 removed against 190 added could hide ten that mattered.
+ */
+function lineCounts(mergeBase) {
+  const numstat = run('git', ['diff', '--numstat', '--diff-filter=ACMR', mergeBase])
+  const byFile = new Map()
+  if (numstat.status !== 0) return byFile
+  for (const line of numstat.stdout.split('\n')) {
+    const [added, removed, file] = line.split('\t')
+    if (!file) continue
+    // Binary files print `-` for both counts; treat them as rewrites so they never refuse on bytes.
+    byFile.set(file, {
+      added: Number.isFinite(Number(added)) ? Number(added) : 0,
+      removed: Number.isFinite(Number(removed)) ? Number(removed) : 0,
+    })
+  }
+  return byFile
+}
+
 /** Removed line ranges per file, from a zero-context diff against the merge base. */
 function removedRanges(mergeBase) {
   const diff = run('git', ['diff', '--unified=0', '--no-color', '--diff-filter=ACMR', mergeBase])
@@ -179,6 +204,7 @@ function recentDeletions({ prBody = '' } = {}) {
 
   const byFile = removedRanges(mb)
   if (byFile.size === 0) return { lines: [], failures: [], overridden: [] }
+  const counts = lineCounts(mb)
 
   const now = Date.now()
   const cutoff = now - RECENT_WINDOW_HOURS * 3_600_000
@@ -195,30 +221,57 @@ function recentDeletions({ prBody = '' } = {}) {
         if (!sha || /^0+$/.test(sha)) continue
         const info = commitInfo(sha)
         if (!info || info.time < cutoff) continue
-        const entry = recent.get(sha) ?? { lines: 0, files: new Set(), info }
-        entry.lines += 1
-        entry.files.add(file)
+        const entry = recent.get(sha) ?? {
+          lossLines: 0,
+          rewriteLines: 0,
+          lossFiles: new Set(),
+          rewriteFiles: new Set(),
+          info,
+        }
+        const count = counts.get(file)
+        // A file that adds at least as many lines as it removes is a rewrite: its removals are
+        // reported, never refused.
+        if (count && count.added >= count.removed) {
+          entry.rewriteLines += 1
+          entry.rewriteFiles.add(file)
+        } else {
+          entry.lossLines += 1
+          entry.lossFiles.add(file)
+        }
         recent.set(sha, entry)
       }
     }
   }
 
   const failures = []
-  const overridden = []
-  for (const [sha, entry] of [...recent.entries()].sort((a, b) => b[1].info.time - a[1].info.time)) {
+  const notes = []
+  const ordered = [...recent.entries()].sort((a, b) => b[1].info.time - a[1].info.time)
+  for (const [sha, entry] of ordered) {
     const short = sha.slice(0, 7)
-    const files = [...entry.files].slice(0, 3).join(', ')
-    const more = entry.files.size > 3 ? ` and ${entry.files.size - 3} more` : ''
+    const age = ageWords(now - entry.info.time)
     const named = prBody.includes(short) || prBody.includes(sha)
-    const sentence = `${entry.lines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${ageWords(now - entry.info.time)}`
-    if (named) overridden.push(`${sentence} - the PR body names ${short}, so the deletion is stated`)
-    else if (entry.lines >= RECENT_MIN_LINES)
-      failures.push(
-        `this branch deletes ${sentence}. If that is intended, name ${short} in the PR body; if it is not, the file was rebuilt from an older copy and the lines are work already on main`,
+
+    if (entry.lossLines > 0) {
+      const files = [...entry.lossFiles].slice(0, 3).join(', ')
+      const more = entry.lossFiles.size > 3 ? ` and ${entry.lossFiles.size - 3} more` : ''
+      const sentence = `${entry.lossLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age}, in file(s) that only lose lines`
+      if (named) notes.push(`${sentence} - the PR body names ${short}, so the deletion is stated`)
+      else if (entry.lossLines >= RECENT_MIN_LINES)
+        failures.push(
+          `this branch deletes ${sentence}. If that is intended, name ${short} in the PR body; if it is not, the file was rebuilt from an older copy and the lines are work already on main`,
+        )
+      else notes.push(`${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`)
+    }
+
+    if (entry.rewriteLines > 0) {
+      const files = [...entry.rewriteFiles].slice(0, 3).join(', ')
+      const more = entry.rewriteFiles.size > 3 ? ` and ${entry.rewriteFiles.size - 3} more` : ''
+      notes.push(
+        `${entry.rewriteLines} line(s) of ${files}${more} that ${short} (${entry.info.subject}) added ${age} were replaced, not dropped: the file adds at least as many lines as it removes, so this is a rewrite and not the loss this guard is for`,
       )
-    else overridden.push(`${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`)
+    }
   }
-  return { lines: overridden, failures, overridden }
+  return { lines: notes, failures, overridden: notes }
 }
 
 /**

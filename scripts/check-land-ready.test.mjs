@@ -156,3 +156,40 @@ test('a line or two of recent churn is a note, not a refusal', () => {
   assert.equal(status, 0, 'ordinary churn on a file another lane touched is not a refusal')
   assert.match(output, /below the 20-line refusal threshold, so this is a note/)
 })
+
+test('a file that replaces recent lines with as many of its own is a note, not a refusal', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-rewrite-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/core'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  const target = join(root, 'packages/core/restore.ts')
+  const block = (tag) => Array.from({ length: 30 }, (_, i) => `export const ${tag}${i} = ${i}`).join('\n')
+  writeFileSync(target, `${block('old')}\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'the recent work'])
+  const base = git(['rev-parse', 'HEAD']).trim()
+
+  // The branch replaces the block with its own, adding as many lines as it removes.
+  writeFileSync(target, `${block('next')}\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'rewrite the block'])
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base, '--deletions-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, 'a rewrite is not the loss this guard is for')
+  assert.match(output, /were replaced, not dropped/)
+  assert.match(output, /adds at least as many lines as it removes/)
+})
