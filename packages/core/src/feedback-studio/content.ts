@@ -11,7 +11,6 @@
  * feedback principles across domains.
  */
 
-import { z } from 'zod'
 import type { FeedbackLevel } from './feedback-engine'
 
 /* ==========================================================================
@@ -238,32 +237,203 @@ export const SHUTE_GUIDELINES: readonly ShuteGuideline[] = [
  * ========================================================================== */
 
 /**
- * Schema mirror of the engine's FeedbackScenarioSchema, kept here so content
+ * Shape mirror of the engine's FeedbackScenarioSchema, kept here so content
  * can be validated standalone (the engine re-validates at boundaries).
  */
-const ScenarioOptionSchema = z.object({
-  id: z.string().min(1),
-  text: z.string().min(1),
-  isCorrect: z.boolean(),
-  misconceptionTag: z.string().optional(),
-  feedback: z.object({
-    task: z.string().min(1),
-    process: z.string().min(1),
-    selfRegulation: z.string().min(1),
-  }),
-})
+export interface FeedbackScenarioOption {
+  id: string
+  text: string
+  isCorrect: boolean
+  misconceptionTag?: string
+  feedback: {
+    task: string
+    process: string
+    selfRegulation: string
+  }
+}
 
-const ScenarioSchema = z.object({
-  id: z.string().min(1),
-  domain: z.string().min(1),
-  concept: z.string().min(1),
-  difficulty: z.number().int().min(1).max(5),
-  stem: z.string().min(1),
-  options: z.array(ScenarioOptionSchema).min(2),
-  explanation: z.string().min(1),
-})
+export interface StoredScenario {
+  id: string
+  domain: string
+  concept: string
+  difficulty: number
+  stem: string
+  options: FeedbackScenarioOption[]
+  explanation: string
+}
 
-type StoredScenario = z.infer<typeof ScenarioSchema>
+export type ContentPath = (string | number)[]
+
+/** One validation problem, shaped like a zod issue so callers keep rendering paths. */
+export interface ContentIssue {
+  path: ContentPath
+  message: string
+}
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const describe = (v: unknown): string => {
+  if (v === null) return 'null'
+  if (Array.isArray(v)) return 'array'
+  if (typeof v === 'number' && !Number.isFinite(v)) return String(v)
+  return typeof v
+}
+
+const expected = (kind: string, v: unknown): string =>
+  `Invalid input: expected ${kind}, received ${describe(v)}`
+
+function readString(raw: unknown, path: ContentPath, issues: ContentIssue[]): string | undefined {
+  if (typeof raw !== 'string') {
+    issues.push({ path, message: expected('string', raw) })
+    return undefined
+  }
+  if (raw.length < 1) {
+    issues.push({ path, message: 'Too small: expected string to have >=1 characters' })
+    return undefined
+  }
+  return raw
+}
+
+function readBoolean(raw: unknown, path: ContentPath, issues: ContentIssue[]): boolean | undefined {
+  if (typeof raw !== 'boolean') {
+    issues.push({ path, message: expected('boolean', raw) })
+    return undefined
+  }
+  return raw
+}
+
+function readDifficulty(raw: unknown, path: ContentPath, issues: ContentIssue[]): number | undefined {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    issues.push({ path, message: expected('number', raw) })
+    return undefined
+  }
+  if (!Number.isInteger(raw)) {
+    issues.push({ path, message: 'Invalid input: expected int, received number' })
+    return undefined
+  }
+  if (raw < 1) {
+    issues.push({ path, message: 'Too small: expected number to be >=1' })
+    return undefined
+  }
+  if (raw > 5) {
+    issues.push({ path, message: 'Too big: expected number to be <=5' })
+    return undefined
+  }
+  return raw
+}
+
+function readFeedback(
+  raw: unknown,
+  path: ContentPath,
+  issues: ContentIssue[],
+): FeedbackScenarioOption['feedback'] | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const task = readString(raw.task, [...path, 'task'], issues)
+  const process = readString(raw.process, [...path, 'process'], issues)
+  const selfRegulation = readString(raw.selfRegulation, [...path, 'selfRegulation'], issues)
+  if (
+    issues.length !== before ||
+    task === undefined ||
+    process === undefined ||
+    selfRegulation === undefined
+  ) {
+    return undefined
+  }
+  return { task, process, selfRegulation }
+}
+
+function readOption(
+  raw: unknown,
+  path: ContentPath,
+  issues: ContentIssue[],
+): FeedbackScenarioOption | undefined {
+  if (!isPlainObject(raw)) {
+    issues.push({ path, message: expected('object', raw) })
+    return undefined
+  }
+  const before = issues.length
+  const id = readString(raw.id, [...path, 'id'], issues)
+  const text = readString(raw.text, [...path, 'text'], issues)
+  const isCorrect = readBoolean(raw.isCorrect, [...path, 'isCorrect'], issues)
+  const misconceptionTag =
+    raw.misconceptionTag === undefined
+      ? undefined
+      : readString(raw.misconceptionTag, [...path, 'misconceptionTag'], issues)
+  const feedback = readFeedback(raw.feedback, [...path, 'feedback'], issues)
+  if (
+    issues.length !== before ||
+    id === undefined ||
+    text === undefined ||
+    isCorrect === undefined ||
+    !feedback
+  ) {
+    return undefined
+  }
+  const option: FeedbackScenarioOption = { id, text, isCorrect, feedback }
+  if (misconceptionTag !== undefined) option.misconceptionTag = misconceptionTag
+  return option
+}
+
+/** Validate one scenario. Objects here are not strict, so unknown keys are dropped. */
+export function validateFeedbackScenario(
+  raw: unknown,
+): { data: StoredScenario } | { issues: ContentIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: [], message: expected('object', raw) }] }
+  }
+  const issues: ContentIssue[] = []
+  const id = readString(raw.id, ['id'], issues)
+  const domain = readString(raw.domain, ['domain'], issues)
+  const concept = readString(raw.concept, ['concept'], issues)
+  const difficulty = readDifficulty(raw.difficulty, ['difficulty'], issues)
+  const stem = readString(raw.stem, ['stem'], issues)
+  const rawOptions = raw.options
+  let options: FeedbackScenarioOption[] | undefined
+  if (!Array.isArray(rawOptions)) {
+    issues.push({ path: ['options'], message: expected('array', rawOptions) })
+  } else if (rawOptions.length < 2) {
+    issues.push({ path: ['options'], message: 'Too small: expected array to have >=2 items' })
+  } else {
+    const before = issues.length
+    const parsed: FeedbackScenarioOption[] = []
+    rawOptions.forEach((option, index) => {
+      const value = readOption(option, ['options', index], issues)
+      if (value !== undefined) parsed.push(value)
+    })
+    if (issues.length === before) options = parsed
+  }
+  const explanation = readString(raw.explanation, ['explanation'], issues)
+  if (
+    issues.length > 0 ||
+    id === undefined ||
+    domain === undefined ||
+    concept === undefined ||
+    difficulty === undefined ||
+    stem === undefined ||
+    !options ||
+    explanation === undefined
+  ) {
+    return { issues }
+  }
+  return { data: { id, domain, concept, difficulty, stem, options, explanation } }
+}
+
+/** Throwing form of `validateFeedbackScenario`, used for the bank at module load. */
+export function parseFeedbackScenario(raw: unknown): StoredScenario {
+  const result = validateFeedbackScenario(raw)
+  if ('issues' in result) {
+    const detail = result.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ')
+    throw new Error(`invalid feedback scenario: ${detail}`)
+  }
+  return result.data
+}
 
 const RAW_SCENARIOS: StoredScenario[] = [
   {
@@ -1597,7 +1767,7 @@ RAW_SCENARIOS.push(
  * entry fails fast at import time rather than mid-session.
  */
 export const CANONICAL_FEEDBACK_SCENARIOS: readonly StoredScenario[] = RAW_SCENARIOS.map((s) =>
-  ScenarioSchema.parse(s),
+  parseFeedbackScenario(s),
 )
 
 /** Look up one scenario by id (undefined when unknown). */
