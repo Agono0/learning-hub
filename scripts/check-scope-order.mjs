@@ -104,10 +104,58 @@ function tscBinary() {
  * says nothing: a crashed scan must not read as a clean one. Returns the reason, or null when tsc finished.
  */
 export function compilerCrash({ status, signal, stdout = '', stderr = '' }) {
+  // The heap check comes first because V8 always raises SIGABRT when it exhausts the heap: with the
+  // signal checked first, the `tsc ran out of memory` branch below was unreachable code, and a lane
+  // saw "killed by SIGABRT" for a limit it could have raised (#6626).
+  if (/FATAL ERROR|heap out of memory/.test(`${stdout}${stderr}`)) return 'tsc ran out of memory'
   if (signal) return `tsc was killed by ${signal}`
   if (status === null || ![0, 1, 2].includes(status)) return `tsc exited ${status}`
-  if (/FATAL ERROR|heap out of memory/.test(`${stdout}${stderr}`)) return 'tsc ran out of memory'
   return null
+}
+
+/**
+ * How many files one `tsc` call may be given.
+ *
+ * The scan used to pass every file in one call, and on 2026-12-07 that call aborted at a ~1 GB heap
+ * ceiling (`FATAL ERROR: JavaScript heap out of memory`, exit 134) after 29 s - so the gate could not
+ * report at all, and `check-land-ready` refused every landing with "this landing is unverified rather
+ * than clean". The ceiling is a function of the batch, not of the project: measured on fe7c7c7b0 with
+ * the same flags, `apps/web/app` alone (1,543 files) finished in 8.3 s and `apps/web/src` alone
+ * (3,596) in 32.5 s, while both together (5,131) aborted. 1,200 sits under the smallest comfortable
+ * measurement with room for a smaller box.
+ */
+const MAX_FILES_PER_RUN = 1200
+
+/**
+ * The exit code for a scan, kept as one function so the invariant can be tested instead of asserted:
+ * a run that did not finish is 2 whatever it found, and a scan with no unread bucket and no
+ * diagnostic is 0. Summing the buckets and returning 0 on an empty total is how an unread bucket
+ * would read as clean.
+ */
+export function verdict({ declarations = 0, assignments = 0, unread = 0, strict = false }) {
+  if (unread > 0) return 2
+  if (declarations > 0) return 1
+  if (strict && assignments > 0) return 1
+  return 0
+}
+
+function tscArgs(tsc, list) {
+  return [
+    tsc,
+    '--ignoreConfig',
+    '--noResolve',
+    '--noEmit',
+    '--skipLibCheck',
+    '--jsx',
+    'preserve',
+    '--target',
+    'es2022',
+    '--module',
+    'esnext',
+    '--moduleResolution',
+    'bundler',
+    `@${list}`,
+  ]
 }
 
 function scan() {
@@ -121,51 +169,51 @@ function scan() {
     console.error('check-scope-order: no files under apps/web/src or apps/web/app')
     return 2
   }
-  // A response file, so 2,400 paths do not have to fit in one argv.
-  const dir = mkdtempSync(join(tmpdir(), 'scope-order-'))
-  const list = join(dir, 'files.txt')
-  writeFileSync(list, files.map((f) => `"${f}"`).join('\n') + '\n')
+  // One response file per bucket, so the paths never have to fit in one argv either.
+  const buckets = []
+  for (let i = 0; i < files.length; i += MAX_FILES_PER_RUN) {
+    buckets.push(files.slice(i, i + MAX_FILES_PER_RUN))
+  }
   const started = Date.now()
-  const run = spawnSync(
-    process.execPath,
-    [
-      tsc,
-      '--ignoreConfig',
-      '--noResolve',
-      '--noEmit',
-      '--skipLibCheck',
-      '--jsx',
-      'preserve',
-      '--target',
-      'es2022',
-      '--module',
-      'esnext',
-      '--moduleResolution',
-      'bundler',
-      `@${list}`,
-    ],
-    { cwd: WEB, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
-  )
-  rmSync(dir, { recursive: true, force: true })
-  if (run.error) {
-    console.error(`check-scope-order: tsc did not run: ${run.error.message}`)
-    return 2
+  const useBeforeDeclaration = []
+  const useBeforeAssignment = []
+  // A bucket that did not compile is not a bucket that found nothing: it is counted here and the
+  // scan refuses below. Summing diagnostics across buckets would let an unread bucket contribute
+  // zero and read as clean, which is the whole failure this file exists to avoid.
+  const unread = []
+  let read = 0
+  for (const bucket of buckets) {
+    const dir = mkdtempSync(join(tmpdir(), 'scope-order-'))
+    const list = join(dir, 'files.txt')
+    writeFileSync(list, bucket.map((f) => `"${f}"`).join('\n') + '\n')
+    const run = spawnSync(process.execPath, tscArgs(tsc, list), {
+      cwd: WEB,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    })
+    rmSync(dir, { recursive: true, force: true })
+    if (run.error) {
+      console.error(`check-scope-order: tsc did not run: ${run.error.message}`)
+      return 2
+    }
+    const crash = compilerCrash(run)
+    if (crash) {
+      unread.push({ files: bucket.length, first: bucket[0], reason: crash })
+      continue
+    }
+    read += bucket.length
+    const parsed = parseDiagnostics(`${run.stdout ?? ''}${run.stderr ?? ''}`)
+    useBeforeDeclaration.push(...parsed.useBeforeDeclaration)
+    useBeforeAssignment.push(...parsed.useBeforeAssignment)
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1)
-  const crash = compilerCrash(run)
-  if (crash) {
-    console.error(`check-scope-order: ${crash}; this is not a clean scan`)
-    return 2
-  }
-  const { useBeforeDeclaration, useBeforeAssignment } = parseDiagnostics(
-    `${run.stdout ?? ''}${run.stderr ?? ''}`,
-  )
 
   const version = spawnSync(process.execPath, [tsc, '--version'], {
     encoding: 'utf8',
   }).stdout?.trim()
   console.log(
-    `scanned ${files.length} files under apps/web/src and apps/web/app in ${seconds}s ` +
+    `scanned ${read} of ${files.length} files under apps/web/src and apps/web/app in ${seconds}s ` +
+      `in ${buckets.length} compiler run(s) of at most ${MAX_FILES_PER_RUN} files ` +
       `(${version ?? 'tsc'}, --noResolve, no module graph)`,
   )
 
@@ -184,9 +232,24 @@ function scan() {
         : ''),
   )
 
-  if (useBeforeDeclaration.length > 0) return 1
-  if (STRICT && useBeforeAssignment.length > 0) return 1
-  return 0
+  if (unread.length > 0) {
+    for (const bucket of unread) {
+      console.error(
+        `check-scope-order: unread - ${bucket.files} file(s) starting at ${bucket.first}: ${bucket.reason}`,
+      )
+    }
+    console.error(
+      `check-scope-order: ${unread.length} of ${buckets.length} compiler run(s) did not finish, so ` +
+        `${files.length - read} file(s) were never compiled; this is not a clean scan`,
+    )
+  }
+
+  return verdict({
+    declarations: useBeforeDeclaration.length,
+    assignments: useBeforeAssignment.length,
+    unread: unread.length,
+    strict: STRICT,
+  })
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

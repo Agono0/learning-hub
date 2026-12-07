@@ -969,7 +969,7 @@
     },
     {
       "path": "scripts/check-scope-order.mjs",
-      "sha256": "00adef96978f4365ce59d675cf60e50ef800898e06a4fbd199ea75f0b4cf5175",
+      "sha256": "247d2f73488476824f0ffab19fb1e5bf14cecedcd2e2417be4948cd629bff90f",
       "directScriptReferences": [
         "check:scope-order"
       ]
