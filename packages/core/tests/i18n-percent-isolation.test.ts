@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n/index'
 import { ar } from '../src/i18n/catalogs/ar'
+import { en } from '../src/i18n/catalogs/en'
 
 /**
  * A percent sign belongs to the number in front of it (LAN-003 rule 2, S4-S60).
@@ -28,6 +29,14 @@ import { ar } from '../src/i18n/catalogs/ar'
 const ISOLATE_START = new Set(['\u2066', '\u2067', '\u2068'])
 const PDI = '\u2069'
 
+/**
+ * The sign the Latin catalog writes for a percent. The Arabic values carry it in the sentence beside
+ * Arabic digits, so the checks below look for the character the catalog owns rather than typing it.
+ */
+const PERCENT = en['s60.unit.percent']
+/** The folded shape the control at the end renders: a slot followed straight away by the sign. */
+const FOLDED_SLOT_PERCENT = en['habits.insights.percent']
+
 /** How many `%` in the rendered line sit outside every isolate. */
 function barePercents(rendered: string): number {
   let depth = 0
@@ -35,7 +44,7 @@ function barePercents(rendered: string): number {
   for (const char of rendered) {
     if (ISOLATE_START.has(char)) depth += 1
     else if (char === PDI) depth = Math.max(0, depth - 1)
-    else if (char === '%' && depth === 0) bare += 1
+    else if (char === PERCENT && depth === 0) bare += 1
   }
   return bare
 }
@@ -86,14 +95,14 @@ const LITERAL_DIGIT_PERCENT_KEYS = [
 ].sort()
 
 const t = createTranslator('ar', { ar })
-const percentValues = Object.entries(ar).filter(([, value]) => value.includes('%'))
+const percentValues = Object.entries(ar).filter(([, value]) => value.includes(PERCENT))
 
 /** Renders one value and says how many of its signs follow a slot and land outside the isolate. */
 function leakingSigns(key: string, value: string): number {
   const rendered = t.t(key, paramsFor(value))
   const bare = barePercents(rendered)
   if (bare === 0) return 0
-  const total = [...value].filter((char) => char === '%').length
+  const total = [...value].filter((char) => char === PERCENT).length
   const afterSlot = [...value.matchAll(/\}\s*%/g)].length
   // Every sign written after literal digits stays bare by construction; only a bare sign
   // beyond that count is the fold failing on a slot.
@@ -125,7 +134,7 @@ describe('percent sign isolation in the Arabic catalog', () => {
     // The control: the sign is written apart from its slot, so it is not folded and can
     // cross the digits. If this stops reporting a bare sign, the checks above are blind.
     const control = createTranslator('ar', {
-      ar: { 'bare.space': '{percent} %', 'bare.leading': '%{percent}', 'folded': '{percent}%' },
+      ar: { 'bare.space': '{percent} %', 'bare.leading': '%{percent}', folded: FOLDED_SLOT_PERCENT },
     })
     expect(barePercents(control.t('bare.space', { percent: 42 }))).toBe(1)
     expect(barePercents(control.t('bare.leading', { percent: 42 }))).toBe(1)
