@@ -450,6 +450,15 @@ export const advancedLearningTools: RegisteredTool[] = [
         throw new Error('interventions must name at least one variable to intervene on')
       }
       const conditioned = adjustmentSet ?? []
+      // A variable id the graph does not contain would be conditioned on as if it were a node, and
+      // the admissibility answer would describe a graph the caller did not name. Object.hasOwn, not
+      // `in`: `'constructor' in model.variables` is Object.prototype's and would pass (#5851).
+      const unknown = conditioned.filter((id) => !Object.hasOwn(model.variables, id))
+      if (unknown.length > 0) {
+        throw new Error(
+          `Unknown conditioning variable: ${unknown.join(', ')}. Known: ${Object.keys(model.variables).join(', ')}`,
+        )
+      }
       const dsep = checkDSeparation(model, interventionKey, targetVariableId, conditioned)
       const backdoor = evaluateBackdoorAdmissibility(
         model,

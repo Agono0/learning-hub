@@ -7,9 +7,13 @@
  * "is {Aptitude} admissible" for every request, and a caller naming no intervention got a
  * counterfactual about `do(StudyHours = ...)`.
  *
- * The assertions below compare the tool's answer with the engine called on the same set the caller
- * named, so they fail if the tool supplies a set of its own. This file was written by reading the
- * tree and has not been run: CI is where it executes.
+ * The assertions compare the tool's answer with the engine called on the same set the caller named,
+ * and pick a set whose answer differs from `['Aptitude']`'s so that a tool supplying its own set
+ * cannot pass. In the standard education SCM the edges are
+ * `StudyHours -> WorkingMemoryStrain -> ExamScore`, so conditioning on `WorkingMemoryStrain` is
+ * post-treatment bias for `do(StudyHours = ...)` and inadmissible, while `Aptitude` is admissible.
+ *
+ * This file was written by reading the tree and has not been run: CI is where it executes.
  */
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
@@ -48,16 +52,21 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
       evidence,
       interventions: { StudyHours: 18 },
       targetVariableId: 'ExamScore',
-      adjustmentSet: ['PriorKnowledge'],
+      adjustmentSet: ['WorkingMemoryStrain'],
     })
     const expectedBackdoor = evaluateBackdoorAdmissibility(model, 'StudyHours', 'ExamScore', [
-      'PriorKnowledge',
+      'WorkingMemoryStrain',
     ])
-    const expectedDsep = checkDSeparation(model, 'StudyHours', 'ExamScore', ['PriorKnowledge'])
+    const expectedDsep = checkDSeparation(model, 'StudyHours', 'ExamScore', [
+      'WorkingMemoryStrain',
+    ])
+    const aptitude = evaluateBackdoorAdmissibility(model, 'StudyHours', 'ExamScore', ['Aptitude'])
 
-    expect(data.adjustmentSet).toEqual(['PriorKnowledge'])
+    expect(data.adjustmentSet).toEqual(['WorkingMemoryStrain'])
     expect(data.isBackdoorAdmissible).toBe(expectedBackdoor.isAdmissible)
     expect(data.dSeparationPathsEvaluated).toBe(expectedDsep.paths.length)
+    // The two sets disagree, so an answer that matches [Aptitude] is an answer the tool supplied.
+    expect(aptitude.isAdmissible).not.toBe(expectedBackdoor.isAdmissible)
   })
 
   it('takes an empty array as the caller choosing no adjustment set', async () => {
@@ -71,6 +80,31 @@ describe('causal_counterfactual_simulate conditions on the set the caller named'
 
     expect(data.adjustmentSet).toEqual([])
     expect(data.isBackdoorAdmissible).toBe(expectedBackdoor.isAdmissible)
+  })
+
+  it('refuses a conditioning variable the graph does not contain', async () => {
+    // `PriorKnowledge` is not a node in the standard education SCM - the model has Aptitude,
+    // StudyTechnique, StudyHours, SleepRest, WorkingMemoryStrain and ExamScore - so conditioning on
+    // it would describe a graph the caller did not name.
+    await expect(
+      call({
+        evidence,
+        interventions: { StudyHours: 18 },
+        targetVariableId: 'ExamScore',
+        adjustmentSet: ['PriorKnowledge'],
+      }),
+    ).rejects.toThrow(/Unknown conditioning variable: PriorKnowledge\. Known: /)
+  })
+
+  it('refuses a prototype key, which is not a variable', async () => {
+    await expect(
+      call({
+        evidence,
+        interventions: { StudyHours: 18 },
+        targetVariableId: 'ExamScore',
+        adjustmentSet: ['constructor'],
+      }),
+    ).rejects.toThrow(/Unknown conditioning variable: constructor/)
   })
 
   it('refuses a request that names no intervention instead of simulating do(StudyHours = ...)', () => {
