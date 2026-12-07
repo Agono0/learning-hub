@@ -2641,6 +2641,16 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Redesign it feeds:** none named in the audit
 - **Full text:** #2813
 
+## /card-schedule (issue #2815)
+
+- **What the page is for:** Set or forget a due date across cards, with a server preview before anything runs and a server-held undo after.
+- **Headline findings:**
+  - Two of the audit's top three are fixed: a successful undo retires the strip (`setUndo(null)` at `CardScheduleStudio.tsx:339`, so a second press cannot post the same record again), and the failed-deck callout has a way out - a retry button on the `decksReload` counter (`:375-390`).
+  - The component is the best-built in this family: both actions ask the server for a preview first, the preview says what changes and what stays, and every date goes through `Intl` with the reader's offset.
+- **Still open at the tip:** One item at `79e1217a4`, and it needs copy before code: the forget panel's preview button still carries the set-due label, because both branches render `t('l6c.cs.setDue.preview')` (`CardScheduleStudio.tsx:430` and `:435`) and no `l6c.cs.forget.preview` key exists in any catalog. A reader who chose Forget reads a button about setting a date. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2815
+
 ## /databases (issue #2821)
 
 
