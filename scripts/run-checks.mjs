@@ -445,7 +445,6 @@ export const NOT_IN_RUNNER = {
     'built and tested, seeded as a ratchet at 18 files under #6778; the generated gate map is refreshed by the owner in the follow-up that lands this, which is when it becomes a runner step',
   'check:cross-gate-pairs:test':
     'the gate it tests is not a runner member yet (see check:cross-gate-pairs); it runs by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
-    'the gate it tests is not a runner member yet (see check:cross-gate-pairs); run it by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
