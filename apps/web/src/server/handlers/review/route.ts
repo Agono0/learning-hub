@@ -72,12 +72,9 @@ const reviewBodySchema = z.object({
   grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   confidence: z.union([z.literal(0), z.literal(1)]),
   timeMs: z.number().min(0).optional(),
-  today: z
-    .string()
-    .refine((v) => !Number.isNaN(Date.parse(v)), 'today must be an ISO date string')
-    .optional(),
-  // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
-  // `day` buckets into the user's local day (nothing else in this route changed)
+  // The server decides when the review happened; the client only says where it is (#5653, #5654).
+  // `today` used to be accepted here: a far-future value froze the streak until 2099, minted a
+  // ~4e12 revlog id and stamped XP into a future day. No route offers it any more.
   tzOffset: tzOffsetValueSchema.optional().default(0),
 })
 
@@ -101,7 +98,7 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -465,9 +462,11 @@ export const POST = withRoute(async (req: Request) => {
     grade: body.grade,
     confidence: body.confidence,
     timeMs: body.timeMs,
-    today: body.today,
+    // The offset is not only for the response `day` any more: the engine records it on the revlog
+    // row and buckets the streak by it, so the streak runs on the learner's calendar (#5654).
+    zoneOffsetMinutes: body.tzOffset,
   }
-  const now = body.today ? new Date(body.today) : new Date()
+  const now = new Date()
 
   // One atomic, collision-safe engine call: cards + revlog + XP + streak + Elo/BKT.
   // CardNotFoundError (→ 404 via withRoute) propagates if the card is missing.

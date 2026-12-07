@@ -11,10 +11,35 @@
  *     headless server instead, so two processes on one database do not both sweep.
  *
  * The sweep itself is core's order of operations, through `./src/server/deletion-sweep`.
+ *
+ * `installProcessCrashCapture` is the other reason this hook exists: an exception that escapes every
+ * request has no route to catch it, and before this it was a line on the console and nothing else.
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME && process.env.NEXT_RUNTIME !== 'nodejs') return
+  installProcessCrashCapture()
   if (process.env.LEARNING_HUB_DELETION_SWEEP === 'off') return
   const { startDeletionSweep } = await import('./src/server/deletion-sweep')
   startDeletionSweep()
+}
+
+let crashCaptureInstalled = false
+
+/**
+ * Report what escapes every request, and change nothing else about it.
+ *
+ * `uncaughtExceptionMonitor` observes without taking over: the process still dies the way it would
+ * have, because a Next server that keeps running after an uncaught exception is a worse bug than
+ * the exception. An unhandled rejection is not listened for on purpose: Node's default mode turns
+ * it into an uncaught exception, which this monitor already sees, and adding a listener would
+ * silently switch that default off.
+ */
+function installProcessCrashCapture(): void {
+  if (crashCaptureInstalled) return
+  crashCaptureInstalled = true
+  void import('./src/server/crash-capture').then(({ reportServerError }) => {
+    process.on('uncaughtExceptionMonitor', (error, origin) => {
+      reportServerError({ error, component: `process:${origin}` })
+    })
+  })
 }

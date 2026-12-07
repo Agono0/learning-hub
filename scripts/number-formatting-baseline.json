@@ -2,11 +2,11 @@
   "apps/web/app/resurface/page.tsx": {
     "tofixed-in-copy": 1
   },
-  "apps/web/src/components/BreathingCoherenceStudio.tsx": {
-    "tofixed-in-copy": 1
-  },
   "apps/web/src/components/arena/CardTimeline.tsx": {
     "tofixed-in-copy": 2
+  },
+  "apps/web/src/components/BreathingCoherenceStudio.tsx": {
+    "tofixed-in-copy": 1
   },
   "apps/web/src/components/designer/layout/panels/a11y-panel.tsx": {
     "tofixed-in-copy": 2
@@ -24,15 +24,6 @@
     "tofixed-in-copy": 1
   },
   "apps/web/src/components/retention-planner/AssumptionsBlock.tsx": {
-    "tofixed-in-copy": 1
-  },
-  "apps/web/src/components/settings/AccentPicker.tsx": {
-    "tofixed-in-copy": 3
-  },
-  "apps/web/src/components/settings/DiagnosticsSection.tsx": {
-    "tofixed-in-copy": 1
-  },
-  "apps/web/src/components/settings/PaletteContrastMarks.tsx": {
     "tofixed-in-copy": 1
   },
   "apps/web/src/ui/DesirableDifficultyHUD.tsx": {

@@ -63,11 +63,21 @@ export function habitsCommand(args: string[]): void {
       process.exitCode = 1
       return
     }
-    const date = parseFlag(args, '--date') ?? dayKey(new Date(), 0)
+    const date = parseFlag(args, '--date') ?? dayKey(new Date(), new Date().getTimezoneOffset())
     const note = parseFlag(args, '--note')
     const res = checkinHabit({ habitId: id, date, note })
     if (res.notFound) {
       console.error(`✖ Habit #${id} not found.`)
+      process.exitCode = 1
+      return
+    }
+    if (res.outOfWindow) {
+      console.error('✖ A check-in can only name today or yesterday.')
+      process.exitCode = 1
+      return
+    }
+    if (res.archived) {
+      console.error(`✖ Habit #${id} is archived.`)
       process.exitCode = 1
       return
     }

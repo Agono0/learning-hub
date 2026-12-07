@@ -43,14 +43,14 @@ function settingsRow() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.read' })
   const row = settingsRow()
   const capacity = { hours: row.studyHours, reviewCeiling: row.reviewCeiling }
   return Response.json({ ok: true, capacity, summary: capacitySummary(capacity) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, putSchema)
   const checked = normalizeCapacity(body)
   if (!checked.ok) {

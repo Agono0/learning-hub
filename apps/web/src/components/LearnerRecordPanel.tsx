@@ -12,7 +12,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface RecordSubmissionRow {
   id: number
@@ -76,7 +76,7 @@ export function RecordBody({
       ) : (
         <ul className="space-y-3">
           {rec.submissions.map((s) => (
-            <li key={s.id} className="space-y-1 rounded-2xl border border-white/10 p-3 text-sm">
+            <li key={s.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold" dir="auto">
                   {s.assignmentTitle}
@@ -194,7 +194,7 @@ export function LearnerRecordPanel({
       ) : (
         <>
           {rec.warningDue ? (
-            <div role="alert" className="space-y-2 rounded-2xl border border-white/20 p-3 text-sm">
+            <div role="alert" className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/20 p-3 text-sm">
               <p>{t.t('l9.rec.warning')}</p>
               <Button type="button" disabled={busy} onClick={() => void ack()}>
                 {t.t('l9.rec.warningOk')}

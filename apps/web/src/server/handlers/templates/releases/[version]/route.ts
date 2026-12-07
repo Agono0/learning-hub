@@ -41,7 +41,7 @@ const patchSchema = z
 
 export const GET = withRoute(
   async (req: Request, ctx: { params: Promise<{ version: string }> }) => {
-    requirePrincipal(req)
+    requirePrincipal(req, { capability: 'content.read' })
     const { version } = await ctx.params
     const { templateId } = readQuery(req, querySchema)
     const notes = getReleaseNotes(templateId, version)
@@ -52,7 +52,7 @@ export const GET = withRoute(
 
 export const PATCH = withRoute(
   async (req: Request, ctx: { params: Promise<{ version: string }> }) => {
-    requirePrincipal(req)
+    requirePrincipal(req, { capability: 'content.edit' })
     const { version } = await ctx.params
     const body = await readJson(req, patchSchema)
     if (!getReleaseNotes(body.templateId, version)) {

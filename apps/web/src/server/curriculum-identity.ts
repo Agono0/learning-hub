@@ -11,6 +11,7 @@
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import type { Principal } from '@learning-hub/core/auth/index'
 import type { z } from 'zod'
 import { ApiError, readJson } from '@/lib/api'
@@ -45,9 +46,16 @@ function roleFor(principal: Principal): CourseRole {
   return hasCapability(principal, COURSE_STAFF_CAPABILITY) ? 'publisher' : 'learner'
 }
 
-/** The verified actor behind a request (401 when there is no session or token). */
-export async function courseActor(req: Request): Promise<CourseActor> {
-  const principal = await requirePrincipal(req)
+/**
+ * The verified actor behind a request (401 when there is no session or token).
+ *
+ * `capability` is what the handler needs to DO, and it is asked of the principal, not of the role:
+ * an API key's capabilities are its scopes translated (`SCOPE_CAPABILITIES`), so a key minted for
+ * one surface is refused here on every other. Without it the call only settles identity, and a key
+ * of any scope reached every learner path in the curriculum.
+ */
+export async function courseActor(req: Request, capability: CapabilityId): Promise<CourseActor> {
+  const principal = await requirePrincipal(req, { capability })
   return { principal, actorId: principal.actorId, role: roleFor(principal) }
 }
 
@@ -55,8 +63,9 @@ export async function courseActor(req: Request): Promise<CourseActor> {
 export async function bindCourseActor<B extends object>(
   req: Request,
   body: B,
+  capability: CapabilityId,
 ): Promise<CourseActor> {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, capability)
   const rec = body as Record<string, unknown>
   for (const key of ACTOR_FIELDS) {
     if (!(key in rec) || rec[key] === undefined) continue
@@ -75,8 +84,12 @@ export async function bindCourseActor<B extends object>(
  * does send one it must be the caller's own, or the route answers 403. The body is then validated
  * against the schema, so a page never has to know the account id it acts as.
  */
-export async function readCourseJson<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
-  const actor = await courseActor(req)
+export async function readCourseJson<T>(
+  req: Request,
+  schema: z.ZodType<T>,
+  capability: CapabilityId,
+): Promise<T> {
+  const actor = await courseActor(req, capability)
   const text = await req.clone().text()
   let raw: unknown
   try {
@@ -99,6 +112,6 @@ export async function readCourseJson<T>(req: Request, schema: z.ZodType<T>): Pro
     })
   }
   const body = await readJson(req, schema)
-  if (body && typeof body === 'object') await bindCourseActor(req, body as object)
+  if (body && typeof body === 'object') await bindCourseActor(req, body as object, capability)
   return body
 }

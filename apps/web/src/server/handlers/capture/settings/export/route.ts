@@ -34,7 +34,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const query = readQuery(req, querySchema)
 
   let device: { preferences: Record<string, string>; templates: unknown[] } = {

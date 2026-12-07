@@ -8,7 +8,7 @@
 import React from 'react'
 import { RATING_MAX } from '@learning-hub/core/tutoring/ratings'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
 
 export interface RatingAggregateView {
   average: number

@@ -524,7 +524,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
                     type="button"
                     disabled={coachBusy}
                     onClick={() => void askRubricCoach()}
-                    className="btn-ghost py-1 text-xs"
+                    className="btn-ghost py-1 text-xs h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-ac-text" />
                     {coachBusy ? 'Evaluating…' : 'Ask AI Rubric Coach'}
@@ -544,7 +544,7 @@ function FreeTextInput({ exercise, value, onChange, disabled }: InputProps<'free
           {exercise.rubric.map((point, i) => (
             <label
               key={i}
-              className="flex items-start gap-2 text-sm [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:items-center"
+              className="flex items-start gap-2 text-sm [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:items-center py-0.5 [@media(pointer:coarse)]:min-h-11"
             >
               <input
                 type="checkbox"

@@ -18,11 +18,13 @@
 import React from 'react'
 import { Flame, ShieldCheck, Sparkles, Terminal } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SkillsStudio } from '@/components/SkillsStudio'
 import { MotionSurface } from '@/motion'
 
 export default function SkillsStudioPage() {
+  const { t } = useAppTranslator()
   // GSAP reveal (per-page motion mandate): the foundations columns rise in on
   // scroll — motionOK-gated; SSR/tests keep the static content.
   const foundationsRef = useGsapReveal<HTMLDivElement>({ y: 12 })
@@ -30,21 +32,21 @@ export default function SkillsStudioPage() {
     <MotionSurface id="skills.page" as="div" className="space-y-5">
       {/* Page Header */}
       <PageHeader
-        title="Agent Skills & Autonomous Engineering Studio"
-        subtitle="Harness Matt Pocock's prompt-driven engineering skills: Socratic design grilling, formal specifications, atomic ticket decomposition, AGENTS.md rule verification, and deliberate practice drills."
+        title={t('s4.page.skills.title')}
+        subtitle={t('s4.page.skills.subtitle')}
         actions={
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-300">
               <Terminal className="h-3.5 w-3.5 text-indigo-400" />
-              <span>Matt Pocock /skills</span>
+              <span>{t('s4.el.skills.badge.pocock')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />
-              <span>AGENTS.md Linter</span>
+              <span>{t('s4.el.skills.badge.linter')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text">
               <Flame className="h-3.5 w-3.5 text-status-warning-text" />
-              <span>Ericsson (1993)</span>
+              <span>{t('s4.el.skills.badge.ericsson')}</span>
             </span>
           </div>
         }
@@ -58,7 +60,7 @@ export default function SkillsStudioPage() {
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />
           <h3 className="text-sm font-bold text-strong">
-            Autonomous Agent Engineering & Learning Science Foundations
+            {t('s4.el.skills.foundations.title')}
           </h3>
         </div>
         <div
@@ -66,38 +68,22 @@ export default function SkillsStudioPage() {
           className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-tertiary leading-relaxed"
         >
           <div className="space-y-1">
-            <span className="font-semibold text-strong">The Idea-to-Ship Spine (Pocock 2024)</span>
-            <p>
-              Rather than unstructured code generation, elite engineering workflows follow a
-              disciplined pipeline: interview the design tree until ambiguity is zero (
-              <code className="text-indigo-300">/grill-me</code>), formalize constraints in a
-              specification (<code className="text-indigo-300">/to-spec</code>), decompose into
-              atomic 1-change tickets (<code className="text-indigo-300">/to-tickets</code>), and
-              enforce architectural invariants (
-              <code className="text-indigo-300">/code-review</code>).
-            </p>
+            <span className="font-semibold text-strong">
+              {t('s4.el.skills.foundations.spine.title')}
+            </span>
+            <p>{t('s4.el.skills.foundations.spine.body')}</p>
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong">
-              Deliberate Practice at the Boundary (Ericsson 1993)
+              {t('s4.el.skills.foundations.practice.title')}
             </span>
-            <p>
-              Passive repetition reinforces existing comfort zones. True skill mastery demands
-              deliberate practice: isolating core bottlenecks, constructing micro-drills at the Zone
-              of Proximal Development (ZPD) boundary, and receiving immediate diagnostic feedback
-              before chunking into high-level mental representations.
-            </p>
+            <p>{t('s4.el.skills.foundations.practice.body')}</p>
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong">
-              Zero-Regression Invariant Gates (AGENTS.md)
+              {t('s4.el.skills.foundations.gates.title')}
             </span>
-            <p>
-              Autonomous systems require strict invariant enforcement: absolute runtime neutrality
-              across Web, Android, and Desktop, transactional database writes, single-path FSRS
-              grading (Rule 7), append-only revlogs, and zero raw fetch calls in presentation
-              components.
-            </p>
+            <p>{t('s4.el.skills.foundations.gates.body')}</p>
           </div>
         </div>
       </div>

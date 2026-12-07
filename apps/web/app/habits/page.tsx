@@ -1,13 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
 import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/habits'
 import { dayKey } from '@learning-hub/core/streaks'
-import { getHabitLink, offerSession } from '@learning-hub/core'
+import { getHabitLink, offerSession } from '@learning-hub/core/habits/scene-link'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   Callout,
   EmptyState,
@@ -41,6 +42,7 @@ import { loadSessionState } from '@/lib/focus-session-store'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
+import { CounterStatsSection } from '@/components/tasks/CounterStatsSection'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -103,6 +105,12 @@ export default function HabitsPage() {
   const [offer, setOffer] = useState<{ habitId: number; name: string; minutes: number } | null>(
     null,
   )
+  // The counters' day key. Read after mount so the server render and the device agree, and the
+  // streak math and the 14-day window use the device's calendar rather than the server's.
+  const [today, setToday] = useState<string | null>(null)
+  useEffect(() => {
+    setToday(dayKey(new Date(), new Date().getTimezoneOffset()))
+  }, [])
   const locale = useStoredSetting<string>('language.locale')
   const habitsT = useAppTranslator(locale)
   const practiceEnabled = useStoredSetting<boolean>('practice.enabled')
@@ -215,9 +223,11 @@ export default function HabitsPage() {
             <Skeleton className="h-10" />
           </div>
         ) : habitsQ.isError ? (
-          <Callout tone="danger" title="Couldn't load habits">
-            {loadFailureText(habitsQ.error, 'failure.what.habits')}
-          </Callout>
+          <LoadFailure
+            error={habitsQ.error}
+            what="failure.what.habits"
+            onRetry={() => void habitsQ.refetch()}
+          />
         ) : habits.length === 0 ? (
           <EmptyState
             icon={<CalendarCheck className="h-6 w-6" aria-hidden />}
@@ -477,9 +487,12 @@ export default function HabitsPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* S3-31: SP simple counters — free-floating tap counters with
-          streaks, under the habits loop (habits stay untouched). */}
-      <SimpleCounters today={null} />
+      {/* S3-31: SP simple counters - free-floating tap counters with
+          streaks, under the habits loop (habits stay untouched). The stats
+          section under them is the sparkline panel, which carries no buttons of
+          its own: the cards above own the write. */}
+      <SimpleCounters today={today} />
+      <CounterStatsSection today={today} />
     </MotionSurface>
   )
 }

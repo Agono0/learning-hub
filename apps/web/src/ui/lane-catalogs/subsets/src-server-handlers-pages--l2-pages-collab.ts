@@ -10,6 +10,13 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l2-pages-collab": {
+    "insight.action.open-report": "Open report",
+    "insight.bridge-page": "{title} bridges parts of the graph.",
+    "insight.bridge-page.number": "{in} links in, {out} links out",
+    "insight.next-recompute": "Cards come back on the next recompute.",
+    "insight.reports-available": "Reports stay available in quiet mode.",
+    "insight.stale-footer": "Computed {computedAt}",
     "pages.new.untitled": "Untitled",
+    "path.none-recorded": "No prerequisites are recorded for this page.",
   },
 })

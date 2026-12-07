@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { Suspense, useEffect, useId, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -20,7 +20,7 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -35,6 +35,7 @@ import {
   navItemLabel,
   navItemShortLabel,
 } from './nav'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { BranchedNav } from './nav/BranchedNav'
 import { useVisibleNav } from './nav/use-visible-nav'
 import { PermissionNudge } from './PermissionNudge'
@@ -42,6 +43,7 @@ import { StorageFailureNotice } from './StorageFailureNotice'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { OnDemandDialogs } from './OnDemandDialogs'
+import { SettingsDrawer } from './settings/SettingsDrawer'
 import { openCommandPalette } from '@/lib/on-demand-dialogs'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
@@ -50,6 +52,7 @@ import { NavHistoryBar } from './NavHistoryBar'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
+import { isMemberSession, useAccountSettings } from '@/lib/account-settings'
 import { initReminderScheduler } from '@/platform/reminders'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { IconButton } from '@/ui/IconButton'
@@ -58,7 +61,6 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
-import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -206,13 +208,10 @@ function Sidebar({
 }) {
   const t = useShellT()
   const sync = useQuickCloudSync()
-  const { data: settingsData } = useQuery<{
-    settings?: { sidebarCollapsedGroups?: string[] | null }
-  }>({
-    queryKey: queryKeys.settings,
-    queryFn: () => apiGet('/api/settings'),
-    staleTime: 30_000,
-  })
+  // A member session gets 403 `capability_missing` from /api/settings, which the shared query reads
+  // as "no account settings": the stored or default groups below stand, and no write is attempted.
+  const { data: settingsData } = useAccountSettings()
+  const member = isMemberSession(settingsData)
 
   // Hydration-safe: initialize to the server-matching constant, then load the
   // persisted groups AFTER hydration (an initializer reading localStorage here
@@ -262,15 +261,24 @@ function Sidebar({
       } catch {
         // ignore
       }
-      void apiSend('/api/settings', 'PUT', {
-        sidebarCollapsedGroups: next,
-      }).catch(() => undefined)
+      // A member has no account row to write: the choice stays on this device, where the groups
+      // are already stored.
+      if (!member) {
+        void apiSend('/api/settings', 'PUT', {
+          sidebarCollapsedGroups: next,
+        }).catch(() => undefined)
+      }
       return next
     })
   }
 
   return (
-    <aside className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <GlassPanel
+      as="aside"
+      radius={0}
+      positioned
+      className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 lg:flex dark:border-(--hub-border)"
+    >
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Brand />
         <span className="flex items-center gap-1">
@@ -347,7 +355,7 @@ function Sidebar({
           <Settings className="h-4 w-4" />
         </Link>
       </div>
-    </aside>
+    </GlassPanel>
   )
 }
 
@@ -397,7 +405,12 @@ function Rail({ pathname, sections = NAV }: { pathname: string | null; sections?
   }
 
   return (
-    <aside className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <GlassPanel
+      as="aside"
+      radius={0}
+      positioned
+      className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 pt-[max(1rem,env(safe-area-inset-top))] md:flex lg:hidden dark:border-(--hub-border)"
+    >
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton
@@ -474,7 +487,7 @@ function Rail({ pathname, sections = NAV }: { pathname: string | null; sections?
           )
         })}
       </nav>
-    </aside>
+    </GlassPanel>
   )
 }
 
@@ -557,7 +570,7 @@ export function MoreSheet({
               onClose()
               openCommandPalette()
             }}
-            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           >
             <Search className="h-4 w-4" />
             Search notes, cards, lessons…
@@ -609,14 +622,27 @@ function TabPill() {
 function PhoneChrome({
   pathname,
   sections = NAV,
+  onOpenSettings,
 }: {
   pathname: string | null
   sections?: NavGroup[]
+  /** Opens the settings drawer over the current page instead of navigating to `/settings`. */
+  onOpenSettings?: () => void
 }) {
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [moreSheet, setMoreSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname
+  })
+  // A navigation closes the sheet (back button included). The render that first sees the new route
+  // already knows the sheet belonged to the old one, so it closes there instead of in an effect that
+  // watches `pathname`: an effect would leave the old route's sheet on screen for a frame, and
+  // `pathname` is a change signal here, not a value the close reads.
+  if (moreSheet.open && moreSheet.at !== pathname) setMoreSheet({ open: false, at: pathname })
+  const moreOpen = moreSheet.open
+  const setMoreOpen = (open: boolean) => setMoreSheet({ open, at: pathname })
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()
@@ -625,7 +651,9 @@ function PhoneChrome({
 
   // An installed app has no browser back button and iOS has no system one, so
   // the bar carries its own. Re-checked on every navigation: whether there is
-  // somewhere to go back to changes with the route.
+  // somewhere to go back to changes with the route. `pathname` is in the list as
+  // the re-check trigger, not as a read: the body asks the browser, and it cannot
+  // run during render because there is no `window` on the server.
   const [standalone, setStandalone] = useState(false)
   const [hasHistory, setHasHistory] = useState(false)
   useEffect(() => {
@@ -634,15 +662,12 @@ function PhoneChrome({
   }, [pathname])
   const back = backTarget({ pathname, standalone, canGoBack: hasHistory })
 
-  // Close the sheet whenever navigation happens (back button included).
-  useEffect(() => setMoreOpen(false), [pathname])
-
   return (
     <>
       {/* Padding is max(design, inset) on every edge: in landscape the notch sits
           on the left or right edge, so the bar's controls need the side insets
           too, not only the top one. */}
-      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      <header data-shell-chrome="header" className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
         {back && (
           <IconButton
             label={t('shell.back')}
@@ -655,6 +680,15 @@ function PhoneChrome({
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ms-auto flex items-center gap-1">
+          {onOpenSettings && (
+            <IconButton
+              label={t('shell.settings')}
+              onClick={onOpenSettings}
+              className="rounded-lg"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+            </IconButton>
+          )}
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}
@@ -685,6 +719,7 @@ function PhoneChrome({
 
       <nav
         aria-label={t('shell.aria.primary')}
+        data-shell-chrome="tabbar"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         {primaryItems.map((item) => {
@@ -757,12 +792,73 @@ function StorageWarning() {
   )
 }
 
+/**
+ * The two fixed pieces of phone chrome, measured and published as CSS variables.
+ *
+ * A page has to keep its content clear of the header at the top and the tab bar at the bottom, and
+ * until now each surface that needed one of those heights wrote the number down: `main` below
+ * assumed 4.5rem for the tab bar, and the settings page's jump index assumed 3.5rem plus the top
+ * safe area for the header. A constant is right for the default type scale and wrong the moment the
+ * header grows (a wrapped title, a back button, a taller safe area) or the tab bar grows (a coarse
+ * pointer gives every tab the 44px touch target), and when it is wrong the result is the same
+ * symptom either way: a card title clipped under the header, or a last row that cannot be scrolled
+ * clear of the bar.
+ *
+ * So the shell measures both and writes `--shell-header-h` and `--shell-tabbar-h` on the document
+ * element; every consumer reads the variable with its old constant as the fallback, so a document
+ * that never runs this (server render, a printed sheet, a harness without the shell) lays out
+ * exactly as it did before. A ResizeObserver, not a single read: the safe area changes on rotate,
+ * the header changes when its title wraps, and neither re-renders this component.
+ *
+ * A hidden surface measures 0, which is the right answer: the header and the tab bar are
+ * `md:hidden`, and at those widths nothing overlaps the content, so nothing has to clear it.
+ */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+function ShellChromeMetrics() {
+  useIsomorphicLayoutEffect(() => {
+    const root = document.documentElement
+    const header = document.querySelector<HTMLElement>('[data-shell-chrome="header"]')
+    const tabbar = document.querySelector<HTMLElement>('[data-shell-chrome="tabbar"]')
+    const write = () => {
+      root.style.setProperty('--shell-header-h', `${header?.offsetHeight ?? 0}px`)
+      root.style.setProperty('--shell-tabbar-h', `${tabbar?.offsetHeight ?? 0}px`)
+    }
+    write()
+    const observer = new ResizeObserver(write)
+    if (header) observer.observe(header)
+    if (tabbar) observer.observe(tabbar)
+    return () => {
+      observer.disconnect()
+      // The properties belong to this document, and a shell that unmounts (a public form, a sheet
+      // on paper) leaves no measurement behind for the next one to inherit.
+      root.style.removeProperty('--shell-header-h')
+      root.style.removeProperty('--shell-tabbar-h')
+    }
+  }, [])
+  return null
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useShellT()
   const pathname = usePathname()
   // One decision for every navigation surface: the shell asks the console's own workspace lookup,
   // and a viewer it cannot serve never sees the entry that opens it.
   const sections = useVisibleNav()
+
+  // The settings drawer: one open flag for the whole shell, opened from either chrome (the phone
+  // header and the desktop sidebar footer). Navigation closes it, so a row inside it cannot leave
+  // it open over the screen it just opened, and a route change from anywhere else is handled the
+  // same way.
+  const [settingsSheet, setSettingsSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname
+  })
+  // Same as the phone's more-sheet: the route change closes the drawer during the render that first
+  // sees it, so nothing is left open over the screen it just opened.
+  if (settingsSheet.open && settingsSheet.at !== pathname) setSettingsSheet({ open: false, at: pathname })
+  const settingsOpen = settingsSheet.open
+  const setSettingsOpen = (open: boolean) => setSettingsSheet({ open, at: pathname })
 
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
@@ -810,10 +906,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <RouteFocus />
         <Sidebar pathname={pathname} sections={sections} />
         <Rail pathname={pathname} sections={sections} />
-        <PhoneChrome pathname={pathname} sections={sections} />
+        <PhoneChrome
+          pathname={pathname}
+          sections={sections}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
+        <ShellChromeMetrics />
+        <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
         {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
             every change, so the choice survives a restart. Renders nothing. */}
         <GpuAccelerationApplier />
@@ -827,7 +929,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
+          className="min-w-0 flex-1 pb-[calc(var(--shell-tabbar-h,4.5rem)+0.75rem)] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
           <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />

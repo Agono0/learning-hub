@@ -38,6 +38,7 @@ import {
   type WebhookDeliveryRow,
   type WebhookEndpointRow,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** Events stay in the pull stream this long (WHK-005 rule 2, `proposal`: 7 days). */
 export const EVENT_RETENTION_MS = 7 * 24 * 3_600_000
@@ -231,10 +232,10 @@ export function deleteEndpoint(
 ): boolean {
   const cur = raw(id, workspaceId, db)
   if (!cur) return false
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(webhookDeliveries).where(eq(webhookDeliveries.endpointId, id)).run()
     tx.delete(webhookEndpoints).where(eq(webhookEndpoints.id, id)).run()
-  })
+  }, db)
   return true
 }
 
@@ -325,7 +326,7 @@ export function recordAttempt(
   db: LearningHubDB = getDb(),
 ): { delivery: WebhookDeliveryRow; justDisabled: boolean } {
   const now = input.now ?? Date.now()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const ep = t
       .select()
@@ -374,7 +375,7 @@ export function recordAttempt(
       .where(eq(webhookEndpoints.id, input.endpointId))
       .run()
     return { delivery, justDisabled: upd.justDisabled }
-  })
+  }, db)
 }
 
 export function listDeliveries(
@@ -484,7 +485,16 @@ export function backlogPreview(
   return { count: rows.length, from: rows[0]?.t ?? null, to: rows[rows.length - 1]?.t ?? null }
 }
 
-/** Delete events past retention. Returns how many went. */
+/**
+ * Delete events past retention. Returns how many went.
+ *
+ * Install-wide by design: retention is a time rule over `hub_events`, and every workspace's events
+ * age out the same way. That is right for a maintenance sweep and dangerous behind a route - a
+ * session-facing caller would delete other workspaces' events - so anything but the sweep needs a
+ * workspaceId filter before it may call this.
+ *
+ * NO CALL SITE YET. The maintenance sweep is not on main.
+ */
 export function pruneEvents(now: number, db: LearningHubDB = getDb()): number {
   return db
     .delete(hubEvents)
@@ -615,7 +625,7 @@ export function setEndpointEnabled(
   const now = o.now ?? Date.now()
   const cur = raw(id, workspaceId, db)
   if (!cur) return null
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     if (enabled) {
       const h = reenable(health(cur))
@@ -646,7 +656,7 @@ export function setEndpointEnabled(
       target: id,
       at: new Date(now).toISOString(),
     })
-  })
+  }, db)
   return getEndpoint(id, workspaceId, db, now)
 }
 
@@ -666,7 +676,7 @@ export function rotateEndpointSecretAudited(
   if (!cur) return null
   const next = generateSecret()
   const slots = rotateSecret({ secret: unseal(cur.secretEnc, db) }, now, next)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     t.update(webhookEndpoints)
       .set({
@@ -683,7 +693,7 @@ export function rotateEndpointSecretAudited(
       target: id,
       at: new Date(now).toISOString(),
     })
-  })
+  }, db)
   return { endpoint: getEndpoint(id, workspaceId, db, now)!, secret: next }
 }
 

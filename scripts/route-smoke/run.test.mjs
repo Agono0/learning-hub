@@ -10,7 +10,7 @@ import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { classify, errorMarkerIn, isErrorLine, shardRoutes } from './run.mjs'
+import { classify, errorMarkerIn, isErrorLine, shardRoutes, shotFileFor } from './run.mjs'
 
 const marker = (why) => ({ marker: why, why })
 
@@ -152,5 +152,19 @@ describe('a live server', () => {
     } finally {
       server.close()
     }
+  })
+})
+
+describe('shotFileFor', () => {
+  it('names a failed route after its path, so a shot is findable from the verdict', () => {
+    assert.equal(shotFileFor('/courses/course'), 'courses-course.png')
+    assert.equal(shotFileFor('/'), 'root.png')
+    assert.equal(shotFileFor('/settings/billing'), 'settings-billing.png')
+  })
+
+  it('keeps one file per route, so two routes cannot overwrite each other', () => {
+    const routes = ['/courses', '/courses/course', '/courses/lesson']
+    const names = routes.map(shotFileFor)
+    assert.equal(new Set(names).size, routes.length)
   })
 })

@@ -257,6 +257,22 @@ export function listSyncDevices(
   }))
 }
 
+/**
+ * A tombstone cannot be recorded: the table it belongs in is not in this database.
+ *
+ * This used to be a silent `return`, and a silent no-op here is the resurrection bug itself: the
+ * delete succeeds, the tombstone list reads "no deletions", and the next merge from a peer that
+ * still holds the row brings it back. A delete whose record cannot be written fails loudly instead.
+ */
+export class TombstoneTableMissingError extends ValidationError {
+  constructor() {
+    super(
+      'a deletion tombstone cannot be recorded: this database has no sync_tombstones table (created by migration 005-sync-and-onboarding in packages/db/src/migrations/005-sync-and-onboarding.ts), so the delete would come back on the next merge',
+    )
+    this.name = 'TombstoneTableMissingError'
+  }
+}
+
 /** Record a deletion tombstone so future cloud merges respect intentional deletes. */
 export function recordDeletionTombstone(
   tableName: string,
@@ -266,7 +282,7 @@ export function recordDeletionTombstone(
   const hasTable = database
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_tombstones'")
     .get()
-  if (!hasTable) return
+  if (!hasTable) throw new TombstoneTableMissingError()
   const deletedAt = new Date().toISOString()
   database
     .prepare(
@@ -287,7 +303,9 @@ export function listTombstones(
   const hasTable = database
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sync_tombstones'")
     .get()
-  if (!hasTable) return []
+  // An empty list and a missing table are different answers: the first says nothing was deleted,
+  // the second says this device cannot tell, and a merge that treats them alike resurrects rows.
+  if (!hasTable) throw new TombstoneTableMissingError()
   let sql = 'SELECT id, table_name, record_key, deleted_at FROM "sync_tombstones" WHERE 1=1'
   const params: unknown[] = []
   if (opts.tableName) {

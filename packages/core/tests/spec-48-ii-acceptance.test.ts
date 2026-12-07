@@ -1,7 +1,7 @@
 /**
  * @file packages/core/tests/spec-48-ii-acceptance.test.ts
  * @description Acceptance checks written from the entries IMI-101 and IMI-102
- * in docs/product-spec/48-practice-design-and-feedback/03-implementation-intentions.md.
+ * in 48-practice-design-and-feedback/03-implementation-intentions.md, recorded in docs/spec-inventory.md.
  * Each test pins one number or behaviour the entry states, so the spec boxes
  * are ticked against code that ran, not against the baseline text.
  */

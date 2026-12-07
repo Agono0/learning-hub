@@ -20,7 +20,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'automation.write' })
   const body = await readJson(req, schema)
   const draft = l7Guard(() => automationsRepo.checkDraft(body.rule))
   const now = Date.now()

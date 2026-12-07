@@ -3,7 +3,6 @@
  * shape as the exam profile handlers: `[id]` segments arrive as a promise of
  * params.
  */
-import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 import { planExamReminders, type ExamDate } from '@learning-hub/core/exam-dates'
 
 export type IdContext = { params: Promise<{ id: string }> }
@@ -24,8 +23,9 @@ export function reconcileRemindersForDate(
   date: ExamDate,
   nowMs: number,
   readerZone: string,
+  workspaceId: string,
 ): { created: number; moved: number; cancelled: number } {
-  const settings = examRemindersRepo.getExamReminderSettings(date.id)
+  const settings = examRemindersRepo.getExamReminderSettings(date.id, { workspaceId })
   const desired = planExamReminders(
     {
       id: date.id,
@@ -49,6 +49,6 @@ export function reconcileRemindersForDate(
       archivedAt: date.archivedAt,
     },
     desired,
-    { now: new Date(nowMs) },
+    { now: new Date(nowMs), workspaceId },
   )
 }

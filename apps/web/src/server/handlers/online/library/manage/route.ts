@@ -81,7 +81,7 @@ function rows(): LibraryItem[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const sortBy = (url.searchParams.get('sort') ?? 'name') as LibraryColumn
   const descending = url.searchParams.get('dir') === 'desc'
@@ -115,7 +115,7 @@ const decisionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, decisionSchema)
 
   const author = getOnlineIdentity().alias

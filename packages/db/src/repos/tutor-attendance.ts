@@ -37,6 +37,7 @@ import {
   tutorSessions,
   tutorWeeklyCaps,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 export type AttendanceError =
   | { code: 'not_found' }
@@ -333,7 +334,7 @@ export function counterRequest(
     state: verdict.endsRequest ? 'ended' : 'open',
     createdAt: now,
   }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(tutorRequestCounters)
       .set({ state: 'superseded' })
       .where(
@@ -351,7 +352,7 @@ export function counterRequest(
         .where(eq(tutorRequests.id, input.requestId))
         .run()
     }
-  })
+  }, db)
   return {
     ok: true,
     counter: {
@@ -383,7 +384,7 @@ export function acceptCounter(
   if (!open) return { ok: false, error: { code: 'no_open_counter' } }
   if (open.side === side) return { ok: false, error: { code: 'own_counter' } }
   if (now - open.createdAt > COUNTER_WAIT_MS) return { ok: false, error: { code: 'expired' } }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(tutorRequestCounters)
       .set({ state: 'accepted' })
       .where(eq(tutorRequestCounters.id, open.id))
@@ -392,7 +393,7 @@ export function acceptCounter(
       .set({ state: 'accepted', answeredAt: now })
       .where(eq(tutorRequests.id, requestId))
       .run()
-  })
+  }, db)
   return { ok: true, counter: { ...open, state: 'accepted' } }
 }
 

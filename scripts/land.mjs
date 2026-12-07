@@ -16,13 +16,83 @@
  *    wrong is the one failure nobody would notice later;
  * 2. write one commit on that tree with `origin/main` as its only parent, author and committer both
  *    the repository owner, and a message composed from the PR's own commits with every
- *    `Co-authored-by` line stripped;
+ *    `Co-authored-by` line stripped - then read the commit back and refuse to push it if it credits
+ *    anyone but the owner, because the squash message is assembled from other people's commits and
+ *    carries whatever they carried;
  * 3. push it as a fast-forward to `main`, refusing if main moved while we worked;
  * 4. comment the landed sha on the pull request and close it.
+ *
+ * A landed pull request therefore reads **closed**, not merged, and that is the shape to expect:
+ * `merged` is false on it for ever. Nothing in this repo keys on the difference - no workflow
+ * triggers on `closed`, none reads `merged_at`, and `main` carries no branch-protection rule - so
+ * the closed shape skips no check and hides no review. The proof that a landing happened is the
+ * comment's sha being an ancestor of `main`.
  *
  * Usage:
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
+ *
+ * ## A base that is stale
+ *
+ * A squash cut from an older base carries the branch's copy of every file it touched, so anything
+ * another lane landed on those files after the branch was cut is silently gone. That happened seven
+ * times on 2026-12-07: a squash landed ten seconds after another pull request and deleted the 16
+ * option keys that pull request had just restored, and every check the lander runs was happy -
+ * main had not moved backwards, the tip was fine, and the tree merged cleanly. What was stale was
+ * the branch's content, not the target.
+ *
+ * So before anything is pushed, every file in the branch's diff is asked what main did to it since
+ * the merge base. Two deliberate choices in that guard:
+ *
+ * - It refuses; it does not auto-merge. An automatic merge would resolve most of these and would
+ *   produce a result nobody read, and the whole failure is content changing without a decision.
+ *   A lane merges main into its branch and resolves by hand, or it re-cuts.
+ * - It prints the file's line count at the merge base, at the branch tip and on main. Those three
+ *   numbers are what told the truth on 2026-12-07 (355 at the landing, 355 at the parent, 350 on
+ *   main); a bare file list is arguable, three counts are not.
+ *
+ * `--reconciled "<what you did>"` is the override for a branch that has genuinely been reconciled
+ * by hand. It prints what it overrides, the same three counts, and the lane's own words, so the
+ * trace is in the output rather than in nobody's memory.
+ *
+ * ## The only diff that counts
+ *
+ * Do not decide a landing from `git diff origin/main...<head>`. Three dots is the branch's own
+ * changes since it diverged, and a branch that is days behind and has merged main into itself shows
+ * work main already got from another lane: on 2026-12-06 three pull requests landed whose three-dot
+ * diff named source files that had been on main for hours, so each added one test file and one
+ * added a generated tsconfig artifact. The diff that answers "what does this add" is the merge
+ * result against main - exactly the tree this script builds and prints. Read that file list, and
+ * compare it to what the pull request says it does before the merge goes in.
+ *
+ * ## A tree you read a moment ago
+ *
+ * Two refusals in this script exist for the same mistake: landing against a tree that was true when
+ * it was read and is not true now. One is `main` - it moves under every lane, so a failed merge is
+ * fetched once more and retried before the error stands (#4942). The other is the pull request's own
+ * head - a push updates `refs/heads/<branch>` immediately and `refs/pull/<n>/head` a beat later, so
+ * a landing started in the same second can merge a ref that is already one commit old; on
+ * 2026-12-06 that dropped a regeneration from its own landing and the generated table landed stale.
+ * Both are fixed by reading again rather than trusting the read, and neither is a loop: one
+ * re-fetch, then the error says what it saw.
+ *
+ * ## A conflict that is semantic, not textual
+ *
+ * When the head no longer merges into main, do not hand it to `-X ours` or `-X theirs` and do not
+ * reach for the API: both throw away one side of a change nobody looked at. Merge main into the
+ * branch in the lane's worktree, resolve the conflicted file by hand keeping main's newer block and
+ * adding what the branch actually adds - on 2026-12-06 that was main's four parallel reads in
+ * `curriculum/route.ts` kept as they were, with the branch's `capability: 'content.read'` argument
+ * added to the line above them - commit that merge, and push it to the branch. Then this script
+ * merges the branch itself, as it always does, and the resolution is a commit anyone can read.
+ *
+ * ## What the body says when the box cannot prove the types
+ *
+ * A typecheck that dies of memory is not a typecheck. Say so in the pull request plainly: which
+ * files came back with zero diagnostics, which were killed before they finished, and that the whole
+ * program is unverified - for example, "six clean, three SIGKILLed, whole program unverified". A
+ * body that says "types verified" on a run that was killed is the one claim nobody can catch from
+ * the diff.
  *
  * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
  * credential for the fetch and the push, so one flag is enough in a clone with no credential
@@ -57,18 +127,31 @@ export function stripCoAuthors(text) {
  * Compose the squash commit's title and body from a pull request's own commits.
  *
  * `stripped` counts the commits that carried at least one trailer, which is the number the run
- * prints: it says how much was removed, and a zero says nothing was there to remove.
+ * prints: it says how much was removed, and a zero says nothing was there to remove. `merges`
+ * counts the commits left out because they merge: their message is bookkeeping, and the commits
+ * they brought in are in the same list under their own messages.
  */
 export function composeSquashMessage({ number, title, commits }) {
   const parts = []
   let stripped = 0
+  let merges = 0
   for (const commit of commits) {
+    // A merge commit's message is bookkeeping: "Merge main into feat/x" plus a conflict list that
+    // describes a state that no longer exists once the squash is written. The commits it merged
+    // are in this same list under their own messages, so nothing is lost by leaving it out.
+    if ((commit?.parents?.length ?? 0) > 1) {
+      merges += 1
+      continue
+    }
     const raw = commit?.commit?.message ?? commit?.message ?? ''
     const clean = stripCoAuthors(raw)
     if (clean !== raw.trim()) stripped += 1
     if (clean) parts.push(clean)
   }
-  return { title: `${title} (${number})`, body: parts.join('\n\n'), stripped }
+  // The parts are already stripped one by one; the join is stripped again because the check that
+  // matters is on the finished message, not on the pieces it was built from.
+  const body = stripCoAuthors(parts.join('\n\n'))
+  return { title: `${title} (${number})`, body, stripped, merges }
 }
 
 /** Throws rather than letting a trailer reach main. */
@@ -79,11 +162,80 @@ export function assertNoTrailer(text, where) {
   }
 }
 
+/**
+ * Read a `git log -1 --format=...` record and refuse it if it credits anyone but the owner.
+ *
+ * The message is checked, not only the commits it was built from: a trailer that survived the
+ * composer, or one the composer never saw, has to stop the landing here rather than reach main.
+ * Identity is the address, so only the address is compared.
+ *
+ * Format expected: author name, author email, committer name, committer email, then the message.
+ */
+export function assertCommitIsOwner(raw, where = 'the landed commit') {
+  const lines = String(raw ?? '').split('\n')
+  const [authorName, authorEmail, committerName, committerEmail, ...message] = lines
+  const problems = []
+  if (authorEmail !== OWNER_EMAIL) problems.push(`author address ${JSON.stringify(authorEmail)} (${authorName})`)
+  if (committerEmail !== OWNER_EMAIL) problems.push(`committer address ${JSON.stringify(committerEmail)} (${committerName})`)
+  const body = message.join('\n')
+  const trailer = body.split('\n').find((line) => CO_AUTHOR.test(line))
+  if (trailer) problems.push(`a co-author trailer: ${JSON.stringify(trailer.trim())}`)
+  if (problems.length > 0) {
+    throw new Error(`${where} credits someone other than the owner - ${problems.join('; ')}; refusing to push`)
+  }
+  return true
+}
+
 /** The two merges must agree before either is trusted. */
+/**
+ * Refuse a draft.
+ *
+ * A draft is the author saying "not yet": the body is still being written, or the lane has not
+ * finished the work it means to add. Nothing in the commit makes that visible, so a landing that
+ * skips this check squashes work nobody offered - on 2026-12-06 a pass landed #4773 and #4812
+ * while both were still drafts. `--allow-draft` exists for the case where a draft is deliberate
+ * and somebody has said so out loud.
+ */
+export function assertNotDraft(pr, { allowDraft = false } = {}) {
+  if (!pr || pr.draft !== true || allowDraft) return
+  throw new Error(
+    `pull request #${pr.number} is a draft: the author has not marked it ready. Mark it ready, or pass --allow-draft when you mean to land it as it stands.`,
+  )
+}
+
+/**
+ * The head the lander fetched has to be the head the pull request now has.
+ *
+ * A push updates `refs/heads/<branch>` at once and `refs/pull/<n>/head` a beat later, so a landing
+ * started in the same second can merge a ref that is already one commit old - on 2026-12-06 a
+ * regeneration pushed to a branch was left out of its own landing that way, and the table it
+ * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
+ * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
+ */
+export function assertHeadIsFetched(fetched, apiHead) {
+  if (!apiHead || fetched === apiHead) return
+  throw new Error(
+    `the pull request head moved while landing: the fetched head is ${String(fetched).slice(0, 10)} and the pull request now says ${String(apiHead).slice(0, 10)}. Run the landing again.`,
+  )
+}
+
 export function assertSameTree(first, second) {
   if (first !== second) {
     throw new Error(
       `the merge tree is not reproducible: the recursive merge gave ${first}, the resolve merge gave ${second}; refusing to push`,
+    )
+  }
+}
+
+/**
+ * A squash whose tree is main's tree is a commit with no diff: its message describes a change the
+ * commit does not contain, and main's log then carries one that describes nothing (#5115). Refuse
+ * here, before the commit is written, rather than noticing afterwards.
+ */
+export function assertTreeChanges(tree, mainTree, number) {
+  if (tree === mainTree) {
+    throw new Error(
+      `nothing to land: the merge of #${number} produces the tree main already has (${String(tree).slice(0, 10)}); a commit from it would describe a change it does not contain`,
     )
   }
 }
@@ -95,6 +247,75 @@ export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
       `${remote}/main moved from ${builtFrom.slice(0, 10)} to ${current.slice(0, 10)} while the commit was built; refusing to push, re-run to rebuild on the new tip`,
     )
   }
+}
+
+/**
+ * The files a branch touches, and what main did to them since the branch was cut.
+ *
+ * One row per file that main moved after the merge base, with the commits that moved it and the
+ * file's line count at the merge base, at the branch tip and on main. `null` is a file that does
+ * not exist at that revision, which is what an added file looks like at the base.
+ */
+export function staleBaseCollisions({ repo, mainSha, headSha }) {
+  const mergeBase = git(['merge-base', mainSha, headSha], { cwd: repo })
+  const files = git(['diff', '--name-only', mergeBase, headSha], { cwd: repo })
+    .split('\n')
+    .filter(Boolean)
+  const lineCount = (rev, file) => {
+    const shown = git(['show', `${rev}:${file}`], { cwd: repo, allowFail: true })
+    if (shown && shown.failed) return null
+    if (shown === '') return 0
+    const rows = shown.split('\n')
+    if (rows[rows.length - 1] === '') rows.pop()
+    return rows.length
+  }
+  const collisions = []
+  for (const file of files) {
+    const moved = git(['log', '--format=%h %s', `${mergeBase}..${mainSha}`, '--', file], {
+      cwd: repo,
+      allowFail: true,
+    })
+    const commits = (moved && moved.failed ? '' : moved).split('\n').filter(Boolean)
+    if (commits.length === 0) continue
+    collisions.push({
+      file,
+      commits,
+      lines: {
+        base: lineCount(mergeBase, file),
+        head: lineCount(headSha, file),
+        main: lineCount(mainSha, file),
+      },
+    })
+  }
+  return { mergeBase, files, collisions }
+}
+
+/**
+ * Refuse a branch whose base is stale, and name every file that collided.
+ *
+ * See the header: refuse rather than auto-merge, and print the three line counts. A refusal that
+ * names the collision lets the lane fix it in one pass instead of guessing at a merge conflict.
+ */
+export function assertBaseIsCurrent({ repo, mainSha, headSha, reconciled = '', log = () => {} }) {
+  const { mergeBase, files, collisions } = staleBaseCollisions({ repo, mainSha, headSha })
+  if (collisions.length === 0) return { mergeBase, files: files.length, collisions }
+  const at = (count) => (count === null ? 'absent' : String(count))
+  const detail = collisions
+    .map(
+      (collision) =>
+        `  ${collision.file}  base ${at(collision.lines.base)}  branch ${at(collision.lines.head)}  main ${at(collision.lines.main)}\n    moved on main by: ${collision.commits.join('; ')}`,
+    )
+    .join('\n')
+  if (!reconciled) {
+    throw new Error(
+      `${collisions.length} of ${files.length} file(s) in this branch moved on main since it was cut at ${mergeBase.slice(0, 10)}:\n${detail}\nLanding would push the branch's older copy of each file over main's newer one, which is how content has disappeared from main before. Merge main into the branch and resolve those files by hand, or re-cut the branch, then land. If that reconciliation is done and you mean to land anyway, pass --reconciled "<what you did>".`,
+    )
+  }
+  log(
+    `OVERRIDING the stale-base guard: ${collisions.length} of ${files.length} file(s) moved on main since this branch was cut at ${mergeBase.slice(0, 10)}. The lane says: ${reconciled}`,
+  )
+  log(detail)
+  return { mergeBase, files: files.length, collisions }
 }
 
 function git(args, { cwd, env, allowFail = false } = {}) {
@@ -175,18 +396,67 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   }
 }
 
-export async function land({ number, token, tokenFile, repo, dryRun = false, remote = 'origin', log = console.log }) {
+export async function land({
+  number,
+  token,
+  tokenFile,
+  repo,
+  dryRun = false,
+  allowDraft = false,
+  reconciled = '',
+  remote = 'origin',
+  log = console.log,
+}) {
   const pr = await call(token, `/repos/${REPO}/pulls/${number}`)
+  assertNotDraft(pr, { allowDraft })
   const commits = await call(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
   const message = composeSquashMessage({ number, title: pr.title, commits })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
   const creds = credentialArgs(tokenFile)
-  git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  const mainSha = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
-  const headSha = git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo })
-  const tree = buildMergeTree({ repo, mainSha, headSha, log })
+  const fetchRefs = () =>
+    git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const readShas = () => ({
+    mainSha: git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
+    headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
+  })
+
+  fetchRefs()
+  let { mainSha, headSha } = readShas()
+  // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
+  if (pr.head?.sha && headSha !== pr.head.sha) {
+    log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    const now = await call(token, `/repos/${REPO}/pulls/${number}`)
+    assertHeadIsFetched(headSha, now.head?.sha)
+  }
+  // Before any tree is built and before anything is pushed: what did main do to the files this
+  // branch touches, since the branch was cut? A refusal here costs a lane one merge; a landing
+  // over it costs whatever the other lane landed.
+  assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
+
+  let tree
+  try {
+    tree = buildMergeTree({ repo, mainSha, headSha, log })
+  } catch (err) {
+    // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+    // and main moves under every lane while it works. One retry after a fetch, then the error
+    // stands and says it retried.
+    log(`merge did not apply: ${err.message.slice(0, 160)}`)
+    log('fetching main once and retrying')
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    try {
+      tree = buildMergeTree({ repo, mainSha, headSha, log })
+    } catch (retryErr) {
+      throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+    }
+  }
+
+  // Before the commit is written: a squash of a branch whose content is already on main has no diff.
+  assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
 
   const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
   writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
@@ -197,6 +467,11 @@ export async function land({ number, token, tokenFile, repo, dryRun = false, rem
     GIT_COMMITTER_EMAIL: OWNER_EMAIL,
   }
   const commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
+
+  // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
+  // without touching main.
+  const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
 
   if (dryRun) {
     log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
@@ -211,6 +486,10 @@ export async function land({ number, token, tokenFile, repo, dryRun = false, rem
   git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
   const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
   if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+
+  // Post-landing, on what the remote now holds rather than on what was written here.
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
 
   const note = [
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
@@ -242,12 +521,24 @@ if (isMain) {
   const tokenFile = tokenIndex >= 0 ? argv[tokenIndex + 1] : null
   const repoIndex = argv.indexOf('--repo-dir')
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
+  const reconciledIndex = argv.indexOf('--reconciled')
+  const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
   if (!number) {
-    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--token-file PATH] [--repo-dir PATH]')
+    console.error(
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"]',
+    )
     process.exit(2)
   }
   try {
-    await land({ number, token: tokenFrom(argv), tokenFile, repo, dryRun: argv.includes('--dry-run') })
+    await land({
+      number,
+      token: tokenFrom(argv),
+      tokenFile,
+      repo,
+      dryRun: argv.includes('--dry-run'),
+      allowDraft: argv.includes('--allow-draft'),
+      reconciled,
+    })
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)

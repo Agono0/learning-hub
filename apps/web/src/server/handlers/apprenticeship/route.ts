@@ -191,7 +191,7 @@ function buildDeckCards(
  * caller is resolved first; a public declaration would be a product decision, not a default.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     suites: CALIBRATED_APPRENTICESHIP_SUITES,
@@ -204,7 +204,7 @@ export const GET = withRoute(async (req: Request) => {
  * tacit-heuristic cards for the extracted-principle set).
  */
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postApprenticeshipBodySchema)
   const suite = requireSuite(body.suiteId)
 

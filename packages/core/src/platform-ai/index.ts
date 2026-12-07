@@ -38,11 +38,6 @@ export function coreImportsAdapters(): false {
   return false
 }
 
-/** `requireAI` throws rather than returning a stub, and the route maps it to 400 (rule 4). */
-export function requireAiStatus(): 400 {
-  return 400
-}
-
 /** The AI client interface is pinned from core, never re-declared (rule 5). */
 export function clientInterfaceLocation(): 'core' {
   return 'core'

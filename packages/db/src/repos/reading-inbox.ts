@@ -10,7 +10,7 @@
  *    throwing on the unique index. The index is the guarantee; the read before the write is what makes
  *    the answer useful to the screen.
  */
-import { asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import { normalizeUrl } from '@learning-hub/core/capture/url-normalize'
 import {
   MAX_QUEUE_ITEMS,
@@ -23,7 +23,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { readingQueue } from '../schema'
 
-type Opts = { db?: LearningHubDB; now?: Date }
+type Opts = { db?: LearningHubDB; now?: Date; workspaceId: string }
 
 interface QueueRow {
   id: number
@@ -61,11 +61,14 @@ export interface ListQueueOptions extends Opts {
 }
 
 /** The queue, oldest save first; the core sorts it into reason groups for display. */
-export function listReadingQueue(opts: ListQueueOptions = {}): ReadingQueueItem[] {
+export function listReadingQueue(opts: ListQueueOptions): ReadingQueueItem[] {
   const db = opts.db ?? getDb()
   const limit = Math.min(opts.limit ?? MAX_QUEUE_ITEMS, MAX_QUEUE_ITEMS)
   const base = db.select().from(readingQueue)
-  const rows = (opts.includeRead ? base : base.where(isNull(readingQueue.readAt)))
+  const scope = eq(readingQueue.workspaceId, opts.workspaceId)
+  const rows = (
+    opts.includeRead ? base.where(scope) : base.where(and(scope, isNull(readingQueue.readAt)))
+  )
     .orderBy(asc(readingQueue.addedAt), asc(readingQueue.id))
     .limit(limit)
     .all() as QueueRow[]
@@ -73,10 +76,13 @@ export function listReadingQueue(opts: ListQueueOptions = {}): ReadingQueueItem[
 }
 
 /** One item, or null when the id is not in the queue. */
-export function getReadingQueueItem(id: number, opts: Opts = {}): ReadingQueueItem | null {
+export function getReadingQueueItem(id: number, opts: Opts): ReadingQueueItem | null {
   const db = opts.db ?? getDb()
-  const row = db.select().from(readingQueue).where(eq(readingQueue.id, id)).all()[0] as
-    QueueRow | undefined
+  const row = db
+    .select()
+    .from(readingQueue)
+    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
+    .get() as QueueRow | undefined
   return row ? toItem(row) : null
 }
 
@@ -90,14 +96,14 @@ export interface AddQueueResult {
  * draft carries a reason and the stored row has none, the reason is filled in, because saving the same
  * link again under "this week" is a real intention and not a mistake.
  */
-export function addReadingQueueItem(draft: QueueDraft, opts: Opts = {}): AddQueueResult {
+export function addReadingQueueItem(draft: QueueDraft, opts: Opts): AddQueueResult {
   const db = opts.db ?? getDb()
   const urlKey = urlKeyOf(draft.url)
   if (urlKey !== null) {
     const existing = db
       .select()
       .from(readingQueue)
-      .where(eq(readingQueue.urlKey, urlKey))
+      .where(and(eq(readingQueue.workspaceId, opts.workspaceId), eq(readingQueue.urlKey, urlKey)))
       .all()[0] as QueueRow | undefined
     if (existing) {
       const reason = normalizeReason(draft.reason)
@@ -105,7 +111,9 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts = {}): AddQueu
         const updated = db
           .update(readingQueue)
           .set({ reason })
-          .where(eq(readingQueue.id, existing.id))
+          .where(
+            and(eq(readingQueue.id, existing.id), eq(readingQueue.workspaceId, opts.workspaceId)),
+          )
           .returning()
           .all()[0] as QueueRow
         return { item: toItem(updated), duplicate: true }
@@ -116,7 +124,12 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts = {}): AddQueu
     const existing = db
       .select()
       .from(readingQueue)
-      .where(eq(readingQueue.sourceId, draft.sourceId))
+      .where(
+        and(
+          eq(readingQueue.workspaceId, opts.workspaceId),
+          eq(readingQueue.sourceId, draft.sourceId),
+        ),
+      )
       .all()[0] as QueueRow | undefined
     if (existing) return { item: toItem(existing), duplicate: true }
   }
@@ -125,6 +138,7 @@ export function addReadingQueueItem(draft: QueueDraft, opts: Opts = {}): AddQueu
   const row = db
     .insert(readingQueue)
     .values({
+      workspaceId: opts.workspaceId,
       title,
       url: draft.url ?? null,
       urlKey,
@@ -150,7 +164,7 @@ export interface QueuePatch {
 export function updateReadingQueueItem(
   id: number,
   patch: QueuePatch,
-  opts: Opts = {},
+  opts: Opts,
 ): ReadingQueueItem | null {
   const db = opts.db ?? getDb()
   const set: Partial<typeof readingQueue.$inferInsert> = {}
@@ -164,25 +178,25 @@ export function updateReadingQueueItem(
   const row = db
     .update(readingQueue)
     .set(set)
-    .where(eq(readingQueue.id, id))
+    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
     .returning()
     .all()[0] as QueueRow | undefined
   return row ? toItem(row) : null
 }
 
 /** Remove an item. Deleting is not the same as reading it, and the screen asks which one it means. */
-export function deleteReadingQueueItem(id: number, opts: Opts = {}): boolean {
+export function deleteReadingQueueItem(id: number, opts: Opts): boolean {
   const db = opts.db ?? getDb()
   const rows = db
     .delete(readingQueue)
-    .where(eq(readingQueue.id, id))
+    .where(and(eq(readingQueue.id, id), eq(readingQueue.workspaceId, opts.workspaceId)))
     .returning({ id: readingQueue.id })
     .all()
   return rows.length > 0
 }
 
 /** The queue's duplicate keys, for a bookmarks import to skip what is already saved (RWF-011 rule 2). */
-export function readingQueueKeys(opts: Opts = {}): string[] {
+export function readingQueueKeys(opts: Opts): string[] {
   const rows = listReadingQueue({ ...opts, includeRead: true })
   return rows.map((item) => queueKey(item))
 }
@@ -197,10 +211,7 @@ export interface BulkAddResult {
  * Save a batch (an import). The count it returns is what the import summary reports; a draft that
  * matches a stored row counts as a duplicate, never as a failure.
  */
-export function addReadingQueueItems(
-  drafts: readonly QueueDraft[],
-  opts: Opts = {},
-): BulkAddResult {
+export function addReadingQueueItems(drafts: readonly QueueDraft[], opts: Opts): BulkAddResult {
   const db = opts.db ?? getDb()
   const result: BulkAddResult = { added: 0, duplicates: 0, ids: [] }
   for (const draft of drafts) {

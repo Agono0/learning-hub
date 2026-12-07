@@ -51,7 +51,7 @@ function groupBy<T, K>(rows: readonly T[], key: (row: T) => K | null | undefined
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   // Four independent reads, started together, then bucketed by parent once each. The tree used to
   // re-filter the whole lesson list inside the unit loop and the whole unit list inside the course
   // loop, so one page cost T x C x U x L comparisons over every row in the database.
@@ -78,7 +78,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, generateSchema)
 
   // Manual path: { manual: GeneratedCourse } — no AI involved, same validation
@@ -109,7 +109,10 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
-    const src = getSource(body.pdfId, { workspaceId })
+    // The workspace is the caller's own, resolved the way the rest of the reading family resolves
+    // it. `workspaceId` used to be referenced here without ever being declared, so this path threw
+    // a ReferenceError and answered 500 instead of the source or a 404 (#5220, #5056).
+    const src = getSource(body.pdfId, { workspaceId: sourcesWorkspace(principal) })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
   }
@@ -134,7 +137,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, patchLessonSchema)
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })

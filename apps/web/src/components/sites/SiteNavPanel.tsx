@@ -25,10 +25,9 @@ type Draft = SiteNavItemView
 /** The stable error codes the menu save can be refused with; anything else reads as invalid. */
 const NAV_ERROR_CODES = ['nav_depth', 'nav_cycle', 'invalid']
 
-/** The catalogue key for a refused menu save. */
-export function navErrorKey(code: string | undefined): string {
-  const named = code && NAV_ERROR_CODES.includes(code) ? code : 'invalid'
-  return `l7.nav.error.${named}`
+/** Which catalog code a refused menu save gets; the call site writes the template inside `t(`. */
+export function navErrorCode(code: string | undefined): string {
+  return code && NAV_ERROR_CODES.includes(code) ? code : 'invalid'
 }
 
 /** A stored menu row as the editor edits it: no language, no server id for a new row. */
@@ -119,7 +118,7 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
     setError(null)
     sitesApi
       .saveNav(site.id, language, navPayload(items))
-      .then(load, (e: { code?: string }) => setError(t(navErrorKey(e?.code))))
+      .then(load, (e: { code?: string }) => setError(t(`l7.nav.error.${navErrorCode(e?.code)}`)))
   }
 
   return (

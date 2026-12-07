@@ -47,6 +47,22 @@ let publicId = ''
 let actorId = ''
 const pageIds: string[] = []
 
+/**
+ * Publishing more pages than the free plan's five is not what this suite is about: the hosted
+ * `published_pages` limit blocks the sixth publish (USE-001 rule 8), so the workspace gets the paid
+ * set. The limit itself is proved against the route in plan-*.test.ts.
+ */
+function paidPlan(workspaceId: string): void {
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
+}
+
 beforeAll(async () => {
   store = await import('@learning-hub/db')
   H = {
@@ -61,6 +77,7 @@ beforeAll(async () => {
     plainSearch: await import('@/server/handlers/s/[publicId]/plain/search/route'),
   }
   const workspace = store.createPageWorkspace('Modes')
+  paidPlan(workspace.id)
   const root = store.createStoredPage({
     workspaceId: workspace.id,
     title: 'Handbook',

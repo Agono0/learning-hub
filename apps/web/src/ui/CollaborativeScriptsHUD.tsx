@@ -85,7 +85,7 @@ export function CollaborativeScriptsHUD({
 
         {/* 3 Core Quantitative Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
@@ -99,7 +99,7 @@ export function CollaborativeScriptsHUD({
             </span>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />
@@ -111,7 +111,7 @@ export function CollaborativeScriptsHUD({
             <span className="text-10 text-tertiary">Weinberger & Fischer (2006) Causal Depth</span>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2.5 space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-secondary flex items-center gap-1">
                 <Scale className="h-3.5 w-3.5 text-ac-text" />
@@ -135,25 +135,25 @@ export function CollaborativeScriptsHUD({
           </h3>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
+            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2">
               <span className="text-11 text-tertiary block">{t('s54.collab.critiques')}</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_critique ?? 0}
               </span>
             </div>
-            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
+            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2">
               <span className="text-11 text-tertiary block">{t('s54.collab.extensions')}</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_extension ?? 0}
               </span>
             </div>
-            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
+            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2">
               <span className="text-11 text-tertiary block">{t('s54.collab.syntheses')}</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_synthesis ?? 0}
               </span>
             </div>
-            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
+            <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2">
               <span className="text-11 text-tertiary block">{t('s54.collab.parallel')}</span>
               <span className="text-base font-bold text-secondary">
                 {evaluation.transactiveCounts.non_transactive ?? 0}

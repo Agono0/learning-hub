@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'exam.dispute.title': 'الاعتراضات',
   'exam.dispute.summary': '{open} قيد الانتظار، {decided} محسوم',
   'exam.dispute.windowOpen': 'يمكنك الاعتراض على سؤال حتى {date}.',
   'exam.dispute.windowClosed': 'أُغلق باب الاعتراض. هذه النتيجة نهائية.',
@@ -40,7 +39,7 @@ export const ar: Record<string, string> = {
   'exam.dispute.code.illegal_transition': 'لا يمكن نقل هذا الاعتراض بهذه الطريقة من حالته الحالية.',
   'exam.dispute.code.already_decided': 'هذا الاعتراض محسوم. استأنفه بدلًا من ذلك.',
   'exam.dispute.code.same_decider': 'المراجعة الثانية تحتاج شخصًا آخر.',
-  'exam.dispute.code.bad_credit': 'الدرجة يجب أن تكون بين 0 و1.',
+  'exam.dispute.code.bad_credit': 'الدرجة يجب أن تكون بين {min} و{max}.',
   'exam.dispute.code.bad_flag_kind': 'هذا ليس نوعًا من أنواع التعليم.',
   'exam.dispute.code.actor_required': 'يجب تسجيل الدخول لفعل ذلك.',
   'exam.disputeQueue.failed': 'لم تُحمّل القائمة.',
@@ -87,7 +86,6 @@ export const ar: Record<string, string> = {
   'exam.certificate.code.no_score': 'لا توجد درجة محفوظة لهذه الجلسة.',
   'exam.certificate.code.already_issued': 'لهذه الجلسة شهادة بالفعل.',
   'exam.certificate.code.no_issuer': 'لا يوجد اسم علني للجهة المصدرة.',
-  'exam.verify.certificate-title': 'تحقّق من شهادة الاختبار',
   'exam.verify.title': 'التحقق من شهادة',
   'exam.verify.subtitle': 'أدخل الرمز المطبوع على الشهادة. لا حاجة إلى حساب.',
   'exam.verify.codeLabel': 'رمز الشهادة',

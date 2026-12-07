@@ -24,7 +24,11 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { SelectField, TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
+import './capture-lane-catalogs'
 
 interface Card {
   front: string
@@ -34,6 +38,7 @@ interface Card {
 }
 
 export function ScanToCards() {
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const [text, setText] = useState('')
   const [pageId, setPageId] = useState('scan-1')
@@ -65,7 +70,11 @@ export function ScanToCards() {
       ...prev,
       { front: built.front, back: '', type: 'basic', region: built.region },
     ])
-    setStatus(`Accepted: ${built.front.slice(0, 60)}${built.front.length > 60 ? '…' : ''}`)
+    setStatus(
+      t('capture.scan.cards.accepted', {
+        text: `${built.front.slice(0, 60)}${built.front.length > 60 ? '…' : ''}`,
+      }),
+    )
   }
 
   const makeCloze = (candidate: ScanCandidate) => {
@@ -81,7 +90,7 @@ export function ScanToCards() {
         region: { x: 0, y: 0, width: 1, height: 1 },
       },
     ])
-    setStatus(`Cloze from the whole sentence: ${built.sentence.slice(0, 60)}`)
+    setStatus(t('capture.scan.cards.cloze', { text: built.sentence.slice(0, 60) }))
   }
 
   const save = async () => {
@@ -107,11 +116,15 @@ export function ScanToCards() {
         ),
       })
       toast({
-        title: `${cards.length} card${cards.length === 1 ? '' : 's'} saved`,
+        title: t('capture.scan.cards.saved', { n: cards.length }),
         tone: 'success',
       })
+      void trackEvent('ingest.completed', '/capture/scan', {
+        kind: 'scan',
+        cards: bucketCount(cards.length),
+      })
       setCards([])
-      setStatus('Saved to the deck.')
+      setStatus(t('capture.scan.cards.savedStatus'))
     } catch (e) {
       setStatus(writeFailureText(e, 'failure.what.change'))
     } finally {
@@ -121,32 +134,42 @@ export function ScanToCards() {
 
   return (
     <Panel
-      title="Scan to cards"
+      title={t('capture.scan.cards.title')}
       actions={
         <>
-          <Badge tone="neutral">up to {SCAN_CANDIDATES_MAX} per page</Badge>
+          <Badge tone="neutral">
+            {t('capture.scan.cards.limit', { max: SCAN_CANDIDATES_MAX })}
+          </Badge>
           <ScanLine className="h-4 w-4 text-indigo-400" />
         </>
       }
     >
       <div className="space-y-3">
         <TextArea
-          label="Text from the scan"
+          label={t('capture.scan.cards.input')}
           value={text}
           onChange={(e) => {
             setText(e.target.value)
             setRejected([])
           }}
           rows={4}
-          hint="Paste what the scanner read. Each accepted card keeps the image region it came from."
+          hint={t('capture.scan.cards.inputHint')}
         />
         <div className="flex flex-wrap items-end gap-2">
-          <TextField label="Page id" value={pageId} onChange={(e) => setPageId(e.target.value)} />
+          <TextField
+            label={t('capture.scan.cards.pageId')}
+            value={pageId}
+            onChange={(e) => setPageId(e.target.value)}
+          />
           <Button variant="secondary" onClick={() => void loadDecks()}>
-            Load decks
+            {t('capture.scan.cards.loadDecks')}
           </Button>
-          <SelectField label="Deck" value={deckId} onChange={(e) => setDeckId(e.target.value)}>
-            <option value="">Choose a deck</option>
+          <SelectField
+            label={t('capture.scan.cards.deck')}
+            value={deckId}
+            onChange={(e) => setDeckId(e.target.value)}
+          >
+            <option value="">{t('capture.scan.cards.deckChoose')}</option>
             {decks.map((deck) => (
               <option key={deck.id} value={deck.id}>
                 {deck.name}
@@ -157,35 +180,37 @@ export function ScanToCards() {
         {visible.length === 0 ? (
           <p className="text-sm text-tertiary">
             {text.trim() === ''
-              ? 'No scan yet. Paste the text and the candidates appear here.'
-              : 'Every candidate on this page was rejected or accepted.'}
+              ? t('capture.scan.cards.empty')
+              : all.length === 0
+                ? // Nothing was extracted, so nothing was rejected or accepted. Saying the person
+                  // turned every candidate down describes a decision they never made (#5757).
+                  t('capture.scan.cards.noneFound')
+                : t('capture.scan.cards.emptyAll')}
           </p>
         ) : (
           <ul className="space-y-2">
             {visible.map((candidate) => (
               <li
                 key={candidate.id}
-                className="space-y-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                className="space-y-2 rounded-[12px] border border-neutral-200 dark:border-white/10 p-2 text-sm"
               >
                 <p dir="auto">{candidate.sentence}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => accept(candidate)}>
-                    Make a card
+                    {t('capture.scan.cards.makeCard')}
                   </Button>
                   <Button variant="ghost" onClick={() => makeCloze(candidate)}>
-                    Make a cloze
+                    {t('capture.scan.cards.makeCloze')}
                   </Button>
                   <Button
                     variant="ghost"
                     onClick={() => {
                       const result = rejectCandidate(all, candidate.id)
                       setRejected((prev) => [...prev, candidate.id])
-                      setStatus(
-                        `${result.remaining.length} left on this page. The rejection lasts for this page only.`,
-                      )
+                      setStatus(t('capture.scan.cards.left', { n: result.remaining.length }))
                     }}
                   >
-                    Not this one
+                    {t('capture.scan.cards.reject')}
                   </Button>
                 </div>
               </li>
@@ -194,7 +219,9 @@ export function ScanToCards() {
         )}
         {cards.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-medium">{cards.length} card(s) ready</p>
+            <p className="text-sm font-medium">
+              {t('capture.scan.cards.ready', { n: cards.length })}
+            </p>
             <ul className="space-y-1 text-sm">
               {cards.map((card, index) => (
                 <li key={`${card.front}-${index}`} className="flex flex-wrap items-center gap-2">
@@ -205,7 +232,7 @@ export function ScanToCards() {
                   {card.type === 'basic' && (
                     <input
                       className="input min-h-[36px] w-40"
-                      placeholder="Back"
+                      placeholder={t('capture.scan.cards.back')}
                       value={card.back}
                       onChange={(e) =>
                         setCards((prev) =>
@@ -220,15 +247,17 @@ export function ScanToCards() {
                     variant="ghost"
                     onClick={() => setCards((prev) => prev.filter((_, i) => i !== index))}
                   >
-                    Remove
+                    {t('capture.scan.cards.remove')}
                   </Button>
                 </li>
               ))}
             </ul>
             <Button loading={saving} disabled={deckId === ''} onClick={() => void save()}>
-              Save to deck
+              {t('capture.scan.cards.save')}
             </Button>
-            {deckId === '' && <p className="text-xs text-tertiary">Choose a deck first.</p>}
+            {deckId === '' && (
+              <p className="text-xs text-tertiary">{t('capture.scan.cards.deckFirst')}</p>
+            )}
           </div>
         )}
         {status !== null && <Callout tone="neutral">{status}</Callout>}

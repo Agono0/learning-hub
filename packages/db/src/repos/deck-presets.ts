@@ -63,6 +63,8 @@ export function createDeckPreset(
   return db
     .insert(deckPresets)
     .values({
+      // A preset is a set of deck options, not a deck: it is offered to every workspace.
+      workspaceId: null,
       name,
       isDefault: false,
       maxReviewsPerDay: options.maxReviewsPerDay,

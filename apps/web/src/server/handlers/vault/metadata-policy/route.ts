@@ -6,8 +6,11 @@
  * sentences about what the timing still shows and why there is no cover traffic. It reads the core
  * modules, so the note cannot drift from the rules.
  *
- * PUBLIC_BY_DESIGN (api/vault/metadata-policy): declared in the core PUBLIC_ROUTES table with this reason. A static
- * policy constant, no user data, and the security note that reads it is readable before sign-in.
+ * NOT public: this handler calls `requirePrincipal(req, { capability: 'vault.read' })`, so it answers 401
+ * without a principal and 403 without the capability. An earlier docblock here said it was
+ * declared PUBLIC_BY_DESIGN in the core `PUBLIC_ROUTES` table; it is not in that table, and the
+ * handler never was public. The text is a static policy constant with no user data, which is what
+ * made the claim look plausible - the route is still gated.
  */
 import { metadataPolicy } from '@learning-hub/core/vault/metadata'
 import { MAX_ITEM_BYTES, bucketSizes } from '@learning-hub/core/vault/padding'
@@ -22,7 +25,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'vault.read' })
   return Response.json({
     ...metadataPolicy(),
     buckets: bucketSizes(),

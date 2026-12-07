@@ -240,6 +240,19 @@ export function restoreProperty(state: DatabaseState, id: string): DatabaseState
     ),
   }
 }
+/**
+ * PGS-004 rule 6, the row-limit half: a trashed row does not count toward the limit, and anything
+ * that brings a row back - a single restore, a bulk restore, an undo of a trash - re-checks it.
+ * `adding` is how many rows the caller is about to make live.
+ */
+export function assertRowRoom(state: DatabaseState, adding = 1): void {
+  dbAssert(
+    state.rows.filter((r) => r.deletedAt === null).length + adding <= DATABASE_LIMITS.rows,
+    'row_limit',
+    'Row limit reached',
+  )
+}
+
 export function addRow(
   state: DatabaseState,
   input: { id: string; pageId: string; title?: string; values?: Record<string, CellValue> },
@@ -253,11 +266,7 @@ export function addRow(
     'duplicate_id',
     'Row or row page already exists',
   )
-  dbAssert(
-    state.rows.filter((r) => r.deletedAt === null).length < DATABASE_LIMITS.rows,
-    'row_limit',
-    'Row limit reached',
-  )
+  assertRowRoom(state)
   const rows = [...state.rows].sort(compareSiblings)
   const row: DatabaseRow = {
     id: input.id,
@@ -301,12 +310,7 @@ export function setRowDeleted(
   dbAssert(row, 'row_not_found', 'Row is unavailable')
   monotonic(now, row)
   if ((row.deletedAt !== null) === deleted) return state
-  if (!deleted)
-    dbAssert(
-      state.rows.filter((r) => r.deletedAt === null).length < DATABASE_LIMITS.rows,
-      'row_limit',
-      'Row limit reached',
-    )
+  if (!deleted) assertRowRoom(state)
   return {
     ...state,
     rows: state.rows.map((r) =>

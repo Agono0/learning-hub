@@ -41,21 +41,21 @@ export const ABUSE_KIND_LABEL: Record<string, string> = {
   plan_limit: 'Plan storage limit reached',
 }
 
-/** The catalog key for a refusal kind. A kind this build does not know gets a generic label, never the raw code. */
-export function abuseKindKey(kind: string): string {
-  return Object.prototype.hasOwnProperty.call(ABUSE_KIND_LABEL, kind)
-    ? `l7.forms.abuse.kind.${kind}`
-    : 'l7.forms.abuse.kind.other'
+/**
+ * Which catalog code a refusal kind gets. A kind this build does not know falls back to `other`, never
+ * the raw code. The caller writes the template inside `t(` so the surface subset generator sees the
+ * family; a key returned from here would be invisible to it and the row would paint English.
+ */
+export function abuseKindCode(kind: string): string {
+  return Object.prototype.hasOwnProperty.call(ABUSE_KIND_LABEL, kind) ? kind : 'other'
 }
 
 /** The owner-action codes the form routes write to the log. */
 const OWNER_ACTIONS = ['embed.settings.changed', 'form.burst.purged', 'form.deletion.resolved']
 
-/** The catalog key for an owner-action code; an unknown code gets a generic label, never the raw code. */
-export function abuseActionKey(action: string): string {
-  return OWNER_ACTIONS.includes(action)
-    ? `l7.forms.abuse.action.${action}`
-    : 'l7.forms.abuse.action.other'
+/** Which catalog code an owner action gets; an unknown one falls back to `other`. See `abuseKindCode`. */
+export function abuseActionCode(action: string): string {
+  return OWNER_ACTIONS.includes(action) ? action : 'other'
 }
 
 /** Counters per kind over all days, biggest first (FRS-005 rule 7: counts

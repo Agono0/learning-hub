@@ -27,7 +27,7 @@ import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   // The overview is per learner: its locked and certified flags are the caller's, not the course's.
   const overview = id ? getCourseOverview(id, principal.actorId) : null

@@ -7,7 +7,6 @@
  * renderer runs outside the webview and never sees this catalog.
  */
 export const en: Record<string, string> = {
-  'shell.nav.settings-widgets': 'Home screen widgets',
   'shell.navShort.settings-widgets': 'Widgets',
 
   'widgets.title': 'Home screen widgets',
@@ -68,7 +67,8 @@ export const en: Record<string, string> = {
   'widgets.action.addFailed':
     'Could not ask the launcher. Add the widget from the home screen instead.',
 
-  'widgets.status.placed': '{count, plural, one {On this home screen} other {# on this home screen}}',
+  'widgets.status.placed':
+    '{count, plural, one {On this home screen} other {# on this home screen}}',
   'widgets.status.placedNone': 'Not on the home screen yet',
   'widgets.status.lastSynced': 'Last synced {when}',
   'widgets.status.neverSynced': 'Never synced',

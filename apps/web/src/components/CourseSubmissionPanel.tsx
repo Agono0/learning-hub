@@ -10,7 +10,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface SubmissionView {
   id: number
@@ -45,8 +45,26 @@ export interface ReceiptView {
 export function submissionErrorKey(code: unknown): string {
   if (code === 'empty') return 'l9.sub.err.empty'
   if (code === 'too_long') return 'l9.sub.err.long'
-  if (code === 'too_many_files' || code === 'too_large') return 'l9.sub.err.files'
+  if (code === 'too_many_files' || code === 'too_large' || code === 'submission_too_large')
+    return 'l9.sub.err.files'
   if (code === 'not_enrolled') return 'l9.sub.err.notEnrolled'
+  if (code === 'too_many_files' || code === 'too_large' || code === 'submission_too_large')
+    return 'l9.sub.err.files'
+  // The codes the submission and assignment routes send (packages/core/src/assignments and the
+  // submissions handlers). Before this they fell through to the generic line, so a closed
+  // assignment and an already-turned-in one read as "that did not send, try again" - advice that
+  // cannot work for either.
+  if (code === 'assignment_closed') return 'l9.sub.err.closed'
+  if (code === 'turn_in.exists') return 'l9.sub.err.exists'
+  if (code === 'submission.opened') return 'l9.sub.err.opened'
+  if (code === 'submission.consent') return 'l9.sub.err.consent'
+  if (code === 'submission.private') return 'l9.sub.err.private'
+  if (code === 'submission.withdrawn') return 'l9.sub.err.withdrawn'
+  if (code === 'split') return 'l9.sub.err.split'
+  if (code === 'split.members') return 'l9.sub.err.splitMembers'
+  if (code === 'split.weights') return 'l9.sub.err.splitWeights'
+  if (code === 'submission.teacher_only') return 'l9.sub.err.teacherOnly'
+  if (code === 'submission.members_only') return 'l9.sub.err.membersOnly'
   return 'l9.sub.err.generic'
 }
 
@@ -80,7 +98,7 @@ export function VersionList({ versions, t }: { versions: VersionRow[]; t: Transl
 export function ReceiptCard({ receipt, t }: { receipt: ReceiptView; t: Translator }) {
   return (
     <div
-      className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="receipt"
     >
       <p className="text-sm font-medium">
@@ -212,11 +230,11 @@ export function CourseSubmissionPanel({
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
                 maxLength={20_000}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <p className="text-xs text-faint">
-              {20_000 - text.length} {t.t('l9.sub.remaining')}
+              {t.t('l9.sub.remaining', { n: 20_000 - text.length })}
             </p>
             <label className="block space-y-1 text-xs text-faint">
               {t.t('l9.sub.files')}
@@ -250,7 +268,7 @@ export function CourseSubmissionPanel({
               <input
                 value={lookup}
                 onChange={(e) => setLookup(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <Button type="submit" variant="secondary" disabled={!lookup.trim()}>

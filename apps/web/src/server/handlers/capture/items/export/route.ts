@@ -10,7 +10,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const includePrivate = new URL(req.url).searchParams.get('includePrivate') === '1'
   const built = buildItemsExport(listInbox({}), includePrivate)
   return Response.json(

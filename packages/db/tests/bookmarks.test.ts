@@ -196,6 +196,67 @@ describe('bookmarks repository', () => {
     expect(second.ok).toBe(true)
     if (second.ok) expect(second.existing).toBeUndefined()
   })
+
+  it('refuses a group id from another workspace or another user on add and on move (5672)', () => {
+    const OTHER_WS = { workspaceId: 'WS0000000000000000000000000B', userId: 'local' }
+    const OTHER_USER = { workspaceId: WS, userId: 'someone-else' }
+    const foreign = bookmarksRepo.createGroup(OTHER_WS, 'foreign workspace group')
+    const sibling = bookmarksRepo.createGroup(OTHER_USER, 'other user group')
+    expect(foreign.ok && sibling.ok).toBe(true)
+    if (!foreign.ok || !sibling.ok || !foreign.group || !sibling.group) return
+
+    for (const group of [foreign.group, sibling.group]) {
+      const added = bookmarksRepo.addBookmark(SCOPE, {
+        kind: 'url',
+        target: `https://example.com/scope-${group.id}`,
+        groupId: group.id,
+      })
+      expect(added.ok).toBe(false)
+      if (!added.ok) expect(added.error.code).toBe('not_found')
+    }
+    // A group id that does not exist answers the same way, so the caller cannot tell them apart.
+    const missing = bookmarksRepo.addBookmark(SCOPE, {
+      kind: 'url',
+      target: 'https://example.com/scope-missing',
+      groupId: 'bkg_missing',
+    })
+    expect(missing.ok).toBe(false)
+    if (!missing.ok) expect(missing.error.code).toBe('not_found')
+
+    const mine = bookmarksRepo.addBookmark(SCOPE, {
+      kind: 'url',
+      target: 'https://example.com/scope-move',
+    })
+    if (!mine.ok || !mine.bookmark) throw new Error('bookmark not created')
+    for (const groupId of [foreign.group.id, sibling.group.id, 'bkg_missing']) {
+      const moved = bookmarksRepo.moveBookmark(SCOPE, mine.bookmark.id, { groupId })
+      expect(moved.ok).toBe(false)
+      if (!moved.ok) expect(moved.error.code).toBe('not_found')
+    }
+    const row = getRawDb()
+      .prepare('SELECT group_id AS g FROM bookmarks WHERE id = ?')
+      .get(mine.bookmark.id) as { g: string | null }
+    expect(row.g).toBeNull()
+    const stored = getRawDb()
+      .prepare(
+        "SELECT COUNT(*) AS n FROM bookmarks WHERE target LIKE 'https://example.com/scope-bkg%'",
+      )
+      .get() as { n: number }
+    expect(stored.n).toBe(0)
+
+    // A group of the caller's own still works on both paths.
+    const own = bookmarksRepo.createGroup(SCOPE, 'own scoped group')
+    if (!own.ok || !own.group) throw new Error('group not created')
+    const ok = bookmarksRepo.moveBookmark(SCOPE, mine.bookmark.id, { groupId: own.group.id })
+    expect(ok.ok).toBe(true)
+    expect(
+      bookmarksRepo.addBookmark(SCOPE, {
+        kind: 'url',
+        target: 'https://example.com/scope-own',
+        groupId: own.group.id,
+      }).ok,
+    ).toBe(true)
+  })
 })
 
 describe('tag bookmarks (PGS-050 and PGS-051)', () => {

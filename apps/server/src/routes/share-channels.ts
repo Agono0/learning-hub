@@ -420,7 +420,7 @@ async function postChannelSubscribe(req: IncomingMessage, res: ServerResponse): 
  * from NODE_ENV and cannot be set from a request body. It never opens LAN or
  * private ranges.
  */
-export function shareSyncTransportOptions(): { allowHttpLoopback: boolean } {
+function shareSyncTransportOptions(): { allowHttpLoopback: boolean } {
   return {
     allowHttpLoopback:
       process.env['LH_SHARE_ALLOW_HTTP_LOOPBACK'] === '1' &&

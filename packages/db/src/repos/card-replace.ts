@@ -6,7 +6,7 @@ import { eq, sql } from 'drizzle-orm'
 import type { CardFormat } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
-import { cardReplaceUndos, cards } from '../schema'
+import { cardReplaceUndos, cards, decks } from '../schema'
 
 export interface ReplaceEntry {
   cardId: number
@@ -62,9 +62,29 @@ export function applyCardReplace(
   if (input.entries.length === 0) return null
   return withTransaction((tx) => {
     const createdAt = new Date().toISOString()
+    // An undo is atomic, so one replacement gets one journal row: the workspace when every entry
+    // agrees on it, null when they span more than one. Splitting the row would allow a half-undo,
+    // which is a worse failure than a null.
+    const workspaces = new Set<string | null>()
+    for (const entry of input.entries) {
+      const card = tx
+        .select({ deckId: cards.deckId })
+        .from(cards)
+        .where(eq(cards.id, entry.cardId))
+        .get()
+      if (!card) continue
+      const deck = tx
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, card.deckId))
+        .get()
+      workspaces.add(deck?.workspaceId ?? null)
+    }
+    const workspaceId = workspaces.size === 1 ? ([...workspaces][0] ?? null) : null
     const inserted = tx
       .insert(cardReplaceUndos)
       .values({
+        workspaceId,
         field: input.field,
         count: input.entries.length,
         logLine: input.logLine,

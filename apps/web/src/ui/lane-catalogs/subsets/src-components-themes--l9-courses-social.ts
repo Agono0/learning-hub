@@ -17,6 +17,5 @@ registerLaneCatalogs({
     "l9.harness.diffSkipped": "The token diff was skipped: the published version was not available.",
     "l9.harness.notUploaded": "Nothing was uploaded and the published theme was not touched.",
     "l9.harness.run": "Run the checks",
-    "l9.harness.title": "Theme check before publishing",
   },
 })

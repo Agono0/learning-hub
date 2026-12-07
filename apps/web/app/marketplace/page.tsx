@@ -19,6 +19,15 @@ import { writeSessionStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './marketplace-lane-catalogs'
 
+/** The saved scroll offset, or 0 when the key is absent or session storage is blocked. */
+function savedMarketScroll(): number {
+  try {
+    return Number(sessionStorage.getItem('lh.market.scroll') ?? 0)
+  } catch {
+    return 0
+  }
+}
+
 export default function MarketplacePage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
@@ -37,7 +46,7 @@ export default function MarketplacePage() {
     setId(next)
     if (!next)
       requestAnimationFrame(() =>
-        window.scrollTo({ top: Number(sessionStorage.getItem('lh.market.scroll') ?? 0) }),
+        window.scrollTo({ top: savedMarketScroll() }),
       )
     else {
       writeSessionStorage('lh.market.scroll', String(window.scrollY))

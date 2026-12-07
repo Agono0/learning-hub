@@ -17,6 +17,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeClipboardText } from '@/lib/clipboard'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
@@ -59,9 +60,11 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   // Which snippet was copied last, so one question's button does not light up
   // the whole form's copy button and vice versa.
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [copyFailedId, setCopyFailedId] = useState<string | null>(null)
   const [fullLink, setFullLink] = useState(true)
   const [busy, setBusy] = useState(false)
 
@@ -119,16 +122,24 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   async function copySnippet() {
     if (!state?.snippet) return
     // The copy button copies exactly the text shown (EMB-002 rule 5).
-    await navigator.clipboard.writeText(state.snippet)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(state.snippet)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   async function copyQuestion(question: QuestionEmbed) {
     if (!question.snippet) return
-    await navigator.clipboard.writeText(question.snippet)
-    setCopiedId(question.id)
-    setTimeout(() => setCopiedId(null), 2000)
+    const ok = await writeClipboardText(question.snippet)
+    setCopiedId(ok ? question.id : null)
+    setCopyFailedId(ok ? null : question.id)
+    setTimeout(() => {
+      setCopiedId(null)
+      setCopyFailedId(null)
+    }, 2000)
   }
 
   return (
@@ -181,7 +192,11 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
             {state.snippet}
           </pre>
           <Button type="button" variant="ghost" onClick={copySnippet}>
-            {copied ? t('l7.forms.embed.copied') : t('l7.forms.embed.copy')}
+            {copied
+              ? t('l7.forms.embed.copied')
+              : copyFailed
+                ? t('clipboard.copyFailed')
+                : t('l7.forms.embed.copy')}
           </Button>
         </fieldset>
       ) : (
@@ -219,7 +234,9 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
                     <Button type="button" variant="ghost" onClick={() => copyQuestion(question)}>
                       {copiedId === question.id
                         ? t('l7.forms.embed.copied')
-                        : t('l7.forms.embed.copyQuestion')}
+                        : copyFailedId === question.id
+                          ? t('clipboard.copyFailed')
+                          : t('l7.forms.embed.copyQuestion')}
                     </Button>
                   </>
                 ) : (

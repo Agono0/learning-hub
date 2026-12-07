@@ -57,7 +57,10 @@ describe('the @/ui barrel carries no lane-catalog side effects', () => {
   })
 
   it('finds the barrel modules it is meant to check', () => {
-    expect(barrelModules().length).toBeGreaterThan(40)
+    // The floor proves the scan read the barrel at all; it is not a promise about the barrel's size.
+    // The barrel re-exports 39 modules after the five dead HUD exports came off (#4743), so 30 leaves
+    // room for another deletion while still failing loudly if the path or the regex breaks.
+    expect(barrelModules().length).toBeGreaterThan(30)
     expect(barrelModules()).toContain('Toggle')
   })
 })

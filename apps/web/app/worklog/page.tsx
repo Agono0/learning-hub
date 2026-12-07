@@ -25,6 +25,7 @@ import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
+import { readerZone } from '@/lib/reader-day'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useWorklogTranslator } from './worklog-locale'
@@ -63,7 +64,7 @@ type RangeKey = 'day' | 'week'
  */
 export function localDayKey(
   offsetDays = 0,
-  zone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+  zone: string = readerZone(),
 ): string {
   return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
@@ -178,8 +179,8 @@ export default function WorklogPage() {
     if (Number.isNaN(at.getTime())) return ''
     return format.time(at, { hour: '2-digit', minute: '2-digit' })
   }
-  const maxDayMs = Math.max(1, ...(data?.perDay.map((d) => d.totalMs) ?? [1]))
-  const hasActivity = (data?.totalMs ?? 0) > 0 || (sessions.data?.logs.length ?? 0) > 0
+  const maxDayMs = Math.max(1, ...((data?.perDay ?? []).map((d) => d.totalMs)))
+  const hasActivity = (data?.totalMs ?? 0) > 0 || (sessions.data?.logs?.length ?? 0) > 0
 
   return (
     <div className="space-y-6">
@@ -250,7 +251,7 @@ export default function WorklogPage() {
             {(data?.perDay.length ?? 0) > 0 ? (
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-secondary">{t('worklog.perDay')}</h3>
-                {data?.perDay.map((d) => (
+                {(data?.perDay ?? []).map((d) => (
                   <div key={d.day} className="flex items-center gap-2">
                     <span className="w-24 shrink-0 text-xs text-tertiary">{dayLabel(d.day)}</span>
                     <div
@@ -269,7 +270,7 @@ export default function WorklogPage() {
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-secondary">{t('worklog.perTask')}</h3>
                 <ul className="space-y-1">
-                  {data?.perTask.map((row) => (
+                  {(data?.perTask ?? []).map((row) => (
                     <li
                       key={row.taskId}
                       className="flex items-center justify-between gap-2 text-sm"
@@ -292,7 +293,7 @@ export default function WorklogPage() {
             description={t('worklog.sessions.help')}
           >
             <ul className="space-y-2">
-              {sessions.data?.logs.map((log) => (
+              {(sessions.data?.logs ?? []).map((log) => (
                 <li
                   key={log.id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)"

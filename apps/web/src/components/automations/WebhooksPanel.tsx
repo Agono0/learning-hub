@@ -238,7 +238,7 @@ function EndpointSheet({
           <legend className="mb-1 text-sm font-medium">{t('l7.hooks.events')}</legend>
           <div className="space-y-1">
             {all.map((ev) => (
-              <label key={ev} className="flex min-h-11 items-center gap-2 text-sm" dir="ltr">
+              <label key={ev} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11" dir="ltr">
                 <input
                   type="checkbox"
                   checked={picked.includes(ev)}

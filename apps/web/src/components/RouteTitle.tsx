@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatDocumentTitle, routeTitleKey, shouldWriteTitle } from '@/lib/route-titles'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
 
 /**
  * Sets the tab title from the route and the interface language (WCAG 2.4.2). Renders nothing.

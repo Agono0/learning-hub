@@ -2,17 +2,17 @@
 
 import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core/settings/accent-choice'
 import { useEffect, useSyncExternalStore } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import {
   THEME_STORAGE_KEY,
   normalizeThemePreference,
   resolveIsDark as coreResolveIsDark,
   type ThemePreference,
 } from '@learning-hub/core/platform-calm-sensory/index'
-import { apiGet } from '@/lib/transport'
+import { useAccountSettings } from '@/lib/account-settings'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { setHapticsEnabled } from '@/platform/haptics'
-import { queryKeys } from '@/lib/query-keys'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
+import { paletteMode } from '@/lib/theme-mode'
 import {
   THEME_SCHEDULE_CHANGE_EVENT,
   msUntilNextSwitch,
@@ -48,12 +48,21 @@ export function resolveIsDark(pref: ThemePreference): boolean {
   return coreResolveIsDark(pref, systemPrefersDark)
 }
 
-export function applyThemePreference(pref: ThemePreference): void {
+/**
+ * Apply a theme to the document.
+ *
+ * `persist` is false only when the mode came from the palette rather than from the person: a mode
+ * the app chose for them is not a choice, and writing it would freeze the palette's character in
+ * place - switching to a dark palette afterwards would leave them on the light ramp.
+ */
+export function applyThemePreference(pref: ThemePreference, persist = true): void {
   if (typeof document === 'undefined') return
-  try {
-    window.localStorage.setItem(THEME_KEY, pref)
-  } catch {
-    // ignore storage restrictions
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_KEY, pref)
+    } catch {
+      // ignore storage restrictions
+    }
   }
   const isEInk = pref === 'e-ink'
   // A schedule is a wall-clock window, so it is resolved now rather than being a
@@ -112,11 +121,9 @@ export function setPalette(palette: PaletteId): void {
  * pre-paint by the init script in app/layout.tsx.
  */
 export function ThemeSync() {
-  const { data } = useQuery<{ settings?: { theme?: string; hapticsEnabled?: boolean } }>({
-    queryKey: queryKeys.settings,
-    queryFn: () => apiGet('/api/settings'),
-    staleTime: 30_000,
-  })
+  // A member session's 403 is read as "no account settings" by the query, so `data` is null there
+  // and the stored preference (or the palette's own mode) decides below.
+  const { data } = useAccountSettings()
 
   // Hydration-safe: window reads live inside the effects below (this component
   // renders null, but keeping window access out of render prevents the whole
@@ -147,9 +154,15 @@ export function ThemeSync() {
   }, [])
 
   useEffect(() => {
-    const stored = data?.settings?.theme == null ? window.localStorage.getItem(THEME_KEY) : null
-    const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
-    applyThemePreference(effective)
+    const account = data?.settings?.theme
+    const stored = account == null ? readDeviceStorage(THEME_KEY) : null
+    // Nothing on the account and nothing on this device: the palette decides its own mode, and the
+    // choice is applied without being persisted, so switching palette still changes the character.
+    const fromPalette = account == null && stored == null
+    const effective = fromPalette
+      ? paletteMode(readStoredPalette())
+      : normalizeThemePreference(account ?? stored)
+    applyThemePreference(effective, !fromPalette)
     if (effective === 'schedule') {
       // Re-apply at the next boundary, and again whenever the schedule or an
       // override is edited in another tab or in the settings rows.
@@ -168,6 +181,11 @@ export function ThemeSync() {
         window.removeEventListener(THEME_SCHEDULE_CHANGE_EVENT, arm)
         window.removeEventListener('storage', arm)
       }
+    }
+    if (fromPalette) {
+      const onPalette = () => applyThemePreference(paletteMode(readStoredPalette()), false)
+      window.addEventListener(PALETTE_CHANGE_EVENT, onPalette)
+      return () => window.removeEventListener(PALETTE_CHANGE_EVENT, onPalette)
     }
     if (effective !== 'system' || typeof window.matchMedia !== 'function') return
     const mql = window.matchMedia('(prefers-color-scheme: dark)')

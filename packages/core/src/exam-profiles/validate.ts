@@ -71,6 +71,14 @@ export const MAX_TOTAL_MINUTES = 600
 /** Weights must sum to 1 within this tolerance (float input from a form). */
 const WEIGHT_TOLERANCE = 0.001
 
+/**
+ * The bounds the refusals name. The check and the sentence read the same numbers, so a sentence
+ * cannot claim a bound the validator does not apply (#3946).
+ */
+const FRACTION_MIN = 0
+const FRACTION_MAX = 1
+const SECTION_WEIGHT_TARGET = 1
+
 const key = (code: ExamProfileViolationCode) => `exam.error.${code}`
 
 const violation = (
@@ -144,11 +152,11 @@ function validateBands(bands: readonly ExamBand[]): ExamProfileViolation[] {
     if (
       !isFiniteNumber(band.from) ||
       !isFiniteNumber(band.to) ||
-      band.from < 0 ||
-      band.to > 1 ||
+      band.from < FRACTION_MIN ||
+      band.to > FRACTION_MAX ||
       band.to <= band.from
     ) {
-      out.push(violation(path, 'band_bounds_invalid'))
+      out.push(violation(path, 'band_bounds_invalid', { min: FRACTION_MIN, max: FRACTION_MAX }))
     }
   })
   if (out.length > 0) return out
@@ -178,18 +186,28 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
   }
   if (
     !isFiniteNumber(scoring.negativeFraction) ||
-    scoring.negativeFraction < 0 ||
-    scoring.negativeFraction >= 1
+    scoring.negativeFraction < FRACTION_MIN ||
+    scoring.negativeFraction >= FRACTION_MAX
   ) {
-    out.push(violation('config.scoring.negativeFraction', 'negative_invalid'))
+    out.push(
+      violation('config.scoring.negativeFraction', 'negative_invalid', {
+        min: FRACTION_MIN,
+        max: FRACTION_MAX,
+      }),
+    )
   }
   if (scoring.passFraction !== null) {
     if (
       !isFiniteNumber(scoring.passFraction) ||
-      scoring.passFraction <= 0 ||
-      scoring.passFraction >= 1
+      scoring.passFraction <= FRACTION_MIN ||
+      scoring.passFraction >= FRACTION_MAX
     ) {
-      out.push(violation('config.scoring.passFraction', 'pass_fraction_invalid'))
+      out.push(
+        violation('config.scoring.passFraction', 'pass_fraction_invalid', {
+          min: FRACTION_MIN,
+          max: FRACTION_MAX,
+        }),
+      )
     }
   }
   if (scoring.sectionWeights) {
@@ -199,10 +217,11 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
         out.push(violation('config.scoring.sectionWeights', 'weight_section_unknown', { id }))
     }
     const sum = Object.values(scoring.sectionWeights).reduce((acc, w) => acc + w, 0)
-    if (ids.size > 0 && Math.abs(sum - 1) > WEIGHT_TOLERANCE) {
+    if (ids.size > 0 && Math.abs(sum - SECTION_WEIGHT_TARGET) > WEIGHT_TOLERANCE) {
       out.push(
         violation('config.scoring.sectionWeights', 'weights_not_normalized', {
           sum: Math.round(sum * 1000) / 1000,
+          target: SECTION_WEIGHT_TARGET,
         }),
       )
     }

@@ -79,3 +79,10 @@ describe('Reading library scoped pages', () => {
     )
   })
 })
+
+describe('a required scope is enforced, not only typed', () => {
+  it('refuses a library read with no scope, instead of reading the widest query', () => {
+    const noArgument = listSourceLibrary as unknown as () => unknown
+    expect(() => noArgument()).toThrow(/needs a scope/)
+  })
+})

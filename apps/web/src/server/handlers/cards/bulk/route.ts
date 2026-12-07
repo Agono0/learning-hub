@@ -205,7 +205,7 @@ function resolveIds(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   if (body.mode === 'undo') {

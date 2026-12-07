@@ -17,7 +17,7 @@ describe('planner board keyboard route (AXS-104 rule 4)', () => {
   })
 
   it('labels a tray chip with its task title', () => {
-    expect(trayChipLabel(t, 'Essay')).toBe('planner.board.trayAria{"title":"Essay"}')
+    expect(trayChipLabel(t, 'Essay')).toBe('planner.board.trayItemAria{"title":"Essay"}')
   })
 
   it('names each day button with both the task and the day', () => {

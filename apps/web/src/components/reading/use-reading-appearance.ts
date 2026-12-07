@@ -65,13 +65,20 @@ export function applyReadingAppearance(): ReaderAppearance | null {
   const state = parseFirstRead(readDeviceStorage(FIRST_READ_KEY))
   const appearance = resolveReaderAppearance(state.a11y, systemDefaults(readSystemValues()))
 
-  // WLC-003 rule 1: with no theme chosen on this device, the reading follows the system's theme
-  // instead of the app's dark default. A stored or account theme is the person's own answer and is
-  // left alone (ThemeSync reads the account value first, so a write here never overrides it).
+  // WLC-003 rule 1: with no theme chosen on this device, the reading follows the system's theme. A
+  // stored or account theme is the person's own answer and is left alone (ThemeSync reads the account
+  // value first, so a write here never overrides it).
+  //
+  // Applied without persisting. With nothing chosen anywhere the mode now belongs to the palette
+  // (`src/lib/theme-mode.ts`), so storing `system` here would turn one reading view into a stored
+  // choice: Atelier would stop opening light on this device for good, and switching palette would
+  // leave the person on the ramp this view happened to resolve.
   if (readDeviceStorage(THEME_STORAGE_KEY) === null) {
     // Loaded on demand: ThemeSync carries the query client and the core barrel, and a reading
     // surface should not pay for them before it has anything to read.
-    void import('@/components/ThemeSync').then((theme) => theme.applyThemePreference('system'))
+    void import('@/components/ThemeSync').then((theme) =>
+      theme.applyThemePreference('system', false),
+    )
   }
 
   // The overlap with the app's own appearance settings, so the rest of the app agrees with the

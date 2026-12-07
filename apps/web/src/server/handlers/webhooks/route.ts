@@ -18,7 +18,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
   // Failing and dead-lettered endpoints sort first, each with its derived health, so the
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const body = await readJson(req, postSchema)
   requireSeat(principal, body.workspaceId)
   // Our own public host is refused so an endpoint cannot loop through our API (rule 10).

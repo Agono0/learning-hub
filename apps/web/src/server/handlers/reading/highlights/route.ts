@@ -23,8 +23,10 @@
  * DELETE { id } → move a highlight to the 30 day trash
  * DELETE ?purge=1 → drop trash entries whose window has closed (tombstones stay)
  *
- * Every handler calls `requirePrincipal(req)` first: the family has no authorizer yet, so the
- * identity check is the handler's own job.
+ * Every handler names the capability it needs at its identity call: the reads ask for
+ * `reading.read` and the writes for `content.edit` or `content.delete`, the same names the reader
+ * family's other routes ask for. A key's scopes are translated to capabilities before that check,
+ * so a key minted for another surface is refused here rather than reaching a reader's highlights.
  */
 import { z } from 'zod'
 import {
@@ -43,7 +45,7 @@ import {
   triageHighlight,
   updateHighlightLink,
 } from '@learning-hub/db/repos/reading'
-import { extractHighlightCandidates } from '@learning-hub/core/reading'
+import { extractHighlightCandidates, SNOOZE_DAYS } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -116,7 +118,7 @@ function positiveParam(raw: string | null, name: string): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const url = new URL(req.url)
   const parsed = resurfaceParamsSchema.safeParse(Object.fromEntries(url.searchParams))
   const mode = url.searchParams.get('mode')
@@ -142,7 +144,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(
     req,
     z.union([restoreSchema, seenSchema, manualSchema, extractSchema]),
@@ -202,7 +204,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.union([linkSchema, triageSchema, snoozeSchema]))
 
   if ('snoozeDays' in body) {
@@ -211,7 +213,11 @@ export const PATCH = withRoute(async (req: Request) => {
       return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
     if (next === 'bad-days') {
       return Response.json(
-        { error: 'snoozeDays must be 7, 30 or 90', code: 'invalid_snooze' },
+        {
+          error: `snoozeDays must be ${SNOOZE_DAYS.join(', ')}`,
+          detail: { params: { days: SNOOZE_DAYS.join(', ') } },
+          code: 'invalid_snooze',
+        },
         { status: 400 },
       )
     }
@@ -232,7 +238,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   // Expired trash rows are dropped by a maintenance call, not by a delete of one highlight; the
   // sync tombstones stay either way, so a purge never resurrects anything on the next merge.
   if (new URL(req.url).searchParams.get('purge') === '1') {

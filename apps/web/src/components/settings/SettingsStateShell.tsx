@@ -18,7 +18,11 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { SETTINGS_REGISTRY, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
+import {
+  SETTINGS_REGISTRY,
+  type SettingDef,
+  type SettingValue,
+} from '@learning-hub/core/settings/registry'
 import { A11Y_HOME_PATH } from '@learning-hub/core/discover/home'
 import { sameValue } from '@learning-hub/core/discover/explain'
 import {
@@ -87,6 +91,8 @@ export function SettingsStateShell() {
   tRef.current = t
   const snapshot = useRef<Record<string, SettingValue>>({})
   const quiet = useRef(false)
+  /** The row the live region's current sentence is about, so a quiet rewrite of it can withdraw it. */
+  const announced = useRef<string | null>(null)
   const ledger = useRef<Map<string, SettingWrite>>(new Map())
   const baseline = useRef<Record<string, SettingValue>>({})
   const [message, setMessage] = useState('')
@@ -142,7 +148,14 @@ export function SettingsStateShell() {
       // profile apply) marks its writes `announce: false`: the shell keeps the snapshot, the undo
       // and the risky-row handling, and leaves the one sentence to the control that did the burst.
       if (announcement && detail?.announce !== false) {
+        announced.current = id
         setMessage(text(announcement.key, announcement.params))
+      } else if (announcement && id === announced.current) {
+        // The row this region was talking about has just been rewritten by a caller that states the
+        // burst itself. Its sentence is superseded, not kept: leaving it up reads the old value of a
+        // row the reader has already moved on from.
+        announced.current = null
+        setMessage('')
       }
       // Keep the values from before the first change of a burst, so one undo covers the burst.
       setSummary((open) => {

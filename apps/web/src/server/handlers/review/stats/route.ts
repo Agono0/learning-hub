@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/review/stats — retention, today's tallies, 30-day forecast. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const retention = getTrueRetention()
   const today = getTodayReviewTallies()
   const forecast = getDueForecast()

@@ -12,6 +12,5 @@ registerLaneCatalogs({
   "l6d-reading-studio": {
     "l6d.studio.back": "Back to reading",
     "l6d.studio.description": "How you read: the shelf, your progress, the marks and words you keep, the page and the voice.",
-    "l6d.studio.title": "Reading studio",
   },
 })

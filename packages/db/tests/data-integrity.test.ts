@@ -146,7 +146,7 @@ describe('data integrity checks', () => {
 
   it('finds the vector of a note that is gone, and clears it', async () => {
     const ctx = await setup()
-    const { note } = ctx.createNote({ title: 'Cell division', content: 'mitosis' }, { db: ctx.db })
+    const { note } = ctx.createNote({ workspaceId: null }, { title: 'Cell division', content: 'mitosis' }, { db: ctx.db })
     ctx.db
       .insert(ctx.schema.embeddings)
       .values({ kind: 'note', refId: note.id, dim: 3, vector: [0.1, 0.2, 0.3] })
@@ -171,8 +171,8 @@ describe('data integrity checks', () => {
     const ctx = await setup()
     const { eq } = await import('drizzle-orm')
     // Beta exists first, so Alpha's wikilink resolves into a note_links row.
-    const b = ctx.createNote({ title: 'Beta', content: 'the second one' }, { db: ctx.db }).note
-    const a = ctx.createNote({ title: 'Alpha', content: 'see [[Beta]]' }, { db: ctx.db }).note
+    const b = ctx.createNote({ workspaceId: null }, { title: 'Beta', content: 'the second one' }, { db: ctx.db }).note
+    const a = ctx.createNote({ workspaceId: null }, { title: 'Alpha', content: 'see [[Beta]]' }, { db: ctx.db }).note
     ctx.db
       .insert(ctx.schema.noteBullets)
       .values({ noteId: b.id, content: 'a bullet', position: 0 })

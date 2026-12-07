@@ -86,13 +86,3 @@ export function toggleHidden(
 }
 
 /** Blocks to draw, in order, with the hidden ones kept aside for the editor. */
-export function blocksFor(
-  system: DashboardSystem,
-  arrangement: Arrangement,
-): { visible: BlockId[]; hidden: BlockId[] } {
-  const clean = sanitize(system, arrangement)
-  return {
-    visible: clean.order.filter((id) => !clean.hidden.includes(id)),
-    hidden: clean.hidden,
-  }
-}

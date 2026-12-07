@@ -13,10 +13,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Link2, Share2 } from 'lucide-react'
-import { Button, Callout, Skeleton } from '@/ui'
-import { apiSend } from '@/lib/transport'
+import { Button, Skeleton } from '@/ui'
+import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface LinkAction {
   action: string
@@ -45,7 +45,7 @@ interface ShareInspection {
 export function PlatformLinksPanel() {
   const router = useRouter()
   const [actions, setActions] = useState<LinkAction[] | null>(null)
-  const [actionsError, setActionsError] = useState<string | null>(null)
+  const [actionsError, setActionsError] = useState<{ cause: unknown } | null>(null)
   const [link, setLink] = useState('learninghub://focus')
   const [inspection, setInspection] = useState<LinkInspection | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
@@ -60,15 +60,13 @@ export function PlatformLinksPanel() {
     let live = true
     void (async () => {
       try {
-        const result = await apiSend<{ ok: boolean; actions: LinkAction[] }>(
-          '/api/platform/capabilities',
-          'POST',
-          { action: 'link-actions' },
+        const result = await apiGet<{ ok: boolean; actions: LinkAction[] }>(
+          '/api/platform/capabilities?action=link-actions',
         )
         if (live) setActions(result.actions)
       } catch (err) {
         if (live) {
-          setActionsError(loadFailureText(err, 'failure.what.this'))
+          setActionsError({ cause: err })
         }
       }
     })()
@@ -127,13 +125,7 @@ export function PlatformLinksPanel() {
         </p>
       </div>
 
-      {actionsError ? (
-        <Callout tone="warning" title="The link registry is not available">
-          <p dir="auto" className="text-sm">
-            {actionsError}
-          </p>
-        </Callout>
-      ) : null}
+      {actionsError ? <LoadFailure error={actionsError.cause} what="failure.what.this" /> : null}
 
       {!actions && !actionsError ? <Skeleton className="h-24 w-full" /> : null}
 
@@ -193,7 +185,7 @@ export function PlatformLinksPanel() {
             className="w-80 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 font-mono text-sm"
             value={link}
             onChange={(event) => setLink(event.target.value)}
-            aria-label="Link to check"
+            lang="en" aria-label="Link to check"
           />
           <Button size="sm" variant="secondary" onClick={() => void checkLink()}>
             Check

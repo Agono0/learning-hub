@@ -50,9 +50,8 @@ Rules that keep it safe:
 
 The `static` job also runs these checks that are cheap and catch drift:
 
-- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
-  defined once across the whole spec tree, a folder README that states its file
-  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- (`check:spec` retired with `docs/product-spec`: the folder is gone, its record is
+  `docs/spec-inventory.md`, and a gate over zero folders passed over nothing.)
 - `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
   an owner, a reason and a deadline that has not passed, and no fixture carries a
   real mail provider address. It also prints, without failing, the files that use

@@ -15,10 +15,13 @@
 
 /**
  * The routes that print paper and therefore draw alone: no sidebar, no rail, no phone bar, no
- * skip link. `/print` is the one route today (PRINT-1, PRK-001); the list exists so a second
- * document route is a line here rather than a second branch in the shell.
+ * skip link, no background runners. Two routes today: `/print` (PRINT-1, PRK-001) and the printable
+ * syllabus (#2560), whose own comment has said "the course outline on its own page, with nothing
+ * else around it" since it was written, while the shell went on drawing around it and the promise
+ * was kept by `print:hidden` alone. The list exists so a document route is a line here rather than
+ * a second branch in the shell.
  */
-export const SHELL_FREE_ROUTES: readonly string[] = ['/print']
+export const SHELL_FREE_ROUTES: readonly string[] = ['/print', '/courses/course/syllabus']
 
 /**
  * The path a route is known by, without the query, the fragment or a trailing slash. A print link

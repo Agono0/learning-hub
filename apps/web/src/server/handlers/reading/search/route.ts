@@ -14,6 +14,7 @@ import {
 import { getBook, listBookPages } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
@@ -23,9 +24,12 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  // The id is the client's: it resolves in the caller's own workspace or not at all, the same
+  // binding the note route already has.
+  sourceFor(principal, sourceId, 'content.read')
   const stored = getBook(sourceId)
   if (!stored) throw new ApiError(404, 'not a book', undefined, 'not_a_book')
 

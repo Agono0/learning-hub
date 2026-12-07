@@ -120,7 +120,7 @@ export function adoptLegacyActor(
         })
       }
     }
-  })
+  }).immediate
   run()
   return report
 }

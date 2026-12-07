@@ -23,6 +23,7 @@ export const APP_SHELL_LANES = [
   'failure-what',
   'foc-week',
   'interference-page',
+  'l11b-card-reports',
   'l3-designer-settings',
   'l3-page-designer-layout',
   'l6-learning-capture',
@@ -32,6 +33,7 @@ export const APP_SHELL_LANES = [
   's4-page-titles',
   's4-s50',
   's6j-product-areas',
+  'share-recipient-pages-S52',
   't2-plan-sharing',
   'tutor-page',
 ] as const

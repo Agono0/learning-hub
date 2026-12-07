@@ -11,13 +11,12 @@
 import { z } from 'zod'
 import {
   deleteSubmission,
-  getForm,
   getSubmission,
   setSubmissionStatus,
 } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../../guard'
+import { formParams, getOwnedForm, notFound } from '../../../guard'
 
 const patchSchema = z.object({
   status: z.enum(['new', 'read', 'archived']),
@@ -31,9 +30,9 @@ const rowIdParam = (req: Request) => {
 export const GET = withRoute(async (req: Request) => {
   // Rule 2: the check is the ordinary one, run now, not a permission carried
   // in the link. A signed-out visitor never reaches the response.
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   const row = getSubmission(id, rowIdParam(req))
   // Rule 4: a deleted response is gone, so this is the plain not-found and
   // never a marker that something used to be here.
@@ -47,18 +46,18 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   const { status } = await readJson(req, patchSchema)
   setSubmissionStatus([rowIdParam(req)], status)
   return Response.json({ status })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   deleteSubmission(rowIdParam(req))
   return Response.json({ deleted: true })
 })

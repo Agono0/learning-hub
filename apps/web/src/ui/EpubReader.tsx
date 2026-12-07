@@ -31,6 +31,7 @@ import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annota
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 interface Highlight {
@@ -238,14 +239,16 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
       </header>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-2"
         role="toolbar"
         aria-label={t('l6.reader.toolbar')}
       >
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => previous && setAt(previous)}
           disabled={!previous}
           aria-label={t('l6.epub.previousChapter')}
@@ -257,7 +260,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </span>
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => next && setAt(next)}
           disabled={!next}
           aria-label={t('l6.epub.nextChapter')}
@@ -266,7 +269,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setShowContents((v) => !v)}
           aria-expanded={showContents}
           data-testid="epub-contents-toggle"
@@ -278,7 +281,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         <span className="flex items-center gap-1 text-sm">
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, -1))}
             aria-label={t('l6.epub.smallerText')}
             data-testid="epub-text-smaller"
@@ -288,7 +291,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, 1))}
             aria-label={t('l6.epub.biggerText')}
             data-testid="epub-text-bigger"
@@ -302,7 +305,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepLineHeight(typo, 1))}
           data-testid="epub-line-height"
         >
-          {t('l6.epub.lineHeight')} {typo.lineHeight.toFixed(1)}
+          {t('l6.epub.lineHeight', { value: typo.lineHeight })}
         </button>
         <button
           type="button"
@@ -310,7 +313,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepMeasure(typo, 1))}
           data-testid="epub-measure"
         >
-          {t('l6.epub.measure')} {typo.measure}
+          {t('l6.epub.measure', { value: typo.measure })}
         </button>
         <label className="flex items-center gap-1 text-xs">
           <span className="sr-only">{t('l6.epub.theme')}</span>
@@ -327,7 +330,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
             <option value="night">{t('l6.epub.theme.night')}</option>
           </select>
         </label>
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -378,7 +381,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                   <button
                     type="button"
                     onClick={() => void addHighlight()}
-                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
                     data-testid="epub-highlight"
                   >
                     <Highlighter className="h-4 w-4" aria-hidden />

@@ -48,9 +48,13 @@ describe('draft', () => {
     const editor = initialDraft('editor')
     const viewer = withBaseRole(editor, 'viewer')
     expect(viewer.baseRole).toBe('viewer')
-    // The viewer base now holds two: `reading.read` joined `content.read` when the catalog learned
-    // the reader family's capability (see packages/core/src/workspace/capabilities.ts).
-    expect(viewer.capabilities).toEqual(['content.read', 'reading.read'])
+    // The viewer base holds three: `reading.read` joined `content.read` when the catalog learned the
+    // reader family's capability, and `vault.read` stays on the base because reading a vault the
+    // workspace shares is the same reach as reading its content. `vault.write` and `session.manage`
+    // do not: a reader who may not edit the workspace's content may not write its secrets, and the
+    // session routes gate every focus-session record in the workspace with no owner predicate
+    // (see packages/core/src/workspace/capabilities.ts).
+    expect(viewer.capabilities).toEqual(['content.read', 'reading.read', 'vault.read'])
   })
 })
 
@@ -67,6 +71,36 @@ describe('checklist', () => {
       granted: false,
       available: false,
     })
+  })
+
+  it('offers nothing that has no label to read (#2736)', () => {
+    // The six ids the catalog learned from routes that already asked for them carry no label: no
+    // person is asked to grant `anki.sync`, so the screen does not offer it. The rule is the label,
+    // not a list of ids to exclude, which is what keeps a future capability off this screen until
+    // someone writes the words for it.
+    const listed = checklistFor('owner')
+      .flatMap((g) => g.items)
+      .map((i) => i.id)
+    for (const id of [
+      'anki.sync',
+      'cognitive.metacognition',
+      'devices.pair',
+      'journal.privacy',
+      'platform.intake',
+      'tutor.practice',
+    ]) {
+      expect(listed).not.toContain(id)
+    }
+    // And every row that IS offered has words on it.
+    for (const group of checklistFor('owner'))
+      for (const item of group.items) expect(item.label.length).toBeGreaterThan(0)
+  })
+
+  it('still holds those six in the owner set, so nothing they gate changes (#2736)', () => {
+    const owner = baseCapabilities('owner')
+    expect(owner).toContain('anki.sync')
+    expect(owner).toContain('devices.pair')
+    expect(owner).toContain('tutor.practice')
   })
 
   it('hides areas a narrow role cannot reach at all', () => {
@@ -116,9 +150,10 @@ describe('stored roles', () => {
   it('narrows a stored set by the current base, so a removed capability grants nothing', () => {
     const role = { baseRole: 'viewer', capabilities: ['content.read', 'content.edit'] }
     expect(effectiveCapabilities(role)).toEqual(['content.read'])
-    // One granted of two the viewer base now holds: `content.edit` is dropped because the base does
-    // not hold it, and `reading.read` is not in the stored list either, so it grants nothing.
-    expect(countCapabilities(role)).toEqual({ granted: 1, base: 2 })
+    // One granted of the three the viewer base holds: `content.edit` is dropped because the base
+    // does not hold it, and `reading.read` and `vault.read` are not in the stored list either, so
+    // they grant nothing.
+    expect(countCapabilities(role)).toEqual({ granted: 1, base: 3 })
   })
 
   it('ignores a role whose base is not a built-in any more', () => {

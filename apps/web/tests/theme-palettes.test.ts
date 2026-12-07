@@ -3,6 +3,8 @@ import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { emitPaletteCss } from '../scripts/emit-theme-css.mjs'
+import { normalizeThemePreference } from '@learning-hub/core/platform-calm-sensory/index'
+import { PALETTE_MODES, paletteMode } from '../src/lib/theme-mode'
 
 /**
  * One source for the palettes (theme foundation).
@@ -74,5 +76,46 @@ describe('theme palettes have one source', () => {
 
   it('globals.css declares no palette block of its own', () => {
     expect(globals).not.toMatch(/\[data-theme=['"]/)
+  })
+})
+
+/**
+ * A palette carries the mode it opens in (#2207).
+ *
+ * Nothing stored used to mean dark for everyone, so Atelier - cream, clay, serif - rendered as a
+ * dark app, and the palette had no way to say otherwise. These cases pin the two halves: the map the
+ * init script carries matches the JSON, and a stored choice still wins for every palette.
+ */
+describe('a palette carries the mode it opens in', () => {
+  const modes = (json as unknown as { modes?: Record<string, string> }).modes ?? {}
+
+  it('every palette declares a mode, and it is light or dark', () => {
+    expect(Object.keys(modes).sort()).toEqual([...json.order].sort())
+    for (const name of json.order) expect(['light', 'dark']).toContain(modes[name])
+  })
+
+  it('the code map matches the JSON, so the two cannot drift', () => {
+    expect({ ...PALETTE_MODES }).toEqual(modes)
+  })
+
+  it('nothing stored means the palette decides', () => {
+    // The pre-paint composition lives in the app, so this asserts the half it reads: the palette's
+    // own mode, including for an id nobody knows (that gets the default palette's mode).
+    expect(paletteMode('atelier')).toBe('light')
+    expect(paletteMode('calm')).toBe('dark')
+    expect(paletteMode(null)).toBe('light')
+    expect(paletteMode(undefined)).toBe('light')
+    expect(paletteMode('no-such-palette')).toBe('light')
+  })
+
+  it('a stored choice is passed through, and junk still falls back to dark', () => {
+    // A stored value is normalized on its own, so the palette is never consulted for it: that is
+    // what makes a stored choice win for every palette.
+    expect(normalizeThemePreference('dark')).toBe('dark')
+    expect(normalizeThemePreference('light')).toBe('light')
+    expect(normalizeThemePreference('system')).toBe('system')
+    expect(normalizeThemePreference('e-ink')).toBe('e-ink')
+    expect(normalizeThemePreference('schedule')).toBe('schedule')
+    expect(normalizeThemePreference('nonsense')).toBe('dark')
   })
 })

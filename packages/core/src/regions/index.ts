@@ -18,6 +18,17 @@ export type RegionCode = (typeof REGION_CODES)[number]
 /** The region a workspace gets when nobody chose one, and the one legacy rows take. */
 export const DEFAULT_REGION: RegionCode = 'us'
 
+/**
+ * The jurisdiction each region sits in, by region code. This is the only copy: the settings panel and
+ * the admin residency statement both read it, so the two cannot name different region sets. These are
+ * region names, not legal claims.
+ */
+export const REGION_JURISDICTION: Record<RegionCode, string> = {
+  eu: 'European Union',
+  us: 'United States',
+  mena: 'Middle East and North Africa',
+}
+
 export interface RegionDef {
   code: RegionCode
   /** Message key for the name; the code stays Latin in parentheses on screen. */

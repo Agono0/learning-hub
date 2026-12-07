@@ -29,7 +29,7 @@ const queryNumber = (raw: string | null): number | undefined => {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = idSchema.safeParse(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!parsed.success) throw new ApiError(400, 'bad card id')

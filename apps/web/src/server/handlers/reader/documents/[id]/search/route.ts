@@ -8,10 +8,12 @@
  *      under three characters answers `too-short`; a document with no text anywhere answers `no-text-yet`,
  *      which is not the same as no match.
  *
- * Owner-only (requirePrincipal first), `reading.read`. Nothing leaves the device.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace, and reading needs `content.read`. Nothing leaves the device.
  */
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 import { searchDocument } from '@/server/page-text-layers'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -19,11 +21,12 @@ const noStore = { 'cache-control': 'no-store' }
 type Ctx = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const documentId = Number(id)
   if (!Number.isInteger(documentId) || documentId <= 0)
     throw new ApiError(400, 'Invalid documentId', undefined, 'bad_document')
+  sourceFor(principal, documentId, 'content.read')
   const q = (new URL(req.url).searchParams.get('q') ?? '').slice(0, 200)
   return Response.json({ documentId, ...searchDocument(documentId, q) }, { headers: noStore })
 })

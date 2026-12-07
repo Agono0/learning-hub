@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { IconButton } from '@/ui'
 import { type BreathingProtocol } from '@learning-hub/core/coherence'
+import { type CompletedPrimingSession } from '@learning-hub/core/coherence/priming'
 
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
@@ -41,6 +42,22 @@ export interface BreathingCoherenceStudioProps {
    * the studio being on screen.
    */
   onRunningChange?: (running: boolean) => void
+  /**
+   * Called once, when the pacer reaches the planned end of a session, with the only facts the pacer
+   * can vouch for: the protocol it ran, the plan it was set to, the seconds it actually ran, the
+   * breath cycles it completed at that cadence, the taps the person entered, and when the session
+   * started and ended. The host writes it down (`usePrimingRecord` posts it to
+   * `/api/physio/priming`); nothing about the heart is in the payload, because the studio reads no
+   * pulse signal. A paused, reset or abandoned session calls nothing: a record means a session that
+   * finished.
+   */
+  onSessionComplete?: (session: CompletedPrimingSession) => void
+  /**
+   * What the host did with the session it was handed, so the completion banner can say it: `saving`
+   * while the write is in flight, `saved` once it landed, `failed` when it did not. `idle` draws
+   * nothing, and a host that records nothing leaves it out.
+   */
+  recordState?: 'idle' | 'saving' | 'saved' | 'failed'
   className?: string
 }
 
@@ -49,6 +66,8 @@ export function BreathingCoherenceStudio({
   initialProtocol = 'resonance_0_1hz',
   targetDurationSeconds = 120, // 2 minutes default pre-study priming
   onRunningChange,
+  onSessionComplete,
+  recordState = 'idle',
   className,
 }: BreathingCoherenceStudioProps) {
   const { t } = useAppTranslator()
@@ -77,11 +96,27 @@ export function BreathingCoherenceStudio({
   // kept as intervals — never converted into a figure about the heart.
   const [pulseIbis, setPulseIbis] = useState<number[]>([])
   const [lastTapTime, setLastTapTime] = useState<number | null>(null)
+  // The animation loop's closure cannot read the tap state (it does not depend on it), and a
+  // completion report needs the count at the instant the session ended. The ref is the same number
+  // the tiles read, kept where the loop can see it.
+  const tapsRef = useRef(0)
 
   const containerRef = useRef<HTMLDivElement>(null)
   const animationFrameRef = useRef<number | null>(null)
   const startTimeRef = useRef<number | null>(null)
   const previousPhaseRef = useRef<string | null>(null)
+  // When this session began (wall clock, first start from zero). A pause and resume keeps it; a
+  // reset or a repeat clears it, because that is a new session.
+  const sessionStartedAtRef = useRef<number | null>(null)
+  // The completion handler lives in a ref: the frame loop must not be re-armed when the host
+  // re-renders with a new callback identity (#2205 is the same trap for `elapsedMs`).
+  const onSessionCompleteRef = useRef(onSessionComplete)
+  useEffect(() => {
+    onSessionCompleteRef.current = onSessionComplete
+  }, [onSessionComplete])
+  // The start instant already reported, so a session writes one row even if the loop and a re-render
+  // both reach the completion branch.
+  const reportedStartRef = useRef<number | null>(null)
 
   const cycleState = evaluateBreathCycle(protocol, elapsedMs)
 
@@ -135,6 +170,14 @@ export function BreathingCoherenceStudio({
     }
 
     startTimeRef.current = Date.now() - elapsedMsRef.current
+    // The protocol's own cycle length, read here because the loop's closure must not depend on the
+    // render-time value: the effect re-runs when the protocol changes, which is the only time it moves.
+    const loopConfig = BREATHING_PROTOCOLS[protocol]
+    const cycleMs =
+      loopConfig.inhaleMs + loopConfig.holdMs + loopConfig.exhaleMs + loopConfig.pauseMs
+    // The first start of a session fixes its start instant; a resume keeps the one it had.
+    if (sessionStartedAtRef.current === null)
+      sessionStartedAtRef.current = Date.now() - elapsedMsRef.current
 
     const tick = () => {
       const now = Date.now()
@@ -154,6 +197,22 @@ export function BreathingCoherenceStudio({
         setIsRunning(false)
         setIsCompleted(true)
         void hapticMedium()
+        // Hand the host what the session can vouch for, once. The loop has already stopped (it
+        // returns without arming another frame), and `reportedStartRef` keeps a re-render from
+        // reporting the same session twice.
+        const startedAt = sessionStartedAtRef.current ?? Date.now() - currentElapsed
+        if (onSessionCompleteRef.current && reportedStartRef.current !== startedAt) {
+          reportedStartRef.current = startedAt
+          onSessionCompleteRef.current({
+            protocol,
+            plannedSeconds: targetDurationSeconds,
+            practicedSeconds: Math.round(currentElapsed / 1000),
+            completedCycles: Math.floor(currentElapsed / cycleMs),
+            taps: tapsRef.current,
+            startedAt: new Date(startedAt).toISOString(),
+            endedAt: new Date(startedAt + currentElapsed).toISOString(),
+          })
+        }
         return
       }
 
@@ -180,6 +239,7 @@ export function BreathingCoherenceStudio({
       const ibi = now - lastTapTime
       if (ibi >= 350 && ibi <= 1800) {
         setPulseIbis((prev) => [...prev.slice(-49), ibi])
+        tapsRef.current += 1
       }
     }
     setLastTapTime(now)
@@ -187,9 +247,15 @@ export function BreathingCoherenceStudio({
 
   const toggleRun = () => {
     if (isCompleted) {
+      // A repeat is a new session: it starts at zero with a fresh start instant and no taps.
       setElapsed(0)
       setIsCompleted(false)
       setIsRunning(true)
+      sessionStartedAtRef.current = null
+      reportedStartRef.current = null
+      tapsRef.current = 0
+      setPulseIbis([])
+      setLastTapTime(null)
     } else {
       setIsRunning((prev) => !prev)
     }
@@ -200,6 +266,8 @@ export function BreathingCoherenceStudio({
     setIsCompleted(false)
     setElapsed(0)
     previousPhaseRef.current = null
+    sessionStartedAtRef.current = null
+    reportedStartRef.current = null
   }
 
   // Leaving the browser's own fullscreen with Esc or the system gesture has to
@@ -304,7 +372,10 @@ export function BreathingCoherenceStudio({
               <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                 {t('s61.coherence.title')}
                 <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
-                  {t('s61.coherence.badge')}
+                  {/* The rate is a literal digit run in the catalog value, not a slot, so the
+                      translator's per-value isolation does not reach it. Isolated LTR the way the
+                      remaining clock is at the bottom of the panel. */}
+                  <bdi dir="ltr">{t('s61.coherence.badge')}</bdi>
                 </span>
               </h2>
               <p className="text-xs text-slate-300">{t('s61.coherence.subtitle')}</p>
@@ -355,7 +426,11 @@ export function BreathingCoherenceStudio({
                     : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50',
                 )}
               >
-                <span>{t(`s61.coherence.protocol.${key}`)}</span>
+                {/* The resonance protocol names its rate as a literal digit run in the catalog
+                    value, so the same isolation the badge and the remaining clock carry. */}
+                <span>
+                  <bdi dir="ltr">{t(`s61.coherence.protocol.${key}`)}</bdi>
+                </span>
                 <span className="text-10 opacity-75">
                   {t('s61.coherence.breaths-per-minute', { n: p.breathsPerMinute })}
                 </span>
@@ -509,6 +584,23 @@ export function BreathingCoherenceStudio({
                       rate: BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1),
                     })}
                   </p>
+                  {/* What the host did with the session it was handed. A host that records nothing
+                      leaves `recordState` out and this draws nothing. */}
+                  {recordState === 'saving' && (
+                    <p role="status" className="mt-1 text-10 text-slate-300">
+                      {t('s61.coherence.record.saving')}
+                    </p>
+                  )}
+                  {recordState === 'saved' && (
+                    <p role="status" className="mt-1 text-10 text-status-success-text">
+                      {t('s61.coherence.record.saved')}
+                    </p>
+                  )}
+                  {recordState === 'failed' && (
+                    <p role="alert" className="mt-1 text-10 text-rose-300">
+                      {t('s61.coherence.record.failed')}
+                    </p>
+                  )}
                 </div>
               </div>
 

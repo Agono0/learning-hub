@@ -1,5 +1,8 @@
 /** MSA translations for s4-ar-studios. */
 export const ar: Record<string, string> = {
+  's4m.maxfocus.disclosures': 'إفصاحات أذونات Max Focus',
+  's4m.interleaving.targetDeck': 'المجموعة المستهدفة للبطاقات المحفوظة',
+  's4m.interleaving.category': 'اختر الفئة البنيوية',
   's4m.reflectiveequilibrium.01': 'مجموعة المجال المعرفي:',
   's4m.reflectiveequilibrium.02': '١. موفّق الثلاثية',
   's4m.reflectiveequilibrium.03': '٢. رسم الاتساق',
@@ -22,7 +25,7 @@ export const ar: Record<string, string> = {
   's4m.reflectiveequilibrium.18': 'توقّع صحيحة',
   's4m.reflectiveequilibrium.19': 'توقّع خاطئة',
   's4m.reflectiveequilibrium.20': 'بطاقات FSRS للاتزان التأملي الواسع',
-  's4m.reflectiveequilibrium.21': 'حزمة الاسترجاع المتباعد للتوفيق المعرفي',
+  's4m.reflectiveequilibrium.21': 'مجموعة الاسترجاع المتباعد للتوفيق المعرفي',
   's4m.reflectiveequilibrium.22':
     'تدفعك هذه البطاقات إلى تحديد النظرية الكامنة التي تحسم التعارض بين مبادئ التصميم المجردة ومتطلبات السيناريو الملموس.',
   's4m.reflectiveequilibrium.23': 'إعادة ضبط الجلسة',
@@ -52,7 +55,7 @@ export const ar: Record<string, string> = {
   's4m.cognitiveflexibility.21': 'الواقع متعدد المنظورات والدقيق:',
   's4m.cognitiveflexibility.22': 'عاقبة الإخفاق الكارثية:',
   's4m.cognitiveflexibility.23': 'خطوة التقاطع العلاجية:',
-  's4m.cognitiveflexibility.24': 'حزمة FSRS-6 للتعميم العابر للسياقات',
+  's4m.cognitiveflexibility.24': 'مجموعة FSRS-6 للتعميم العابر للسياقات',
   's4m.cognitiveflexibility.25': 'بطاقات الاسترجاع المتباعد للمرونة المعرفية',
   's4m.cognitiveflexibility.26':
     'تختبر هذه البطاقات قدرتك على إعادة تمثيل المسائل غير محددة البنية من منظورات متقابلة بفواصل زمنية. وبفصل الاسترجاع عن إشارات السياق المحلي تكتسب كل بطاقة حتى ١٫٣٥ ضعف الثبات الابتدائي في FSRS.',
@@ -133,7 +136,7 @@ export const ar: Record<string, string> = {
   's4m.deliberatepractice.31':
     'المتعلمون المدرَّبون على إدارة الأخطاء يتفوقون باستمرار على المتجنبين للأخطاء في سيناريوهات الحالات الحدية الجديدة وغير المتوقعة.',
   's4m.deliberatepractice.32': 'بطاقات تعزل نقطة المأزق المعرفي بدقة مع ثبات S₀ معايَر بشدة الخطأ.',
-  's4m.deliberatepractice.33': 'انسخ JSON الحزمة',
+  's4m.deliberatepractice.33': 'انسخ JSON المجموعة',
   's4m.deliberatepractice.34': 'ثابت الإصلاح:',
   's4m.dualcodingcanvas.01': 'إغلاق الاستوديو',
   's4m.dualcodingcanvas.02': 'عنوان المفهوم...',
@@ -240,7 +243,7 @@ export const ar: Record<string, string> = {
   's4m.desirabledifficulty.61':
     'حتى محاولة الاسترجاع غير الناجحة تهيئ الدماغ لاستيعاب التغذية الراجعة التصحيحية وترميزها بثبات أكبر بكثير من القراءة السلبية.',
   's4m.desirabledifficulty.62': 'مضاعفات احتكاك سلّم التوليد',
-  's4m.desirabledifficulty.63': 'حزمة FSRS للمراجعة التوليدية',
+  's4m.desirabledifficulty.63': 'مجموعة FSRS للمراجعة التوليدية',
   's4m.desirabledifficulty.64': 'بطاقات مولَّدة بثبات ابتدائي معزز من ممارسة الاسترجاع المتعمد.',
   's4m.desirabledifficulty.65': 'انسخ JSON',
   's4m.desirabledifficulty.66': 'صدّر إلى محرك المراجعة',
@@ -302,7 +305,7 @@ export const ar: Record<string, string> = {
   's4m.dynamicassessment.46': 'المبدأ العلائقي المتماثل البنية:',
   's4m.dynamicassessment.47': 'تحقق من حل النقل',
   's4m.dynamicassessment.48': 'حل النقل:',
-  's4m.dynamicassessment.49': 'حزمة التكرار المتباعد المعايَرة FSRS-6',
+  's4m.dynamicassessment.49': 'مجموعة التكرار المتباعد المعايَرة FSRS-6',
   's4m.dynamicassessment.50':
     'يُعدَّل ثبات المراجعة الابتدائي (S₀) ديناميكيًا بحسب درجة إمكانية التعلم (LPS) ودرجة استقلالية النقل (TAS).',
   's4m.dynamicassessment.51': 'حل المخطط المستهدف:',
@@ -341,7 +344,7 @@ export const ar: Record<string, string> = {
     'مقارنة الطرفين النقيضين تُظهر أن الأجسام الثقيلة كقطع البلوط الكبيرة قد تطفو إذا شغلت حجمًا كافيًا، بينما يغرق الرصاص الصغير فورًا.',
   's4m.contrastingcases.06': '١. الحالات المتباينة والتمييز',
   's4m.contrastingcases.07': '٢. اخترع مقياسًا / قاعدة',
-  's4m.contrastingcases.08': '٤. النقل البعيد وحزمة FSRS',
+  's4m.contrastingcases.08': '٤. النقل البعيد ومجموعة FSRS',
   's4m.contrastingcases.09': 'التمييز الإدراكي للسمات: متغيرات الحالات متجاورة',
   's4m.contrastingcases.10': 'مطلب تحدي الاختراع:',
   's4m.contrastingcases.11': 'المعاملات المقيسة:',
@@ -360,7 +363,7 @@ export const ar: Record<string, string> = {
   's4m.contrastingcases.23': 'لماذا تفشل القواعد الجمعية البديهية',
   's4m.contrastingcases.24': 'كيف تنسّق النظرية كل الحالات',
   's4m.contrastingcases.25': 'أرسل حل النقل',
-  's4m.contrastingcases.26': 'حزمة FSRS-6 المعايَرة (بمقياس CDTS)',
+  's4m.contrastingcases.26': 'مجموعة FSRS-6 المعايَرة (بمقياس CDTS)',
   's4m.contrastingcases.27': 'تولّد بطاقات تكرار متباعد بمعاملات ثبات مقيسة بالتمايز الإدراكي.',
   's4m.contrastingcases.28': 'ولّد بطاقات FSRS',
   's4m.difficultyaudit.01': 'كيف درست فعليًا هذا الأسبوع؟',
@@ -455,8 +458,8 @@ export const ar: Record<string, string> = {
   's4q.delib.016': 'المأزق نشط',
   's4q.desir.017': 'متقن ✨',
   's4q.desir.018': 'عادي',
-  's4q.dynam.019': 'تمت مزامنة الحزمة مع FSRS',
-  's4q.dynam.020': 'صدّر الحزمة إلى قائمة المراجعة',
+  's4q.dynam.019': 'تمت مزامنة المجموعة مع FSRS',
+  's4q.dynam.020': 'صدّر المجموعة إلى قائمة المراجعة',
   's4q.contr.021': 'محدَّد',
   's4q.contr.022': 'غير محدَّد',
   's4n.tier.stem_completion.label': 'إكمال الجذع',
@@ -468,7 +471,7 @@ export const ar: Record<string, string> = {
   's4n.dyn.tab1': 'منصة الاختبار والوساطة وإعادة الاختبار',
   's4n.dyn.tab2': 'رادار ZPD وقابلية التعديل',
   's4n.dyn.tab3': 'بوتقة مسافة النقل',
-  's4n.dyn.tab4': 'حزمة FSRS-6 بالوساطة',
+  's4n.dyn.tab4': 'مجموعة FSRS-6 بالوساطة',
   's4n.dyn.click': 'انقر لـ{what}',
   's4n.dyn.prompt': 'عرض السؤال',
   's4n.dyn.reveal': 'كشف الحل',
@@ -788,7 +791,7 @@ export const ar: Record<string, string> = {
   's4q.dd.start': 'ابدأ أول محاولة توليدية',
   's4q.cc.far': 'انتقل إلى تحدي النقل البعيد',
   's4q.cc.tab3': '٣. وقت الإخبار',
-  's4q.dd.deck': 'حزمة FSRS ({n})',
+  's4q.dd.deck': 'مجموعة FSRS ({n})',
   's4q.chars':
     '{n, plural, zero {# أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
   's4q.cc.calibrated':
@@ -806,7 +809,7 @@ export const ar: Record<string, string> = {
   's4q.dd.q2': '(SS مرتفع / RS مرتفع)',
   's4q.dd.q3': '(SS منخفض / RS منخفض)',
   's4q.dd.q4': '(SS منخفض / RS مرتفع)',
-  's4q.deck.deliberate': 'حزمة FSRS-6 للإصلاح المصغّر المتعمد',
+  's4q.deck.deliberate': 'مجموعة FSRS-6 للإصلاح المصغّر المتعمد',
   's4q.deck.info': 'بطاقات FSRS-6 للفضول المعرفي',
   's4m.analogy.01': 'استوديو النقل التناظري واستقراء المخططات',
   's4m.causal.01': 'استوديو السببية البنيوية والاستدلال المضاد للواقع',
@@ -824,7 +827,7 @@ export const ar: Record<string, string> = {
   's4m.collaborative.05': 'المرحلة الأولى: التأطير الفردي',
   's4m.collaborative.06': 'المرحلة الثانية: الحوار التبادلي',
   's4m.collaborative.07': 'المرحلة الثالثة: التركيب المشترك للثوابت',
-  's4m.collaborative.08': 'المرحلة الرابعة: النقل البعيد وحزمة FSRS',
+  's4m.collaborative.08': 'المرحلة الرابعة: النقل البعيد ومجموعة FSRS',
   's4m.collaborative.09': 'التالي: ادخل الحوار التبادلي',
   's4m.complexproblemsolving.02': 'تقديم دورة القرار',
   's4m.contrasting.01': 'التالي: ابتكر القاعدة والمتغيّرات',
@@ -1023,7 +1026,7 @@ export const ar: Record<string, string> = {
   's4m.chrome.tuning': 'الضبط',
   's4m.chrome.repulsion': 'التنافر',
   's4m.chrome.falseAnalogyDecoy': 'طُعم التناظر الزائف',
-  's4m.chrome.fsrsReviewDeck': 'حزمة مراجعة التعميم التناظري FSRS',
+  's4m.chrome.fsrsReviewDeck': 'مجموعة مراجعة التعميم التناظري FSRS',
   's4m.chrome.gentnerPreservation': 'حفظ المحمولات عالية الرتبة عند جنتنر',
   's4m.chrome.masteredBand': 'متقَن (> {threshold}٪)',
   's4m.chrome.learningBand': 'قيد التعلم ({low}-{high}٪)',
@@ -1066,6 +1069,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لم تتعذّر جدولة أي بطاقة (ربما حُذفت البطاقة؟)} one {تعذّرت جدولة بطاقة واحدة (ربما حُذفت البطاقة؟)} two {تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)} few {تعذّرت جدولة # بطاقات (ربما حُذفت البطاقات؟)} many {تعذّرت جدولة # بطاقةً (ربما حُذفت البطاقة؟)} other {تعذّرت جدولة # بطاقة (ربما حُذفت البطاقة؟)}}',
   's4l.audio-commute.tmrQueued':
     '{count, plural, zero {لم تُضف أي بطاقة إلى إعادة النوم الليلة} one {أُضيفت بطاقة واحدة إلى إعادة النوم الليلة} two {أُضيفت بطاقتان إلى إعادة النوم الليلة} few {أُضيفت # بطاقات إلى إعادة النوم الليلة} many {أُضيفت # بطاقةً إلى إعادة النوم الليلة} other {أُضيفت # بطاقة إلى إعادة النوم الليلة}}',
+  's4l.audio-commute.pauseCountdown': '{seconds, number, 1} ث',
   's4l.audio-commute.warnings': 'تنبيهات إدارية: {list}',
   's4m.constellation.graphAria':
     'خريطة المفاهيم. استخدم قائمة المفاهيم أدناه لتصفح المفاهيم بلوحة المفاتيح.',
@@ -1186,4 +1190,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.kind.artificial_dimensional': 'أبعاد اصطناعية',
   's4m.categorization.kind.binary_structure': 'بنية ثنائية',
   's4m.categorization.kind.rule_boundary': 'حدّ القاعدة',
+  's4m.selfexplanation.copied': 'تم نسخ JSON الشرح الذاتي إلى الحافظة!',
+  's4m.selfexplanation.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
 }

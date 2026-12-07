@@ -153,6 +153,12 @@ export const marketplaceListings = table(
     major: integer('major').notNull().default(1),
     /** 'own' (published here) or 'imported' (a listing pack from someone else). */
     source: text('source').$type<'own' | 'imported'>().notNull().default('own'),
+    /**
+     * The workspace that published this listing, and the only one that may unpublish it (#5751).
+     * Null on rows written before the column existed: nothing recorded who published them, so they
+     * are the install owner's to withdraw and nobody else's.
+     */
+    ownerWorkspaceId: text('owner_workspace_id'),
     doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     publishedAt: text('published_at')
       .notNull()

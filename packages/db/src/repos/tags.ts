@@ -24,6 +24,7 @@ import { checkTagColor, normalizeTagName } from '@learning-hub/core/tags/normali
 import { getDb, type LearningHubDB } from '../client'
 import { cards, ideas, quickCaptures, quotes, tagLinks, tags, type TagRow } from '../schema'
 import { appendEvent } from './webhooks'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -318,7 +319,7 @@ export function renameTag(id: string, renameTo: string, opts: Opts = {}): TagRes
   const now = nowIso(opts)
   const oldName = source.displayName
   let created!: TagRow
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     created = {
       id: newId('tag'),
       nameNormalized: key,
@@ -334,7 +335,7 @@ export function renameTag(id: string, renameTo: string, opts: Opts = {}): TagRes
     relinkTags(tx as unknown as LearningHubDB, source.id, created.id, now)
     followTagBookmarks(tx as unknown as LearningHubDB, source.id, created.id, now)
     tx.update(tags).set({ deletedAt: now, updatedAt: now }).where(eq(tags.id, source.id)).run()
-  })
+  }, db)
   rewriteTagUsages(oldName, renameTo.trim(), opts)
   appendEvent(
     {
@@ -369,11 +370,11 @@ export function mergeTags(id: string, mergeIntoId: string, opts: Opts = {}): Tag
   const target = pair.find((row) => row.id === mergeIntoId)
   if (!source || !target) return { ok: false, error: { code: 'not_found' } }
   const now = nowIso(opts)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     relinkTags(tx as unknown as LearningHubDB, source.id, target.id, now)
     followTagBookmarks(tx as unknown as LearningHubDB, source.id, target.id, now)
     tx.update(tags).set({ deletedAt: now, updatedAt: now }).where(eq(tags.id, source.id)).run()
-  })
+  }, db)
   rewriteTagUsages(source.displayName, target.displayName, opts)
   appendEvent(
     {
@@ -418,7 +419,7 @@ export function deleteTag(id: string, opts: Opts & { force?: boolean } = {}): Ta
   if (children.length > 0 && !opts.force)
     return { ok: false, error: { code: 'has_children', children: children.map(toRecord) } }
   const now = nowIso(opts)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const child of children)
       tx.update(tags)
         .set({ parentId: source.parentId, updatedAt: now })
@@ -429,7 +430,7 @@ export function deleteTag(id: string, opts: Opts & { force?: boolean } = {}): Ta
       .where(and(eq(tagLinks.tagId, id), isNull(tagLinks.deletedAt)))
       .run()
     tx.update(tags).set({ deletedAt: now, updatedAt: now }).where(eq(tags.id, id)).run()
-  })
+  }, db)
   appendEvent(
     { workspaceId: LOCAL_WORKSPACE_ID, type: 'tag.deleted', data: { name: source.displayName } },
     db,

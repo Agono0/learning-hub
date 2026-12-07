@@ -9,7 +9,7 @@
  * Nothing here deletes a capture. A merge sends the originals to the discarded state (the same
  * restorable trash the inbox uses), an archive sets `archived_at`, and an undo reverses either.
  */
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 import {
   findStale,
   planArchiveStale,
@@ -705,6 +705,22 @@ export function removeSource(id: number, opts: Opts = {}): boolean {
       .update(captureSources)
       .set({ deletedAt: (opts.now ?? new Date()).toISOString() })
       .where(and(eq(captureSources.id, id), isNull(captureSources.deletedAt)))
+      .run().changes > 0
+  )
+}
+
+/**
+ * Undo a source's tombstone, which is what the delete's Undo does. The captures it held were never
+ * touched by the delete, so clearing `deleted_at` puts the library back as it was, under the same
+ * id. False when no tombstoned source has that id, so a second Undo says so instead of pretending.
+ */
+export function restoreSource(id: number, opts: Opts = {}): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db
+      .update(captureSources)
+      .set({ deletedAt: null, updatedAt: (opts.now ?? new Date()).toISOString() })
+      .where(and(eq(captureSources.id, id), isNotNull(captureSources.deletedAt)))
       .run().changes > 0
   )
 }

@@ -22,31 +22,35 @@ const restoreSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   purgeSourceTrash()
   return Response.json({ sources: listSourceTrash({ workspaceId }) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, restoreSchema)
   const result = restoreSource(body.restoreTrashId, { workspaceId })
   if (result.ok) return Response.json(result)
-  if (result.reason === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+  if (result.reason === 'not-found')
+    return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   if (result.reason === 'expired') {
-    return Response.json({ error: 'restore window closed' }, { status: 410 })
+    return Response.json(
+      { error: 'restore window closed', code: 'restore_window_closed' },
+      { status: 410 },
+    )
   }
-  return Response.json({ error: result.reason }, { status: 409 })
+  return Response.json({ error: result.reason, code: result.reason }, { status: 409 })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.delete' }))
   const params = new URL(req.url).searchParams
   if (params.get('expired') === '1') {
     return Response.json({ ok: true, purged: purgeSourceTrash() })
   }
   const id = Number(params.get('id'))
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required')
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required', undefined, 'invalid_source_id')
   if (!purgeSource(id, { workspaceId }))
     return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })

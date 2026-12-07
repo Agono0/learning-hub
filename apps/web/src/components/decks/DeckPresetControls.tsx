@@ -292,7 +292,7 @@ export function DeckPresetControls({
           <option value="added">{t('l6.deckOptions.orderAdded')}</option>
           <option value="random">{t('l6.deckOptions.orderRandom')}</option>
         </SelectField>
-        <label className="flex items-center gap-2 text-sm text-secondary">
+        <label className="flex items-center gap-2 text-sm text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={ignoreCap}

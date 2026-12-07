@@ -21,7 +21,7 @@ import { z } from 'zod'
 const bodySchema = z.object({ slug: z.string().min(1) })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'courses.staff' })
   const { id } = await ctx.params
   const courseId = Number(id)
   if (!Number.isInteger(courseId) || courseId <= 0)

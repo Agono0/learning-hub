@@ -6,11 +6,11 @@
 import { copyForm, getForm } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import { formParams, getOwnedForm, notFound } from '../../guard'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   return Response.json(copyForm(id), { status: 201 })
 })

@@ -37,7 +37,7 @@ import {
   policyLockedStatement,
 } from '@learning-hub/core/courses'
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
@@ -127,7 +127,7 @@ function learnerWork(userId: string): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -159,7 +159,7 @@ export const GET = withRoute(async (req: Request) => {
     // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
     // the course-staff capability is refused here (#2816).
     if (actor.role !== 'publisher') {
-      return Response.json({ ok: false, error: 'not_staff' }, { status: 403 })
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
     }
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
@@ -204,7 +204,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

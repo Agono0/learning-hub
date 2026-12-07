@@ -32,6 +32,7 @@ import {
 export interface ExamCertificateOptions {
   db?: LearningHubDB
   now?: Date
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamCertificateOptions) => (opts.now ?? new Date()).toISOString()
@@ -74,10 +75,19 @@ export function listCertificatesForAttempt(
   attemptId: number,
   opts: ExamCertificateOptions = {},
 ): ExamCertificate[] {
-  return dbOf(opts)
+  const db = dbOf(opts)
+  // This is a workspace-owned read; `code` lookup remains public by design for external checks.
+  return db
     .select()
     .from(examCertificates)
-    .where(eq(examCertificates.attemptId, attemptId))
+    .where(
+      opts.workspaceId
+        ? and(
+            eq(examCertificates.attemptId, attemptId),
+            eq(examCertificates.workspaceId, opts.workspaceId),
+          )
+        : eq(examCertificates.attemptId, attemptId),
+    )
     .orderBy(asc(examCertificates.id))
     .all()
     .map(toCertificate)
@@ -129,7 +139,12 @@ export function issueCertificateForAttempt(
     .from(examProfiles)
     .where(eq(examProfiles.id, attempt.profileId))
     .get()
-  const existing = listCertificatesForAttempt(attemptId, opts)
+  // Parent attempt ownership is enforced before this lookup. Stale or out-of-band child rows from
+  // another workspace are excluded by the child workspace column.
+  const existing = listCertificatesForAttempt(attemptId, {
+    ...opts,
+    workspaceId: input.workspaceId,
+  })
   if (existing.some((c) => c.state === 'issued')) return { ok: false, code: 'already_issued' }
   const result = issueCertificate({
     attemptId,
