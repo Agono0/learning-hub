@@ -43,12 +43,29 @@ rule is that nothing moves or dims the text a person is reading, and the sample 
 | Frame                        | Section height, before | After  |
 | ---------------------------- | ---------------------- | ------ |
 | 1440 light, English          | 728.5                  | 612.0  |
-| 1440 light, Arabic           | 736.2                  | 599.4  |
+| 1440 light, Arabic           | 736.2                  | 655.3  |
 | 390 light, English           | 1354.0                 | 804.0  |
 | 390 light, Arabic            | 1263.7                 | 777.3  |
 
+The Arabic column grew from 599.4 to 655.3 when the default line length moved off "Full width"
+(below); it is taller because a bounded column wraps the same Arabic copy onto more lines, which is
+the cost of the setting this section exists to offer.
+
 At 390 the section now fits inside an 844px viewport with its header and the "New cards per day"
 row; before, the specimen alone was 1110px and no control was reachable without scrolling past it.
+
+## The default line length
+
+This section shipped with `study.reading-measure` defaulting to `full` (`packages/core/src/settings/registry.ts`),
+and the resolver's own fallback agreed. That is the wrong default for a reading surface: the row exists
+to shorten a line, and a surface that opens on the longest line it can draw opens on the setting a
+reader is most likely to change. The default is now `normal` (68ch) in both places, and
+`packages/core/tests/settings-reading-typography.test.ts` fails if it goes back to `full` or to `none`.
+
+What that means in the frames: the sample is 692.2px of a 1020px column at 1440 instead of the full
+width, and the ring in the line-length row sits on "Normal". At 390 the column is 262px, narrower than
+every measure this row offers, so the row is inert there by construction; the 1440 frames are where
+the control shows its work.
 
 The preview is not a second styling path. It renders `ReadingTextSample`, the same
 `article.lh-reading-text` the reader draws, and `globals.css` paints that class from the
@@ -60,7 +77,7 @@ narrow, justified, letter spacing wide, paragraph spacing loose, hyphenation on)
 | --------------- | -------------- | ---------------------- |
 | `line-height`   | 24px           | 29.6px                 |
 | `letter-spacing`| normal         | 0.32px                 |
-| `max-inline-size` | none (full)  | 590.4px (58ch)         |
+| `max-inline-size` | 692.2px (68ch) | 590.4px (58ch)       |
 | `text-align`    | start          | justify                |
 | `hyphens`       | manual         | auto                   |
 | paragraph gap   | 16px           | 25.6px                 |
