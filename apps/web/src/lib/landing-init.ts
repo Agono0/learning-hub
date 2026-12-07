@@ -26,8 +26,6 @@
 
 export type LandingChoice = 'today' | 'planner' | 'last_visited'
 
-export const LANDING_SETTING_ID = 'appearance.landing-page'
-
 /** Where the last visited page is remembered (the tracker writes it). */
 export const LAST_PATH_KEY = 'appearance.last-path'
 

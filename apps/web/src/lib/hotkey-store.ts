@@ -88,6 +88,3 @@ export function setOverrides(next: KeymapOverrides): void {
 }
 
 /** Test helper: forget the cached snapshot. */
-export function resetOverridesCache(): void {
-  cache = null
-}

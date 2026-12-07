@@ -224,11 +224,6 @@ export function noteSaveFailure(err: unknown, at = Date.now()): void {
   saveFailed(at)
 }
 
-export function raiseConflict(): void {
-  store = { ...store, state: reduceSync(store.state, { type: 'conflict' }) }
-  emit()
-}
-
 export function resolveConflict(): void {
   store = { ...store, state: reduceSync(store.state, { type: 'conflict-resolved' }) }
   emit()

@@ -75,16 +75,6 @@ export const diffHistory = (pageId: string, workspaceId: string, from: number, t
   )
 
 /** The same diff as a file, for a diff too big to render (HIS-025 rule 7). */
-export const diffHistoryDownloadUrl = (
-  pageId: string,
-  workspaceId: string,
-  from: number,
-  to?: number,
-) =>
-  `${base(pageId)}/diff?workspaceId=${encodeURIComponent(workspaceId)}&from=${from}${
-    to === undefined ? '' : `&to=${to}`
-  }&download=1`
-
 export const restoreHistoryVersion = (pageId: string, workspaceId: string, version: number) =>
   pagesRequest<HistoryRestoreResult>(`${base(pageId)}/${version}/restore`, workspaceId, 'POST', {})
 

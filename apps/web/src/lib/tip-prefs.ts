@@ -22,12 +22,6 @@ export const ARENA_TIP_DISMISSED_KEY = 'lh-arena-coach-dismissed'
 
 const BY_ID = new Map<string, SettingDef>(TIP_PREF_DEFS.map((def) => [def.id, def]))
 
-export function tipDef(id: string): SettingDef {
-  const def = BY_ID.get(id)
-  if (!def) throw new Error(`unknown tip setting: ${id}`)
-  return def
-}
-
 /** Reactive tip choices. Re-renders when any of the six changes. */
 export function useTipPrefs(): TipPrefs {
   const wording = useStoredSetting<TipWording>('tips.wording')
@@ -43,17 +37,6 @@ export function useTipPrefs(): TipPrefs {
 }
 
 /** Current choices, read once (for code outside React). */
-export function readTipPrefs(): TipPrefs {
-  return {
-    wording: readStoredSetting<TipWording>('tips.wording'),
-    replay: readStoredSetting<boolean>('tips.replay'),
-    motion: readStoredSetting<TipMotion>('tips.motion'),
-    audio: readStoredSetting<boolean>('tips.audio'),
-    resetWording: readStoredSetting<TipWording>('tips.reset-wording'),
-    skipWording: readStoredSetting<SkipWording>('tips.skip-wording'),
-  }
-}
-
 /** Restores the six options to their defaults and nothing else (13.1327 UXS-005). No confirmation. */
 export function restoreTipOptions(): boolean {
   return TIP_PREF_DEFS.map((def) => writeStoredSetting(def.id, def.default)).every(Boolean)
