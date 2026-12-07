@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 const scripts = dirname(fileURLToPath(import.meta.url))
 const SOURCE = 'https://example.invalid/registry/component.tsx'
 const COMPONENT = "'use client'\nexport const Component = () => null\n"
+const NOTICES = '# Vendored component notices\n\n## Demo UI\n\nMIT.\n'
 
 function scratch(fragments) {
   const root = mkdtempSync(join(tmpdir(), 'lh-vendored-'))
@@ -22,6 +23,7 @@ function scratch(fragments) {
   mkdirSync(dir, { recursive: true })
   mkdirSync(join(root, 'apps', 'web', 'src', 'components', 'demo'), { recursive: true })
   writeFileSync(join(root, 'apps', 'web', 'src', 'components', 'demo', 'Component.tsx'), COMPONENT)
+  writeFileSync(join(dir, 'NOTICES.md'), NOTICES)
   for (const [lane, rows] of Object.entries(fragments)) {
     writeFileSync(join(dir, `${lane}.json`), JSON.stringify(rows, null, 2))
   }
@@ -129,4 +131,22 @@ test('--check fails when the committed index no longer matches the fragments', (
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, out)
   assert.match(out, /is stale or missing/)
+})
+
+test('a library with rows but no notice section exits non-zero', () => {
+  const root = scratch({ demo: [row()] })
+  writeFileSync(join(root, 'docs', 'motion', 'vendored', 'NOTICES.md'), '# Vendored component notices\n')
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, out)
+  assert.match(out, /library "Demo UI" \(demo\) has rows in the manifest but no "## Demo UI" section/)
+})
+
+test('a tree with no notices file at all exits non-zero', () => {
+  const root = scratch({ demo: [row()] })
+  rmSync(join(root, 'docs', 'motion', 'vendored', 'NOTICES.md'))
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, out)
+  assert.match(out, /no docs\/motion\/vendored\/NOTICES\.md/)
 })

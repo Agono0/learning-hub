@@ -112,8 +112,20 @@ from every fragment by `scripts/gen-vendored-index.mjs` and is never edited by h
 
 `npm run check:vendored` fails on the same component name in two fragments, the same tree path in two
 fragments, a row whose `sha256` is not the file at that path, a row that claims byte identity without
-an `upstreamSha256` equal to its `sha256`, and `adapted: true` with no `adaptedWhy`.
+an `upstreamSha256` equal to its `sha256`, `adapted: true` with no `adaptedWhy`, and a library with
+rows in a fragment and no notice section in `NOTICES.md`.
 `npm run gen:vendored` writes the index.
+
+### The licence notice
+
+Everything here is copy-paste source, and the notice is a condition of the licence it arrives under:
+MIT asks for the copyright and permission text in all copies, and React Bits and Aceternity both name
+redistribution of the components themselves. `docs/motion/vendored/NOTICES.md` carries each library's
+notice and its full licence text, one `## <library>` section each, and `check:vendored` fails when a
+fragment names a library with no section there - so a lane that vendors from a new library cannot land
+without one. The notice does not go in a header comment on the vendored file: that would change the
+bytes the row's `sha256` proves. `THIRD-PARTY-NOTICES.md` covers the npm dependency tree; this file
+covers the source copied into the tree.
 
 Byte identity is the default and it is demonstrated, not assumed: a row with no `adapted` must carry
 `upstreamSha256` equal to the tree hash, so the claim is checkable in review. A row with
