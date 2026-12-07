@@ -727,7 +727,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "c3ff0529c033806b69cf62bfd97d35cfc11eca4078185e6692cfbad162f32602",
+      "sha256": "5c48dc197b275a12efd91d870ce2cdcfb0c742f7ed4b44b32b5d0555631f6e65",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -748,7 +748,7 @@
     },
     {
       "path": "scripts/check-logical-direction.mjs",
-      "sha256": "6d5f7d6bb7cf6c5eabc0c49527f7edf8f9581508874914b274f8308947cf3760",
+      "sha256": "272cb24acb97da6edd1d5a96aaed470ec1199e373f394088332b24be0a4821e6",
       "directScriptReferences": [
         "check:direction"
       ]
