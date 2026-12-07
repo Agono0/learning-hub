@@ -58,6 +58,9 @@
  *
  * Usage:
  *   node scripts/check-copy-literals.mjs [--base origin/main] [--quiet]
+ *
+ * The runner passes the range a push actually covers, `github.event.before`, in
+ * `GITHUB_EVENT_BEFORE`; a by-hand run on main falls back to the previous commit (#6624).
  *   node scripts/check-copy-literals.mjs --migrate-keys [--baseline <file>]
  *
  * Exit 1 when a changed test file adds a literal equal to a live catalog string, and when
@@ -354,6 +357,39 @@ export function diffRange(base, root = REPO) {
 }
 
 /**
+ * The base the runner knows exactly: the sha a push started from, which GitHub sends as
+ * `github.event.before`. It is absent on a pull request and all zeros on a new branch, and neither
+ * of those is a range, so both answer null and the caller keeps its default (#6624).
+ */
+export function pushedBase(env = process.env) {
+  const before = env.GITHUB_EVENT_BEFORE
+  if (!before || !/^[0-9a-f]{7,40}$/i.test(before)) return null
+  if (/^0+$/.test(before)) return null
+  return before
+}
+
+/**
+ * The commit before HEAD, or null when this repository's history has only one.
+ *
+ * On a clean checkout of main itself there is nothing to compare against: `origin/main` is HEAD and
+ * the range is empty, which the refusal below reports rather than passing. The previous commit is
+ * the range a single-commit push names, so a by-hand run on main compares against that. What it
+ * misses is a push of several commits at once, where only the last one's test files are scanned -
+ * a narrow false negative, and the reason the runner passes the real range when it has one.
+ */
+export function previousCommit(root = REPO) {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', 'HEAD^'], {
+      cwd: root,
+      stdio: ['ignore', 'ignore', 'ignore'],
+    })
+    return 'HEAD^'
+  } catch {
+    return null
+  }
+}
+
+/**
  * The sentence to refuse with when the run has nothing to compare, or null when it does.
  *
  * `--base HEAD` is the working-tree case diffRange names: changedTestLines diffs HEAD itself, so a
@@ -562,7 +598,8 @@ function describeRange({ base, baseSha, mergeBase, head, worktree }) {
 
 async function main(argv) {
   const baseFlag = argv.indexOf('--base')
-  const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
+  // The runner's exact range first, then the default ref, which is what a by-hand run has.
+  let base = baseFlag === -1 ? (pushedBase() ?? 'origin/main') : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
   // A path, so a migration can be proved against a fixture instead of the tree's own baseline.
   const baselineFlag = argv.indexOf('--baseline')
@@ -579,7 +616,19 @@ async function main(argv) {
   try {
     range = diffRange(base)
     // A range that resolves to HEAD on a clean tree is empty: the gate would scan nothing and pass.
-    const uncomparable = maintenance ? null : uncomparableRange(range)
+    let uncomparable = maintenance ? null : uncomparableRange(range)
+    // A clean checkout of main itself: `origin/main` is HEAD, so the range is empty. An explicit
+    // `--base` is the caller's choice and is never overridden; without one, the previous commit is
+    // the range a single-commit push names. A repository with one commit has no previous commit, so
+    // the refusal survives there (#6624).
+    if (uncomparable && baseFlag === -1) {
+      const previous = previousCommit()
+      if (previous) {
+        base = previous
+        range = diffRange(base)
+        uncomparable = uncomparableRange(range)
+      }
+    }
     if (uncomparable) {
       console.error(uncomparable)
       return 2

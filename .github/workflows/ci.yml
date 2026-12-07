@@ -204,6 +204,10 @@ jobs:
           # check:migration-collisions reads every open pull request, and exits 2 without a token
           # rather than passing quietly on CI.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          # The range this push covers, so a clean checkout of main still compares something
+          # (#6624). Empty on a pull request, where the default ref is the right base.
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: bun run check:members
 
       # Some repo checks are red on main and `check:members` exits 1 if any member is red. Failing

@@ -186,7 +186,13 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
-import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
+import {
+  GateError,
+  changedTestLines,
+  diffRange,
+  previousCommit,
+  pushedBase,
+} from './check-copy-literals.mjs'
 
 const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
 
@@ -531,4 +537,37 @@ test('no baselined entry is unreachable under the current matcher', () => {
     `baselined entries the matcher can no longer reach: ${stale.join(', ')}. ` +
       'Prune them in the land that narrowed the matcher: node scripts/check-copy-literals.mjs --prune',
   )
+})
+
+test('the pushed range is the base when the runner has one, and nothing when it does not', () => {
+  assert.equal(pushedBase({}), null)
+  assert.equal(pushedBase({ GITHUB_EVENT_BEFORE: '' }), null)
+  assert.equal(pushedBase({ GITHUB_EVENT_BEFORE: '0'.repeat(40) }), null)
+  assert.equal(pushedBase({ GITHUB_EVENT_BEFORE: 'not a sha' }), null)
+  assert.equal(pushedBase({ GITHUB_EVENT_BEFORE: 'a'.repeat(40) }), 'a'.repeat(40))
+})
+
+test('a clean checkout of main falls back to the previous commit, not to a pass', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-main-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+
+  // One commit: there is nothing before HEAD, so the empty range is still refused.
+  assert.equal(previousCommit(dir), null)
+  assert.match(uncomparableRange(diffRange('HEAD', dir), dir), /comparison range is empty/)
+
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'added'\n")
+  git('add', '.')
+  git('commit', '-q', '-m', 'two')
+
+  // Two: the fallback names the commit before HEAD, and that range is a real comparison.
+  assert.equal(previousCommit(dir), 'HEAD^')
+  assert.equal(uncomparableRange(diffRange('HEAD^', dir), dir), null)
+  assert.deepEqual([...changedTestLines('HEAD^', dir).get('packages/core/tests/a.test.ts')], [2])
 })

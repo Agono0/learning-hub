@@ -266,6 +266,10 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - name: Repo checks
+        env:
+          # The range this push covers, so a clean checkout of main still compares something
+          # (#6624). Empty on a pull request, where the default ref is the right base.
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         run: |
           bun run check:members
           node scripts/check-render-manifest.mjs
