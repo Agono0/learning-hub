@@ -18,6 +18,8 @@ import { getPageTree } from '@learning-hub/db/repos/blocks'
 import { listPageGrants } from '@learning-hub/db/repos/page-permissions'
 import {
   createTurnIn,
+  getScopedTurnIn,
+  latestTurnIn,
   listTurnIns,
   markTurnInOpened,
   reopenTurnIn,
@@ -72,6 +74,35 @@ const bodySchema = z.discriminatedUnion('action', [
     })
     .strict(),
 ])
+
+/**
+ * The submission an action names, read inside this assignment and workspace. The scoped read is the
+ * lookup, so another workspace's or assignment's submission answers 404 exactly as one that does
+ * not exist, and nothing about it is read first. Call it inside {@link pageAction}.
+ */
+function scopedSubmission(assignmentId: string, workspaceId: string, submissionId: string) {
+  const row = getScopedTurnIn({ id: submissionId, assignmentId, workspaceId })
+  if (!row) throw new ApiError(404, 'Submission not found')
+  return row
+}
+
+/** A teacher of this submission: the actor is named in the teachers the turn in recorded. */
+function teacherSubmission(
+  assignmentId: string,
+  workspaceId: string,
+  submissionId: string,
+  actorId: string,
+) {
+  const row = scopedSubmission(assignmentId, workspaceId, submissionId)
+  if (!row.teacherIds.includes(actorId))
+    throw new ApiError(
+      403,
+      'Only a teacher of this submission may do that',
+      undefined,
+      'submission.teacher_only',
+    )
+  return row
+}
 
 const turnInId = (assignmentId: string, pageId: string, nowMs: number) =>
   `turn-in-${assignmentId}-${pageId}-${nowMs}`
@@ -130,9 +161,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           [principal.actorId, ...listPageGrants(page.id).map((grant) => grant.principalId)],
           now,
         )
-        const previous = listTurnIns(assignmentId).find(
-          (row) => row.pageId === page.id && row.workspaceId === workspaceId,
-        )
+        // The newest attempt decides: the oldest one is reopened by the time a third turn in comes.
+        const previous = latestTurnIn({ assignmentId, workspaceId, pageId: page.id }) ?? undefined
         const problem = turnInProblem({
           alreadyTurnedIn: previous !== undefined && previous.reopenedAt === null,
           reopened: previous !== undefined && previous.reopenedAt !== null,
@@ -163,32 +193,66 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         return Response.json({ submission: record, size: measureContent(blocks) }, { status: 201 })
       }
       case 'open': {
-        const opened = markTurnInOpened({ id: input.submissionId, nowMs: Date.now() })
+        const row = teacherSubmission(
+          assignmentId,
+          workspaceId,
+          input.submissionId,
+          principal.actorId,
+        )
+        const opened = markTurnInOpened({
+          id: row.id,
+          assignmentId,
+          workspaceId,
+          nowMs: Date.now(),
+        })
         if (!opened) throw new ApiError(404, 'Submission not found')
         return Response.json({ submission: opened })
       }
       case 'reopen': {
-        const reopened = reopenTurnIn({ id: input.submissionId, nowMs: Date.now() })
+        const row = teacherSubmission(
+          assignmentId,
+          workspaceId,
+          input.submissionId,
+          principal.actorId,
+        )
+        const reopened = reopenTurnIn({ id: row.id, assignmentId, workspaceId, nowMs: Date.now() })
         if (!reopened) throw new ApiError(404, 'Submission not found')
         return Response.json({ submission: reopened, keepsCopy: true })
       }
       case 'split': {
-        const rows = listTurnIns(assignmentId)
-        const row = rows.find((candidate) => candidate.id === input.submissionId)
-        if (!row) throw new ApiError(404, 'Submission not found')
+        const row = teacherSubmission(
+          assignmentId,
+          workspaceId,
+          input.submissionId,
+          principal.actorId,
+        )
         const split = splitCredit({ memberIds: row.memberIds, weights: input.weights })
         if (!split.ok) throw new ApiError(422, 'Split refused', undefined, split.problem)
-        const saved = setTurnInCredit({ id: row.id, credit: split.shares })
+        const saved = setTurnInCredit({
+          id: row.id,
+          assignmentId,
+          workspaceId,
+          credit: split.shares,
+        })
+        if (!saved) throw new ApiError(404, 'Submission not found')
         return Response.json({ submission: saved })
       }
       case 'share-example': {
+        const row = scopedSubmission(assignmentId, workspaceId, input.submissionId)
+        // Only a member of the work or a teacher of it may share it.
+        if (
+          !row.memberIds.includes(principal.actorId) &&
+          !row.teacherIds.includes(principal.actorId)
+        )
+          throw new ApiError(
+            403,
+            'Only a member or a teacher of this submission may share it',
+            undefined,
+            'submission.members_only',
+          )
         const shared = shareAsExample({ memberConsent: input.memberConsent })
         if (!shared.ok)
           throw new ApiError(403, 'The member has not agreed', undefined, shared.problem)
-        const row = listTurnIns(assignmentId).find(
-          (candidate) => candidate.id === input.submissionId,
-        )
-        if (!row) throw new ApiError(404, 'Submission not found')
         return Response.json({ shared: true, frozen: row.frozen })
       }
     }
