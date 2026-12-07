@@ -880,7 +880,7 @@ export function OntologicalShiftStudio() {
               </div>
             </div>
 
-            <p className="text-xs text-neutral-300 leading-relaxed">
+            <p className="text-xs text-tertiary dark:text-neutral-300 leading-relaxed">
               <strong className="text-white">Emergent Mechanism:</strong>{' '}
               {scenario.emergenceMechanismSummary}
             </p>

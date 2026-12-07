@@ -2911,7 +2911,7 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           )}
 
           {sketch.referenceText && (
-            <p className="text-sm text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
+            <p className="text-sm text-tertiary dark:text-neutral-200 leading-relaxed">{sketch.referenceText}</p>
           )}
 
           {sketch.rubric && sketch.rubric.length > 0 && (
