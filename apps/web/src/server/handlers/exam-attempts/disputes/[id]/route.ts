@@ -29,7 +29,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const { principal, workspaceId } = await examRequest(req, 'exam.sit')
   const raw = Number((await ctx.params).id)
   if (!Number.isInteger(raw) || raw <= 0) throw new ApiError(400, 'Invalid id')
   const body = await readJson(req, bodySchema)

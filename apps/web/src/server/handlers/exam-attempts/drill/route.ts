@@ -29,7 +29,7 @@ import { drillRequestSchema } from '../../exam-profiles/schema'
  * closed, scored sitting, and the hub then shows no button rather than guessing.
  */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const latest = examProfilesRepo
     .listExamAttempts({ workspaceId })
     .find((a) => a.status !== 'running' && a.score !== null && drillMark(a.configSnapshot) === null)
@@ -60,7 +60,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const body = await readJson(req, drillRequestSchema)
   const source = examProfilesRepo.getExamAttempt(body.fromAttemptId, { workspaceId })
   if (!source) {

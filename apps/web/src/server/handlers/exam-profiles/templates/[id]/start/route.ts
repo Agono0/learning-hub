@@ -26,7 +26,7 @@ type Ctx = { params: Promise<{ id: string }> }
 
 /** POST /api/exam-profiles/templates/[id]/start. */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

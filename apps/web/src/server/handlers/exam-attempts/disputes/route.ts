@@ -41,7 +41,7 @@ function attemptOr404(attemptId: number, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const params = new URL(req.url).searchParams
   // The grader's queue: every dispute waiting on someone in this workspace (ARE-470).
   if (params.get('queue') === '1') {
@@ -72,7 +72,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const { principal, workspaceId } = await examRequest(req, 'exam.sit')
   const body = await readJson(req, bodySchema)
   const attempt = attemptOr404(body.attemptId, workspaceId)
   const actor: DisputeActor = { role: 'learner', id: principal.actorId }

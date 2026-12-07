@@ -101,13 +101,13 @@ beforeAll(async () => {
     workspaceId: HOME,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read', 'exam:write'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read', 'exam:write'],
   }).value
 
   const profile = (mode: 'allow' | 'warn' | 'end', name: string) =>

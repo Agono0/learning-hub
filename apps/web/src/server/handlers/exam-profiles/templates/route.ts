@@ -28,7 +28,7 @@ const createSchema = z.object({
 
 /** GET /api/exam-profiles/templates. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   return Response.json({
     templates: listExamBlueprints({ workspaceId }).map((t) => ({
       id: t.id,
@@ -45,7 +45,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-profiles/templates. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const body = await readJson(req, createSchema)
   const profile = examProfilesRepo.getExamProfile(body.profileId, { workspaceId })
   if (!profile) throw new ApiError(404, 'Exam profile not found', undefined, 'profile_not_found')

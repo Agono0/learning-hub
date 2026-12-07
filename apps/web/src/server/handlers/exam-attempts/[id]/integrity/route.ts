@@ -79,7 +79,7 @@ function rowsFor(attemptIdValue: number, workspaceId: string) {
 
 /** GET /api/exam-attempts/[id]/integrity. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = db
@@ -118,7 +118,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** POST /api/exam-attempts/[id]/integrity. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = db

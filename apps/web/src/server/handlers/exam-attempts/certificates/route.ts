@@ -29,7 +29,7 @@ function attemptOr404(attemptId: number, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const attemptId = Number(new URL(req.url).searchParams.get('attemptId') ?? '')
   if (!Number.isInteger(attemptId) || attemptId <= 0) throw new ApiError(400, 'Invalid attemptId')
   attemptOr404(attemptId, workspaceId)
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const { principal, workspaceId } = await examRequest(req, 'exam.sit')
   const body = await readJson(req, bodySchema)
   attemptOr404(body.attemptId, workspaceId)
   const result = examCertificatesRepo.issueCertificateForAttempt(body.attemptId, {

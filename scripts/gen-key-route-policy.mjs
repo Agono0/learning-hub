@@ -76,6 +76,11 @@ const CAPABILITY_CALLS = [
   'courseActor',
   'readCourseJson',
   'bindCourseActor',
+  // The exam family's identity helper (`server/handlers/exam-profiles/_shared.ts`) hands its trailing
+  // capability to `requirePrincipal` the same way. Before it named one, every exam route was `none`
+  // in this table and no key could reach the family at all, so the pinning those routes enforce was
+  // unreachable for a key.
+  'examRequest',
 ]
 
 /**

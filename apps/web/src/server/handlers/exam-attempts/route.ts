@@ -117,7 +117,7 @@ async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice
 
 /** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const params = new URL(req.url).searchParams
   if (params.get('running') === '1') {
     const offers = buildResumeOffers(
@@ -229,7 +229,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PATCH /api/exam-attempts?id=N { answers }. */
 export const PATCH = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, answersSchema)
@@ -240,7 +240,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 /** POST /api/exam-attempts?id=N { answers, diacriticsPolicy? } - submit. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
@@ -285,7 +285,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/exam-attempts?id=N - discard an open sitting. */
 export const DELETE = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (examProfilesRepo.discardRunningExamAttempt(id, { workspaceId }))

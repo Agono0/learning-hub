@@ -32,12 +32,22 @@ export function examWorkspace(principal: Principal): string {
 /**
  * The verified caller and the workspace its exam rows live in.
  *
+ * The capability is the one `/api/curriculum/exam-attempts` already names for this domain: reading a
+ * profile, a sitting or its result is `exam.read`, and everything that changes one - starting, saving,
+ * submitting, discarding - is `exam.sit`. Naming it here is what lets an API key reach the family at
+ * all: without a capability `requirePrincipal` refuses every key with `key_route_ungated`, so no key
+ * could act on a sitting however it was scoped, and the workspace pin these routes enforce could not
+ * be reached either. Each handler names its own capability, because the generated key-route table
+ * reads the name at the call site: a helper that computed it would leave every exam row saying
+ * `none`, which is the record this change is fixing.
+ *
  * The guard is synchronous in `@/lib/auth`; `await` keeps this correct for a suite that wraps it
  * with an async function and still returns the same principal.
  */
 export async function examRequest(
   req: Request,
+  capability: 'exam.read' | 'exam.sit',
 ): Promise<{ principal: Principal; workspaceId: string }> {
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, { capability })
   return { principal, workspaceId: examWorkspace(principal) }
 }

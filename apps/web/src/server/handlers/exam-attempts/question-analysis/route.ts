@@ -30,7 +30,7 @@ interface Collected {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const { profileId } = readQuery(req, query)
   const profile = examProfilesRepo.getExamProfile(profileId, { workspaceId })
   if (!profile) {

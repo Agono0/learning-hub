@@ -95,13 +95,13 @@ beforeAll(async () => {
     workspaceId: HOME,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read', 'exam:write'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read', 'exam:write'],
   }).value
 
   const profile = db.examProfilesRepo.createExamProfile(
@@ -131,7 +131,10 @@ beforeAll(async () => {
         startedAt: iso(startedMs),
         endsAt: iso(startedMs + 3_600_000),
         submittedAt: status === 'running' ? null : iso(startedMs + 600_000),
-        score: status === 'running' ? null : ({ fraction: 0.5, passed: false } as never),
+        score:
+          status === 'running'
+            ? null
+            : ({ points: 5, maxPoints: 10, fraction: 0.5, passed: false } as never),
         passed: status === 'running' ? null : false,
       })
       .returning()
