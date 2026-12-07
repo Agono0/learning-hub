@@ -93,7 +93,7 @@
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
     "check:plural-args:test": "node --test scripts/check-plural-args.test.mjs",
     "check:plural-calls:test": "node --test scripts/check-plural-calls.test.mjs",
-    "check:plural-coverage": "tsx scripts/check-plural-coverage.mjs",
+    "check:plural-coverage": "tsx scripts/check-plural-coverage.mjs --strict",
     "check:plural-coverage:test": "node --test scripts/check-plural-coverage.test.mjs",
     "check:hooks": "node scripts/check-hooks.mjs",
     "check:hooks:test": "node --test scripts/check-hooks.test.mjs",

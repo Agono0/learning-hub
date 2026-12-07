@@ -225,8 +225,8 @@ export const MEMBERS = [
   'check:plural-calls:test',
   // The instrument for #2566/#3284: how many keys take a count and never select on it, in both
   // locales, and whether every exemption in plural-allowlist.json still describes its string. It
-  // reports and exits 0; --strict is what turns a stale exemption into a failure, once the 26 are
-  // cleaned up.
+  // runs --strict here, so an exemption the gate no longer reports fails a build instead of sitting
+  // in the file looking live. The 18 that were already dead are gone.
   'check:plural-coverage',
   'check:plural-coverage:test',
   'check:hooks',
