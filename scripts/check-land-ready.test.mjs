@@ -71,3 +71,88 @@ test('a generator that is current does not fail that step', () => {
   const { output } = landReady(repo)
   assert.doesNotMatch(output, /lane catalogs:/, 'a passing generator is not reported as a failure')
 })
+
+/**
+ * A branch rebuilt from a stale copy deletes work already on main, and git records it as a normal
+ * deletion: #6157 dropped 395 lines from a db test file that way with its base current to the
+ * minute, so "is my base behind" would have passed it. These cases hold the signal that does work:
+ * the removed lines, blamed at the merge base.
+ */
+function deletionRepo({ ageDays = 0, cases_ = 24 } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-del-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'packages/db/tests'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (args, env) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.com'])
+  git(['config', 'user.name', 'test'])
+  writeFileSync(join(root, 'README.md'), 'base\n')
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  const cases = Array.from({ length: cases_ }, (_, i) => `it('case ${i}', () => {})`).join('\n')
+  const testFile = join(root, 'packages/db/tests/example.test.ts')
+  writeFileSync(testFile, `import { it } from 'vitest'\n${cases}\n`)
+  const when = new Date(Date.now() - ageDays * 86_400_000).toISOString()
+  git(['add', '-A'])
+  git(['commit', '-qm', 'add the cases'], { GIT_AUTHOR_DATE: when, GIT_COMMITTER_DATE: when })
+  const adding = git(['rev-parse', 'HEAD']).trim()
+  // The branch is cut here, so its base already holds the cases - which is the whole point: the base
+  // is current and the file was still rebuilt from an older copy.
+  const base = adding
+
+  writeFileSync(testFile, `import { it } from 'vitest'\n`)
+  git(['add', '-A'])
+  git(['commit', '-qm', 'rebuild from an older copy'])
+  return { root, base, adding: adding.slice(0, 7) }
+}
+
+function deletionsOnly(repo, prBody) {
+  const args = [join(repo.root, 'scripts', 'check-land-ready.mjs'), '--root', repo.root, '--base', repo.base, '--deletions-only']
+  if (prBody !== undefined) {
+    const path = join(repo.root, 'pr-body.md')
+    writeFileSync(path, prBody)
+    args.push('--pr-body', path)
+  }
+  const result = spawnSync(process.execPath, args, { cwd: repo.root, encoding: 'utf8' })
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
+}
+
+test('a branch that deletes lines added minutes ago is refused, and the commit is named', () => {
+  const repo = deletionRepo()
+  const { status, output } = deletionsOnly(repo)
+  assert.notEqual(status, 0, 'this is a refusal, not a note')
+  assert.match(output, new RegExp(`deletes 24 line\\(s\\) of packages/db/tests/example.test.ts that ${repo.adding}`))
+  assert.match(output, /add the cases/, 'the subject is quoted so a reader knows what is being undone')
+  assert.match(output, /minute\(s\) ago|hour\(s\) ago/, 'the age is stated')
+})
+
+test('the same deletion passes when the PR body names the commit it reverts', () => {
+  const repo = deletionRepo()
+  const { status, output } = deletionsOnly(repo, `This reverts ${repo.adding} on purpose.\n`)
+  assert.equal(status, 0, 'a stated revert lands')
+  assert.match(output, /deletions: .*the PR body names/)
+})
+
+test('a test block that disappears is reported even when the deletion is stated', () => {
+  const repo = deletionRepo()
+  const { output } = deletionsOnly(repo, `This reverts ${repo.adding} on purpose.\n`)
+  assert.match(output, /test cases: packages\/db\/tests\/example\.test\.ts loses 24 case\(s\)/)
+})
+
+test('lines that landed before the window are not refused', () => {
+  const repo = deletionRepo({ ageDays: 3 })
+  const { status, output } = deletionsOnly(repo)
+  assert.equal(status, 0, 'three-day-old lines are fair game')
+  assert.doesNotMatch(output, /deletes 24 line/)
+})
+
+test('a line or two of recent churn is a note, not a refusal', () => {
+  const repo = deletionRepo({ cases_: 3 })
+  const { status, output } = deletionsOnly(repo)
+  assert.equal(status, 0, 'ordinary churn on a file another lane touched is not a refusal')
+  assert.match(output, /below the 20-line refusal threshold, so this is a note/)
+})
