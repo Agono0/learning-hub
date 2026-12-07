@@ -90,6 +90,13 @@ cause is in that bucket's imports, not in the partition count. `src/node/ai-sett
 `@learning-hub/db` cost one bucket 1.8 GB until it named `db/client` and `db/schema` (#6348); the
 same twelve buckets then peaked at 1196 MB with all twelve completed.
 
+The land path squashes, so a branch head is not a sha main will ever have. `git merge-base
+--is-ancestor <branch-head> origin/main` is false for work that landed, and a lane reporting "my
+branch is green" is reporting a measurement of something that will not exist on main in that form.
+Verify at the tip instead: fetch, confirm `git log -1` is the sha you are about to quote, and run
+the command there. A green branch and a green main are two different measurements, and only the
+second one is the tree.
+
 The heap flag is inert on the native compiler: `--max-old-space-size` is only read by the
 JavaScript compiler (`node node_modules/typescript/lib/tsc.js -p <project> --noEmit`). Treat it as
 a way to move where a run aborts, not as a way to get a verdict.
