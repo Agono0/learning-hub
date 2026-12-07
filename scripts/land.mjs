@@ -352,7 +352,7 @@ function git(args, { cwd, env, allowFail = false } = {}) {
  * the same way as a failure. An unverified scan reading as clean is the defect this file exists to
  * stop, so the landing does not get to decide that an absent answer is a good one.
  */
-function assertLandReady(commit, base, log, repo) {
+function assertLandReady(commit, base, log, repo, prBody = '') {
   const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
   git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
   try {
@@ -360,7 +360,12 @@ function assertLandReady(commit, base, log, repo) {
     // repository, so it borrows the one dependency tree rather than installing a second.
     symlinkSync(join(repo, 'node_modules'), join(worktree, 'node_modules'), 'dir')
     const gate = join(worktree, 'scripts', 'check-land-ready.mjs')
-    const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base], {
+    // The gate checks that a deletion was justified in the pull request body, and reads that body from
+    // a file it is handed. Without this flag it demands a justification it can never receive, so every
+    // pull request whose intended deletion is justified in its body is unlandable through here.
+    const bodyFile = join(worktree, '.pr-body')
+    writeFileSync(bodyFile, prBody)
+    const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base, '--pr-body', bodyFile], {
       cwd: worktree,
       encoding: 'utf8',
       maxBuffer: 1 << 28,
@@ -382,6 +387,7 @@ function assertLandReady(commit, base, log, repo) {
     }
     throw new Error(`land-ready refused this tree (exit ${result.status}): ${detail}`)
   } finally {
+    rmSync(join(worktree, '.pr-body'), { force: true })
     rmSync(join(worktree, 'node_modules'), { force: true, recursive: false })
     git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
   }
@@ -613,7 +619,7 @@ export async function land({
 
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
-    assertLandReady(commit, mainSha, log, repo)
+    assertLandReady(commit, mainSha, log, repo, pr.body || '')
 
     if (dryRun) {
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
