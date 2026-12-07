@@ -108,10 +108,11 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   /**
-   * Offered only when the screen behind it can resolve what it needs for this viewer. The one
-   * entry that sets it, `/settings/admin`, acts on a workspace that comes from
-   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); for anyone else the entry
-   * opens a console whose every panel refuses. See {@link navForViewer}.
+   * Offered only when the screen behind it can resolve what it needs for this viewer. Two entries
+   * set it, `/settings/admin` and `/settings/operator`, and both act on a workspace that comes from
+   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); `/api/operator/actions` refuses
+   * a member session outright (`actor_not_owner`). For anyone else the entry opens a screen whose
+   * every read refuses. See {@link navForViewer}.
    */
   ownerOnly?: boolean
   /**
@@ -716,7 +717,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
-      { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
+      { href: '/settings/operator', label: 'Operator console', icon: ServerCog, ownerOnly: true },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       // Audit #3103: the nearby-devices panel had a home but the screen had no door.
       { href: '/nearby', label: 'Nearby devices', icon: Radar, shortLabel: 'Nearby' },

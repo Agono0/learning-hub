@@ -7,6 +7,8 @@
  * The powers come from the same overview the routes answer from (`powersFor` off the one role
  * table), and the destination table lives in core (`NAV_DESTINATION_CAPABILITIES`).
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
@@ -272,5 +274,32 @@ describe('the console says what it cannot show (#nav-capability)', () => {
       const row = NAV_DESTINATION_CAPABILITIES[item.href]
       expect(item.capability ?? null, item.href).toBe(row ?? null)
     }
+  })
+
+  it('makes every nav item state its access: a capability, owner-only, or the public list', () => {
+    const publicDestinations = new Set<string>(
+      JSON.parse(
+        readFileSync(resolve(process.cwd(), 'tests/fixtures/nav-public-destinations.json'), 'utf8'),
+      ) as string[],
+    )
+    for (const item of ALL_NAV_ITEMS) {
+      const declared = item.capability !== undefined || item.ownerOnly === true
+      const listed = publicDestinations.has(item.href)
+      expect(declared || listed, `${item.href} is neither gated nor in the public list`).toBe(true)
+      expect(declared && listed, `${item.href} is gated and also listed as public`).toBe(false)
+    }
+    for (const href of publicDestinations) {
+      expect(
+        ALL_NAV_ITEMS.some((item) => item.href === href),
+        href,
+      ).toBe(true)
+    }
+  })
+
+  it('withholds the operator console from a viewer whose workspace lookup failed', () => {
+    const unreachable = navForViewer(false, null).flatMap((group) => group.items.map((i) => i.href))
+    const reachable = navForViewer(true, null).flatMap((group) => group.items.map((i) => i.href))
+    expect(unreachable).not.toContain('/settings/operator')
+    expect(reachable).toContain('/settings/operator')
   })
 })
