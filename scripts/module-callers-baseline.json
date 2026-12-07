@@ -35,7 +35,6 @@
     "packages/core/src/billing/refund-request.ts",
     "packages/core/src/billing/spending-cap.ts",
     "packages/core/src/billing/standing-discount.ts",
-    "packages/core/src/blocks/text-schema.schema.ts",
     "packages/core/src/blocks/text-schema.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/plugin.ts",
@@ -578,7 +577,6 @@
       "at": "427dbf14d",
       "prefixes": [
         "packages/core/src/annotations/index.ts",
-        "packages/core/src/blocks/text-schema.schema.ts",
         "packages/core/src/collaborative/session.ts",
         "packages/core/src/history-rules/index.ts",
         "packages/core/src/integrity/repair.ts",
