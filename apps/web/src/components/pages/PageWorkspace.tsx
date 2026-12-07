@@ -2,6 +2,7 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
+import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
 import { PageTree } from './PageTree'
 import { PageTreeBulkBar } from './PageTreeBulkBar'
 import { useTreeSelection } from './useTreeSelection'
@@ -42,7 +43,7 @@ import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
 import { GraphInsightsPanel } from './GraphInsightsPanel'
-import { GraphMetricsPanel } from './GraphMetricsPanel'
+import { GraphMetricsPanel, type GraphReportKind } from './GraphMetricsPanel'
 import { PathFinderPanel } from './PathFinderPanel'
 import { CommonContextPanel } from './CommonContextPanel'
 import { SynthesisPanel } from './SynthesisPanel'
@@ -201,6 +202,14 @@ function selectionInBody(
   return { start: at, end: at + text.length }
 }
 
+/** The report each insight card was computed from, as the metrics panel names it. */
+const INSIGHT_REPORT: Record<string, GraphReportKind> = {
+  'graph/bridges': 'bridges',
+  'graph/orphans': 'orphans',
+  'graph/pairs': 'pairs',
+  'graph/broken-links': 'broken-links',
+}
+
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
   const confirmRef = useRef(ask)
@@ -213,6 +222,25 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  // The graph insight cards' actions open the panels that already own those surfaces: a report in the
+  // metrics panel, a pair in the common context panel. Neither is rebuilt here.
+  const [insightReport, setInsightReport] = useState<{ kind: GraphReportKind; at: number } | null>(
+    null,
+  )
+  const [insightPair, setInsightPair] = useState<{ from: string; to: string; at: number } | null>(
+    null,
+  )
+  const openInsightAction = (card: InsightCard) => {
+    if (card.type === 'pair-to-connect') {
+      const other = typeof card.params.other === 'string' ? card.params.other : ''
+      if (card.pageId && other !== '') {
+        setInsightPair({ from: card.pageId, to: other, at: Date.now() })
+      }
+      return
+    }
+    const kind = INSIGHT_REPORT[card.reportRoute]
+    if (kind) setInsightReport({ kind, at: Date.now() })
+  }
   const [coverDraft, setCoverDraft] = useState<string | null>(null)
   const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
@@ -257,7 +285,7 @@ export function PageWorkspace() {
     [markdown, setMarkdown] = useState(''),
     [parentId, setParentId] = useState('')
   const [error, setError] = useState(''),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useState<{ text: string; alert: boolean } | null>(null),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
   // With the block surface mounted, the body lives in blocks and markdown is only written when a
@@ -738,8 +766,12 @@ export function PageWorkspace() {
         </p>
       )}
       {notice && (
-        <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
-          {notice}
+        <p
+          role={notice.alert ? 'alert' : 'status'}
+          data-testid="page-notice"
+          className="mb-4 rounded-xl border p-3 text-sm"
+        >
+          {notice.text}
         </p>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -1436,6 +1468,10 @@ export function PageWorkspace() {
                           // replaying an effect. Creates and every other write still fail loudly.
                           const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
                           let queued = false
+                          // Entries the queue's caps pushed out to make room for this save. Each one
+                          // is an edit that did not reach the server, so the notice has to say it
+                          // rather than call this save simply queued (#5036).
+                          let dropped = 0
                           try {
                             const outcome = await sendOrQueue<unknown>(
                               target,
@@ -1448,6 +1484,7 @@ export function PageWorkspace() {
                               `page:${detail.page.id}`,
                             )
                             queued = outcome.queued
+                            if (outcome.queued) dropped = outcome.dropped.length
                           } catch (err) {
                             noteSaveFailure(err)
                             throw err
@@ -1461,7 +1498,17 @@ export function PageWorkspace() {
                           if (!queued) setBodyRevision((n) => n + 1)
                           if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
+                          let noticeText = tr('pagesWs.saved')
+                          let noticeAlert = false
+                          if (queued) {
+                            if (dropped > 0) {
+                              noticeText = tr('pagesWs.savedQueuedDropped', { count: dropped })
+                              noticeAlert = true
+                            } else {
+                              noticeText = tr('pagesWs.savedQueued')
+                            }
+                          }
+                          setNotice({ text: noticeText, alert: noticeAlert })
                         })
                       }
                     >
@@ -1646,11 +1693,13 @@ export function PageWorkspace() {
                   />
                   <GraphInsightsPanel
                     workspaceId={workspaceId}
+                    onAction={openInsightAction}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
                     onOpenPage={(id) => void openPage(id)}
+                    requestedReport={insightReport}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PathFinderPanel
@@ -1661,6 +1710,7 @@ export function PageWorkspace() {
                   <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
+                    pair={insightPair}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <SynthesisPanel

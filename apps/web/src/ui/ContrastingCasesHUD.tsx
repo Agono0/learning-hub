@@ -105,7 +105,7 @@ export function ContrastingCasesHUD({
       {/* Primary Metrics 4-Grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. CDTS Composite Score */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
@@ -118,7 +118,7 @@ export function ContrastingCasesHUD({
         </div>
 
         {/* 2. FDRS Score */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Eye className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
@@ -134,7 +134,7 @@ export function ContrastingCasesHUD({
         </div>
 
         {/* 3. IMI Score */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sliders className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
@@ -147,7 +147,7 @@ export function ContrastingCasesHUD({
         </div>
 
         {/* 4. PFRI Score */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Target className="h-3.5 w-3.5 text-ac-text" />
@@ -162,7 +162,7 @@ export function ContrastingCasesHUD({
 
       {/* Identified Dimensions & Distractors */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
             <CheckCircle2 className="h-3.5 w-3.5" />
             {t('s4q.cc.deep', { n: evaluation.identifiedDeepDimensions.length })}
@@ -180,7 +180,7 @@ export function ContrastingCasesHUD({
           )}
         </div>
 
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5" />
             {t('s4q.cc.distract', { n: evaluation.superficialDistractorsChosen.length })}
@@ -203,7 +203,7 @@ export function ContrastingCasesHUD({
       {(evaluation.strengths.length > 0 || evaluation.vulnerabilities.length > 0) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {evaluation.strengths.length > 0 && (
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-1.5">
               <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t('s4h.contrastingcaseshud.12')}
@@ -219,7 +219,7 @@ export function ContrastingCasesHUD({
           )}
 
           {evaluation.vulnerabilities.length > 0 && (
-            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
+            <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-1.5">
               <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 {t('s4h.contrastingcaseshud.13')}

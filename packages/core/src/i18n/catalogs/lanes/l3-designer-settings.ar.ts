@@ -500,6 +500,7 @@ export const ar: Record<string, string> = {
   'shell.sync.complete': 'اكتملت المزامنة السحابية',
   'shell.sync.merged': 'تم الدمج مع {provider} بلا تعارض.',
   'shell.settings': 'الإعدادات',
+  'shell.settings.all': 'كل الإعدادات',
   'shell.aria.main': 'الرئيسية',
   'shell.aria.allSections': 'كل الأقسام',
   'shell.aria.primary': 'الأساسية',
@@ -1148,6 +1149,8 @@ export const ar: Record<string, string> = {
   'pagesWs.copied': 'تم نسخ رابط الصفحة.',
   'pagesWs.saved': 'تم حفظ الصفحة.',
   'pagesWs.savedQueued': 'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم.',
+  'pagesWs.savedQueuedDropped':
+    'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم. {count, plural, zero {لم يُحذف أي تعديل أقدم.} one {تعديل أقدم واحد لم يُحفظ: افتحه واحفظه مرة أخرى.} two {تعديلين أقدم لم يُحفظا: افتحهما واحفظهما مرة أخرى.} few {# تعديلات أقدم لم تُحفظ: افتحها واحفظها مرة أخرى.} many {# تعديلًا أقدم لم يُحفظ: افتحه واحفظه مرة أخرى.} other {# تعديل أقدم لم يُحفظ: افتحه واحفظه مرة أخرى.}}',
   'pagesWs.moved': 'تم نقل الصفحة.',
   'pagesWs.restored': 'تمت استعادة الصفحة.',
   'pagesWs.restoredRoot': 'تمت الاستعادة في الجذر لأن الصفحة الأصلية غير متاحة.',
@@ -2040,6 +2043,8 @@ export const ar: Record<string, string> = {
   'dash.action.review.detail': 'قائمتك جاهزة. جلسة قصيرة بتخليها طازة.',
   'dash.action.review.cta': 'ابدأ المراجعة',
   'dash.action.continue.meta': 'كمّلت من حيث وقفت',
+  'dash.action.continue.metaMinutes':
+    '{count, plural, zero {كمّلت من حيث وقفت} one {كمّلت دقيقة واحدة} two {كمّلت دقيقتين} few {كمّلت # دقايق} many {كمّلت # دقيقة} other {كمّلت # دقيقة}}',
   'dash.action.continue.cta': 'كمّل',
   'dash.rail.also': 'كمان النهارده',
   'dash.mark.chosen': 'مختار',

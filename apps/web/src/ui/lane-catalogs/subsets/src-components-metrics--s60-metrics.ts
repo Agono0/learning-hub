@@ -11,6 +11,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "s60-metrics": {
     "s60.section.focusMetrics": "Focus metrics",
-    "s60.section.focusedMinutes": "Focused minutes per day, last 7 days",
+    "s60.section.focusedMinutes": "Focused minutes per day, last {count, plural, one {# day} other {# days}}",
   },
 })

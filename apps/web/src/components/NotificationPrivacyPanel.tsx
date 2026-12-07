@@ -71,7 +71,7 @@ export function NotificationPrivacyPanel({ locale }: { locale?: string }) {
       <label className="flex items-center justify-between gap-4">
         <span className="text-sm">{t('settings.privacy.quietHours.label')}</span>
         <input
-          className="w-24 rounded border border-border bg-surface px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
+          className="w-24 rounded border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           dir="ltr"
           value={quietRaw}
           placeholder={formatQuietHours(DEFAULT_NOTIFICATION_PRIVACY.quiet)}

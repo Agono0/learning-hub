@@ -345,7 +345,7 @@ export function CaptureClipStudio() {
         )}
         {archive !== null && <Callout tone="neutral">{k('noarchiveNote')}</Callout>}
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('tagsProps')}</p>
           <p className="text-xs text-tertiary">
             {k('onlyProps', { list: keptProperties.map((p) => p.name).join(', ') })}
@@ -420,7 +420,7 @@ export function CaptureClipStudio() {
           </div>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('fragmentTitle')}</p>
           <TextArea
             label={k('fragmentLabel')}
@@ -453,7 +453,7 @@ export function CaptureClipStudio() {
           </label>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('extAsks')}</p>
           <ul className="list-disc space-y-1 ps-5 text-xs">
             {EXTENSION_PERMISSIONS.map((line) => (

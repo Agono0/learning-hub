@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/core/reading/inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const reasonSchema = z.enum(['this_week', 'reference', 'course', 'fun']).nullable()
 
@@ -35,10 +36,11 @@ const addSchema = z
   })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { capability: 'reading.read' })
+  const workspaceId = sourcesWorkspace(principal)
   const url = new URL(req.url)
   const includeRead = url.searchParams.get('read') === 'all'
-  const items = sortReadingQueue(readingInboxRepo.listReadingQueue({ includeRead }))
+  const items = sortReadingQueue(readingInboxRepo.listReadingQueue({ includeRead, workspaceId }))
   return Response.json({
     items,
     counts: reasonCounts(items),
@@ -48,15 +50,19 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, addSchema)
-  const saved = readingInboxRepo.addReadingQueueItem({
-    title: body.title ?? '',
-    url: body.url ?? null,
-    sourceId: body.sourceId ?? null,
-    reason: (body.reason ?? null) as QueueReason,
-    folder: body.folder ?? null,
-  })
+  const saved = readingInboxRepo.addReadingQueueItem(
+    {
+      title: body.title ?? '',
+      url: body.url ?? null,
+      sourceId: body.sourceId ?? null,
+      reason: (body.reason ?? null) as QueueReason,
+      folder: body.folder ?? null,
+    },
+    { workspaceId },
+  )
   return Response.json(
     { ok: true, duplicate: saved.duplicate, item: saved.item },
     { status: saved.duplicate ? 200 : 201 },

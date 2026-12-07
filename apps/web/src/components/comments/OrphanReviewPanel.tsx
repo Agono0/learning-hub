@@ -96,7 +96,7 @@ export function OrphanReviewPanel({
                       role="radio"
                       aria-checked={picked}
                       className={`rounded-md border px-3 py-2 text-start text-sm ${
-                        picked ? 'border-ac-text bg-hub-accent-soft' : 'border-border'
+                        picked ? 'border-ac-text bg-hub-accent-soft' : 'border-neutral-200 dark:border-(--hub-border)'
                       }`}
                       onClick={() => onPick(orphan.threadId, candidate)}
                     >

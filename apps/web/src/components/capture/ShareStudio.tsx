@@ -664,7 +664,7 @@ export function ShareStudio() {
         )}
 
         {pickerOpen && chips.length > 0 && (
-          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
             <p className="text-sm text-tertiary">{t('capture.i18n.share.lastDecks')}</p>
             <div className="flex flex-wrap gap-2">
               {chips.map((chip) => (
@@ -745,7 +745,7 @@ export function ShareStudio() {
         </Callout>
       )}
 
-      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+      <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3 text-sm">
         <div className="font-medium">{t('capture.i18n.share.openHeading')}</div>
         <p className="text-tertiary">
           {t('capture.i18n.share.openBody', {
@@ -758,7 +758,7 @@ export function ShareStudio() {
         </p>
       </div>
 
-      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+      <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3 text-sm">
         <div className="font-medium">{t('capture.i18n.share.waitingHeading')}</div>
         {/* CAX-007 rule 1: one polite region, present from the first render, says how many items
             are waiting to send and nothing about them. */}

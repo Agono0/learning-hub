@@ -625,7 +625,7 @@ export function ConstellationStudio({
         // No `relative` here: it and `fixed` both set position, and which one wins
         // is the order in the stylesheet, not the order in this list. The
         // fullscreen branch is the one that has to win.
-        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'dark flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         // `fixed inset-0` + dvh: in the browser's own fullscreen the element
         // already covers the screen, and without it (iOS) the studio becomes a
         // real overlay instead of a page-tall box that scrolls under the

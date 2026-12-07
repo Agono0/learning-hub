@@ -195,7 +195,7 @@ export function FocusScenePanel({
         style={{ backgroundColor: SCENE_BG, opacity: Math.max(0.25, scene.brightness) }}
       >
         {scene.clock.text === null ? (
-          <p className="px-4 text-center text-xs text-slate-300">
+          <p className="px-4 text-center text-xs text-tertiary dark:text-slate-300">
             {mounted ? t('c4.scene.clock.none') : ''}
           </p>
         ) : (

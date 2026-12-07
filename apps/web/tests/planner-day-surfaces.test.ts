@@ -200,12 +200,23 @@ describe('NightGuardSheet', () => {
   })
 
   it('names the stop time and the three answers once the night is past it', () => {
-    const out = html(guard())
+    const out = html(
+      guard({
+        block: { id: '12', minutes: 45 },
+        onMovedToTomorrow: async () => ({ startMinute: 360 }),
+      }),
+    )
     expect(out).toContain(en.t('planner.day.guardTitle'))
     expect(out).toContain(en.t('planner.day.guardBody', { time: '23:30' }))
     expect(out).toContain(en.t('planner.day.guardStart'))
     expect(out).toContain(en.t('planner.day.guardTomorrow'))
     expect(out).toContain(en.t('planner.day.guardOff'))
+  })
+
+  it('offers no move when tonight has no block left to move', () => {
+    const out = html(guard())
+    expect(out).toContain(en.t('planner.day.guardStart'))
+    expect(out).not.toContain(en.t('planner.day.guardTomorrow'))
   })
 
   it('names tomorrow first commitment when there is one', () => {
