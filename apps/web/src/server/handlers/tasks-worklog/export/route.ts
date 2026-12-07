@@ -17,8 +17,19 @@ const querySchema = z.object({
   to: calendarDay.optional(),
 })
 
-/** RFC 4180: quote a field when it carries a comma, quote or newline. */
-function csvField(value: string): string {
+/** The characters that make a spreadsheet treat a cell as a formula rather than as text. */
+const FORMULA_LEADERS = ['=', '+', '-', '@', '\t', '\r'] as const
+
+/**
+ * RFC 4180: quote a field when it carries a comma, quote or newline, and keep a cell a spreadsheet
+ * would evaluate literal first.
+ *
+ * Exported so the rule is testable without a database. The task title is the only caller-supplied
+ * field in an exported row, so it is the only one that goes through here.
+ */
+export function csvField(raw: string): string {
+  const evaluated = FORMULA_LEADERS.some((leader) => raw.startsWith(leader))
+  const value = evaluated ? `'${raw}` : raw
   return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
 }
 
