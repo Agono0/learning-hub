@@ -17,14 +17,14 @@ const LEAGUE = 'lg-remote-01'
 
 type Mod = typeof import('@/server/handlers/leagues/remote/route')
 let H: Mod
-let setRemoteFetch: typeof import('@/server/net').setRemoteFetch
+let setPinnedSender: typeof import('@/server/pinned-sender').setPinnedSender
 let db: (typeof import('@learning-hub/db'))['db']
 let tables: typeof import('@learning-hub/db')
 let core: typeof import('@learning-hub/core')
 
 beforeAll(async () => {
   H = await import('@/server/handlers/leagues/remote/route')
-  ;({ setRemoteFetch } = await import('@/server/net'))
+  ;({ setPinnedSender } = await import('@/server/pinned-sender'))
   tables = await import('@learning-hub/db')
   db = tables.db
   core = await import('@learning-hub/core')
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   delete process.env.LH_REMOTE_LEAGUES
-  setRemoteFetch((url, init) => fetch(url, init))
+  setPinnedSender(null)
 })
 
 const post = (body: unknown) =>
@@ -59,7 +59,7 @@ async function enableWithDeviceKey() {
 function fakeAuthority(opts: { failWith?: number } = {}) {
   const seen = { nonces: new Set<string>(), lastSeq: new Map<string, number>(), calls: 0 }
   const seenUrls: string[] = []
-  setRemoteFetch(async (url, init) => {
+  setPinnedSender(async (url, init) => {
     seen.calls++
     seenUrls.push(url)
     if (opts.failWith) return new Response('{"error":"boom"}', { status: opts.failWith })
@@ -190,7 +190,7 @@ describe('mutate', () => {
 
   it('records the authority rejection code and returns 409', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () => Response.json({ ok: false, code: 'round_not_due' }, { status: 409 }))
+    setPinnedSender(async () => Response.json({ ok: false, code: 'round_not_due' }, { status: 409 }))
     const res = await H.POST(
       post({
         action: 'mutate',
@@ -206,7 +206,7 @@ describe('mutate', () => {
 
   it('reports an unreachable authority as 502 and still burns the sequence number', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () => {
+    setPinnedSender(async () => {
       throw new Error('network down')
     })
     const res = await H.POST(
@@ -225,7 +225,7 @@ describe('mutate', () => {
   it('never follows an authority redirect: manual mode, one call, 502 redirected message', async () => {
     await enableWithDeviceKey()
     const calls: (RequestInit | undefined)[] = []
-    setRemoteFetch(async (_url, init) => {
+    setPinnedSender(async (_url, init) => {
       calls.push(init)
       return new Response(null, { status: 307, headers: { location: 'http://10.0.0.5/mutate' } })
     })
@@ -248,7 +248,7 @@ describe('mutate', () => {
 
   it('maps authority 5xx to 502 and survives a non-JSON reply', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () => new Response('<html>oops</html>', { status: 500 }))
+    setPinnedSender(async () => new Response('<html>oops</html>', { status: 500 }))
     const res = await H.POST(
       post({
         action: 'mutate',
@@ -342,7 +342,7 @@ describe('offline queue: enqueue, queue, sync', () => {
 
   it('an unreachable authority keeps the item and schedules a retry', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () => {
+    setPinnedSender(async () => {
       throw new Error('offline')
     })
     await H.POST(post({ action: 'enqueue', ...T, mutation: join('Ann') }))
@@ -426,7 +426,7 @@ describe('membership mutations through the route', () => {
 
   it('keeps the code when the authority is unreachable so a retry can still join', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () => {
+    setPinnedSender(async () => {
       throw new Error('offline')
     })
     await H.POST(
@@ -438,7 +438,7 @@ describe('membership mutations through the route', () => {
 
   it('scrubs the code after a refused join and blocks the rename queued behind it', async () => {
     await enableWithDeviceKey()
-    setRemoteFetch(async () =>
+    setPinnedSender(async () =>
       Response.json({ ok: false, code: 'invite_invalid' }, { status: 409 }),
     )
     await H.POST(
@@ -456,7 +456,7 @@ describe('membership mutations through the route', () => {
   it('signs an invite-create with the device key without ever sending a code', async () => {
     await enableWithDeviceKey()
     const sent: string[] = []
-    setRemoteFetch(async (_url, init) => {
+    setPinnedSender(async (_url, init) => {
       sent.push(String(init?.body))
       return Response.json({ ok: true, effects: ['invite-created'], accepted: 1 })
     })
