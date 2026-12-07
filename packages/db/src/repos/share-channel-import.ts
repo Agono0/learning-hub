@@ -125,6 +125,8 @@ export function importChannelDeck(
           source: 'channel',
           sourceKey,
           due,
+          // The deck this card joins is created through findOrCreateDeck with a null scope above.
+          workspaceId: null,
         })
         .run()
       created += 1

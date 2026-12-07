@@ -367,6 +367,7 @@ export function importCurriculum(
                 skillId,
                 sourceKey: key,
                 due: stamp,
+                workspaceId,
               })
               .returning({ id: cards.id })
               .all()

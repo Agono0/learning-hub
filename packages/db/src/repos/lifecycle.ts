@@ -245,6 +245,7 @@ export function copyCourse(
             skillId: card.skillId,
             sourceKey: card.sourceKey,
             due: new Date().toISOString(),
+            workspaceId,
           })
           .run()
         cardCount += 1
