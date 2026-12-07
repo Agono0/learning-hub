@@ -181,8 +181,8 @@ export function ConversionReport({
         <p className="text-xs text-tertiary">{t(singleLine)}</p>
         <p className="text-xs text-tertiary">
           {t('capture.conversion.counts', {
-            source: report.counts.sourceChars,
-            text: report.counts.textChars,
+            source: report.counts.sourceChars ?? 0,
+            text: report.counts.textChars ?? 0,
           })}
         </p>
       </div>
@@ -216,8 +216,8 @@ export function ConversionReport({
       </ul>
       <p className="mt-2 text-tertiary">
         {t('capture.conversion.counts', {
-          source: report.counts.sourceChars,
-          text: report.counts.textChars,
+          source: report.counts.sourceChars ?? 0,
+          text: report.counts.textChars ?? 0,
         })}
       </p>
       {snapshot.status === 'failed' ? (

@@ -21,6 +21,7 @@ registerLaneCatalogs({
     "l6.cardHistory.more": "Show older reviews",
     "l6.cardHistory.none": "No reviews yet.",
     "l6.cardHistory.note": "A history is a record, not a control: an undo happens in the session, not here.",
+    "l6.cardHistory.retry": "Try again",
     "l6.cardHistory.seconds": "{seconds}s",
     "l6.cardHistory.summary": "{reviews} reviews, {undone} undone.",
     "l6.cardHistory.timeUnknown": "time not recorded",

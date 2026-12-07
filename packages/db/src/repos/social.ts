@@ -4,6 +4,7 @@
  * Solo boss battles derived from revlog, and decentralized Gist friend connections.
  */
 import { and, desc, eq, gt, gte, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { BOSS_ROSTER, calculateCombatTurn } from '@learning-hub/core/boss'
 import { computeLevel } from '@learning-hub/core/motivation'
 import type { FriendStats } from '@learning-hub/core/share'
@@ -14,7 +15,7 @@ import { withTransaction } from '../transaction'
 import { awardXp } from './xp'
 
 /** SQL predicate: this revlog row has not been undone (undone reviews never count). */
-const notUndone = sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`
+const notUndone = notUndoneReview(revlog.id)
 
 export function getActiveBossBattle(
   database?: LearningHubDB,

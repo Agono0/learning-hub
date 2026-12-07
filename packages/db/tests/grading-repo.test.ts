@@ -38,6 +38,13 @@ beforeEach(async () => {
     .values({ trackId: track.id, title: 'Maps' })
     .returning({ id: schema.courses.id })
     .all()[0]!.id
+  // Handing work in belongs to the course's learners: every id this suite hands work in as is
+  // enrolled here, so the suite stays about the caps and the receipt, not about the guard.
+  for (const userId of ['u1', 'u2']) {
+    db.insert(schema.enrollments)
+      .values({ courseId, userId, state: 'active', enrolledAt: NOW })
+      .run()
+  }
 })
 
 const setup = () => {

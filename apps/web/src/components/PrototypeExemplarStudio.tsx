@@ -45,6 +45,7 @@ import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { PrototypeExemplarHud } from '../ui/PrototypeExemplarHud'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
@@ -203,23 +204,21 @@ export function PrototypeExemplarStudio() {
     intermediate: t('s4m.chrome.difficulty.intermediate'),
     advanced: t('s4m.chrome.difficulty.advanced'),
   }
-  // Canonical sets ship with the bundle; the GET call keeps the API surface
-  // exercised and picks up server-side scenario data when available.
+  // The GET call picks up server-side scenario data when available. It used to catch its own
+  // error and hand back the canonical sets, so a failed read drew the bundled sets as the
+  // person's own: the studio said "these are your example sets" about content nobody chose.
+  // The error propagates now, and a failed read draws the shared notice with a retry.
   const setsQuery = useQuery({
     queryKey: ['prototype-exemplar', 'sets'],
     queryFn: async (): Promise<CategorySet[]> => {
-      try {
-        const res = await apiGet<{ ok: boolean; scenarios: CategorySet[] }>(
-          '/api/prototype-exemplar',
-        )
-        return res.scenarios ?? CANONICAL_CATEGORIZATION_SETS
-      } catch {
-        return CANONICAL_CATEGORIZATION_SETS
-      }
+      const res = await apiGet<{ ok: boolean; scenarios: CategorySet[] }>('/api/prototype-exemplar')
+      return res.scenarios ?? CANONICAL_CATEGORIZATION_SETS
     },
-    initialData: CANONICAL_CATEGORIZATION_SETS,
   })
-  const sets = setsQuery.data ?? CANONICAL_CATEGORIZATION_SETS
+  // A successful read with no scenarios configured falls back to the canonical sets, which is a
+  // real answer; only a read that did not arrive may not.
+  const fetched = setsQuery.data ?? []
+  const sets = fetched.length > 0 ? fetched : CANONICAL_CATEGORIZATION_SETS
 
   const [selectedSetId, setSelectedSetId] = useState<string>(CANONICAL_CATEGORIZATION_SETS[0]!.id)
   const [activePhase, setActivePhase] = useState<PhaseKey>('study')
@@ -435,6 +434,27 @@ export function PrototypeExemplarStudio() {
     setClassifications((prev) => ({ ...prev, [stimulusId]: category }))
   }
 
+  if (setsQuery.isPending) {
+    return (
+      <Panel className="space-y-3">
+        <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-12 w-full" />
+      </Panel>
+    )
+  }
+
+  if (setsQuery.isError) {
+    return (
+      <Panel className="space-y-3">
+        <LocalizedLoadFailure
+          error={setsQuery.error}
+          what={t('failure.what.exemplarSets')}
+          onRetry={() => void setsQuery.refetch()}
+        />
+      </Panel>
+    )
+  }
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -553,7 +573,10 @@ export function PrototypeExemplarStudio() {
                             {stimulus.normativeTypicality !== undefined && (
                               <span className="text-tertiary">
                                 {t('s4m.categorization.roschNorm', {
-                                  value: formatAppNumber(stimulus.normativeTypicality, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                                  value: formatAppNumber(stimulus.normativeTypicality, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                  }),
                                 })}
                               </span>
                             )}
@@ -785,7 +808,10 @@ export function PrototypeExemplarStudio() {
                       </span>
                       <Badge tone={trial.isTransfer ? 'warning' : 'neutral'}>
                         {trial.isTransfer ? 'transfer' : 'old'} · split{' '}
-                        {formatAppNumber(trial.divergence, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {formatAppNumber(trial.divergence, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </Badge>
                     </div>
                     <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
@@ -1014,8 +1040,14 @@ export function CategorizationDiagnosticsPanel({
               <p className="mt-1 text-secondary">
                 {t('s4m.categorization.diag.aicBody', {
                   model: modelLabel(t, diagnostics.modelEvidence.preferredModel),
-                  ratio: formatAppNumber(diagnostics.modelEvidence.evidenceRatio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                  delta: formatAppNumber(diagnostics.modelEvidence.deltaAic, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  ratio: formatAppNumber(diagnostics.modelEvidence.evidenceRatio, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
+                  delta: formatAppNumber(diagnostics.modelEvidence.deltaAic, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
                   summary: diagnostics.modelEvidence.subsystemSummary,
                 })}
               </p>
@@ -1316,7 +1348,8 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
       <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
-            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}:{' '}
+            {formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         ))}
       </div>

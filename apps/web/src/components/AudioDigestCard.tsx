@@ -7,6 +7,7 @@
  * playback reusing the page's existing audio engine.
  */
 import { useQuery } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { BookOpenCheck, Clock, Play, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { stopSpeaking, speakText } from '@/lib/audio-engine'
@@ -117,7 +118,15 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
 
       {q.isLoading ? (
         <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
-      ) : q.isError || script === null ? (
+      ) : q.isError ? (
+        <LocalizedLoadFailure
+          error={q.error}
+          what={t('s4n.commute.digest')}
+          onRetry={() => void q.refetch()}
+        />
+      ) : script === null ? (
+        /* An answered read with no script is a different fault from a read that failed:
+           a retry cannot mend it, so it keeps its own sentence and offers no button. */
         <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {t('s4n.commute.digestErr')}
         </p>

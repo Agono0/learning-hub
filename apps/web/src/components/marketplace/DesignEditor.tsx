@@ -141,6 +141,9 @@ export function DesignEditor({ t }: { t: T }) {
   // The grayscale check runs on the server against the derived tokens, and only while the toggle
   // is on: a check nobody asked for should not be in the edit loop.
   useEffect(() => {
+    // `grayAttempt` is the retry counter, and reading it here is what makes the list true: a retry
+    // re-runs this same check, and the counter is the only thing that says so.
+    void grayAttempt
     if (!doc || !grayOn) return
     const id = setTimeout(async () => {
       try {

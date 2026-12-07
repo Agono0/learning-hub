@@ -9,15 +9,21 @@
  *
  * Best effort, like the site events next door: the role write is already committed and its audit
  * entry already written, so a delivery problem must not turn a successful change into an error.
+ * The send goes through the registered address-pinned transport and is refused when none is
+ * registered; it never falls back to the global `fetch`.
  */
 import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
+import { getPinnedSender } from '@/server/pinned-sender'
 
-const send: Sender = async (req) => {
+/** The sender `emitAccessChanged` delivers through. Exported so tests can drive it directly. */
+export const accessChangedSender: Sender = async (req) => {
   const started = Date.now()
+  const send = getPinnedSender()
+  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), req.timeoutMs)
   try {
-    const res = await fetch(req.url, {
+    const res = await send(req.url, {
       method: 'POST',
       headers: req.headers,
       body: req.body,
@@ -26,8 +32,9 @@ const send: Sender = async (req) => {
     })
     return { status: res.status, durationMs: Date.now() - started }
   } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
     return {
-      error: error instanceof Error ? error.name : 'network',
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
       durationMs: Date.now() - started,
     }
   } finally {
@@ -60,7 +67,7 @@ export async function emitAccessChanged(
   try {
     await publishEvent(
       { workspaceId, type: ACCESS_CHANGED_EVENT, data: payload },
-      { send, ownHosts: [ownHost] },
+      { send: accessChangedSender, ownHosts: [ownHost] },
     )
   } catch {
     // The change is committed; the event is a courtesy to whoever is listening.

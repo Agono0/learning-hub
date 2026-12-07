@@ -49,9 +49,27 @@ test('a quoted or template literal is not a number', () => {
 })
 
 test('a number is not a finding', () => {
-  for (const value of ['3', 'n.failures', 'Number(x)', 'count + 1', 'Math.ceil(seconds / 60)']) {
+  // `n.failures` used to be in this list. A bare member access is not a number the rule can prove
+  // finite, so it is a finding of its own kind - see the next case - and this list is the shapes
+  // that are arithmetic or a conversion.
+  for (const value of ['3', 'Number(x)', 'count + 1', 'Math.ceil(seconds / 60)']) {
     assert.equal(scan(`t('l9.catalogue.count', { count: ${value} })`).length, 0, value)
   }
+})
+
+test('a member access is a finding, because nothing static proves it finite (#5989)', () => {
+  assert.equal(scan("t('l9.catalogue.count', { count: n.failures })").length, 1)
+  assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 1)
+  assert.equal(scan("t('l9.catalogue.count', { count: p.total ?? 0 })").length, 0)
+  // The payload may not carry the field, and the Arabic message selects on it, so the throw lands
+  // during render (#5891). The finding names its rule with the suffix, so a baseline entry says
+  // which of the two rules it is - a wrong type or an unproven finiteness.
+  const found = scan("t('l9.catalogue.count', { count: n.failures })")
+  assert.equal(
+    found[0].name,
+    'apps/web/src/Example.tsx|l9.catalogue.count|count|may-be-undefined',
+    'the finding has to name the member-access rule, not the wrong-type rule',
+  )
 })
 
 test('a key that is not a plural is not a finding', () => {
@@ -98,7 +116,10 @@ test('a helper that returns a number is not a finding', () => {
 test('a ternary value is a finding when either branch is not a number', () => {
   assert.equal(scan("t('l9.catalogue.count', { count: paused ? String(n) : n.left })").length, 1)
   assert.equal(scan("t('l9.catalogue.count', { count: paused ? n : '0' })").length, 1)
-  assert.equal(scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })").length, 0)
+  // Both branches are member accesses: not a wrong type, but still not provably finite.
+  const both = scan("t('l9.catalogue.count', { count: paused ? n.left : n.right })")
+  assert.equal(both.length, 1)
+  assert.match(both[0].name, /\|may-be-undefined$/)
   assert.equal(scan("t('l9.catalogue.count', { count: maybe ?? 0 })").length, 0)
 })
 

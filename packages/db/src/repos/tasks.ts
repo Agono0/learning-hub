@@ -69,8 +69,8 @@ import {
   type TimeLogSource,
 } from '@learning-hub/core/tasks/time-tracking'
 import {
+  narrowUpdateTagInput,
   normalizeTagName,
-  updateTagInputSchema,
   type CreateTagInput,
 } from '@learning-hub/core/tasks/tags'
 import { type CreateProjectInput } from '@learning-hub/core/tasks/projects'
@@ -841,7 +841,7 @@ export function updateTaskTag(
   return txRun((conn) => {
     const existing = conn.select().from(taskTags).where(eq(taskTags.id, id)).get()
     if (!existing) return null
-    const v = updateTagInputSchema.parse(patch)
+    const v = narrowUpdateTagInput(patch)
     if (v.name !== undefined) {
       const name = normalizeTagName(v.name)
       if (name.length === 0) throw new Error('A tag needs a name.')

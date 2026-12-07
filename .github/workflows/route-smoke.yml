@@ -132,6 +132,57 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  priming-live:
+    name: The priming session, driven
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Install Chromium for the driven session
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      - name: Download the build
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        with:
+          name: route-smoke-build
+
+      # The verdict rules first, on fixtures: a rule that passes a mismatch would make the pass
+      # below meaningless, and it is cheaper to find that here than in a browser.
+      - name: The verdict rules, on fixtures
+        run: node --test scripts/route-smoke/priming-live.test.mjs
+
+      # The half no seam test can reach: a session run on the real page, written by the completion
+      # handler, read back by the panel, and still there after a reload, with the stored row and the
+      # screen held to each other. It needs a built app, which is why it lives here and not on a
+      # developer machine: `next build` is OOM-killed on a 2 GB box.
+      - name: Run a session and hold the screen to the stored row
+        run: |
+          set -o pipefail
+          node scripts/route-smoke/priming-live.mjs \
+            --out "$GITHUB_WORKSPACE/priming-live" \
+            2>&1 | tee "$GITHUB_WORKSPACE/priming-live/run.log"
+
+      - name: Upload the report and the frames
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: priming-live-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ github.workspace }}/priming-live
+          if-no-files-found: warn
+          retention-days: 14
+
   summary:
     name: Merge the verdicts
     needs: sweep

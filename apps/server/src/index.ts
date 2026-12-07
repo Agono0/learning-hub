@@ -22,7 +22,7 @@
  * Run: npm run serve   (tsx apps/server/src/index.ts)
  */
 import { createServer } from 'node:http'
-import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core/plugin-loader'
 import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
 
 // The filesystem plugin scan is a Node capability: register it here, where the host is Node.
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
 
   // Importing @learning-hub/db creates the shared drizzle client and applies
   // the idempotent schema/views (LEARNING_HUB_DB is honored by paths.ts).
-  const { resolveDbPath } = await import('@learning-hub/db')
+  const { resolveDbPath } = await import('@learning-hub/db/paths')
   console.log(`[server] db: ${resolveDbPath()}`)
 
   // Load plugins exactly like the other hosts do — core's loader scans the
@@ -73,7 +73,12 @@ async function main(): Promise<void> {
         console.error('[server] dispatch crashed:', err)
         // The 500 is the caller's answer; the stack is the operator's. No body, no header, no
         // principal goes with it, and a collector that is down changes nothing here.
-        reportServerError({ error: err, route: req.url ?? '', method: req.method, component: 'dispatch' })
+        reportServerError({
+          error: err,
+          route: req.url ?? '',
+          method: req.method,
+          component: 'dispatch',
+        })
         if (!res.writableEnded) {
           res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' })
           res.end(JSON.stringify({ error: 'Internal error' }))

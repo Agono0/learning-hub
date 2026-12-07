@@ -227,7 +227,10 @@ export function ExamReminderForm({
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {REMINDER_MILESTONES.map((days) => (
-            <label key={days} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <label
+              key={days}
+              className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="checkbox"
                 checked={value.milestones.includes(days)}
@@ -269,7 +272,7 @@ export function ExamReminderForm({
   )
 }
 
-function DateReminders({
+export function DateReminders({
   dateId,
   t,
   locale,
@@ -297,29 +300,44 @@ function DateReminders({
       void qc.invalidateQueries({ queryKey: ['exam-date-reminders', dateId] })
     },
   })
+  // Edit opens on the settings this panel actually read. A failed or unfinished read used to
+  // fall back to `DEFAULT_REMINDER_SETTINGS`, so the form said these were the person's settings
+  // and a save wrote the defaults over the real ones.
   return (
     <div className="basis-full space-y-3 border-t border-subtle pt-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold">{t('exam.reminders.title')}</h3>
-        {editing === null && (
+        {q.data && editing === null && (
           <Button
             variant="ghost"
-            onClick={() => setEditing(q.data?.settings ?? DEFAULT_REMINDER_SETTINGS)}
+            onClick={() => setEditing(q.data.settings ?? DEFAULT_REMINDER_SETTINGS)}
           >
             {t('exam.reminders.edit')}
           </Button>
         )}
       </div>
-      {q.isLoading && <Skeleton className="h-10 w-full" />}
-      {q.data && editing === null && <ExamReminderSummary data={q.data} t={t} locale={locale} />}
-      {editing !== null && (
-        <ExamReminderForm
-          value={editing}
-          onChange={setEditing}
-          onSave={() => save.mutate(editing)}
-          saving={save.isPending}
-          t={t}
+      {q.isError ? (
+        <LocalizedLoadFailure
+          error={q.error}
+          what={t('failure.what.reminderSettings')}
+          onRetry={() => void q.refetch()}
         />
+      ) : (
+        <>
+          {q.isLoading && <Skeleton className="h-10 w-full" />}
+          {q.data && editing === null && (
+            <ExamReminderSummary data={q.data} t={t} locale={locale} />
+          )}
+          {editing !== null && (
+            <ExamReminderForm
+              value={editing}
+              onChange={setEditing}
+              onSave={() => save.mutate(editing)}
+              saving={save.isPending}
+              t={t}
+            />
+          )}
+        </>
       )}
     </div>
   )
@@ -428,15 +446,15 @@ export function ExamDatesStudio() {
     },
   })
 
-/** The values a sentence names, narrowed to the ones a translator can fill. */
-const fillable = (details?: Record<string, unknown>) => {
-  if (!details) return undefined
-  const out: Record<string, string | number> = {}
-  for (const [name, value] of Object.entries(details)) {
-    if (typeof value === 'string' || typeof value === 'number') out[name] = value
+  /** The values a sentence names, narrowed to the ones a translator can fill. */
+  const fillable = (details?: Record<string, unknown>) => {
+    if (!details) return undefined
+    const out: Record<string, string | number> = {}
+    for (const [name, value] of Object.entries(details)) {
+      if (typeof value === 'string' || typeof value === 'number') out[name] = value
+    }
+    return Object.keys(out).length > 0 ? out : undefined
   }
-  return Object.keys(out).length > 0 ? out : undefined
-}
 
   const dateViolations = editingDate ? validateExamDate(editingDate.draft) : []
   const calendarViolations = editingCalendar ? validateAcademicCalendar(editingCalendar.draft) : []
@@ -568,7 +586,15 @@ const fillable = (details?: Record<string, unknown>) => {
           </Button>
         </div>
 
-        {(calendarsQ.data?.calendars ?? []).length === 0 ? (
+        {calendarsQ.isError && (
+          <LocalizedLoadFailure
+            error={calendarsQ.error}
+            what={t('failure.what.examCalendars')}
+            onRetry={() => void calendarsQ.refetch()}
+          />
+        )}
+
+        {!calendarsQ.isError && (calendarsQ.data?.calendars ?? []).length === 0 ? (
           <Callout tone="accent">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden /> {t('exam.cal.empty')}

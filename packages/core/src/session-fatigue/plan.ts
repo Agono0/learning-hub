@@ -34,7 +34,7 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
       maxReviews: n,
       minutes: secs > 0 ? Math.max(1, Math.round((n * secs) / 60)) : null,
       breakMinutes: DEFAULT_BREAK,
-      why: `Accuracy on held-out reviews is lower after about ${knee.at} reviews in a session. Stop near there, take a break, then start a new session.`,
+      why: `Good-or-better rate on held-out reviews is lower after about ${knee.at} reviews in a session. Stop near there, take a break, then start a new session.`,
       whyKey: 'sched.fatigue.why.fatigue',
       whyParams: { at: knee.at },
     }
@@ -44,7 +44,7 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
       maxReviews: null,
       minutes: null,
       breakMinutes: DEFAULT_BREAK,
-      why: 'No sign that accuracy falls inside your sessions. Keep your current session length.',
+      why: 'No sign that your good-or-better rate falls inside your sessions. Keep your current session length.',
       whyKey: 'sched.fatigue.why.steady',
     }
   return {

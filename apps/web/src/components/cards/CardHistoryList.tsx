@@ -83,7 +83,10 @@ export function CardHistoryList({
     <div className="space-y-2">
       <p className="text-xs text-tertiary">{t('l6.cardHistory.limit', { limit: data.limit })}</p>
       <p className="text-xs text-tertiary">
-        {t('l6.cardHistory.summary', { reviews: data.total, undone: data.summary.undone })}
+        {t('l6.cardHistory.summary', {
+          reviews: data.total ?? 0,
+          undone: data.summary.undone ?? 0,
+        })}
       </p>
       {data.rows.length === 0 ? (
         <p className="text-xs text-tertiary">{t('l6.cardHistory.none')}</p>

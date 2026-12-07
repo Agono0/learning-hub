@@ -202,10 +202,10 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
         <div className="space-y-4" dir={t.dir}>
           <p className="text-sm text-secondary" data-testid="outline-summary">
             {t.t('l9.outline.summary', {
-              modules: String(data.outline.moduleCount),
-              lessons: String(data.outline.lessonCount),
-              cards: String(data.outline.cardCount),
-              minutes: data.outline.estMinutes,
+              modules: data.outline.moduleCount ?? 0,
+              lessons: data.outline.lessonCount ?? 0,
+              cards: data.outline.cardCount ?? 0,
+              minutes: data.outline.estMinutes ?? 0,
             })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -261,11 +261,11 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
             </p>
             <p className="text-xs text-tertiary" data-testid="outline-stats">
               {t.t('l9.outline.stats.line', {
-                cards: String(data.stats.cardsPerLesson ?? 0),
-                perCard: String(data.stats.minutesPerCard ?? 0),
+                cards: data.stats.cardsPerLesson ?? 0,
+                perCard: data.stats.minutesPerCard ?? 0,
                 heavy: data.stats.heaviestModule?.title ?? t.t('l9.outline.stats.none'),
-                over: String(data.stats.lessonsOverThreshold.count),
-                threshold: String(data.stats.lessonsOverThreshold.threshold),
+                over: data.stats.lessonsOverThreshold.count ?? 0,
+                threshold: data.stats.lessonsOverThreshold.threshold ?? 0,
               })}
             </p>
           </div>
@@ -324,8 +324,8 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                 <>
                   <p className="text-sm text-secondary" data-testid="outline-plan-summary">
                     {t.t('l9.outline.plan.summary', {
-                      weeks: String(plan.weeks.length),
-                      minutes: plan.totalMinutes,
+                      weeks: plan.weeks.length ?? 0,
+                      minutes: plan.totalMinutes ?? 0,
                     })}
                   </p>
                   {plan.shortfallMinutes > 0 ? (
@@ -518,7 +518,7 @@ export function OutlineListView({
                     {lesson.locked
                       ? t.t('l9.outline.locked')
                       : t.t('l9.outline.lesson', {
-                          cards: String(lesson.cardCount),
+                          cards: lesson.cardCount ?? 0,
                           minutes: lesson.estMinutes ?? 0,
                         })}
                   </span>

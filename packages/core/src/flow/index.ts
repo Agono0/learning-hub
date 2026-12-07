@@ -56,12 +56,20 @@ export const ULTRADIAN_BLOCK_MINUTES = 90
 
 /**
  * Evaluates current cognitive flow state and ultradian alertness from session telemetry.
+ *
+ * The parameter is the schema's INPUT type, not its output: `expectedLatencyMs` carries a default, so
+ * a caller may state only what it measured and the same 3000 ms applies here that applies after
+ * `parse`. Taking the output type instead required every such caller to invent the value the schema
+ * already defaults, which is why both flow-state routes passed an object the compiler refused - and
+ * neither was typechecked, so nothing said so.
  */
-export function evaluateFlowState(telemetry: SessionTelemetry): FlowStateEvaluation {
+export function evaluateFlowState(
+  telemetry: z.input<typeof sessionTelemetrySchema>,
+): FlowStateEvaluation {
   const {
     accuracy,
     averageLatencyMs,
-    expectedLatencyMs,
+    expectedLatencyMs = 3000,
     elapsedFocusMinutes,
     subjectiveStrain = 3,
   } = telemetry

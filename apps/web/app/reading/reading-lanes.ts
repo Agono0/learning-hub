@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_READING_LANES = [
+  'a16-destructive',
   'failure-what',
   'l18-review-mode',
   'l6-learning-capture',

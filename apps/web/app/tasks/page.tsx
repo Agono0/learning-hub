@@ -58,6 +58,7 @@ import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { readState } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -85,6 +86,7 @@ interface SubtasksResponse {
 }
 
 export default function TasksPage() {
+  const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
   const [today, setToday] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
@@ -424,6 +426,19 @@ export default function TasksPage() {
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
+  // #3352: the row menu's Delete asks first, the same way the task panel's footer does.
+  const askDelete = (id: number): void => {
+    void ask({
+      title: t('destructive.tasks.task.title'),
+      description: t('destructive.tasks.task.body'),
+      confirmLabel: t('destructive.confirm.delete'),
+      cancelLabel: t('destructive.confirm.cancel'),
+      destructive: true,
+    }).then((ok) => {
+      if (ok) deleteM.mutate(id)
+    })
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <PageHeader
@@ -544,7 +559,7 @@ export default function TasksPage() {
           onComplete={(id) => completeM.mutate(id)}
           onOpen={setOpenTaskId}
           onDuplicate={(id) => duplicateM.mutate(id)}
-          onDelete={(id) => deleteM.mutate(id)}
+          onDelete={askDelete}
           onMove={move}
           onArchive={archiveM.isPending ? undefined : (id) => archiveM.mutate(id)}
           subtaskProgress={(id) => subtaskProgressByParent.get(id)}
@@ -572,7 +587,7 @@ export default function TasksPage() {
                     onComplete={(id) => completeM.mutate(id)}
                     onOpen={setOpenTaskId}
                     onDuplicate={(id) => duplicateM.mutate(id)}
-                    onDelete={(id) => deleteM.mutate(id)}
+                    onDelete={askDelete}
                     onMove={move}
                     onDragStart={setDraggingId}
                     onDropOnto={dropOnto}
@@ -602,7 +617,7 @@ export default function TasksPage() {
                   onComplete={(id) => completeM.mutate(id)}
                   onOpen={setOpenTaskId}
                   onDuplicate={(id) => duplicateM.mutate(id)}
-                  onDelete={(id) => deleteM.mutate(id)}
+                  onDelete={askDelete}
                   onMove={move}
                   onDragStart={setDraggingId}
                   onDropOnto={dropOnto}
@@ -662,7 +677,7 @@ export default function TasksPage() {
                         onComplete={(id) => completeM.mutate(id)}
                         onOpen={setOpenTaskId}
                         onDuplicate={(id) => duplicateM.mutate(id)}
-                        onDelete={(id) => deleteM.mutate(id)}
+                        onDelete={askDelete}
                         onMove={move}
                         onDragStart={setDraggingId}
                         onDropOnto={dropOnto}
@@ -760,7 +775,11 @@ export default function TasksPage() {
         </ul>
       </Sheet>
 
-      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title={t('s4.page.tasks.viewOptions')}>
+      <Sheet
+        open={viewOpen}
+        onClose={() => setViewOpen(false)}
+        title={t('s4.page.tasks.viewOptions')}
+      >
         <div className="flex flex-col gap-4">
           <TaskViewCustomizer
             viewName="Today"
@@ -784,7 +803,11 @@ export default function TasksPage() {
         <ArchiveView onRestored={() => invalidate()} />
       </Sheet>
 
-      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title={t('s4.page.tasks.recentlyDeleted')}>
+      <Sheet
+        open={trashOpen}
+        onClose={() => setTrashOpen(false)}
+        title={t('s4.page.tasks.recentlyDeleted')}
+      >
         <TrashView
           today={today === '' ? null : today}
           onRestored={() => {
@@ -815,6 +838,7 @@ export default function TasksPage() {
         onChanged={invalidate}
         onDeleted={invalidate}
       />
+      {confirmDialog}
     </div>
   )
 }

@@ -497,6 +497,7 @@ export const ar: Record<string, string> = {
   'shell.sync.cloud': 'المزامنة السحابية',
   'shell.sync.titleOn': 'مزامنة ({provider})',
   'shell.sync.failed': 'تعذّرت المزامنة السحابية',
+  'shell.sync.unknown': 'حالة المزامنة غير معروفة',
   'shell.sync.complete': 'اكتملت المزامنة السحابية',
   'shell.sync.merged': 'تم الدمج مع {provider} بلا تعارض.',
   'shell.settings': 'الإعدادات',
@@ -913,7 +914,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'خط النظام',
   'settings.appearance.arabicFace.systemWarning':
     'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
-  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent, number}٪',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent}',
   'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
   'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',
@@ -1861,6 +1862,9 @@ export const ar: Record<string, string> = {
   'dash.timeline.title': 'النشاط',
   'dash.timeline.analytics': 'التحليلات ←',
   'dash.timeline.error': 'تعذّر تحميل نشاطك. حاول مرة أخرى.',
+  'dash.timeline.what': 'نشاطك',
+  'dash.insights.what': 'رؤاك',
+  'dash.cat.what': 'سجل تصنيفك',
   'dash.timeline.empty':
     'لا نشاط مسجّلًا خلال آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',

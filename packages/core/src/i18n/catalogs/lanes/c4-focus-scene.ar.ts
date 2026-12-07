@@ -103,6 +103,9 @@ export const ar: Record<string, string> = {
   // المشهد الذي تسمّيه صفحة وقت التركيز وتفتحه (المواصفة 08 ملف 46).
   'focScene.handoff.current': 'المشهد: {name}',
   'focScene.handoff.none': 'لم يُختر مشهد على هذا الجهاز بعد.',
+  'focScene.handoff.failed': 'تعذّر تحميل المشهد.',
+  'c4.failure.retry': 'أعد المحاولة',
+  'c4.immersive.loadFailed': 'تعذّر تحميل المشهد.',
   // المشهد الغامر خلف صفحة وقت التركيز (المواصفة 08 ملف 46، AMB-046).
   'settings.focus.scene.immersive.label': 'المشهد أثناء التركيز',
   'settings.focus.scene.immersive.description':

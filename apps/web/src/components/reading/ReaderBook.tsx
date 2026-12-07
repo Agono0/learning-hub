@@ -45,7 +45,10 @@ import { applyType, pageStyle } from '@learning-hub/core/reading/reader-typograp
 import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
 import { renderChapter } from '@learning-hub/core/reading/reader-line'
 import { swipeTurn, type TurnAction, type TurnKey } from '@learning-hub/core/reading/reader-paging'
-import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
+import {
+  DEFAULT_READER_SETTINGS,
+  type ReaderSettings,
+} from '@learning-hub/core/reading/reader-settings'
 import { type Book } from '@learning-hub/core/reading/reader-book'
 import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
 import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
@@ -720,7 +723,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         event.preventDefault()
         setCockpit(result.state)
         if (result.deliver.length > 0) {
-          setHeldNotice(t('l6.focus.held', { value: result.deliver.length }))
+          setHeldNotice(t('l6.focus.held', { value: result.deliver.length ?? 0 }))
         }
         return
       }
@@ -738,7 +741,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       if (tick.ended) {
         setCockpit(tick.state)
         if (tick.deliver.length > 0) {
-          setHeldNotice(t('l6.focus.held', { value: tick.deliver.length }))
+          setHeldNotice(t('l6.focus.held', { value: tick.deliver.length ?? 0 }))
         }
       }
     }, 15_000)
@@ -846,7 +849,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     const ending: FocusEnding = endFocus(cockpit)
     setCockpit(leaveReaderFullscreen(ending.state))
     if (ending.deliver.length > 0) {
-      setHeldNotice(t('l6.focus.held', { value: ending.deliver.length }))
+      setHeldNotice(t('l6.focus.held', { value: ending.deliver.length ?? 0 }))
     }
     if (typeof document !== 'undefined' && document.fullscreenElement !== null) {
       void document.exitFullscreen().catch(() => undefined)

@@ -60,7 +60,10 @@ export function SharedDeckRow({
             {t.t('l9.decks.cards', { count: deck.cardCount, version: deck.version })}
           </p>
           <p className="text-xs text-faint">
-            {t.t('l9.decks.counts', { members: deck.membersStudied, reviews: deck.totalReviews })}
+            {t.t('l9.decks.counts', {
+              members: deck.membersStudied ?? 0,
+              reviews: deck.totalReviews ?? 0,
+            })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

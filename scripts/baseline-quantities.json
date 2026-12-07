@@ -1,6 +1,6 @@
 {
-  "note": "What every committed baseline file counts, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline file with no entry here fails, an entry whose file is gone fails, an entry whose count does not match the file fails, and a measuredBy path that does not exist fails. The point is not paperwork. A baseline that cannot say what number it recorded, or what produced it, cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932).",
-  "unitNote": "count is the number of units the file records, not a score. For a map-shaped file it is the number of entries, which is what the checker walks.",
+  "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count does not match the file fails, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline and which is not one. Nothing in the tree is silent: every baseline-shaped file is in one of the three, and the walk that finds them skips only installed packages and build output. What is not here on purpose: a file whose name does not say baseline is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
+  "unitNote": "count is the number of units the file records, not a score. For a map-shaped file it is the number of entries, which is what the checker walks; for a counts record (the observability baselines) it is the number of counts the record holds, because that is what the file records and a dropped count is the change a reader has to see. measured is the date the number was measured: the record's own date where the file carries one, otherwise the date of the commit that last changed the numbers, which is the closest thing to a measurement date a hand-edited baseline has. aggregate is the total a map of rows adds up to, the half of #5213 that per-entry checks cannot see.",
   "baselines": {
     "scripts/arabic-quality-baseline.json": {
       "quantity": "catalog keys whose Arabic string breaks a quality rule",
@@ -9,7 +9,8 @@
       "count": 19,
       "measuredBy": "scripts/check-arabic-quality.mjs",
       "command": "node scripts/check-arabic-quality.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/aria-label-baseline.json": {
       "quantity": "elements with no accessible name",
@@ -18,34 +19,39 @@
       "count": 207,
       "measuredBy": "scripts/check-aria-labels.mjs",
       "command": "node scripts/check-aria-labels.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/component-mocks-baseline.json": {
       "quantity": "component test mocks accepted as standing",
       "unit": "entries",
       "shape": "entries",
-      "count": 15,
+      "count": 14,
       "measuredBy": "scripts/check-component-mocks.mjs",
       "command": "node scripts/check-component-mocks.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/copy-literal-baseline.json": {
       "quantity": "rendered copy strings that match a test expectation verbatim",
       "unit": "strings",
       "shape": "map",
-      "count": 1068,
+      "count": 1066,
       "measuredBy": "scripts/check-copy-literals.mjs",
       "command": "node scripts/check-copy-literals.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/hooks-baseline.json": {
       "quantity": "React hook dependency findings accepted as standing",
       "unit": "findings",
       "shape": "map",
-      "count": 269,
+      "count": 267,
       "measuredBy": "scripts/check-hooks.mjs",
       "command": "node scripts/check-hooks.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "267 at be58b5545 (#6337), which removed one stale entry and said so in its subject. The registry landed at 0f59ee435 with the pre-change 268 because it was cut before that commit; the file is the truth. The same correction is in #6460, so whichever lands second is a no-op."
     },
     "scripts/i18n-dynamic-keys-baseline.json": {
       "quantity": "catalog keys reached only through a dynamic expression",
@@ -54,7 +60,8 @@
       "count": 0,
       "measuredBy": "scripts/check-i18n-dynamic-keys.mjs",
       "command": "node scripts/check-i18n-dynamic-keys.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/i18n-keys-baseline.json": {
       "quantity": "catalog keys present in one locale and missing from another",
@@ -63,7 +70,8 @@
       "count": 0,
       "measuredBy": "scripts/check-i18n-parity.mjs",
       "command": "npx tsx scripts/check-i18n-parity.mjs",
-      "measured": "2026-12-03"
+      "measured": "2026-12-03",
+      "compared": "per-entry"
     },
     "scripts/i18n-keys-used-baseline.json": {
       "quantity": "catalog keys nothing calls, accepted as standing",
@@ -72,7 +80,8 @@
       "count": 19,
       "measuredBy": "scripts/check-i18n-keys-used.mjs",
       "command": "npx tsx scripts/check-i18n-keys-used.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/key-route-ratchet-baseline.json": {
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
@@ -81,16 +90,25 @@
       "count": 3,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
       "command": "node scripts/check-key-route-ratchet.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/knip-baseline.json": {
       "quantity": "unused files, exports, types, duplicates and dependencies, with the accepted ceiling per category",
       "unit": "findings",
       "shape": "map",
-      "count": 1,
+      "count": 7,
       "measuredBy": "scripts/check-unused-ratchet.mjs",
       "command": "node scripts/check-unused-ratchet.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "aggregate",
+      "path": "ceiling",
+      "aggregate": {
+        "path": "ceiling",
+        "unit": "findings",
+        "recorded": 2082
+      },
+      "note": "Seven ceilings, one per knip category, adding up to 2,082 accepted findings. The count is the categories the file records, not the one map they sit in: a category that leaves the file is the change a reader has to see."
     },
     "scripts/locale-literal-baseline.json": {
       "quantity": "files holding a hardcoded locale literal",
@@ -99,25 +117,29 @@
       "count": 28,
       "measuredBy": "apps/web/tests/translator-locale-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/translator-locale-ratchet.test.ts",
-      "measured": "2026-12-05"
+      "measured": "2026-12-05",
+      "compared": "per-entry"
     },
     "scripts/logical-direction-baseline.json": {
       "quantity": "files holding a physical-direction CSS property where a logical one belongs",
       "unit": "files",
       "shape": "map",
-      "count": 14,
+      "count": 15,
       "measuredBy": "scripts/check-logical-direction.mjs",
       "command": "node scripts/check-logical-direction.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/module-callers-baseline.json": {
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 478,
+      "count": 472,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "472 at 8f82876ba (#6204), which deleted the annotations barrel nothing imported, so the module row left the file with the module. The registry landed with the pre-change 473. The same correction is in #6460."
     },
     "scripts/motion-baseline.json": {
       "quantity": "files still importing motion directly instead of the lazy loader",
@@ -126,7 +148,8 @@
       "count": 0,
       "measuredBy": "scripts/check-motion-adoption.mjs",
       "command": "node scripts/check-motion-adoption.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/mount-count-baseline.json": {
       "quantity": "components mounted more than once, with the count per component",
@@ -135,7 +158,8 @@
       "count": 18,
       "measuredBy": "scripts/check-mount-count.mjs",
       "command": "node scripts/check-mount-count.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "both"
     },
     "scripts/mounted-copy-baseline.json": {
       "quantity": "copy strings a mounted component renders from a test fixture",
@@ -144,7 +168,8 @@
       "count": 5,
       "measuredBy": "apps/web/tests/mounted-copy-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/mounted-copy-ratchet.test.ts",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/number-formatting-baseline.json": {
       "quantity": "files formatting a number with a hand-rolled call instead of formatAppNumber",
@@ -153,7 +178,8 @@
       "count": 15,
       "measuredBy": "scripts/check-number-formatting.mjs",
       "command": "node scripts/check-number-formatting.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/perf-eager-baseline.json": {
       "quantity": "routes whose eager JavaScript exceeds its budget, accepted",
@@ -162,7 +188,8 @@
       "count": 4,
       "measuredBy": "scripts/check-perf-budget.mjs",
       "command": "node scripts/check-perf-budget.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/plural-args-baseline.json": {
       "quantity": "plural calls that pass no count argument",
@@ -171,25 +198,34 @@
       "count": 762,
       "measuredBy": "scripts/check-plural-args.mjs",
       "command": "npx tsx scripts/check-plural-args.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/plural-baseline.json": {
       "quantity": "catalog keys whose plural forms break a CLDR rule",
       "unit": "keys",
       "shape": "map",
-      "count": 311,
+      "count": 209,
       "measuredBy": "scripts/check-plural-forms.mjs",
       "command": "npx tsx scripts/check-plural-forms.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/route-bytes-baseline.json": {
       "quantity": "route payload size in KB per route, with the accepted tolerance",
       "unit": "routes",
       "shape": "routes",
-      "count": 293,
+      "count": 294,
       "measuredBy": "scripts/check-route-bytes.mjs",
       "command": "node scripts/check-route-bytes.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "both",
+      "aggregate": {
+        "path": "routes",
+        "unit": "bytes",
+        "recorded": 262120039,
+        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes."
+      }
     },
     "scripts/settings-device-key-baseline.json": {
       "quantity": "device-scoped settings keys read without a device fallback",
@@ -198,7 +234,8 @@
       "count": 29,
       "measuredBy": "apps/web/tests/settings-device-keys-read.test.ts",
       "command": "npx vitest run apps/web/tests/settings-device-keys-read.test.ts",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/settings-mount-baseline.json": {
       "quantity": "settings panels a test mounts without asserting what they render",
@@ -207,7 +244,8 @@
       "count": 0,
       "measuredBy": "apps/web/tests/settings-wiring-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/settings-wiring-ratchet.test.ts",
-      "measured": "2026-12-03"
+      "measured": "2026-12-03",
+      "compared": "per-entry"
     },
     "scripts/settings-wiring-baseline.json": {
       "quantity": "settings keys that no screen reads",
@@ -216,7 +254,8 @@
       "count": 1,
       "measuredBy": "apps/web/tests/settings-wiring-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/settings-wiring-ratchet.test.ts",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/surface-lane-baseline.json": {
       "quantity": "surface lane-key uses that name a key the lane does not carry",
@@ -225,7 +264,8 @@
       "count": 0,
       "measuredBy": "scripts/check-surface-lanes.mjs",
       "command": "npx tsx scripts/check-surface-lanes.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/touch-targets-baseline.json": {
       "quantity": "files with a control under the 44px touch minimum",
@@ -234,7 +274,14 @@
       "count": 0,
       "measuredBy": "scripts/check-touch-targets.mjs",
       "command": "npx tsx scripts/check-touch-targets.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "aggregate": {
+        "path": "",
+        "unit": "controls",
+        "recorded": 0,
+        "note": "An empty map is a recorded zero here, and the gate prints the same number it measures on every run. It is the shape #5213 named: \"0 legacy small controls in 0 files\" is a measurement only because the gate ran, and a file that holds nothing cannot say so by itself."
+      }
     },
     "scripts/ui-hardcoded-strings.baseline.json": {
       "quantity": "components rendering English copy without a catalog key",
@@ -243,7 +290,8 @@
       "count": 58,
       "measuredBy": "scripts/check-ui-hardcoded-strings.mjs",
       "command": "node scripts/check-ui-hardcoded-strings.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/upsert-scope-baseline.json": {
       "quantity": "upsert calls whose conflict target is not the row's own scope",
@@ -252,7 +300,8 @@
       "count": 6,
       "measuredBy": "scripts/check-upsert-scope.mjs",
       "command": "node scripts/check-upsert-scope.mjs",
-      "measured": "2026-12-06"
+      "measured": "2026-12-06",
+      "compared": "per-entry"
     },
     "scripts/percent-sign-baseline.json": {
       "quantity": "catalog templates that type their own percent sign instead of an ICU placeholder",
@@ -261,16 +310,233 @@
       "count": 242,
       "measuredBy": "scripts/check-percent-signs.mjs",
       "command": "node scripts/check-percent-signs.mjs",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
     },
     "scripts/i18n-key-families-baseline.json": {
       "quantity": "key families a template names that the subset generator cannot see, so the surface paints the fallback",
       "unit": "families",
       "shape": "entries",
-      "count": 60,
+      "count": 59,
       "measuredBy": "scripts/check-i18n-key-families.mjs",
       "command": "npx tsx scripts/check-i18n-key-families.mjs --write-baseline",
-      "measured": "2026-12-07"
+      "measured": "2026-12-07",
+      "compared": "per-entry"
+    },
+    "scripts/load-failure-adoption-baseline.json": {
+      "quantity": "files that build the load-failure sentence instead of rendering <LoadFailure>",
+      "unit": "files",
+      "shape": "files",
+      "count": 1,
+      "measuredBy": "scripts/check-load-failure-adoption.mjs",
+      "command": "node scripts/check-load-failure-adoption.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry"
+    },
+    "apps/web/tests/design-laws-dark-token-baseline.json": {
+      "quantity": "files using a dark-palette token without the dark: prefix, with the count per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 0,
+      "compared": "zero-tolerance",
+      "measuredBy": "apps/web/tests/design-laws.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-04",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. An empty map is the assertion: the test measures every file on every run and fails on any file that uses a dark token without the prefix, so there is no recorded count that can go stale."
+    },
+    "apps/web/tests/design-laws-pale-text-baseline.json": {
+      "quantity": "files using a raw pale status step as text, with the count per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 4,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/design-laws-pale-text.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-06",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a file above its row and on a row below its file, so the record cannot hold slack in either direction."
+    },
+    "apps/web/tests/design-laws-rose-baseline.json": {
+      "quantity": "files using a rose class, with the count per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 218,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/design-laws.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-04",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. A file may not rise above its row; the rows are pruned by hand when a file drops, so slack is possible here and the count is what makes it visible."
+    },
+    "apps/web/tests/dialog-focus-trap-baseline.json": {
+      "quantity": "dialogs that predate the focus-trap check and are allowed not to trap focus",
+      "unit": "dialogs",
+      "shape": "array",
+      "count": 0,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/dialog-focus-trap.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-05",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test asserts the set of untrapped dialogs equals this list and that the list stays at or under one entry, so an empty list is a ceiling of one, not a measurement of zero."
+    },
+    "apps/web/tests/dialog-overlay-baseline.json": {
+      "quantity": "dialogs that predate the background-inert and scroll-lock check",
+      "unit": "dialogs",
+      "shape": "array",
+      "count": 0,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/dialog-overlay.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-05",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test asserts the set of dialogs missing the overlay equals this list and that the list stays at or under two entries."
+    },
+    "apps/web/tests/dom/raw-error-sinks.baseline.json": {
+      "quantity": "files that surface a raw error sink, with the count per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 31,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/dom/raw-error-sinks-ratchet.test.tsx",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-07",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a file above its row and on a row whose file has been cleaned, so the allowance only shrinks."
+    },
+    "apps/web/tests/fixtures/route-wiring-baseline.json": {
+      "quantity": "route-wiring findings, by category: handlers without a route, handlers not registered, and method mismatches",
+      "unit": "findings",
+      "shape": "groups",
+      "path": "entries",
+      "count": 0,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/route-wiring.test.ts",
+      "command": "node scripts/check-route-wiring.mjs --write-baseline",
+      "measured": "2026-12-03",
+      "note": "The file carries its own measurement: measuredAt names the sha and measuredOn the branch. It states where it was measured but not what it counts, which is what this entry adds. The writer is the one baseline in the tree with a --write-baseline command of its own."
+    },
+    "apps/web/tests/fixtures/workspace-seat-baseline.json": {
+      "quantity": "handler route-methods that read a workspace seat without taking one, one entry per handler and method",
+      "unit": "entries",
+      "shape": "array",
+      "count": 30,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/workspace-seat-ratchet.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-06",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a new violation and on an entry whose handler is gone, so the list only shrinks."
+    },
+    "apps/web/tests/rtl/physical-direction-baseline.json": {
+      "quantity": "files holding a physical-direction CSS property, with the count per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 12,
+      "compared": "per-entry",
+      "measuredBy": "apps/web/tests/rtl/physical-direction-ratchet.test.ts",
+      "command": "bun run --filter @learning-hub/web test:dom",
+      "measured": "2026-12-06",
+      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a file above its row, on a row below its file, and on a row naming a file that is gone."
+    },
+    "tests/test-file-count-baseline.json": {
+      "quantity": "test files collected under the test roots",
+      "unit": "files",
+      "shape": "number",
+      "path": "files",
+      "count": 4918,
+      "compared": "aggregate",
+      "measuredBy": "scripts/check-test-hygiene.mjs",
+      "command": "node scripts/check-test-hygiene.mjs --update",
+      "measured": "2026-12-06",
+      "note": "The file states its own date in recordedAt, and the gate counts the tree on every run: a suite that shrinks is the finding, so the number may only rise on purpose."
+    },
+    "packages/core/src/observability/contributor-docs.baseline.ts": {
+      "quantity": "the last measurement of the contributor docs, one count per recorded field",
+      "unit": "counts",
+      "shape": "ts-export",
+      "export": "CONTRIBUTOR_DOCS_BASELINE",
+      "countFrom": "keysOf",
+      "path": "counts",
+      "count": 5,
+      "compared": "aggregate",
+      "measuredBy": "packages/core/tests/contributor-docs-ratchet.test.ts",
+      "command": "bun run --filter @learning-hub/core test",
+      "measured": "2026-12-06",
+      "note": "The record states its own measuredAt and commit, and the ratchet re-measures the tree and compares, so a stale count is caught by the run rather than described by prose."
+    },
+    "packages/core/src/observability/docs-links.baseline.ts": {
+      "quantity": "the last measurement of the docs tree: documents, relative links, anchors, and the two counts that mean something broke",
+      "unit": "counts",
+      "shape": "ts-export",
+      "export": "DOCS_LINKS_BASELINE",
+      "countFrom": "keys",
+      "count": 5,
+      "compared": "aggregate",
+      "measuredBy": "packages/core/tests/docs-links-ratchet.test.ts",
+      "command": "bun run --filter @learning-hub/core test",
+      "measured": "2026-12-03",
+      "note": "The one observability record with no measuredAt and no commit of its own: measured is the date of the commit that last changed the counts. The ratchet re-measures and compares the two broken counts; the doc and link totals move with every lane and are recorded, not held."
+    },
+    "packages/core/src/observability/spec-honesty.baseline.ts": {
+      "quantity": "the last measurement of the spec tree, one count per recorded field",
+      "unit": "counts",
+      "shape": "ts-export",
+      "export": "SPEC_HONESTY_BASELINE",
+      "countFrom": "keysOf",
+      "path": "counts",
+      "count": 6,
+      "compared": "recorded-only",
+      "whyUncompared": "The spec tree this measured was removed in phase 4, and packages/core/tests/spec-honesty-ratchet.test.ts, the writer its own comment names, is not in the tree: nothing re-measures these counts. What still reads the record is the diagnostics handler and the API test that pins it, which is why the counts are here at all.",
+      "measured": "2026-12-06",
+      "note": "The record states its own measuredAt and commit."
+    },
+    "packages/core/src/observability/spec-registry.baseline.ts": {
+      "quantity": "the last measurement of the spec registry, one count per recorded field",
+      "unit": "counts",
+      "shape": "ts-export",
+      "export": "SPEC_REGISTRY_BASELINE",
+      "countFrom": "keysOf",
+      "path": "counts",
+      "count": 20,
+      "compared": "recorded-only",
+      "whyUncompared": "No writer and no reader: packages/core/tests/spec-registry-ratchet.test.ts, the test this file names, is not in the tree, and no module imports it. It is a record of a spec registry that was removed, kept for the counts it states, and it is the shape #4932 named: a generated file counted by nobody.",
+      "measured": "2026-12-02",
+      "note": "The record states its own measuredAt and commit, and the date is the last measurement rather than the last edit: the comment above the counts moved on 2026-12-07 and the numbers did not."
+    },
+    "packages/core/tests/volume-baselines.ts": {
+      "quantity": "generators with a stored loudness baseline, one peak and RMS per generator",
+      "unit": "generators",
+      "shape": "ts-export",
+      "export": "VOLUME_BASELINES",
+      "countFrom": "keys",
+      "count": 23,
+      "compared": "per-entry",
+      "measuredBy": "packages/core/tests/volume-safety.test.ts",
+      "command": "bun run --filter @learning-hub/core test",
+      "measured": "2026-11-29",
+      "note": "The file states the quantity in its own header (peak and RMS of one generator alone at full volume, master maximum, intensity 1, rendered offline for 3 s at 16 kHz with seed 1) and the 1 dB tolerance the test applies. It carries no date of its own: measured is the commit that last changed the numbers."
+    }
+  },
+  "unstated": {
+    "apps/web/render-preview/sweep/baseline.json": {
+      "reason": "A rendered-page sweep record: one entry per page and variant holding the DOM measurements the harness took (node count, text length, colours, overflow), compared against nothing. It is a photograph of a render, not a number a gate compares, so there is no quantity to state and no count that can go stale.",
+      "trackedIn": "5213"
+    },
+    "docs/known-red-baseline.md": {
+      "reason": "Prose: the list of test failures a batch is allowed to carry, read by a person comparing a CI run. The unit is a failure name, the count moves with every run of a workflow that is currently disabled, and no script parses it, so nothing here can be checked or re-measured by this registry.",
+      "trackedIn": "5213"
+    }
+  },
+  "notARatchet": {
+    ".claude/skills/ui-ux-pro-max/ui-ux-pro-max/scripts/tests/fixtures/relevance-baseline.json": {
+      "reason": "A fixture of a vendored third-party skill, not a record of this tree: its cases belong to the skill that ships them, and nothing in this repo measures them."
+    },
+    "apps/web/tests/ui/render-baseline.spec.ts": {
+      "reason": "A Playwright spec, not a record: its baselines are PNG snapshots under tests/ui, and the spec is the thing that compares them."
+    },
+    "packages/db/src/migrations/001-baseline.ts": {
+      "reason": "A migration, not a baseline: \"baseline\" is its name because it is the first schema patch, and it carries no recorded count."
+    },
+    "scripts/pr-checks/route-bytes-baseline.cjs": {
+      "reason": "A program, not a record: it writes the run-only route-bytes baseline from the merge-base measurement inside pr-checks.yml, and the record it writes is scripts/route-bytes-baseline.json."
+    },
+    "scripts/rebaseline-ratchets.ts": {
+      "reason": "A tool, not a record: it re-runs the writers for the baselines that have one, and every number it touches is registered against the file it writes."
     }
   }
 }

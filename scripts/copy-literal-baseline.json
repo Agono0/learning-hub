@@ -143,7 +143,6 @@
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:diagnostics.common.bytes.bytes|apps/web/tests/dom/billing-usage-documents.test.tsx": "diagnostics.common.bytes.bytes",
   "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts:arena.hud.shieldDown|apps/web/tests/dom/billing-usage-documents.test.tsx": "arena.hud.shieldDown",
   "packages/core/src/i18n/catalogs/lanes/bil-documents.ts:billing.usage.error|apps/web/tests/dom/billing-usage-documents.test.tsx": "billing.usage.error",
-  "packages/core/src/i18n/catalogs/lanes/t7-ambient-resurface.ts:t7.room.retryNow|apps/web/tests/dom/billing-usage-documents.test.tsx": "t7.room.retryNow",
   "packages/core/src/i18n/catalogs/lanes/bil-documents.ts:billing.usage.state.under|apps/web/tests/dom/billing-usage-documents.test.tsx": "billing.usage.state.under",
   "packages/core/src/i18n/catalogs/lanes/bil-documents.ts:billing.usage.exceeded.see-usage|apps/web/tests/dom/billing-usage-documents.test.tsx": "billing.usage.exceeded.see-usage",
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.type.link|apps/web/tests/dom/billing-usage-documents.test.tsx": "vault.canvas.type.link",

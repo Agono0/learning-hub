@@ -508,6 +508,7 @@ export const en: Record<string, string> = {
   'shell.sync.cloud': 'Cloud sync',
   'shell.sync.titleOn': 'Sync ({provider})',
   'shell.sync.failed': 'Cloud sync failed',
+  'shell.sync.unknown': 'Sync status unknown',
   'shell.sync.complete': 'Cloud sync complete',
   'shell.sync.merged': 'Merged cleanly with {provider}.',
   'shell.settings': 'Settings',
@@ -931,7 +932,7 @@ export const en: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'System font',
   'settings.appearance.arabicFace.systemWarning':
     'The system font differs from device to device, and its diacritics sit differently. Marks may look crowded or clipped on some devices.',
-  'settings.appearance.arabicFace.previewLabel': 'Preview at {percent, number}% text size',
+  'settings.appearance.arabicFace.previewLabel': 'Preview at {percent} text size',
   'settings.appearance.arabicFace.reset': 'Reset to the default font',
   'settings.appearance.arabicFace.attribution': '{family}, {license}',
   'settings.appearance.editorWidth.label': 'Editor width',
@@ -1880,6 +1881,9 @@ export const en: Record<string, string> = {
   'dash.timeline.title': 'Activity',
   'dash.timeline.analytics': 'analytics →',
   'dash.timeline.error': "Couldn't load your activity. Try again.",
+  'dash.timeline.what': 'your activity',
+  'dash.insights.what': 'your insights',
+  'dash.cat.what': 'your categorization history',
   'dash.timeline.empty':
     'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',

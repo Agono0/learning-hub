@@ -176,7 +176,6 @@
   "apps/web/src/components/pages/Breadcrumbs.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: pageId.": 1,
   "apps/web/src/components/pages/CanvasWorkspace.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on fail.": 1,
   "apps/web/src/components/pages/DiscussionFooter.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on t.": 2,
-  "apps/web/src/components/pages/GraphInsightsPanel.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: cards, state.": 1,
   "apps/web/src/components/pages/HistoryPanel.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on askRestore.": 1,
   "apps/web/src/components/pages/HistoryPanel.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on translate.": 1,
   "apps/web/src/components/pages/LinkIndexPanel.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on ask.": 1,

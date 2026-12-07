@@ -9,7 +9,9 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { listReadinessExams, runExamPrep, runReadiness, runStudySession } from '@learning-hub/db'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
+import { listReadinessExams, runReadiness } from '@learning-hub/db/repos/readiness'
+import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 

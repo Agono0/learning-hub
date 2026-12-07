@@ -1,5 +1,3 @@
-import { z } from 'zod'
-
 /**
  * @file Targeted Memory Reactivation (TMR) Sleep Consolidation Engine
  * @description Implements Björn Rasch & Jan Born's (2007, 2013) Slow-Wave Sleep (SWS)
@@ -14,55 +12,60 @@ import { z } from 'zod'
 export * from './neuro-acoustic'
 export * from './sleep-architecture'
 
-export const tmrCandidateCardSchema = z.object({
-  cardId: z.number().int().positive(),
-  stability: z.number().min(0).optional().default(1.0),
-  difficulty: z.number().min(0).max(1).optional().default(0.5),
-  baseFrequency: z.number().min(100).max(2000).optional().default(440),
-  harmonicType: z
-    .enum(['major_triad', 'perfect_fifth', 'octave_bloom', 'subharmonic'])
-    .optional()
-    .default('major_triad'),
-  title: z.string().optional().default(''),
-})
+/**
+ * A card offered for cueing. Every field is present: the defaults the schema used to
+ * apply (stability 1.0, difficulty 0.5, 440 Hz, major triad, empty title) are what the
+ * plan builder passes, so nothing here is optional.
+ */
+export interface TmrCandidateCard {
+  cardId: number
+  /** Initial stability in days; 0 or more. */
+  stability: number
+  /** Difficulty, 0-1. */
+  difficulty: number
+  /** Carrier frequency in Hz, 100-2000. */
+  baseFrequency: number
+  harmonicType: 'major_triad' | 'perfect_fifth' | 'octave_bloom' | 'subharmonic'
+  title: string
+}
 
-export type TmrCandidateCard = z.infer<typeof tmrCandidateCardSchema>
+/** One slow-wave sleep window in a night plan. */
+export interface SwsCycleWindow {
+  /** 1 or more. */
+  cycleIndex: number
+  /** Minutes from sleep onset; 0 or more. */
+  startMinute: number
+  /** Minutes from sleep onset; 0 or more. */
+  endMinute: number
+  description: string
+}
 
-export const swsCycleWindowSchema = z.object({
-  cycleIndex: z.number().int().min(1),
-  startMinute: z.number().min(0),
-  endMinute: z.number().min(0),
-  description: z.string(),
-})
+/** One cue scheduled inside a slow-wave sleep window. */
+export interface ScheduledTmrCue {
+  cardId: number
+  /** 0 or more. */
+  playbackOffsetSeconds: number
+  /** 1 or more. */
+  cycleIndex: number
+  /** 100-2000 Hz. */
+  baseFrequency: number
+  harmonicType: 'major_triad' | 'perfect_fifth' | 'octave_bloom' | 'subharmonic'
+}
 
-export type SwsCycleWindow = z.infer<typeof swsCycleWindowSchema>
-
-export const scheduledTmrCueSchema = z.object({
-  cardId: z.number().int().positive(),
-  playbackOffsetSeconds: z.number().min(0),
-  cycleIndex: z.number().int().min(1),
-  baseFrequency: z.number().min(100).max(2000),
-  harmonicType: z.enum(['major_triad', 'perfect_fifth', 'octave_bloom', 'subharmonic']),
-})
-
-export type ScheduledTmrCue = z.infer<typeof scheduledTmrCueSchema>
-
-export const tmrNightPlanSchema = z.object({
-  /** Total sleep duration in hours */
-  sleepDurationHours: z.number().min(4).max(12),
-  /** Identified Slow-Wave Sleep (SWS) windows during the night */
-  swsWindows: z.array(swsCycleWindowSchema),
-  /** Scheduled cues sequenced within deep sleep windows */
-  cues: z.array(scheduledTmrCueSchema),
-  /** Forecasted retention improvement factor (e.g. 0.22 = +22% recall probability) */
-  forecastedRetentionGain: z.number().min(0).max(0.5),
-  /** Maximum safe acoustic sound pressure target in dBA (ambient whisper) */
-  targetAcousticDba: z.number().min(25).max(45),
-  /** Guidance recommendation for the night session */
-  advisory: z.string(),
-})
-
-export type TmrNightPlan = z.infer<typeof tmrNightPlanSchema>
+/** A night's TMR plan: the windows, the cues and the forecast. */
+export interface TmrNightPlan {
+  /** Total sleep duration in hours, 4-12. */
+  sleepDurationHours: number
+  /** Identified slow-wave sleep windows during the night. */
+  swsWindows: SwsCycleWindow[]
+  /** Cues sequenced within the deep-sleep windows. */
+  cues: ScheduledTmrCue[]
+  /** Forecast retention gain, 0-0.5 (0.22 = +22% recall probability). */
+  forecastedRetentionGain: number
+  /** Acoustic ceiling in dBA, 25-45. */
+  targetAcousticDba: number
+  advisory: string
+}
 
 /**
  * Derives Slow-Wave Sleep (SWS) consolidation windows across the night.

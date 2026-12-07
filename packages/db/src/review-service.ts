@@ -25,9 +25,10 @@ import { adjustScheduledInterval } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from './client'
 import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
-import { cards, decks, revlog, streaks, userSettings } from './schema'
+import { cards, decks, revlog, streaks } from './schema'
 import { awardXp } from './repos/xp'
 import { effectiveDeckOptions } from './repos/deck-presets'
+import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {
@@ -455,16 +456,9 @@ export async function executeBatchReview(
   }
 
   // 2. Pre-transaction Async Preparation: resolve deck + global retention & weights
-  const settingsRow = database
-    .select({
-      desiredRetention: userSettings.desiredRetention,
-      fsrsWeights: userSettings.fsrsWeights,
-    })
-    .from(userSettings)
-    .limit(1)
-    .get()
-  const defaultRetention = settingsRow?.desiredRetention ?? 0.9
-  const defaultWeights = settingsRow?.fsrsWeights ?? null
+  // One owner for the resolution (repos/fsrs-config): the arena's previews read the same function,
+  // so a preview and the settlement that follows it cannot disagree about retention or weights.
+  const globalConfig = globalFsrsConfig({ db: database })
 
   const uniqueCardIds = [...new Set(payloads.map((p) => p.cardId))]
   const cardDeckRows =
@@ -478,30 +472,18 @@ export async function executeBatchReview(
   const deckByCard = new Map<number, number>(cardDeckRows.map((r) => [r.id, r.deckId]))
 
   const uniqueDeckIds = [...new Set(cardDeckRows.map((r) => r.deckId))]
-  const deckRows =
-    uniqueDeckIds.length > 0
-      ? database
-          .select({
-            id: decks.id,
-            desiredRetention: decks.desiredRetention,
-            fsrsWeights: decks.fsrsWeights,
-          })
-          .from(decks)
-          .where(inArray(decks.id, uniqueDeckIds))
-          .all()
-      : []
-  const deckConfig = new Map(deckRows.map((d) => [d.id, d]))
+  const deckConfig = deckFsrsConfigs(uniqueDeckIds, { db: database })
 
   const schedulers = new Map<string, DefaultScheduler<'FSRS-6'>>()
   const payloadKeys: string[] = []
   for (const payload of payloads) {
     const deckId = deckByCard.get(payload.cardId)
-    const dCfg = deckId !== undefined ? deckConfig.get(deckId) : undefined
-    const ret = payload.desiredRetention ?? dCfg?.desiredRetention ?? defaultRetention
-    const weights =
-      payload.fsrsWeights !== undefined
-        ? payload.fsrsWeights
-        : (dCfg?.fsrsWeights ?? defaultWeights)
+    const { desiredRetention: ret, fsrsWeights: weights } = resolveFsrsConfig(
+      deckId,
+      deckConfig,
+      globalConfig,
+      { desiredRetention: payload.desiredRetention, fsrsWeights: payload.fsrsWeights },
+    )
     const key = schedulerKey(ret, weights)
     payloadKeys.push(key)
     if (!schedulers.has(key)) {

@@ -11,11 +11,13 @@
  * this component never writes settings itself.
  */
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Bookmark, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 /** One persisted view as the API returns it (subset of `TaskViewRow`). */
 export interface SavedTaskView {
@@ -38,6 +40,7 @@ export interface SavedViewsListProps {
 }
 
 export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
+  const { ask, confirmDialog } = useConfirm()
   const { t } = useTasksText()
   const qc = useQueryClient()
 
@@ -56,9 +59,11 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
   // A failed read is not "no saved views": say so rather than hiding the list.
   if (views.isError) {
     return (
-      <p className="text-xs text-danger-text" role="alert">
-        {writeFailureText(views.error, 'failure.what.savedView')}
-      </p>
+      <LocalizedLoadFailure
+        error={views.error}
+        what={t('failure.what.savedView')}
+        onRetry={() => void views.refetch()}
+      />
     )
   }
   if (rows.length === 0) return null
@@ -92,7 +97,16 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
                 aria-label={t('taskspanels.sv-delete', { name: view.name })}
                 className="flex h-6 w-6 items-center justify-center rounded-lg text-tertiary hover:text-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 disabled={remove.isPending && remove.variables === view.id}
-                onClick={() => remove.mutate(view.id)}
+                onClick={() => {
+                  void ask({
+                    title: t('destructive.tasks.view.title'),
+                    confirmLabel: t('destructive.confirm.delete'),
+                    cancelLabel: t('destructive.confirm.cancel'),
+                    destructive: true,
+                  }).then((ok) => {
+                    if (ok) remove.mutate(view.id)
+                  })
+                }}
               >
                 <Trash2 className="size-3" aria-hidden />
               </button>
@@ -105,6 +119,7 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
           {writeFailureText(remove.error, 'failure.what.savedView')}
         </p>
       )}
+      {confirmDialog}
     </section>
   )
 }

@@ -62,6 +62,11 @@ export const MEMBERS = [
   // The same rule one package down: an app file may not import the core barrel by name, because
   // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
   'check:core-barrel-imports',
+  // The same rule for the server app. A program rooted at one route file resolved 3,008 files
+  // through the db barrel and was killed at 1,761 MB on a 2 GB box, so `apps/server/src/routes` had
+  // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
+  // keeps the 25th route file from buying the whole surface back.
+  'check:server-barrel-imports',
   // A close is only as good as the commit it names: this gate reads the comment an issue close
   // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
   // its test and nothing calling either (#2370's class).
@@ -200,6 +205,8 @@ export const MEMBERS = [
   'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
+  'check:hardcoded-white',
+  'test:hardcoded-white',
   'test:shot-manifest',
   'check:copy-literals',
   'check:percent-signs',
@@ -209,6 +216,9 @@ export const MEMBERS = [
   'check:deps',
   'check:hub-registry',
   'check:motion',
+  // The load-failure adoption ratchet (#3953): a surface that builds its own notice out of
+  // loadFailureText instead of rendering <LoadFailure>. Its baseline only shrinks.
+  'check:load-failure',
   'check:motion-map',
   'check:perf',
   // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
@@ -243,6 +253,11 @@ export const MEMBERS = [
   // Its own test, so the gate's failing case is a regression test and not a one-off run: a
   // planted .mjs-only target has to fail with the finding, and this tree has to pass.
   'check:extensionless-imports:test',
+  // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
+  // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
+  // and which it reported on main until this entry. The gate itself runs from scripts/land.mjs, not
+  // from this list; this is its cases.
+  'check:land-ready:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.
@@ -322,6 +337,12 @@ export const NOT_IN_RUNNER = {
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
 const NO_START_OUTPUT =
   /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNSUPPORTED_DIR_IMPORT|Script not found|Missing script/
+/**
+ * Proof the step ran its own code: a TAP plan line (`1..18`) or its summary (`# tests 18`). The step
+ * prints those itself, before any assertion result, so their presence outranks a module-error string
+ * that arrived inside a failure message (#6238).
+ */
+const RAN_TO_A_SUMMARY = /^\s*1\.\.\d+\s*$|^\s*# tests \d+\s*$/m
 
 /** Pure: decide the state of a finished step. */
 export function classify({ spawnError, exitCode, timedOut, output }) {
@@ -330,7 +351,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 0) return 'pass'
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
-  if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // The pattern is another program's text quoted into ours, so it decides only when the step also
+  // shows no sign of having run: a test summary means the step started, and whatever its output
+  // quotes, its verdict is FAIL. Without the second condition a gate that reports a broken import
+  // read as "the npm script is missing", which tells the reader the gate is broken when the truth
+  // is that main is (#6238).
+  if (NO_START_OUTPUT.test(output) && !RAN_TO_A_SUMMARY.test(output)) return 'NO-START'
   // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
   // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
   // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a

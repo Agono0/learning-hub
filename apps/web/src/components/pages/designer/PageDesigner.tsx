@@ -52,6 +52,7 @@ import { BlockLockEntry } from './BlockLockEntry'
 import { ChecklistBlock } from './ChecklistBlock'
 import { CodeBlock } from './CodeBlock'
 import { CounterBlock } from './CounterBlock'
+import { DeletePageDialog } from './DeletePageDialog'
 import { DesignerPageMenu } from './DesignerPageMenu'
 import { DesignerPrintSheet } from './DesignerPrintSheet'
 import { DateBlock } from './DateBlock'
@@ -114,6 +115,7 @@ export function PageDesigner() {
   const [find, setFind] = useState<PageFind | null>(null)
   const [outlineOpen, setOutlineOpen] = useState(false)
   const [stayed, setStayed] = useState<string | null>(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const rowRefs = useRef<Record<string, HTMLElement | null>>({})
 
   const editable = page !== null && !page.locked && page.deletedAt === null
@@ -173,6 +175,35 @@ export function PageDesigner() {
     },
     [pageId, workspaceId],
   )
+
+  /**
+   * Deleting the page asks once (DSG-9001) through `DeletePageDialog`, then the page leaves the
+   * live list for the trash (`POST pages/<id>/archive`), where `/pages/trash` can restore it. The
+   * page menu offers the action; this owns what it does.
+   */
+  const archivePage = useCallback(async () => {
+    if (!pageId || !workspaceId) return
+    setSaving(true)
+    try {
+      await pagesRequest<{ page: Page }>(
+        `pages/${encodeURIComponent(pageId)}/archive`,
+        workspaceId,
+        'POST',
+        { archived: true },
+      )
+      const remaining = pages.filter((p) => p.id !== pageId)
+      setPages(remaining)
+      setPage(null)
+      setBlocks([])
+      setSelected([])
+      setPageId(remaining[0]?.id ?? '')
+      setError(null)
+    } catch (e) {
+      setError(writeFailureText(e, 'failure.what.designChange'))
+    } finally {
+      setSaving(false)
+    }
+  }, [pageId, workspaceId, pages])
 
   const patchPage = useCallback(
     async (patch: Record<string, unknown>) => {
@@ -550,6 +581,7 @@ export function PageDesigner() {
             <DesignerPageMenu
               pageName={page.title || t('vault.untitled')}
               actions={{
+                delete: () => setDeleteOpen(true),
                 export: () => {
                   window.open(
                     `/pages/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
@@ -563,6 +595,17 @@ export function PageDesigner() {
             {t('vault.canvas.back')}
           </a>
         </div>
+
+        {page !== null && deleteOpen ? (
+          <DeletePageDialog
+            pageName={page.title || t('vault.untitled')}
+            onCancel={() => setDeleteOpen(false)}
+            onConfirm={() => {
+              setDeleteOpen(false)
+              void archivePage()
+            }}
+          />
+        ) : null}
 
         {error !== null ? (
           <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">

@@ -19,7 +19,7 @@ import { itemTitle, type ChannelManifestView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
@@ -46,6 +46,10 @@ export function JoinFlow({
   const [stage, setStage] = useState<Stage>('loading')
   const [manifest, setManifest] = useState<ChannelManifestView | null>(null)
   const [message, setMessage] = useState<ShareMessage | null>(null)
+  // A read that failed keeps the error itself, so the shared <LoadFailure> can say whether a retry
+  // helps and offer the read again. The other error stages here are answers, not failures - no host
+  // address, no such channel, a channel the publisher closed - and keep their own words.
+  const [readError, setReadError] = useState<unknown>(null)
   const [gate, setGate] = useState<string | null>(null)
   const [importedDeck, setImportedDeck] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
@@ -54,6 +58,7 @@ export function JoinFlow({
   const load = useCallback(async () => {
     setStage('loading')
     setMessage(null)
+    setReadError(null)
     const host = hostBaseUrl ?? appOrigin()
     if (!host) {
       setStage('error')
@@ -95,7 +100,7 @@ export function JoinFlow({
       setStage('ready')
     } catch (err) {
       setStage('error')
-      setMessage({ text: loadFailureText(err, 'failure.what.link') })
+      setReadError(err)
     }
   }, [channelId, hostBaseUrl, inviteToken])
 
@@ -170,11 +175,12 @@ export function JoinFlow({
   if (stage === 'error') {
     return (
       <Panel title="This link did not open a channel">
-        <Callout tone="warning">{messageText ?? 'The host could not be reached.'}</Callout>
+        {readError ? (
+          <LoadFailure error={readError} what="failure.what.link" onRetry={() => void load()} />
+        ) : (
+          <Callout tone="warning">{messageText ?? 'The host could not be reached.'}</Callout>
+        )}
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => void load()}>
-            Try again
-          </Button>
           <Link className="underline" href="/shared">
             Back to Shared Materials
           </Link>

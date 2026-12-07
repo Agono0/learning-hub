@@ -197,7 +197,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-xl border border-subtle p-3 text-start"
-              onClick={() => sitesApi.detail(site.id).then(refresh, (err) => fail('l7.sites.list.failed', err))}
+              onClick={() =>
+                sitesApi.detail(site.id).then(refresh, (err) => fail('l7.sites.list.failed', err))
+              }
             >
               <span className="space-y-1">
                 <span dir="auto" className="block font-medium">
@@ -205,7 +207,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </span>
                 <span className="block text-xs text-tertiary">
                   {site.publicId ? `/s/${site.publicId}` : t('l7.sites.notPublished')} ·{' '}
-                  {t('l7.sites.pages.count', { count: site.pageCount })}
+                  {t('l7.sites.pages.count', { count: site.pageCount ?? 0 })}
                 </span>
               </span>
               <Badge>{t(`l7.sites.mode.${site.mode}`)}</Badge>
@@ -322,7 +324,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         label: t('l7.sites.rotate'),
                         fail: t('l7.sites.rotate.failed'),
                         run: () =>
-                          run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
+                          run('rotate', () =>
+                            sitesApi.rotate(open.id).then((r) => refresh(r.site)),
+                          ),
                       })
                     }
                   >
@@ -335,7 +339,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         description: t('l7.sites.unpublish.confirm'),
                         label: t('l7.sites.unpublish'),
                         fail: t('l7.sites.unpublish.failed'),
-                        run: () => run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
+                        run: () =>
+                          run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
                       })
                     }
                   >
@@ -363,8 +368,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                     <li key={page.pageId}>
                       {t('l7.sites.waiting.page', {
                         title: page.title,
-                        have: page.approved,
-                        need: page.required,
+                        have: page.approved ?? 0,
+                        need: page.required ?? 0,
                       })}
                     </li>
                   ))}
@@ -466,7 +471,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               <p className="text-xs text-tertiary">{t('l7.sites.pages.hint')}</p>
               {open.newPages > 0 && (
                 <p className="text-xs text-secondary">
-                  {t('l7.sites.pages.newCount', { count: open.newPages })}
+                  {t('l7.sites.pages.newCount', { count: open.newPages ?? 0 })}
                 </p>
               )}
               <p className="text-xs text-tertiary">{t('l7.sites.tree.hint')}</p>

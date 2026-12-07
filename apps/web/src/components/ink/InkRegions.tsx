@@ -1065,7 +1065,7 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
               data-testid="ink-region-suggestion-row"
             >
               <span className="flex-1">
-                {t('l6.ink.regions.suggestion', { strokes: s.strokeCount })}
+                {t('l6.ink.regions.suggestion', { strokes: s.strokeCount ?? 0 })}
               </span>
               <Button variant="secondary" onClick={() => state.acceptSuggestion(i)}>
                 {t('l6.ink.regions.accept')}

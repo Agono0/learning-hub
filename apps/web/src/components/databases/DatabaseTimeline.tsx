@@ -148,10 +148,14 @@ export function DatabaseTimeline({
   }
   const eventLink = (event: TimelineEvent) => (
     <a
-      className="block min-h-11 truncate px-2 py-3 text-sm underline"
+      className="block min-h-11 px-2 py-3 text-sm underline"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi>{event.row.title || t('database.timeline.untitled')}</bdi>
+      {/* The truncation sits on the isolated run, not on the link: with it on the link the
+          ellipsis is placed at the link's inline end while the run keeps overflowing past that
+          edge, so a narrow row shows a fragment of the middle of the title instead of its start
+          and an ellipsis. */}
+      <bdi className="block truncate">{event.row.title || t('database.timeline.untitled')}</bdi>
     </a>
   )
   const groups = result?.groups?.length

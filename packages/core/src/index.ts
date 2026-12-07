@@ -88,7 +88,6 @@ export * from './online'
 export * from './audio'
 // Spec 23 original ideas: the brainstorm layer's foundational engines (OI-T1, OI-M1, OI-T3,
 // OI-P1, OI-C1, OI-C5, OI-D4, OI-X2, OI-AU1, OI-OC4) with their acceptance checks executed.
-export * from './original-ideas'
 export * from './ambient/content-names'
 export * from './ambient/power'
 export * from './ambient/session-title'

@@ -702,6 +702,10 @@ describe('the owner, whose session holds every capability', () => {
 const OWNER_REACHES: Record<string, number> = {
   // The id names no bundle in this fixture: the owner gets past the gate and the lookup says 404.
   'admin/export-bundles/[id]/download': 404,
+  // The fixture's workspace is a tenant with no page-workspace row, and since 4e96b530a this route
+  // answers that as the 404 the page read gives it rather than as a 500. The owner still gets past
+  // the gate, which is what this row is about; the status after the gate is the route's own answer.
+  'admin/storage': 404,
 }
 
 describe('the owner session on each read-only row', () => {

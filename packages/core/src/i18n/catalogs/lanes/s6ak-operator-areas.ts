@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   's6ak.areas.noSecrets':
     'No secret value, key or user content appears here. These areas carry rules and inventories, never values.',
   's6ak.areas.loadError': 'The operator areas could not be read.',
+  's6ak.areas.retry': 'Try again',
   's6ak.backups.title': 'Backups and restore drills',
   's6ak.backups.schedule': 'Schedule',
   's6ak.backups.lastSuccess': 'Last good backup',

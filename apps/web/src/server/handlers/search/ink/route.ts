@@ -38,7 +38,9 @@ export const GET = withRoute(async (req: Request) => {
     {
       ok: true,
       owners: inkSearchRepo.listInkOwners(),
-      unrecognized: inkSearchRepo.inkPagesUnrecognized(),
+      // This surface manages the opt-in itself, so it counts the install's own notebooks: it
+      // returns counts, never recognized text.
+      unrecognized: inkSearchRepo.inkPagesUnrecognized({ install: true }),
     },
     { headers: noStore },
   )

@@ -115,6 +115,9 @@ export const en: Record<string, string> = {
   // The scene the Focus Time page names and opens (spec 08 file 46): one scene for both screens.
   'focScene.handoff.current': 'Scene: {name}',
   'focScene.handoff.none': 'No scene chosen on this device yet.',
+  'focScene.handoff.failed': 'The scene could not be loaded.',
+  'c4.failure.retry': 'Try again',
+  'c4.immersive.loadFailed': 'The scene could not be loaded.',
   // The immersive scene behind the Focus Time page (spec 08 file 46, AMB-046).
   'settings.focus.scene.immersive.label': 'Scene during focus',
   'settings.focus.scene.immersive.description':

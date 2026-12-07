@@ -21,6 +21,7 @@ import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import type { StudyDayRow } from '@learning-hub/db/schema/49-template-builder-spec-49-migration-136'
 import * as studyDaysRepo from '@learning-hub/db/repos/study-days'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 import { addDayKeys, isValidZone } from '@learning-hub/core/planning-zones/index'
 import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { buildLedger } from '@learning-hub/core/planner/day-ledger'
@@ -57,7 +58,7 @@ async function ledgerFor(zone: string, dayStartHour: number) {
   const reviewRows = (await db.all(sql`
     SELECT reviewed_at AS at FROM revlog
     WHERE reviewed_at >= ${since}
-      AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
+      AND ${notUndoneReview(sql`revlog.id`)}
   `)) as { at: string }[]
   const focusByDay = totalsByStudyDay(
     focusRows.map((r) => ({ at: r.at, amount: Number(r.minutes ?? 0) })),

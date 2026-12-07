@@ -113,7 +113,10 @@ export function AccessOverviewView({
   const powerLabel = useCallback(
     (id: string) => {
       const key = `access.overview.power.${id}`
-      return translator.has(key) ? t(key) : capabilityLabel(id as never)
+      // The family is written out inside the call as well as into `key`: the surface's subset is
+      // generated from the templates written straight into `t()`, so a key built into a variable
+      // first drops the whole family and every power falls back to core's English (#6012).
+      return translator.has(key) ? t(`access.overview.power.${id}`) : capabilityLabel(id as never)
     },
     [t, translator],
   )

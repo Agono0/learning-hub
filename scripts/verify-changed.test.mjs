@@ -57,6 +57,10 @@ const KILLED =
 const FITTED =
   'partition=web:src/components/diagnostics files=1 program=2911 exit=0 wall=12.3s peakRSS=1493MB'
 
+/** The line as the script prints it now: `tsc_exit=`, the compiler's code for this partition. */
+const RENAMED =
+  'partition=web:src/components/diagnostics files=1 program=2911 tsc_exit=0 wall=12.3s peakRSS=1493MB'
+
 /** A real line: a pattern that matched nothing in the project's resolved list. */
 const MATCHED_NOTHING = 'partition=ghost files=0 MATCHED-NOTHING pattern=nothing/here'
 
@@ -227,6 +231,10 @@ test('a partition line is read into numbers, not trusted as a whole', () => {
   assert.equal(nothing.exit, null)
 
   assert.equal(parsePartitionLine('some other line'), null)
+  // `tsc_exit=` is the field the script prints now; `exit=` is what older logs carry, and both must
+  // read the same, or a run recorded before the rename reads as a run that never compiled.
+  assert.equal(parsePartitionLine(RENAMED).exit, 0)
+  assert.equal(parsePartitionLine(RENAMED).files, 1)
 })
 
 test('the union line says what the run did not cover', () => {

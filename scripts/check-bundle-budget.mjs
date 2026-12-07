@@ -5,8 +5,11 @@
  * Reads the Next.js App Router build manifest the production build already writes,
  * sums the raw bytes of the chunks each route loads, prints the heaviest routes, and
  * exits non-zero when a route is over budget. Missing manifests (a target that does
- * not produce them, a partial checkout) exit 0 with a note: this is a budget gate,
- * never a build blocker of its own.
+ * not produce them, a partial checkout) exit 2 with a note: this is a budget gate,
+ * never a build blocker of its own, and a skip is not a pass. Exit 2 is the repo's
+ * "could not run" contract (`run-checks.mjs` `classify()` reads it as COULD-NOT-RUN),
+ * which is why this is not 0: a green here used to mean "the build produced no
+ * manifest" as often as it meant "every route fits".
  *
  * Usage:
  *   node scripts/check-bundle-budget.mjs                     # default budget
@@ -59,8 +62,8 @@ function main(argv) {
   const budgetKb = Number(process.env.BUNDLE_BUDGET_KB ?? DEFAULT_BUDGET_KB)
 
   if (!existsSync(manifestPath)) {
-    console.log(`bundle budget: no ${manifestPath}, skipping (build did not produce it)`)
-    return 0
+    console.log(`bundle budget: could not run - ${manifestPath} is absent (build did not produce it)`)
+    return 2
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const rows = summarizeRouteSizes(manifest, (file) => {

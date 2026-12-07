@@ -287,9 +287,9 @@ export function ReadingSourceTools({
           <div className="space-y-2 text-xs" data-delete-plan>
             <p>
               {t('l6.rcopy.srcDeleteIntro', {
-                annotations: counts.annotations,
-                cards: counts.cards,
-                notes: counts.notes,
+                annotations: counts.annotations ?? 0,
+                cards: counts.cards ?? 0,
+                notes: counts.notes ?? 0,
               })}
             </p>
             {DELETE_KINDS.map((kind: DeleteKind) => (

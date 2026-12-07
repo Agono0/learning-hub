@@ -39,6 +39,7 @@ import {
   type DisplayMode,
 } from '@learning-hub/core/knowledge/link-display'
 import { apiGet } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
@@ -252,7 +253,15 @@ export function NotePathsStudio() {
             </p>
           )}
 
-          {listing.direct.length === 0 && listing.deeper.length === 0 ? (
+          {/* A read that failed is not an empty folder: `pages` is `[]` when the query rejects, so
+              the empty state used to say "nothing here yet" about notes that were never read. */}
+          {pagesQ.isError ? (
+            <LocalizedLoadFailure
+              error={pagesQ.error}
+              what={t('notes.paths.title')}
+              onRetry={() => void pagesQ.refetch()}
+            />
+          ) : listing.direct.length === 0 && listing.deeper.length === 0 ? (
             <EmptyState title={t('notes.paths.empty')} />
           ) : (
             <ul className="space-y-1 text-sm" data-testid="direct">

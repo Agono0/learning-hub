@@ -10,6 +10,8 @@
  *
  * See AGENTS.md → "Change the database".
  */
+import { registerMigrations } from '../client'
+import { runMigrations } from './runner'
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
@@ -471,6 +473,7 @@ import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
+import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1139,7 +1142,33 @@ export const MIGRATIONS: readonly Migration[] = [
   // 756: 727 collided with main's xp-dedupe and 755 with its priming-sessions while this was open, so
   // it takes the ledger's next free number. Writes nothing; a failure names the rows to revoke and re-issue.
   captureAddressFormatMigration,
+  // A deck name is unique inside a workspace, not across the install, so two workspaces can each
+  // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
+  // old index was stricter than the new one.
+  deckNamePerWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
 export type { Migration, MigrationContext, MigrationReport } from './runner'
+
+/**
+ * Highest migration id in the list; a backup manifest records it so a restore can refuse a newer one.
+ *
+ * Declared here rather than in the package index so a consumer that needs this one number can import
+ * it without the barrel. `apps/web/src/server/backup-shared.ts` needs the version and nothing else
+ * the index exports, and the barrel is what kept that file's typecheck from completing on a small
+ * box.
+ */
+export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.id))
+
+/**
+ * Register the list with the client, which no longer imports it.
+ *
+ * This module is the only place the 462 migrations are named, so it is the only module that can hand
+ * them to the client - and it does it at import time, which means the package entry point
+ * (`export { LATEST_MIGRATION_ID } from './migrations'` in `src/index.ts`) registers them exactly
+ * when a consumer imports the package the way it always has. A consumer that imports
+ * `@learning-hub/db/client` alone and opens a database that needs migrating gets the client's
+ * specific error naming this module, not a schema-less database.
+ */
+registerMigrations({ apply: (sqlite) => runMigrations(sqlite, MIGRATIONS) })

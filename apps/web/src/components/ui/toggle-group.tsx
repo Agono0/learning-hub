@@ -20,13 +20,15 @@ import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui'
 import { duration, ease, motion } from '@/motion'
 import { cn } from './lib'
 
+type RootProps = React.ComponentProps<typeof ToggleGroupPrimitive.Root>
+/** The single-choice half of Radix's union; `type` is not the caller's to set. */
+type SingleProps = Omit<Extract<RootProps, { type: 'single' }>, 'type'>
+
 /** The segmented row. `type="single"` is the only shape this kit ships. */
-export function SegmentedControl({
-  className,
-  ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
+export function SegmentedControl({ className, ...props }: SingleProps) {
   return (
     <ToggleGroupPrimitive.Root
+      {...props}
       type="single"
       className={cn(
         // Two columns below `sm`, one row above it. The columns are the rule that keeps a segment's
@@ -37,7 +39,6 @@ export function SegmentedControl({
         'grid w-full grid-cols-2 items-stretch gap-1 rounded-lg border border-(--glass-border) p-1 sm:flex',
         className,
       )}
-      {...props}
     />
   )
 }

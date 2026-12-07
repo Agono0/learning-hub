@@ -10,6 +10,7 @@
  */
 
 import { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MAX_FEEDS, feedHealth, type FeedImportReport, type FeedHealth } from '@learning-hub/core/time-prefs/feeds'
@@ -117,6 +118,12 @@ export function PausesPanel({
 
       {list.isLoading ? (
         <Skeleton className="h-11 w-full" />
+      ) : list.isError ? (
+        <LocalizedLoadFailure
+          error={list.error}
+          what={t('failure.what.calendarPauses')}
+          onRetry={() => void list.refetch()}
+        />
       ) : pauses.length === 0 ? (
         <p className="text-sm text-secondary">{t('settings.calendar.pauses.empty')}</p>
       ) : (
@@ -297,6 +304,12 @@ export function FeedsPanel({ t }: { t: T }) {
 
       {list.isLoading ? (
         <Skeleton className="h-14 w-full" />
+      ) : list.isError ? (
+        <LocalizedLoadFailure
+          error={list.error}
+          what={t('failure.what.calendarFeed')}
+          onRetry={() => void list.refetch()}
+        />
       ) : feeds.length === 0 ? (
         <p className="text-sm text-secondary">{t('settings.calendar.feeds.empty')}</p>
       ) : (

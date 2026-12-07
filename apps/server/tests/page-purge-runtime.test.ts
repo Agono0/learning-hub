@@ -63,6 +63,9 @@ describe('the server page purge sweep', () => {
   it('calls the purge the database package already has instead of a second copy', () => {
     const runtime = source('../src/page-purge-runtime.ts')
     expect(runtime).toContain('purgeExpiredStoredPageTrash')
-    expect(runtime).toContain("from '@learning-hub/db'")
+    // The module that declares it, not the barrel: `check:server-barrel-imports` refuses a bare
+    // `@learning-hub/db` import anywhere under apps/server/src, because the barrel is what kept this
+    // layer from typechecking at all on a 2 GB box.
+    expect(runtime).toContain("from '@learning-hub/db/repos/pages'")
   })
 })

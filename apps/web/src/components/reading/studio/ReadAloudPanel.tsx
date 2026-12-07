@@ -283,7 +283,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
       {speech.text !== '' ? (
         <div className="space-y-1" data-testid="read-aloud-text">
           <p className="text-xs text-tertiary">
-            {t('l6d.speak.sentences', { n: speech.sentences.length })}
+            {t('l6d.speak.sentences', { n: speech.sentences.length ?? 0 })}
           </p>
           <p className="max-h-40 overflow-y-auto text-sm" dir="auto">
             {highlight === null ? (

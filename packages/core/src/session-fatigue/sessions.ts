@@ -1,4 +1,5 @@
 /** Split a review stream into sessions and attach each review's difficulty baseline. */
+import { isCorrectGrade } from '../grades'
 import {
   FAT_DEFAULTS,
   clamp01,
@@ -64,13 +65,13 @@ export function placeReviews(all: FatReview[], opts: PlaceOptions = {}): Placed 
   for (const r of kept) {
     const s = stat.get(r.cardId) ?? { n: 0, s: 0, times: [] }
     s.n++
-    if (r.rating >= 3) s.s++
+    if (isCorrectGrade(r.rating)) s.s++
     if (r.timeMs <= FAT_DEFAULTS.maxTimeMs) {
       s.times.push(r.timeMs)
       allTimes.push(r.timeMs)
     }
     stat.set(r.cardId, s)
-    if (r.rating >= 3) totalS++
+    if (isCorrectGrade(r.rating)) totalS++
   }
   const overall = kept.length ? totalS / kept.length : 0
   const globalMedian = median(allTimes) || 1
@@ -89,7 +90,7 @@ export function placeReviews(all: FatReview[], opts: PlaceOptions = {}): Placed 
     cur.n++
     cur.last = r.t
     const s = stat.get(r.cardId)!
-    const success = r.rating >= 3
+    const success = isCorrectGrade(r.rating)
     const baseline = s.n - 1 >= minCard ? (s.s - (success ? 1 : 0)) / (s.n - 1) : overall
     const ref = cardMedian.get(r.cardId) ?? globalMedian
     placed.push({

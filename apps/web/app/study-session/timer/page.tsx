@@ -35,6 +35,7 @@ import { formatDate, formatTime } from '@learning-hub/core/i18n'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { trackEvent } from '@/lib/analytics'
@@ -257,6 +258,10 @@ export default function StudyTimerPage() {
   }
 
   /** How long a session has been open, in the coarsest unit that still reads true. */
+  // The start form waits for this read: a session may already be open, and a form offered before
+  // the answer is a second session on top of a running one.
+  const openReadFailed = openQuery.isError
+
   const openFor = (ms: number) => {
     const minutes = Math.max(1, Math.round(ms / 60_000))
     if (minutes < 60) return t('l6.studyTimer.openFor.minutes', { n: minutes })
@@ -301,42 +306,55 @@ export default function StudyTimerPage() {
             </div>
           </section>
         ) : timer === null ? (
-          <form
-            className={`space-y-3 p-4 ${GLASS}`}
-            onSubmit={(e) => {
-              e.preventDefault()
-              start.mutate()
-            }}
-          >
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label={t('l6.studyTimer.workField')}
-                type="number"
-                inputMode="numeric"
-                min={BREAK_LIMITS.minWork}
-                max={BREAK_LIMITS.maxWork}
-                value={work}
-                onChange={(e) => setWork(e.target.value)}
-              />
-              {/* The field is not dead weight: it sets the length of every break the timer runs.
+          // Nothing that starts a session is offered before the read that says whether one is
+          // already open has answered: a failed read here is a second session on top of a running
+          // one, and a pending one is the same bet made earlier.
+          openReadFailed ? (
+            <LocalizedLoadFailure
+              error={openQuery.error}
+              what={t('failure.what.studySessions')}
+              onRetry={() => void openQuery.refetch()}
+            />
+          ) : openQuery.isPending ? (
+            <div aria-busy="true" className={`h-28 ${GLASS}`} />
+          ) : (
+            <form
+              className={`space-y-3 p-4 ${GLASS}`}
+              onSubmit={(e) => {
+                e.preventDefault()
+                start.mutate()
+              }}
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField
+                  label={t('l6.studyTimer.workField')}
+                  type="number"
+                  inputMode="numeric"
+                  min={BREAK_LIMITS.minWork}
+                  max={BREAK_LIMITS.maxWork}
+                  value={work}
+                  onChange={(e) => setWork(e.target.value)}
+                />
+                {/* The field is not dead weight: it sets the length of every break the timer runs.
                   What it does not do is travel with the session — `study_sessions` has no break
                   column — so the finished row cannot say what rhythm it was run at. Saying that
                   here is the honest interim, until the record carries it (#2698). */}
-              <TextField
-                label={t('l6.studyTimer.breakField')}
-                hint={t('l6.studyTimer.breakHelp')}
-                type="number"
-                inputMode="numeric"
-                min={BREAK_LIMITS.minBreak}
-                max={BREAK_LIMITS.maxBreak}
-                value={brk}
-                onChange={(e) => setBrk(e.target.value)}
-              />
-            </div>
-            <Button type="submit" disabled={start.isPending}>
-              <Play className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.start')}
-            </Button>
-          </form>
+                <TextField
+                  label={t('l6.studyTimer.breakField')}
+                  hint={t('l6.studyTimer.breakHelp')}
+                  type="number"
+                  inputMode="numeric"
+                  min={BREAK_LIMITS.minBreak}
+                  max={BREAK_LIMITS.maxBreak}
+                  value={brk}
+                  onChange={(e) => setBrk(e.target.value)}
+                />
+              </div>
+              <Button type="submit" disabled={start.isPending}>
+                <Play className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.start')}
+              </Button>
+            </form>
+          )
         ) : (
           <section data-testid="timer-bar" className={`space-y-3 p-4 ${GLASS}`}>
             <p className="text-sm text-tertiary" role="status">

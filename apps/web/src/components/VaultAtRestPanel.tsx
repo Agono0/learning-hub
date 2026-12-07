@@ -103,7 +103,7 @@ export function VaultAtRestPanel({
       className="flex flex-col gap-4 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 p-5"
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 id="vault-at-rest-title" className="text-sm font-medium text-white">
+        <h2 id="vault-at-rest-title" className="text-sm font-medium text-strong">
           {t('vaultkeys.atrest.title')}
         </h2>
         <Badge tone={converting ? 'warning' : on ? 'success' : 'neutral'}>

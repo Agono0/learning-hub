@@ -136,7 +136,10 @@ describe('750 intake ownership', () => {
   it('registers once, after 749', () => {
     const ids = MIGRATIONS.map((m) => m.id)
     expect(MIGRATIONS.filter((m) => m.id === 750)).toHaveLength(1)
-    expect(ids[ids.length - 1]).toBe(750)
+    // Not `ids[ids.length - 1]`: 750 was the ledger's next free number the day it landed and the
+    // registry only grows, so pinning its position breaks the next time a migration lands above it.
+    // What this test means is that 750 sits directly after 749, which stays true.
+    expect(ids.indexOf(750)).toBe(ids.indexOf(749) + 1)
   })
 
   it("discards only its own batch and leaves another principal's alone", () => {

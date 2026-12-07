@@ -15,7 +15,6 @@
  * Pure: the caller owns the day, the room membership and persistence. The flag
  * is not a one shot — it stays on after use.
  */
-import { z } from 'zod'
 
 import type { Scene } from '../ambient/scene'
 
@@ -44,23 +43,18 @@ export const LOCKED_EXIT_ROUTE_KEY = 'ambient.lock.exit-route'
  * The user's own lock settings for one scene. Never part of the scene document,
  * so importing a scene can neither carry nor enable the flag.
  */
-export const sceneLockSettingsSchema = z.object({
-  sceneId: z.string().min(1).max(64),
+export interface SceneLockSettings {
+  /** 1-64 characters. */
+  sceneId: string
   /** Off by default; only the user turns it on. */
-  startLocked: z.boolean().default(false),
+  startLocked: boolean
   /** Local day (`YYYY-MM-DD`) of the last acknowledged locked start, or null. */
-  acknowledgedOn: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable()
-    .default(null),
-})
-
-export type SceneLockSettings = z.infer<typeof sceneLockSettingsSchema>
+  acknowledgedOn: string | null
+}
 
 /** Settings for a scene the user has never locked: off, nothing acknowledged. */
 export function defaultSceneLockSettings(sceneId: string): SceneLockSettings {
-  return sceneLockSettingsSchema.parse({ sceneId })
+  return { sceneId, startLocked: false, acknowledgedOn: null }
 }
 
 /** A locked start needs an end time, so `flow` and minute-less presets are out. */

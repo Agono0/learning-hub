@@ -251,7 +251,7 @@ export const DELETE = withRoute(async (req: Request) => {
   // query string used to be the only thing between a caller and any id on the install. A member
   // session is admitted here and decided by its seat and role in the row's workspace, which
   // `sourceFor` reads; a capability asked for before the row is read would refuse every member.
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.delete' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null)

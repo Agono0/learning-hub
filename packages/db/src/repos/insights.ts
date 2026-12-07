@@ -7,6 +7,7 @@
  * numbers for the same days. The math stays pure in core; this file only reads.
  */
 import { sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type DailyMetric, type InsightInput } from '@learning-hub/core/insights'
 import { getDb, type LearningHubDB } from '../client'
@@ -85,7 +86,7 @@ export function loadInsightInput(options: InsightSeriesOptions = {}): InsightInp
                sum(CASE WHEN state >= 2 AND rating > 1 THEN 1 ELSE 0 END) AS matureCorrect
         FROM revlog
         WHERE reviewed_at >= ${reviewCutoff}
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
+          AND ${notUndoneReview(sql`revlog.id`)}
         GROUP BY day`,
   )
 

@@ -84,4 +84,5 @@ export const en: Record<string, string> = {
   'pagesWs.index.emptyBody': 'The first page you create appears here.',
   'pagesWs.index.noMatch': 'No page matches that search',
   'pagesWs.index.noMatchBody': 'Try a shorter word, or clear the search.',
+  'a3.pages.printNothing': 'No page is selected, so there is nothing to print.',
 }

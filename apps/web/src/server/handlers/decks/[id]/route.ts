@@ -20,11 +20,12 @@ import {
   hostedChannelsForDeck,
 } from '@learning-hub/db/repos/share-channel-host'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
-import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { globalFsrsConfig } from '@learning-hub/db/repos/fsrs-config'
 import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { createAppTranslator } from '@/lib/app-translator'
 
 const patchDeckSchema = z.object({
@@ -57,9 +58,10 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
+  requireDeckInWorkspace(deckId, principal.workspaceId)
   const body = await readJson(req, patchDeckSchema)
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
@@ -150,19 +152,18 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       locale,
     })
   }
-  const [settings] = await db
-    .select({ desiredRetention: userSettings.desiredRetention })
-    .from(userSettings)
-    .where(eq(userSettings.id, 'default'))
-    .limit(1)
-  const retention = resolveDeckRetention(deck?.desiredRetention, settings?.desiredRetention)
+  const retention = resolveDeckRetention(
+    deck?.desiredRetention,
+    globalFsrsConfig({ db }).desiredRetention,
+  )
   return Response.json({ ok: true, deck, retention, retentionWarning })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deckId = parseId(id)
+  requireDeckInWorkspace(deckId, principal.workspaceId)
 
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })

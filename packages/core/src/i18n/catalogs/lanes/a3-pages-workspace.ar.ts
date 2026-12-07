@@ -81,4 +81,5 @@ export const ar: Record<string, string> = {
   'pagesWs.index.emptyBody': 'أول صفحة تنشئها تظهر هنا.',
   'pagesWs.index.noMatch': 'لا توجد صفحة تطابق هذا البحث',
   'pagesWs.index.noMatchBody': 'جرّب كلمة أقصر، أو امسح البحث.',
+  'a3.pages.printNothing': 'مفيش صفحة مختارة، فمفيش حاجة تتطبع.',
 }

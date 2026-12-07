@@ -16,6 +16,7 @@
 export const COMPONENT_AMBIENT_LANES = [
   'a6-ambient-blocklist',
   'a6-scene-tasks',
+  'failure-what',
   'l11c-ambient-presets',
   'l3-designer-settings',
   'l6-mix-layering-S6-N',

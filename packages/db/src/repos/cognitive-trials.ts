@@ -15,6 +15,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, sql, type SQL } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   confidenceToForecast,
   correctionTrialsFromRows,
@@ -53,9 +54,7 @@ export function getRevlogTrialRows(
 ): RevlogTrialRowWithCardState[] {
   const db = options.database ?? getDb()
 
-  const conditions: SQL[] = [
-    sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
-  ]
+  const conditions: SQL[] = [notUndoneReview(revlog.id)]
   if (options.deckId !== undefined) conditions.push(eq(cards.deckId, options.deckId))
 
   return db

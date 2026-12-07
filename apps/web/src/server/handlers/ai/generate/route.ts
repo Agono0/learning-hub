@@ -45,6 +45,9 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json(
         {
           ok: false,
+          // The page says this in the person's language (#6445); `needsSetup` rides along so the
+          // manual prompt flow stays reachable from the refusal.
+          code: 'ai_provider_missing',
           error: safeMessage(e),
           needsSetup: true,
           manualHint:

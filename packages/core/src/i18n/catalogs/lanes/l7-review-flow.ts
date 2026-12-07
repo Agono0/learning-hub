@@ -366,8 +366,11 @@ export const en: Record<string, string> = {
   'l7.study.sort.lapses': 'Most lapses first',
   'l7.study.sort.newest': 'Newest cards first',
   'l7.decks.error.upload': 'The upload failed. Check the file and your connection, then try again.',
+  'l7.decks.error.upload.size': 'That image is larger than {limitMb} MB. Pick a smaller one.',
   'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
   'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
+  'l7.decks.error.generate.needsSetup':
+    'No AI provider is set up for this. Add one, or generate the cards with the manual prompt flow.',
   'l7.decks.error.save': "The card wasn't saved. Try again.",
   'l7.review.insights': 'What this session measured',
   'l7.review.insights.hint': 'Load, calibration and confidence, from the answers you gave',

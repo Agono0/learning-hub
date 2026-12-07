@@ -34,6 +34,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
+import { isCorrectGrade } from '@learning-hub/core/grades'
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
@@ -57,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
   // confidence — the Butterfield-Metcalfe high-value retest targets.
   const lastMissConfidence = new Map<number, 0 | 1>()
   for (const r of rows) {
-    if (r.rating < 3 && !lastMissConfidence.has(r.cardId)) {
+    if (!isCorrectGrade(r.rating) && !lastMissConfidence.has(r.cardId)) {
       lastMissConfidence.set(r.cardId, r.confidence)
     }
   }

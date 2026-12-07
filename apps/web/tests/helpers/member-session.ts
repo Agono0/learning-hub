@@ -62,10 +62,20 @@ let made = 0
  */
 export async function memberSession(
   actorId: string,
-  opts: { origin?: string } = {},
+  opts: { origin?: string; workspaceId?: string | null } = {},
 ): Promise<TestOwner> {
   await initDb({ path: process.env.LEARNING_HUB_DB })
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test member' })
+  // The session is pinned to the workspace the seat is in. `requirePrincipal` reads a member's
+  // capabilities from the seat they hold *in the workspace the session is pinned to*, so a session
+  // pinned to nothing carries no capabilities at all and every capability check refuses it one line
+  // after `allowMember` let it in (#5163). The owner's seat is `*` either way, which is why this
+  // only showed up for a member.
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test member',
+    workspaceId: opts.workspaceId ?? null,
+  })
   return sessionOwner(actorId, session.token, opts.origin)
 }
 
@@ -101,6 +111,6 @@ export async function makeTestMember(opts: TestMemberOptions = {}): Promise<Test
     handle: opts.handle ?? `member_${process.pid}_${n}`,
     role: opts.role,
   })
-  const person = await memberSession(actorId, { origin: opts.origin })
+  const person = await memberSession(actorId, { origin: opts.origin, workspaceId })
   return { ...person, memberId: seat.memberId, handle: seat.handle, workspaceId }
 }

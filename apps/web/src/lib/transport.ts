@@ -35,6 +35,7 @@ import { handleNetMessage } from './net-host'
 import { handleLanMessage } from './lan-host'
 import { recordRequest, scrubPath } from './request-timing'
 import { readThrough, type ReadResult } from './read-cache'
+import { noteResponseHeaders } from './served-from-cache'
 import { markStartup, recordWorkerBoot } from './startup-timing'
 
 /** True inside a Tauri webview (worker RPC); false in a plain browser (HTTP). */
@@ -616,16 +617,32 @@ const inFlightGets = new Map<string, Promise<HubTunnelResponse>>()
 
 function sharedGet(url: string, options: RequestOptions | undefined): Promise<HubTunnelResponse> {
   const shareable = !options?.signal && options?.timeoutMs === undefined
-  if (!shareable) return fetchWithTimeout(url, {}, options).then(tunnelFromFetch)
+  if (!shareable) return fetchWithTimeout(url, {}, options).then(answered(url))
   const existing = inFlightGets.get(url)
   if (existing) return existing
-  const pending = fetchWithTimeout(url, {}, options).then(tunnelFromFetch)
+  const pending = fetchWithTimeout(url, {}, options).then(answered(url))
   inFlightGets.set(url, pending)
   const clear = () => {
     if (inFlightGets.get(url) === pending) inFlightGets.delete(url)
   }
   pending.then(clear, clear)
   return pending
+}
+
+/**
+ * Turn one answered request into the tunnel shape, noting first whether the worker served it from
+ * its saved copy.
+ *
+ * The worker stamps a stored copy with `x-lh-cached-at` when it stores it and serves that stamped
+ * response when the network does not answer, so the header is the only evidence a screen has that
+ * the body it is about to paint is old. Reading it here - one place, every GET - is what lets the
+ * shell say so on any route instead of every screen remembering to ask.
+ */
+function answered(url: string) {
+  return (res: Response): Promise<HubTunnelResponse> => {
+    noteResponseHeaders(url, res.headers)
+    return tunnelFromFetch(res)
+  }
 }
 
 /** How many reads are currently shared; exposed for tests and diagnostics. */

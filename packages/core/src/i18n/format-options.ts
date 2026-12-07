@@ -1,10 +1,12 @@
 /**
  * Learning HUB: numeral preference (LAN-006).
  *
- * `auto` and `latn` both render Western digits, which is the behavior the app
- * shipped with (spec 13.11: digits in UI chrome stay Latin). `arab` renders
- * Arabic-Indic digits. Formatters that receive no preference keep their
- * existing output byte for byte.
+ * `latn` renders Western digits, `arab` Arabic-Indic, and `auto` - the registry
+ * default, so the state of a reader who never opened the setting - follows the
+ * locale's own CLDR system: `ar-EG` gives Arabic-Indic, `ar` and `en` give
+ * Western. `auto` used to resolve to Western digits whatever the locale, which
+ * meant the default state of the product showed Latin digits on every Arabic
+ * screen. An explicit `latn` or `arab` still wins over the locale.
  */
 
 import { DEFAULT_LOCALE } from './locales'
@@ -21,10 +23,21 @@ export function isNumeralPreference(value: unknown): value is NumeralPreference 
 
 /** Resolves the preference to an Intl numbering system. Unknown values mean latn. */
 export function resolveNumberingSystem(
-  _locale: string,
+  locale: string,
   preference?: NumeralPreference | string | null,
 ): NumberingSystem {
-  return preference === 'arab' ? 'arab' : 'latn'
+  if (preference === 'arab') return 'arab'
+  if (preference === 'latn') return 'latn'
+  // 'auto', a missing preference and a setting still loading all mean "digits that suit this reader".
+  if (preference === undefined || preference === null || preference === 'auto') {
+    const tag = tagFor(locale)
+    // The app ships two locales, en and ar, and CLDR gives bare `ar` Western digits (`ar-EG` is the
+    // tag that carries Arabic-Indic). Following the tag literally would leave `auto` Latin on the
+    // only Arabic locale the product has, which is the state this preference exists to end, so an
+    // Arabic base language means Arabic-Indic and everything else takes the locale's own system.
+    return tag.toLowerCase().startsWith('ar') ? 'arab' : localeNumberingSystem(tag)
+  }
+  return 'latn'
 }
 
 /**

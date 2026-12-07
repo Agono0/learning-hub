@@ -14,6 +14,7 @@ import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 import {
   startHerePlan,
   type FirstRunFacts,
@@ -39,8 +40,7 @@ async function readFacts(): Promise<FirstRunFacts | null> {
     SELECT
       (SELECT count(*) FROM decks) AS decks,
       (SELECT count(*) FROM cards) AS cards,
-      (SELECT count(*) FROM revlog r
-        WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)) AS reviews,
+      (SELECT count(*) FROM revlog r WHERE ${notUndoneReview(sql`r.id`)}) AS reviews,
       (SELECT count(*) FROM focus_sessions WHERE completed = 1) AS focus_sessions,
       (SELECT count(*) FROM courses) AS courses
   `)

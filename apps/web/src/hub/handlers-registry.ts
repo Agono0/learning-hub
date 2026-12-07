@@ -378,6 +378,12 @@ import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as vaultEpoch from '../server/handlers/vault/epoch/route'
+import * as vaultHistory from '../server/handlers/vault/history/route'
+import * as vaultHistoryBody from '../server/handlers/vault/history/body/route'
+import * as vaultHistorySync from '../server/handlers/vault/history/sync/route'
+import * as vaultHistoryPin from '../server/handlers/vault/history/pin/route'
+import * as vaultHistoryLimit from '../server/handlers/vault/history/limit/route'
+import * as vaultHistoryDelete from '../server/handlers/vault/history/delete/route'
 import * as examAttemptIntegrity from '../server/handlers/exam-attempts/[id]/integrity/route'
 import * as examAttemptOral from '../server/handlers/exam-attempts/[id]/oral/route'
 import * as examAttemptDisputes from '../server/handlers/exam-attempts/disputes/route'
@@ -1125,6 +1131,12 @@ add('vault/canvases/import', vaultCanvasesImport)
 add('vault/canvases/[id]', vaultCanvasesId)
 add('vault/canvases/[id]/export', vaultCanvasesIdExport)
 add('vault/epoch', vaultEpoch)
+add('vault/history', vaultHistory)
+add('vault/history/body', vaultHistoryBody)
+add('vault/history/sync', vaultHistorySync)
+add('vault/history/pin', vaultHistoryPin)
+add('vault/history/limit', vaultHistoryLimit)
+add('vault/history/delete', vaultHistoryDelete)
 add('exam-attempts/[id]/integrity', examAttemptIntegrity)
 add('exam-attempts/[id]/oral', examAttemptOral)
 add('exam-attempts/disputes', examAttemptDisputes)

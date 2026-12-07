@@ -415,6 +415,16 @@ if (fresh.length) {
   console.error(
     'Translate the label with a catalog key (any translator shape), or add the value to BRAND_ALLOWLIST with the reason it must stay English. Do not mark it lang="en".',
   )
+  // The stale entries print before the exit, not after it. On a red run the two facts a reader needs
+  // are "what is new" and "what has rotted", and the exit hid the second behind the first: a baseline
+  // whose dead entries are only visible on green runs rots exactly while the gate is red.
+  if (stale.length) {
+    console.error(
+      `check-aria-labels: ${stale.length} baseline entr${stale.length === 1 ? 'y names a site that' : 'ies name sites that'} no longer match anything (not a failure: remove ${stale.length === 1 ? 'it' : 'them'} when convenient)`,
+    )
+    for (const key of stale.slice(0, 5)) console.error(`  no longer found: ${key}`)
+    if (stale.length > 5) console.error(`  and ${stale.length - 5} more`)
+  }
   process.exit(1)
 }
 
