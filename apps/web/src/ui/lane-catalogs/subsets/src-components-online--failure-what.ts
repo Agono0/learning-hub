@@ -13,5 +13,6 @@ registerLaneCatalogs({
     "failure.what.installNumbers": "your install numbers",
     "failure.what.libraryRows": "the library checklist",
     "failure.what.libraryThemes": "the themes",
+    "failure.what.rating": "this rating",
   },
 })

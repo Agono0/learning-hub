@@ -20,6 +20,7 @@ import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './online-lane-catalogs'
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
@@ -217,6 +218,19 @@ export function LibraryRating({
       setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
+
+  // The summary and the stars are this read. Without it the panel said "no ratings yet", which is a
+  // statement about other readers rather than about the read, and it offered the rating buttons
+  // against a state nobody had loaded.
+  if (ratingQuery.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={ratingQuery.error}
+        what={t('failure.what.rating')}
+        onRetry={() => void ratingQuery.refetch()}
+      />
+    )
+  }
 
   const data = ratingQuery.data
   // The average, drawn: a reader believes the picture over the number, so the stars must agree
