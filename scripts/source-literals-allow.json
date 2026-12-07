@@ -40,11 +40,6 @@
     "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
   },
   {
-    "file": "apps/web/src/components/pages/PublishDialog.tsx",
-    "text": "t: T",
-    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
-  },
-  {
     "file": "apps/web/src/components/FlowStatePanel.tsx",
     "text": "Focus minutes",
     "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
