@@ -504,7 +504,7 @@ export function FormFieldsEditor({
         properties={properties}
         publicId={publicId}
         loading={!loaded}
-        error={loadError}
+        error={loadError != null}
         locale={locale}
       />
 
