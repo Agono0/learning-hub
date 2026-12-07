@@ -36,7 +36,14 @@ export const flowStateEvaluationSchema = z.object({
   latencyKnown: z.boolean(),
   ultradianPhase: z.enum(['peak_focus', 'sustained_effort', 'restorative_break_due']),
   remainingFocusMinutes: z.number().nonnegative(),
+  /**
+   * The sentence, in English, for a caller with no catalog of its own (the CLI, a log line). A
+   * surface with a translator should print {@link recommendationCode} instead: the code selects a
+   * sentence in the reader's language, and this string would otherwise be English on an Arabic page.
+   */
   recommendation: z.string(),
+  /** Which sentence that is. The panel picks the catalog entry by this, never by the wording. */
+  recommendationCode: z.enum(['rest_due', 'ease_off', 'ramp_up', 'hold_flow']),
   suggestedAction: z.enum(['continue', 'increase_difficulty', 'ease_difficulty', 'take_rest']),
 })
 
@@ -89,25 +96,30 @@ export function evaluateFlowState(telemetry: SessionTelemetry): FlowStateEvaluat
   // Zone determination
   let zone: UltradianFlowZone
   let recommendation: string
+  let recommendationCode: 'rest_due' | 'ease_off' | 'ramp_up' | 'hold_flow'
   let suggestedAction: 'continue' | 'increase_difficulty' | 'ease_difficulty' | 'take_rest'
 
   if (elapsedFocusMinutes >= 85 || (elapsedFocusMinutes >= 60 && accuracy < 0.65)) {
     zone = 'fatigue'
+    recommendationCode = 'rest_due'
     recommendation =
       'Ultradian limit approached. Working memory capacity is saturating; a 15-minute rest will consolidate learning.'
     suggestedAction = 'take_rest'
   } else if (accuracy < 0.7 || (accuracy < 0.75 && latencyRatio > 1.4)) {
     zone = 'anxiety'
+    recommendationCode = 'ease_off'
     recommendation =
       'Challenge is currently outpacing retrieval confidence. Step down drill speed or review foundational flashcards.'
     suggestedAction = 'ease_difficulty'
   } else if (accuracy > 0.94 && latencyRatio < 0.8) {
     zone = 'boredom'
+    recommendationCode = 'ramp_up'
     recommendation =
       'High accuracy and rapid recall indicate mastery. Ramp up difficulty tier, activate speed drill, or test recall synthesis.'
     suggestedAction = 'increase_difficulty'
   } else {
     zone = 'flow'
+    recommendationCode = 'hold_flow'
     recommendation =
       'Optimal challenge-skill equilibrium detected. Cognitive engagement is in high-retention flow.'
     suggestedAction = 'continue'
@@ -133,6 +145,7 @@ export function evaluateFlowState(telemetry: SessionTelemetry): FlowStateEvaluat
     ultradianPhase,
     remainingFocusMinutes: Math.round(remainingFocusMinutes),
     recommendation,
+    recommendationCode,
     suggestedAction,
   }
 }

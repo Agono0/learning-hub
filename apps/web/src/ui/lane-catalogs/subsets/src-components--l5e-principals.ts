@@ -47,6 +47,7 @@ registerLaneCatalogs({
     "principals.remove.needTarget": "Choose where their content goes first",
     "principals.remove.target": "Move their content to",
     "principals.remove.title": "Remove {name}",
+    "principals.retry": "Try again",
     "principals.role.confirm.body": "Their access changes at once, in every open tab. You can change it back from this page.",
     "principals.role.confirm.ok": "Change role",
     "principals.role.confirm.title": "Change {name} to {role}?",

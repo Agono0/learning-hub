@@ -7,41 +7,30 @@
  * UI can treat them like any other chip; Today membership math itself is
  * S3-65's (`due`-only rule) — this module only reserves the id.
  */
-import { z } from 'zod'
-
-// ── Schema ──────────────────────────────────────────────────────────────────
+// ── Model ─────────────────────────────────────────────────────────────────────────
 
 /**
  * The tag model — mirrors `task_tags` (S3-01). `id === 0` means "not
  * persisted yet" (draft from {@link createTag}).
  */
-export const taskTagSchema = z.object({
+export interface TaskTag {
   /** Row id; `0` for unpersisted drafts. */
-  id: z.number().int().nonnegative(),
+  id: number
   /** Display name, 1–100 chars (normalized via {@link normalizeTagName}). */
-  name: z.string().min(1).max(100),
+  name: string
   /** Palette color key for the UI (null = neutral). */
-  color: z.string().max(40).nullable(),
-  createdAt: z.string().min(1),
-})
-
-/** The parsed {@link taskTagSchema} shape. */
-export type TaskTag = z.infer<typeof taskTagSchema>
+  color: string | null
+  createdAt: string
+}
 
 /** Input for {@link createTag}. */
-export const createTagInputSchema = z.object({
-  name: z.string().min(1).max(100),
-  color: z.string().max(40).nullable().optional(),
-})
-
-/** The parsed {@link createTagInputSchema} shape. */
-export type CreateTagInput = z.infer<typeof createTagInputSchema>
+export interface CreateTagInput {
+  name: string
+  color?: string | null
+}
 
 /** Input for {@link updateTag}. */
-export const updateTagInputSchema = createTagInputSchema.partial()
-
-/** The parsed {@link updateTagInputSchema} shape. */
-export type UpdateTagInput = z.infer<typeof updateTagInputSchema>
+export type UpdateTagInput = Partial<CreateTagInput>
 
 // ── Virtual tags ────────────────────────────────────────────────────────────
 
@@ -68,11 +57,22 @@ export function normalizeTagName(raw: string): string {
 }
 
 /**
+ * The name bound the input schema used to enforce, kept as a throw so callers
+ * still fail fast on an over-long name instead of silently truncating it.
+ */
+function assertTagName(raw: string): void {
+  if (raw.length < 1 || raw.length > 100) {
+    throw new RangeError(`A tag name must be 1 to 100 characters, got ${raw.length}.`)
+  }
+}
+
+/**
  * Create a tag from validated input (name normalized). Pure; `id: 0`
  * (repo assigns the row id).
  */
 export function createTag(input: CreateTagInput, now: string): TaskTag {
-  const name = normalizeTagName(z.string().min(1).max(100).parse(input.name))
+  assertTagName(input.name)
+  const name = normalizeTagName(input.name)
   if (name.length === 0) {
     throw new RangeError('A tag needs a name.')
   }

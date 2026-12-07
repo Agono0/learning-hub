@@ -1,6 +1,7 @@
 'use client'
 import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
+import { Button } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
@@ -30,6 +31,7 @@ const FALLBACK: Record<string, string> = {
   'metrics.broken': 'Pages with broken links',
   'metrics.cross': 'Pairs worth linking across topics',
   'metrics.none': 'Nothing here yet.',
+  'metrics.retry': 'Try again',
   'metrics.failed': 'The graph metrics could not be read.',
   'report.bridges': 'Bridge pages',
   'report.orphans': 'Pages with no links',
@@ -379,9 +381,14 @@ export function GraphMetricsPanel({
 
   if (failed)
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
-        {translate('metrics.failed')}
-      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+          {translate('metrics.failed')}
+        </p>
+        <Button variant="secondary" onClick={() => void load()}>
+          {translate('metrics.retry')}
+        </Button>
+      </div>
     )
   if (data === null) return null
   return (

@@ -3,11 +3,7 @@
  * format and its validation; this file only adds the current origin, the
  * clipboard and the local invite secret.
  */
-import {
-  buildShareLink,
-  parseShareTarget,
-  type ParsedShareTarget,
-} from '@learning-hub/core/share-channels'
+import { buildShareLink } from '@learning-hub/core/share-channels'
 import { writeClipboardText } from './clipboard'
 
 /** The app origin, or null in a native webview (which has no http origin). */

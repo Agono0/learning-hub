@@ -94,6 +94,10 @@ export function DesignEditor({ t }: { t: T }) {
   const [exportFacts, setExportFacts] = useState<ExportFacts | null>(null)
   const [grayOn, setGrayOn] = useState(false)
   const [grayFacts, setGrayFacts] = useState<GrayscaleFacts | null>(null)
+  // Kept apart from `grayFacts`: a null fact means "no answer yet" and a failed check is a
+  // different thing from a design with nothing to say (#5662 census).
+  const [grayError, setGrayError] = useState<unknown>(null)
+  const [grayAttempt, setGrayAttempt] = useState(0)
   const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
 
@@ -137,18 +141,25 @@ export function DesignEditor({ t }: { t: T }) {
   // The grayscale check runs on the server against the derived tokens, and only while the toggle
   // is on: a check nobody asked for should not be in the edit loop.
   useEffect(() => {
+    // `grayAttempt` is the retry counter, and reading it here is what makes the list true: a retry
+    // re-runs this same check, and the counter is the only thing that says so.
+    void grayAttempt
     if (!doc || !grayOn) return
     const id = setTimeout(async () => {
       try {
-        setGrayFacts(
-          await apiSend<GrayscaleFacts>('/api/designs', 'POST', { action: 'grayscale', doc }),
-        )
-      } catch {
+        const next = await apiSend<GrayscaleFacts>('/api/designs', 'POST', {
+          action: 'grayscale',
+          doc,
+        })
+        setGrayFacts(next)
+        setGrayError(null)
+      } catch (err) {
         setGrayFacts(null)
+        setGrayError(err)
       }
     }, 250)
     return () => clearTimeout(id)
-  }, [doc, grayOn])
+  }, [doc, grayOn, grayAttempt])
 
   const taken = useMemo(
     () => [...(list?.builtins ?? []), ...(list?.designs ?? [])].map((d) => d.id),
@@ -674,9 +685,14 @@ export function DesignEditor({ t }: { t: T }) {
             t={t}
             facts={grayFacts}
             on={grayOn}
+            error={grayError}
+            onRetry={() => setGrayAttempt((n) => n + 1)}
             onToggle={(next) => {
               setGrayOn(next)
-              if (!next) setGrayFacts(null)
+              if (!next) {
+                setGrayFacts(null)
+                setGrayError(null)
+              }
             }}
           />
 

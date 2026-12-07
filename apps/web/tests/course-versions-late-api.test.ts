@@ -60,6 +60,11 @@ const newCourse = async () => {
     .values({ trackId: track.id, title: `C${Math.random().toString(36).slice(2, 8)}` })
     .returning({ id: schema.courses.id })
     .all()[0]!.id
+  // Work is handed in by a learner of the course, so the account these requests act as is enrolled
+  // in every course this suite makes. Without the row the submission is refused, not filed.
+  db.insert(schema.enrollments)
+    .values({ courseId, userId: OWNER, state: 'active', enrolledAt: Date.now() })
+    .run()
   return courseId
 }
 

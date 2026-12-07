@@ -1,24 +1,25 @@
 /**
- * Learning HUB — Knowledge Graph node/edge types and Zod schemas.
+ * Learning HUB — Knowledge Graph node/edge types.
  *
- * Leaf module: only depends on zod, never on the barrel. The traversal engine
- * (`./traversal`) and `./index` both import from here so no module
- * self-barrels through `./index` (load-order fragile).
+ * Leaf module: never depends on the barrel. The traversal engine (`./traversal`) and
+ * `./index` both import from here so no module self-barrels through `./index` (load-order
+ * fragile). Plain types since #2089: the two zod schemas that used to live here were never
+ * parsed, and every consumer wanted the type.
  */
-import { z } from 'zod'
 
-export const conceptNodeSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  domain: z.string().optional(),
-  mastery: z.number().min(0).max(1).default(0),
-  lapses: z.number().int().nonnegative().default(0),
-})
-export type ConceptNode = z.infer<typeof conceptNodeSchema>
+/** One concept in the graph, with its mastery state. */
+export interface ConceptNode {
+  id: string
+  title: string
+  domain?: string
+  /** 0-1. */
+  mastery: number
+  lapses: number
+}
 
-export const prerequisiteEdgeSchema = z.object({
-  from: z.string().min(1), // prerequisite concept
-  to: z.string().min(1), // dependent concept
-  strength: z.number().min(0).max(1).default(1.0),
-})
-export type PrerequisiteEdge = z.infer<typeof prerequisiteEdgeSchema>
+/** A prerequisite relation between two concepts, weighted 0-1. */
+export interface PrerequisiteEdge {
+  from: string // prerequisite concept
+  to: string // dependent concept
+  strength: number
+}

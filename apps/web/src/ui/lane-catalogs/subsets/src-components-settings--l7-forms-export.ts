@@ -61,6 +61,7 @@ registerLaneCatalogs({
     "l7.wmg.loading": "Loading subscriptions…",
     "l7.wmg.never": "Never delivered",
     "l7.wmg.pickWorkspace": "Pick a workspace",
+    "l7.wmg.retry": "Try again",
     "l7.wmg.rotate": "Rotate secret",
     "l7.wmg.rotate.confirm": "Rotate now? The current secret keeps verifying for {hours} hours so you can update the receiver without downtime.",
     "l7.wmg.rotate.yes": "Yes, rotate",

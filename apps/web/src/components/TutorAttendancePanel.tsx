@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -113,6 +114,8 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
   const [busy, setBusy] = useState(false)
   const [capText, setCapText] = useState('')
   const [capLine, setCapLine] = useState<string | null>(null)
+  // A cap line that never arrived used to look like a tutor with no limit set (#5662 census).
+  const [capError, setCapError] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
@@ -135,8 +138,10 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
           ? t.t('l9.cap.none')
           : t.t('l9.cap.current', { cap: res.cap, left: res.slotsLeft ?? 0 }),
       )
-    } catch {
+      setCapError(null)
+    } catch (err) {
       setCapLine(null)
+      setCapError(err)
     }
   }, [alias, loc])
 
@@ -248,9 +253,19 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
             {t.t('l9.cap.save')}
           </Button>
         </div>
-        <p role="status" aria-live="polite" className="min-h-5 text-xs text-faint">
-          {capLine}
-        </p>
+        {capError ? (
+          <div className="mt-1">
+            <LocalizedLoadFailure
+              error={capError}
+              what={t.t('l9.cap.state')}
+              onRetry={() => void loadCap()}
+            />
+          </div>
+        ) : (
+          <p role="status" aria-live="polite" className="min-h-5 text-xs text-faint">
+            {capLine}
+          </p>
+        )}
       </div>
     </Panel>
   )

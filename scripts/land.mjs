@@ -99,8 +99,8 @@
  * helper. It does not merge main into the branch, run gates, or check commit identity: those need
  * the lane's worktree, and they stay there.
  */
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -333,6 +333,53 @@ function git(args, { cwd, env, allowFail = false } = {}) {
   }
 }
 
+/**
+ * The gate this landing runs on the tree it is about to push.
+ *
+ * `scripts/check-land-ready.mjs` reads files from a checkout, so the landing commit is checked out
+ * into a throwaway worktree first: what it reads is then the tree that goes to main, not the
+ * branch's working copy, which is a different thing the moment the merge resolved anything. It runs
+ * before the push, so a red stops the landing instead of reporting on one that already happened.
+ *
+ * Its exit 2 is "could not run" - a base git cannot resolve, a missing binary - and it is refused
+ * the same way as a failure. An unverified scan reading as clean is the defect this file exists to
+ * stop, so the landing does not get to decide that an absent answer is a good one.
+ */
+function assertLandReady(commit, base, log, repo) {
+  const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
+  git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
+  try {
+    // The gate runs the repo's own generators and eslint; the worktree is a checkout of the same
+    // repository, so it borrows the one dependency tree rather than installing a second.
+    symlinkSync(join(repo, 'node_modules'), join(worktree, 'node_modules'), 'dir')
+    const gate = join(worktree, 'scripts', 'check-land-ready.mjs')
+    const result = spawnSync(process.execPath, [gate, '--root', worktree, '--base', base], {
+      cwd: worktree,
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+    })
+    const output = `${result.stdout || ''}${result.stderr || ''}`.trim()
+    if (result.error) {
+      throw new Error(`land-ready could not run (${result.error.message}); refusing to push a tree nothing checked`)
+    }
+    if (result.status === 0) {
+      const ok = output.split('\n').filter((line) => line.includes('land-ready: ok'))[0]
+      log(`land-ready: ${(ok || 'ok').replace(/^land-ready: /, '')}`)
+      return
+    }
+    const lines = output.split('\n').map((line) => line.trim()).filter(Boolean)
+    const failures = lines.filter((line) => line.includes('land-ready: FAIL')).slice(0, 8)
+    const detail = failures.length ? failures.join('; ') : lines.slice(-3).join('; ')
+    if (result.status === 2) {
+      throw new Error(`land-ready could not run (exit 2): ${detail}; refusing to push a tree nothing checked`)
+    }
+    throw new Error(`land-ready refused this tree (exit ${result.status}): ${detail}`)
+  } finally {
+    rmSync(join(worktree, 'node_modules'), { force: true, recursive: false })
+    git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
+  }
+}
+
 function credentialArgs(tokenFile) {
   if (!tokenFile) return []
   const helper = `!f() { echo username=x-access-token; echo "password=$(cat ${tokenFile})"; }; f`
@@ -396,6 +443,27 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   }
 }
 
+/**
+ * The lander runs from the working tree, so a modified copy can carry a weaker gate than the one
+ * on main - and a landing that passed a weaker gate is a green gate over a red main. Refuse unless
+ * the copy being run is byte-identical to main's copy, or the caller says in the record why it is
+ * not. The override exists for the one honest case: the lander itself is the fix being landed.
+ */
+function assertLanderIsMain(repo, { override = '' } = {}) {
+  const running = git(['hash-object', join(repo, 'scripts', 'land.mjs')], { cwd: repo })
+  const onMain = git(['rev-parse', 'refs/remotes/origin/main:scripts/land.mjs'], { cwd: repo })
+  if (running === onMain) return { running, onMain, overridden: false }
+  if (!override) {
+    throw new Error(
+      `this is not main's lander: the copy being run is ${running.slice(0, 10)} and origin/main has ` +
+        `${onMain.slice(0, 10)}. A modified lander can carry a weaker gate, so it refuses to land. ` +
+        `Run main's copy, or pass --lander-override "<why this copy differs>" and the reason goes ` +
+        'into the landing comment.',
+    )
+  }
+  return { running, onMain, overridden: true, override }
+}
+
 export async function land({
   number,
   token,
@@ -404,6 +472,7 @@ export async function land({
   dryRun = false,
   allowDraft = false,
   reconciled = '',
+  landerOverride = '',
   remote = 'origin',
   log = console.log,
 }) {
@@ -423,6 +492,7 @@ export async function land({
   })
 
   fetchRefs()
+  const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
   if (pr.head?.sha && headSha !== pr.head.sha) {
@@ -473,6 +543,10 @@ export async function land({
   const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
   assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
 
+  // And the last content gate before main moves: the tree that is about to be pushed, checked out
+  // and checked, so a red stops the landing rather than reporting on one that already happened.
+  assertLandReady(commit, mainSha, log, repo)
+
   if (dryRun) {
     log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
     log(`title: ${message.title}`)
@@ -487,19 +561,53 @@ export async function land({
   const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
   if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
 
-  // Post-landing, on what the remote now holds rather than on what was written here.
-  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
-
+  // Post-landing, on what the remote now holds rather than on what was written here. Everything
+  // from the push down is bookkeeping: the commit is on main whether or not any of it succeeds, and
+  // a lane that reads a bookkeeping error as a failed landing re-lands work that is already there.
+  const landerLine = lander.overridden
+    ? `Gate: the lander that ran this was \`${lander.running}\`, not main's \`${lander.onMain}\` - overridden: ${lander.override}. land-ready checked base \`${mainSha}\`.`
+    : `Gate: lander \`${lander.running}\` (main's copy), land-ready checked base \`${mainSha}\`.`
   const note = [
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
+    '',
+    landerLine,
     '',
     message.stripped
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',
   ].join('\n')
-  await call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } })
-  await call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } })
+
+  const retrying = async (label, fn, attempts = 3) => {
+    let lastError
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        return await fn()
+      } catch (err) {
+        lastError = err
+        log(`${label} failed (attempt ${attempt}/${attempts}): ${err.message}`)
+        if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+      }
+    }
+    throw lastError
+  }
+
+  try {
+    await retrying('post-landing fetch', async () => {
+      git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+    })
+    assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
+    await retrying('landed comment', () =>
+      call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } }),
+    )
+    await retrying('pull request close', () =>
+      call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
+    )
+  } catch (err) {
+    log(`LANDING SUCCEEDED: ${commit} is on main. The bookkeeping after it did not complete: ${err.message}`)
+    log(`Verify with: git fetch origin && git merge-base --is-ancestor ${commit} origin/main`)
+    log(`Then post "ahmed: landed ${commit}" on #${number} and close it yourself. Do not re-land: the content is already on main.`)
+    return { ...message, commit, tree, mainSha, closed: false, bookkeepingFailed: true }
+  }
 
   log(`landed ${number} sha=${commit} stripped_trailers=${message.stripped} tree=${tree.slice(0, 10)}`)
   return { ...message, commit, tree, mainSha, closed: true }
@@ -523,9 +631,11 @@ if (isMain) {
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   const reconciledIndex = argv.indexOf('--reconciled')
   const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
+  const landerIndex = argv.indexOf('--lander-override')
+  const landerOverride = landerIndex >= 0 ? (argv[landerIndex + 1] ?? '') : ''
   if (!number) {
     console.error(
-      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"]',
+      'usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH] [--reconciled "<what you did>"] [--lander-override "<why this copy differs>"]',
     )
     process.exit(2)
   }
@@ -538,6 +648,7 @@ if (isMain) {
       dryRun: argv.includes('--dry-run'),
       allowDraft: argv.includes('--allow-draft'),
       reconciled,
+      landerOverride,
     })
   } catch (err) {
     console.error(String(err.message || err))
