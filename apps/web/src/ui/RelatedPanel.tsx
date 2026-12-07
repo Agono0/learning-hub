@@ -108,10 +108,44 @@ export function RelatedPanel({
   )
 }
 
-/** The kind's word from the catalog, and the raw kind when the catalog has no line for it. */
+/**
+ * The kind's word from the catalog, one literal call per kind, and the raw kind when the catalog has
+ * no line for it. Literal calls because the subset generator cannot see a key that arrives through
+ * a lookup: it dropped every one of these and the panel painted the dotted key.
+ */
+function kindLine(kind: string, t: (key: string) => string): string | undefined {
+  switch (kind) {
+    case 'note':
+      return t('l6.related.kind.note')
+    case 'card':
+      return t('l6.related.kind.card')
+    case 'lesson':
+      return t('l6.related.kind.lesson')
+    case 'highlight':
+      return t('l6.related.kind.highlight')
+    case 'journal':
+      return t('l6.related.kind.journal')
+    case 'source':
+      return t('l6.related.kind.source')
+    case 'idea':
+      return t('l6.related.kind.idea')
+    case 'mindmap':
+      return t('l6.related.kind.mindmap')
+    case 'canvas':
+      return t('l6.related.kind.canvas')
+    case 'palace':
+      return t('l6.related.kind.palace')
+    case 'goal':
+      return t('l6.related.kind.goal')
+    case 'capture':
+      return t('l6.related.kind.capture')
+    default:
+      return undefined
+  }
+}
+
 function kindLabel(kind: string, t: (key: string) => string): string {
-  const key = KIND_KEY[kind]
-  if (key === undefined) return kind
-  const line = t(key)
-  return line === key ? kind : line
+  const line = kindLine(kind, t)
+  if (line === undefined) return kind
+  return line === KIND_KEY[kind] ? kind : line
 }

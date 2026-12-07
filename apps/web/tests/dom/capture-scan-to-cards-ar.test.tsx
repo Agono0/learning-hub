@@ -11,7 +11,7 @@
  *  - the limit badge is written as an ICU number argument (`{max, number}`), so it follows the
  *    stored numerals preference instead of printing a Latin digit into an Arabic sentence.
  */
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { registerCatalog } from '@learning-hub/core/i18n'
 import { ar as scanAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan.ar'
@@ -64,4 +64,19 @@ it('writes the limit badge as a number argument in the reader digits', () => {
   const badge = screen.getByText(new RegExp(ARABIC_LIMIT))
   expect(badge.textContent ?? '').not.toContain('{max, number}')
   expect(badge.textContent ?? '').not.toMatch(/\b10\b/)
+})
+
+it('says nothing looked worth a card when nothing was extracted, not that it was all rejected', () => {
+  // #5757: with text but zero extracted candidates, the panel said every candidate had been
+  // rejected or accepted - a decision the person never made, about candidates they never saw.
+  const { container } = panel()
+  const input = container.querySelector('textarea') as HTMLTextAreaElement
+  fireEvent.change(input, {
+    target: { value: 'The cell is the basic unit of life in every living thing on earth.' },
+  })
+  expect(screen.getByText(scanAr['capture.scan.cards.noneFound'])).toBeTruthy()
+  expect(screen.queryByText(scanAr['capture.scan.cards.emptyAll'])).toBeNull()
+  // The empty state still belongs to an empty box.
+  fireEvent.change(input, { target: { value: '' } })
+  expect(screen.getByText(scanAr['capture.scan.cards.empty'])).toBeTruthy()
 })

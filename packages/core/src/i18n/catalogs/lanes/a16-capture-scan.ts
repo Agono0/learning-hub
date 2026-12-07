@@ -96,6 +96,8 @@ export const en: Record<string, string> = {
   'capture.scan.cards.deckChoose': 'Choose a deck',
   'capture.scan.cards.empty': 'No scan yet. Paste the text and the candidates appear here.',
   'capture.scan.cards.emptyAll': 'Every candidate on this page was rejected or accepted.',
+  'capture.scan.cards.noneFound':
+    'Nothing in this text looked worth a card. A definition, a reason or a number gives the extractor something to work with.',
   'capture.scan.cards.makeCard': 'Make a card',
   'capture.scan.cards.makeCloze': 'Make a cloze',
   'capture.scan.cards.reject': 'Not this one',

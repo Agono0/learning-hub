@@ -3,6 +3,7 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { WorldSceneManager, type WorldQuality } from '@/lib/three/SceneManager'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface WorldCanvasHandle {
   focusLandmark: (id: LandmarkId) => boolean
@@ -60,6 +61,10 @@ export interface WorldCanvasProps {
 
 export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>(
   function WorldCanvas(props, ref) {
+    // The canvas label is copy like any other and comes from the catalog in the reader's
+    // language; there is no `lang="en"` because the canvas is the page's content, not a
+    // quotation of something in another language.
+    const { t } = useAppTranslator()
     const canvasRef = useRef<HTMLCanvasElement | null>(null)
     const callbacks = useRef({
       onLandmarkSelect: props.onLandmarkSelect,
@@ -220,7 +225,7 @@ export const WorldCanvas = React.forwardRef<WorldCanvasHandle, WorldCanvasProps>
     return (
       <canvas
         ref={canvasRef}
-        lang="en" aria-label="Interactive study island. Use the Discover the island panel for keyboard navigation."
+        aria-label={t('s4.el.world.canvas.label')}
         data-testid="world-canvas"
         className={`w-full h-full block rounded-2xl outline-none select-none touch-none ${props.className ?? ''}`}
       />
