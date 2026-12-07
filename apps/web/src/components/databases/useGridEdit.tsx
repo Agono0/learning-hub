@@ -59,8 +59,8 @@ export function useGridEdit({
       }
       if (plan.needsConfirm) {
         const ok = await ask({
-          title: t('database.grid.confirmTitle', { cells: plan.cellCount }),
-          description: t('database.grid.confirmBody', { cells: plan.cellCount }),
+          title: t('database.grid.confirmTitle', { cells: plan.cellCount ?? 0 }),
+          description: t('database.grid.confirmBody', { cells: plan.cellCount ?? 0 }),
           confirmLabel: t('database.grid.confirmGo'),
           cancelLabel: t('database.grid.cancel'),
         })
@@ -73,7 +73,7 @@ export function useGridEdit({
       })
       const parts = [
         t(kind === 'paste' ? 'database.grid.pasted' : 'database.grid.filled', {
-          cells: done.plan.writes.length,
+          cells: done.plan.writes.length ?? 0,
         }),
       ]
       if (done.plan.newRows) parts.push(t('database.grid.rowsAdded', { count: done.plan.newRows }))

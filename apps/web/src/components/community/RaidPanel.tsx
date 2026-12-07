@@ -66,8 +66,8 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
       <h1 className="text-2xl font-semibold">{t.t('l9.raid.title')}</h1>
       <p className="mt-1 text-sm opacity-70">
         {t.t('l9.raid.places', {
-          joined: String(raid.joined),
-          limit: String(raid.limit),
+          joined: raid.joined ?? 0,
+          limit: raid.limit ?? 0,
           left: String(raid.placesLeft),
         })}
       </p>

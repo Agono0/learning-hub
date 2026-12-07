@@ -383,7 +383,7 @@ export function CaptureMailPanel({
       </ul>
       {!aliasRoom.allowed && (
         <p className="text-sm opacity-70">
-          {t.t('capture.mail.aliasLimit', { max: settings.aliasLimit })}
+          {t.t('capture.mail.aliasLimit', { max: settings.aliasLimit ?? 0 })}
         </p>
       )}
       {aliasRoom.allowed && (
@@ -538,8 +538,8 @@ export function CaptureMailPanel({
       </h3>
       <p className="text-sm opacity-70">
         {t.t('capture.mail.usage', {
-          used: settings.usage.messages.used,
-          limit: settings.usage.messages.limit,
+          used: settings.usage.messages.used ?? 0,
+          limit: settings.usage.messages.limit ?? 0,
           mb: settings.usage.megabytes.used,
           mbLimit: settings.usage.megabytes.limit,
         })}

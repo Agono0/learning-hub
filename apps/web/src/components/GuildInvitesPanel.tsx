@@ -70,7 +70,7 @@ export function InviteListItem({
       <div className="min-w-0 space-y-0.5">
         <p className="text-sm font-medium">{t.t(`l9.invites.state.${row.state}`)}</p>
         <p className="text-xs text-faint">
-          {t.t('l9.invites.row.usesLeft', { left, max: row.maxUses })}
+          {t.t('l9.invites.row.usesLeft', { left, max: row.maxUses ?? 0 })}
         </p>
       </div>
       {row.state === 'active' && onRevoke ? (

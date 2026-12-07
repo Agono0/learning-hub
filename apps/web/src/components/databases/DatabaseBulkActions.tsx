@@ -225,9 +225,9 @@ export function DatabaseBulkActions({
         <div className="space-y-2 rounded-lg border p-2">
           <p role="status" className="text-sm">
             {t('database.bulk.review', {
-              count: plan.succeeded.length,
-              refused: plan.refused.length,
-              pages: plan.affectedPages,
+              count: plan.succeeded.length ?? 0,
+              refused: plan.refused.length ?? 0,
+              pages: plan.affectedPages ?? 0,
             })}
           </p>
           {last && <p className="text-sm">{t('database.bulk.applied')}</p>}

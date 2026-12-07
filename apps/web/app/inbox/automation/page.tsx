@@ -244,8 +244,8 @@ export default function InboxAutomationPage() {
                   id: 'items',
                   m: status.items,
                   text: t('l6.automation.usageItems', {
-                    used: status.items.used,
-                    limit: status.items.limit,
+                    used: status.items.used ?? 0,
+                    limit: status.items.limit ?? 0,
                   }),
                 },
                 {

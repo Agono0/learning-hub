@@ -91,7 +91,10 @@ export function DatabaseMarkdownImport({
       setPreview(await importMarkdownFiles(databaseId, scope, converted))
       if (exported.csvFiles + exported.assets > 0)
         setMessage({
-          text: t('database.notion.skipped', { csv: exported.csvFiles, assets: exported.assets }),
+          text: t('database.notion.skipped', {
+            csv: exported.csvFiles ?? 0,
+            assets: exported.assets ?? 0,
+          }),
         })
     } catch (e) {
       setMessage({ text: writeFailureText(e, 'failure.what.change'), error: true })
@@ -107,7 +110,7 @@ export function DatabaseMarkdownImport({
     try {
       const r = await importMarkdownFiles(databaseId, scope, files, preview.plan.fingerprint)
       setRunId(r.runId ?? null)
-      setMessage({ text: t('database.markdown.done', { rows: r.plan.rows.length }) })
+      setMessage({ text: t('database.markdown.done', { rows: r.plan.rows.length ?? 0 }) })
       setPreview(null)
       setFiles([])
       changed()
@@ -178,7 +181,7 @@ export function DatabaseMarkdownImport({
         </label>
         {preview && (
           <div className="space-y-2" role="status">
-            <p>{t('database.markdown.preview', { rows: preview.plan.rows.length })}</p>
+            <p>{t('database.markdown.preview', { rows: preview.plan.rows.length ?? 0 })}</p>
             {preview.plan.needsFrontmatterProperty && (
               <p className="text-xs">{t('database.markdown.frontmatter')}</p>
             )}
@@ -200,7 +203,7 @@ export function DatabaseMarkdownImport({
               disabled={busy || preview.plan.rows.length === 0}
               onClick={() => void commit()}
             >
-              {t('database.markdown.commit', { rows: preview.plan.rows.length })}
+              {t('database.markdown.commit', { rows: preview.plan.rows.length ?? 0 })}
             </button>
           </div>
         )}

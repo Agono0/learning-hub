@@ -223,7 +223,7 @@ export function DatabaseTransfer({
       }
       setEditedCount(0)
       setRunId(null)
-      setNotice(t('database.transfer.undone', { rows: r.removedRows }))
+      setNotice(t('database.transfer.undone', { rows: r.removedRows ?? 0 }))
       setVersion((v) => v + 1)
       changed()
     } catch (e) {
@@ -294,7 +294,7 @@ export function DatabaseTransfer({
               <>
                 <p role="alert">
                   {t('database.transfer.pasteLarge', {
-                    rows: pasteCsv.rows,
+                    rows: pasteCsv.rows ?? 0,
                     limit: PASTE_ROW_LIMIT,
                   })}
                 </p>

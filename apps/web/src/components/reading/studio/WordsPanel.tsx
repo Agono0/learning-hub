@@ -423,8 +423,8 @@ export function WordsPanel({
         {query.trim() !== '' ? (
           <p className="text-xs text-tertiary">
             {t('l6d.words.searchCounts', {
-              words: search.counts.words,
-              definitions: search.counts.definitions,
+              words: search.counts.words ?? 0,
+              definitions: search.counts.definitions ?? 0,
             })}
           </p>
         ) : null}
@@ -484,8 +484,11 @@ export function WordsPanel({
         />
         {learningOn && unknown !== null ? (
           <p className="text-xs text-tertiary">
-            {t('l6d.words.unknownCount', { unknown: unknown.unknown, words: unknown.words })} ·{' '}
-            {UNKNOWN_STYLE}
+            {t('l6d.words.unknownCount', {
+              unknown: unknown.unknown ?? 0,
+              words: unknown.words ?? 0,
+            })}{' '}
+            · {UNKNOWN_STYLE}
           </p>
         ) : null}
         {learningOn && unknownWords.length > 0 ? (
