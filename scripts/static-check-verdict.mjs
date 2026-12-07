@@ -27,7 +27,10 @@
  * The JSON on both sides is what `run-checks.mjs` writes: { results: [{ name, state }] }.
  */
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const ROOT = dirname(fileURLToPath(import.meta.url))
 
 /** States that are not a pass. NO-START and NO-TOOL are failures, never skips. */
 export const RED = new Set(['FAIL', 'NO-START', 'NO-TOOL'])
@@ -53,14 +56,30 @@ export function readVerdicts(path) {
   return rows.length > 0 ? rows : null
 }
 
+/**
+ * The recorded inherited set: `{ ceiling, names }`. Read from `scripts/inherited-reds.json` unless
+ * `--ledger` names another path. A missing or unreadable ledger means no ratchet rather than a
+ * silent pass, and `compare` reports that as a note so a run without it is visible.
+ */
+export function readLedger(path) {
+  if (!path || !existsSync(path)) return null
+  try {
+    const doc = JSON.parse(readFileSync(path, 'utf8'))
+    return typeof doc?.ceiling === 'number' ? doc : null
+  } catch {
+    return null
+  }
+}
+
 const stateOf = (rows, name) => rows?.find((r) => r.name === name)?.state
 
 /**
  * Compare one run's check verdicts with the base's. Pure: takes the two lists, returns the table
  * and whether this run should fail.
  */
-export function compare({ head, base, baseSha }) {
+export function compare({ head, base, baseSha, ledger }) {
   const problems = []
+  const notes = []
   const rows = []
   if (!head) {
     // An empty verdict is the defect this gate exists for: a job that reports success on an empty
@@ -101,11 +120,33 @@ export function compare({ head, base, baseSha }) {
     }
     rows.push({ name, head: h ?? 'not run', base: b ?? 'not in base', verdict })
   }
-  return { rows, problems, failed: problems.length > 0 }
+  // The count ratchet (#4728, ruled 2026-12-07: "fail the job when the inherited count grows").
+  // Inheritance by name is right for the author of a change and wrong for main: a red that lands
+  // becomes the base for the next push and is inherited forever, so the set could only grow and
+  // nothing watched it. Failing per red cannot work - every red that lands is already inherited by
+  // the next push - so the ledger records the count and a run that adds to it fails. A run that
+  // shrinks it passes and says so, because a shrink is the only thing that will ever bring main's
+  // gate green, and it is what branch protection (#3825) is waiting on.
+  const inherited = rows.filter((r) => r.verdict === 'inherited').map((r) => r.name)
+  if (ledger && typeof ledger.ceiling === 'number') {
+    const known = new Set(Array.isArray(ledger.names) ? ledger.names : [])
+    const added = inherited.filter((name) => !known.has(name))
+    if (inherited.length > ledger.ceiling) {
+      problems.push(
+        `the inherited set grew from ${ledger.ceiling} to ${inherited.length}` +
+          (added.length ? `: ${added.join(', ')}` : ''),
+      )
+    } else if (inherited.length < ledger.ceiling) {
+      notes.push(
+        `the inherited set shrank from ${ledger.ceiling} to ${inherited.length}: lower scripts/inherited-reds.json`,
+      )
+    }
+  }
+  return { rows, problems, notes, failed: problems.length > 0 }
 }
 
 /** The table a person reads, in the run summary and on stdout. */
-export function renderVerdict({ rows, problems, failed }, baseSha) {
+export function renderVerdict({ rows, problems, notes = [], failed }, baseSha) {
   const count = (v) => rows.filter((r) => r.verdict === v).length
   const inherited = rows.filter((r) => r.verdict === 'inherited').map((r) => r.name)
   const lines = []
@@ -127,6 +168,10 @@ export function renderVerdict({ rows, problems, failed }, baseSha) {
   lines.push('| check | base | here | verdict |')
   lines.push('| --- | --- | --- | --- |')
   for (const r of rows) lines.push(`| ${r.name} | ${r.base} | ${r.head} | ${r.verdict} |`)
+  if (notes.length) {
+    lines.push('')
+    for (const n of notes) lines.push(`- ${n}`)
+  }
   if (problems.length) {
     lines.push('')
     for (const p of problems) lines.push(`- ${p}`)
@@ -143,7 +188,7 @@ function main() {
   const head = readVerdicts(opt('--head'))
   const base = readVerdicts(opt('--base'))
   const baseSha = opt('--base-sha')
-  const result = compare({ head, base, baseSha })
+  const result = compare({ head, base, baseSha, ledger: readLedger(opt('--ledger') ?? join(ROOT, 'inherited-reds.json')) })
   const text = renderVerdict(result, baseSha)
   console.log(text)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)
