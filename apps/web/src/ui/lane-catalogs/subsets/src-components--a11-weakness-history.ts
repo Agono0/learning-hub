@@ -18,6 +18,7 @@ registerLaneCatalogs({
     "a11.weaknessHistory.needTwo": "The direction appears once there are two days to compare.",
     "a11.weaknessHistory.never": "not recorded yet",
     "a11.weaknessHistory.overconfident": "High-confidence misses",
+    "a11.weaknessHistory.retry": "Try again",
     "a11.weaknessHistory.threshold": "A card counts as a leech at {threshold} lapses.",
     "a11.weaknessHistory.title": "Weakness history",
   },

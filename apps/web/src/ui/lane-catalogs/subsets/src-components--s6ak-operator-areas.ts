@@ -13,6 +13,7 @@ registerLaneCatalogs({
     "s6ak.areas.intro": "Read-only readings of the platform rules: backups and restore drills, duplicating, offboarding, runbooks, sign-in history, retention, service keys, support limits and leak classes.",
     "s6ak.areas.loadError": "The operator areas could not be read.",
     "s6ak.areas.noSecrets": "No secret value, key or user content appears here. These areas carry rules and inventories, never values.",
+    "s6ak.areas.retry": "Try again",
     "s6ak.areas.title": "Operator areas",
     "s6ak.backups.drill": "Restore drill",
     "s6ak.backups.lastSuccess": "Last good backup",
