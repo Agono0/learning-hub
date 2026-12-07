@@ -183,7 +183,7 @@ export function CitationsPanel({ className }: { className?: string }) {
 
   const copy = async () => {
     if (!within.ok) {
-      setNotice(t('l6d.cite.tooLong', { chars: String(within.length), limit: String(limit) }))
+      setNotice(t('l6d.cite.tooLong', { chars: within.length ?? 0, limit: limit }))
       return
     }
     const payload = copyPayload(within.text, citation)
@@ -268,7 +268,7 @@ export function CitationsPanel({ className }: { className?: string }) {
             {citation}
           </p>
           <p className="text-xs text-tertiary">
-            {t('l6d.cite.limit', { chars: String(limit), used: String(passage.length) })}
+            {t('l6d.cite.limit', { chars: limit, used: String(passage.length) })}
           </p>
           <Button onClick={() => void copy()} disabled={passage.trim() === ''}>
             {t('l6d.cite.copy')}
@@ -346,7 +346,7 @@ export function CitationsPanel({ className }: { className?: string }) {
                       n: exportPlan.annotations.length,
                       max: String(BACKGROUND_EXPORT_BYTES / (1024 * 1024)),
                     })
-                  : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length })}
+                  : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length ?? 0 })}
               </p>
               {exportPlan.hiddenDropped ? (
                 <p className="text-tertiary">{t('l6d.cite.hiddenDropped')}</p>

@@ -30,7 +30,9 @@
 import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { CATALOGS } from '../packages/core/src/i18n/index.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { CATALOGS } = await loadTs('../packages/core/src/i18n/index.ts', 'measure:tanwin', import.meta.url)
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const CATALOGS_DIR = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs')

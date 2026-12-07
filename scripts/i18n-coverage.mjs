@@ -17,10 +17,20 @@
  *  3. any locale has an empty value (it renders as blank text, not as English), a key English
  *     does not have (stale), a placeholder set that differs from English, or an invalid message.
  */
-import { LOCALES } from '../packages/core/src/i18n/locales.ts'
-import { CATALOG_LOADERS } from '../packages/core/src/i18n/catalogs/registry.ts'
-import { en } from '../packages/core/src/i18n/catalogs/en.ts'
-import { validateMessage } from '../packages/core/src/i18n/plural.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { LOCALES } = await loadTs('../packages/core/src/i18n/locales.ts', 'check:i18n-coverage', import.meta.url)
+const { CATALOG_LOADERS } = await loadTs(
+  '../packages/core/src/i18n/catalogs/registry.ts',
+  'check:i18n-coverage',
+  import.meta.url,
+)
+const { en } = await loadTs('../packages/core/src/i18n/catalogs/en.ts', 'check:i18n-coverage', import.meta.url)
+const { validateMessage } = await loadTs(
+  '../packages/core/src/i18n/plural.ts',
+  'check:i18n-coverage',
+  import.meta.url,
+)
 import { placeholderDiff } from './i18n-placeholders.mjs'
 
 const args = process.argv.slice(2)

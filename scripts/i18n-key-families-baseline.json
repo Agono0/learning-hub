@@ -36,13 +36,6 @@
       "detail": "11 of 11 s4-english-leftovers key(s) under s4.el.failure.title. are not in the app--s4-english-leftovers subset, e.g. s4.el.failure.title.offline, s4.el.failure.title.server, s4.el.failure.title.not_found"
     },
     {
-      "id": "missing|apps/web/app/reading/page.tsx|l6rs.mode.",
-      "kind": "missing",
-      "file": "apps/web/app/reading/page.tsx",
-      "stem": "l6rs.mode.",
-      "detail": "3 of 3 l6-reading-sq3r key(s) under l6rs.mode. are not in the app-reading--l6-reading-sq3r subset, e.g. l6rs.mode.define, l6rs.mode.simplify, l6rs.mode.flashcard"
-    },
-    {
       "id": "missing|apps/web/app/settings/sections/PausesAndFeeds.tsx|settings.calendar.feeds.error.",
       "kind": "missing",
       "file": "apps/web/app/settings/sections/PausesAndFeeds.tsx",
@@ -117,7 +110,7 @@
       "kind": "missing",
       "file": "apps/web/src/components/CourseTeachingSystemPanel.tsx",
       "stem": "tch.",
-      "detail": "47 of 71 tch-teaching key(s) under tch. are not in the src-components--tch-teaching subset, e.g. tch.profile.layer, tch.system.layer, tch.course.layer"
+      "detail": "47 of 73 tch-teaching key(s) under tch. are not in the src-components--tch-teaching subset, e.g. tch.profile.layer, tch.system.layer, tch.course.layer"
     },
     {
       "id": "missing|apps/web/src/components/dashboard/systems/blocks.tsx|dash.widget.",
@@ -243,14 +236,14 @@
       "kind": "missing",
       "file": "apps/web/src/components/tasks/TaskIndicators.tsx",
       "stem": "taskspanels.",
-      "detail": "26 of 147 tasks-panels key(s) under taskspanels. are not in the src-components-tasks--tasks-panels subset, e.g. taskspanels.priority-badge-low, taskspanels.priority-badge-medium, taskspanels.priority-badge-high"
+      "detail": "27 of 187 tasks-panels key(s) under taskspanels. are not in the src-components-tasks--tasks-panels subset, e.g. taskspanels.priority-badge-low, taskspanels.priority-badge-medium, taskspanels.priority-badge-high"
     },
     {
       "id": "missing|apps/web/src/components/WeaknessHistoryPanel.tsx|a11.weaknessHistory.",
       "kind": "missing",
       "file": "apps/web/src/components/WeaknessHistoryPanel.tsx",
       "stem": "a11.weaknessHistory.",
-      "detail": "4 of 15 a11-weakness-history key(s) under a11.weaknessHistory. are not in the src-components--a11-weakness-history subset, e.g. a11.weaknessHistory.improving, a11.weaknessHistory.worsening, a11.weaknessHistory.steady"
+      "detail": "6 of 16 a11-weakness-history key(s) under a11.weaknessHistory. are not in the src-components--a11-weakness-history subset, e.g. a11.weaknessHistory.improving, a11.weaknessHistory.worsening, a11.weaknessHistory.steady"
     },
     {
       "id": "missing|apps/web/src/lib/file-quarantine-controller.ts|quarantine.state.",

@@ -36,6 +36,9 @@
  */
 /// <reference lib="webworker" />
 import { getRawDb, initDb } from '@learning-hub/db/client'
+// Registers the migration list before initDb opens a fresh database: client.ts no longer imports
+// the migrations itself, so the worker's own boot path is what makes a first open migrate.
+import '@learning-hub/db/migrations'
 import { initSqliteWasm } from '@learning-hub/db/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'

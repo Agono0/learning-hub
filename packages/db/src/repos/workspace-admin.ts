@@ -376,6 +376,8 @@ export function changeWorkspaceSlug(
     )
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    // A suspended or held workspace cannot be renamed: the name is part of what the hold preserves.
+    assertSlugChangeMayProceed(tx as unknown as LearningHubDB, input.workspaceId)
     const decision = decideSlugChange({
       createdAt: ws.createdAt,
       priorChanges: ws.slugChangeCount,
@@ -1187,7 +1189,11 @@ export function setWorkspaceSetting(
  * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
  * the owner's does not.
  */
-function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+/** The two rows SUS-001 rule 7 and SUS-002 ask about, read in one place for every refusal that needs them. */
+function readSuspensionState(
+  tx: LearningHubDB,
+  workspaceId: string,
+): { suspension: Suspension | null; hold: LegalHold | null } {
   const suspensionRow = tx
     .select()
     .from(workspaceSuspensions)
@@ -1213,6 +1219,11 @@ function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
         sinceMs: holdRow.sinceMs,
       }
     : null
+  return { suspension, hold }
+}
+
+function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+  const { suspension, hold } = readSuspensionState(tx, workspaceId)
   if (!canStartDeletion(suspension, hold)) {
     throw new ValidationError(
       hold
@@ -1220,6 +1231,26 @@ function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
         : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
     )
   }
+}
+
+/**
+ * SUS-001 rule 7 for the one admin write that is not a delete: a rename.
+ *
+ * The question is the same one the deletion paths ask - is there a suspension or a hold - and it is
+ * asked through the same `canStartDeletion`, whose definition is the state (no suspension, no hold)
+ * rather than the operation, so the two cannot drift into different notions of "may this workspace
+ * be touched". The sentence is not the same one: a person renaming a suspended workspace is not
+ * starting a deletion and must not be told that they are. The authority reference stays out of the
+ * message for the same reason it does there (SUS-002 rule 5).
+ */
+function assertSlugChangeMayProceed(tx: LearningHubDB, workspaceId: string): void {
+  const { suspension, hold } = readSuspensionState(tx, workspaceId)
+  if (canStartDeletion(suspension, hold)) return
+  throw new ValidationError(
+    hold
+      ? 'a legal hold is in force, so this workspace cannot be renamed until the hold is lifted'
+      : 'this workspace is suspended, so it cannot be renamed until the suspension is lifted',
+  )
 }
 
 export function scheduleWorkspaceDelete(

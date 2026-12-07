@@ -350,7 +350,9 @@ export function CourseGradingPanel({
                     { action: 'export', courseId },
                   )
                   setExported({ rowCount: res.rowCount, columns: res.columns })
-                  setNote(`${t.t('l9.grade.exported')} ${t.t('l9.grade.rows', { n: res.rowCount })}`)
+                  setNote(
+                    `${t.t('l9.grade.exported')} ${t.t('l9.grade.rows', { n: res.rowCount ?? 0 })}`,
+                  )
                 } catch (err) {
                   setNote(
                     t.t(gradingErrorKey((err as { detail?: { code?: string } })?.detail?.code)),

@@ -14,6 +14,7 @@ import { apiSend } from '@/lib/transport'
 import { LoadFailure } from './LoadFailure'
 // The surface's own lane, so a route that renders this panel carries the words it paints.
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
+import './lane-catalogs/failure-what'
 
 interface RelatedHit {
   kind: string

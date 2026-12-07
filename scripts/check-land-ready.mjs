@@ -381,6 +381,77 @@ function testCaseDelta() {
   return warnings
 }
 
+/**
+ * 1b. Does the tree build?
+ *
+ * Every other step here reads the tree as text: manifests, registries, duplicate bindings, eslint,
+ * generated artefacts. None of them compiles anything, and on 2026-12-07 main was unbuildable from
+ * 15:48 to 16:31 while three landings went into the broken tree - a registry entry whose symbol was
+ * missing, which no amount of reading finds and a bundler finds immediately.
+ *
+ * `scripts/build-hub-worker.mjs --check` is the cheapest thing in the repo that compiles: one esbuild
+ * call over the worker's whole import graph (every handler, the i18n registry, the route table), in
+ * memory, writing nothing, 8.4 s measured at 8773c3963. It is the same bundle the Tauri target and CI
+ * ship, so it cannot drift from what a broken landing breaks, and it already prints the importing
+ * file and line for a missing export or an unaliased built-in.
+ *
+ * The lander ran that bundle by hand in front of every `land.mjs` call before this existed; a habit
+ * dies with the lane, so it is here now.
+ */
+function checkBuild() {
+  const build = join(root, 'scripts', 'build-hub-worker.mjs')
+  if (!existsSync(build)) {
+    couldNotRun.push('build: scripts/build-hub-worker.mjs is missing, so nothing was compiled')
+    lines.push('build: COULD-NOT-RUN (the script that compiles the tree is missing)')
+    return
+  }
+  const result = run(process.execPath, [build, '--check'])
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  if (result.status === 0) {
+    lines.push('build: ok (the hub worker bundles: every import resolves)')
+    return
+  }
+  const all = output
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (result.status === 2 || result.signal) {
+    couldNotRun.push(
+      `build: the compile check could not run (${result.signal ?? `exit ${result.status}`}): ${all[0] ?? 'no output'}`,
+    )
+    lines.push('build: COULD-NOT-RUN (the compile check did not fit)')
+    return
+  }
+  const diagnostics = all.filter((line) => /^\[hub-worker\]|^- /.test(line))
+  for (const line of (diagnostics.length ? diagnostics : all.slice(-3)).slice(0, 6)) {
+    failures.push(`build: ${line}`)
+  }
+  lines.push('build: FAIL (the tree does not build: the hub worker bundle does not compile)')
+}
+
+/**
+ * The commit this branch forked from the base, once per run.
+ *
+ * A two-dot diff against a moving base is not "what this landing changes". On a branch that is behind
+ * main it carries main's own work backwards, so every gate below reads main's edits as this branch's
+ * deletions and reports files the landing never touches - a branch behind main printed six
+ * `test cases: ... loses` lines for test files it had not opened. A check that cries about innocent
+ * files trains its reader to skim, and then the one real line goes past. The merge base is the only
+ * ref that means "what I changed".
+ */
+let forkPointCache
+function forkPoint() {
+  if (forkPointCache !== undefined) return forkPointCache
+  const result = run('git', ['merge-base', 'HEAD', base])
+  forkPointCache = result.status === 0 ? result.stdout.trim() : ''
+  return forkPointCache
+}
+
+/** The ref to diff against: the fork point, or the base itself when there is no common ancestor. */
+function diffFrom() {
+  return forkPoint() || base
+}
+
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
   const before = failures.length
@@ -389,6 +460,16 @@ function checkGenerators() {
     { label: 'surface manifests', script: 'scripts/gen-surface-manifests.mjs', via: 'tsx' },
     { label: 'lane catalogs', script: 'scripts/gen-lane-catalogs.mjs', via: 'node' },
     { label: 'key-route policy', script: 'scripts/gen-key-route-policy.mjs', via: 'node' },
+    // A schema change that does not regenerate packages/db/tests/fixtures/schema-ddl.snapshot.sql
+    // reaches main with nothing in the merge path to notice: check:schema-ddl is a check:members
+    // member, so the red arrives after the landing. It renders from the schema sources and needs no
+    // database; measured at 1.0s on a lane box.
+    { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
+    // Not a generator, but the same shape of drift: the map records what runs where, and a gate
+    // added, dropped or re-pointed reaches main with nothing in the merge path to notice. Its default
+    // mode compares and exits non-zero on a structural change; a moved gate-script hash is tolerated
+    // by the map itself, which is the edit under review rather than a map change.
+    { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node', args: [] },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -400,35 +481,68 @@ function checkGenerators() {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
     }
-    const result = run(command, [script, '--check'])
+    const result = run(command, [script, ...(generator.args ?? ['--check'])])
     ran += 1
     if (result.status === 0) continue
-    // A generator that died - missing module, missing binary, killed - prints a stack whose first
-    // line is a file position and says nothing. Quote the line that names the error instead, and
-    // say so when there was no verdict at all: a crash is not a finding.
+    // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
+    // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
+    // tree is not being called wrong. Any other non-zero is the generator's own verdict: it ran and
+    // found something, and the line it printed is the finding.
+    //
+    // Import-time deaths are the exception the contract cannot cover: a module that fails to load
+    // exits 1 before the generator's own code runs, so `gen-surface-catalogs` and
+    // `gen-lane-catalogs` still die with a resolver stack and exit 1. Reading those as findings
+    // would put a dead generator back in the "found something" column - the mislabel this is meant
+    // to end, in the other direction - so a non-zero whose output is a stack is could-not-run too,
+    // and it says why it was read that way.
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
     const lines = output
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
-    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
     const how = result.signal
       ? `killed by ${result.signal}`
       : result.status === null
         ? 'did not exit'
         : `exit ${result.status}`
-    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
-    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
+    const stack = lines.find((line) =>
+      /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^\s+at\s|^node:internal/.test(
+        line,
+      ),
+    )
+    if (result.status === 2 || result.signal || stack) {
+      // Quote the line that names the error, not the first line of a stack: a resolver death opens
+      // with `node:internal/modules/esm/resolve:275`, which names nothing a reader can act on.
+      const named =
+        lines.find((line) => /^(?:Error \[|Cannot find (?:module|package))/.test(line)) ??
+        lines.find((line) =>
+          /\bERR_[A-Z_]+\b|Cannot find (?:module|package)\b|^\s*throw new \w*Error\b/.test(line),
+        )
+      const firstStderr = (result.stderr ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)[0]
+      const first =
+        (result.status === 2 ? firstStderr : (named?.replace(/\s*\($/, '') ?? firstStderr)) ??
+        lines[0] ??
+        `--check ${how}`
+      failures.push(
+        `${generator.label}: could not run: ${first} (${generator.script} --check, ${how}) - this is not a verdict on the tree`,
+      )
+      continue
+    }
+    failures.push(
+      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} --check, ${how})`,
+    )
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
   )
 }
 
-/** The files this landing changes, relative to the base. */
+/** The files this landing changes: its own commits, not the base's. */
 function touchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', diffFrom()])
   if (diff.status !== 0) return []
   return diff.stdout
     .split('\n')
@@ -444,6 +558,7 @@ function checkTemplateGates() {
   const gates = [
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
+    { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
   ]
   let ran = 0
   const skipped = []
@@ -492,10 +607,11 @@ function checkTemplateGates() {
 
 /** 2 and 3. The touched files: a registry entry nothing binds, a binding or key declared twice. */
 async function checkTouchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const from = diffFrom()
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', from])
   if (diff.status !== 0) {
     console.error(
-      `land-ready: could not diff against ${base} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
+      `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
     process.exit(2)
   }
@@ -682,7 +798,20 @@ if (args.includes('--deletions-only')) {
   process.exit(failures.length ? 1 : 0)
 }
 
+// A diagnostic mode for the touched list alone: no generator, no lint, no toolchain. It is what
+// shows that a branch behind main is judged on its own commits rather than on main's.
+if (args.includes('--touched-only')) {
+  const from = diffFrom()
+  const touched = touchedFiles()
+  console.log(
+    `land-ready: ${touched.length} touched file(s), diffed from ${from}${from === base ? ' (the base; no merge base)' : ` (the merge base with ${base})`}`,
+  )
+  for (const file of touched) console.log(`land-ready:   ${file}`)
+  process.exit(0)
+}
+
 checkGenerators()
+checkBuild()
 checkTemplateGates()
 await checkTouchedFiles()
 checkLint(touchedFiles())

@@ -133,6 +133,7 @@ export const ar: Record<string, string> = {
   'support.case.noExcerpt': 'يُحفظ الملف كاملاً. لا يُخزَّن أي مقتطف بجانبه.',
 
   'support.error.load': 'لم يجرِ الفحص الآن. لم يُرسل شيء.',
+  'support.error.copy': 'تعذّر نسخ الفحص. حدّده أعلاه وانسخه بنفسك.',
   'support.bundle.sections': 'الأقسام',
   'support.crash.sample':
     'تستخدم المعاينة حدثاً تجريبياً وسطر مكدّس تجريبياً، حتى ترى ما يفعله المنقّي.',

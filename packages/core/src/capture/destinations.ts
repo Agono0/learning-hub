@@ -107,3 +107,38 @@ export function pickerA11y(selectedId: string | null): {
 } {
   return { opensFocused: true, announcesSelected: true, selectedId }
 }
+
+/** One page of the workspace list a destination row is built from. */
+export interface PageForDestinationPath {
+  id: string
+  title: string
+  parentId: string | null
+}
+
+/**
+ * The path shown under a page destination: the titles of the page's ancestors, outermost first,
+ * joined with " / ". The page's own title is left out because it is already the row's title.
+ *
+ * Every page used to carry the same "/pages", so two pages called "Notes" were indistinguishable
+ * in the list and the filter could not reach either by the name of the folder it sits in. A page at
+ * the root has no ancestors and keeps the generic path.
+ */
+export function pageDestinationPath(
+  pages: readonly PageForDestinationPath[],
+  pageId: string,
+  fallback = '/pages',
+): string {
+  const byId = new Map(pages.map((page) => [page.id, page]))
+  const seen = new Set<string>([pageId])
+  const ancestors: string[] = []
+  let current = byId.get(pageId)?.parentId ?? null
+  while (current !== null && !seen.has(current)) {
+    seen.add(current)
+    const parent = byId.get(current)
+    if (!parent) break
+    const title = parent.title.trim()
+    if (title !== '') ancestors.unshift(title)
+    current = parent.parentId
+  }
+  return ancestors.length === 0 ? fallback : ancestors.join(' / ')
+}

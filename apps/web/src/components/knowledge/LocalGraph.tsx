@@ -361,7 +361,7 @@ export function LocalGraph({
           {showList ? t('graph.local.canvas') : t('graph.local.list')}
         </button>
         <span className="text-xs text-gray-500">
-          {t('graph.local.counts', { nodes: data.nodeCount, edges: data.edgeCount })}
+          {t('graph.local.counts', { nodes: data.nodeCount ?? 0, edges: data.edgeCount ?? 0 })}
         </span>
       </div>
 

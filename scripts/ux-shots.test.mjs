@@ -6,7 +6,35 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
-import { DEFAULT_BASE, DEFAULT_OUT, FIXTURES, ROUTE_FORBID, STATES, THEMES, WIDTHS, buildManifest, captureUxShots, discoverRoutes, isLocalBaseUrl, isReadyResponse, pageProblem, parseSeeded, plainSeed, routeInventoryErrors, routeSegments, seedArg, seedPage, seededQuery, selectRoutes, shotName, stateInventoryErrors, stateUrl, summaryLine, totalShots, waitUp } from './ux-shots.mjs'
+import {
+  DEFAULT_BASE,
+  DEFAULT_OUT,
+  FIXTURES,
+  ROUTE_FORBID,
+  STATES,
+  THEMES,
+  WIDTHS,
+  buildManifest,
+  captureUxShots,
+  discoverRoutes,
+  isLocalBaseUrl,
+  isReadyResponse,
+  pageProblem,
+  parseSeeded,
+  plainSeed,
+  routeInventoryErrors,
+  routeSegments,
+  seedArg,
+  seedPage,
+  seededQuery,
+  selectRoutes,
+  shotName,
+  stateInventoryErrors,
+  stateUrl,
+  summaryLine,
+  totalShots,
+  waitUp,
+} from './ux-shots.mjs'
 
 const tick = async () => new Promise((resolveTick) => setTimeout(resolveTick, 0))
 
@@ -49,7 +77,7 @@ test('selectRoutes takes named routes or an even subset that keeps the 404', () 
   assert.ok(subset.some(([, n]) => n === '404'))
 })
 
-test('manifest rows carry sha, widths, themes and verdict; verdicts reset when the page changes', () => {
+test('a row the run did not shoot keeps its verdict, states and sha; a shot row takes the run', () => {
   const rows = [['review', 'review', null]]
   const first = buildManifest(rows, {
     previous: { routes: [{ route: 'review', sha: 'none', verdict: 'pass', states: ['ar'] }] },
@@ -63,15 +91,52 @@ test('manifest rows carry sha, widths, themes and verdict; verdicts reset when t
     verdict: 'pass',
     states: ['ar'],
   })
-  const stale = buildManifest(rows, {
-    previous: { routes: [{ route: 'review', sha: 'old', verdict: 'pass', states: ['ar'] }] },
+
+  // The page changed since that verdict, but this run did not shoot the route. The row keeps its
+  // verdict, its states and the sha of the page the verdict describes, so the render gate can see
+  // that the page moved on instead of being told the row is about the new page.
+  const untouched = buildManifest(rows, {
+    previous: {
+      routes: [{ route: 'review', sha: 'old', verdict: 'pass', states: ['ar'], reason: 'blocked' }],
+    },
   })
-  assert.equal(stale.routes[0].verdict, 'unrun')
-  assert.deepEqual(stale.routes[0].states, [])
-  assert.equal(
-    buildManifest(rows, { results: { review: 'captured' } }).routes[0].verdict,
-    'captured',
-  )
+  assert.equal(untouched.routes[0].verdict, 'pass')
+  assert.equal(untouched.routes[0].sha, 'old')
+  assert.deepEqual(untouched.routes[0].states, ['ar'])
+  assert.equal(untouched.routes[0].reason, 'blocked')
+
+  // A row the run did shoot takes the run's verdict and the page's current bytes, and stops being
+  // an absence: the reason belongs to the row that had no picture.
+  const shot = buildManifest(rows, {
+    previous: { routes: [{ route: 'review', sha: 'old', verdict: 'unrun', reason: 'blocked' }] },
+    results: { review: 'captured' },
+  })
+  assert.equal(shot.routes[0].verdict, 'captured')
+  assert.equal(shot.routes[0].sha, 'none')
+  assert.equal(shot.routes[0].reason, undefined)
+})
+
+test('a failed shot records its error on its own row and leaves the other rows alone', () => {
+  const rows = [
+    ['review', 'review', null],
+    ['notes', 'notes', null],
+  ]
+  const built = buildManifest(rows, {
+    previous: {
+      routes: [
+        { route: 'review', sha: 'none', verdict: 'unrun' },
+        { route: 'notes', sha: 'keep', verdict: 'rendered', states: ['light'] },
+      ],
+    },
+    results: { review: 'failed' },
+    errors: { review: 'the route threw' },
+  })
+  const [review, notes] = built.routes
+  assert.equal(review.verdict, 'failed')
+  assert.equal(review.error, 'the route threw')
+  assert.equal(notes.verdict, 'rendered', 'the row next to a failure is not rewritten')
+  assert.equal(notes.sha, 'keep')
+  assert.deepEqual(notes.states, ['light'])
 })
 
 test('manifest records the states a route was shot in, merged with carried-over ones', () => {
@@ -741,4 +806,57 @@ test('a declared fixture reaches the plain shot, so no payload is dead code', ()
   for (const name of ['p-sample', 'share-sample', 'reading-sample', 's-sample']) {
     assert.ok(plainSeed('light', name), `${name} declares a fixture and must be shot with it`)
   }
+})
+
+test('one throwing route fails its own row, records the error, and the pass carries on', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'ux-shots-isolation-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  let pages = 0
+  const chromiumImpl = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async addInitScript() {},
+            async newPage() {
+              pages++
+              return {
+                async goto(url) {
+                  if (url.includes('/broken')) throw new Error('the route threw')
+                  return { status: 200 }
+                },
+                async waitForTimeout() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
+                async screenshot() {},
+                async close() {},
+              }
+            },
+            async close() {},
+          }
+        },
+        async close() {},
+      }
+    },
+  }
+  const result = await captureUxShots({
+    base: 'http://localhost:3000',
+    out,
+    routes: [
+      ['broken', 'broken', null],
+      ['fine', 'fine', null],
+    ],
+    widths: [360],
+    themes: ['dark'],
+    statesTable: {},
+    fixtures: {},
+    waitForServer: async () => {},
+    validateRoutes: false,
+    chromiumImpl,
+  })
+  assert.equal(result.results.broken, 'failed', 'the route that threw fails its own row')
+  assert.equal(result.errors.broken, 'the route threw', 'and the row can say why')
+  assert.equal(result.results.fine, 'captured', 'the route after it still captures')
+  assert.ok(pages >= 2, 'the failure replaced the shared page instead of poisoning it')
 })

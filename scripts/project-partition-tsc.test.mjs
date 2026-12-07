@@ -12,7 +12,7 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -136,4 +136,84 @@ exit 1
     !cfg.startsWith(`${project}/`),
     `the partition config was written inside the package (${cfg}), so a run killed before the end of the partition leaves it to be committed`,
   )
+})
+
+test('a compiler that refuses --singleThreaded is asked first, and the flag is dropped', () => {
+  // The flag was added because one native binary accepts it and every native label then got it by
+  // analogy. A build that does not accept it answers `error TS5023` to every partition, compiles
+  // nothing, and the run covers zero files while each cell prints a diagnostic. The probe has to
+  // ask the binary rather than read the version string, and the proof is that the flag never
+  // reaches a partition.
+  const dir = mkdtempSync(join(tmpdir(), 'partition-tsc-probe-flag-'))
+  const stub = join(dir, 'rejecting-tsc.sh')
+  const sawFlag = join(dir, 'saw-flag')
+  writeFileSync(
+    stub,
+    `#!/bin/bash
+case " $* " in
+  *" --showConfig "*) printf '{"compilerOptions":{},"files":["%s/clean.ts","%s/typed.ts","%s/syntax.ts"]}\\n' "$PWD" "$PWD" "$PWD"; exit 0 ;;
+esac
+case " $* " in
+  *" -p "*)
+    case " $* " in
+      *" --singleThreaded "*) printf 'reached\\n' > "$(dirname "$0")/saw-flag"; printf "error TS5023: Unknown compiler option '--singleThreaded'.\\n"; exit 1 ;;
+    esac
+    exit 0 ;;
+esac
+case " $* " in
+  *" --version "*) printf "error TS5023: Unknown compiler option '--singleThreaded'.\\n"; exit 1 ;;
+esac
+exit 0
+`,
+    { mode: 0o755 },
+  )
+
+  const result = spawnSync('bash', [script, project, 'clean=clean\\.ts$'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PARTITION_TSC_BIN: stub },
+  })
+  const out = result.stdout + result.stderr
+  assert.match(out, /single_threaded=off\(unsupported\)/, out)
+  assert.match(out, /partition=clean .*outcome=completed/, out)
+  assert.ok(
+    !existsSync(sawFlag),
+    `--singleThreaded reached a partition even though the compiler rejects it, which is the whole defect:\n${out}`,
+  )
+})
+
+test('a partition that only ever saw a configuration error is reported as not checked, not as red', () => {
+  // TS5xxx is the compiler refusing an option or a config key. No file was opened, so the partition
+  // is neither clean nor a type failure, and it must not be counted as either: `files_checked` has
+  // to stay 0 and the run has to say so in words. This is the shape that made a whole project read
+  // as checked while nothing was compiled.
+  const dir = mkdtempSync(join(tmpdir(), 'partition-tsc-config-'))
+  const stub = join(dir, 'config-tsc.sh')
+  writeFileSync(
+    stub,
+    `#!/bin/bash
+case " $* " in
+  *" --showConfig "*) printf '{"compilerOptions":{},"files":["%s/clean.ts","%s/typed.ts","%s/syntax.ts"]}\\n' "$PWD" "$PWD" "$PWD"; exit 0 ;;
+esac
+printf "error TS5023: Unknown compiler option '--singleThreaded'.\\n"
+exit 1
+`,
+    { mode: 0o755 },
+  )
+
+  const result = spawnSync('bash', [script, project, 'clean=clean\\.ts$'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PARTITION_TSC_BIN: stub },
+  })
+  const out = result.stdout + result.stderr
+  assert.equal(result.status, 5, out)
+  assert.match(out, /partition=clean .*outcome=config-aborted/, out)
+  assert.match(
+    out,
+    /not-checked: the compiler refused its configuration \(\d+ TS5xxx diagnostic\(s\)\) and opened no file/,
+    out,
+  )
+  assert.match(out, /union: .*config_aborted=1 .*files_checked=0 of 3/, out)
+  assert.match(out, /never compiled anything because the compiler refused its own configuration/, out)
 })

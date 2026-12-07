@@ -35,8 +35,11 @@ export function RegistryRow({ id }: { id: string }) {
     )
   }
   if (def.type === 'enum') {
+    // An option that cannot act is disabled and its reason is shown under the row: never hidden.
+    const reasons = def.optionReasons ?? {}
+    const reason = Object.values(reasons)[0]
     return (
-      <RowFrame id={id} label={label}>
+      <RowFrame id={id} label={label} hint={reason ? t(reason) : undefined}>
         <select
           id={id}
           className="input w-full"
@@ -45,7 +48,7 @@ export function RegistryRow({ id }: { id: string }) {
           onChange={(e) => writeStoredSetting(id, e.target.value)}
         >
           {(def.options ?? []).map((option) => (
-            <option key={option} value={option}>
+            <option key={option} value={option} disabled={Boolean(reasons[option])}>
               {t(def.optionLabelKeys?.[option] ?? option)}
             </option>
           ))}

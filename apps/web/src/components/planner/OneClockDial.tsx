@@ -20,8 +20,7 @@
  */
 
 import React, { useCallback, useMemo, useRef } from 'react'
-import { animate, motion, useMotionValue } from 'framer-motion'
-import { useStillness } from '@/motion'
+import { animate, motion, useMotionValue, useStillness } from '@/motion'
 
 export interface DayBlock {
   id: string
@@ -252,8 +251,8 @@ export function OneClockDial({
       {/* The lens: glass over the ring, on the value, dragging the day with it. */}
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2"
-        style={{ rotate: angle, width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 }}
+        className="pointer-events-none absolute start-1/2 top-1/2"
+        style={{ rotate: angle, width: size, height: size, marginInlineStart: -size / 2, marginTop: -size / 2 }}
       >
         <div
           className="liquid-glass absolute rounded-full"

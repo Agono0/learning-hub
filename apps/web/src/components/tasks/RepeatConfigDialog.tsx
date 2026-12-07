@@ -59,6 +59,10 @@ export function draftFromCfg(cfg: RepeatCfgRow | null, today: string): RepeatCfg
  * Validate a draft → field errors as catalog keys (empty string = valid). Empty end = no end.
  * The keys, not the prose, so the dialog says them in the reader's language.
  */
+/** The range the dialog accepts, and the numbers its message states. */
+export const REPEAT_INTERVAL_MIN = 1
+export const REPEAT_INTERVAL_MAX = 999
+
 export function validateRepeatDraft(draft: RepeatCfgDraft): {
   interval: string
   startDate: string
@@ -66,7 +70,9 @@ export function validateRepeatDraft(draft: RepeatCfgDraft): {
 } {
   const intervalNum = Number(draft.interval)
   const interval =
-    Number.isInteger(intervalNum) && intervalNum >= 1 && intervalNum <= 999
+    Number.isInteger(intervalNum) &&
+    intervalNum >= REPEAT_INTERVAL_MIN &&
+    intervalNum <= REPEAT_INTERVAL_MAX
       ? ''
       : 'taskspanels.repeat-err-interval'
   const startDate = DAY_RE.test(draft.startDate) ? '' : 'taskspanels.repeat-err-start'
@@ -186,7 +192,11 @@ export function RepeatConfigDialog({
             max={999}
             value={draft.interval}
             onChange={(e) => patch({ interval: e.target.value })}
-            error={errors.interval === '' ? undefined : t(errors.interval)}
+            error={
+                errors.interval === ''
+                  ? undefined
+                  : t(errors.interval, { min: REPEAT_INTERVAL_MIN, max: REPEAT_INTERVAL_MAX })
+              }
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -222,7 +232,6 @@ export function RepeatConfigDialog({
               className="input h-9 flex-1"
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
-              lang="en"
               aria-label={t('taskspanels.repeat-skip-add-label')}
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>

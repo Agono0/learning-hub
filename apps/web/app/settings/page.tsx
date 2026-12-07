@@ -113,6 +113,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
@@ -2209,7 +2210,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * change. To make the different model explicit, every save now confirms via
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
-function WorldSettingsSection() {
+export function WorldSettingsSection() {
   const { t } = useAppTranslator()
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
@@ -2259,19 +2260,49 @@ function WorldSettingsSection() {
     }
   }
 
+  const trigger = (
+    <AccordionTrigger>
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <IconTile icon={TreePine} size="sm" tone="success" />
+        <span className="min-w-0 grow break-words">{t('settings.world.heading')}</span>
+        <Badge tone="success">{t('settings.world.badge')}</Badge>
+      </span>
+    </AccordionTrigger>
+  )
+
+  // The pickers below are seeded from this read, so without it they would paint the component's
+  // own defaults as the stored state and take per-change writes against them. Say the read failed
+  // and offer it again, with the section still openable.
+  if (settingsQuery.isError) {
+    return (
+      <AccordionItem
+        value="settings-world"
+        id="settings-world"
+        className="scroll-mt-32 md:scroll-mt-24"
+      >
+        {trigger}
+        <AccordionContent>
+          <div className="space-y-4 pt-3">
+            <p className="text-xs text-faint">{t('settings.world.intro')}</p>
+            <LocalizedLoadFailure
+              error={settingsQuery.error}
+              what={t('failure.what.settings')}
+              onRetry={() => void settingsQuery.refetch()}
+            />
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    )
+  }
+
   return (
     <AccordionItem
       value="settings-world"
       id="settings-world"
       className="scroll-mt-32 md:scroll-mt-24"
     >
-      <AccordionTrigger>
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <IconTile icon={TreePine} size="sm" tone="success" />
-          <span className="min-w-0 grow break-words">{t('settings.world.heading')}</span>
-          <Badge tone="success">{t('settings.world.badge')}</Badge>
-        </span>
-      </AccordionTrigger>
+      {trigger}
+
       <AccordionContent>
         <div className="space-y-4 pt-3">
           <p className="text-xs text-faint">{t('settings.world.intro')}</p>

@@ -59,11 +59,63 @@ test('a generator that cannot start is a refusal, and the reason is in the outpu
   assert.match(output, /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/, 'the reason is quoted, not swallowed')
 })
 
-test('a generator that runs and reports a problem is a refusal too', () => {
-  const repo = plantedRepo("console.log('lane catalogs are stale')\nprocess.exit(1)\n")
+/**
+ * The two failure modes have to read differently, because they mean different things: a generator
+ * that could not run says nothing about the tree, and a generator that ran and found something is
+ * the whole reason to stop. `land-ready` labelled every non-zero "the crash, not a verdict on the
+ * tree", so a real finding on #6283 was read twice as a resolver problem.
+ */
+test('a finding reads as a finding, not as a crash', () => {
+  const repo = plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n")
   const { status, output } = landReady(repo)
   assert.notEqual(status, 0)
-  assert.match(output, /lane catalogs: lane catalogs are stale/)
+  const line = output.split('\n').find((candidate) => candidate.includes('lane catalogs:')) ?? ''
+  assert.match(line, /lane catalogs: findings: .*8 reachable lane\(s\)/, output)
+  // Scoped to this generator: a planted repo has no check:direction or check:scope-order, so other
+  // lines legitimately say could-not-run.
+  assert.doesNotMatch(line, /could not run|not a verdict on the tree/, `a finding must not be called a crash:\n${line}`)
+})
+
+test('the could-not-run message and the finding message are different text', () => {
+  const broken = landReady(plantedRepo("import absent from './this-module-does-not-exist.mjs'\n"))
+  const found = landReady(
+    plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n"),
+  )
+  const brokenLine = broken.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  const foundLine = found.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  assert.ok(brokenLine && foundLine, 'both runs have to name the generator')
+  assert.notEqual(brokenLine, foundLine, 'the two failure modes must not print the same message')
+  assert.match(brokenLine, /could not run: .* - this is not a verdict on the tree/)
+  assert.match(foundLine, /findings: /)
+})
+
+test('a generator that takes the exit-2 contract is could-not-run, whatever it printed', () => {
+  const repo = plantedRepo("console.error('the surface graph has no entry for apps/web/app/x')\nprocess.exit(2)\n")
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0)
+  assert.match(output, /lane catalogs: could not run: the surface graph has no entry/, output)
+  assert.match(output, /this is not a verdict on the tree/, output)
+})
+
+test('a tree that does not build is a refusal, named as a build failure', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  // The compile check is the worker bundle; a planted one that fails is a tree that does not build.
+  writeFileSync(
+    join(repo.root, 'scripts/build-hub-worker.mjs'),
+    "console.error('[hub-worker] bundle failed with 1 error(s)')\nconsole.error('  - No matching export in worker.ts for import panel')\nprocess.exit(1)\n",
+  )
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a tree that does not build must be refused')
+  assert.match(output, /land-ready: build: FAIL \(the tree does not build/, output)
+  assert.match(output, /land-ready: FAIL build: /, 'the failure has to name the build step')
+  assert.match(output, /No matching export/, 'the reason from the bundler is quoted, not swallowed')
+})
+
+test('a tree with no compile check is could-not-run, never clean', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.match(output, /land-ready: build: COULD-NOT-RUN/, output)
+  assert.doesNotMatch(output, /land-ready: ok - nothing this landing would push/, 'an absent compile check is not a clean tree')
 })
 
 test('a generator that is current does not fail that step', () => {
@@ -242,4 +294,47 @@ test('a generated file this branch carries is reported when the base regenerated
   assert.match(output, /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/)
   assert.match(output, new RegExp(`would undo ${regeneratedBy}`))
   assert.doesNotMatch(output, /FAIL/)
+})
+
+test('a branch behind the base is judged on its own commits, not on the base\'s', () => {
+  const root = mkdtempSync(join(tmpdir(), 'land-ready-fork-'))
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  mkdirSync(join(root, 'apps/web'), { recursive: true })
+  copyFileSync(join(here, 'check-land-ready.mjs'), join(root, 'scripts/check-land-ready.mjs'))
+  cpSync(join(here, 'lib'), join(root, 'scripts/lib'), { recursive: true })
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 1\n')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 1\n')
+  git('add', '-A')
+  git('commit', '-qm', 'branch point')
+  git('branch', '-M', 'work')
+
+  // main moves on, editing a file this branch never opens
+  git('checkout', '-qb', 'main')
+  writeFileSync(join(root, 'apps/web/theirs.ts'), 'export const b = 2\nexport const c = 3\n')
+  git('add', '-A')
+  git('commit', '-qm', 'main edits its own file')
+
+  // the branch edits its own file, without merging main in
+  git('checkout', '-q', 'work')
+  writeFileSync(join(root, 'apps/web/mine.ts'), 'export const a = 2\n')
+  git('add', '-A')
+  git('commit', '-qm', 'the branch change')
+
+  const result = spawnSync(
+    process.execPath,
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--touched-only'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  assert.equal(result.status, 0, output)
+  assert.match(output, /apps\/web\/mine\.ts/, 'the branch\'s own change is in the touched list')
+  assert.doesNotMatch(
+    output,
+    /apps\/web\/theirs\.ts/,
+    'a file only main touched is not this landing\'s work, so it must not be checked',
+  )
 })

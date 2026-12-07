@@ -118,6 +118,14 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.publish.field.licence': 'الترخيص',
   'online.hub.library.panel.publish.callout': 'النشر',
   'online.hub.library.panel.publish.refused': 'تم رفض النشر.',
+  'online.hub.library.panel.publish.refused.register':
+    'هذا الجهاز غير مسجّل في الخادم الأونلاين. سجّله من صفحة الهوية ثم انشر مرة أخرى.',
+  'online.hub.library.panel.publish.refused.unverified':
+    'الخادم الأونلاين غير مهيّأ للنشر الموثّق بعد.',
+  'online.hub.library.panel.publish.refused.signature':
+    'رفض الخادم الأونلاين توقيع هذا الجهاز.',
+  'online.hub.library.panel.publish.refused.closed':
+    'مكتبة الأونلاين مغلقة الآن. جرّب مرة أخرى لاحقًا.',
   'online.hub.library.panel.publish.savedLocal':
     'تم الحفظ كنسخة محلية. العنصر المحفوظ الحقوق لا يُرفع أبدًا.',
   'online.hub.library.panel.publish.localOnly':

@@ -411,7 +411,7 @@ function Composer({
   const tooLong = body.length > QUESTION_MAX
   return (
     <form
-      className="space-y-2 rounded-2xl border border-white/10 p-3"
+      className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3"
       onSubmit={(e) => {
         e.preventDefault()
         if (body.trim() === '' || tooLong) return
@@ -517,7 +517,7 @@ export function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslat
         ) : (
           <ul className="space-y-2">
             {hits.map((h) => (
-              <li key={h.questionId} className="rounded-xl border border-white/10 p-2">
+              <li key={h.questionId} className="rounded-xl border border-neutral-200 dark:border-white/10 p-2">
                 <p dir="auto" className="text-sm">
                   {h.question}
                 </p>
@@ -570,7 +570,7 @@ function Thread({
   const askerLabel = q.askedBy === 'learner' ? t.t('lmsd.askedBy.learner') : q.askedBy
 
   return (
-    <li className="space-y-2 rounded-2xl border border-white/10 p-3">
+    <li className="space-y-2 rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-xs text-faint">
           <bdi dir="auto">{askerLabel}</bdi>
@@ -658,7 +658,7 @@ function Thread({
                   <span className="flex min-w-0 flex-wrap items-center gap-1">
                     <select
                       aria-label={t.t('lmsd.action.reason')}
-                      className="min-h-11 min-w-0 max-w-full rounded border border-white/10 bg-transparent px-2 py-1"
+                      className="min-h-11 min-w-0 max-w-full rounded border border-neutral-200 dark:border-white/10 bg-transparent px-2 py-1"
                       value={reason}
                       onChange={(e) => setReason(e.target.value as Reason)}
                     >
@@ -714,7 +714,7 @@ function Thread({
           <span className="flex min-w-0 flex-wrap items-center gap-1">
             <select
               aria-label={t.t('lmsd.action.reason')}
-              className="min-h-11 min-w-0 max-w-full rounded border border-white/10 bg-transparent px-2 py-1"
+              className="min-h-11 min-w-0 max-w-full rounded border border-neutral-200 dark:border-white/10 bg-transparent px-2 py-1"
               value={reason}
               onChange={(e) => setReason(e.target.value as Reason)}
             >
@@ -776,7 +776,7 @@ function ModeratorQueue({
 }) {
   return (
     <section
-      className="space-y-3 rounded-2xl border border-white/10 p-3"
+      className="space-y-3 rounded-2xl border border-neutral-200 dark:border-white/10 p-3"
       data-testid="discussion-moderator"
     >
       <div>

@@ -25,5 +25,7 @@ registerLaneCatalogs({
     "sched.fatigue.why.insufficient": "Not enough sessions yet to say anything about fatigue.",
     "sched.fatigue.why.steady": "No sign that your good-or-better rate falls inside your sessions. Keep your current session length.",
     "sched.fatigue.why.unclear": "The data cannot tell a drop from no drop yet. Keep reviewing and check again.",
+    "sched.nextSession.lookAgain": "Look again",
+    "sched.nextSession.unreadable": "The next-session answer came back and could not be read, so this card cannot say what your next sitting is.",
   },
 })

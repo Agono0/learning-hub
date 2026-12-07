@@ -17,6 +17,10 @@
  * sweep. Fix the utilities, then lower the baseline, and do not read a green ratchet as proof that
  * a file has no physical classes.
  *
+ * One entry is there for the opposite reason: `planner/OneClockDial.tsx` centres a symmetric lens
+ * with `left-1/2 top-1/2` and a negative `marginLeft`/`marginTop`, and centring has no RTL meaning to
+ * preserve, so that utility is correct and the baseline records the decision rather than a debt.
+ *
  * Only files git carries are read (`./lib/source-files.mjs`): the stylesheets the render harness
  * compiles are git-ignored build output, and they exist only where someone ran the build.
  */

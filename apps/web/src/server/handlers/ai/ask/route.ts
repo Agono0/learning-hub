@@ -53,6 +53,8 @@ function localeFor(req: Request, asked?: string): string {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
+  // A member session that may edit content still may not spend the workspace's AI credit.
+  requirePrincipal(req, { allowMember: true, capability: 'ai:invoke' })
   const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, schema)
   const t = createAppTranslator(localeFor(req, body.locale), 'latn').t

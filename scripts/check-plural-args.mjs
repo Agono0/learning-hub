@@ -30,8 +30,18 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { ar: arabicCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/ar.ts',
+  'check:plural-args',
+  import.meta.url,
+)
+const { en: englishCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:plural-args',
+  import.meta.url,
+)
 import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { pluralArguments, scanText } from './plural-args-rules.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'

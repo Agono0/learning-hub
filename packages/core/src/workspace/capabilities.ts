@@ -289,11 +289,18 @@ export const ROUTE_CAPABILITIES = {
  * viewer whose powers - the ones the route itself would answer with - include its capability.
  * Before this table the nav offered Members, Roles and the audit log to every seat, and a viewer
  * without the power clicked into a refusal.
+ *
+ * `/workspace-admin` is here for the console's OWN first read, not for a panel: the page opens by
+ * asking `GET /api/admin/workspaces` for the workspace to point its panels at, and that route asks
+ * `audit.read`. A seat without it landed on the generic "That did not load" callout with a Try
+ * again button that could never succeed, so the entry is offered to the seats the page can open
+ * for. The panel table below still decides which panels that page then draws (#4439).
  */
 export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>> = {
   '/workspace-members': 'members.read',
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
+  '/workspace-admin': 'audit.read',
 }
 
 /**
@@ -457,6 +464,14 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.rules',
     'capture.organize',
     'vault.read',
+    // `ai:invoke` is here because the AI routes always asked for `content.edit` first, and
+    // `POST /api/ai/ask` admits a member session (`allowMember: true`): an editor asking about
+    // pages they can open is the behaviour `tests/ai-ask-deny.test.ts` pins. Declaring the
+    // capability and not granting it to the role that could already reach the route would take AI
+    // away from every member while leaving it with `page:write` keys, which carry `content.edit`
+    // and nothing else. The grant keeps member sessions where they were; a key still needs
+    // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
+    'ai:invoke',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

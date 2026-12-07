@@ -20,7 +20,7 @@ import {
 } from './SharedCoursePanel'
 import type { SharedCourseState } from './shared-course-screen'
 
-type Translator = { t: (key: string, vars?: Record<string, string | number>) => string }
+import type { Translator } from '@learning-hub/core/i18n'
 
 export interface SharedCourseScreenProps {
   state: SharedCourseState

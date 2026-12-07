@@ -21,10 +21,10 @@
  */
 import {
   deletionRemindersDue,
-  ownerHandle,
   runDueDeletions,
   type DeletionRunSummary,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/account-deletion'
+import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
 import { startDeletionSweepTimer } from '@learning-hub/core/deletion/sweep'
 

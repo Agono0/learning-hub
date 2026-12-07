@@ -36,6 +36,8 @@ let invites: typeof import('@/server/handlers/workspaces/invites/route')
 let remove: typeof import('@/server/handlers/admin/members/remove/route')
 let domains: typeof import('@/server/handlers/workspaces/domains/route')
 let settings: typeof import('@/server/handlers/admin/settings/route')
+let scheduleDelete: typeof import('@/server/handlers/admin/workspace/delete/route')
+let cancelDelete: typeof import('@/server/handlers/admin/workspace/delete/cancel/route')
 let owner: Awaited<ReturnType<typeof makeTestOwner>>
 
 const json = (body: unknown) => ({
@@ -59,7 +61,8 @@ function workspace() {
     .set({ actorId: owner.actorId })
     .where(eq(workspaceMembers.workspaceId, created.workspaceId))
     .run()
-  return created
+  // The delete confirmation types the workspace's name, so the helper hands it back with the row.
+  return { ...created, name: `Susp ${seq}` }
 }
 
 function suspend(workspaceId: string) {
@@ -115,6 +118,22 @@ const domainsCall = (workspaceId: string, domain: string) =>
     owner.request('/api/workspaces/domains', json({ workspaceId, actorId: memberOf(workspaceId), domain })),
   )
 
+const scheduleDeleteCall = (workspaceId: string, typedName: string) =>
+  scheduleDelete.POST(
+    owner.request(
+      '/api/admin/workspace/delete',
+      json({ workspaceId, actorId: memberOf(workspaceId), typedName }),
+    ),
+  )
+
+const cancelDeleteCall = (workspaceId: string) =>
+  cancelDelete.POST(
+    owner.request(
+      '/api/admin/workspace/delete/cancel',
+      json({ workspaceId, actorId: memberOf(workspaceId) }),
+    ),
+  )
+
 const settingsCall = (workspaceId: string) =>
   settings.PATCH(
     owner.request('/api/admin/settings', {
@@ -131,6 +150,8 @@ beforeAll(async () => {
   remove = await import('@/server/handlers/admin/members/remove/route')
   domains = await import('@/server/handlers/workspaces/domains/route')
   settings = await import('@/server/handlers/admin/settings/route')
+  scheduleDelete = await import('@/server/handlers/admin/workspace/delete/route')
+  cancelDelete = await import('@/server/handlers/admin/workspace/delete/cancel/route')
 })
 
 describe('a suspended workspace accepts no new hosted work (SUS-001 rule 2)', () => {
@@ -179,6 +200,27 @@ describe('a suspended workspace accepts no new hosted work (SUS-001 rule 2)', ()
     expect((await res.json()).code).toBe('workspace_suspended')
     lift(workspaceId)
     expect((await settingsCall(workspaceId)).status).toBe(200)
+  })
+
+  it('refuses scheduling a delete while suspended', async () => {
+    const { workspaceId, name } = workspace()
+    suspend(workspaceId)
+    const res = await scheduleDeleteCall(workspaceId, name)
+    expect(res.status).toBe(423)
+    expect((await res.json()).code).toBe('workspace_suspended')
+    lift(workspaceId)
+    expect((await scheduleDeleteCall(workspaceId, name)).status).toBe(200)
+  })
+
+  it('still lets a suspended workspace cancel the delete it scheduled before the suspension', async () => {
+    // The clock has to be running for a cancel to mean anything, so the schedule is made first.
+    const { workspaceId, name } = workspace()
+    expect((await scheduleDeleteCall(workspaceId, name)).status).toBe(200)
+    suspend(workspaceId)
+    // Cancelling a scheduled delete is the way out of a destructive state rather than new hosted
+    // work, so a suspension does not refuse it: see the exclusion list on `assertHostedWorkAllowed`.
+    const res = await cancelDeleteCall(workspaceId)
+    expect(res.status).toBe(200)
   })
 
   it('keeps reading: the invite list still answers while suspended', async () => {

@@ -8,6 +8,10 @@
  *
  * Reading is open to any signed-in caller (a learner may see which bank their exam comes from); a
  * change needs course staff. The actor is the verified caller, never a body field.
+ *
+ * Open reading covers the bank the course reads, not who owns it: `ownerId` is another account and
+ * `reach` is the other courses reading the same bank, so a caller who is neither course staff nor
+ * enrolled in this course gets the bank id and its title and nothing else.
  */
 import { z } from 'zod'
 import {
@@ -18,6 +22,7 @@ import {
   unpinCourseBank,
 } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
+import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 
@@ -50,9 +55,19 @@ function view(courseId: number) {
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  await courseActor(req, 'content.read')
+  const actor = await courseActor(req, 'content.read')
   if (!id) return notFound('course')
-  return Response.json({ ok: true, pin: view(id) })
+  const pin = view(id)
+  if (!pin) return Response.json({ ok: true, pin })
+  // Staff see the whole view, and so does a learner enrolled in this course. Anyone else - a member
+  // of the workspace who is not on this course - gets the bank and its title, which is what "a
+  // learner may see which bank their exam comes from" means, and not `ownerId` or `reach`.
+  const enrolled =
+    actor.role === 'publisher' || enrolmentOf(id, actor.actorId)?.state === 'active'
+  return Response.json({
+    ok: true,
+    pin: enrolled ? pin : { bankId: pin.bankId, title: pin.title },
+  })
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {

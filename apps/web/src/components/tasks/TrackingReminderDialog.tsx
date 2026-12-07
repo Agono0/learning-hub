@@ -16,6 +16,8 @@ import { BellOff } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button, Sheet } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 /** An active counter with no entry logged for the day yet. */
 export interface UntrackedCounter {
@@ -65,6 +67,7 @@ export function TrackingReminderDialog({
   onChanged,
 }: TrackingReminderDialogProps) {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [tapped, setTapped] = useState<number[]>([])
   const [dismissedMetrics, setDismissedMetrics] = useState<string[]>([])
 
@@ -87,16 +90,19 @@ export function TrackingReminderDialog({
   const allClear = remaining.length === 0 && missingMetrics.length === 0
 
   return (
-    <Sheet open={open} onClose={onClose} title="Not tracked yet today">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t('taskspanels.trackreminder.title')}
+      closeLabel={t('taskspanels.trackreminder.close')}
+    >
       <div className="space-y-3">
         {allClear ? (
           <p className="text-sm text-secondary" role="status">
-            Everything on the list is logged for {day}. Nothing to chase.
+            {t('taskspanels.trackreminder.allclear', { day })}
           </p>
         ) : (
-          <p className="text-xs text-tertiary">
-            One tap logs today's count — or dismiss what you are not tracking today.
-          </p>
+          <p className="text-xs text-tertiary">{t('taskspanels.trackreminder.hint')}</p>
         )}
 
         {remaining.length > 0 && (
@@ -111,9 +117,9 @@ export function TrackingReminderDialog({
                   className="px-2 py-1 text-xs"
                   disabled={tap.isPending}
                   onClick={() => tap.mutate(c.id)}
-                  aria-label={`Log one ${c.label}`}
+                  aria-label={t('taskspanels.trackreminder.tap-label', { label: c.label })}
                 >
-                  +1 tap
+                  {t('taskspanels.trackreminder.tap')}
                 </Button>
               </li>
             ))}
@@ -128,7 +134,7 @@ export function TrackingReminderDialog({
 
         {missingMetrics.length > 0 && (
           <div className="space-y-1">
-            <p className="label">Metrics</p>
+            <p className="label">{t('taskspanels.trackreminder.metrics')}</p>
             {missingMetrics.map((k) => (
               <div key={k} className="flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">{k}</span>
@@ -136,9 +142,9 @@ export function TrackingReminderDialog({
                   variant="ghost"
                   className="px-2 py-1 text-xs"
                   onClick={() => setDismissedMetrics((prev) => [...prev, k])}
-                  aria-label={`Dismiss ${k} for today`}
+                  aria-label={t('taskspanels.trackreminder.dismiss-label', { key: k })}
                 >
-                  Not today
+                  {t('taskspanels.trackreminder.not-today')}
                 </Button>
               </div>
             ))}
@@ -147,7 +153,7 @@ export function TrackingReminderDialog({
       </div>
       <div className="mt-4 flex justify-end">
         <Button variant="ghost" className="text-xs" onClick={onClose}>
-          {allClear ? 'Close' : 'Later'}
+          {allClear ? t('taskspanels.trackreminder.close') : t('taskspanels.trackreminder.later')}
         </Button>
       </div>
       <span className="sr-only" aria-hidden>

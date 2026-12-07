@@ -42,6 +42,7 @@ import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skel
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l2-pages-graph'
 import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface BookmarkRow {
   id: string
@@ -102,6 +103,10 @@ export function Bookmarks() {
   const [data, setData] = useState<BookmarksResponse | null>(null)
   const [pages, setPages] = useState<PageOption[]>([])
   const [loading, setLoading] = useState(true)
+  // The read keeps its own error, apart from the two writes' sentences: the list failing to load
+  // and a delete failing to land are different situations and only one of them can be retried
+  // from here (#3953).
+  const [readError, setReadError] = useState<unknown>(null)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
   const refresh = useCallback(() => setReload((n) => n + 1), [])
@@ -123,7 +128,7 @@ export function Bookmarks() {
     void reload
     let alive = true
     setLoading(true)
-    setError(null)
+    setReadError(null)
     // Tags are the registry's; a failed read only hides the tag picker.
     apiGet<{ tags: Array<{ id: string; name: string; color: string | null }> }>('/api/tags')
       .then((r) => alive && setTags(r.tags))
@@ -143,7 +148,7 @@ export function Bookmarks() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'failure.what.change'))
+        setReadError(err)
         setLoading(false)
       })
     return () => {
@@ -175,6 +180,7 @@ export function Bookmarks() {
     setRemoved(null)
     try {
       await api(`/api/bookmarks/${encodeURIComponent(b.id)}`, 'DELETE')
+      setError(null)
       setRemoved({ id: b.id, title: b.title?.trim() || b.target })
     } catch (err) {
       setError(writeFailureText(err, 'failure.what.bookmark'))
@@ -185,6 +191,7 @@ export function Bookmarks() {
     if (!removed) return
     try {
       await api(`/api/bookmarks/${encodeURIComponent(removed.id)}`, 'PUT')
+      setError(null)
       setRemoved(null)
     } catch (err) {
       setError(writeFailureText(err, 'failure.what.bookmark'))
@@ -530,15 +537,8 @@ export function Bookmarks() {
       </div>
     )
   }
-  if (error || !data) {
-    return (
-      <Callout tone="danger" title={t('bookmarks.error')}>
-        {error}{' '}
-        <button type="button" className="underline" onClick={refresh}>
-          {t('bookmarks.retry')}
-        </button>
-      </Callout>
-    )
+  if (readError !== null || !data) {
+    return <LoadFailure error={readError} what={t('bookmarks.title')} onRetry={refresh} />
   }
 
   const empty = data.ungrouped.length === 0 && data.groups.length === 0
@@ -546,6 +546,12 @@ export function Bookmarks() {
   return (
     <div className="space-y-5">
       <PageHeader title={t('bookmarks.title')} subtitle={t('bookmarks.subtitle')} />
+
+      {error ? (
+        <Callout tone="danger" title={t('bookmarks.error')}>
+          {error}
+        </Callout>
+      ) : null}
 
       {removed && (
         <Callout tone="neutral">

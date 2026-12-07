@@ -312,6 +312,7 @@ registerLaneCatalogs({
     "shell.sync.now": "Sync now",
     "shell.sync.syncing": "Syncing…",
     "shell.sync.titleOn": "Sync ({provider})",
+    "shell.sync.unknown": "Sync status unknown",
     "updates.background.description": "Only on Wi-Fi or another unmetered network. Updates are downloaded and checked ahead of time so they are ready to start. Nothing installs without your OK.",
     "updates.background.label": "Download updates in the background",
     "updates.changelog.current": "Current: {version}",

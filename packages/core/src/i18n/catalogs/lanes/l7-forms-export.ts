@@ -732,6 +732,10 @@ export const en: Record<string, string> = {
   'l7.admin.common.noSeat':
     'Your account holds no seat in this workspace, so nothing here can be changed.',
   'l7.admin.common.membersRefused': "Your role cannot read this workspace's member list.",
+  // A seat that can open none of the console's panels is told the screen is not for them, rather
+  // than shown a picker over an empty body.
+  'l7.admin.common.notOffered':
+    'This console is not available to your role, so nothing here can be shown.',
   'l7.admin.common.noWorkspace.title': 'No workspace yet',
   'l7.admin.common.noWorkspace.body':
     'Create a workspace first, then its members and limits appear here.',

@@ -7,11 +7,13 @@ import {
   collectFindings,
   isIdentifierDigit,
   loadLanes,
+  loadSideBySide,
   quantityDigits,
   regressions,
   runCheck,
   scanValue,
 } from './check-arabic-quality.mjs'
+import { CRASH_COPY } from '../packages/core/src/crash-client/index.ts'
 
 test('flags Arabic copy that is really English prose', () => {
   const found = scanValue('k', 'Save the deck', 'Save the deck')
@@ -221,7 +223,10 @@ test('the file-name exemption covers machine syntax only', () => {
   assert.deepEqual(scanValue('k', 'vault-archive-{date}.json', 'vault-archive-{date}.json'), [])
   assert.deepEqual(scanValue('k', 'report-{n}.pdf', 'report-{n}.pdf'), [])
   // A placeholder with English prose around it is not a file name and is still reported.
-  assert.equal(scanValue('k', 'Download {count} files', 'Download {count} files')[0].rule, 'untranslated')
+  assert.equal(
+    scanValue('k', 'Download {count} files', 'Download {count} files')[0].rule,
+    'untranslated',
+  )
   // Latin prose that merely ends in a word is not a file name either.
   assert.equal(scanValue('k', 'Export vault', 'Export vault')[0].rule, 'untranslated')
 })
@@ -258,4 +263,38 @@ test('collectFindings walks the union, so an en-only key is a finding', async ()
   const current = await collectFindings(lanes)
   assert.equal(current['lanes/x.ts:a.save'], 'no Arabic entry for this key')
   assert.equal(current['lanes/x.ts:b.keep'], undefined)
+})
+
+test('a side-by-side module is a source, not only the lane pairs', async () => {
+  const rows = await loadSideBySide()
+  assert.equal(rows.length, 1)
+  const crash = rows[0]
+  assert.match(crash.file, /crash-client/)
+  // Shape-independent: every top-level string of the module's Arabic map reaches the scan.
+  for (const [key, value] of Object.entries(CRASH_COPY.ar)) {
+    if (typeof value === 'string') assert.ok(key in crash.ar, key)
+  }
+  // Nested copy (fieldLabels) is flattened, not dropped.
+  assert.ok('fieldLabels.errorName' in crash.ar)
+  assert.equal(typeof crash.en.title, 'string')
+})
+
+test('the crash copy as it stands carries no finding', async () => {
+  const findings = await collectFindings(await loadSideBySide())
+  assert.deepEqual(Object.keys(findings), [])
+})
+
+test('a number written into the crash copy is a finding like any lane value', async () => {
+  const findings = await collectFindings([
+    {
+      file: 'packages/core/src/crash-client/index.ts',
+      en: { heldOffline: 'We can keep the report for 24 hours.' },
+      ar: { heldOffline: 'يمكننا الاحتفاظ بالتقرير 24 ساعة.' },
+    },
+  ])
+  assert.match(Object.keys(findings)[0], /heldOffline/)
+  assert.match(
+    findings['packages/core/src/crash-client/index.ts:heldOffline'],
+    /hardcoded-quantity/,
+  )
 })

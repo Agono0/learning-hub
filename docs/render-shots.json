@@ -185,7 +185,10 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "reason": "blocked",
+      "states": [
+        "Render blocked, not failed. On this 1993 MB box `next-server` alone holds 1.5-1.7 GB; starting Chrome to photograph a route pushes it over the ceiling and the server is killed mid-shot, and `next build` dies at 1.8 GB, so there is no production build to serve either (docs/BUILD-MEMORY-CEILING.md). Four attempts, including a single lighter route against a server that had answered 200 seconds earlier, ended the same way. The row is unrun because no frame exists, not because the route does not render."
+      ]
     },
     {
       "route": "card-schedule",
@@ -970,7 +973,10 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": ["FocusPlanStrip-only harness; not the /focus route. No route-level capture."]
+      "reason": "blocked",
+      "states": [
+        "FocusPlanStrip-only harness; not the /focus route. No route-level capture. Render blocked, not failed. On this 1993 MB box `next-server` alone holds 1.5-1.7 GB; starting Chrome to photograph a route pushes it over the ceiling and the server is killed mid-shot, and `next build` dies at 1.8 GB, so there is no production build to serve either (docs/BUILD-MEMORY-CEILING.md). Four attempts, including a single lighter route against a server that had answered 200 seconds earlier, ended the same way. The row is unrun because no frame exists, not because the route does not render."
+      ]
     },
     {
       "route": "focus/goals",

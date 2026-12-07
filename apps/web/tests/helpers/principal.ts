@@ -9,8 +9,15 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file BEFORE importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { getDb, initDb, issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db'
-import { getOwnerActorId } from '@learning-hub/db'
+// Registers the migration list before anything here opens a database. This helper imports the
+// `client` subpath, which no longer carries the migrations itself, so a fresh database opened
+// through it throws the registry error (#6750). The side-effect import rather than the package
+// entry point on purpose: the barrel would put 462 modules back into the type closure of the 736
+// test files that import this helper.
+import '@learning-hub/db/migrations'
+import { getDb, initDb } from '@learning-hub/db/client'
+import { issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db/repos/owner-auth'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 
 export interface TestOwner {
   actorId: string
@@ -146,7 +153,9 @@ export function ownerActorId(): string {
  * seat against the auth `workspaces` table, which `POST /api/workspaces` does not fill.
  */
 export async function seatOwnerIn(workspaceId: string): Promise<void> {
-  const { getDb, workspaces } = await import('@learning-hub/db')
+  const { getDb } = await import('@learning-hub/db/client')
+  const { workspaces } =
+    await import('@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9')
   const db = getDb()
   const actorId = ownerActorId()
   if (

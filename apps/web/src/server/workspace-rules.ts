@@ -96,6 +96,10 @@ export function loadWorkspaceRules(input: {
  * - plan requests and session end: billing-adjacent and security-adjacent, named rather than
  *   silently skipped;
  * - workspace creation: no existing workspace whose state could refuse it;
+ * - cancelling a scheduled delete (`admin/workspace/delete/cancel`): a suspension refuses new work,
+ *   and this is the way out of a destructive one. Refusing it would leave the workspace scheduled
+ *   for deletion with no way to stop the clock, which is worse than the state the guard prevents,
+ *   so it stays allowed and is named here rather than silently skipped;
  * - vault administration: undecided, not excluded - two routes that need their own decision.
  *
  * A legal hold is NOT asked here. SUS-002 freezes deletion and retention and leaves writing alone,

@@ -32,6 +32,18 @@
     {
       "path": "scripts/gate-map.json",
       "generator": "scripts/gate-map.mjs"
+    },
+    {
+      "path": "docs/motion-blueprint.md",
+      "generator": "scripts/motion-map.mjs"
+    },
+    {
+      "path": "apps/web/tests/fixtures/undeclared-routes.json",
+      "generator": "scripts/generate-undeclared-routes.ts"
+    },
+    {
+      "path": "packages/db/tests/fixtures/schema-ddl.snapshot.sql",
+      "generator": "scripts/gen-schema-ddl-snapshot.ts"
     }
   ]
 }

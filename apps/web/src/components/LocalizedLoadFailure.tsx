@@ -2,7 +2,8 @@
 
 import React from 'react'
 import { classifyError } from '@learning-hub/core/errors'
-import { Button, Callout } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout } from '@/ui/Feedback'
 import { localizedFailureText } from '@/lib/localized-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 

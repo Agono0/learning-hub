@@ -129,7 +129,7 @@ export function DailyGoalRow({ deckId }: { deckId: number }): React.ReactElement
         <p className="text-xs text-tertiary">
           {t.t('l11b.goal.suggestion', {
             goal: state.suggestion.goal,
-            days: state.suggestion.windowDays,
+            days: state.suggestion.windowDays ?? 0,
           })}
         </p>
       ) : (

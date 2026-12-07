@@ -7,6 +7,7 @@
  * states when it stops changing. Logical CSS mirrors the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -46,15 +47,36 @@ export function LatePolicyLine({ policy }: { policy: LatePolicyView }) {
   )
 }
 
+/**
+ * Where a version is read: the second-mark desk and the released result. Both take the submission
+ * from the URL, so the row that lists a version is the one place that can hand it to them.
+ */
+export function deskHref(
+  desk: 'gradebook' | 'moderation',
+  ids: { courseId: number; assignmentId?: number | null; submissionId: number },
+): string {
+  const query = new URLSearchParams({
+    courseId: String(ids.courseId),
+    submissionId: String(ids.submissionId),
+  })
+  if (ids.assignmentId != null) query.set('assignmentId', String(ids.assignmentId))
+  return `/courses/${desk}?${query.toString()}`
+}
+
 export function TeacherSubmissionList({
   rows,
   gradedId,
   onGrade,
+  courseId = null,
+  assignmentId = null,
   t,
 }: {
   rows: TeacherSubmissionRow[]
   gradedId: number | null
   onGrade?: (row: TeacherSubmissionRow) => void
+  /** The course the desk is open on. With no course there is nowhere to link a version to. */
+  courseId?: number | null
+  assignmentId?: number | null
   t: Translator
 }) {
   if (rows.length === 0) {
@@ -83,6 +105,27 @@ export function TeacherSubmissionList({
             <Button type="button" variant="secondary" onClick={() => onGrade(row)}>
               {t.t('l9.tch.grade')}
             </Button>
+          ) : null}
+          {/*
+           * The two desks that read one version take its id from the URL and from nowhere else, and
+           * nothing linked to them: they rendered only for a hand-typed address. The version row is
+           * where a teacher already is, so the way in belongs on it.
+           */}
+          {courseId !== null ? (
+            <span className="flex flex-wrap items-center gap-2">
+              <Link
+                className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                href={deskHref('moderation', { courseId, assignmentId, submissionId: row.id })}
+              >
+                {t.t('l9.tch.secondMark')}
+              </Link>
+              <Link
+                className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                href={deskHref('gradebook', { courseId, assignmentId, submissionId: row.id })}
+              >
+                {t.t('l9.tch.result')}
+              </Link>
+            </span>
           ) : null}
         </li>
       ))}
@@ -171,6 +214,8 @@ export function CourseTeacherSubmissionsPanel({
           <TeacherSubmissionList
             rows={rows}
             gradedId={gradedId}
+            courseId={courseId}
+            assignmentId={assignmentId}
             t={t}
             onGrade={(row) =>
               void act({ action: 'grade', assignmentId, submissionId: row.id }, 'l9.tch.graded')

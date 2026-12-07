@@ -16,6 +16,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeClipboardText } from '@/lib/clipboard'
 import { PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -118,7 +119,13 @@ export default function PlannerPage() {
     /** Seconds the block ran before it was paused, so an open block is the one with none of either. */
     partialSeconds?: number | null
   }
-  const { data: todayBlocks, isLoading: blocksLoading } = useQuery<{ blocks: DayBlockRow[] }>({
+  const {
+    data: todayBlocks,
+    isLoading: blocksLoading,
+    isError: blocksFailed,
+    error: blocksError,
+    refetch: refetchBlocks,
+  } = useQuery<{ blocks: DayBlockRow[] }>({
     queryKey: ['planner-blocks', todayKey],
     queryFn: () =>
       apiGet<{ blocks: DayBlockRow[] }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
@@ -464,27 +471,38 @@ export default function PlannerPage() {
           calendarFailed={busyFailed}
         />
 
-        <DayBlockList
-          blocks={dayListBlocks}
-          events={busyEvents}
-          visibleCalendars={busyCalendars}
-          today={todayKey}
-          calendarFailed={busyFailed}
-          loading={blocksLoading}
-          deletingId={deletingBlockId}
-          onDelete={(block) => {
-            void ask({
-              title: t('destructive.planner.block.title'),
-              confirmLabel: t('destructive.confirm.delete'),
-              cancelLabel: t('destructive.confirm.cancel'),
-              destructive: true,
-            }).then((ok) => {
-              if (!ok) return
-              setDeletingBlockId(block.id)
-              deleteBlockMutation.mutate(Number(block.id))
-            })
-          }}
-        />
+        {/* Today's plan is this read. Without it the list below said "Nothing planned for today",
+            which is a different statement from "we could not read your plan", and the person
+            closes the page believing their day is clear. */}
+        {blocksFailed ? (
+          <LocalizedLoadFailure
+            error={blocksError}
+            what={t('failure.what.taskPlanner')}
+            onRetry={() => void refetchBlocks()}
+          />
+        ) : (
+          <DayBlockList
+            blocks={dayListBlocks}
+            events={busyEvents}
+            visibleCalendars={busyCalendars}
+            today={todayKey}
+            calendarFailed={busyFailed}
+            loading={blocksLoading}
+            deletingId={deletingBlockId}
+            onDelete={(block) => {
+              void ask({
+                title: t('destructive.planner.block.title'),
+                confirmLabel: t('destructive.confirm.delete'),
+                cancelLabel: t('destructive.confirm.cancel'),
+                destructive: true,
+              }).then((ok) => {
+                if (!ok) return
+                setDeletingBlockId(block.id)
+                deleteBlockMutation.mutate(Number(block.id))
+              })
+            }}
+          />
+        )}
       </section>
 
       <MotionSurface id="planner.page" delayS={staggerDelay(2)}>

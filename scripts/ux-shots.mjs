@@ -914,6 +914,7 @@ export function buildManifest(
     previous,
     results = {},
     resultsStates = {},
+    errors = {},
     commit = '',
     appRoot = APP_ROOT,
     widths = WIDTHS,
@@ -925,23 +926,46 @@ export function buildManifest(
     (previous?.routes ?? []).map((row) => [row.route === '/' ? '' : row.route, row]),
   )
   const rows = routes.map(([route, name, file]) => {
-    const sha = file ? gitOut(['hash-object', file], dirname(file)) : 'none'
+    const currentSha = file ? gitOut(['hash-object', file], dirname(file)) : 'none'
     const prior = old.get(route)
-    let verdict = 'unrun'
-    let states = []
-    // A row keeps the widths it was actually rendered at: a route seen only at 360 must not read as
-    // seen at 1280 because the generator's default list is wider.
-    let rowWidths = widths
-    if (prior && prior.sha === sha) {
-      if (prior.verdict) verdict = prior.verdict
-      if (verdict !== 'unrun' && Array.isArray(prior.widths) && prior.widths.length > 0)
-        rowWidths = prior.widths.filter((width) => widths.includes(width))
-      if (Array.isArray(prior.states)) states = prior.states
+    // Whether this run shot the route at all. A run that shoots four routes must leave the other 266
+    // rows exactly as they were: rewriting them is how a failed sweep used to erase a manifest
+    // (RV-11), and how a subset run turned every row it did not touch into an unrun one.
+    const shot = Object.prototype.hasOwnProperty.call(results, name)
+    const priorStates = Array.isArray(prior?.states) ? prior.states : []
+    const priorWidths = Array.isArray(prior?.widths) ? prior.widths : []
+    const priorThemes = Array.isArray(prior?.themes) ? prior.themes : []
+    // A row keeps the widths and themes it was actually rendered at: a route seen only at 360 must
+    // not read as seen at 1280 because the generator's default list is wider.
+    const rowWidths =
+      shot && results[name] !== 'failed'
+        ? widths
+        : priorWidths.length > 0
+          ? priorWidths.filter((width) => widths.includes(width)).length > 0
+            ? priorWidths.filter((width) => widths.includes(width))
+            : priorWidths
+          : widths
+    const rowThemes = shot ? themes : priorThemes.length > 0 ? priorThemes : themes
+    // A row's sha names the page its verdict describes. A row nobody shot keeps the old one even when
+    // the file changed: moving it to the current bytes would make the row claim a render of a page
+    // nobody looked at, which is exactly the mismatch the render gate reads.
+    const rowSha = shot ? currentSha : (prior?.sha ?? currentSha)
+    const row = {
+      route: route || '/',
+      name,
+      sha: rowSha,
+      widths: rowWidths,
+      themes: rowThemes,
+      verdict: shot ? results[name] : (prior?.verdict ?? 'unrun'),
+      states: priorStates,
     }
-    if (results[name]) verdict = results[name]
-    if (resultsStates[name]?.length)
-      states = [...new Set([...states, ...resultsStates[name]])].sort()
-    return { route: route || '/', name, sha, widths: rowWidths, themes, verdict, states }
+    if (!shot && prior?.reason) row.reason = prior.reason
+    if (shot && results[name] === 'failed' && errors[name]) row.error = errors[name]
+    const nextStates = resultsStates[name]?.length
+      ? [...new Set([...priorStates, ...resultsStates[name]])].sort()
+      : priorStates
+    row.states = nextStates
+    return row
   })
   return {
     generated: 'scripts/ux-shots.mjs',
@@ -1271,6 +1295,10 @@ export async function captureUxShots({
   })
   const results = {}
   const resultsStates = {}
+  // Why a route failed, kept per route. A run that says only "failed" throws away the one thing the
+  // next person needs, and a row that records the error is a row nobody has to reproduce the run to
+  // understand.
+  const errors = {}
   let count = 0
   console.log(summaryLine(routes, widths, themes, statesTable))
   try {
@@ -1285,7 +1313,7 @@ export async function captureUxShots({
             localStorage.setItem('lh-theme', value)
             localStorage.setItem('lh-onboarding-dismissed', '1')
           }, theme)
-          const page = await context.newPage()
+          let page = await context.newPage()
           for (const [route, name] of routes) {
             count++
             try {
@@ -1305,8 +1333,19 @@ export async function captureUxShots({
               })
               if (results[name] !== 'failed') results[name] = 'captured'
             } catch (error) {
+              // A per-row outcome stays per-row. The route that threw fails its own row, with its
+              // own error, and the shared page is replaced so the next route starts from a clean
+              // context instead of inheriting a poisoned one.
               results[name] = 'failed'
-              console.error(`FAIL ${shotName(name, width, theme)}: ${error.message}`)
+              errors[name] = error?.message ?? String(error)
+              console.error(`FAIL ${shotName(name, width, theme)}: ${errors[name]}`)
+              try {
+                await page.close()
+              } catch {
+                // A page that is already gone, or a stand-in with no close: either way the next
+                // route still gets a fresh one below.
+              }
+              page = await context.newPage()
             }
           }
         } finally {
@@ -1340,8 +1379,9 @@ export async function captureUxShots({
               if (!resultsStates[name].includes(state.state)) resultsStates[name].push(state.state)
             } catch (error) {
               results[name] = 'failed'
+              errors[name] = error?.message ?? String(error)
               console.error(
-                `FAIL ${shotName(name, width, state.theme ?? theme, state.state)}: ${error.message}`,
+                `FAIL ${shotName(name, width, state.theme ?? theme, state.state)}: ${errors[name]}`,
               )
             }
           }
@@ -1349,7 +1389,7 @@ export async function captureUxShots({
       }
     }
     console.log(`DONE ${count} shots → ${out}`)
-    return { count, results, resultsStates }
+    return { count, results, resultsStates, errors }
   } finally {
     await browser.close()
   }
@@ -1393,23 +1433,24 @@ export async function runCli(argv = process.argv.slice(2)) {
     if (list) return null
     const previous = await readFile(manifestPath, 'utf8').then(JSON.parse, () => undefined)
     const commit = gitOut(['rev-parse', 'HEAD'], dirname(APP_ROOT))
-    const save = async (results, resultsStates = {}) => {
-      // A subset run only updates the rows it touched; the rest keep their last verdict.
-      const full = buildManifest(all, { previous, results, resultsStates, commit })
+    const save = async (results, resultsStates = {}, errors = {}) => {
+      // A subset run only updates the rows it touched; the rest keep their last verdict, their
+      // states, their reason and the sha of the page that verdict describes.
+      const full = buildManifest(all, { previous, results, resultsStates, errors, commit })
       await writeFile(manifestPath, `${stringifyManifest(full)}\n`)
     }
     if (writeOnly) {
       await save({})
       return null
     }
-    const { count, results, resultsStates } = await captureUxShots({
+    const { count, results, resultsStates, errors } = await captureUxShots({
       base,
       out,
       routes,
       storageState,
       seeded,
     })
-    await save(results, resultsStates)
+    await save(results, resultsStates, errors)
     const failed = Object.entries(results).filter(([, verdict]) => verdict === 'failed')
     if (strict && failed.length) {
       console.error(

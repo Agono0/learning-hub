@@ -10,12 +10,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
+    "failure.what.dayEvaluation": "your evaluation of this day",
     "failure.what.savedView": "your saved view",
     "failure.what.subtasks": "the subtasks",
     "failure.what.taskAttachments": "the attachments",
     "failure.what.taskPlanner": "your planner",
     "failure.what.taskProjects": "your projects",
     "failure.what.taskReminders": "the reminders",
+    "failure.what.taskRepeat": "the repeat rule",
     "failure.what.taskTags": "your tags",
   },
 })

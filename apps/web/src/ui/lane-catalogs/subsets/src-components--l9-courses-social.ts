@@ -1167,6 +1167,8 @@ registerLaneCatalogs({
     "l9.tch.newDue": "New due time",
     "l9.tch.onTime": "On time",
     "l9.tch.reopen": "Reopen for another version",
+    "l9.tch.result": "Open the result",
+    "l9.tch.secondMark": "Second mark",
     "l9.tch.title": "Handed in",
     "l9.teach.account": "Their account",
     "l9.teach.add": "Add a teacher",

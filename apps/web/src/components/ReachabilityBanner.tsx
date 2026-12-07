@@ -45,7 +45,7 @@ export function bannerVisible(
  * English as well as Arabic (#5502). Naming each one here is what lets the manifest carry the lane
  * and the subset module register exactly these five keys.
  */
-function bannerLine(t: Translator, line: BannerLine): string {
+function bannerLine(t: Translator['t'], line: BannerLine): string {
   switch (line.key) {
     case 'reachabilityBanner.offline':
       return t('reachabilityBanner.offline')

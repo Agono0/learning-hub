@@ -42,7 +42,9 @@ describe('telemetry hardening', () => {
     )
     expect(s.errorName).toContain('[REDACTED_GH_TOKEN]')
     expect(s.appVersion).toContain('[REDACTED]')
-    expect(s.deviceAbi).toContain('[REDACTED]')
+    // A bearer credential is labelled with its kind, so the substring that proves redaction is
+    // the whole label: `Bearer [REDACTED_TOKEN]` does not contain `[REDACTED]`.
+    expect(s.deviceAbi).toContain('[REDACTED_TOKEN]')
   })
 
   it('rejects oversized fields and too many breadcrumbs', () => {

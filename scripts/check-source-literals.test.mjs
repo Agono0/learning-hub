@@ -23,10 +23,12 @@ import {
   changedSourceLines,
   findingsFor,
   isCallExpression,
+  textAlreadyInBase,
   isHardcodedCopy,
   isIdentifierList,
   isSourcePath,
   isTypeExpression,
+  isProseLine,
   isVoidStatement,
   literalsOnLine,
 } from './check-source-literals.mjs'
@@ -223,6 +225,80 @@ test('the call and list shapes are shapes, not holes: copy in them is still copy
   assert.equal(isIdentifierList("['Save', 'Cancel']"), false)
   assert.equal(isIdentifierList('[Save your work]'), false)
   assert.equal(isIdentifierList('[mode]'), false)
+})
+
+test('a bare ternary head is a construct, not a sentence (#6628)', () => {
+  // `weekly.isError ? (` was reported as hardcoded copy: the dot splits the subject into two words
+  // and the `?` supplies the sentence punctuation, so the prose fallback read a guard as a
+  // sentence. There is no string on that line.
+  assert.deepEqual(literalsOnLine('        weekly.isError ? ('), [])
+  assert.equal(isProseLine('weekly.isError ? ('), false)
+  // The neighbours measured in the issue, pinned so a narrower fix cannot regress them.
+  assert.deepEqual(literalsOnLine('        failed ? ('), [])
+  assert.deepEqual(literalsOnLine('        isError ? ('), [])
+  assert.deepEqual(literalsOnLine('        data ? ('), [])
+  assert.deepEqual(literalsOnLine("        viewMode === 'metacognitive' ? ("), [])
+  // Copy that opens a parenthesis is still copy, and a ternary arm that holds copy is still a
+  // finding: this rejects the head, not the shape.
+  assert.deepEqual(
+    literalsOnLine('  Save your work (optional)').map((f) => f.text),
+    ['Save your work (optional)'],
+  )
+  assert.deepEqual(
+    literalsOnLine("        weekly.isError ? 'Could not load the review.' : (").map((f) => f.text),
+    ["weekly.isError ? 'Could not load the review.' : ("],
+  )
+})
+
+test('the gate reads packages and scripts, and not their catalogs or tests', () => {
+  // The gate read only apps/web/app and apps/web/src, so a branch that repaired a script could not
+  // be measured by it at all: the #6628 fix lives in scripts/check-source-literals.mjs itself.
+  assert.equal(isSourcePath('packages/core/src/i18n/message.ts'), true)
+  assert.equal(isSourcePath('packages/db/src/migrations/750-intake-owner.ts'), true)
+  assert.equal(isSourcePath('scripts/check-source-literals.mjs'), true)
+  // The catalog tree is English copy in the place copy belongs, like the generated subsets.
+  assert.equal(isSourcePath('packages/core/src/i18n/catalogs/lanes/a16-announce.ts'), false)
+  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'), false)
+  // Tests and declaration files stay out.
+  assert.equal(isSourcePath('scripts/check-source-literals.test.mjs'), false)
+  assert.equal(isSourcePath('packages/core/src/types.d.ts'), false)
+})
+
+test('a diff that holds only filtered source is could-not-run, not a pass', () => {
+  // The gate was asked about source under a root it walks and could read none of it. That is
+  // COULD-NOT-RUN (#5853), and it must not read as a clean tree. A docs-only diff is the other
+  // case: there was genuinely nothing to compare, so it stays a clean exit.
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-filtered-'))
+  const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'gate@example.invalid'])
+  git(['config', 'user.name', 'gate'])
+  mkdirSync(join(root, 'apps/web/src'), { recursive: true })
+  writeFileSync(
+    join(root, 'apps/web/src/Ok.tsx'),
+    "export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n",
+  )
+  git(['add', '-A'])
+  git(['commit', '-qm', 'base'])
+
+  // A test file is source-shaped and under a source root, and the gate does not read it.
+  writeFileSync(join(root, 'apps/web/src/Ok.test.tsx'), "it('says', () => {\n  expect('x').toBe('x')\n})\n")
+  // Staged, not untracked: `git diff HEAD` is what the gate reads, and an untracked file is in no
+  // diff at all.
+  git(['add', 'apps/web/src/Ok.test.tsx'])
+  const filtered = run(root, {}, ['--base', 'HEAD'])
+  assert.equal(filtered.status, 2, filtered.out)
+  assert.match(filtered.out, /could not run - the diff touches 1 source file/u)
+
+  // A docs-only diff has nothing to compare, and that is a clean exit rather than a could-not-run.
+  git(['reset', '-q'])
+  rmSync(join(root, 'apps/web/src/Ok.test.tsx'))
+  writeFileSync(join(root, 'README.md'), '# notes\n')
+  const docs = run(root, {}, ['--base', 'HEAD'])
+  assert.equal(docs.status, 0, docs.out)
+  assert.match(docs.out, /nothing was checked/u)
+
+  rmSync(root, { recursive: true })
 })
 
 test('only the given lines are read, which is what the diff scope does', () => {
@@ -471,10 +547,7 @@ const SILENT_COPY = [
   ],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Links could not be loaded.'],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Create page'],
-  [
-    'apps/web/src/components/tasks/TaskPlannerBoard.tsx',
-    'The planner could not be loaded — try again.',
-  ],
+  ['apps/web/src/components/tasks/SimpleCounters.tsx', 'Counters could not be loaded — try again.'],
   ['apps/web/src/ui/CognitiveLoadFlowHUD.tsx', 'Sweller-Paas-Csikszentmihalyi Engine'],
   ['apps/web/src/ui/CollaborativeScriptsHUD.tsx', 'Berkowitz & Gibbs (1983) Transactive Ratio'],
   [
@@ -819,10 +892,15 @@ test('a comparison on both sides of a ternary is not a tag pair', () => {
     '  return <span>{band}</span>',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text), [])
+  assert.deepEqual(
+    findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text),
+    [],
+  )
   // The control: the same shape with copy in the branches is still read from a tag.
   assert.deepEqual(
-    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map((f) => f.text),
+    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map(
+      (f) => f.text,
+    ),
     ['Accuracy is low today'],
   )
 })
@@ -854,10 +932,41 @@ test('a ternary arm on its own line is a value, not a sentence', () => {
     '  )',
     '}',
   ].join('\n')
-  assert.deepEqual(findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text), [])
+  assert.deepEqual(
+    findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text),
+    [],
+  )
   // The control: an arm that carries a sentence is still a finding, read as the sentence itself.
-  assert.deepEqual(literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text), [
-    'Nothing was saved. Try again.',
-  ])
+  assert.deepEqual(
+    literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text),
+    ['Nothing was saved. Try again.'],
+  )
   assert.deepEqual(literalsOnLine("  : 'optimal_flow'", {}), [])
+})
+
+test('a ternary arm that is a call is an expression, not a sentence', () => {
+  // #6418's shape: a lone `? diffHistory(pageId, workspaceId, selected)` was read as a bare JSX
+  // text line, so an argument list with no capital letter and a comma became a sentence.
+  assert.equal(isCallExpression('? diffHistory(pageId, workspaceId, selected)'), true)
+  assert.equal(isCallExpression(': diffHistory(pageId, workspaceId, selected),'), true)
+  // The marker alone must not turn copy into code: a ternary arm holding a sentence is still copy.
+  assert.equal(isCallExpression('? Save your work before you leave'), false)
+})
+
+test('a sentence the base version already carried is a rewrap, not new copy', () => {
+  // TaskDetail.tsx is not prettier-clean on main, so a formatting pass moves a pre-existing
+  // sentence onto its own line and the gate read that as a new hardcoded string.
+  const existing = 'It is removed for good: this path keeps no trash snapshot to restore from.'
+  assert.equal(
+    textAlreadyInBase('origin/main', 'apps/web/src/components/tasks/TaskDetail.tsx', existing),
+    true,
+  )
+  assert.equal(
+    textAlreadyInBase(
+      'origin/main',
+      'apps/web/src/components/tasks/TaskDetail.tsx',
+      'A sentence that exists nowhere in that file at all.',
+    ),
+    false,
+  )
 })

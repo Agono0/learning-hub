@@ -229,6 +229,30 @@ your merge — say that in the PR instead of adding the route by hand.
 The `_comment` field inside the fixture is copied through by the generator, so it still names open
 PRs 351-387 and is stale.
 
+### The lane catalogs — one hand-written file per lane, the rest generated
+
+A new string is authored in exactly one place: its lane module,
+`packages/core/src/i18n/catalogs/lanes/<lane>.ts` (the `en` map) with `<lane>.ar.ts` (the `ar` map).
+The files beside them - `en-lanes.ts`, `ar-lanes.ts`, `files.ts`, `lane-loaders.mjs`,
+`lane-loaders.d.ts` - are written by `node scripts/gen-lane-catalogs.mjs`, and the per-surface
+subsets under `apps/web/src/ui/lane-catalogs/subsets/` are written by
+`node scripts/gen-surface-catalogs.mjs` from the `t('...')` calls a surface's files make.
+
+Adding a key to a lane module needs no generator run at all; the generated files import the lane
+modules rather than holding their keys. A new lane file, or a lane split into `<lane>.ar.ts`, needs
+`gen-lane-catalogs`. A new call site needs `gen-surface-catalogs`, or the page paints the dotted
+key. Both `--check` modes exit 1 when their output is stale:
+
+```bash
+node scripts/gen-lane-catalogs.mjs --check
+node scripts/gen-surface-catalogs.mjs --check
+```
+
+Three PRs (#6407, #6410, #6616) put their key into the generated output instead. Each conflicted in
+files other lanes edit too, and `gen-lane-catalogs` still said "lane registry is current" with the
+key missing, because it never reads those files back. Where a string goes, with the commands that
+prove it: [`lane-catalogs.md`](lane-catalogs.md).
+
 ### `apps/web/src/hub/handlers-registry.ts` — every route, or the native app 404s
 
 Each API route is registered with `add()`, and `apps/web/tests/hub-registry.test.ts` enforces it.
@@ -340,6 +364,15 @@ still exists. The same check fails on a fixture that carries a real mail-provide
 path the folder named that the tree does not contain, with the pages that name it and the nearest
 same-name file. `check:spec` and `scripts/spec-status-census.mjs` were retired with the folder; a
 gate that measures zero folders is a green light over nothing.
+
+Four more gates read the folder and were retired with it in `97ddee9`, replaced by nothing:
+`check:spec-13-manifest`, `packages/core/tests/spec-registry-ratchet.test.ts`,
+`packages/core/tests/spec-honesty-ratchet.test.ts` and `apps/web/tests/spec-test-map.test.ts`. They
+are deleted rather than skipped. What they leave behind says so: the two baselines
+(`spec-honesty.baseline.ts`, `spec-registry.baseline.ts`) are records with no writer, which
+`scripts/baseline-quantities.json` states, and `scripts/rebaseline-ratchets.ts` prints that the
+folder is absent and leaves the spec baseline alone instead of re-baselining it to the archive it
+can still read.
 
 ### `.github/pull_request_template.md` — the merge path a lane actually walks
 

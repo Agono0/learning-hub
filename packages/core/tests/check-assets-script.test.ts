@@ -175,6 +175,51 @@ describe('check-assets script', () => {
     )
   })
 
+  it('--check passes on the manifest the generator writes, and writes nothing', () => {
+    expect(run('--write').code).toBe(0)
+    const before = readFileSync(join(dir, 'apps/web/public/credits.json'), 'utf8')
+    const { code, out } = run('--check')
+    expect(out).toContain('1 shipped files credited')
+    expect(code).toBe(0)
+    expect(readFileSync(join(dir, 'apps/web/public/credits.json'), 'utf8')).toBe(before)
+  })
+
+  it('--check names a stale hash and leaves the file alone', () => {
+    const before = readFileSync(join(dir, 'apps/web/public/credits.json'), 'utf8')
+    put('apps/web/public/icon.svg', '<svg changed/>')
+    const { code, out } = run('--check')
+    expect(code).toBe(1)
+    expect(out).toContain('stale hash: apps/web/public/icon.svg')
+    expect(readFileSync(join(dir, 'apps/web/public/credits.json'), 'utf8')).toBe(before)
+  })
+
+  it('--check names a row whose file is gone', () => {
+    execFileSync('git', ['rm', '-qf', 'apps/web/public/icon.svg'], { cwd: dir })
+    const { code, out } = run('--check')
+    expect(code).toBe(1)
+    expect(out).toContain('row without a file: apps/web/public/icon.svg')
+  })
+
+  it('--check fails on the stale entry count that the plain run only warns about', () => {
+    put(
+      'package-lock.json',
+      lockWith({ 'node_modules/more': { version: '1.0.0', license: 'MIT' } }),
+    )
+    expect(run().code).toBe(0)
+    const { code, out } = run('--check')
+    expect(code).toBe(1)
+    expect(out).toContain('stale entry count')
+  })
+
+  it('--check fails on a manifest that is true but not the one the generator writes', () => {
+    const doc = JSON.parse(readFileSync(join(dir, 'apps/web/public/credits.json'), 'utf8'))
+    put('apps/web/public/credits.json', `${JSON.stringify(doc)}\n`)
+    expect(run().code).toBe(0)
+    const { code, out } = run('--check')
+    expect(code).toBe(1)
+    expect(out).toContain('not byte-for-byte what the generator writes')
+  })
+
   it('--write drops the row of a deleted file', () => {
     execFileSync('git', ['rm', '-qf', 'apps/web/public/icon.svg'], { cwd: dir })
     const { code } = run('--write')

@@ -27,6 +27,8 @@ export const en: Record<string, string> = {
   'tch.course.layer': 'course',
   'tch.override.layer': 'override',
   'tch.default.layer': 'default',
+  'tch.profile.mechanisms': 'What it does, and the limit of each',
+  'tch.profile.notYet': 'Not built yet, and what each one needs first',
   'tch.mine.title': 'Your adaptation for this course',
   'tch.mine.hint':
     'Only you can set this, and only you can see it. It overrides the course choice where the two disagree.',

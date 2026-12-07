@@ -20,7 +20,16 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, SlidersHorizontal, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Cloud,
+  Menu,
+  RefreshCw,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -59,6 +68,8 @@ import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
+import { ServedFromCacheNotice } from '@/components/ui/stale-data-notice'
+import { clearServedFromCache } from '@/lib/served-from-cache'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
 import { claySpring } from '@/lib/motion'
@@ -112,13 +123,21 @@ interface SyncSummary {
   lastSyncRevision: string | null
 }
 
-function useQuickCloudSync() {
+/**
+ * Exported so a test can hold the state the sync control is drawn from without mounting the whole
+ * shell (the shell's own provider loop cannot be mounted in a render harness).
+ */
+export function useQuickCloudSync() {
   const t = useShellT()
   const router = useRouter()
   const qc = useQueryClient()
   const { toast } = useToast()
 
-  const { data } = useQuery<{ ok: boolean; sync: SyncSummary }>({
+  const {
+    data,
+    isError: syncReadFailed,
+    refetch: refetchSyncConfig,
+  } = useQuery<{ ok: boolean; sync: SyncSummary }>({
     queryKey: ['sync-config'],
     queryFn: () => apiGet('/api/sync'),
     staleTime: 30_000,
@@ -182,6 +201,12 @@ function useQuickCloudSync() {
 
   const configured = Boolean(data?.sync && data.sync.provider !== 'none')
   const trigger = () => {
+    // A read that never answered is not "no provider set up": sending the person to /backup to set
+    // up sync they may already have is an act built from nothing. Read it again instead.
+    if (syncReadFailed) {
+      void refetchSyncConfig()
+      return
+    }
     if (!configured) {
       router.push('/backup')
       return
@@ -191,6 +216,7 @@ function useQuickCloudSync() {
 
   return {
     configured,
+    readFailed: syncReadFailed,
     provider: data?.sync?.provider ?? 'none',
     isPending: syncNow.isPending,
     trigger,
@@ -320,7 +346,13 @@ function Sidebar({
           type="button"
           onClick={sync.trigger}
           disabled={sync.isPending}
-          title={sync.configured ? `Sync now (${sync.provider})` : 'Set up free Cloud Sync'}
+          title={
+            sync.readFailed
+              ? t('shell.sync.unknown')
+              : sync.configured
+                ? `Sync now (${sync.provider})`
+                : 'Set up free Cloud Sync'
+          }
           className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)"
         >
           {sync.isPending ? (
@@ -336,9 +368,11 @@ function Sidebar({
           <span className="truncate">
             {sync.isPending
               ? t('shell.sync.syncing')
-              : sync.configured
-                ? t('shell.sync.now')
-                : t('shell.sync.cloud')}
+              : sync.readFailed
+                ? t('shell.sync.unknown')
+                : sync.configured
+                  ? t('shell.sync.now')
+                  : t('shell.sync.cloud')}
           </span>
         </button>
 
@@ -684,7 +718,10 @@ function PhoneChrome({
       {/* Padding is max(design, inset) on every edge: in landscape the notch sits
           on the left or right edge, so the bar's controls need the side insets
           too, not only the top one. */}
-      <header data-shell-chrome="header" className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      <header
+        data-shell-chrome="header"
+        className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85"
+      >
         {back && (
           <IconButton
             label={t('shell.back')}
@@ -698,11 +735,7 @@ function PhoneChrome({
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ms-auto flex items-center gap-1">
           {onOpenSettings && (
-            <IconButton
-              label={t('shell.settings')}
-              onClick={onOpenSettings}
-              className="rounded-lg"
-            >
+            <IconButton label={t('shell.settings')} onClick={onOpenSettings} className="rounded-lg">
               <SlidersHorizontal className="h-4 w-4" />
             </IconButton>
           )}
@@ -859,6 +892,12 @@ function ShellChromeMetrics() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useShellT()
   const pathname = usePathname()
+  // A saved copy belongs to the route that showed it. Cleared before the next screen paints, so no
+  // route opens under the previous route's notice; a route that reads from the cache publishes its
+  // own fact right after.
+  useLayoutEffect(() => {
+    clearServedFromCache()
+  }, [pathname])
   // One decision for every navigation surface: the shell asks the console's own workspace lookup,
   // and a viewer it cannot serve never sees the entry that opens it.
   const sections = useVisibleNav()
@@ -869,11 +908,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // same way.
   const [settingsSheet, setSettingsSheet] = useState<{ open: boolean; at: string | null }>({
     open: false,
-    at: pathname
+    at: pathname,
   })
   // Same as the phone's more-sheet: the route change closes the drawer during the render that first
   // sees it, so nothing is left open over the screen it just opened.
-  if (settingsSheet.open && settingsSheet.at !== pathname) setSettingsSheet({ open: false, at: pathname })
+  if (settingsSheet.open && settingsSheet.at !== pathname)
+    setSettingsSheet({ open: false, at: pathname })
   const settingsOpen = settingsSheet.open
   const setSettingsOpen = (open: boolean) => setSettingsSheet({ open, at: pathname })
 
@@ -950,6 +990,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
+            {/* A saved copy is not the current answer: the line says so on every route, because the
+                route that shows one is whichever the reader opened offline. */}
+            <ServedFromCacheNotice />
             <UpdateReadyBanner />
             <UpdateController />
             <StorageWarning />

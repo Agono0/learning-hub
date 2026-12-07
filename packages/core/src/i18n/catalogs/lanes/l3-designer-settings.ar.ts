@@ -233,13 +233,14 @@ export const ar: Record<string, string> = {
   'diagnostics.verify.empty.body':
     'لا يوجد ملف متغيّر يدخل في فحص الأنواع: التغيير في التوثيق أو الإعدادات أو ملف مخفي.',
   'diagnostics.spec.title': 'صدق المواصفة',
-  'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
+  'diagnostics.spec.subtitle':
+    'آخر قياس للمواصفة، اتاخد قبل ما المجلد يتشال: إيه اللي كانت بتستشهده، وإيه اللي كانت بتعرّفه، وفين الاتنين اختلفوا.',
   'diagnostics.spec.unmeasured':
-    'لم يكتب الفحص نتيجته بعد. شغّله بـ UPDATE_SPEC_HONESTY=1 ثم أعد التحميل.',
+    'مفيش نتيجة متاحة. الفحص اللي كان بيكتبها اتشال مع مجلد المواصفة، فالصفحة دي بتعرض آخر قياس مسجّل ومفيش أحدث منه.',
   'diagnostics.spec.counts':
     '{files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفا} other {# ملف}}، {definitions, plural, zero {لا معرّفات} one {معرّف واحد} two {معرّفان} few {# معرّفات} many {# معرّفا} other {# معرّف}}، {citations, plural, zero {لا إحالات} one {إحالة واحدة} two {إحالتان} few {# إحالات} many {# إحالة} other {# إحالة}}',
   'diagnostics.spec.listsFromCheck':
-    'قوائم الملفات تأتي من تشغيل الفحص؛ هذا البناء يحمل الأعداد فقط.',
+    'قوائم الملفات كتبها تشغيل الفحص قبل ما المجلد يتشال؛ البناء ده بيحمل الأعداد بس.',
   'diagnostics.spec.dangling.title': 'الإحالات المعلقة',
   'diagnostics.spec.dangling.hint': 'مستشهدة ولا يعرّفها شيء. أي زيادة تفشل الفحص.',
   'diagnostics.spec.dangling.emptyTitle': 'لا إحالات معلقة',
@@ -497,6 +498,7 @@ export const ar: Record<string, string> = {
   'shell.sync.cloud': 'المزامنة السحابية',
   'shell.sync.titleOn': 'مزامنة ({provider})',
   'shell.sync.failed': 'تعذّرت المزامنة السحابية',
+  'shell.sync.unknown': 'حالة المزامنة غير معروفة',
   'shell.sync.complete': 'اكتملت المزامنة السحابية',
   'shell.sync.merged': 'تم الدمج مع {provider} بلا تعارض.',
   'shell.settings': 'الإعدادات',
@@ -913,7 +915,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'خط النظام',
   'settings.appearance.arabicFace.systemWarning':
     'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
-  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent, number}٪',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent}',
   'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
   'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',
@@ -929,6 +931,17 @@ export const ar: Record<string, string> = {
   'settings.appearance.increasedContrast.label': 'التباين',
   'settings.appearance.increasedContrast.description':
     'نص وحدود أوضح، ونص أساسي أثقل، وحلقات تركيز أسمك.',
+  'settings.appearance.captions.label': 'الترجمة النصية',
+  'settings.appearance.captions.description':
+    'بتطلّع ترجمة على الفيديو والصوت اللي فيه كلام، في أي حتة التطبيق يقدر.',
+  'settings.appearance.captions.option.system': 'زي ما جهازك مضبوط',
+  'settings.appearance.captions.option.on': 'شغّالة دايمًا',
+  'settings.appearance.captions.option.off': 'مقفولة',
+  'settings.appearance.captions.systemUnavailable':
+    'مفيش متصفح بيقول للتطبيق جهازك مضبوط على إيه في الترجمة، فالاختيار ده مش هيلاقي حاجة يقراها. شغّالة ومقفولة بيشتغلوا في كل حتة.',
+  'settings.appearance.srHints.label': 'تلميحات قارئ الشاشة',
+  'settings.appearance.srHints.description':
+    'كلام زيادة بيقول الزرار بيعمل إيه لما قارئ الشاشة يوصل له.',
   'settings.appearance.gpuAcceleration.label': 'تسريع وحدة الرسوميات (تمرير أكثر سلاسة)',
   'settings.appearance.gpuAcceleration.description':
     'في تطبيق أندرويد فقط. يُبقي عرض الويب على وحدة الرسوميات ويجسّد البلاطات مسبقًا وهو خارج الشاشة، فتبدأ الصفحة الطويلة بالتمرير دون توقف لإعادة الرسم. إيقافه ينقله إلى الرسم بالبرمجيات، وهو أبطأ. يسري فورًا.',

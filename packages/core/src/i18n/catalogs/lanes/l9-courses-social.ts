@@ -106,7 +106,7 @@ export const en: Record<string, string> = {
   'l9.catalogue.level.none': 'Level not stated',
   'l9.catalogue.language.none': 'Language not stated',
   'l9.catalogue.band.under5': 'Under {max} hours',
-  'l9.catalogue.band.under20': '{min} to {max} hours',
+  'l9.catalogue.band.under20': '{min} to {max, plural, one {# hour} other {# hours}}',
   'l9.catalogue.band.over20':
     'Over {min, plural, zero {no hours} one {# hour} two {# hours} few {# hours} many {# hours} other {# hours}}',
   'l9.catalogue.hours.none': 'No estimate',
@@ -963,6 +963,8 @@ export const en: Record<string, string> = {
   'l9.tch.learner': 'Learner',
   'l9.tch.grade': 'Grade this version',
   'l9.tch.graded': 'Graded',
+  'l9.tch.secondMark': 'Second mark',
+  'l9.tch.result': 'Open the result',
   'l9.tch.reopen': 'Reopen for another version',
   'l9.tch.reopened': 'Reopened. The learner can hand in again.',
   'l9.tch.extension': 'Give more time',
@@ -1560,7 +1562,8 @@ export const en: Record<string, string> = {
   'l9.recert.count.current': 'Already current',
   'l9.recert.skipped': '{n} revoked or expired certificates are left out.',
   'l9.recert.batches': '{total} certificates, {batches} batches at most.',
-  'l9.recert.batches.unknown': 'This run does not record how many certificates or batches it produced.',
+  'l9.recert.batches.unknown':
+    'This run does not record how many certificates or batches it produced.',
   'l9.recert.why.audit_missing': 'No completion audit yet',
   'l9.recert.why.audit_stale': 'Audit is out of date',
   'l9.recert.why.audit_incomplete': 'Audit says not complete',

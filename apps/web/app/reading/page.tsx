@@ -48,6 +48,7 @@ import {
   resolveReadingGap,
   startReadingSession,
   tickReadingSession,
+  focusLockSuppressesIdle,
 } from '@learning-hub/core/reading-session'
 import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import type { ReadingSession } from '@learning-hub/core/reading-session'
@@ -89,6 +90,7 @@ import {
 } from '@/lib/reading-library-state'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { useDirectionParam, useSourceParam } from '@/lib/direction-preview'
@@ -206,7 +208,10 @@ export default function ReadingPage() {
       apiGet<{ ok: boolean; lock: { active: boolean; mode: string } | null }>('/api/focus/max'),
     refetchInterval: 30_000,
   })
-  const maxFocusActive = focusLock.data?.lock?.active === true && focusLock.data.lock.mode === 'max'
+  // A lock read that has not answered is not evidence that no lock is on. Until it answers the
+  // session is treated as protected, so a failed read never asks the idle question in a session
+  // the learner asked Max Focus to protect. See `focusLockSuppressesIdle`.
+  const maxFocusActive = focusLockSuppressesIdle(focusLock.data?.lock, focusLock.status)
   useEffect(() => {
     setReadingSession(startReadingSession(new Date()))
   }, [])
@@ -336,6 +341,25 @@ export default function ReadingPage() {
     setReciteNotes(s.reciteNotes ?? '')
     setCompletedSteps((s.completedSteps ?? []) as Sq3rStep[])
   }, [sq3rQuery.data])
+
+  // One name for the state the panel and its writes both depend on. (No digit in the name: the
+  // source-literal gate reads a bare `x ? (` head with a digit in it as a sentence, #6628.)
+  const sessionFailed = sq3rQuery.isError
+
+  /**
+   * The SQ3R fields to send. `questions` and `reciteNotes` here are the local copies, and a failed
+   * session read leaves them at their empty defaults; the server writes every field it receives, so
+   * sending them would clear a session nobody read. On that state only the field the action itself
+   * changes goes out.
+   */
+  function sq3rPatch(patch: {
+    questions?: Sq3rQuestion[]
+    reciteNotes?: string
+    completedSteps?: Sq3rStep[]
+  }): { questions?: Sq3rQuestion[]; reciteNotes?: string; completedSteps?: Sq3rStep[] } {
+    if (sessionFailed) return patch
+    return { questions, reciteNotes, ...patch }
+  }
 
   const { data: resurfaceData } = useQuery<{
     resurface: (Highlight & { sourceTitle: string | null })[]
@@ -681,7 +705,7 @@ export default function ReadingPage() {
   const markStepDone = (step: Sq3rStep) => {
     const next = completedSteps.includes(step) ? completedSteps : [...completedSteps, step]
     setCompletedSteps(next)
-    saveSq3r.mutate({ questions, reciteNotes, completedSteps: next })
+    saveSq3r.mutate(sq3rPatch({ completedSteps: next }))
   }
 
   const addGuidingQuestion = (qText: string) => {
@@ -1076,170 +1100,290 @@ export default function ReadingPage() {
                     )}
                   </div>
                 ) : studyMode === 'sq3r' ? (
-                  /* ─── Guided SQ3R Mode (Robinson 1946) ─── */
-                  <div className="panel space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 dir="auto" className="font-semibold">
-                          {source.title}
-                        </h2>
-                        <p className="text-xs text-tertiary">{tIdle('l6rs.sq3r.tagline')}</p>
-                      </div>
-                      <span className="text-xs text-indigo-400">
-                        {tIdle('l6rs.sq3r.progress', { count: completedSteps.length })}
-                      </span>
-                    </div>
-
-                    <Tabs<Sq3rStep>
-                      label={tIdle('l6.rpage.sq3rStages')}
-                      value={sq3rStep}
-                      onChange={setSq3rStep}
-                      items={(
-                        [
-                          ['survey', tIdle('l6rs.sq3r.step.survey')],
-                          ['question', tIdle('l6rs.sq3r.step.question')],
-                          ['read', tIdle('l6rs.sq3r.step.read')],
-                          ['recite', tIdle('l6rs.sq3r.step.recite')],
-                          ['review', tIdle('l6rs.sq3r.step.review')],
-                        ] as const
-                      ).map(([k, lbl]) => ({
-                        key: k,
-                        label: (
-                          <span className="inline-flex items-center gap-1">
-                            {completedSteps.includes(k) && (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />
-                            )}
-                            {lbl}
-                          </span>
-                        ),
-                      }))}
+                  sessionFailed ? (
+                    // The panel's questions, notes and steps are the session read. Drawing them empty
+                    // over a session that never answered invites edits that replace it.
+                    <LocalizedLoadFailure
+                      error={sq3rQuery.error}
+                      what={tIdle('failure.what.readingSession')}
+                      onRetry={() => void sq3rQuery.refetch()}
                     />
-
-                    {sq3rStep === 'survey' && (
-                      <div className="space-y-3">
-                        <p className="text-xs text-faint">{tIdle('l6.rpage.surveyHint')}</p>
-                        <div className="space-y-1.5">
-                          {surveyHeadings.map((h, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-(--hub-border)"
-                            >
-                              <span className="font-medium text-body">{h}</span>
-                              <Button
-                                variant="ghost"
-                                className="px-2 py-1 text-xs"
-                                onClick={() =>
-                                  addGuidingQuestion(
-                                    tIdle('l6.rpage.guidingQuestion', { heading: h }),
-                                  )
-                                }
-                              >
-                                {tIdle('l6.rpage.addQuestion')}
-                              </Button>
-                            </div>
-                          ))}
+                  ) : (
+                    /* ─── Guided SQ3R Mode (Robinson 1946) ─── */
+                    <div className="panel space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h2 dir="auto" className="font-semibold">
+                            {source.title}
+                          </h2>
+                          <p className="text-xs text-tertiary">{tIdle('l6rs.sq3r.tagline')}</p>
                         </div>
-                        <div className="flex justify-end">
-                          <Button
-                            variant="primary"
-                            onClick={() => {
-                              markStepDone('survey')
-                              setSq3rStep('question')
-                            }}
-                          >
-                            {tIdle('l6rs.sq3r.surveyDone')}
-                          </Button>
-                        </div>
+                        <span className="text-xs text-indigo-400">
+                          {tIdle('l6rs.sq3r.progress', { count: completedSteps.length })}
+                        </span>
                       </div>
-                    )}
 
-                    {sq3rStep === 'question' && (
-                      <div className="space-y-3">
-                        <p className="text-xs text-faint">{tIdle('l6rs.sq3r.questionHint')}</p>
-                        <div className="flex gap-2">
-                          <input
-                            className="input flex-1"
-                            placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
-                            value={newQuestion}
-                            onChange={(e) => setNewQuestion(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}
-                          />
-                          <Button variant="primary" onClick={() => addGuidingQuestion(newQuestion)}>
-                            {tIdle('l6rs.sq3r.add')}
-                          </Button>
-                        </div>
-                        <div className="space-y-2">
-                          {questions.map((q) => (
-                            <div
-                              key={q.id}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-(--hub-border)"
-                            >
-                              <span className="text-body">{q.question}</span>
-                              <button
-                                type="button"
-                                aria-label={tIdle('l6.rpage.deleteQuestion')}
-                                className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
-                                onClick={() => {
-                                  const next = questions.filter((x) => x.id !== q.id)
-                                  setQuestions(next)
-                                  saveSq3r.mutate({ questions: next })
-                                }}
+                      <Tabs<Sq3rStep>
+                        label={tIdle('l6.rpage.sq3rStages')}
+                        value={sq3rStep}
+                        onChange={setSq3rStep}
+                        items={(
+                          [
+                            ['survey', tIdle('l6rs.sq3r.step.survey')],
+                            ['question', tIdle('l6rs.sq3r.step.question')],
+                            ['read', tIdle('l6rs.sq3r.step.read')],
+                            ['recite', tIdle('l6rs.sq3r.step.recite')],
+                            ['review', tIdle('l6rs.sq3r.step.review')],
+                          ] as const
+                        ).map(([k, lbl]) => ({
+                          key: k,
+                          label: (
+                            <span className="inline-flex items-center gap-1">
+                              {completedSteps.includes(k) && (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />
+                              )}
+                              {lbl}
+                            </span>
+                          ),
+                        }))}
+                      />
+
+                      {sq3rStep === 'survey' && (
+                        <div className="space-y-3">
+                          <p className="text-xs text-faint">{tIdle('l6.rpage.surveyHint')}</p>
+                          <div className="space-y-1.5">
+                            {surveyHeadings.map((h, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-(--hub-border)"
                               >
-                                <X className="h-3.5 w-3.5" aria-hidden />
-                              </button>
-                            </div>
-                          ))}
-                          {questions.length === 0 && (
-                            <p className="text-xs text-tertiary">
-                              {tIdle('l6.rpage.noQuestions', {
-                                add: tIdle('l6.rpage.addQuestion'),
-                                heading: tIdle('l6.rpage.surveyHeading'),
-                              })}
-                            </p>
-                          )}
+                                <span className="font-medium text-body">{h}</span>
+                                <Button
+                                  variant="ghost"
+                                  className="px-2 py-1 text-xs"
+                                  onClick={() =>
+                                    addGuidingQuestion(
+                                      tIdle('l6.rpage.guidingQuestion', { heading: h }),
+                                    )
+                                  }
+                                >
+                                  {tIdle('l6.rpage.addQuestion')}
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="flex justify-end">
+                            <Button
+                              variant="primary"
+                              onClick={() => {
+                                markStepDone('survey')
+                                setSq3rStep('question')
+                              }}
+                            >
+                              {tIdle('l6rs.sq3r.surveyDone')}
+                            </Button>
+                          </div>
                         </div>
-                        <div className="flex justify-end">
-                          <Button
-                            variant="primary"
-                            onClick={() => {
-                              markStepDone('question')
-                              setSq3rStep('read')
-                            }}
-                          >
-                            {tIdle('l6rs.sq3r.startReading')}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {sq3rStep === 'read' && (
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-3">
-                          <Slider
-                            className="flex-1"
-                            label={tIdle('l6.rpage.position')}
-                            min={0}
-                            max={100}
-                            value={Math.round(source.position)}
-                            onChange={(position) => patchSource.mutate({ position })}
-                            format={(v) => `${formatAppNumber(v)}%`}
-                          />
-                        </div>
-                        <div className="max-h-[42vh] overflow-y-auto rounded-xl border border-neutral-200 p-3 text-sm leading-relaxed dark:border-(--hub-border)">
-                          <Markdown>{fragment.text}</Markdown>
-                        </div>
-                        {questions.length > 0 && (
-                          <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-(--hub-panel)">
-                            <div className="text-xs font-semibold text-faint">
-                              {tIdle('l6.rpage.answerQuestions')}
-                            </div>
+                      {sq3rStep === 'question' && (
+                        <div className="space-y-3">
+                          <p className="text-xs text-faint">{tIdle('l6rs.sq3r.questionHint')}</p>
+                          <div className="flex gap-2">
+                            <input
+                              className="input flex-1"
+                              placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
+                              value={newQuestion}
+                              onChange={(e) => setNewQuestion(e.target.value)}
+                              onKeyDown={(e) =>
+                                e.key === 'Enter' && addGuidingQuestion(newQuestion)
+                              }
+                            />
+                            <Button
+                              variant="primary"
+                              onClick={() => addGuidingQuestion(newQuestion)}
+                            >
+                              {tIdle('l6rs.sq3r.add')}
+                            </Button>
+                          </div>
+                          <div className="space-y-2">
                             {questions.map((q) => (
-                              <div key={q.id} className="space-y-1">
-                                <div className="text-xs font-medium text-body">{q.question}</div>
+                              <div
+                                key={q.id}
+                                className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-(--hub-border)"
+                              >
+                                <span className="text-body">{q.question}</span>
+                                <button
+                                  type="button"
+                                  aria-label={tIdle('l6.rpage.deleteQuestion')}
+                                  className="rounded-lg p-2 text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
+                                  onClick={() => {
+                                    const next = questions.filter((x) => x.id !== q.id)
+                                    setQuestions(next)
+                                    saveSq3r.mutate({ questions: next })
+                                  }}
+                                >
+                                  <X className="h-3.5 w-3.5" aria-hidden />
+                                </button>
+                              </div>
+                            ))}
+                            {questions.length === 0 && (
+                              <p className="text-xs text-tertiary">
+                                {tIdle('l6.rpage.noQuestions', {
+                                  add: tIdle('l6.rpage.addQuestion'),
+                                  heading: tIdle('l6.rpage.surveyHeading'),
+                                })}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex justify-end">
+                            <Button
+                              variant="primary"
+                              onClick={() => {
+                                markStepDone('question')
+                                setSq3rStep('read')
+                              }}
+                            >
+                              {tIdle('l6rs.sq3r.startReading')}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sq3rStep === 'read' && (
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3">
+                            <Slider
+                              className="flex-1"
+                              label={tIdle('l6.rpage.position')}
+                              min={0}
+                              max={100}
+                              value={Math.round(source.position)}
+                              onChange={(position) => patchSource.mutate({ position })}
+                              format={(v) => `${formatAppNumber(v)}%`}
+                            />
+                          </div>
+                          <div className="max-h-[42vh] overflow-y-auto rounded-xl border border-neutral-200 p-3 text-sm leading-relaxed dark:border-(--hub-border)">
+                            <Markdown>{fragment.text}</Markdown>
+                          </div>
+                          {questions.length > 0 && (
+                            <div className="space-y-2 rounded-xl bg-neutral-100 p-3 dark:bg-(--hub-panel)">
+                              <div className="text-xs font-semibold text-faint">
+                                {tIdle('l6.rpage.answerQuestions')}
+                              </div>
+                              {questions.map((q) => (
+                                <div key={q.id} className="space-y-1">
+                                  <div className="text-xs font-medium text-body">{q.question}</div>
+                                  <textarea
+                                    rows={2}
+                                    className="input w-full text-xs"
+                                    placeholder={tIdle('l6.rpage.answerPlaceholder')}
+                                    value={q.answer}
+                                    onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
+                                    onBlur={() => saveSq3r.mutate({ questions })}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <div className="flex flex-wrap justify-between gap-2">
+                            <Button
+                              variant="ghost"
+                              onClick={() =>
+                                patchSource.mutate({ position: fragment.nextPosition })
+                              }
+                            >
+                              {fragment.done ? tIdle('l6rs.read.atEnd') : tIdle('l6rs.read.next')}
+                            </Button>
+                            <Button
+                              variant="primary"
+                              onClick={() => {
+                                setPeekDuringRecite(false)
+                                markStepDone('read')
+                                setSq3rStep('recite')
+                              }}
+                            >
+                              {tIdle('l6rs.sq3r.hideAndRecite')}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sq3rStep === 'recite' && (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs text-faint">
+                              <strong>{tIdle('l6rs.sq3r.closedBook')}</strong>{' '}
+                              {tIdle('l6rs.sq3r.closedBookBody')}
+                            </p>
+                            <Button
+                              variant="ghost"
+                              className="text-xs"
+                              onClick={() => setPeekDuringRecite((p) => !p)}
+                            >
+                              {peekDuringRecite ? (
+                                <>
+                                  <EyeOff className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.hideText')}
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.peekText')}
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          {peekDuringRecite && (
+                            <div className="max-h-48 overflow-y-auto rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
+                              <Markdown>{fragment.text}</Markdown>
+                            </div>
+                          )}
+                          <textarea
+                            rows={6}
+                            className="input w-full text-sm"
+                            placeholder={tIdle('l6.rpage.recitePlaceholder')}
+                            value={reciteNotes}
+                            onChange={(e) => setReciteNotes(e.target.value)}
+                            onBlur={() => saveSq3r.mutate({ reciteNotes })}
+                          />
+                          <div className="flex justify-end">
+                            <Button
+                              variant="primary"
+                              onClick={() => {
+                                markStepDone('recite')
+                                setSq3rStep('review')
+                              }}
+                            >
+                              {tIdle('l6rs.sq3r.proceedReview')}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sq3rStep === 'review' && (
+                        <div className="space-y-3">
+                          <p className="text-xs text-faint">{tIdle('l6.rpage.reciteHint')}</p>
+                          <div className="space-y-2">
+                            {questions.map((q) => (
+                              <div
+                                key={q.id}
+                                className="rounded-xl border border-neutral-200 p-3 text-xs space-y-1.5 dark:border-(--hub-border)"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-semibold text-body">{q.question}</span>
+                                  {q.cardId ? (
+                                    <Badge tone="success">
+                                      {tIdle('l6rs.sq3r.cardBadge', { id: q.cardId })}
+                                    </Badge>
+                                  ) : q.answer.trim() ? (
+                                    <Badge>{tIdle('l6.rpage.readyToMint')}</Badge>
+                                  ) : (
+                                    <Badge>{tIdle('l6.rpage.needsAnswer')}</Badge>
+                                  )}
+                                </div>
                                 <textarea
                                   rows={2}
                                   className="input w-full text-xs"
-                                  placeholder={tIdle('l6.rpage.answerPlaceholder')}
+                                  placeholder={tIdle('l6.rpage.mintPlaceholder')}
                                   value={q.answer}
                                   onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
                                   onBlur={() => saveSq3r.mutate({ questions })}
@@ -1247,141 +1391,38 @@ export default function ReadingPage() {
                               </div>
                             ))}
                           </div>
-                        )}
-                        <div className="flex flex-wrap justify-between gap-2">
-                          <Button
-                            variant="ghost"
-                            onClick={() => patchSource.mutate({ position: fragment.nextPosition })}
-                          >
-                            {fragment.done ? tIdle('l6rs.read.atEnd') : tIdle('l6rs.read.next')}
-                          </Button>
-                          <Button
-                            variant="primary"
-                            onClick={() => {
-                              setPeekDuringRecite(false)
-                              markStepDone('read')
-                              setSq3rStep('recite')
-                            }}
-                          >
-                            {tIdle('l6rs.sq3r.hideAndRecite')}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    {sq3rStep === 'recite' && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs text-faint">
-                            <strong>{tIdle('l6rs.sq3r.closedBook')}</strong>{' '}
-                            {tIdle('l6rs.sq3r.closedBookBody')}
-                          </p>
-                          <Button
-                            variant="ghost"
-                            className="text-xs"
-                            onClick={() => setPeekDuringRecite((p) => !p)}
-                          >
-                            {peekDuringRecite ? (
-                              <>
-                                <EyeOff className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.hideText')}
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="h-3.5 w-3.5" /> {tIdle('l6rs.sq3r.peekText')}
-                              </>
+                          <div className="flex flex-wrap justify-between gap-2">
+                            {reciteNotes.trim() && (
+                              <Button
+                                variant="ghost"
+                                className="text-xs"
+                                onClick={() => setMineText(reciteNotes)}
+                              >
+                                {tIdle('l6.rpage.mineCards')}
+                              </Button>
                             )}
-                          </Button>
-                        </div>
-                        {peekDuringRecite && (
-                          <div className="max-h-48 overflow-y-auto rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
-                            <Markdown>{fragment.text}</Markdown>
-                          </div>
-                        )}
-                        <textarea
-                          rows={6}
-                          className="input w-full text-sm"
-                          placeholder={tIdle('l6.rpage.recitePlaceholder')}
-                          value={reciteNotes}
-                          onChange={(e) => setReciteNotes(e.target.value)}
-                          onBlur={() => saveSq3r.mutate({ reciteNotes })}
-                        />
-                        <div className="flex justify-end">
-                          <Button
-                            variant="primary"
-                            onClick={() => {
-                              markStepDone('recite')
-                              setSq3rStep('review')
-                            }}
-                          >
-                            {tIdle('l6rs.sq3r.proceedReview')}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-
-                    {sq3rStep === 'review' && (
-                      <div className="space-y-3">
-                        <p className="text-xs text-faint">{tIdle('l6.rpage.reciteHint')}</p>
-                        <div className="space-y-2">
-                          {questions.map((q) => (
-                            <div
-                              key={q.id}
-                              className="rounded-xl border border-neutral-200 p-3 text-xs space-y-1.5 dark:border-(--hub-border)"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-body">{q.question}</span>
-                                {q.cardId ? (
-                                  <Badge tone="success">
-                                    {tIdle('l6rs.sq3r.cardBadge', { id: q.cardId })}
-                                  </Badge>
-                                ) : q.answer.trim() ? (
-                                  <Badge>{tIdle('l6.rpage.readyToMint')}</Badge>
-                                ) : (
-                                  <Badge>{tIdle('l6.rpage.needsAnswer')}</Badge>
-                                )}
-                              </div>
-                              <textarea
-                                rows={2}
-                                className="input w-full text-xs"
-                                placeholder={tIdle('l6.rpage.mintPlaceholder')}
-                                value={q.answer}
-                                onChange={(e) => updateQuestionAnswer(q.id, e.target.value)}
-                                onBlur={() => saveSq3r.mutate({ questions })}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                        <div className="flex flex-wrap justify-between gap-2">
-                          {reciteNotes.trim() && (
                             <Button
-                              variant="ghost"
-                              className="text-xs"
-                              onClick={() => setMineText(reciteNotes)}
+                              variant="primary"
+                              className="ms-auto"
+                              disabled={
+                                convertSq3rCards.isPending ||
+                                questions.filter((q) => !q.cardId && q.answer.trim()).length === 0
+                              }
+                              onClick={async () => {
+                                await saveSq3r.mutateAsync(sq3rPatch({}))
+                                convertSq3rCards.mutate()
+                              }}
                             >
-                              {tIdle('l6.rpage.mineCards')}
+                              <Sparkles className="h-4 w-4" />{' '}
+                              {convertSq3rCards.isPending
+                                ? tIdle('l6rs.sq3r.creating')
+                                : tIdle('l6rs.sq3r.convert')}
                             </Button>
-                          )}
-                          <Button
-                            variant="primary"
-                            className="ms-auto"
-                            disabled={
-                              convertSq3rCards.isPending ||
-                              questions.filter((q) => !q.cardId && q.answer.trim()).length === 0
-                            }
-                            onClick={async () => {
-                              await saveSq3r.mutateAsync({ questions, reciteNotes })
-                              convertSq3rCards.mutate()
-                            }}
-                          >
-                            <Sparkles className="h-4 w-4" />{' '}
-                            {convertSq3rCards.isPending
-                              ? tIdle('l6rs.sq3r.creating')
-                              : tIdle('l6rs.sq3r.convert')}
-                          </Button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )
                 ) : (
                   /* ─── Ambient Exposure Ledger & Lexical Coverage ─── */
                   <div className="panel space-y-4">

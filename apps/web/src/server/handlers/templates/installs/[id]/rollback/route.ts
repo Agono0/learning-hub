@@ -17,6 +17,7 @@ import {
   setInstallPreferences,
 } from '@learning-hub/db/repos/template-updates'
 import { planRollback, restoreSnapshot, snapshotInstall } from '@learning-hub/core/template-package'
+import type { StoredInstall, UpdateRecord } from '@learning-hub/core/template-package/install-store'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -41,18 +42,34 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     return Response.json({ error: restored.message, code: restored.code }, { status: 409 })
   }
 
+  // The db keeps the copy and its update history in two tables; a snapshot holds both halves
+  // (StoredInstall), so they are composed here before the snapshot is written. A snapshot holding
+  // only the install half is not a StoredInstall, and restoreSnapshot would refuse to read it.
+  const history = listAppliedUpdates(id)
+  const current: StoredInstall = {
+    id: record.id,
+    installedAt: record.installedAt,
+    install: record.install,
+    updates: history.map((update) => ({
+      from: update.from,
+      to: update.to,
+      at: update.appliedAt,
+      // The row stores the conflicts as JSON; the column is untyped, the record's is not.
+      conflicts: update.conflicts as UpdateRecord['conflicts'],
+    })),
+  }
   // The copy as it is now is kept before it is replaced, so a rollback can itself be undone.
-  saveSnapshot(snapshotInstall(record, `rollback-${now}`, now, 'pre-rollback'))
+  saveSnapshot(snapshotInstall(current, `rollback-${now}`, now, 'pre-rollback'))
   saveTemplateInstall(id, restored.stored.install, now)
   setInstallPreferences(id, { pinnedVersion: plan.pinnedVersion })
 
-  const latest = listAppliedUpdates(id).find((update) => update.status === 'applied')
+  const latest = history.find((update) => update.status === 'applied')
   if (latest) markUpdateRolledBack(latest.id, now)
 
   return Response.json({
     ok: true,
     version: plan.pinnedVersion,
     snapshotId: plan.snapshot.id,
-    history: listAppliedUpdates(id),
+    history,
   })
 })

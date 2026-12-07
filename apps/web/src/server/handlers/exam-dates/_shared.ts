@@ -4,6 +4,7 @@
  * params.
  */
 import { planExamReminders, type ExamDate } from '@learning-hub/core/exam-dates'
+import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 
 export type IdContext = { params: Promise<{ id: string }> }
 

@@ -64,7 +64,7 @@ const W = [
 const run = (files, extra = {}) => plan(files, { workspaces: W, exists: () => true, ...extra })
 
 test('docs only changes run nothing', () => {
-  const r = run(['docs/product-spec/00-index.md', 'README.md'])
+  const r = run(['docs/ci.md', 'README.md'])
   assert.equal(r.docs_only, 'true')
   assert.equal(r.unit, 'false')
   assert.equal(r.e2e_mode, 'none')
@@ -137,7 +137,7 @@ test('unit legs: one per workspace, a mode each, and no legs when there is nothi
 
   // Docs only: nothing to test, so no leg - and `unit` says so instead of leaving the job to build a
   // matrix from an empty list, which would run no job and read as a pass.
-  const docs = run(['docs/product-spec/00-index.md'])
+  const docs = run(['docs/ci.md'])
   assert.deepEqual(JSON.parse(docs.unit_legs), [])
   assert.equal(docs.unit, 'false')
 })
@@ -217,7 +217,7 @@ test('RV-9 render sweep: app or src changes earn it, docs and packages do not', 
   assert.equal(run(['apps/web/src/ui/Menu.tsx']).render, 'true')
   assert.equal(run(['apps/web/tests/ui/notes-guard.spec.ts']).render, 'false')
   assert.equal(run(['packages/core/src/x.ts']).render, 'false')
-  assert.equal(run(['docs/product-spec/00-index.md']).render, 'false')
+  assert.equal(run(['docs/ci.md']).render, 'false')
   // The manifest itself is a record: refreshing it earns no render run.
   assert.equal(run(['docs/render-shots.json']).render, 'false')
   assert.equal(run([], { full: true }).render, 'true')

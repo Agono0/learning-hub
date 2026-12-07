@@ -79,8 +79,5 @@
   },
   "src/components/public/Reader.tsx": {
     "default": 1
-  },
-  "src/platform/cache.ts": {
-    "default": 1
   }
 }

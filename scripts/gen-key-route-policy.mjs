@@ -71,10 +71,14 @@ const defaultRoot = resolve(here, '..')
  * fails the build, so a route that starts bounding keys has to lose its seed instead of keeping a
  * `public` nobody re-read. Each entry carries the one line a reader needs to check it.
  */
-const PUBLIC_BY_DESIGN = new Map([
+export const PUBLIC_BY_DESIGN = new Map([
   [
     'GET /api/share/plan/view',
     'the share token is the whole credential; `resolvePrincipal` only decides whether an invite share opens for the owner (#3478)',
+  ],
+  [
+    'POST /api/f/[publicId]/submit',
+    "a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts. The route refuses an API key before it reads the body (`key_route_ungated`), so the publicId is the only credential and a key is told so",
   ],
 ])
 
@@ -185,7 +189,7 @@ function methodBlocks(source) {
  * literal the helper asks for whatever it is handed. A helper that bounds a key without naming one
  * capability gives its `kind` instead, and the reason is in the comment above it.
  */
-const KEY_CHECKS = [
+export const KEY_CHECKS = [
   // `requireKeyHolds(principal, capability)` - auth.ts:175, `hasCapability` for a key.
   { name: 'requireKeyHolds', capability: 1 },
   // `requireKeyCapability(principal, need, operation)` - pages/route.ts:234. Private to that module,
@@ -198,6 +202,13 @@ const KEY_CHECKS = [
   // `resolveBillingWorkspace(principal, namedWorkspaceId, capability = 'billing.view')` -
   // handlers/billing/workspace.ts:34 hands its third argument to `requireKeyHolds`.
   { name: 'resolveBillingWorkspace', capability: 2 },
+  // `requireVaultHistoryScope(req, capability, namedWorkspaceId)` - vault/history/_shared.ts:128 asks
+  // `requirePrincipal(req, { capability })` and then resolves the caller's seat in the named
+  // workspace. The seat is what a session is judged by; for a key the bound is the capability the call
+  // site names - `vault.write` on the four mutating methods, `vault.read` on the two reads. Read from
+  // the body alone it says `capability:` with no name, because the name is the helper's parameter,
+  // which is why the four vault history writes were classified `refuse` while refusing every key.
+  { name: 'requireVaultHistoryScope', capability: 1 },
   // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that

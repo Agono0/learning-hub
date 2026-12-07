@@ -261,7 +261,7 @@ export function WorkspaceRolesStudio() {
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <li key={item.id}>
-                      <label className="flex items-start gap-2 rounded-2xl border border-white/10 px-3 py-2">
+                      <label className="flex items-start gap-2 rounded-2xl border border-neutral-200 dark:border-white/10 px-3 py-2">
                         <input
                           type="checkbox"
                           className="mt-0.5"
@@ -370,7 +370,7 @@ export function WorkspaceRolesStudio() {
                   {summary.labels.map((label) => (
                     <li
                       key={label}
-                      className="rounded-full border border-white/10 px-2 py-0.5 text-11 text-faint"
+                      className="rounded-full border border-neutral-200 dark:border-white/10 px-2 py-0.5 text-11 text-faint"
                     >
                       {label}
                     </li>

@@ -97,10 +97,10 @@
  * formatAppSize(bytes)` is a statement, and no JSX text node begins with `return` or `const`.
  *
  * Two modes, and the second one is a fallback, not a feature:
- * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
- *   read, against `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an
- *   edit that is not committed yet is part of the change someone is looking at, and a gate that
- *   reads only commits prints zero files on a tree that has one;
+ * - with git able to answer, only added or changed lines under the source roots are read, against
+ *   `--base` (default `origin/main`, or `CI_BASE`). The working tree counts too: an edit that is
+ *   not committed yet is part of the change someone is looking at, and a gate that reads only
+ *   commits prints zero files on a tree that has one;
  * - when git cannot answer (no such ref, a shallow clone, a tree that is not a repository), the gate
  *   says so on stdout and reads every source file instead. That is what lets the gate be exercised
  *   against a scratch tree in its own test; in a checkout with history it never runs.
@@ -136,7 +136,7 @@ export const ROOT = process.env.LH_GATE_ROOT
   : resolve(HERE, '..')
 
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
-const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
+const SOURCE_DIRS = ['apps/web/app', 'apps/web/src', 'packages', 'scripts']
 
 /**
  * Generated trees this gate does not read. The surface subsets are one module per surface per lane,
@@ -144,7 +144,13 @@ const SOURCE_DIRS = ['apps/web/app', 'apps/web/src']
  * the place copy belongs. Reading them reports the catalog as hardcoded copy, which is the one thing
  * it is not. `knip.json` ignores the same path for the same reason.
  */
-const GENERATED_DIRS = ['apps/web/src/ui/lane-catalogs/']
+const GENERATED_DIRS = [
+  'apps/web/src/ui/lane-catalogs/',
+  // The catalog tree is English copy in the place copy belongs: every value in it is a sentence a
+  // person reads on a screen. Reading it reports the catalog as its own defect, which is why the
+  // subsets above are excluded for the same reason.
+  'packages/core/src/i18n/catalogs/',
+]
 
 /**
  * A surface's own string module: `aliases-strings.ts`, `form-strings.ts`, `offline-banner-strings.ts`.
@@ -269,12 +275,20 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/
  * space in front of its parenthesis cannot be prose - `Save your work (optional)` has three - and a
  * line that ends in `)` is a statement rather than a line of text.
  *
+ * A call that is one arm of a ternary is the same shape with the operator in front of it:
+ * `? diffHistory(pageId, workspaceId, selected)` is an expression, and the operator is dropped before
+ * the callee is read, exactly as the quoted ternary arm below is read for its value alone.
+ *
  * The one thing this does not exempt is a call that carries copy. `setMessage('Your card is due')`
  * is a sentence in an argument list, so a quoted argument that reads as copy keeps the line a
  * finding, which is the case this gate exists for.
  */
 export function isCallExpression(text) {
-  const line = text.trim().replace(CALL_PREFIX, '').replace(/[,;]$/, '')
+  const line = text
+    .trim()
+    .replace(CALL_PREFIX, '')
+    .replace(/^[?:]\s+/, '')
+    .replace(/[,;]$/, '')
   if (!/\)$/.test(line)) return false
   const open = line.indexOf('(')
   if (open <= 0) return false
@@ -347,6 +361,10 @@ export function isProseLine(line) {
   // does not cover this one, and the line was reported as a sentence.
   if (/^[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*\??\.\s*\(/.test(text)) return false
   if (isTypeExpression(text)) return false
+  // A bare ternary head, `weekly.isError ? (`: the dot makes two words and the `?` supplies the
+  // punctuation, so the prose fallback reads a guard as a sentence. A line that ends by opening a
+  // ternary branch is a construct, never copy (#6628).
+  if (/\?\s*\($/.test(text)) return false
   return isHardcodedCopy(text)
 }
 
@@ -779,7 +797,7 @@ export function isSourcePath(path) {
   if (path.endsWith('.d.ts')) return false
   if (STRINGS_MODULE.test(path)) return false
   if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return false
-  if (!/\.(?:ts|tsx)$/.test(path)) return false
+  if (!/\.(?:ts|tsx|mjs|cjs)$/.test(path)) return false
   return !TEST_FILE.test(path)
 }
 
@@ -867,7 +885,7 @@ export function changedFileCount(base, root = ROOT) {
   }
 }
 
-/** Every source file under the two source roots, relative to the tree. */
+/** Every source file under the source roots (`SOURCE_DIRS`), relative to the tree. */
 export function sourceFiles(root = ROOT) {
   const out = []
   const walk = (dir) => {
@@ -881,6 +899,33 @@ export function sourceFiles(root = ROOT) {
   }
   for (const dir of SOURCE_DIRS) walk(join(root, dir))
   return out
+}
+
+/**
+ * Whether the same text already sits in the file at `base`, whitespace-normalized.
+ *
+ * A formatting pass is not a change of copy. `TaskDetail.tsx` is not prettier-clean, so running
+ * prettier over it rewraps one long `description:` line; the rewrap lands the pre-existing sentence
+ * on a line of its own, which is the bare-JSX-text shape, and the gate read that as a new hardcoded
+ * string. The sentence was on main before the branch existed, so the honest question is not "is this
+ * line new" but "is this sentence new", and the base file answers it. Whitespace is collapsed on
+ * both sides because the rewrap is exactly a change of whitespace.
+ */
+export function textAlreadyInBase(base, file, text, root = ROOT) {
+  let before
+  try {
+    before = execFileSync('git', ['show', `${base}:${file}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch {
+    return false
+  }
+  const norm = (value) => value.replace(/\s+/g, ' ').trim()
+  const wanted = norm(text)
+  return wanted.length > 0 && norm(before).includes(wanted)
 }
 
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
@@ -920,6 +965,37 @@ export function findingsFor(file, src, lines) {
   return found
 }
 
+/** Source-shaped files under a source root that `isSourcePath` filters out, or `null` when git
+ * cannot answer.
+ *
+ * The gate's scope has two halves: which roots it walks, and which files inside them it reads. A
+ * diff can touch the first and miss the second - a test, a generated subset, a `.d.ts`, a surface's
+ * strings module - and then `0 files compared` is not a clean tree, it is a run that could not
+ * check what the branch changed (#5853's COULD-NOT-RUN).
+ */
+export function changedFilteredSourceCount(base, root = ROOT) {
+  try {
+    const git = (args) => {
+      try {
+        return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      } catch {
+        return null
+      }
+    }
+    // The working tree counts as part of the change, the same way `changedSourceLines` reads it: a
+    // branch whose only in-scope-looking edit is uncommitted is still a branch that asked this gate
+    // about a file it does not read.
+    const names = [git(['diff', '--name-only', `${base}...HEAD`, '--', ...SOURCE_DIRS]), git(['diff', '--name-only', 'HEAD', '--', ...SOURCE_DIRS])]
+    return names
+      .filter((text) => text !== null)
+      .flatMap((text) => text.split('\n'))
+      .map((line) => line.trim())
+      .filter((path) => /\.(?:ts|tsx|mjs|cjs)$/.test(path) && !isSourcePath(path)).length
+  } catch {
+    return null
+  }
+}
+
 function main(argv) {
   const baseFlag = argv.indexOf('--base')
   const base = baseFlag === -1 ? process.env.CI_BASE || 'origin/main' : argv[baseFlag + 1]
@@ -930,7 +1006,8 @@ function main(argv) {
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
   const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
-  const tsCount = files.length - tsxCount
+  const tsCount = files.filter((file) => file.endsWith('.ts')).length
+  const scriptCount = files.length - tsxCount - tsCount
   const diffFiles = wholeTree ? null : changedFileCount(base)
 
   // Printed on every run, and `--quiet` silences only the closing line: the base the gate resolved
@@ -941,7 +1018,7 @@ function main(argv) {
       ? 'source-literals: --all, so every source file is read (no diff scope)'
       : wholeTree
         ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
-        : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
+        : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts${scriptCount ? `, ${scriptCount} .mjs/.cjs` : ''})` +
           (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
   )
   if (!wholeTree && files.length === 0 && diffFiles) {
@@ -951,7 +1028,7 @@ function main(argv) {
   }
 
   const unclosed = []
-  const findings = files.flatMap((file) => {
+  const scanned = files.flatMap((file) => {
     const path = join(ROOT, file)
     if (!existsSync(path)) return [{ file, line: 0, text: '(named by the diff, but not readable)' }]
     const src = readFileSync(path, 'utf8')
@@ -959,6 +1036,23 @@ function main(argv) {
     return findingsFor(file, src, wholeTree ? null : changed.get(file))
   })
 
+  // A sentence the base version of the same file already carried is not this branch's copy: a
+  // formatter moved it, and reporting it tells the author their formatting pass added English.
+  const rewrapped = []
+  const findings = wholeTree
+    ? scanned
+    : scanned.filter((finding) => {
+        if (finding.line === 0) return true
+        if (!textAlreadyInBase(base, finding.file, finding.text)) return true
+        rewrapped.push(finding)
+        return false
+      })
+
+  for (const finding of rewrapped) {
+    console.log(
+      `${finding.file}:${finding.line}: not new - "${finding.text}" is already in ${base}'s copy of this file, re-wrapped by this change`,
+    )
+  }
   for (const file of unclosed) {
     console.log(
       `${file}: ends inside an import list - the construct never closed, so every line after it was read as a member rather than as copy`,
@@ -1028,8 +1122,22 @@ function main(argv) {
   }
 
   if (files.length === 0) {
-    // Nothing was compared, so there is no verdict to give about the tree. On main the diff
-    // against origin/main is always empty; say so rather than let it read as a clean tree.
+    // Nothing was compared. Two cases, and they are not the same answer:
+    //
+    // - the diff held source-shaped files under a source root and every one of them is filtered out
+    //   (a test, a generated subset, a `.d.ts`, a strings module): the gate was asked about files it
+    //   cannot read, which is COULD-NOT-RUN, not a pass (#5853).
+    // - the diff held no source at all (docs, generated output): there was genuinely nothing to
+    //   compare, and a clean exit is the honest one.
+    const filtered = wholeTree ? 0 : changedFilteredSourceCount(base)
+    if (filtered) {
+      console.log(
+        `source-literals: could not run - the diff touches ${filtered} source file(s) under ${SOURCE_DIRS.join(', ')}, and every one is filtered out (a test, a generated subset, a .d.ts or a strings module), so nothing was compared. This is not a verdict on the tree.`,
+      )
+      return 2
+    }
+    // On main the diff against origin/main is always empty; say so rather than let it read as a
+    // clean tree.
     const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
     console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
     return 0

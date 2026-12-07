@@ -301,7 +301,7 @@ export default function InkPage() {
       {error && <Callout tone="warning">{error}</Callout>}
       {cleared && (
         <Callout tone="info">
-          <span className="mr-2">{t('l6.ink.cleared')}</span>
+          <span className="me-2">{t('l6.ink.cleared')}</span>
           <Button variant="secondary" onClick={undoClear}>
             {t('l6.ink.undoClear')}
           </Button>

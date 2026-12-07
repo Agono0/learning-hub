@@ -165,7 +165,11 @@ function TagDetailPageInner() {
   async function confirmDelete() {
     const ok = await ask({
       title: t('s4r.tags.08', { name: draft?.name ?? '' }),
-      description: t('s4l.tasks-detail.tagDeleteBody', { n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0 }),
+      description: tasksFailed
+        ? t('s4l.tasks-detail.tagDeleteBodyNoCount')
+        : t('s4l.tasks-detail.tagDeleteBody', {
+            n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0,
+          }),
       confirmLabel: t('s4r.tags.10'),
       cancelLabel: t('s4r.tags.11'),
       destructive: true,
@@ -181,6 +185,9 @@ function TagDetailPageInner() {
     () => workContextTotals(tasksQ.data?.tasks ?? [], today),
     [tasksQ.data, today],
   )
+  // A failed tasks read is not a tag with no tasks: the count, the empty line and the number the
+  // delete question quotes are all made from data that never arrived.
+  const tasksFailed = tasksQ.isError
   const todayMs = totals.perTag.get(tagId) ?? 0
 
   const loading = tagQ.isLoading
@@ -231,7 +238,9 @@ function TagDetailPageInner() {
                 {t('s4n.tasks.today', { n: Math.round(todayMs / 60_000) })}
               </Badge>
             )}
-            <Badge tone="neutral">{t('s4n.tasks.count', { n: tasks.length })}</Badge>
+            {!tasksFailed && (
+              <Badge tone="neutral">{t('s4n.tasks.count', { n: tasks.length })}</Badge>
+            )}
           </div>
 
           <TextField
@@ -285,34 +294,44 @@ function TagDetailPageInner() {
             </Button>
           </div>
 
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
-            {t('s4n.tasks.tasksN', { n: tasks.length })}
-          </h2>
-          {tasks.length === 0 ? (
-            <p className="text-sm text-tertiary">
-              {t('s4r.tags.06')} <code>#{draft.name}</code> {t('s4r.tags.07')}
-            </p>
+          {tasksFailed ? (
+            <LocalizedLoadFailure
+              error={tasksQ.error}
+              what={t('failure.what.tagTasks')}
+              onRetry={() => void tasksQ.refetch()}
+            />
           ) : (
-            <ul className="flex flex-col gap-1">
-              {tasks.map((task) => (
-                <li key={task.id} className="flex items-center gap-2 text-sm">
-                  <Badge tone={task.isDone ? 'success' : 'neutral'}>
-                    {task.isDone ? t('s4n.tasks.done') : t('s4n.tasks.open')}
-                  </Badge>
-                  <span
-                    className={cx(
-                      'min-w-0 flex-1 truncate',
-                      task.isDone ? 'text-tertiary line-through' : 'text-body',
-                    )}
-                  >
-                    {task.title}
-                  </span>
-                  {task.due !== null && (
-                    <span className="text-tertiary">{task.due.slice(0, 10)}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
+                {t('s4n.tasks.tasksN', { n: tasks.length })}
+              </h2>
+              {tasks.length === 0 ? (
+                <p className="text-sm text-tertiary">
+                  {t('s4r.tags.06')} <code>#{draft.name}</code> {t('s4r.tags.07')}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {tasks.map((task) => (
+                    <li key={task.id} className="flex items-center gap-2 text-sm">
+                      <Badge tone={task.isDone ? 'success' : 'neutral'}>
+                        {task.isDone ? t('s4n.tasks.done') : t('s4n.tasks.open')}
+                      </Badge>
+                      <span
+                        className={cx(
+                          'min-w-0 flex-1 truncate',
+                          task.isDone ? 'text-tertiary line-through' : 'text-body',
+                        )}
+                      >
+                        {task.title}
+                      </span>
+                      {task.due !== null && (
+                        <span className="text-tertiary">{task.due.slice(0, 10)}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
 
           {statusMsg !== null && pageError === null && nameError === null && (

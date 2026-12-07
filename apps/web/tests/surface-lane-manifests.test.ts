@@ -30,6 +30,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { resolveSurfaceRegistrations } from '../../../scripts/lib/surface-lane-registrations.mjs'
+// The fixture below registers this lane, and it names the real module rather than a bare `en`: a
+// registration the source scan cannot resolve to a module is a second source for the tag, which is
+// what `check:lane-registrations` refuses.
+import { en as en_a16_capture_scan } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -186,7 +190,10 @@ describe('the surface lane manifests', () => {
     const files = new Map<string, string>([
       ['/fixture/apps/web/app/reading/page.tsx', "import './reader'\nt('capture.scan.settings.title')\n"],
       ['/fixture/apps/web/app/reading/reader.tsx', "import '@/lane-catalogs/reading'\n"],
-      ['/fixture/apps/web/src/lane-catalogs/reading.ts', "registerLaneCatalogs({ 'a16-capture-scan': en })\n"],
+      [
+        '/fixture/apps/web/src/lane-catalogs/reading.ts',
+        `registerLaneCatalogs({ 'a16-capture-scan': en_a16_capture_scan })\n`,
+      ],
       ['/fixture/apps/web/app/settings/page.tsx', "import './panel'\n"],
       ['/fixture/apps/web/app/settings/panel.tsx', "export const key = 'missing'\n"],
       ['/fixture/apps/web/src/lane-catalogs/unreachable.ts', "registerLaneCatalogs({ 'fixture-unreachable': en })\n"],
@@ -410,6 +417,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'no file under this surface mentions its key; the call site is app/focus/page.tsx (tShared("focRoom.open")), and that route renders the focus components of this surface',
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+    's4-english-leftovers':
+      'registered by focus-lane-catalogs.ts; the failure sentence comes from lib/localized-failure through LocalizedLoadFailure (SessionReportPanel), so no file under focus names the key and the derivation cannot see it (#6161)',
   },
   'src/components/planner': {
     'axs-planner-keyboard':

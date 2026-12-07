@@ -10,7 +10,11 @@ import {
   blobSha,
   canShoot,
   classifyStale,
+  countsLine,
+  EXEMPT_REASONS,
+  isExempt,
   isPageFile,
+  unrunCounts,
   normalizePath,
   KNOWN_VERDICTS,
   run,
@@ -160,9 +164,16 @@ test('git mode: a page changed after the manifest commit with an unrun verdict f
   assert.equal(after.stale[0].route, 'notes')
   assert.equal(after.stale[0].verdict, 'unrun')
 
-  // A rendered verdict for the same change passes.
+  // A rendered verdict for the same change passes - but only when the row records the page it was
+  // taken of. Marking a row rendered without moving its sha is a claim about an older page.
   const manifest = JSON.parse(readFileSync(join(root, 'docs/render-shots.json'), 'utf8'))
   manifest.routes[0].verdict = 'rendered'
+  writeFileSync(join(root, 'docs/render-shots.json'), JSON.stringify(manifest, null, 2))
+  const older = run({ root, base: after.base })
+  assert.equal(older.stale.length, 1, 'a rendered row still naming the older page blob is stale')
+  assert.match(older.stale[0].verdict, /older render/)
+
+  manifest.routes[0].sha = blobSha(join(root, 'apps/web/app/notes/page.tsx'))
   writeFileSync(join(root, 'docs/render-shots.json'), JSON.stringify(manifest, null, 2))
   const seen = run({ root, base: after.base })
   assert.equal(seen.stale.length, 0)
@@ -306,4 +317,32 @@ test('every class of stale row is accounted for, and a seen verdict is in none o
   ])
   assert.equal(unshootable.length, 1)
   assert.equal(unmapped.length, 0)
+})
+
+test('an honest absence passes the gate, and only in a word the gate knows', () => {
+  const files = ['apps/web/app/notes/page.tsx']
+  const row = (patch) => [{ route: 'notes', name: 'notes', sha: 'b', verdict: 'unrun', ...patch }]
+  const routes = [{ route: 'notes', name: 'notes', file: 'apps/web/app/notes/page.tsx' }]
+
+  // The exemption: unrun with a reason from the closed set.
+  for (const reason of EXEMPT_REASONS) {
+    assert.equal(staleRoutes(row({ reason }), routes, files).length, 0, reason)
+  }
+  // Silence is not a reason, and neither is a word nobody defined.
+  assert.equal(staleRoutes(row({}), routes, files).length, 1)
+  assert.equal(staleRoutes(row({ reason: 'because' }), routes, files).length, 1)
+  // A seen verdict is not exempt - it was never waiting on an exemption.
+  assert.equal(isExempt({ verdict: 'rendered', reason: 'blocked' }), false)
+})
+
+test('the count of unrun rows and their reasons is printed, never silent', () => {
+  const counts = unrunCounts([
+    { route: 'a', verdict: 'unrun', reason: 'blocked' },
+    { route: 'b', verdict: 'unrun', reason: 'blocked' },
+    { route: 'c', verdict: 'unrun' },
+    { route: 'd', verdict: 'rendered' },
+  ])
+  assert.equal(counts.unrun, 3)
+  assert.equal(countsLine(counts), '3 unrun (blocked: 2, no reason: 1)')
+  assert.equal(countsLine(unrunCounts([{ route: 'd', verdict: 'rendered' }])), '0 unrun')
 })

@@ -127,10 +127,10 @@ export function DifficultyAuditStudio({
         setReport(result)
         setActiveTab('mix')
       } else {
-        setSubmitError('The audit service did not return a report — try again.')
+        setSubmitError(t('s4m.difficultyaudit.13'))
       }
     } catch {
-      setSubmitError('Could not run the audit — check your connection and try again.')
+      setSubmitError(t('s4m.difficultyaudit.14'))
     } finally {
       setSubmitting(false)
     }
@@ -160,7 +160,10 @@ export function DifficultyAuditStudio({
     // gives the translucent panels the ground they assume. Without it, light mode resolves
     // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
     // --hub-bg on --hub-bg, so the dark render is identical.
-    <div className="dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)" data-testid="difficulty-audit-studio">
+    <div
+      className="dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)"
+      data-testid="difficulty-audit-studio"
+    >
       {report && <TechniqueAuditHUD report={report} />}
 
       {/* Tabs */}

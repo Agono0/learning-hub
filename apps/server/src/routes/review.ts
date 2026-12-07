@@ -6,11 +6,8 @@
 import { and, asc, desc, eq, lte, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cards,
-  executeReview,
-  executeBatchReview,
   getDeckSummaries,
   getDueCardCount,
   getDueForecast,
@@ -18,9 +15,11 @@ import {
   getStreakRow,
   getTodayReviewTallies,
   getTrueRetention,
-  ReviewPayload,
-} from '@learning-hub/db'
-import { dayKey, Grade } from '@learning-hub/core'
+} from '@learning-hub/db/repos/stats'
+import { executeReview, executeBatchReview, ReviewPayload } from '@learning-hub/db/review-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { dayKey } from '@learning-hub/core/streaks'
+import { Grade } from '@learning-hub/core/types'
 import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
