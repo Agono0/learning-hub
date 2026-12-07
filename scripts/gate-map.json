@@ -370,7 +370,7 @@
     },
     {
       "path": ".github/workflows/route-smoke.yml",
-      "sha256": "715852fbe3b8cba858f32c72d947857342c03df73869f16e0a629a34d1d21e8c",
+      "sha256": "6034abec984f14e411f825a703176e2e7ca06fc6c16776baa17716c3acd2e293",
       "directScripts": [
         "build"
       ],
@@ -784,7 +784,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "b70c26351d5dd8ed9836bc576990451bcc7260f11453b456984a205d54a83eaf",
+      "sha256": "a3f27d43ddd25dccd80395af6772812da17b101bdacc99e495087c68c06a4377",
       "directScriptReferences": [
         "check:source-literals"
       ]
