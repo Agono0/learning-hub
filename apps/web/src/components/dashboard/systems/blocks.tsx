@@ -56,7 +56,7 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   if (id === 'action-review') {
     return {
       id,
-      title: c('dash.action.review.title', `Review ${d.dueCount} cards`, { count: d.dueCount }),
+      title: c('dash.action.review.title', 'Start a review'),
       detail: c(
         'dash.action.review.detail',
         'Your queue is ready. A short session keeps them fresh.',
