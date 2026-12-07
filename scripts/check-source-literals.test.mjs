@@ -112,6 +112,60 @@ test('a sentence is copy and a class list is not', () => {
   assert.equal(isHardcodedCopy('https://example.com/a b'), false)
 })
 
+test('a class list behind a Tailwind arbitrary variant is not copy', () => {
+  // The three lines that had to be hoisted into a module constant to get past this gate, verbatim
+  // from the touch-target sweep (AdaptiveExamStudio:455, ConstellationStudio:663 and :679). The
+  // coarse-pointer floor is a bracketed variant, which is the shape the class-list test missed.
+  const lines = [
+    "                  'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 h-6 text-xs font-semibold [@media(pointer:coarse)]:min-h-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',",
+    "                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',",
+  ]
+  for (const line of lines) assert.deepEqual(literalsOnLine(line), [], line)
+  assert.equal(
+    isHardcodedCopy('sm:flex dark:bg-white [@media(pointer:coarse)]:min-h-11 @container/main:p-2'),
+    false,
+  )
+})
+
+test('the variant exemption is a shape, not a hole: prose with a parenthetical is still copy', () => {
+  // A parenthetical in a line is what a looser token shape would have swallowed, so the control is
+  // a sentence that carries one, in the same quoted-and-comma shape the class list arrives in.
+  assert.equal(isHardcodedCopy('Click (twice) to save'), true)
+  assert.equal(isHardcodedCopy('see (below) for details.'), true)
+  assert.equal(isHardcodedCopy('see (below), for details'), true)
+  // The finding carries the sentence, not the quotes and comma it arrived in: main's literalsOnLine
+  // reports the literal's text. The control is that the sentence is found at all.
+  assert.deepEqual(literalsOnLine("  'Save your changes before you leave.',").map((f) => f.text), [
+    'Save your changes before you leave.',
+  ])
+  assert.deepEqual(literalsOnLine("  'see (below), for details',").map((f) => f.text), [
+    'see (below), for details',
+  ])
+})
+
+test('a coarse-target class inside a class helper is not copy, and prose beside it is', () => {
+  const src = [
+    'export function Tabs() {',
+    '  return (',
+    '    <button',
+    '      className={cx(',
+    "        'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11 transition-[color,background-color]',",
+    '        active,',
+    '      )}',
+    '    >',
+    "      {t('tabs.twod')}",
+    '    </button>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null), [])
+  const withProse = src.replace('        active,', '        See the notes before you continue.')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', withProse, null).map((f) => f.line),
+    [6],
+  )
+})
+
 test('the five copy attributes are read and a lookalike is not', () => {
   const found = literalsOnLine(
     '<p title="Card 1 of 9" placeholder="Search your notes" subtitle="Not copy here" />',
@@ -433,4 +487,26 @@ test('the run names the base and what it read, split by extension', () => {
   rmSync(root, { recursive: true })
   assert.match(out, /1 changed source file\(s\) against HEAD~1 \(0 \.tsx, 1 \.ts\)/)
   assert.notEqual(status, 0, `a .ts sentence was read and the gate exited 0:\n${out}`)
+})
+
+test('--all reads the whole tree and finds a planted sentence without any diff', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root, {}, ['--all'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /--all, so every source file is read/)
+  assert.notEqual(status, 0, out)
+  assert.match(out, /Bad\.tsx:2/)
+})
+
+test('an empty diff says nothing was compared instead of claiming a clean tree', () => {
+  const root = scratch(CLEAN)
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
+  const { status, out } = run(root, { CI_BASE: 'main' })
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+  assert.match(out, /0 files compared/)
+  assert.doesNotMatch(out, /no new hardcoded strings/)
 })

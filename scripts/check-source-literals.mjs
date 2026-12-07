@@ -30,7 +30,9 @@
  *   firing on those is what gets a gate muted;
  * - a developer-facing string that happens to read like copy (a log line, a test id);
  * - class-name strings, which are excluded by shape: a run of lowercase hyphenated tokens with no
- *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence;
+ *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence. A token
+ *   behind a variant prefix counts as one token, including the arbitrary variants the touch-target
+ *   work needs (`[@media(pointer:coarse)]:min-h-11`), which is what this shape used to miss;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
  * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
@@ -134,7 +136,8 @@ function unescape(text) {
  * - a URL, a path or an import specifier;
  * - a class list: every token lowercase, hyphenated or punctuated like a utility class, and no
  *   capital letter and no sentence punctuation anywhere, which is what separates `text-sm
- *   font-medium` from `Save your changes`;
+ *   font-medium` from `Save your changes`. See `isClassList` for the token shape, and for why a
+ *   list that sits on its own line as a quoted argument is read with its quotes off;
  * - a call or an expression that leaked through the text-node match (`t('x')`, `format(n)`).
  */
 export function isHardcodedCopy(raw) {
@@ -148,11 +151,46 @@ export function isHardcodedCopy(raw) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []
   if (words.length < 2) return false
   if (!/[A-Z]/.test(text) && !/[.,!?;:]/.test(text)) return false
-  // `@` belongs here because a Tailwind variant can carry an at-rule: `[@media(pointer:coarse)]:min-h-11`
-  // is a class, and without `@` in the token shape the whole list reads as prose. Measured on the
-  // touch-target work, which adds that class to every coarse-pointer control (#5246).
-  if (/^[a-z0-9:@\-.[\]/%(,)]+(?:\s+[a-z0-9:@\-.[\]/%(,)]+)+$/.test(text)) return false
+  if (isClassList(text)) return false
   return true
+}
+
+/**
+ * The token shape of a Tailwind class list: an optional run of variant prefixes, then the utility.
+ *
+ * The variant prefix is the part this shape exists for. `sm:` and `dark:` are a word and a colon,
+ * but `[@media(pointer:coarse)]:min-h-11` is a bracketed arbitrary variant, and `@media(...)` is a
+ * whole at-rule: brackets, parentheses and an `@`, none of which a bare utility carries. A shape
+ * that read only lowercase hyphenated runs therefore called the correct markup prose, and the
+ * coarse-pointer floor - the class the touch-target work adds to every control - is exactly that
+ * markup. So a variant is read as a variant, and the utility behind it as a utility.
+ *
+ * The utility is a base of lowercase, digit, hyphen, dot, slash, percent and underscore characters,
+ * then any number of bracketed or parenthesised groups (`transition-[color,fill]`,
+ * `bg-(--hub-panel)`). A token that is only a group is not a utility: a line of lowercase prose
+ * with a parenthetical in it stays copy, which is the case that would otherwise become a hole.
+ */
+const CLASS_VARIANT = String.raw`(?:[a-z0-9-]+|\[[^\]\s]*\]|@[a-z0-9-]+(?:/[a-z0-9-]+)?(?:\([^()\s]*\))?)`
+const CLASS_UTILITY = String.raw`[a-z0-9\-./%_]+(?:\[[^\]\s]*\]|\([^()\s]*\))*`
+const CLASS_LIST = new RegExp(
+  `^(?:${CLASS_VARIANT}:)*${CLASS_UTILITY}(?:\\s+(?:${CLASS_VARIANT}:)*${CLASS_UTILITY})+$`,
+)
+
+/** A string literal as it sits alone on a line: `'a b c',` is the list `a b c`. */
+const QUOTED_ARGUMENT = /^(['"`])([\s\S]*)\1,?$/
+
+/**
+ * Whether a string is a class list rather than copy.
+ *
+ * A list also reaches this gate as a lone quoted argument on a line of its own -
+ * `'flex items-center px-2.5',` inside a `cx(...)` call - so the quotes and the trailing comma are
+ * taken off before the shape test. That is not a new exemption: a lowercase run with no sentence
+ * punctuation is already read as a class list without quotes, and a sentence keeps the capital
+ * letter or the full stop that still catches it with them.
+ */
+export function isClassList(text) {
+  const quoted = QUOTED_ARGUMENT.exec(text)
+  return CLASS_LIST.test(quoted ? quoted[2].trim() : text)
 }
 
 /** The words that start a JavaScript statement, which no JSX text node can start with. */
@@ -547,7 +585,8 @@ function main(argv) {
   const base = baseFlag === -1 ? process.env.CI_BASE || 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
 
-  const changed = changedSourceLines(base)
+  const all = argv.includes('--all')
+  const changed = all ? null : changedSourceLines(base)
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
   const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
@@ -558,7 +597,9 @@ function main(argv) {
   // and what it read is the answer to "did this check look at anything", and a reader should not
   // have to run it twice to find out.
   console.log(
-    wholeTree
+    all
+      ? 'source-literals: --all, so every source file is read (no diff scope)'
+      : wholeTree
       ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
       : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
           (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
@@ -598,6 +639,14 @@ function main(argv) {
   if (unclosed.length > 0) {
     console.log(`\nsource-literals: ${unclosed.length} file(s) end inside an import list.`)
     return 1
+  }
+
+  if (files.length === 0) {
+    // Nothing was compared, so there is no verdict to give about the tree. On main the diff
+    // against origin/main is always empty; say so rather than let it read as a clean tree.
+    const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
+    console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
+    return 0
   }
   if (!quiet) console.log('source-literals: no new hardcoded strings')
   return 0
