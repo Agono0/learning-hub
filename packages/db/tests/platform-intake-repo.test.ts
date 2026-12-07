@@ -133,10 +133,15 @@ describe('import manifests', () => {
 })
 
 describe('750 intake ownership', () => {
-  it('registers once, after 749', () => {
+  it('registers once, in id order after 749', () => {
+    // Not "750 is the last id": that was true when 750 was the newest migration, and 751, 752 and
+    // 753 have landed since. What the registry has to keep is one row per id, in ascending order.
     const ids = MIGRATIONS.map((m) => m.id)
     expect(MIGRATIONS.filter((m) => m.id === 750)).toHaveLength(1)
-    expect(ids[ids.length - 1]).toBe(750)
+    const at = ids.indexOf(750)
+    expect(at).toBeGreaterThan(0)
+    expect(ids[at - 1]).toBe(749)
+    expect(ids[at + 1]).toBe(751)
   })
 
   it("discards only its own batch and leaves another principal's alone", () => {
