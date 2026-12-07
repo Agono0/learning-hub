@@ -212,7 +212,7 @@ function PracticeSession() {
           <div
             ref={cardRef}
             tabIndex={-1}
-            className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 outline-none dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
+            className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge>{t('l6.practice.badge')}</Badge>
