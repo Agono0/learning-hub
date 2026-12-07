@@ -50,6 +50,14 @@ export const BROWSER_BUNDLE = {
    * none for `.svg` and the first entry that imports one fails to build. No client component
    * imports one today, so this half is latent - it is here so the first one that does cannot split
    * the two harnesses again.
+   *
+   * `.css` is that case arriving: `app/global-error.tsx` imports `./globals.css`, which reaches
+   * katex's stylesheet, and without a loader esbuild reads it as a stylesheet of its own and then
+   * fails 61 times over - once for `tailwindcss`, which only the app's build resolves, and once per
+   * font file katex references. `empty` drops the bytes instead of parsing them, so an imported
+   * stylesheet contributes nothing to a bundle that never needed it: the shell links `panel.css`
+   * for the styles a frame actually shows (#6071). No entry in the tree imports a stylesheet it
+   * expects to ship, and this is the loader that keeps it that way.
    */
-  loader: { '.svg': 'dataurl' },
+  loader: { '.svg': 'dataurl', '.css': 'empty' },
 }
