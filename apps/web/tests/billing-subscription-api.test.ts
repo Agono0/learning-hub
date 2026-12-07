@@ -7,7 +7,7 @@
  * that it did. A write needs the workspace seat and the owner role; step-up is out of 0.1 (#3127), so
  * what the trail carries for each change is the audit row this route appends, not a proof.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -182,6 +182,23 @@ describe('changing the row', () => {
       .all()
       .filter((e) => e.action === 'billing.money.step_up_proved')
     expect(proofs).toEqual([])
+  })
+
+  it('rolls the change back when its audit row cannot be written', async () => {
+    // The row and the audit entry are one transaction, so a change may not survive a trail that
+    // failed to record it: the append cannot be skipped by a write that succeeds.
+    const trail = await import('@learning-hub/db/repos/workspace-audit-trail')
+    const spy = vi.spyOn(trail, 'appendAuditEvent')
+    spy.mockImplementationOnce(() => {
+      throw new Error('the audit store is down')
+    })
+    try {
+      const res = await send({ action: 'cancel', reasonChoice: 'price' })
+      expect(res.status).toBeGreaterThanOrEqual(500)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(getWorkspaceSubscription(workspaceId)?.cancelAtPeriodEnd).toBe(false)
   })
 
   it('refuses a pause that is not one, two or three periods', async () => {
