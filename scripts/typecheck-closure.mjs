@@ -377,8 +377,27 @@ for (const { project, files: groupFiles } of programs) {
     ),
   )
 
+  // This line used to read `closure: 1 file(s)`, and 1 was the number of inputs asked about, not the
+  // size of the program those inputs pull - a median route handler resolves about 773 files. Two
+  // readers took it for the closure, and it is the same failure as the census that read a comment as
+  // an import: an instrument answering a narrower question than its label. Print both numbers and
+  // name them.
+  let programFiles = null
+  const listed = spawnSync(
+    process.execPath,
+    [join(root, 'scripts/tsc-native.mjs'), '-p', config, '--listFilesOnly'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  if (listed.status === 0 && listed.stdout) {
+    programFiles = listed.stdout.split('\n').filter((line) => line.trim().startsWith('/')).length
+  }
   console.log(
-    `closure: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)}${injected ? ', workspace paths from apps/web' : ''})`,
+    `inputs: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)}${injected ? ', workspace paths from apps/web' : ''})`,
+  )
+  console.log(
+    programFiles
+      ? `program: ${programFiles} file(s) resolved from those inputs`
+      : 'program: not measured - this compiler did not answer --listFilesOnly',
   )
   const run = spawnSync(process.execPath, [join(root, 'scripts/tsc-native.mjs'), '-p', config], {
     cwd: root,
