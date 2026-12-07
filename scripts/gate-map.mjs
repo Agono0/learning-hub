@@ -1,7 +1,20 @@
 #!/usr/bin/env node
 /**
  * A structural gate inventory, not a verdict about any gate's runtime truth.
- * --write refreshes scripts/gate-map.json; default compares it and fails on drift.
+ * --write refreshes scripts/gate-map.json; default compares it and fails when the structure drifts.
+ *
+ * The map records a sha256 for every gate script and workflow, and the two are compared differently
+ * (issue #4820). A gate script's hash moving means the script was edited, which is the change under
+ * review in the pull request that edited it; failing on it turned every gate-script edit into an
+ * unrelated red on main until somebody ran --write, and the fast way out of that red was a --write
+ * nobody read. A workflow's hash moving still fails: a workflow's behaviour - its triggers, `if:`
+ * conditions, permissions, `continue-on-error` - is exactly what the lexical scan below cannot read,
+ * so the bytes are the only witness the map has for it, and a workflow edit is rare enough that
+ * asking for the refresh is not churn.
+ *
+ * What always fails, whatever the hashes say: a gate added or dropped, a command changed, a runner
+ * group membership moved, a workflow reference appeared or went. Stale gate-script hashes are counted
+ * on every run, so they are visible rather than silent, and --write is what refreshes them.
  * Workflow references below are lexical package-manager run calls, not YAML reachability:
  * conditions, events, shell functions, dynamic invocations and permissions are NOT evaluated.
  */
@@ -76,6 +89,17 @@ export function serialize(map) {
   return `${JSON.stringify(map, null, 2)}\n`
 }
 
+/**
+ * The map with every sha256 removed: what the gate is a map of, as opposed to the bytes it last saw.
+ *
+ * Two maps that agree here describe the same gates, commands, groups and workflow references; only
+ * the recorded source hashes differ, which says a file was edited and nothing about the structure.
+ */
+export function structuralView(map) {
+  const drop = (rows) => (rows ?? []).map(({ sha256, ...rest }) => rest)
+  return { ...map, workflows: drop(map.workflows), gateSources: drop(map.gateSources) }
+}
+
 export function main(args = process.argv.slice(2), root = ROOT) {
   const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts
   const directory = join(root, '.github/workflows')
@@ -104,7 +128,27 @@ export function main(args = process.argv.slice(2), root = ROOT) {
   let stored
   try { stored = readFileSync(target, 'utf8') } catch { stored = null }
   if (stored !== text) {
-    console.error('gate map drift: run node scripts/gate-map.mjs --write and review scripts/gate-map.json')
+    let previous = null
+    try { previous = JSON.parse(stored ?? '') } catch { previous = null }
+    const computed = JSON.parse(text)
+    if (previous && JSON.stringify(structuralView(previous)) === JSON.stringify(structuralView(computed))) {
+      const movedWorkflows = computed.workflows.filter((row, index) => row.sha256 !== previous.workflows?.[index]?.sha256)
+      const movedSources = computed.gateSources.filter((row, index) => row.sha256 !== previous.gateSources?.[index]?.sha256)
+      if (movedWorkflows.length === 0) {
+        console.log(
+          `gate map: the structure matches and ${movedSources.length} gate-script hash(es) moved, which is the edit under review, not a map change (${movedSources
+            .map((row) => row.path)
+            .slice(0, 3)
+            .join(', ')}${movedSources.length > 3 ? ', ...' : ''}). Run node scripts/gate-map.mjs --write to record the new bytes.`,
+        )
+        return 0
+      }
+      console.error(
+        `gate map drift: ${movedWorkflows.map((row) => row.path).join(', ')} changed, and a workflow's triggers, conditions and permissions are not read by this scan. Run node scripts/gate-map.mjs --write and review scripts/gate-map.json`,
+      )
+      return 1
+    }
+    console.error('gate map drift: the gates, commands, groups or workflow references changed. Run node scripts/gate-map.mjs --write and review scripts/gate-map.json')
     return 1
   }
   console.log('gate map matches scripts, runner membership and workflow references (not runtime coverage)')
