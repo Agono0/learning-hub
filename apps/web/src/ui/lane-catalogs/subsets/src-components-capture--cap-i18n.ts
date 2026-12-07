@@ -299,7 +299,6 @@ registerLaneCatalogs({
     "capture.i18n.voice.recordingBtn": "Recording…",
     "capture.i18n.voice.removeMinutes": "Remove {count}",
     "capture.i18n.voice.retention": "{statement}: the retention statement at {link} is unverified until someone reads it.",
-    "capture.i18n.voice.rewind": "Rewind 10s",
     "capture.i18n.voice.runsDevice": "Transcription runs on this device; the audio does not leave it.",
     "capture.i18n.voice.saveNote": "Save the note",
     "capture.i18n.voice.saved": "Saved as a voice note: {secs}s, {format}, encrypted with the other attachments.",

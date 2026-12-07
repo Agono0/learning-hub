@@ -1053,8 +1053,6 @@ export const ar: Record<string, string> = {
   's4l.audio-commute.grade.3': 'جيد',
   's4l.audio-commute.grade.4': 'سهل',
   's4l.audio-commute.beat.none': 'دون إيقاعات',
-  's4l.audio-commute.beat.gamma_40hz': 'جاما 40 هرتز (تركيز)',
-  's4l.audio-commute.beat.alpha_10hz': 'ألفا 10 هرتز (هدوء)',
   's4l.audio-commute.cardOf': 'البطاقة {index} من {total}',
   's4l.audio-commute.deckFallback': 'مراجعة رفّ',
   's4l.audio-commute.start': 'ابدأ صوت التنقّل',
