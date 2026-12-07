@@ -42,14 +42,27 @@ test('a value that does select on a count is not a finding', () => {
   assert.equal(report.findings.union, 0)
 })
 
-test('an exemption whose Arabic now selects on a count is reported as nowPlural', () => {
+test('an exemption for a key the gate no longer reports is dead', () => {
   const report = coverage({
     en: { 'a.ok': '{count, plural, one {# item} other {# items}}' },
     ar: { 'a.ok': PLURAL },
     allowlist: { 'a.ok': 'abbreviation' },
   })
-  assert.deepEqual(report.allowlist.nowPlural, ['a.ok'])
+  assert.deepEqual(report.allowlist.dead, ['a.ok'])
+  assert.deepEqual(report.allowlist.deadNowSelects, ['a.ok'])
   assert.deepEqual(report.allowlist.stale, ['a.ok'])
+})
+
+test('a live exemption is not stale just because the Arabic pluralises a different argument', () => {
+  // The exact false positive the first draft of this instrument reported: the string selects on
+  // {total} and still reads {n} as a fixed ordinal, so the exemption is still doing work.
+  const report = coverage({
+    en: { 'a.of': 'Lesson {n} of {total}' },
+    ar: { 'a.of': 'الدرس {n} من {total, plural, zero {لا دروس} one {درس واحد} other {# دروس}}' },
+    allowlist: { 'a.of': 'the lesson number is an ordinal label' },
+  })
+  assert.deepEqual(report.allowlist.stale, [])
+  assert.equal(report.findings.union, 1)
 })
 
 test('an exemption for a key that is gone is reported, not ignored', () => {
@@ -64,8 +77,9 @@ test('an exemption whose string no longer takes a count is reported as dead, not
     ar: { 'a.plain': 'تم الحفظ' },
     allowlist: { 'a.plain': 'was a count' },
   })
-  assert.deepEqual(report.allowlist.noCountNow, ['a.plain'])
-  assert.deepEqual(report.allowlist.nowPlural, [])
+  assert.deepEqual(report.allowlist.dead, ['a.plain'])
+  assert.deepEqual(report.allowlist.deadNoCount, ['a.plain'])
+  assert.deepEqual(report.allowlist.deadNowSelects, [])
 })
 
 test('a live exemption is not reported stale', () => {

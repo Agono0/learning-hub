@@ -46,21 +46,16 @@ export function coverage({ en, ar, allowlist }) {
   const entries = Object.entries(allowlist)
   const present = ([key]) => key in en || key in ar
   const keyGone = entries.filter(([key]) => !present([key])).map(([key]) => key)
-  // The claim is false in the strongest sense: the Arabic value selects on a count, so the
-  // exemption says the opposite of what the string does.
-  const nowPlural = entries
-    .filter(([key]) => present([key]) && selectedArgs(ar[key] ?? '').size > 0)
-    .map(([key]) => key)
-  // The claim is dead rather than false: nothing in either locale takes a count any more.
-  const noCountNow = entries
-    .filter(
-      ([key]) =>
-        present([key]) &&
-        selectedArgs(ar[key] ?? '').size === 0 &&
-        !(key in enFindings) &&
-        !(key in arFindings),
-    )
-    .map(([key]) => key)
+  // Stale means the gate does not report this key in either locale, so the exemption exempts
+  // nothing. That is the only faithful test: the gate is the thing the entry exists to satisfy.
+  // "The Arabic value selects on a count somewhere" is not the test - a string can pluralise one
+  // argument and still read another one as a fixed form, and the exemption is about the second.
+  const dead = entries.filter(
+    ([key]) => present([key]) && !(key in enFindings) && !(key in arFindings),
+  )
+  const deadKeys = dead.map(([key]) => key)
+  const deadNowSelects = deadKeys.filter((key) => selectedArgs(ar[key] ?? '').size > 0)
+  const deadNoCount = deadKeys.filter((key) => selectedArgs(ar[key] ?? '').size === 0)
 
   return {
     keys: { en: Object.keys(en).length, ar: Object.keys(ar).length },
@@ -68,9 +63,10 @@ export function coverage({ en, ar, allowlist }) {
     allowlist: {
       entries: entries.length,
       keyGone,
-      noCountNow,
-      nowPlural,
-      stale: [...new Set([...keyGone, ...nowPlural, ...noCountNow])].sort(),
+      dead: deadKeys.sort(),
+      deadNowSelects,
+      deadNoCount,
+      stale: [...new Set([...keyGone, ...deadKeys])].sort(),
     },
     unionKeys: union,
   }
@@ -88,7 +84,7 @@ if (isEntry) {
     `plural coverage: ${report.keys.en} keys per locale; ${report.findings.union} take a count with no plural form (${report.findings.en} English, ${report.findings.ar} Arabic, ${report.findings.both} in both)`,
   )
   console.log(
-    `plural allowlist: ${report.allowlist.entries} entries, ${report.allowlist.stale.length} stale (${report.allowlist.keyGone.length} key gone, ${report.allowlist.noCountNow.length} no longer takes a count, ${report.allowlist.nowPlural.length} now selects on one)`,
+    `plural allowlist: ${report.allowlist.entries} entries, ${report.allowlist.stale.length} stale (${report.allowlist.keyGone.length} key gone, ${report.allowlist.dead.length} dead: ${report.allowlist.deadNowSelects.length} now select on a count, ${report.allowlist.deadNoCount.length} no longer take one)`,
   )
   if (process.argv.includes('--strict') && report.allowlist.stale.length > 0) {
     for (const key of report.allowlist.stale) console.log(`  stale exemption: ${key}`)
