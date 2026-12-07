@@ -455,7 +455,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "1d4a951dff435de2cb940f693564cbb66f3d01b305c326eb55351ddc7b33d92b",
+      "sha256": "3a90084b696115328c1b6ab6b25d37d2eaed1f6daa6706463f272982a481a9c7",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
